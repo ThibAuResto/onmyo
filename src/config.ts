@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BootScene } from './scenes/BootScene';
+import { WorldScene } from './scenes/WorldScene';
 
 /** Base resolution in game pixels (16:9, 20×11.25 tiles of 16 px). */
 export const BASE_WIDTH = 320;
@@ -23,6 +23,6 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
     },
     // Scenes read actions from our input layer (src/input), never Phaser keys.
     input: { keyboard: false },
-    scene: [BootScene],
+    scene: [WorldScene],
   };
 }

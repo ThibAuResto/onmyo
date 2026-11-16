@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "assets:ninja": "bun scripts/import-ninja.ts"
   },
   "dependencies": {
     "phaser": "4.2.1"
