@@ -12,9 +12,11 @@ export interface GridMoverOptions {
   tilesPerSecond: number;
   /** True when the tile cannot be entered (walls, out of the map). */
   isBlocked: (tileX: number, tileY: number) => boolean;
+  /** Called with the tile being left each time a step starts. */
+  onStepStart?: (from: TilePoint) => void;
 }
 
-const STEP: Record<Direction, TilePoint> = {
+export const STEP: Record<Direction, TilePoint> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
   left: { x: -1, y: 0 },
@@ -22,7 +24,7 @@ const STEP: Record<Direction, TilePoint> = {
 };
 
 /** Absorbs float drift when a step lands right on a tile boundary. */
-const EPSILON = 1e-9;
+export const EPSILON = 1e-9;
 
 /**
  * Tile-by-tile movement, framerate independent.
@@ -37,12 +39,14 @@ export class GridMover {
   private progress: number | null = null;
   private readonly speed: number;
   private readonly isBlocked: GridMoverOptions['isBlocked'];
+  private readonly onStepStart: GridMoverOptions['onStepStart'];
 
   constructor(options: GridMoverOptions) {
     this.tileX = options.tileX;
     this.tileY = options.tileY;
     this.speed = options.tilesPerSecond;
     this.isBlocked = options.isBlocked;
+    this.onStepStart = options.onStepStart;
   }
 
   get facing(): Direction {
@@ -91,6 +95,7 @@ export class GridMover {
     const step = STEP[dir];
     if (this.isBlocked(this.tileX + step.x, this.tileY + step.y)) return false;
     this.progress = 0;
+    this.onStepStart?.({ x: this.tileX, y: this.tileY });
     return true;
   }
 
