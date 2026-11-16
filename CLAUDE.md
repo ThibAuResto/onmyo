@@ -11,11 +11,19 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
 - Code, noms de fichiers, branches et messages de commit en **anglais**.
 
 ## Environnement
-- Le projet vit dans **WSL Ubuntu 20.04** : `/home/thib/projects/onmyo`. Node (v24) passe par nvm (chargé par .bashrc) et gh est dans ~/.local/bin (chargé par .profile) : il faut un shell login + interactif.
-- **Toute commande node/npm/git/gh passe par WSL** :
-  `wsl -d ubuntu-20.04 -- bash -lic "cd ~/projects/onmyo && <commande>"`
-  Jamais de npm ou de git côté Windows sur ce dossier.
-- Commandes du projet : *(à compléter par l'issue « socle »)* `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`.
+- Le projet vit dans **WSL Ubuntu 20.04** : `/home/thib/projects/onmyo`. Le shell est **zsh** : node (v24, nvm), **bun** et gh sont chargés par `~/.zshrc`, il faut donc un shell zsh login + interactif.
+- **Toujours WSL, jamais PowerShell.** Toute commande (bun, node, git, gh…) passe par l'outil Bash avec :
+  `wsl.exe -d ubuntu-20.04 -- zsh -lic 'cd ~/projects/onmyo && <commande>'`
+  Pas `bash -lic` (bun introuvable), pas l'outil PowerShell, jamais de commande côté Windows sur ce dossier.
+- **Gestionnaire de paquets : bun**, jamais npm.
+- **Commandes** (voir ADR 0002) :
+  - `bun install` : dépendances
+  - `bun run dev` : serveur Vite sur http://localhost:5173 (`.claude/launch.json`, nom `dev`)
+  - `bun run test` : Vitest (pas `bun test`, qui lance le runner de bun)
+  - `bun run typecheck` : `tsc --noEmit`
+  - `bun run lint` : ESLint + Prettier en vérification (`bun run format` pour corriger)
+  - `bun run build` : typecheck + build Vite dans `dist/`
+- **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu, `public/assets/` = assets traités.
 
 ## Garde-fou : aide-moi à ne pas partir dans tous les sens
 L'utilisateur l'a demandé explicitement : **tu es le gardien de sa concentration**. Trois règles, que tu fais respecter **même quand c'est lui qui les enfreint** :
