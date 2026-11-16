@@ -1,0 +1,273 @@
+# `onmyo` — Document de game design
+
+> Nom de code : **onmyo** (陰陽, *on'myō* — l'équilibre ombre/lumière, l'art des sorciers japonais qui lient des esprits-familiers).
+> Titre définitif : à décider plus tard.
+> Statut : décisions de conception validées le 2026-11-16. Prochaine étape : **Jalon 0**.
+
+Ce document est la référence de toutes les sessions de travail. Une décision qui change ici change partout.
+
+---
+
+## 1. Concept
+
+Un RPG 2D en vue de dessus 3/4, **jouable dans le navigateur**, dans l'esthétique des jeux Pokémon sur DS mais en version moderne : éclairage dynamique, animations fluides, confort de jeu.
+
+Le joueur est un élève de l'**Académie Tsukikage**, une école de sorcellerie sur l'île de **Tsukikage-jima** (月影島, « l'île du clair de lune »), inspirée du Japon. C'est une école de magie complète, réputée pour son enseignement des **créatures fantastiques**. Le joueur y capture des créatures, les élève et les fait combattre au tour par tour, pendant ses 7 années de scolarité.
+
+**Ton** : du merveilleux qui s'assombrit au fil des années. Deux fins, **lumière** et **ténèbres**.
+
+**Cadre du projet** : projet personnel solo, développé avec Claude Code. Peut-être publié un jour (itch.io). Solo, pas de multijoueur.
+
+---
+
+## 2. Garde-fous de propriété intellectuelle
+
+L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendre de la licence Harry Potter, ni de Pokémon.
+
+| ✅ Autorisé (tropes génériques, folklore) | ❌ Interdit (propre aux licences) |
+|---|---|
+| École de magie, internat, baguettes, potions, confréries | Poudlard, Gryffondor & co, Moldu, Quidditch, Choixpeau |
+| Créatures du folklore et de la mythologie (kitsune, tengu, kappa, dragons, griffons, phénix…) | Créatures inventées par Rowling (Niffleur, Botruc, Demiguise…) |
+| Système de rangs de danger inventé | La classification XXXXX du Ministère |
+| Incantations d'inspiration japonaise | Formules HP (Lumos, Expelliarmus…) |
+| Mécaniques de collection et de combat au tour par tour | Noms, sprites, sons et designs Pokémon |
+
+---
+
+## 3. Structure du jeu
+
+### 3.1 Sept années = sept chapitres
+- Chaque **année scolaire est un chapitre** (l'équivalent des arènes Pokémon).
+- Chaque année se termine par un **examen** (l'équivalent d'un badge), suivi d'un **saut dans le temps** jusqu'à l'année suivante. Pas de saisons à gérer.
+- Chaque année, le joueur a le droit d'approcher des créatures **plus dangereuses**, et **de nouvelles zones** de l'île s'ouvrent.
+- **7e année** : capture de la **créature légendaire** et **fin lumière ou ténèbres**.
+- Bestiaire total visé : **environ 40 à 50 créatures** sur les 7 années. L'année 1 en compte environ 6 à 8.
+
+### 3.2 Rangs de danger
+- **7 rangs**, alignés sur les années : en année N, on peut approcher les créatures de rang ≤ N.
+- La légendaire est **hors classe**.
+- Les rangs figurent dans le bestiaire et dans le règlement de l'école (créatures interdites, zones réservées).
+
+### 3.3 Vie à l'école
+- L'académie est le **hub** : amis, rival, professeurs.
+- Les **cours sont de courts événements scénarisés** qui **débloquent des mécaniques** : soins aux créatures → apprivoisement, potions → objets, sortilèges → sort d'exploration.
+- **Pas d'emploi du temps ni de calendrier à gérer.**
+
+### 3.4 Ambition et découpage
+- **Vision** : les 7 années.
+- **Premier jeu complet** : **l'année 1**, avec sa propre mini-conclusion, publiable seule comme un « épisode 1 ».
+- **Architecture** : données (cartes, créatures, dialogues, années) séparées du moteur, pour ajouter des années (et peut-être d'autres régions, à choisir à la création de partie) sans réécrire le code.
+
+---
+
+## 4. Le joueur
+
+- **Avatar créé par le joueur** : nom, et apparence parmi quelques choix (2 ou 3 morphologies, plus des couleurs).
+- Personnage plutôt muet, mais avec des **choix de réponses dans les dialogues clés**, qui pèsent sur la morale.
+
+### 4.1 Répartition et confréries
+- À l'arrivée, une **cérémonie de répartition propre à l'univers** (un tirage d'omikuji au sanctuaire de l'école, ou un esprit qui pose des questions ; format à fixer) **recommande** une confrérie selon les réponses du joueur.
+- **Le joueur garde le dernier mot** et peut choisir une autre confrérie.
+- **La confrérie détermine le starter** : sa créature gardienne confie un jeune au joueur.
+
+| Confrérie | Construction | Valeur | Type du starter |
+|---|---|---|---|
+| **Ardemont** | *ardent* + *mont* | Courage, volonté | 🔥 Feu |
+| **Sagemer** | *sage* + *mer* | Intelligence, écoute | 💧 Eau |
+| **Sylvegarde** | *sylve* + *garde* | Loyauté, protection | 🌲 Forêt |
+
+Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** est d'une autre confrérie.
+
+### 4.2 Le familier
+- **Le starter est le familier lié** du joueur.
+- Il **suit le joueur sur la carte**.
+- On ne peut **ni le relâcher ni le corrompre**.
+- Il évolue avec l'histoire et **réagit aux choix moraux**.
+
+---
+
+## 5. Créatures
+
+### 5.1 Origine
+- Inspirées du **folklore du monde entier**, avec une dominante japonaise, plus des **créatures originales**.
+- **Aucune créature de la licence HP.**
+- Chaque créature a **un seul nom inventé**, identique en FR et en EN, sans traduction.
+
+### 5.2 Types
+**8 types.** En jeu, chacun s'affiche comme un **badge coloré avec le nom à l'intérieur**, et le kanji en accent si le rendu est bon. Le rendu exact sera fixé lors du travail sur l'UI.
+
+| Kanji | FR | EN | Rôle |
+|---|---|---|---|
+| 火 | Feu | Fire | Triangle des starters |
+| 水 | Eau | Water | Triangle des starters |
+| 森 | Forêt | Forest | Triangle des starters |
+| 風 | Vent | Wind | |
+| 岩 | Roche | Rock | |
+| 霊 | Esprit | Spirit | Yōkai, fantômes, kami |
+| 光 | Lumière | Light | Lié à la morale |
+| 闇 | Ténèbres | Darkness | Lié à la morale. Une créature liée par sortilège peut basculer en Ténèbres. |
+
+La table complète des forces et faiblesses reste à définir.
+
+### 5.3 Équipe
+- **4 créatures actives** maximum, familier compris.
+- Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
+
+---
+
+## 6. Capture et morale
+
+Le système de morale est **branché sur la mécanique centrale**, la capture :
+
+| Méthode | Alignement | Déroulé | Conséquence |
+|---|---|---|---|
+| **Apprivoiser** | Lumière | Gagner la confiance de la créature (nourriture, mini-défi, quête) | Plus lent, créature **plus loyale** |
+| **Lier par sortilège** | Ténèbres | La soumettre après l'avoir affaiblie | Rapide, créature **susceptible de désobéir**, et qui peut basculer en type Ténèbres |
+
+- Les captures et quelques **décisions narratives clés** remplissent une **jauge de morale cachée**.
+- C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
+
+---
+
+## 7. Combat
+
+**Tour par tour moderne.**
+
+- **Les créatures combattent.** Leurs attaques sont leurs capacités naturelles.
+- **En attaque**, chaque capacité a un **mini-geste au clavier** une fois choisie : appui au bon moment, courte séquence de touches, ou maintenir puis relâcher. Réussi, il **amplifie** l'attaque.
+- **En défense**, un appui bien timé **réduit les dégâts**.
+- **Le sorcier** peut utiliser son tour pour lancer un **sort de soutien** au lieu d'une attaque, comme un objet dans Pokémon :
+  - apprivoiser ou lier (la capture) ;
+  - soigner ou protéger une créature ;
+  - plus tard, des sorts tactiques (révéler une faiblesse, ralentir…).
+- **Les combos** (deux créatures qui enchaînent des types compatibles) viendront dans une **V2**.
+- Les gestes passent par la **couche d'input abstraite** (§10.2), donc ils fonctionneront aussi à la manette.
+
+---
+
+## 8. Magie du sorcier
+
+| Équivalent Pokémon | Dans onmyo | Rôle |
+|---|---|---|
+| **CS** | **Sorts de baguette** | Ouvrir l'exploration (lumière dans une grotte, lévitation, dissiper une barrière). Appris en cours. |
+| **CT** | **Parchemins** | Apprendre une attaque à une créature |
+| Objets de combat | **Sorts de soutien** | Capture, soin, protection (§7) |
+
+**Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus (*Lueur* / *Glow*) et une **courte incantation d'inspiration japonaise**, prononcée et affichée au lancement (« *Akari !* »). L'incantation est identique dans toutes les langues, comme une formule magique.
+
+---
+
+## 9. Direction artistique et audio
+
+### 9.1 Visuel
+- **Tiles de 16×16**, rendu en pixel art agrandi (nearest-neighbor).
+- **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
+- **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
+- Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
+
+### 9.2 Production des graphismes
+- **Budget : 0 €** pour l'instant. Quelques euros seulement si quelque chose ne peut vraiment pas se faire autrement.
+- **Jalon 0** : graphismes provisoires tirés de **Ninja Adventure** (Pixel-boy & AAA, **CC0**).
+- **Pipeline IA** (à tester dans le Jalon 0) : générateur d'images gratuit → **script de nettoyage** (réduction en 16×16 au plus proche voisin, réduction à la palette maîtresse, détourage) → retouches manuelles.
+  - Réaliste pour : créatures, personnages, portraits, icônes.
+  - Difficile pour : tilesets (raccords, transitions) et animations (cohérence d'une image à l'autre).
+  - Des tiles simples (sols, variations) peuvent aussi être générés directement en code.
+- **Règle de licence** : l'IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
+- **Palette maîtresse** : fixée lors du choix de l'art définitif, puis imposée à toutes les sources.
+- **Aide extérieure** : un ami graphiste, en **dernier recours seulement**. Il n'est pas impliqué dans le projet pour l'instant.
+- **Décision à la fin du Jalon 0**, sur pièces : tout en IA, IA plus packs gratuits, ou un petit achat ciblé.
+
+#### Packs repérés (référence, rien d'acheté)
+| Pack | Auteur | Prix | Points forts | Réserves |
+|---|---|---|---|---|
+| Ninja Adventure | Pixel-boy & AAA | Gratuit, CC0 | Tiles, 50+ personnages, monstres, UI, sons, musiques | Style chibi, moins « DS » |
+| Time Fantasy – Japan | finalbossblues | ~8 $ | Torii, lanternes, bambous, **châteaux**, intérieurs traditionnels | Ni salle de classe ni bibliothèque. Licence confirmée seulement dans des commentaires. |
+| Traditional Japanese Buildings + biomes | VectoRaith | 3–12 $ | Famille la plus cohérente | **Usage pour l'IA interdit** |
+| Japan School 16×16 | Kohari | 5 $ | Seul pack de salle de classe japonaise en 16×16 trouvé | Aucune licence affichée |
+| Tilefantasy | ArMM1998 | 5 $, CC-BY | Look le plus proche des jeux GBA/DS | Pas japonais |
+
+Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et créer.
+
+### 9.3 Audio
+- **Style** : japonisant (koto, shakuhachi, taiko) mêlé à des sonorités chiptune.
+- **Sources** : banques de sons libres de droits (CC0) et packs à licence commerciale. Ninja Adventure inclut déjà des sons et des musiques CC0.
+- **Test dans le Jalon 0** :
+  - un thème chiptune **composé en code** par Claude (Web Audio, MIDI ou tracker) : très léger, et 100 % à nous ;
+  - comparé à un thème **généré par Gemini**, en **vérifiant ses conditions d'usage commercial** avant toute publication.
+- **Bruitages** : générés de façon procédurale (style sfxr).
+
+---
+
+## 10. Technique
+
+### 10.1 Pile technique
+- **Moteur** : Phaser (version à vérifier au moment de l'installation), en **TypeScript**, avec **Vite**.
+- **Cartes** : **Tiled**, export JSON.
+- **Hébergement** : **GitHub Pages**, déployé automatiquement à chaque version. Plus tard, itch.io pour une publication.
+
+### 10.2 Input
+- **Couche d'input abstraite dès le départ.** Le code ne lit que des **actions** (`confirm`, `cancel`, `up`, `down`, `left`, `right`, `menu`, etc.).
+- **Clavier** pour le Jalon 0. **Manette** puis **mobile tactile** ensuite, sans toucher à la logique.
+
+### 10.3 Performance (budget mesuré dès le Jalon 0)
+- **60 fps garantis** sur un portable avec GPU intégré.
+- Réglage de limite : **30 / 60 / sans limite**, cette dernière pour suivre un écran 120 ou 144 Hz.
+- **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time).
+- **Premier chargement de moins de 10 Mo**. Zones et musiques chargées à la demande.
+- Textures regroupées en **atlas**, et **nombre de lumières dynamiques à l'écran limité**.
+- Cible future : 30 fps minimum sur un mobile milieu de gamme.
+
+### 10.4 Langues
+- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie.
+- Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
+
+### 10.5 Sauvegarde
+- **Sauvegarde auto** à chaque changement de zone et après chaque combat.
+- **3 emplacements**, stockés dans **IndexedDB**.
+- **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil).
+- Pas de compte ni de cloud.
+
+---
+
+## 11. Jalons
+
+### Jalon 0 — Tranche technique
+**But** : éliminer les risques techniques avant d'investir dans l'art et le contenu. **Terminé quand**, sur une URL GitHub Pages :
+
+1. **Carte** : un extérieur dessiné dans Tiled, le familier qui suit le joueur, l'entrée dans un bâtiment (transition de scène).
+2. **Dialogue** : un PNJ qui parle, avec bascule **FR/EN** en direct.
+3. **Éclairage** : un cycle jour/nuit et 5 à 10 lumières (lanternes), **mesuré à 60 fps** sur un GPU intégré.
+4. **Combat** : le familier contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
+5. **Sauvegarde** : auto, recharger la page et retrouver sa partie, export du fichier.
+6. **Input** : tout passe par la couche d'actions, au clavier.
+7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un petit morceau de tileset en IA (herbe, chemin, mur), et le test musique (code contre Gemini).
+
+**Hors périmètre** : les vrais graphismes (Ninja Adventure en provisoire), l'histoire, les menus complets, la manette et le mobile.
+
+**En sortie** : la décision sur l'art définitif (§9.2) et sur la source de la musique.
+
+### Jalon 1 — Année 1
+- Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
+- L'académie (extérieur, plus 3 ou 4 intérieurs) et une zone extérieure.
+- **6 à 8 créatures de rang 1.**
+- Apprivoiser et lier par sortilège, jauge de morale.
+- Au moins un cours, qui débloque une mécanique.
+- Un sort d'exploration (CS, la lumière).
+- Le duel contre le rival.
+- L'examen de fin d'année et la mini-conclusion.
+
+---
+
+## 12. Questions ouvertes (reportées volontairement)
+
+À traiter lors de la préparation du Jalon 1 :
+- **Titre du jeu.**
+- **Histoire détaillée** : l'arc des 7 ans, l'intrigue de l'année 1, la légendaire.
+- **Le rival** : personnalité, confrérie, arc.
+- **Bestiaire de l'année 1** : les 6 à 8 créatures, les 3 starters et les 3 gardiens de confrérie.
+- **Format de la cérémonie de répartition** (omikuji, esprit qui pose des questions…).
+- **Table des forces et faiblesses** des 8 types.
+- **Liste des sorts**, avec leurs incantations.
+- **Pack d'art définitif et palette maîtresse** (décidés à la fin du Jalon 0).
+- **Rendu exact des badges de type.**
+- **Rangement des créatures hors équipe.**

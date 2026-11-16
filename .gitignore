@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vite/
+.claude/settings.local.json
+.claude/worktrees/
+# Raw AI-generated or downloaded sources before cleanup (keep only processed assets in git)
+assets-src/
