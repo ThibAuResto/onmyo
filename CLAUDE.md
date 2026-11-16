@@ -23,7 +23,8 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun run typecheck` : `tsc --noEmit`
   - `bun run lint` : ESLint + Prettier en vérification (`bun run format` pour corriger)
   - `bun run build` : typecheck + build Vite dans `dist/`
-- **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu, `public/assets/` = assets traités.
+  - `bun run assets:ninja` : copie les fichiers utiles du pack Ninja Adventure (`assets-src/`, hors git) vers `public/assets/ninja/`
+- **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu (cartes Tiled dans `data/maps/`), `public/assets/` = assets traités, `scripts/` = outils (import d'assets).
 
 ## Garde-fou : aide-moi à ne pas partir dans tous les sens
 L'utilisateur l'a demandé explicitement : **tu es le gardien de sa concentration**. Trois règles, que tu fais respecter **même quand c'est lui qui les enfreint** :
