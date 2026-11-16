@@ -54,8 +54,9 @@ feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ─�
 | `qlt` | qualité : version à tester en conditions réelles | PR `intg → qlt` ouverte **à la main**, merge commit |
 | `main` | prod : la version publiée | PR `qlt → main` ouverte **à la main**, merge commit |
 
-- `qlt` et `main` sont protégées par un ruleset GitHub : ni push direct, ni force-push, ni suppression.
-- **Jamais de squash sur une promotion** : on garderait les mêmes changements sous d'autres commits, et les promotions suivantes partiraient en conflit.
+- `qlt` et `main` sont protégées par un ruleset GitHub, sans exception (admin compris) : ni push direct, ni force-push, ni suppression, et **seul le merge commit est accepté** sur leurs PR.
+- Pourquoi pas de squash sur une promotion : on garderait les mêmes changements sous d'autres commits, et les promotions suivantes partiraient en conflit.
+- `intg` n'est **pas** protégée : « tout passe par une PR » y est une règle de discipline, pas un blocage.
 - Promouvoir : `gh pr create --base qlt --head intg --title "Promotion intg → qlt"`, puis la même chose `qlt → main`.
 - Chaque environnement aura son URL de déploiement (issue #2).
 
