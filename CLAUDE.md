@@ -37,7 +37,11 @@ Concrètement :
 1. **Une session = une issue.** Sans issue, on en crée une avant de coder (`/task-start`).
 2. **Hors périmètre = `/idea`.** Toute idée, amélioration ou bug hors de l'issue en cours devient une issue `idea` ou `bug`. On ne l'implémente pas dans la foulée, même si c'est « rapide ».
 3. **Plan avant code** pour toute issue de plus d'un fichier : propose le plan, attends le feu vert.
-4. **Git** : branche `<type>/<n°>-<slug>` (ex. `feat/3-tiled-map`), commits conventionnels (`feat:`, `fix:`, `chore:`, `test:`, `docs:`), une PR par issue avec `Closes #n`, squash merge.
+4. **Git — trois environnements** : `intg` (intégration, branche par défaut) → `qlt` (qualité) → `main` (prod).
+   - Branche d'issue `<type>/<n°>-<slug>` (ex. `feat/3-tiled-map`) **créée depuis `intg`**, PR **vers `intg`** avec `Closes #n`, **squash merge**.
+   - Promotions `intg → qlt` puis `qlt → main` : PR **déclenchées à la main par l'utilisateur**, fusionnées en **merge commit** (jamais de squash, sinon commits dupliqués et faux conflits). Tu ne les ouvres que s'il le demande.
+   - **Jamais de push direct sur `qlt` ni `main`** (bloqué par un ruleset GitHub). Pas de push direct sur `intg` non plus : tout passe par une PR.
+   - Commits conventionnels (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 5. **Terminé** = critères de l'issue cochés + tests, typecheck et build verts + jeu lancé dans le navigateur sans erreur console (`/task-ship`).
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
 7. **Doc de librairie** : vérifie l'API Phaser (et autres libs) via Context7 plutôt que de mémoire.

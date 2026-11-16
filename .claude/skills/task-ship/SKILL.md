@@ -14,5 +14,5 @@ Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -lic "cd ~/p
 4. **Doc** : si une décision a changé, GAME_DESIGN.md ou un ADR est mis à jour dans cette PR. Si une commande a changé, CLAUDE.md aussi.
 5. **Idées croisées en route** : vérifie qu'elles ont bien été parquées avec `/idea`.
 6. **Commit** (conventionnel, anglais) et `git push -u origin <branche>`.
-7. **PR** : `gh pr create` en français, corps = résumé, critères cochés, comment tester, `Closes #<n°>`.
-8. Donne le lien de la PR. **Ne merge pas** : c'est l'utilisateur qui relit et merge (squash).
+7. **PR** : `gh pr create --base intg` en français, corps = résumé, critères cochés, comment tester, `Closes #<n°>`.
+8. Donne le lien de la PR. **Ne merge pas** : c'est l'utilisateur qui relit et merge (squash vers `intg`). Les promotions vers `qlt` et `main` sont son déclenchement manuel.
