@@ -67,9 +67,9 @@ Workflow `.github/workflows/ci.yml` :
 
 | Environnement | Branche | URL |
 |---|---|---|
-| intégration | `intg` | https://intg.onmyo.pages.dev |
-| qualité | `qlt` | https://qlt.onmyo.pages.dev |
-| prod | `main` | https://onmyo.pages.dev |
+| intégration | `intg` | https://intg.onmyo-cms.pages.dev |
+| qualité | `qlt` | https://qlt.onmyo-cms.pages.dev |
+| prod | `main` | https://onmyo-cms.pages.dev |
 
 Promotion sans taper de commande : onglet **Actions → Promote → Run workflow**, cible `qlt` ou `main`. Le workflow **ouvre** la PR, tu la fusionnes en merge commit. En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
 
