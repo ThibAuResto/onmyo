@@ -74,7 +74,7 @@ Workflow `.github/workflows/ci.yml` :
 Promotion sans taper de commande : onglet **Actions → Promote → Run workflow**, cible `qlt` ou `main`. Le workflow **ouvre** la PR, tu la fusionnes en merge commit. En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
 
 Réglages faits une fois, à la main :
-- Cloudflare : projet Pages `onmyo` en *Direct Upload*, branche de production `main`. Token d'API avec la permission « Cloudflare Pages: Edit ».
+- Cloudflare : projet Pages `onmyo` en *Direct Upload*, branche de production `main`, sous-domaine `onmyo-cms.pages.dev` (`onmyo.pages.dev` était pris). Token d'API limité au compte perso, avec la permission « Cloudflare Pages: Edit ».
 - GitHub, *Settings → Secrets and variables → Actions* : `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
 - GitHub, *Settings → Actions → General* : cocher « Allow GitHub Actions to create and approve pull requests » (pour Promote).
 
