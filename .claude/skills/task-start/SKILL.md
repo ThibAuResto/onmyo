@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /task-start [n°]
 
-Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -lic "cd ~/projects/onmyo && …"`.
+Toutes les commandes passent par WSL : `wsl.exe -d ubuntu-20.04 -- zsh -lic 'cd ~/projects/onmyo && …'`.
 
 1. **Sans numéro** : liste les issues ouvertes du milestone en cours (`gh issue list --milestone "Jalon 0" --state open`), en excluant `idea` et en signalant `needs-user`. Propose **la** suivante (ordre des numéros, dépendances) et attends la confirmation.
 2. **Vérifie l'état** : `git status` propre, puis `git switch intg && git pull --prune` (on part toujours d'`intg`, jamais de `main` ni `qlt`). Supprime les branches locales dont la PR est mergée (`git branch -vv` les marque `[gone]`). Sinon, arrête-toi et dis ce qui traîne.

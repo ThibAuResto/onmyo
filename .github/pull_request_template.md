@@ -8,7 +8,7 @@
 
 ## Comment tester
 
-1. `npm run dev`
+1. `bun run dev`
 2. …
 
 ## Vérifs

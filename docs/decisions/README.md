@@ -19,3 +19,4 @@ Modèle :
 | N° | Décision |
 |---|---|
 | [0001](0001-work-tracking-on-github.md) | Suivi du travail dans GitHub, pas dans Notion |
+| [0002](0002-phaser-version-and-tooling.md) | Phaser 4, bun, TS 6, Vitest, ESLint, Prettier ; base 320×180 en zoom entier |
