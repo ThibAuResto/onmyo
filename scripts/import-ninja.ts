@@ -20,6 +20,7 @@ const FILES: Record<string, string> = {
   'tileset-floor.png': 'Backgrounds/Tilesets/TilesetFloor.png',
   'tileset-nature.png': 'Backgrounds/Tilesets/TilesetNature.png',
   'boy.png': 'Actor/Character/Boy/SpriteSheet.png',
+  'kappa.png': 'Actor/Monster/KappaGreen/SpriteSheet.png',
 };
 
 if (!existsSync(PACK)) {

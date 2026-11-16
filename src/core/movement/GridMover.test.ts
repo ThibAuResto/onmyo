@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GridMover, type Direction } from './GridMover';
+import { GridMover, type Direction, type TilePoint } from './GridMover';
 
 /** Open field with walls at the given tiles. */
 const walls =
@@ -102,6 +102,24 @@ describe('GridMover', () => {
     m.update(0.25, dir);
     m.update(0, null);
     expect(m.tile).toEqual({ x, y });
+  });
+
+  it('reports each tile it leaves when a step starts, never when blocked', () => {
+    const left: TilePoint[] = [];
+    const m = new GridMover({
+      tileX: 5,
+      tileY: 5,
+      tilesPerSecond: 4,
+      isBlocked: walls([8, 5]),
+      onStepStart: (from) => left.push(from),
+    });
+    m.update(0.1, 'right');
+    expect(left).toEqual([{ x: 5, y: 5 }]);
+    m.update(2, 'right'); // chains to (7, 5), then bumps the wall
+    expect(left).toEqual([
+      { x: 5, y: 5 },
+      { x: 6, y: 5 },
+    ]);
   });
 
   it('reports the tile it stands on until it reaches the next one', () => {
