@@ -40,7 +40,8 @@ Concrètement :
 4. **Git — trois environnements** : `intg` (intégration, branche par défaut) → `qlt` (qualité) → `main` (prod).
    - Branche d'issue `<type>/<n°>-<slug>` (ex. `feat/3-tiled-map`) **créée depuis `intg`**, PR **vers `intg`** avec `Closes #n`, **squash merge**.
    - Promotions `intg → qlt` puis `qlt → main` : PR **déclenchées à la main par l'utilisateur**, fusionnées en **merge commit** (jamais de squash, sinon commits dupliqués et faux conflits). Tu ne les ouvres que s'il le demande.
-   - **Jamais de push direct sur `qlt` ni `main`** (bloqué par un ruleset GitHub). Pas de push direct sur `intg` non plus : tout passe par une PR.
+   - **Aucun push direct sur `intg`, `qlt` ni `main`** : les rulesets GitHub le bloquent et imposent le mode de fusion (squash vers `intg`, merge commit vers `qlt`/`main`).
+   - Les branches d'issue sont supprimées automatiquement au merge ; nettoie la copie locale (`git pull --prune` puis `git branch -D`).
    - Commits conventionnels (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 5. **Terminé** = critères de l'issue cochés + tests, typecheck et build verts + jeu lancé dans le navigateur sans erreur console (`/task-ship`).
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
