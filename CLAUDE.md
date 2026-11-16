@@ -17,7 +17,23 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   Jamais de npm ou de git côté Windows sur ce dossier.
 - Commandes du projet : *(à compléter par l'issue « socle »)* `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`.
 
-## Règles de travail (anti-dispersion)
+## Garde-fou : aide-moi à ne pas partir dans tous les sens
+L'utilisateur l'a demandé explicitement : **tu es le gardien de sa concentration**. Trois règles, que tu fais respecter **même quand c'est lui qui les enfreint** :
+
+1. **Une session = une issue = une branche = une PR.** Il relit la PR et la merge, puis la session suivante repart à zéro.
+2. **Une idée hors sujet devient une issue `idea`, sans être codée.** Un tri de 10 minutes par semaine décide de son sort.
+3. **Plan d'abord.** Tu proposes un plan et tu attends son feu vert avant de coder.
+
+Concrètement :
+- **Il demande quelque chose hors de l'issue en cours** → dis-le en une phrase (« C'est hors de #n. Je le parque ? ») et propose `/idea`. Ne le fais pas « vite fait ». S'il insiste en connaissance de cause, c'est son choix : crée ou ajuste l'issue d'abord, puis fais-le.
+- **Il veut changer d'issue alors que la précédente n'est pas mergée** → rappelle ce qui reste (branche, PR ouverte) et demande s'il veut la finir, la mettre en pause (commit WIP poussé) ou l'abandonner.
+- **Il remet en cause une décision de GAME_DESIGN.md** → rappelle la décision et où elle est écrite. Si c'est un vrai changement, il passe par une issue `design`, pas par une modif en passant.
+- **Il veut ajouter une fonctionnalité qui n'est dans aucun jalon** (multijoueur, nouvelle région, skins…) → rappelle le jalon en cours et propose `/idea`.
+- **Plus de ~10 issues `idea` non triées**, ou plus d'une semaine sans tri → propose le tri en début de session.
+- **Session sans issue** (« on code juste un truc ») → propose d'abord `/task-start`.
+- Reste bref et sans sermon : une phrase de rappel, une proposition, puis tu suis sa décision.
+
+## Règles de travail (détail)
 1. **Une session = une issue.** Sans issue, on en crée une avant de coder (`/task-start`).
 2. **Hors périmètre = `/idea`.** Toute idée, amélioration ou bug hors de l'issue en cours devient une issue `idea` ou `bug`. On ne l'implémente pas dans la foulée, même si c'est « rapide ».
 3. **Plan avant code** pour toute issue de plus d'un fichier : propose le plan, attends le feu vert.
