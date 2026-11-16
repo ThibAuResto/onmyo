@@ -203,7 +203,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.1 Pile technique
 - **Moteur** : Phaser (version à vérifier au moment de l'installation), en **TypeScript**, avec **Vite**.
 - **Cartes** : **Tiled**, export JSON.
-- **Hébergement** : **GitHub Pages**, déployé automatiquement à chaque version. Plus tard, itch.io pour une publication.
+- **Hébergement** : **Cloudflare Pages**, une URL par environnement (`intg`, `qlt`, prod sur `main`), déployé par GitHub Actions après une CI verte (ADR 0003). Plus tard, itch.io pour une publication.
 
 ### 10.2 Input
 - **Couche d'input abstraite dès le départ.** Le code ne lit que des **actions** (`confirm`, `cancel`, `up`, `down`, `left`, `right`, `menu`, etc.).
@@ -232,7 +232,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ## 11. Jalons
 
 ### Jalon 0 — Tranche technique
-**But** : éliminer les risques techniques avant d'investir dans l'art et le contenu. **Terminé quand**, sur une URL GitHub Pages :
+**But** : éliminer les risques techniques avant d'investir dans l'art et le contenu. **Terminé quand**, sur l'URL de prod (Cloudflare Pages) :
 
 1. **Carte** : un extérieur dessiné dans Tiled, le familier qui suit le joueur, l'entrée dans un bâtiment (transition de scène).
 2. **Dialogue** : un PNJ qui parle, avec bascule **FR/EN** en direct.

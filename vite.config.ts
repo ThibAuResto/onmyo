@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // Relative base so the build works under any GitHub Pages sub-path.
+  // Relative base: the build works at any URL (Cloudflare Pages per-branch aliases, itch.io later).
   base: './',
   server: {
     port: 5173,

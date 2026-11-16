@@ -59,7 +59,24 @@ feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ─�
 - Pourquoi pas de squash sur une promotion : on garderait les mêmes changements sous d'autres commits, et les promotions suivantes partiraient en conflit.
 - Les branches d'issue sont **supprimées automatiquement** sur GitHub au merge. En local : `git switch intg && git pull --prune && git branch -D <branche>`.
 - Promouvoir : `gh pr create --base qlt --head intg --title "Promotion intg → qlt"`, puis la même chose `qlt → main`.
-- Chaque environnement aura son URL de déploiement (issue #2).
+### CI et déploiement (ADR 0003)
+
+Workflow `.github/workflows/ci.yml` :
+- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build, puis poids de `dist/` dans le résumé du run (échec au-delà de 10 Mo). Check obligatoire pour fusionner vers `qlt` et `main`.
+- **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` sur Cloudflare Pages, projet `onmyo`.
+
+| Environnement | Branche | URL |
+|---|---|---|
+| intégration | `intg` | https://intg.onmyo.pages.dev |
+| qualité | `qlt` | https://qlt.onmyo.pages.dev |
+| prod | `main` | https://onmyo.pages.dev |
+
+Promotion sans taper de commande : onglet **Actions → Promote → Run workflow**, cible `qlt` ou `main`. Le workflow **ouvre** la PR, tu la fusionnes en merge commit. En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
+
+Réglages faits une fois, à la main :
+- Cloudflare : projet Pages `onmyo` en *Direct Upload*, branche de production `main`. Token d'API avec la permission « Cloudflare Pages: Edit ».
+- GitHub, *Settings → Secrets and variables → Actions* : `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+- GitHub, *Settings → Actions → General* : cocher « Allow GitHub Actions to create and approve pull requests » (pour Promote).
 
 - **Une issue par session.** Quand l'issue est mergée, on repart d'un contexte vide (`/clear` ou nouvelle session). Le contexte utile est dans le dépôt, pas dans la conversation.
 - **Plan mode** (Shift+Tab) pour les issues structurantes (combat, sauvegarde, architecture des données).

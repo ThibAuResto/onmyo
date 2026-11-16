@@ -1,0 +1,93 @@
+# CI + deploy (ADR 0003).
+# - check: every PR and every push to intg / qlt / main.
+# - deploy: pushes only (= merges), after check, to Cloudflare Pages.
+name: CI
+
+on:
+  pull_request:
+    branches: [intg, qlt, main]
+  push:
+    branches: [intg, qlt, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # First-load budget, GAME_DESIGN §10.3.
+  BUILD_BUDGET_BYTES: 10485760
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
+      - name: Build size
+        run: |
+          size=$(du -sb dist | cut -f1)
+          mb=$(awk "BEGIN { printf \"%.2f\", $size / 1048576 }")
+          budget_mb=$(awk "BEGIN { printf \"%.0f\", $BUILD_BUDGET_BYTES / 1048576 }")
+          {
+            echo "### Poids du build"
+            echo ""
+            echo "\`dist/\` : **${mb} Mo** / budget ${budget_mb} Mo"
+            echo ""
+            echo '```'
+            (cd dist && find . -type f -printf '%s\t%p\n' | sort -rn | head -10 | awk -F'\t' '{ printf "%8.1f Ko  %s\n", $1 / 1024, $2 }')
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "dist/ = ${mb} MB (budget ${budget_mb} MB)"
+          if [ "$size" -gt "$BUILD_BUDGET_BYTES" ]; then
+            echo "::error::Build is ${mb} MB, over the ${budget_mb} MB budget"
+            exit 1
+          fi
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  deploy:
+    name: deploy
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name }}
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          packageManager: bun
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=onmyo --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }}
+      - name: Summary
+        run: |
+          {
+            echo "### Déploiement \`${{ github.ref_name }}\`"
+            echo ""
+            echo "- URL : ${{ steps.deploy.outputs.deployment-url }}"
+            echo "- Alias : ${{ steps.deploy.outputs.pages-deployment-alias-url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
