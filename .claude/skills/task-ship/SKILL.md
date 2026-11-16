@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /task-ship
 
-Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -ic "cd ~/projects/onmyo && …"`.
+Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -lic "cd ~/projects/onmyo && …"`.
 
 1. **Critères** : relis l'issue (numéro dans le nom de la branche). Pour chaque critère d'acceptation, dis s'il est rempli et comment tu l'as vérifié. Un critère non rempli → on s'arrête et on en parle.
 2. **Vérifs** (dès qu'elles existent dans `package.json`) : `npm test`, `npm run typecheck`, `npm run build`. Rapporte la taille de `dist/` (budget : premier chargement < 10 Mo).

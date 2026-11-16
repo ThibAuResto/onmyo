@@ -11,9 +11,9 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
 - Code, noms de fichiers, branches et messages de commit en **anglais**.
 
 ## Environnement
-- Le projet vit dans **WSL Ubuntu 20.04** : `/home/thib/projects/onmyo`. Node (v24) passe par nvm, qui ne se charge qu'en shell interactif.
+- Le projet vit dans **WSL Ubuntu 20.04** : `/home/thib/projects/onmyo`. Node (v24) passe par nvm (chargé par .bashrc) et gh est dans ~/.local/bin (chargé par .profile) : il faut un shell login + interactif.
 - **Toute commande node/npm/git/gh passe par WSL** :
-  `wsl -d ubuntu-20.04 -- bash -ic "cd ~/projects/onmyo && <commande>"`
+  `wsl -d ubuntu-20.04 -- bash -lic "cd ~/projects/onmyo && <commande>"`
   Jamais de npm ou de git côté Windows sur ce dossier.
 - Commandes du projet : *(à compléter par l'issue « socle »)* `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`.
 

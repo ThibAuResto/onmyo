@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /task-start [n°]
 
-Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -ic "cd ~/projects/onmyo && …"`.
+Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -lic "cd ~/projects/onmyo && …"`.
 
 1. **Sans numéro** : liste les issues ouvertes du milestone en cours (`gh issue list --milestone "Jalon 0" --state open`), en excluant `idea` et en signalant `needs-user`. Propose **la** suivante (ordre des numéros, dépendances) et attends la confirmation.
 2. **Vérifie l'état** : `git status` propre et sur `main` à jour (`git pull`). Sinon, arrête-toi et dis ce qui traîne.
