@@ -33,13 +33,31 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
 ## 3. La boucle d'une session
 
 ```
-/task-start <n°>   → lit l'issue, crée la branche, propose un plan
+/task-start <n°>   → part d'intg à jour, lit l'issue, crée la branche, propose un plan
    (tu valides)
    code + tests     → toute idée hors périmètre → /idea (parquée, pas faite)
-/task-ship         → tests, typecheck, build, vérif navigateur, commit, PR « Closes #n »
-   (tu relis la PR, tu merges)
+/task-ship         → tests, typecheck, build, vérif navigateur, commit, PR vers intg « Closes #n »
+   (tu relis la PR, tu merges en squash)
 /clear             → session suivante, contexte propre
 ```
+
+### Branches et environnements
+
+```
+feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ──merge commit──▶ main
+   (une par issue)          intégration    (manuel)      qualité     (manuel)     prod
+```
+
+| Branche | Rôle | Comment on y entre |
+|---|---|---|
+| `intg` | intégration, **branche par défaut** (les `Closes #n` ferment l'issue ici) | PR d'issue, squash |
+| `qlt` | qualité : version à tester en conditions réelles | PR `intg → qlt` ouverte **à la main**, merge commit |
+| `main` | prod : la version publiée | PR `qlt → main` ouverte **à la main**, merge commit |
+
+- `qlt` et `main` sont protégées par un ruleset GitHub : ni push direct, ni force-push, ni suppression.
+- **Jamais de squash sur une promotion** : on garderait les mêmes changements sous d'autres commits, et les promotions suivantes partiraient en conflit.
+- Promouvoir : `gh pr create --base qlt --head intg --title "Promotion intg → qlt"`, puis la même chose `qlt → main`.
+- Chaque environnement aura son URL de déploiement (issue #2).
 
 - **Une issue par session.** Quand l'issue est mergée, on repart d'un contexte vide (`/clear` ou nouvelle session). Le contexte utile est dans le dépôt, pas dans la conversation.
 - **Plan mode** (Shift+Tab) pour les issues structurantes (combat, sauvegarde, architecture des données).

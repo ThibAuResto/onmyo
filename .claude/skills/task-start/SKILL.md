@@ -9,7 +9,7 @@ disable-model-invocation: true
 Toutes les commandes passent par WSL : `wsl -d ubuntu-20.04 -- bash -lic "cd ~/projects/onmyo && …"`.
 
 1. **Sans numéro** : liste les issues ouvertes du milestone en cours (`gh issue list --milestone "Jalon 0" --state open`), en excluant `idea` et en signalant `needs-user`. Propose **la** suivante (ordre des numéros, dépendances) et attends la confirmation.
-2. **Vérifie l'état** : `git status` propre et sur `main` à jour (`git pull`). Sinon, arrête-toi et dis ce qui traîne.
+2. **Vérifie l'état** : `git status` propre, puis `git switch intg && git pull` (on part toujours d'`intg`, jamais de `main` ni `qlt`). Sinon, arrête-toi et dis ce qui traîne.
 3. **Lis l'issue** (`gh issue view <n°> --comments`) et les sections de GAME_DESIGN.md / ADR qu'elle cite.
 4. **Bloquants** : si l'issue est `needs-user` ou dépend d'une issue ouverte, dis-le et arrête-toi.
 5. **Branche** : `git switch -c <type>/<n°>-<slug>` (type = feat, fix, chore, spike, docs).
