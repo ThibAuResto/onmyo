@@ -47,6 +47,23 @@ Concrètement :
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
 7. **Doc de librairie** : vérifie l'API Phaser (et autres libs) via Context7 plutôt que de mémoire.
 
+## Skills : lequel, quand
+`/task-start` et `/task-ship` ne se déclenchent que si l'utilisateur les tape : **propose-les** au bon moment. Pour les autres, utilise-les toi-même ou propose-les quand la situation se présente :
+
+| Situation | Skill |
+|---|---|
+| Début de session, ou l'utilisateur veut coder sans issue | propose `/task-start <n°>` |
+| Idée, amélioration ou bug hors de l'issue en cours | `/idea` (tu le lances toi-même) |
+| Critères de l'issue remplis | propose `/task-ship` |
+| Issue `design` : trancher une question de game design | `/grilling`, puis écrire la décision dans GAME_DESIGN.md |
+| Logique pure (dégâts, morale, capture, sauvegarde, input) | `/tdd` |
+| Avant de coder créatures, attaques, types, années (modèle de données) | `/domain-modeling` |
+| Choix technique structurant (version de Phaser, hébergeur…) | `/engineering:architecture` → ADR dans `docs/decisions/` |
+| PR touchant le combat, la sauvegarde ou l'architecture | `/code-review` avant de proposer le merge |
+| Bug qui ne cède pas au premier essai | `/diagnosing-bugs` |
+| Montrer le jeu ou vérifier une fonctionnalité | `/run` (navigateur intégré) |
+| API de Phaser, Vite, Vitest, Tiled | outil Context7, jamais de mémoire |
+
 ## Règles du projet (non négociables)
 - **Propriété intellectuelle** : rien de Harry Potter ni de Pokémon (noms, sprites, formules, créatures, sons). Voir GAME_DESIGN.md §2.
 - **Licences d'art** : les sprites d'un pack ne servent **jamais** d'entrée à une IA générative. Seuls notre palette et des descriptions textuelles. Ne télécharge aucun pack : demande à l'utilisateur.
