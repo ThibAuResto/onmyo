@@ -135,4 +135,9 @@ describe('Follower', () => {
     expect(f.tile).toEqual({ x: 4, y: 2 });
     expect(f.moving).toBe(false);
   });
+
+  it('starts facing the given direction', () => {
+    const f = new Follower({ tileX: 0, tileY: 0, tilesPerSecond: SPEED, facing: 'left' });
+    expect(f.facing).toBe('left');
+  });
 });

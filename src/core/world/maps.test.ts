@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
+import { doorAt, parseDoors, parseSpawns, tilesOf } from './zone';
+
+const TILE = 16;
+/** Tiled stores flip flags in the top bits of a gid. */
+const GID_MASK = 0x1fffffff;
+
+interface TiledMap {
+  width: number;
+  tilesets: {
+    name: string;
+    firstgid: number;
+    tiles?: { id: number; properties?: { name: string; value: unknown }[] }[];
+  }[];
+  layers: { name: string; type: string; data?: number[]; objects?: unknown[] }[];
+}
+
+/** Raw text of every map file, by path. */
+const files: Record<string, string> = import.meta.glob('../../../data/maps/*.tmj', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/** Checks the real map files, so a broken door shows up here, not mid-game. */
+function load(zone: ZoneKey) {
+  const text = files[`../../../data/maps/${zone}.tmj`];
+  if (text === undefined) throw new Error(`No map file for zone "${zone}"`);
+  const map = JSON.parse(text) as TiledMap;
+  const objects = (name: string): unknown[] =>
+    map.layers.find((l) => l.type === 'objectgroup' && l.name === name)?.objects ?? [];
+
+  // Same rule as the scene: a tile collides when its tileset tile says `collides: true`.
+  const colliding = new Set<number>();
+  for (const ts of map.tilesets) {
+    for (const tile of ts.tiles ?? []) {
+      if (tile.properties?.some((p) => p.name === 'collides' && p.value === true)) {
+        colliding.add(ts.firstgid + tile.id);
+      }
+    }
+  }
+  const isBlocked = (x: number, y: number): boolean =>
+    map.layers.some((l) => colliding.has((l.data?.[y * map.width + x] ?? 0) & GID_MASK));
+
+  return {
+    tilesets: map.tilesets.map((t) => t.name),
+    doors: parseDoors(objects('doors'), TILE),
+    spawns: parseSpawns(objects('spawns'), TILE),
+    isBlocked,
+  };
+}
+
+const zones = Object.keys(ZONES) as ZoneKey[];
+
+describe('zone maps', () => {
+  it('start on a spawn point that exists', () => {
+    expect(load(START.zone).spawns.has(START.spawn)).toBe(true);
+  });
+
+  it.each(zones)('%s declares exactly the tilesets its map uses', (zone) => {
+    expect([...load(zone).tilesets].sort()).toEqual([...ZONES[zone].tilesets].sort());
+  });
+
+  it.each(zones)('%s has doors that lead to a real spawn, off any door', (zone) => {
+    for (const door of load(zone).doors) {
+      expect(isZoneKey(door.to), `door to "${door.to}"`).toBe(true);
+      if (!isZoneKey(door.to)) continue;
+      const target = load(door.to);
+      const spawn = target.spawns.get(door.spawn);
+      expect(spawn, `spawn "${door.spawn}" in "${door.to}"`).toBeDefined();
+      // Arriving on a door would bounce the player straight back.
+      if (spawn !== undefined) expect(doorAt(target.doors, spawn.tile)).toBeNull();
+    }
+  });
+
+  it.each(zones)('%s has its doors and spawn points on walkable tiles', (zone) => {
+    const { doors, spawns, isBlocked } = load(zone);
+    for (const door of doors) {
+      for (const t of tilesOf(door.area)) {
+        expect(isBlocked(t.x, t.y), `door to "${door.to}" at ${t.x},${t.y}`).toBe(false);
+      }
+    }
+    for (const [name, { tile }] of spawns) {
+      expect(isBlocked(tile.x, tile.y), `spawn "${name}"`).toBe(false);
+    }
+  });
+});

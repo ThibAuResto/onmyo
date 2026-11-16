@@ -5,6 +5,8 @@ export interface FollowerOptions {
   tileY: number;
   /** Walk speed, in tiles per second; the leader's, to stay in step. */
   tilesPerSecond: number;
+  /** Direction it faces before its first step. Defaults to down. */
+  facing?: Direction;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface FollowerOptions {
 export class Follower {
   private tileX: number;
   private tileY: number;
-  private dir: Direction = 'down';
+  private dir: Direction;
   /** Fraction of the current step done, 0..1. Null when idle. */
   private progress: number | null = null;
   private readonly trail: TilePoint[] = [];
@@ -25,6 +27,7 @@ export class Follower {
   constructor(options: FollowerOptions) {
     this.tileX = options.tileX;
     this.tileY = options.tileY;
+    this.dir = options.facing ?? 'down';
     this.speed = options.tilesPerSecond;
   }
 
