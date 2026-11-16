@@ -21,6 +21,8 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
       zoom,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    // Scenes read actions from our input layer (src/input), never Phaser keys.
+    input: { keyboard: false },
     scene: [BootScene],
   };
 }
