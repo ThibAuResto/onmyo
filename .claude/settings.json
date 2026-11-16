@@ -1,0 +1,9 @@
+{
+  "enabledPlugins": {
+    "impeccable@impeccable": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "21st@21st-dev": false,
+    "mattpocock-skills@claude-plugins-official": true,
+    "claude-mem@thedotmack": true
+  }
+}
