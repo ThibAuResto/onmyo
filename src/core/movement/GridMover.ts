@@ -12,8 +12,12 @@ export interface GridMoverOptions {
   tilesPerSecond: number;
   /** True when the tile cannot be entered (walls, out of the map). */
   isBlocked: (tileX: number, tileY: number) => boolean;
+  /** Direction it faces before its first step. Defaults to down. */
+  facing?: Direction;
   /** Called with the tile being left each time a step starts. */
   onStepStart?: (from: TilePoint) => void;
+  /** Called with the tile reached each time a step ends; true halts it there (doors). */
+  onStepEnd?: (tile: TilePoint) => boolean;
 }
 
 export const STEP: Record<Direction, TilePoint> = {
@@ -34,19 +38,22 @@ export const EPSILON = 1e-9;
 export class GridMover {
   private tileX: number;
   private tileY: number;
-  private dir: Direction = 'down';
+  private dir: Direction;
   /** Fraction of the current step done, 0..1. Null when idle. */
   private progress: number | null = null;
   private readonly speed: number;
   private readonly isBlocked: GridMoverOptions['isBlocked'];
   private readonly onStepStart: GridMoverOptions['onStepStart'];
+  private readonly onStepEnd: GridMoverOptions['onStepEnd'];
 
   constructor(options: GridMoverOptions) {
     this.tileX = options.tileX;
     this.tileY = options.tileY;
+    this.dir = options.facing ?? 'down';
     this.speed = options.tilesPerSecond;
     this.isBlocked = options.isBlocked;
     this.onStepStart = options.onStepStart;
+    this.onStepEnd = options.onStepEnd;
   }
 
   get facing(): Direction {
@@ -83,6 +90,7 @@ export class GridMover {
 
       budget = Math.max(0, this.progress - 1);
       this.arrive();
+      if (this.onStepEnd?.({ x: this.tileX, y: this.tileY }) === true) return;
       // A held direction chains steps only with distance left to spend;
       // otherwise the next frame starts fresh and may turn freely.
       if (budget <= EPSILON || intent === null || !this.tryStart(intent)) return;

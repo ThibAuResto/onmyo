@@ -129,4 +129,37 @@ describe('GridMover', () => {
     m.update(0.05, null);
     expect(m.tile).toEqual({ x: 5, y: 6 });
   });
+
+  it('starts facing the given direction', () => {
+    const m = new GridMover({
+      tileX: 0,
+      tileY: 0,
+      tilesPerSecond: 4,
+      isBlocked: open,
+      facing: 'up',
+    });
+    expect(m.facing).toBe('up');
+  });
+
+  it('halts on a tile when told to, even with the intent held and distance left', () => {
+    const arrived: TilePoint[] = [];
+    const door = { x: 7, y: 5 };
+    const m = new GridMover({
+      tileX: 5,
+      tileY: 5,
+      tilesPerSecond: 4,
+      isBlocked: open,
+      onStepEnd: (tile) => {
+        arrived.push(tile);
+        return tile.x === door.x && tile.y === door.y;
+      },
+    });
+    m.update(1, 'right'); // 4 tiles of budget, but the door is 2 tiles away
+    expect(m.tile).toEqual(door);
+    expect(m.moving).toBe(false);
+    expect(arrived).toEqual([
+      { x: 6, y: 5 },
+      { x: 7, y: 5 },
+    ]);
+  });
 });

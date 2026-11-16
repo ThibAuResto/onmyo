@@ -1,13 +1,16 @@
 import Phaser from 'phaser';
-import outdoorMapUrl from '../../data/maps/outdoor.tmj?url';
+import { isZoneKey, START, ZONES, type ZoneKey } from '../../data/maps/zones';
 import type { ActionReader } from '../core/input/actions';
 import { Follower } from '../core/movement/Follower';
 import { GridMover, type Direction, type TilePoint } from '../core/movement/GridMover';
+import { arrival, doorAt, parseDoors, parseSpawns, type Door } from '../core/world/zone';
 import { actionsOf } from '../input/installInput';
+import { emitZoneChange } from './zoneEvents';
 
 const TILE = 16;
-const MAP_KEY = 'outdoor';
 const WALK_TILES_PER_SECOND = 4;
+/** Length of each half of a door transition (fade out, then fade in), in ms. */
+const FADE_MS = 250;
 const WALK_FPS = 8;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
@@ -34,30 +37,59 @@ interface Walker {
   readonly moving: boolean;
 }
 
-/** The outdoor map from Tiled: the player walks it tile by tile, the familiar follows, the camera too. */
+/** Which zone the scene shows, and where the player appears in it. */
+interface ZoneEntry {
+  zone: ZoneKey;
+  spawn: string;
+  /** True when arriving through a door, false on a fresh start. */
+  viaDoor: boolean;
+}
+
+/**
+ * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
+ * the familiar follows, the camera too. A door restarts the scene on another zone.
+ */
 export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
   private follower!: Follower;
   private player!: Phaser.GameObjects.Sprite;
   private familiar!: Phaser.GameObjects.Sprite;
+  private entry!: ZoneEntry;
+  /** True from the moment a door is taken until the scene restarts: input is ignored. */
+  private leaving = false;
 
   constructor() {
     super('World');
   }
 
+  /** Phaser passes `{}` on the first start, the next zone on a restart. */
+  init(data: Partial<ZoneEntry>): void {
+    const { zone = START.zone, spawn = START.spawn, viaDoor = false } = data;
+    this.entry = { zone, spawn, viaDoor };
+    this.leaving = false;
+  }
+
   preload(): void {
-    this.load.tilemapTiledJSON(MAP_KEY, outdoorMapUrl);
-    this.load.image('tileset-floor', 'assets/ninja/tileset-floor.png');
-    this.load.image('tileset-nature', 'assets/ninja/tileset-nature.png');
+    const { zone } = this.entry;
+    // On a restart, keep what is already loaded; load only what the new zone adds.
+    if (!this.cache.tilemap.exists(mapKey(zone))) {
+      this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
+    }
+    for (const name of ZONES[zone].tilesets) {
+      if (!this.textures.exists(name)) this.load.image(name, `assets/ninja/${name}.png`);
+    }
     for (const [key, url] of Object.entries(SHEETS)) {
-      this.load.spritesheet(key, url, { frameWidth: TILE, frameHeight: TILE });
+      if (!this.textures.exists(key)) {
+        this.load.spritesheet(key, url, { frameWidth: TILE, frameHeight: TILE });
+      }
     }
   }
 
   create(): void {
     this.actions = actionsOf(this);
-    const map = this.make.tilemap({ key: MAP_KEY });
+    const { zone, spawn: spawnName, viaDoor } = this.entry;
+    const map = this.make.tilemap({ key: mapKey(zone) });
 
     // Tileset names in Tiled match the texture keys loaded above.
     const tilesets = map.tilesets.flatMap((t) => map.addTilesetImage(t.name) ?? []);
@@ -70,25 +102,37 @@ export class WorldScene extends Phaser.Scene {
       y >= map.height ||
       layers.some((layer) => collides(layer.getTileAt(x, y)));
 
-    const playerTile = spawnTile(map, 'player');
-    if (playerTile === null) {
-      throw new Error(`Map "${MAP_KEY}" has no "player" point in its "spawns" layer`);
+    const doors = parseDoors(objectsOf(map, 'doors'), TILE);
+    const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
+    const spawn = spawns.get(spawnName);
+    if (spawn === undefined) {
+      throw new Error(`Zone "${zone}" has no "${spawnName}" point in its "spawns" layer`);
     }
-    // Without its own spawn point, the familiar starts under the player.
-    const familiarTile = spawnTile(map, 'familiar') ?? playerTile;
+    // Through a door, the familiar comes in right behind; on a fresh start it
+    // has its own spawn point, or starts under the player.
+    const placed = viaDoor
+      ? arrival(spawn, isBlocked)
+      : { player: spawn.tile, familiar: spawns.get('familiar')?.tile ?? spawn.tile };
 
     this.follower = new Follower({
-      tileX: familiarTile.x,
-      tileY: familiarTile.y,
+      tileX: placed.familiar.x,
+      tileY: placed.familiar.y,
       tilesPerSecond: WALK_TILES_PER_SECOND,
+      facing: spawn.facing,
     });
     this.mover = new GridMover({
-      tileX: playerTile.x,
-      tileY: playerTile.y,
+      tileX: placed.player.x,
+      tileY: placed.player.y,
       tilesPerSecond: WALK_TILES_PER_SECOND,
+      facing: spawn.facing,
       isBlocked,
       // The familiar walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
+      onStepEnd: (tile) => {
+        const door = doorAt(doors, tile);
+        if (door !== null) this.leaveThrough(door);
+        return door !== null;
+      },
     });
 
     for (const key of [PLAYER_SHEET, FAMILIAR_SHEET]) this.createWalkAnimations(key);
@@ -100,15 +144,35 @@ export class WorldScene extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     camera.startFollow(this.player, true);
+
+    if (viaDoor) {
+      camera.fadeIn(FADE_MS);
+      emitZoneChange(this.game, { zone, spawn: spawnName });
+    }
   }
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
     // Player first: its new step feeds the familiar's trail this same frame.
-    this.mover.update(seconds, this.heldDirection());
+    this.mover.update(seconds, this.leaving ? null : this.heldDirection());
     this.follower.update(seconds);
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
+  }
+
+  /** Fades out, then restarts the scene on the zone the door leads to. */
+  private leaveThrough(door: Door): void {
+    const { to, spawn } = door;
+    if (!isZoneKey(to)) throw new Error(`Door leads to unknown zone "${to}"`);
+    this.leaving = true;
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      const next: ZoneEntry = { zone: to, spawn, viaDoor: true };
+      this.scene.restart(next);
+    });
+    // Forced: fadeIn and fadeOut share one effect, and an unforced fade-out is
+    // ignored while the fade-in still runs, which would leave the player stuck.
+    camera.fade(FADE_MS, 0, 0, 0, true);
   }
 
   /** The most recently pressed direction still held, so a new key wins over an old one. */
@@ -163,11 +227,13 @@ function walkKey(sheet: SheetKey, dir: Direction): string {
   return `${sheet}-walk-${dir}`;
 }
 
-/** The tile of a named point in the map's "spawns" layer, or null if absent. */
-function spawnTile(map: Phaser.Tilemaps.Tilemap, name: string): TilePoint | null {
-  const point = map.findObject('spawns', (o) => o.name === name);
-  if (point?.x === undefined || point.y === undefined) return null;
-  return { x: Math.floor(point.x / TILE), y: Math.floor(point.y / TILE) };
+function mapKey(zone: ZoneKey): string {
+  return `map-${zone}`;
+}
+
+/** The objects of a Tiled object layer, or none if the map has no such layer. */
+function objectsOf(map: Phaser.Tilemaps.Tilemap, layer: string): unknown[] {
+  return map.getObjectLayer(layer)?.objects ?? [];
 }
 
 /** Tiles get `collides: true` from their tileset in Tiled (trees, bushes…). */
