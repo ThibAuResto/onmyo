@@ -1,38 +1,16 @@
-import type Phaser from 'phaser';
+import { fakeGame } from '../testing/fakeGame';
 import { describe, expect, it, vi } from 'vitest';
 import { installProgress, Progress, progressOf } from '../progress/installProgress';
 import { emitBattleEnd, emitZoneChange } from '../scenes/gameEvents';
-import { MemoryStore } from './SaveStore';
-import { Saves } from './Saves';
+import { MemoryStore } from '../core/save/SaveStore';
+import { Saves } from '../core/save/Saves';
+import { parseGameSave } from './gameSave';
 import { autoSaveOf, installSave, withTimeout } from './installSave';
-
-/** Just enough of a Phaser.Game: its event emitter and its registry. */
-function fakeGame(): Phaser.Game {
-  const listeners = new Map<string, Set<(arg: unknown) => void>>();
-  const values = new Map<string, unknown>();
-  return {
-    events: {
-      on(name: string, fn: (arg: unknown) => void) {
-        listeners.set(name, (listeners.get(name) ?? new Set()).add(fn));
-      },
-      off(name: string, fn: (arg: unknown) => void) {
-        listeners.get(name)?.delete(fn);
-      },
-      emit(name: string, arg: unknown) {
-        for (const fn of listeners.get(name) ?? []) fn(arg);
-      },
-    },
-    registry: {
-      set: (key: string, value: unknown) => values.set(key, value),
-      get: (key: string) => values.get(key),
-    },
-  } as unknown as Phaser.Game;
-}
 
 /** Boots a game on `store` the way main.ts does. */
 async function boot(store: MemoryStore) {
   const game = fakeGame();
-  const saves = await Saves.open(store);
+  const saves = await Saves.open(store, parseGameSave);
   const progress = saves.loaded === null ? new Progress() : Progress.restore(saves.loaded);
   installProgress(game, progress);
   return { game, auto: installSave(game, saves, progress) };

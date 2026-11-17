@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import { fakeGame } from '../testing/fakeGame';
 import { describe, expect, it } from 'vitest';
 import type { BattleEnd } from './BattleScene';
 import {
@@ -20,23 +20,6 @@ describe('battle end hook', () => {
     expect(seen).toEqual([{ outcome: 'captured' }]);
   });
 });
-
-/** Just enough of a Phaser.Game: its event emitter. */
-function fakeGame(): Phaser.Game {
-  const listeners = new Map<string, Set<(arg: unknown) => void>>();
-  const events = {
-    on(name: string, fn: (arg: unknown) => void) {
-      listeners.set(name, (listeners.get(name) ?? new Set()).add(fn));
-    },
-    off(name: string, fn: (arg: unknown) => void) {
-      listeners.get(name)?.delete(fn);
-    },
-    emit(name: string, arg: unknown) {
-      for (const fn of listeners.get(name) ?? []) fn(arg);
-    },
-  };
-  return { events } as unknown as Phaser.Game;
-}
 
 describe('zone change hook', () => {
   it('tells listeners the zone and spawn the player arrived on', () => {

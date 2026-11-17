@@ -2,9 +2,12 @@ import type Phaser from 'phaser';
 import { START } from '../../data/maps/zones';
 import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
-import { snapshot, type Place, type SaveData } from './saveData';
-import { IndexedDbStore, MemoryStore } from './SaveStore';
-import { Saves } from './Saves';
+import { MemoryStore } from '../core/save/SaveStore';
+import { Saves } from '../core/save/Saves';
+import { parseGameSave, snapshotGame, type GamePlace, type GameSave } from './gameSave';
+import { IndexedDbStore } from './IndexedDbStore';
+
+type GameSaves = Saves<GameSave>;
 
 const REGISTRY_KEY = 'save';
 
@@ -17,16 +20,16 @@ export class AutoSave {
   private queue: Promise<boolean> = Promise.resolve(true);
 
   constructor(
-    readonly saves: Saves,
+    readonly saves: GameSaves,
     private readonly progress: Progress,
     /** Where the player stands: the zone and the spawn they entered it by. */
-    public place: Place,
+    public place: GamePlace,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
   /** The game as it is now, ready to write or export. */
-  current(): SaveData {
-    return snapshot(this.progress, this.place, this.now());
+  current(): GameSave {
+    return snapshotGame(this.progress, this.place, this.now());
   }
 
   /**
@@ -53,7 +56,7 @@ export class AutoSave {
  * Shares the auto-save with every scene and hooks it to zone changes and
  * fight ends. Call after installProgress, with the slots read at boot.
  */
-export function installSave(game: Phaser.Game, saves: Saves, progress: Progress): AutoSave {
+export function installSave(game: Phaser.Game, saves: GameSaves, progress: Progress): AutoSave {
   const auto = new AutoSave(saves, progress, saves.loaded?.place ?? START);
   game.registry.set(REGISTRY_KEY, auto);
   onZoneChange(game, (change) => {
@@ -72,15 +75,15 @@ const OPEN_TIMEOUT_MS = 3000;
  * refuses it (some private modes) or never answers, the game still runs,
  * saved for this page only.
  */
-export async function openSaves(timeoutMs = OPEN_TIMEOUT_MS): Promise<Saves> {
+export async function openSaves(timeoutMs = OPEN_TIMEOUT_MS): Promise<GameSaves> {
   try {
     return await withTimeout(
-      IndexedDbStore.open().then((store) => Saves.open(store)),
+      IndexedDbStore.open().then((store) => Saves.open(store, parseGameSave)),
       timeoutMs,
     );
   } catch (error) {
     console.warn('IndexedDB unavailable, saves will not survive a reload:', error);
-    return Saves.open(new MemoryStore());
+    return Saves.open(new MemoryStore(), parseGameSave);
   }
 }
 

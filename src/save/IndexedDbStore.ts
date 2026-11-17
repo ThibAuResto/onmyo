@@ -1,23 +1,4 @@
-/** Where saves live: a small key-value store. */
-export interface SaveStore {
-  /** The value under `key`, or undefined if none. */
-  get(key: string): Promise<unknown>;
-  put(key: string, value: unknown): Promise<void>;
-}
-
-/** For tests, and the fallback when the browser refuses IndexedDB. */
-export class MemoryStore implements SaveStore {
-  private readonly values = new Map<string, unknown>();
-
-  get(key: string): Promise<unknown> {
-    return Promise.resolve(structuredClone(this.values.get(key)));
-  }
-
-  put(key: string, value: unknown): Promise<void> {
-    this.values.set(key, structuredClone(value));
-    return Promise.resolve();
-  }
-}
+import type { SaveStore } from '../core/save/SaveStore';
 
 const DB_NAME = 'onmyo';
 const DB_VERSION = 1;

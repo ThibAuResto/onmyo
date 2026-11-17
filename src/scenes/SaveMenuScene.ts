@@ -6,8 +6,9 @@ import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { downloadText, pickTextFile } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
-import { fromFileText, SaveError, toFileText } from '../save/saveData';
-import { SLOTS, type Slot, type SlotView } from '../save/Saves';
+import { SaveError, toFileText } from '../core/save/saveFormat';
+import { gameSaveFromFile } from '../save/gameSave';
+import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
 import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
 
 export const SAVE_MENU_SCENE = 'SaveMenu';
@@ -123,7 +124,7 @@ export class SaveMenuScene extends Phaser.Scene {
     }
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) {
-        this.cursor = moveInGrid(this.cursor, move, COLUMNS, ROWS);
+        this.cursor = moveInGrid(this.cursor, move, [ROWS, ROWS]);
         this.status = null;
         this.importArmed = false;
         this.layout();
@@ -192,7 +193,7 @@ export class SaveMenuScene extends Phaser.Scene {
   private async importFile(): Promise<void> {
     const text = await pickTextFile();
     if (text === null) return;
-    await this.auto.saves.write(fromFileText(text));
+    await this.auto.saves.write(gameSaveFromFile(text));
     window.location.reload();
   }
 

@@ -3,7 +3,7 @@ import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
 import type { Bond } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
-import type { SaveData } from '../save/saveData';
+import type { GameSave } from '../save/gameSave';
 
 const REGISTRY_KEY = 'progress';
 
@@ -22,7 +22,7 @@ export class Progress {
   }
 
   /** The progress a save holds: its morale and its bonds. */
-  static restore(save: Pick<SaveData, 'morale' | 'bonds'>): Progress {
+  static restore(save: Pick<GameSave, 'morale' | 'bonds'>): Progress {
     return new Progress(save.morale, save.bonds);
   }
 

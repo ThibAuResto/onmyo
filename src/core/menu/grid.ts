@@ -6,22 +6,31 @@ export interface GridCell {
 
 export type GridMove = 'up' | 'down' | 'left' | 'right';
 
-/** Moves within a full `columns` × `rows` grid, wrapping around at each edge. */
+/**
+ * Moves the cursor of a menu whose columns may have different lengths
+ * (`columnSizes[c]` rows in column c), wrapping around at each edge.
+ * Across columns, the row is kept, or clamped to the last row of a shorter one.
+ */
 export function moveInGrid(
   cell: GridCell,
   move: GridMove,
-  columns: number,
-  rows: number,
+  columnSizes: readonly number[],
 ): GridCell {
   const wrap = (value: number, size: number): number => (value + size) % size;
+  const rows = columnSizes[cell.column] ?? 0;
+  if (rows === 0) return cell;
+  const across = (column: number): GridCell => {
+    const size = columnSizes[column] ?? 0;
+    return size === 0 ? cell : { column, row: Math.min(cell.row, size - 1) };
+  };
   switch (move) {
     case 'up':
       return { column: cell.column, row: wrap(cell.row - 1, rows) };
     case 'down':
       return { column: cell.column, row: wrap(cell.row + 1, rows) };
     case 'left':
-      return { column: wrap(cell.column - 1, columns), row: cell.row };
+      return across(wrap(cell.column - 1, columnSizes.length));
     case 'right':
-      return { column: wrap(cell.column + 1, columns), row: cell.row };
+      return across(wrap(cell.column + 1, columnSizes.length));
   }
 }

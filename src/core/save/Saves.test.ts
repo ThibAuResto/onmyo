@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { SAVE_VERSION, type SaveData } from './saveData';
+import { parseSave, SAVE_VERSION, type SaveCatalog, type SaveData } from './saveFormat';
 import { MemoryStore } from './SaveStore';
 import { Saves } from './Saves';
 
-function saveAt(zone: 'outdoor' | 'house', morale = 0): SaveData {
+type Zone = 'outdoor' | 'house';
+
+/** A tiny world, apart from the game's data. */
+const CATALOG: SaveCatalog<Zone, 'fox'> = {
+  moraleLimit: 100,
+  isZone: (value): value is Zone => value === 'outdoor' || value === 'house',
+  hasSpawn: (zone, spawn) => spawn === (zone === 'house' ? 'entrance' : 'player'),
+  isSpecies: (value): value is 'fox' => value === 'fox',
+};
+const parse = (raw: unknown) => parseSave(raw, CATALOG);
+
+function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
   return {
     version: SAVE_VERSION,
     savedAt: '2026-11-17T10:00:00.000Z',
@@ -15,28 +26,28 @@ function saveAt(zone: 'outdoor' | 'house', morale = 0): SaveData {
 
 describe('Saves', () => {
   it('starts a new game in slot 1 when nothing was ever saved', async () => {
-    const saves = await Saves.open(new MemoryStore());
+    const saves = await Saves.open(new MemoryStore(), parse);
     expect(saves.slot).toBe(1);
     expect(saves.loaded).toBeNull();
   });
 
   it('finds the game again after a reload', async () => {
     const store = new MemoryStore();
-    const first = await Saves.open(store);
+    const first = await Saves.open(store, parse);
     await first.write(saveAt('house', 10));
 
-    const reloaded = await Saves.open(store);
+    const reloaded = await Saves.open(store, parse);
     expect(reloaded.loaded).toEqual(saveAt('house', 10));
   });
 
   it('keeps the chosen slot across reloads, and each slot apart', async () => {
     const store = new MemoryStore();
-    const saves = await Saves.open(store);
+    const saves = await Saves.open(store, parse);
     await saves.write(saveAt('outdoor'));
     await saves.choose(3);
     await saves.write(saveAt('house'));
 
-    const reloaded = await Saves.open(store);
+    const reloaded = await Saves.open(store, parse);
     expect(reloaded.slot).toBe(3);
     expect(reloaded.loaded?.place.zone).toBe('house');
     const slots = await reloaded.slots();
@@ -48,7 +59,7 @@ describe('Saves', () => {
     await store.put('slot-2', { version: 1, garbage: true });
     await store.put('current-slot', 2);
 
-    const saves = await Saves.open(store);
+    const saves = await Saves.open(store, parse);
     expect(saves.slot).toBe(2);
     expect(saves.loaded).toBeNull();
     expect((await saves.slots())[1]).toEqual({ slot: 2, save: null, damaged: true });
@@ -57,6 +68,6 @@ describe('Saves', () => {
   it('falls back to slot 1 when the stored slot is not one', async () => {
     const store = new MemoryStore();
     await store.put('current-slot', 7);
-    expect((await Saves.open(store)).slot).toBe(1);
+    expect((await Saves.open(store, parse)).slot).toBe(1);
   });
 });
