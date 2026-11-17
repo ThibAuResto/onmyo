@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { SAVE_VERSION, type SaveData } from './saveData';
+import { MemoryStore } from './SaveStore';
+import { Saves } from './Saves';
+
+function saveAt(zone: 'outdoor' | 'house', morale = 0): SaveData {
+  return {
+    version: SAVE_VERSION,
+    savedAt: '2026-11-17T10:00:00.000Z',
+    place: { zone, spawn: 'player' },
+    morale,
+    bonds: [],
+  };
+}
+
+describe('Saves', () => {
+  it('starts a new game in slot 1 when nothing was ever saved', async () => {
+    const saves = await Saves.open(new MemoryStore());
+    expect(saves.slot).toBe(1);
+    expect(saves.loaded).toBeNull();
+  });
+
+  it('finds the game again after a reload', async () => {
+    const store = new MemoryStore();
+    const first = await Saves.open(store);
+    await first.write(saveAt('house', 10));
+
+    const reloaded = await Saves.open(store);
+    expect(reloaded.loaded).toEqual(saveAt('house', 10));
+  });
+
+  it('keeps the chosen slot across reloads, and each slot apart', async () => {
+    const store = new MemoryStore();
+    const saves = await Saves.open(store);
+    await saves.write(saveAt('outdoor'));
+    await saves.choose(3);
+    await saves.write(saveAt('house'));
+
+    const reloaded = await Saves.open(store);
+    expect(reloaded.slot).toBe(3);
+    expect(reloaded.loaded?.place.zone).toBe('house');
+    const slots = await reloaded.slots();
+    expect(slots.map((s) => s.save?.place.zone ?? null)).toEqual(['outdoor', null, 'house']);
+  });
+
+  it('flags a damaged slot instead of loading it', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-2', { version: 1, garbage: true });
+    await store.put('current-slot', 2);
+
+    const saves = await Saves.open(store);
+    expect(saves.slot).toBe(2);
+    expect(saves.loaded).toBeNull();
+    expect((await saves.slots())[1]).toEqual({ slot: 2, save: null, damaged: true });
+  });
+
+  it('falls back to slot 1 when the stored slot is not one', async () => {
+    const store = new MemoryStore();
+    await store.put('current-slot', 7);
+    expect((await Saves.open(store)).slot).toBe(1);
+  });
+});

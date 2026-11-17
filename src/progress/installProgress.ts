@@ -3,17 +3,28 @@ import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
 import type { Bond } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
+import type { SaveData } from '../save/saveData';
 
 const REGISTRY_KEY = 'progress';
 
 /** A bond whose species is known to the game's data. */
 export type SpeciesBond = Bond & { readonly species: SpeciesId };
 
-/** What the player has done so far: the save (#11) will keep it. */
+/** What the player has done so far: what the save keeps, with the place. */
 export class Progress {
-  readonly morale = new Morale(MORALE_LIMIT);
+  readonly morale: Morale;
   /** Every captured creature, oldest first. */
-  readonly bonds: SpeciesBond[] = [];
+  readonly bonds: SpeciesBond[];
+
+  constructor(morale = 0, bonds: readonly SpeciesBond[] = []) {
+    this.morale = new Morale(MORALE_LIMIT, morale);
+    this.bonds = bonds.map((bond) => ({ ...bond }));
+  }
+
+  /** The progress a save holds: its morale and its bonds. */
+  static restore(save: Pick<SaveData, 'morale' | 'bonds'>): Progress {
+    return new Progress(save.morale, save.bonds);
+  }
 
   /** Keeps a captured creature and moves the morale its way. */
   record(bond: Bond): void {
@@ -24,9 +35,12 @@ export class Progress {
   }
 }
 
-/** One progress for the whole game, shared by the world, the fight and the debug overlay. */
-export function installProgress(game: Phaser.Game): void {
-  game.registry.set(REGISTRY_KEY, new Progress());
+/**
+ * One progress for the whole game, shared by the world, the fight, the save
+ * and the debug overlay: the loaded one, or a new game.
+ */
+export function installProgress(game: Phaser.Game, progress = new Progress()): void {
+  game.registry.set(REGISTRY_KEY, progress);
 }
 
 export function progressOf(owner: { readonly registry: Phaser.Data.DataManager }): Progress {

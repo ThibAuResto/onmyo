@@ -1,6 +1,25 @@
 import type Phaser from 'phaser';
 import { describe, expect, it } from 'vitest';
-import { emitZoneChange, onZoneChange, type ZoneChange } from './zoneEvents';
+import type { BattleEnd } from './BattleScene';
+import {
+  emitBattleEnd,
+  emitZoneChange,
+  onBattleEnd,
+  onZoneChange,
+  type ZoneChange,
+} from './gameEvents';
+
+describe('battle end hook', () => {
+  it('tells listeners how the fight ended, until they unsubscribe', () => {
+    const game = fakeGame();
+    const seen: BattleEnd[] = [];
+    const off = onBattleEnd(game, (end) => seen.push(end));
+    emitBattleEnd(game, { outcome: 'captured' });
+    off();
+    emitBattleEnd(game, { outcome: 'won' });
+    expect(seen).toEqual([{ outcome: 'captured' }]);
+  });
+});
 
 /** Just enough of a Phaser.Game: its event emitter. */
 function fakeGame(): Phaser.Game {

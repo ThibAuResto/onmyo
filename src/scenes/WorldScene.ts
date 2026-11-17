@@ -33,9 +33,11 @@ import {
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
+import { autoSaveOf } from '../save/installSave';
 import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
 import { WORLD_SCENE } from './keys';
-import { emitZoneChange } from './zoneEvents';
+import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { emitZoneChange } from './gameEvents';
 
 const TILE = 16;
 const WALK_TILES_PER_SECOND = 4;
@@ -93,6 +95,8 @@ export class WorldScene extends Phaser.Scene {
   private talking = false;
   /** True from the moment a fight starts until the world is back: the player stands still. */
   private fighting = false;
+  /** True while the save menu is open: the player stands still. */
+  private inMenu = false;
   private npcs: Npc[] = [];
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
   /** Wild creatures still standing in this zone; a beaten one leaves the map. */
@@ -108,12 +112,14 @@ export class WorldScene extends Phaser.Scene {
     super(WORLD_SCENE);
   }
 
-  /** Phaser passes `{}` on the first start, the next zone on a restart. */
+  /** Phaser passes `{}` on the first start (the saved place), the next zone on a restart. */
   init(data: Partial<ZoneEntry>): void {
-    const { zone = START.zone, spawn = START.spawn, viaDoor = false } = data;
+    const saved = autoSaveOf(this).place;
+    const { zone = saved.zone, spawn = saved.spawn, viaDoor = false } = data;
     this.entry = { zone, spawn, viaDoor };
     this.leaving = false;
     this.talking = false;
+    this.inMenu = false;
     this.fighting = false;
     this.npcSprites = new Map();
     this.wilds = [];
@@ -174,11 +180,12 @@ export class WorldScene extends Phaser.Scene {
     if (spawn === undefined) {
       throw new Error(`Zone "${zone}" has no "${spawnName}" point in its "spawns" layer`);
     }
-    // Through a door, the familiar comes in right behind; on a fresh start it
-    // has its own spawn point, or starts under the player.
-    const placed = viaDoor
-      ? arrival(spawn, isBlocked)
-      : { player: spawn.tile, familiar: spawns.get('familiar')?.tile ?? spawn.tile };
+    // Through a door, or reloaded at one, the familiar comes in right behind;
+    // on a new game it has its own spawn point, or starts under the player.
+    const placed =
+      viaDoor || spawnName !== START.spawn
+        ? arrival(spawn, isBlocked)
+        : { player: spawn.tile, familiar: spawns.get('familiar')?.tile ?? spawn.tile };
 
     this.follower = new Follower({
       tileX: placed.familiar.x,
@@ -242,11 +249,12 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
-    const free = !this.leaving && !this.talking && !this.fighting;
+    const free = !this.leaving && !this.talking && !this.fighting && !this.inMenu;
     // Player first: its new step feeds the familiar's trail this same frame.
     this.mover.update(seconds, free ? this.heldDirection() : null);
     this.follower.update(seconds);
     if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.interact();
+    if (free && !this.mover.moving && this.actions.justPressed('menu')) this.openSaveMenu();
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
@@ -323,6 +331,15 @@ export class WorldScene extends Phaser.Scene {
       .events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.talking = false));
     const start: DialogueStart = { id: npc.dialogue };
     this.scene.launch(DIALOGUE_SCENE, start);
+  }
+
+  /** Opens the save menu over the world; the player waits until it closes. */
+  private openSaveMenu(): void {
+    this.inMenu = true;
+    this.scene
+      .get(SAVE_MENU_SCENE)
+      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.inMenu = false));
+    this.scene.launch(SAVE_MENU_SCENE);
   }
 
   /**

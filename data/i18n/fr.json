@@ -56,5 +56,20 @@
     "damage": "{{name}} perd {{damage}} PV.",
     "won": "{{name}} est K.O. Victoire !",
     "lost": "{{name}} est K.O. Tu bats en retraite..."
+  },
+  "save": {
+    "title": "Sauvegarde : emplacement {{n}}",
+    "slot": "Emplacement {{n}}",
+    "empty": "vide",
+    "damaged": "illisible",
+    "creatures_one": "{{count}} créature",
+    "creatures_other": "{{count}} créatures",
+    "export": "Exporter",
+    "import": "Importer",
+    "close": "Fermer",
+    "exported": "Fichier exporté.",
+    "invalid": "Fichier illisible : rien n'a changé.",
+    "failed": "Échec de la sauvegarde.",
+    "here": "Tu joues déjà cet emplacement."
   }
 }

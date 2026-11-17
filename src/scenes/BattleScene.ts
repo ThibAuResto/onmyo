@@ -17,6 +17,7 @@ import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
+import { emitBattleEnd } from './gameEvents';
 import { WORLD_SCENE } from './keys';
 import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
 
@@ -375,6 +376,7 @@ export class BattleScene extends Phaser.Scene {
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       const end: BattleEnd = { outcome };
       this.scene.resume(WORLD_SCENE, end);
+      emitBattleEnd(this.game, end);
       this.scene.stop();
     });
     camera.fade(FADE_MS, 0, 0, 0, true);
