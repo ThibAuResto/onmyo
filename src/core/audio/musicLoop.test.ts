@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { THEME_MUSIC } from '../../../data/music/tracks';
-import { checkLoop, nextVoiceSeek, shouldCrossfade, type MusicLoop } from './musicLoop';
+import {
+  checkLoop,
+  crossfadeGains,
+  crossfadeProgress,
+  nextVoiceSeek,
+  shouldCrossfade,
+  type MusicLoop,
+} from './musicLoop';
 
 const loop: MusicLoop = { loopStart: 10, loopEnd: 50, fade: 2 };
 
@@ -33,6 +40,35 @@ describe('nextVoiceSeek', () => {
   });
 });
 
+describe('crossfadeProgress', () => {
+  it('runs from 0 to 1 over one fade of the new voice', () => {
+    expect(crossfadeProgress(8, 8, loop)).toBe(0);
+    expect(crossfadeProgress(9, 8, loop)).toBe(0.5);
+    expect(crossfadeProgress(10, 8, loop)).toBe(1);
+  });
+
+  it('is clamped', () => {
+    expect(crossfadeProgress(7, 8, loop)).toBe(0);
+    expect(crossfadeProgress(30, 8, loop)).toBe(1);
+  });
+});
+
+describe('crossfadeGains', () => {
+  it('goes from the old voice to the new one', () => {
+    expect(crossfadeGains(0)).toEqual({ fadeOut: 1, fadeIn: 0 });
+    const end = crossfadeGains(1);
+    expect(end.fadeOut).toBeCloseTo(0, 9);
+    expect(end.fadeIn).toBe(1);
+  });
+
+  it('keeps the power constant halfway, where a linear fade dips', () => {
+    for (const progress of [0.25, 0.5, 0.75]) {
+      const { fadeOut, fadeIn } = crossfadeGains(progress);
+      expect(fadeOut ** 2 + fadeIn ** 2).toBeCloseTo(1, 9);
+    }
+  });
+});
+
 describe('checkLoop', () => {
   it('accepts a sound loop', () => {
     expect(() => checkLoop(loop, 60)).not.toThrow();
@@ -52,7 +88,7 @@ describe('checkLoop', () => {
 });
 
 describe('THEME_MUSIC', () => {
-  it('has a sound loop for its 62.8 s file', () => {
-    expect(() => checkLoop(THEME_MUSIC, 62.8)).not.toThrow();
+  it('has a loop that fits its file', () => {
+    expect(() => checkLoop(THEME_MUSIC, THEME_MUSIC.duration)).not.toThrow();
   });
 });
