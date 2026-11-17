@@ -5,6 +5,7 @@ import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { BOX, preloadPixelUi, TEXT_STYLE, WIDE_SPACE, widenSpaces } from './pixelText';
 
 export const DIALOGUE_SCENE = 'Dialogue';
 
@@ -16,16 +17,8 @@ export interface DialogueStart {
 /** Typing speed of a line, in characters per second. */
 const CHARS_PER_SECOND = 30;
 
-const BOX = { key: 'dialog-box', url: 'assets/ninja/dialog-box.png', width: 316, height: 60 };
-const FONT = { key: 'normal-font', url: 'assets/ninja/normal-font.ttf' };
 /** Space between the box edge and the text, in game pixels. */
 const PAD = 8;
-const TEXT_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
-  fontFamily: FONT.key,
-  // The font is drawn on a 9 px grid: any other size blurs or breaks its pixels.
-  fontSize: '9px',
-  color: '#3e2731',
-};
 
 /**
  * The dialogue box, drawn over the world: the speaker's name, then each line
@@ -54,10 +47,7 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (!this.textures.exists(BOX.key)) {
-      this.load.image(BOX.key, BOX.url);
-      this.load.font(FONT.key, FONT.url, 'truetype');
-    }
+    preloadPixelUi(this);
   }
 
   create(): void {
@@ -112,11 +102,4 @@ export class DialogueScene extends Phaser.Scene {
     const shown = widenSpaces(this.line.slice(0, this.dialogue.visibleChars(this.line.length)));
     if (shown !== this.body.text) this.body.setText(shown);
   }
-}
-
-/** The font's space is 1 px wide, too thin to read words apart: draw three. */
-const WIDE_SPACE = '   ';
-
-function widenSpaces(text: string): string {
-  return text.replaceAll(' ', WIDE_SPACE);
 }

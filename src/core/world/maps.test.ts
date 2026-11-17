@@ -5,7 +5,8 @@ import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
-import { doorAt, parseDoors, parseNpcs, parseSpawns, tilesOf } from './zone';
+import { isSpeciesId } from '../../../data/combat/creatures';
+import { doorAt, npcAt, parseDoors, parseNpcs, parseSpawns, parseWilds, tilesOf } from './zone';
 
 const TILE = 16;
 /** Tiled stores flip flags in the top bits of a gid. */
@@ -54,6 +55,7 @@ function load(zone: ZoneKey) {
     doors: parseDoors(objects('doors'), TILE),
     spawns: parseSpawns(objects('spawns'), TILE),
     npcs: parseNpcs(objects('npcs'), TILE),
+    wilds: parseWilds(objects('wilds'), TILE),
     lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
     glows: parseGlows(objects('windows')),
     size: { width: map.width * TILE, height: map.height * TILE },
@@ -106,6 +108,18 @@ describe('zone maps', () => {
       expect(isBlocked(tile.x, tile.y), `NPC "${name}" on a blocked tile`).toBe(false);
       expect(doorAt(doors, tile), `NPC "${name}" on a door`).toBeNull();
       expect(spawnTiles, `NPC "${name}" on a spawn`).not.toContain(`${tile.x},${tile.y}`);
+    }
+  });
+
+  it.each(zones)('%s has wild creatures of a known species, out of the way', (zone) => {
+    const { doors, spawns, npcs, wilds, isBlocked } = load(zone);
+    const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
+    for (const { name, tile, species } of wilds) {
+      expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
+      expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
+      expect(doorAt(doors, tile), `wild "${name}" on a door`).toBeNull();
+      expect(npcAt(npcs, tile), `wild "${name}" on an NPC`).toBeNull();
+      expect(spawnTiles, `wild "${name}" on a spawn`).not.toContain(`${tile.x},${tile.y}`);
     }
   });
 

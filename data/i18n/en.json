@@ -1,6 +1,8 @@
 {
   "npc": {
-    "sensei": { "name": "Sensei Hoshi" }
+    "sensei": {
+      "name": "Sensei Hoshi"
+    }
   },
   "dialogue": {
     "sensei": {
@@ -8,5 +10,39 @@
       "2": "Your familiar already follows you everywhere. A good sign: it trusts you.",
       "3": "Take care of it, and it will take care of you. Off you go!"
     }
+  },
+  "type": {
+    "fire": "Fire",
+    "water": "Water",
+    "forest": "Forest",
+    "wind": "Wind",
+    "rock": "Rock",
+    "spirit": "Spirit",
+    "light": "Light",
+    "darkness": "Darkness"
+  },
+  "attack": {
+    "waterJet": "Water Jet",
+    "shellBash": "Shell Bash",
+    "bambooLash": "Bamboo Lash"
+  },
+  "battle": {
+    "appears": "A wild {{name}} appears!",
+    "choose": "What will {{name}} do?",
+    "hp": "HP {{hp}}/{{max}}",
+    "gesture": {
+      "tap": "Press when the cursor is in the zone!",
+      "hold": "Hold, then release in the zone!"
+    },
+    "parry": "{{name}} attacks! Parry when the cursor is in the zone!",
+    "uses": "{{name}} uses {{attack}}!",
+    "amplified": "Amplified!",
+    "missed": "Gesture missed.",
+    "parried": "Parried!",
+    "strong": "It's super effective!",
+    "weak": "It's not very effective...",
+    "damage": "{{name}} loses {{damage}} HP.",
+    "won": "{{name}} is down. Victory!",
+    "lost": "{{name}} is down. You retreat..."
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
+import { FAMILIAR, isSpeciesId, SPECIES } from '../../data/combat/creatures';
 import { isDialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
@@ -18,6 +19,9 @@ import {
   arrival,
   doorAt,
   npcAt,
+  parseWilds,
+  wildAt,
+  type WildSpot,
   opposite,
   parseDoors,
   parseNpcs,
@@ -28,7 +32,9 @@ import {
 } from '../core/world/zone';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
+import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
+import { WORLD_SCENE } from './keys';
 import { emitZoneChange } from './zoneEvents';
 
 const TILE = 16;
@@ -46,8 +52,7 @@ const GLOW_DEPTH = 1;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
-/** Placeholder look for the bound familiar until creatures exist as data. */
-const FAMILIAR_SHEET: SheetKey = 'kappa';
+const FAMILIAR_SHEET: SheetKey = SPECIES[FAMILIAR].sheet;
 
 /** Ninja Adventure character sheets: one column per direction, walk cycle down rows 0–3. */
 const SHEET_COLUMNS = 4;
@@ -86,6 +91,9 @@ export class WorldScene extends Phaser.Scene {
   private talking = false;
   private npcs: Npc[] = [];
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
+  /** Wild creatures still standing in this zone; a beaten one leaves the map. */
+  private wilds: WildSpot[] = [];
+  private wildSprites = new Map<WildSpot, Phaser.GameObjects.Sprite>();
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
@@ -93,7 +101,7 @@ export class WorldScene extends Phaser.Scene {
   private glows: Phaser.GameObjects.Graphics | null = null;
 
   constructor() {
-    super('World');
+    super(WORLD_SCENE);
   }
 
   /** Phaser passes `{}` on the first start, the next zone on a restart. */
@@ -103,6 +111,8 @@ export class WorldScene extends Phaser.Scene {
     this.leaving = false;
     this.talking = false;
     this.npcSprites = new Map();
+    this.wilds = [];
+    this.wildSprites = new Map();
     this.clock = null;
     this.lanterns = [];
     this.glows = null;
@@ -138,15 +148,20 @@ export class WorldScene extends Phaser.Scene {
       if (!isSheetKey(npc.sheet)) throw new Error(`NPC "${npc.name}" has unknown sheet`);
       if (!isDialogueId(npc.dialogue)) throw new Error(`NPC "${npc.name}" has unknown dialogue`);
     }
+    this.wilds = parseWilds(objectsOf(map, 'wilds'), TILE);
+    for (const wild of this.wilds) {
+      if (!isSpeciesId(wild.species)) throw new Error(`Wild "${wild.name}" has unknown species`);
+    }
 
-    // An NPC stands on its tile: nobody walks through.
+    // An NPC or a wild creature stands on its tile: nobody walks through.
     const isBlocked = (x: number, y: number): boolean =>
       x < 0 ||
       y < 0 ||
       x >= map.width ||
       y >= map.height ||
       layers.some((layer) => collides(layer.getTileAt(x, y))) ||
-      npcAt(this.npcs, { x, y }) !== null;
+      npcAt(this.npcs, { x, y }) !== null ||
+      wildAt(this.wilds, { x, y }) !== null;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
@@ -188,12 +203,26 @@ export class WorldScene extends Phaser.Scene {
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
       this.npcSprites.set(npc, sprite);
     }
+    for (const wild of this.wilds) {
+      if (!isSpeciesId(wild.species)) continue;
+      const { x, y } = wild.tile;
+      const sheet = SPECIES[wild.species].sheet;
+      const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, sheet);
+      sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
+      this.wildSprites.set(wild, sprite);
+    }
     this.familiar = this.add.sprite(0, 0, FAMILIAR_SHEET, SHEET_COLUMN.down);
     this.player = this.add.sprite(0, 0, PLAYER_SHEET, SHEET_COLUMN.down);
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
 
-    const lit = [...layers, ...this.npcSprites.values(), this.familiar, this.player];
+    const lit = [
+      ...layers,
+      ...this.npcSprites.values(),
+      ...this.wildSprites.values(),
+      this.familiar,
+      this.player,
+    ];
     this.setUpLighting(map, lit);
 
     const camera = this.cameras.main;
@@ -212,7 +241,7 @@ export class WorldScene extends Phaser.Scene {
     // Player first: its new step feeds the familiar's trail this same frame.
     this.mover.update(seconds, free ? this.heldDirection() : null);
     this.follower.update(seconds);
-    if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.talkToFacedNpc();
+    if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.interact();
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
@@ -267,12 +296,20 @@ export class WorldScene extends Phaser.Scene {
     this.glows?.setAlpha(lanterns);
   }
 
-  /** Opens the dialogue of the NPC right in front of the player, if any; they turn to face. */
-  private talkToFacedNpc(): void {
+  /** Talks to, or fights, whoever stands right in front of the player. */
+  private interact(): void {
     const { position, facing } = this.mover;
     const here = { x: Math.round(position.x), y: Math.round(position.y) };
-    const npc = npcAt(this.npcs, tileInFront(here, facing));
-    if (npc === null || !isDialogueId(npc.dialogue)) return;
+    const front = tileInFront(here, facing);
+    const npc = npcAt(this.npcs, front);
+    if (npc !== null) this.talkTo(npc, facing);
+    const wild = wildAt(this.wilds, front);
+    if (wild !== null) this.fight(wild, facing);
+  }
+
+  /** Opens the NPC's dialogue; they turn to face the player. */
+  private talkTo(npc: Npc, facing: Direction): void {
+    if (!isDialogueId(npc.dialogue)) return;
 
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     this.talking = true;
@@ -281,6 +318,24 @@ export class WorldScene extends Phaser.Scene {
       .events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.talking = false));
     const start: DialogueStart = { id: npc.dialogue };
     this.scene.launch(DIALOGUE_SCENE, start);
+  }
+
+  /**
+   * Starts a fight with the wild creature, and pauses the world under it.
+   * On resume, a beaten creature leaves the map; after a loss it stays.
+   */
+  private fight(wild: WildSpot, facing: Direction): void {
+    if (!isSpeciesId(wild.species)) return;
+    this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
+      if (end?.outcome !== 'won') return;
+      this.wilds = this.wilds.filter((w) => w !== wild);
+      this.wildSprites.get(wild)?.destroy();
+      this.wildSprites.delete(wild);
+    });
+    const start: BattleStart = { wild: wild.species };
+    this.scene.launch(BATTLE_SCENE, start);
+    this.scene.pause();
   }
 
   /** Fades out, then restarts the scene on the zone the door leads to. */

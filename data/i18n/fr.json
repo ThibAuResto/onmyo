@@ -1,6 +1,8 @@
 {
   "npc": {
-    "sensei": { "name": "Sensei Hoshi" }
+    "sensei": {
+      "name": "Sensei Hoshi"
+    }
   },
   "dialogue": {
     "sensei": {
@@ -8,5 +10,39 @@
       "2": "Ton familier te suit déjà partout. C'est bon signe : il te fait confiance.",
       "3": "Prends soin de lui, et il prendra soin de toi. Va, maintenant !"
     }
+  },
+  "type": {
+    "fire": "Feu",
+    "water": "Eau",
+    "forest": "Forêt",
+    "wind": "Vent",
+    "rock": "Roche",
+    "spirit": "Esprit",
+    "light": "Lumière",
+    "darkness": "Ténèbres"
+  },
+  "attack": {
+    "waterJet": "Jet d'eau",
+    "shellBash": "Coup de carapace",
+    "bambooLash": "Fouet de bambou"
+  },
+  "battle": {
+    "appears": "Un {{name}} sauvage apparaît !",
+    "choose": "Que doit faire {{name}} ?",
+    "hp": "PV {{hp}}/{{max}}",
+    "gesture": {
+      "tap": "Appuie quand le curseur est dans la zone !",
+      "hold": "Maintiens, puis relâche dans la zone !"
+    },
+    "parry": "{{name}} attaque ! Pare quand le curseur est dans la zone !",
+    "uses": "{{name}} utilise {{attack}} !",
+    "amplified": "Amplifié !",
+    "missed": "Geste raté.",
+    "parried": "Paré !",
+    "strong": "C'est très efficace !",
+    "weak": "Ce n'est pas très efficace...",
+    "damage": "{{name}} perd {{damage}} PV.",
+    "won": "{{name}} est K.O. Victoire !",
+    "lost": "{{name}} est K.O. Tu bats en retraite..."
   }
 }

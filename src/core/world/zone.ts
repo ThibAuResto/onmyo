@@ -109,6 +109,42 @@ export function npcAt(npcs: readonly Npc[], tile: TilePoint): Npc | null {
   return npcs.find((npc) => npc.tile.x === tile.x && npc.tile.y === tile.y) ?? null;
 }
 
+/** A wild creature waiting on a tile: confirm while facing it starts a fight. */
+export interface WildSpot {
+  readonly name: string;
+  readonly tile: TilePoint;
+  readonly facing: Direction;
+  /** Id of its species. */
+  readonly species: string;
+}
+
+/**
+ * Wild creatures from a Tiled object layer: named points with a `species`
+ * string property, and an optional `facing` (down by default).
+ */
+export function parseWilds(objects: readonly unknown[], tileSize: number): WildSpot[] {
+  const names = new Set<string>();
+  return objects.map((raw) => {
+    const object = raw as TiledObject;
+    const name = typeof object.name === 'string' ? object.name : '';
+    if (name === '') throw new Error('A wild creature has no name');
+    if (names.has(name)) throw new Error(`Two wild creatures are named "${name}"`);
+    names.add(name);
+    const species = stringProperty(object, 'species');
+    if (species === null) throw new Error(`Wild creature "${name}" needs a "species" property`);
+    const facing = stringProperty(object, 'facing') ?? 'down';
+    if (!isDirection(facing)) {
+      throw new Error(`Wild creature "${name}" has facing "${facing}", not a direction`);
+    }
+    return { name, tile: tileOf(object, tileSize), facing, species };
+  });
+}
+
+/** The wild creature standing on a tile, or null. */
+export function wildAt(wilds: readonly WildSpot[], tile: TilePoint): WildSpot | null {
+  return wilds.find((w) => w.tile.x === tile.x && w.tile.y === tile.y) ?? null;
+}
+
 /** The tile right in front of someone on `tile` looking `facing`. */
 export function tileInFront(tile: TilePoint, facing: Direction): TilePoint {
   const step = STEP[facing];
