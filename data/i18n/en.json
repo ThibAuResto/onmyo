@@ -70,6 +70,7 @@
     "exported": "File exported.",
     "invalid": "Unreadable file: nothing changed.",
     "failed": "Saving failed.",
-    "here": "You are already playing this slot."
+    "here": "You are already playing this slot.",
+    "importConfirm": "Replace this game? Confirm again."
   }
 }

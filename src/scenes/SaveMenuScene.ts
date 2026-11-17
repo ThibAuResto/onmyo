@@ -49,6 +49,8 @@ export class SaveMenuScene extends Phaser.Scene {
   private status: string | null = null;
   /** True while a slot list, a write or a file picker is pending: input is ignored. */
   private busy = false;
+  /** Import replaces the current game: a first confirm asks, a second one imports. */
+  private importArmed = false;
   /** The `menu` press that opened the panel must not also close it. */
   private opening = true;
   private title!: Phaser.GameObjects.Text;
@@ -63,6 +65,7 @@ export class SaveMenuScene extends Phaser.Scene {
     this.status = null;
     this.opening = true;
     this.busy = true;
+    this.importArmed = false;
     this.cells = [];
   }
 
@@ -122,6 +125,7 @@ export class SaveMenuScene extends Phaser.Scene {
       if (this.actions.justPressed(move)) {
         this.cursor = moveInGrid(this.cursor, move, COLUMNS, ROWS);
         this.status = null;
+        this.importArmed = false;
         this.layout();
       }
     }
@@ -141,6 +145,12 @@ export class SaveMenuScene extends Phaser.Scene {
         this.run(() => this.exportFile());
         return;
       case 'import':
+        if (!this.importArmed) {
+          this.importArmed = true;
+          this.show('save.importConfirm');
+          return;
+        }
+        this.importArmed = false;
         this.run(() => this.importFile());
     }
   }
@@ -162,15 +172,16 @@ export class SaveMenuScene extends Phaser.Scene {
       .finally(() => (this.busy = false));
   }
 
-  /** The current game is already saved: play the other slot from a fresh page. */
+  /** Saves the current game, then plays the other slot from a fresh page. */
   private async switchTo(slot: Slot): Promise<void> {
-    await this.auto.save();
+    // Never leave a slot whose latest play could not be written.
+    if (!(await this.auto.save())) throw new Error('Save failed: slot not switched');
     await this.auto.saves.choose(slot);
     window.location.reload();
   }
 
   private async exportFile(): Promise<void> {
-    await this.auto.save();
+    if (!(await this.auto.save())) throw new Error('Save failed: nothing exported');
     const save = this.auto.current();
     const day = save.savedAt.slice(0, 10);
     downloadText(`onmyo-slot${this.auto.saves.slot}-${day}.json`, toFileText(save));

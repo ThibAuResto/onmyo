@@ -55,8 +55,14 @@ export function migrate(raw: Raw, version: number, steps: Migrations): Raw {
   while (current['version'] !== version) {
     const from = current['version'];
     const step = typeof from === 'number' ? steps[from] : undefined;
-    if (step === undefined) throw new SaveError(`No migration from save version ${String(from)}`);
+    if (typeof from !== 'number' || step === undefined) {
+      throw new SaveError(`No migration from save version ${String(from)}`);
+    }
     current = step(current);
+    // Each step moves exactly one version up: a step that forgets would loop forever.
+    if (current['version'] !== from + 1) {
+      throw new Error(`Migration from version ${from} must give version ${from + 1}`);
+    }
   }
   return current;
 }

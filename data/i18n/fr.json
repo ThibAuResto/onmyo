@@ -70,6 +70,7 @@
     "exported": "Fichier exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
-    "here": "Tu joues déjà cet emplacement."
+    "here": "Tu joues déjà cet emplacement.",
+    "importConfirm": "Remplacer cette partie ? Valide encore."
   }
 }

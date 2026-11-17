@@ -14,7 +14,7 @@ const REGISTRY_KEY = 'save';
  */
 export class AutoSave {
   /** Writes run one after the other, so the last one always lands last. */
-  private queue: Promise<void> = Promise.resolve();
+  private queue: Promise<boolean> = Promise.resolve(true);
 
   constructor(
     readonly saves: Saves,
@@ -29,12 +29,22 @@ export class AutoSave {
     return snapshot(this.progress, this.place, this.now());
   }
 
-  /** Writes the game now; resolves once written. A failed write is logged, not thrown. */
-  save(): Promise<void> {
+  /**
+   * Writes the game now. Resolves to true once written, false if the write
+   * failed: logged, not thrown, so play goes on; callers that must not lose
+   * the game (slot switch, export) check it.
+   */
+  save(): Promise<boolean> {
     const save = this.current();
-    this.queue = this.queue
-      .then(() => this.saves.write(save))
-      .catch((error: unknown) => console.error('Auto-save failed:', error));
+    this.queue = this.queue.then(() =>
+      this.saves.write(save).then(
+        () => true,
+        (error: unknown) => {
+          console.error('Auto-save failed:', error);
+          return false;
+        },
+      ),
+    );
     return this.queue;
   }
 }
@@ -54,17 +64,41 @@ export function installSave(game: Phaser.Game, saves: Saves, progress: Progress)
   return auto;
 }
 
+/** IndexedDB normally answers in milliseconds; past this, the game starts without it. */
+const OPEN_TIMEOUT_MS = 3000;
+
 /**
  * Reads the slots from IndexedDB before the game starts. If the browser
- * refuses it (some private modes), the game still runs, saved for this page only.
+ * refuses it (some private modes) or never answers, the game still runs,
+ * saved for this page only.
  */
-export async function openSaves(): Promise<Saves> {
+export async function openSaves(timeoutMs = OPEN_TIMEOUT_MS): Promise<Saves> {
   try {
-    return await Saves.open(await IndexedDbStore.open());
+    return await withTimeout(
+      IndexedDbStore.open().then((store) => Saves.open(store)),
+      timeoutMs,
+    );
   } catch (error) {
     console.warn('IndexedDB unavailable, saves will not survive a reload:', error);
     return Saves.open(new MemoryStore());
   }
+}
+
+/** Rejects if `promise` has not settled after `ms`. */
+export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`No answer after ${ms} ms`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
+  });
 }
 
 export function autoSaveOf(owner: { readonly registry: Phaser.Data.DataManager }): AutoSave {

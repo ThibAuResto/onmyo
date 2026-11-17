@@ -111,6 +111,11 @@ describe('migrate', () => {
     expect(migrate({ version: 3 }, 3, {})).toEqual({ version: 3 });
   });
 
+  it('fails loudly on a step that does not move one version up', () => {
+    const steps = { 1: (old: Record<string, unknown>) => ({ ...old, b: 'added' }) };
+    expect(() => migrate({ version: 1 }, 3, steps)).toThrow(/must give version 2/);
+  });
+
   it('refuses a version with no step to bring it up', () => {
     expect(() => migrate({ version: 1 }, 3, {})).toThrow(SaveError);
   });
