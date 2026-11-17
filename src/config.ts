@@ -3,6 +3,7 @@ import { FPS_LIMITS } from '../data/lighting';
 import { MAX_LIGHTS } from './core/lighting/lanterns';
 import { BattleScene } from './scenes/BattleScene';
 import { DialogueScene } from './scenes/DialogueScene';
+import { MusicScene } from './scenes/MusicScene';
 import { SaveMenuScene } from './scenes/SaveMenuScene';
 import { WorldScene } from './scenes/WorldScene';
 
@@ -32,6 +33,7 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
     // Scenes read actions from our input layer (src/input), never Phaser keys.
     input: { keyboard: false },
     // Later in the list draws on top: the dialogue box, the fight and the save menu over the world.
-    scene: [WorldScene, DialogueScene, BattleScene, SaveMenuScene],
+    // MusicScene draws nothing; it starts on its own and plays through every zone.
+    scene: [WorldScene, DialogueScene, BattleScene, SaveMenuScene, MusicScene],
   };
 }
