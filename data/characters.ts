@@ -6,6 +6,7 @@ export const SHEETS = {
   boy: 'assets/ninja/boy.png',
   kappa: 'assets/ninja/kappa.png',
   master: 'assets/ninja/master.png',
+  bamboo: 'assets/ninja/bamboo.png',
 } as const;
 
 export type SheetKey = keyof typeof SHEETS;

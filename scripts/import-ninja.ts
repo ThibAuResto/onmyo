@@ -27,6 +27,7 @@ const FILES: Record<string, string> = {
   'boy.png': 'Actor/Character/Boy/SpriteSheet.png',
   'kappa.png': 'Actor/Monster/KappaGreen/SpriteSheet.png',
   'master.png': 'Actor/Character/Master/SpriteSheet.png',
+  'bamboo.png': 'Actor/Monster/Bamboo/SpriteSheet.png',
   'dialog-box.png': 'Ui/Dialog/DialogueBoxSimple.png',
   'normal-font.ttf': 'Ui/Font/NormalFont.ttf',
 };

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FPS_LIMITS } from '../data/lighting';
 import { MAX_LIGHTS } from './core/lighting/lanterns';
+import { BattleScene } from './scenes/BattleScene';
 import { DialogueScene } from './scenes/DialogueScene';
 import { WorldScene } from './scenes/WorldScene';
 
@@ -29,7 +30,7 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
     },
     // Scenes read actions from our input layer (src/input), never Phaser keys.
     input: { keyboard: false },
-    // Later in the list draws on top: the dialogue box over the world.
-    scene: [WorldScene, DialogueScene],
+    // Later in the list draws on top: the dialogue box and the fight over the world.
+    scene: [WorldScene, DialogueScene, BattleScene],
   };
 }
