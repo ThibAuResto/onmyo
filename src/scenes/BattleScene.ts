@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
+import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
 import {
   ATTACKS,
   COMBAT_RULES,
@@ -8,13 +9,14 @@ import {
   type SpeciesId,
 } from '../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
-import { Battle, type Fighter, type Hit } from '../core/combat/Battle';
+import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
 import { GestureRun } from '../core/combat/GestureRun';
-import type { AttackDef, GestureDef } from '../core/combat/model';
+import type { AttackDef, CaptureMethod, GestureDef } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { progressOf } from '../progress/installProgress';
 import { WORLD_SCENE } from './keys';
 import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
 
@@ -27,7 +29,7 @@ export interface BattleStart {
 
 /** What the world gets back on `RESUME` once the fight is over. */
 export interface BattleEnd {
-  readonly outcome: 'won' | 'lost';
+  readonly outcome: 'won' | 'lost' | 'captured';
 }
 
 const TILE = 16;
@@ -48,6 +50,13 @@ const LINGER_MS = 450;
 /** HP bars drain at this pace instead of jumping. */
 const HP_PER_SECOND = 30;
 const HP_BAR = { width: 80, height: 4 };
+/** Under the wild creature's HP bar, once taming has begun. */
+const TRUST_BAR = { gap: 3, height: 3 };
+/** Spells sit in a second menu column, this far into the box. */
+const SPELL_COLUMN_X = 168;
+const MENU_ROW = 12;
+/** A bound creature darkens as it gives in. */
+const BOUND_TINT = 0x5a4a7a;
 const GESTURE_BAR = { x: 30, y: 148, width: 260, height: 8 };
 /** The hold bar spans this share past the end of its window. */
 const HOLD_BAR_SPAN = 1.3;
@@ -63,8 +72,19 @@ const COLORS = {
   success: 0xfff3a0,
   miss: 0x8c8c8c,
   cursor: 0xffffff,
+  trust: 0xf2a7c3,
 };
 const LIGHT_TEXT = '#fdf6e3';
+
+/** The type badge each capture spell wears: its alignment (GAME_DESIGN.md §6). */
+const SPELL_TYPE: Readonly<Record<CaptureMethod, TypeId>> = { tame: 'light', bind: 'darkness' };
+const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
+const COLUMNS = [0, 1] as const;
+
+/** One line of the menu: attacks in the left column, capture spells in the right one. */
+type MenuEntry =
+  | { kind: 'attack'; index: number; def: AttackDef; column: 0; row: number }
+  | { kind: 'spell'; method: CaptureMethod; column: 1; row: number };
 
 /** A line of the message box, looked up in the current language each frame. */
 type Line = (t: Translator) => string;
@@ -104,8 +124,11 @@ export class BattleScene extends Phaser.Scene {
   private playerInfo!: InfoTexts;
   private message!: Phaser.GameObjects.Text;
   private options: { name: Phaser.GameObjects.Text; type: Phaser.GameObjects.Text }[] = [];
-  /** The familiar's attacks, in menu order: fixed for the whole fight. */
-  private attacks: readonly AttackDef[] = [];
+  /** The familiar's attacks then the capture spells, in menu order: fixed for the whole fight. */
+  private entries: readonly MenuEntry[] = [];
+  /** Where each column's badges start, for one language and cursor position. */
+  private badgeX: { key: string; x: readonly [number, number] } | null = null;
+  private trustLabel!: Phaser.GameObjects.Text;
 
   constructor() {
     super(BATTLE_SCENE);
@@ -116,6 +139,7 @@ export class BattleScene extends Phaser.Scene {
     this.fading = true;
     this.cursor = 0;
     this.options = [];
+    this.badgeX = null;
   }
 
   preload(): void {
@@ -134,9 +158,11 @@ export class BattleScene extends Phaser.Scene {
     this.battle = new Battle({
       player: SPECIES[FAMILIAR],
       wild: SPECIES[this.wildId],
+      wildId: this.wildId,
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
+      capture: CAPTURE_RULES,
       random: Math.random,
     });
     this.shownHp = { player: this.battle.player.hp, wild: this.battle.wild.hp };
@@ -156,6 +182,7 @@ export class BattleScene extends Phaser.Scene {
     this.hud = this.add.graphics();
     this.wildInfo = this.info(12, 8);
     this.playerInfo = this.info(width - HP_BAR.width - 60, PLAYER_HOME.y);
+    this.trustLabel = this.add.text(0, 0, '', TEXT_STYLE).setVisible(false);
 
     const left = Math.round((width - BOX.width) / 2);
     this.add.image(left, boxTop, BOX.key).setOrigin(0);
@@ -164,11 +191,24 @@ export class BattleScene extends Phaser.Scene {
       ...TEXT_STYLE,
       wordWrap: { width: BOX.width - 2 * PAD },
     });
-    this.attacks = this.battle.playerAttacks;
-    this.options = this.attacks.map((_, i) => ({
-      name: this.add.text(left + PAD + 10, boxTop + PAD + 14 + i * 12, '', TEXT_STYLE),
-      type: this.add.text(0, boxTop + PAD + 14 + i * 12, '', { ...TEXT_STYLE, color: LIGHT_TEXT }),
-    }));
+    this.entries = [
+      ...this.battle.playerAttacks.map((def, index): MenuEntry => ({
+        kind: 'attack',
+        index,
+        def,
+        column: 0,
+        row: index,
+      })),
+      ...METHODS.map((method, row): MenuEntry => ({ kind: 'spell', method, column: 1, row })),
+    ];
+    this.options = this.entries.map((entry) => {
+      const x = left + PAD + 10 + entry.column * SPELL_COLUMN_X;
+      const y = boxTop + PAD + 14 + entry.row * MENU_ROW;
+      return {
+        name: this.add.text(x, y, '', TEXT_STYLE),
+        type: this.add.text(0, y, '', { ...TEXT_STYLE, color: LIGHT_TEXT }),
+      };
+    });
 
     const wildName = this.battle.wild.species.name;
     this.stage = {
@@ -198,19 +238,21 @@ export class BattleScene extends Phaser.Scene {
         if (confirm) stage.next();
         return;
       case 'menu': {
-        const count = this.options.length;
-        if (this.actions.justPressed('up')) this.cursor = (this.cursor + count - 1) % count;
-        if (this.actions.justPressed('down')) this.cursor = (this.cursor + 1) % count;
-        if (confirm) {
-          const attack = this.battle.choose(this.cursor);
-          this.stage = {
-            kind: 'attack',
-            run: new GestureRun(attack.gesture, {
-              heldAtStart: this.actions.isDown('confirm'),
-            }),
-            lingerMs: 0,
-          };
+        this.moveCursor();
+        const entry = this.entries[this.cursor];
+        if (!confirm || entry === undefined) return;
+        if (entry.kind === 'spell') {
+          this.afterCast(this.battle.cast(entry.method));
+          return;
         }
+        const attack = this.battle.choose(entry.index);
+        this.stage = {
+          kind: 'attack',
+          run: new GestureRun(attack.gesture, {
+            heldAtStart: this.actions.isDown('confirm'),
+          }),
+          lingerMs: 0,
+        };
         return;
       }
       case 'attack':
@@ -231,6 +273,57 @@ export class BattleScene extends Phaser.Scene {
 
   private toMenu(): void {
     this.stage = { kind: 'menu' };
+  }
+
+  /** Up and down within a column, left and right across, wrapping around. */
+  private moveCursor(): void {
+    const current = this.entries[this.cursor];
+    if (current === undefined) return;
+    const column = (c: number): MenuEntry[] => this.entries.filter((e) => e.column === c);
+    const find = (c: number, row: number): number => {
+      const entries = column(c);
+      const target = entries[Math.min(row, entries.length - 1)];
+      return target === undefined ? this.cursor : this.entries.indexOf(target);
+    };
+    const rows = column(current.column).length;
+    if (this.actions.justPressed('up')) {
+      this.cursor = find(current.column, (current.row + rows - 1) % rows);
+    }
+    if (this.actions.justPressed('down')) {
+      this.cursor = find(current.column, (current.row + 1) % rows);
+    }
+    if (this.actions.justPressed('left') || this.actions.justPressed('right')) {
+      this.cursor = find(1 - current.column, current.row);
+    }
+  }
+
+  /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
+  private afterCast(cast: Cast): void {
+    const name = this.battle.wild.species.name;
+    const spell = SPELLS[cast.method];
+    const lines: Line[] = [
+      (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+    ];
+    const bond = this.battle.bond;
+    if (cast.method === 'tame') {
+      lines.push((t) => t.t(bond !== null ? 'capture.tamed' : 'capture.trust', { name }));
+    } else {
+      lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));
+    }
+    if (bond !== null) {
+      progressOf(this).record(bond);
+      if (bond.method === 'bind') this.wildSprite.setTint(BOUND_TINT);
+      this.tweens.add({ targets: this.wildSprite, alpha: 0, duration: 600 });
+      this.stage = { kind: 'message', lines, next: () => this.finish('captured') };
+      return;
+    }
+    this.stage = {
+      kind: 'message',
+      lines,
+      next: () => {
+        this.stage = { kind: 'parry', run: new GestureRun(COMBAT_RULES.parryGesture), lingerMs: 0 };
+      },
+    };
   }
 
   /** Shows what a hit did, then moves on to the next phase of the fight. */
@@ -320,6 +413,7 @@ export class BattleScene extends Phaser.Scene {
     const boxHud = this.boxHud.clear();
     this.drawInfo(this.wildInfo, this.battle.wild, this.shownHp.wild);
     this.drawInfo(this.playerInfo, this.battle.player, this.shownHp.player);
+    this.drawTrust();
 
     const stage = this.stage;
     const inMenu = stage.kind === 'menu';
@@ -341,22 +435,65 @@ export class BattleScene extends Phaser.Scene {
     }
     showText(this.message, widenSpaces(text));
 
-    this.attacks.forEach((attack, i) => {
+    this.entries.forEach((entry, i) => {
       const option = this.options[i];
       if (option === undefined) return;
       const marker = i === this.cursor ? '> ' : '  ';
-      showText(option.name, widenSpaces(`${marker}${t.t(attack.name)}`));
+      const label = entry.kind === 'attack' ? entry.def.name : SPELLS[entry.method].name;
+      showText(option.name, widenSpaces(`${marker}${t.t(label)}`));
       option.name.setVisible(inMenu);
       option.type.setVisible(inMenu);
     });
-    // Badges line up after the widest name, whatever the language.
-    const badgeX = Math.max(...this.options.map((o) => o.name.x + Math.ceil(o.name.width))) + 8;
-    this.attacks.forEach((attack, i) => {
+    if (!inMenu) return;
+    const badgeX = this.measureBadgeX();
+    this.entries.forEach((entry, i) => {
       const option = this.options[i];
-      if (inMenu && option !== undefined) {
-        this.badge(boxHud, option.type, attack.type, badgeX, option.name.y);
+      if (option === undefined) return;
+      const x = badgeX[entry.column];
+      // A spell wears its alignment's kanji alone: the box has no room for the name.
+      if (entry.kind === 'attack') {
+        this.badge(boxHud, option.type, entry.def.type, x, option.name.y);
+      } else {
+        this.badge(boxHud, option.type, SPELL_TYPE[entry.method], x, option.name.y, true);
       }
     });
+  }
+
+  /**
+   * In each column, badges line up after the widest name, whatever the language.
+   * The names only change with the language or the cursor's marker: measured again only then.
+   */
+  private measureBadgeX(): readonly [number, number] {
+    const key = `${this.texts.locale}:${this.cursor}`;
+    if (this.badgeX?.key === key) return this.badgeX.x;
+    const [left, right] = COLUMNS.map((column) => {
+      const widths = this.entries.flatMap((entry, i) => {
+        const name = this.options[i]?.name;
+        return entry.column === column && name !== undefined
+          ? [name.x + Math.ceil(name.width)]
+          : [];
+      });
+      return Math.max(...widths) + 6;
+    });
+    const x: readonly [number, number] = [left ?? 0, right ?? 0];
+    this.badgeX = { key, x };
+    return x;
+  }
+
+  /** The wild creature's trust, under its HP bar, once taming has begun. */
+  private drawTrust(): void {
+    const { trust, trustGoal } = this.battle;
+    const label = this.trustLabel.setVisible(trust > 0);
+    if (trust === 0) return;
+    const x = this.wildInfo.name.x;
+    const y = this.wildInfo.name.y + 12 + HP_BAR.height + TRUST_BAR.gap;
+    this.hud.fillStyle(COLORS.barBack).fillRect(x, y, HP_BAR.width, TRUST_BAR.height);
+    this.hud
+      .fillStyle(COLORS.trust)
+      .fillRect(x, y, Math.round((HP_BAR.width * trust) / trustGoal), TRUST_BAR.height);
+    showText(label, widenSpaces(this.texts.t('capture.trustLabel')));
+    // 2 px lower than the HP text beside its bar, so the two lines do not touch.
+    label.setPosition(x + HP_BAR.width + 4, y - 1);
   }
 
   private drawInfo(info: InfoTexts, fighter: Fighter, shownHp: number): void {
@@ -377,16 +514,18 @@ export class BattleScene extends Phaser.Scene {
     info.hp.setPosition(x + HP_BAR.width + 4, y - 3);
   }
 
-  /** A type badge: its colour, its kanji and its name in the current language. */
+  /** A type badge: its colour, its kanji and, unless `kanjiOnly`, its name in the current language. */
   private badge(
     hud: Phaser.GameObjects.Graphics,
     text: Phaser.GameObjects.Text,
     type: string,
     x: number,
     y: number,
+    kanjiOnly = false,
   ): void {
     const def = TYPES[type as TypeId];
-    showText(text, widenSpaces(`${def.kanji} ${this.texts.t(def.name)}`));
+    const label = kanjiOnly ? def.kanji : `${def.kanji} ${this.texts.t(def.name)}`;
+    showText(text, widenSpaces(label));
     text.setPosition(x + 3, y);
     hud.fillStyle(def.color).fillRect(x, y, Math.ceil(text.width) + 6, 11);
   }

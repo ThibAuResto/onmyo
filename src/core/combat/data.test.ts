@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isSheetKey } from '../../../data/characters';
+import { CAPTURE_RULES, SPELLS } from '../../../data/combat/capture';
 import { ATTACKS, COMBAT_RULES, FAMILIAR, SPECIES } from '../../../data/combat/creatures';
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
@@ -19,6 +20,29 @@ describe('combat data', () => {
       }
       for (const attack of Object.values(ATTACKS)) expect(t.t(attack.name)).not.toBe(attack.name);
     }
+  });
+
+  it('names both capture spells in both languages, with one incantation for all', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      const t = new Translator(TEXTS, locale);
+      for (const spell of Object.values(SPELLS)) {
+        expect(t.t(spell.name)).not.toBe(spell.name);
+        // Plain letters: the pixel font has no macron (ū).
+        expect(spell.incantation).toMatch(/^[A-Za-z]+$/);
+      }
+    }
+  });
+
+  it('makes taming slower than binding, and their morale pull opposite', () => {
+    const { tame, bind, outcome } = CAPTURE_RULES;
+    // Binding takes one cast; taming takes several, even at its fastest.
+    expect(Math.ceil(tame.goal / tame.healthyGain)).toBeGreaterThan(1);
+    expect(tame.gain).toBeLessThanOrEqual(tame.healthyGain);
+    // Binding needs the creature weakened first.
+    expect(bind.maxHpShare).toBeLessThan(1);
+    expect(outcome.tame.morale).toBeGreaterThan(0);
+    expect(outcome.bind.morale).toBeLessThan(0);
+    expect(outcome.tame.loyalty).toBeGreaterThan(outcome.bind.loyalty);
   });
 
   it('only names known types in the chart', () => {

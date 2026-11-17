@@ -328,7 +328,7 @@ export class WorldScene extends Phaser.Scene {
   /**
    * Starts a fight with the wild creature: a white flash, a fade to black,
    * then the fight over the paused world. On resume, the map fades back in;
-   * a beaten creature has left it, after a loss it stays.
+   * a beaten or captured creature has left it, after a loss it stays.
    */
   private fight(wild: WildSpot, facing: Direction): void {
     if (!isSpeciesId(wild.species)) return;
@@ -340,7 +340,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
       this.fighting = false;
       camera.fadeIn(FADE_MS);
-      if (end?.outcome !== 'won') return;
+      if (end === undefined || end.outcome === 'lost') return;
       this.wilds = this.wilds.filter((w) => w !== wild);
       this.wildSprites.get(wild)?.destroy();
       this.wildSprites.delete(wild);
