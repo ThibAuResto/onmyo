@@ -199,9 +199,9 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 9.3 Audio
 - **Style** : japonisant (koto, shakuhachi, taiko) mêlé à des sonorités chiptune.
 - **Sources** : banques de sons libres de droits (CC0) et packs à licence commerciale. Ninja Adventure inclut déjà des sons et des musiques CC0.
-- **Test dans le Jalon 0** :
-  - un thème chiptune **composé en code** par Claude (Web Audio, MIDI ou tracker) : très léger, et 100 % à nous ;
-  - comparé à un thème **généré par Gemini**, en **vérifiant ses conditions d'usage commercial** avant toute publication.
+- **Musique : générée par Gemini** (décision du spike #13, [docs/spikes/13-chiptune-theme.md](docs/spikes/13-chiptune-theme.md)). Elle a battu à l'écoute un thème composé en code. Thème actuel : _Path of the Hidden Shrine_, joué en boucle avec un fondu enchaîné.
+  - **Usage commercial permis** par les conditions de Gemini, vérifiées par l'utilisateur. Revers : la musique n'est pas protégeable par droit d'auteur.
+  - Chaque morceau est chargé à la demande, avec ses points de boucle en données.
 - **Bruitages** : générés de façon procédurale (style sfxr).
 
 ---
