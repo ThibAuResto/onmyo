@@ -30,7 +30,6 @@ const FILES: Record<string, string> = {
   'master.png': 'Actor/Character/Master/SpriteSheet.png',
   'bamboo.png': 'Actor/Monster/Bamboo/SpriteSheet.png',
   'dialog-box.png': 'Ui/Dialog/DialogueBoxSimple.png',
-  'normal-font.ttf': 'Ui/Font/NormalFont.ttf',
 };
 
 /** PNGs copied as they are, not trimmed to whole tiles. */

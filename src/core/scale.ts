@@ -1,3 +1,15 @@
+/** A width and a height, in pixels. */
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A rectangle on the canvas, in device pixels. */
+export interface Rect extends Size {
+  readonly x: number;
+  readonly y: number;
+}
+
 /**
  * Largest whole-number zoom at which a base resolution fits a viewport.
  * Never below 1: on a tiny viewport the game overflows instead of blurring.
@@ -13,4 +25,69 @@ export function integerZoom(
   }
   const fit = Math.min(viewportWidth / baseWidth, viewportHeight / baseHeight);
   return Math.max(1, Math.floor(fit));
+}
+
+/**
+ * The canvas in device pixels for a window measured in CSS pixels: on a 4K
+ * screen at 150 % scaling, the browser says 2560 wide, the screen has 3840.
+ */
+export function canvasSize(cssWidth: number, cssHeight: number, pixelRatio: number): Size {
+  return {
+    width: Math.round(cssWidth * pixelRatio),
+    height: Math.round(cssHeight * pixelRatio),
+  };
+}
+
+/** Top-left corner of a box centred at the bottom of `room`, `margin` above its edge, on whole pixels. */
+export function bottomCentre(room: Size, box: Size, margin: number): { left: number; top: number } {
+  return {
+    left: Math.round((room.width - box.width) / 2),
+    top: Math.round(room.height - box.height - margin),
+  };
+}
+
+/** Where the world and the interface sit on the canvas (ADR 0005). */
+export interface ScreenLayout {
+  /** Device pixels per world pixel: a whole number, so the pixel art stays sharp. */
+  readonly worldZoom: number;
+  /** Device pixels per interface pixel: a whole number too, so the pixel font stays sharp. */
+  readonly uiZoom: number;
+  /** The world's frame, centred on the canvas; the interface draws in it too. */
+  readonly viewport: Rect;
+  /** The interface's room in interface pixels: about its reference size, never under 2/3 of it. */
+  readonly ui: Size;
+}
+
+/**
+ * The world keeps its frame (`base`, at the largest whole zoom). The interface
+ * gets the whole zoom nearest to fitting its reference size in that frame, so
+ * it stays finer than the world on large screens.
+ */
+export function screenLayout(
+  canvasWidth: number,
+  canvasHeight: number,
+  base: Size,
+  uiReference: Size,
+): ScreenLayout {
+  const worldZoom = integerZoom(canvasWidth, canvasHeight, base.width, base.height);
+  const width = base.width * worldZoom;
+  const height = base.height * worldZoom;
+  if (uiReference.width <= 0 || uiReference.height <= 0) {
+    throw new RangeError('Interface reference must be positive');
+  }
+  // Nearest, not floor: a 960×540 frame gets ×2 (480×270 left, room enough
+  // for the 316 px box) rather than ×1 and a font a third of a world pixel.
+  const fit = Math.min(width / uiReference.width, height / uiReference.height);
+  const uiZoom = Math.max(1, Math.round(fit));
+  return {
+    worldZoom,
+    uiZoom,
+    viewport: {
+      x: Math.floor((canvasWidth - width) / 2),
+      y: Math.floor((canvasHeight - height) / 2),
+      width,
+      height,
+    },
+    ui: { width: width / uiZoom, height: height / uiZoom },
+  };
 }

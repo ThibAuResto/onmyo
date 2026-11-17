@@ -9,11 +9,12 @@ import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { SaveError, toFileText } from '../core/save/saveFormat';
 import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
-import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
+import { BOX, boxAt, preloadPixelUi, showText, TEXT_STYLE } from './pixelText';
+import { fitUiCamera, onScreenResize } from './screen';
 
 export const SAVE_MENU_SCENE = 'SaveMenu';
 
-/** Space between the box edge and the text, in game pixels. */
+/** Space between the box edge and the text, in interface pixels. */
 const PAD = 8;
 const ROW_HEIGHT = 11;
 /** The right column (export, import, close) starts this far into the box. */
@@ -80,18 +81,24 @@ export class SaveMenuScene extends Phaser.Scene {
     this.auto = autoSaveOf(this);
     this.cursor = { column: 0, row: SLOTS.indexOf(this.auto.saves.slot) };
 
-    const { width, height } = this.scale.gameSize;
-    const left = Math.round((width - BOX.width) / 2);
-    const top = height - BOX.height - 2;
-    this.add.image(left, top, BOX.key).setOrigin(0);
-    this.title = this.add.text(left + PAD, top + PAD - 2, '', TEXT_STYLE);
+    // Interface pixels, in a box that follows the bottom of the screen.
+    const panel = this.add.container();
+    this.title = this.add.text(PAD, PAD - 2, '', TEXT_STYLE);
+    panel.add([this.add.image(0, 0, BOX.key).setOrigin(0), this.title]);
     for (let column = 0; column < COLUMNS; column++) {
       for (let row = 0; row < ROWS; row++) {
-        const x = left + PAD + (column === 0 ? 0 : RIGHT_COLUMN_X);
-        const y = top + PAD - 2 + (row + 1) * ROW_HEIGHT;
-        this.cells.push(this.add.text(x, y, '', TEXT_STYLE));
+        const x = PAD + (column === 0 ? 0 : RIGHT_COLUMN_X);
+        const y = PAD - 2 + (row + 1) * ROW_HEIGHT;
+        const cell = this.add.text(x, y, '', TEXT_STYLE);
+        this.cells.push(cell);
+        panel.add(cell);
       }
     }
+    onScreenResize(this, (layout) => {
+      fitUiCamera(this.cameras.main, layout);
+      const { left, top } = boxAt(layout.ui);
+      panel.setPosition(left, top);
+    });
 
     const unsubscribe = this.texts.onChange(() => this.layout());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, unsubscribe);
@@ -207,12 +214,12 @@ export class SaveMenuScene extends Phaser.Scene {
     const t = this.texts;
     const title =
       this.status !== null ? t.t(this.status) : t.t('save.title', { n: this.auto.saves.slot });
-    showText(this.title, widenSpaces(title));
+    showText(this.title, title);
     this.cells.forEach((cell, index) => {
       const at = { column: Math.floor(index / ROWS), row: index % ROWS };
       const selected = at.column === this.cursor.column && at.row === this.cursor.row;
       const label = this.label(entryAt(at));
-      showText(cell, widenSpaces(`${selected ? '>' : ' '} ${label}`));
+      showText(cell, `${selected ? '>' : ' '} ${label}`);
     });
   }
 

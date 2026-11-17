@@ -7,6 +7,8 @@ import { FpsStats } from '../core/perf/FpsStats';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { progressOf } from '../progress/installProgress';
+import { LINE_SPACING, loadFont, TEXT_STYLE } from './pixelText';
+import { fitUiCamera, onScreenResize } from './screen';
 
 export const DEBUG_SCENE = 'Debug';
 
@@ -14,7 +16,6 @@ export const DEBUG_SCENE = 'Debug';
 const FPS_WINDOW_MS = 5000;
 /** How often the overlay text is rewritten (ms): often enough to read, not every frame. */
 const REFRESH_MS = 250;
-const FONT = { key: 'normal-font', url: 'assets/ninja/normal-font.ttf' };
 
 /**
  * Developer overlay, only with `?debug` in the URL: fps (average and slowest
@@ -34,20 +35,26 @@ export class DebugScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Same font as the dialogue box; Phaser keeps fonts in document.fonts, not a cache.
-    const loaded = [...document.fonts].some((face) => face.family === FONT.key);
-    if (!loaded) this.load.font(FONT.key, FONT.url, 'truetype');
+    // Same font as the dialogue box.
+    loadFont(this);
   }
 
   create(): void {
     this.actions = actionsOf(this);
     this.clock = dayClockOf(this);
-    this.text = this.add.text(2, 1, '', {
-      fontFamily: FONT.key,
-      fontSize: '9px',
-      color: '#ffffff',
-      backgroundColor: '#000000a0',
-      padding: { x: 2, y: 1 },
+    // Top-right corner, lines packed: the battle HUD fills the top-left.
+    this.text = this.add
+      .text(0, 1, '', {
+        ...TEXT_STYLE,
+        color: '#ffffff',
+        backgroundColor: '#000000a0',
+        padding: { x: 2, y: 1 },
+      })
+      .setLineSpacing(LINE_SPACING)
+      .setOrigin(1, 0);
+    onScreenResize(this, (layout) => {
+      fitUiCamera(this.cameras.main, layout);
+      this.text.setX(Math.floor(layout.ui.width) - 2);
     });
     this.refresh();
   }
