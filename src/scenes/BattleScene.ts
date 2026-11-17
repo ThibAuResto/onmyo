@@ -203,7 +203,13 @@ export class BattleScene extends Phaser.Scene {
         if (this.actions.justPressed('down')) this.cursor = (this.cursor + 1) % count;
         if (confirm) {
           const attack = this.battle.choose(this.cursor);
-          this.stage = { kind: 'attack', run: new GestureRun(attack.gesture), lingerMs: 0 };
+          this.stage = {
+            kind: 'attack',
+            run: new GestureRun(attack.gesture, {
+              heldAtStart: this.actions.isDown('confirm'),
+            }),
+            lingerMs: 0,
+          };
         }
         return;
       }
