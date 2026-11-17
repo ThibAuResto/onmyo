@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BASE_HEIGHT, BASE_WIDTH, createGameConfig } from './config';
 import { integerZoom } from './core/scale';
+import { installI18n } from './i18n/installI18n';
 import { installInput } from './input/installInput';
 
 const currentZoom = (): number =>
@@ -8,6 +9,8 @@ const currentZoom = (): number =>
 
 const game = new Phaser.Game(createGameConfig(currentZoom()));
 installInput(game);
+// After the input: the language toggle reads this frame's actions.
+installI18n(game);
 
 window.addEventListener('resize', () => {
   const zoom = currentZoom();

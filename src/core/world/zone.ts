@@ -68,6 +68,65 @@ export function parseSpawns(objects: readonly unknown[], tileSize: number): Map<
   return spawns;
 }
 
+/** Someone standing on a tile, who talks when the player faces them and confirms. */
+export interface Npc {
+  readonly name: string;
+  readonly tile: TilePoint;
+  readonly facing: Direction;
+  /** Texture key of their character sheet. */
+  readonly sheet: string;
+  /** Id of the dialogue they say. */
+  readonly dialogue: string;
+}
+
+/**
+ * NPCs from a Tiled object layer: named points with `sheet` and `dialogue`
+ * string properties, and an optional `facing` (down by default).
+ */
+export function parseNpcs(objects: readonly unknown[], tileSize: number): Npc[] {
+  const names = new Set<string>();
+  return objects.map((raw) => {
+    const object = raw as TiledObject;
+    const name = typeof object.name === 'string' ? object.name : '';
+    if (name === '') throw new Error('An NPC has no name');
+    if (names.has(name)) throw new Error(`Two NPCs are named "${name}"`);
+    names.add(name);
+    const sheet = stringProperty(object, 'sheet');
+    const dialogue = stringProperty(object, 'dialogue');
+    if (sheet === null || dialogue === null) {
+      throw new Error(`NPC "${name}" needs "sheet" and "dialogue" string properties`);
+    }
+    const facing = stringProperty(object, 'facing') ?? 'down';
+    if (!isDirection(facing)) {
+      throw new Error(`NPC "${name}" has facing "${facing}", not a direction`);
+    }
+    return { name, tile: tileOf(object, tileSize), facing, sheet, dialogue };
+  });
+}
+
+/** The NPC standing on a tile, or null. */
+export function npcAt(npcs: readonly Npc[], tile: TilePoint): Npc | null {
+  return npcs.find((npc) => npc.tile.x === tile.x && npc.tile.y === tile.y) ?? null;
+}
+
+/** The tile right in front of someone on `tile` looking `facing`. */
+export function tileInFront(tile: TilePoint, facing: Direction): TilePoint {
+  const step = STEP[facing];
+  return { x: tile.x + step.x, y: tile.y + step.y };
+}
+
+/** The way to look to face someone who looks `facing` at you. */
+export function opposite(facing: Direction): Direction {
+  return OPPOSITE[facing];
+}
+
+const OPPOSITE: Record<Direction, Direction> = {
+  up: 'down',
+  down: 'up',
+  left: 'right',
+  right: 'left',
+};
+
 function isDirection(value: string): value is Direction {
   return Object.hasOwn(STEP, value);
 }

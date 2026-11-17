@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
-import { doorAt, parseDoors, parseSpawns, tilesOf } from './zone';
+import { isSheetKey } from '../../../data/characters';
+import { isDialogueId } from '../../../data/dialogues';
+import { doorAt, parseDoors, parseNpcs, parseSpawns, tilesOf } from './zone';
 
 const TILE = 16;
 /** Tiled stores flip flags in the top bits of a gid. */
@@ -47,6 +49,7 @@ function load(zone: ZoneKey) {
     tilesets: map.tilesets.map((t) => t.name),
     doors: parseDoors(objects('doors'), TILE),
     spawns: parseSpawns(objects('spawns'), TILE),
+    npcs: parseNpcs(objects('npcs'), TILE),
     isBlocked,
   };
 }
@@ -83,6 +86,19 @@ describe('zone maps', () => {
     }
     for (const [name, { tile }] of spawns) {
       expect(isBlocked(tile.x, tile.y), `spawn "${name}"`).toBe(false);
+    }
+  });
+
+  it.each(zones)('%s has NPCs that look and talk, out of the way', (zone) => {
+    const { doors, spawns, npcs, isBlocked } = load(zone);
+    const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
+    for (const { name, tile, sheet, dialogue } of npcs) {
+      expect(isSheetKey(sheet), `NPC "${name}" sheet "${sheet}"`).toBe(true);
+      expect(isDialogueId(dialogue), `NPC "${name}" dialogue "${dialogue}"`).toBe(true);
+      // An NPC blocks its tile: on a door or a spawn, it would wall the player in.
+      expect(isBlocked(tile.x, tile.y), `NPC "${name}" on a blocked tile`).toBe(false);
+      expect(doorAt(doors, tile), `NPC "${name}" on a door`).toBeNull();
+      expect(spawnTiles, `NPC "${name}" on a spawn`).not.toContain(`${tile.x},${tile.y}`);
     }
   });
 });

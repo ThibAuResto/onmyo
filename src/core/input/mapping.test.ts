@@ -11,6 +11,7 @@ const full = {
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
   menu: ['Tab'],
+  language: ['KeyL'],
 };
 
 describe('parseMapping', () => {
