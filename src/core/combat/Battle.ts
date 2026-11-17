@@ -24,14 +24,16 @@ export interface BattleSetup {
   readonly random: () => number;
 }
 
-/** What one capture spell did. */
+/**
+ * What one capture spell did. Whether it captured is the battle's state:
+ * `phase === 'captured'`, with its `bond`.
+ */
 export interface Cast {
   readonly method: CaptureMethod;
   /** Taming always reaches the creature; a binding may not hold. */
   readonly held: boolean;
   /** The wild creature's trust after the cast. */
   readonly trust: number;
-  readonly captured: boolean;
 }
 
 export interface Fighter {
@@ -155,7 +157,7 @@ export class Battle {
     } else {
       this.strikeBack();
     }
-    return { method, held, trust: this.trusted, captured: done };
+    return { method, held, trust: this.trusted };
   }
 
   /** The wild creature picks its attack; the player's parry comes next. */

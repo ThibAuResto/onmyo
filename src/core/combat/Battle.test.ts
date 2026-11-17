@@ -143,13 +143,13 @@ describe('Battle capture', () => {
   it('tames over several turns: trust grows, the wild creature strikes back meanwhile', () => {
     const battle = new Battle(setup());
     const first = battle.cast('tame');
-    expect(first).toMatchObject({ method: 'tame', held: true, trust: 50, captured: false });
+    expect(first).toEqual({ method: 'tame', held: true, trust: 50 });
     expect(battle.trust).toBe(50);
     expect(battle.phase).toBe('defend');
+    expect(battle.bond).toBeNull();
     battle.resolveDefense('success');
 
-    const second = battle.cast('tame');
-    expect(second).toMatchObject({ trust: 100, captured: true });
+    expect(battle.cast('tame').trust).toBe(100);
     expect(battle.phase).toBe('captured');
     expect(battle.bond).toMatchObject({ species: 'wild', method: 'tame', morale: 10 });
   });
@@ -171,13 +171,14 @@ describe('Battle capture', () => {
       battle.cast('tame');
       battle.resolveDefense('success');
     }
-    expect(battle.cast('tame')).toMatchObject({ trust: 100, captured: true });
+    expect(battle.cast('tame').trust).toBe(100);
     expect(battle.trust).toBe(100);
+    expect(battle.phase).toBe('captured');
   });
 
   it('fails to bind a creature still strong, and loses the turn', () => {
     const battle = new Battle(setup());
-    expect(battle.cast('bind')).toMatchObject({ method: 'bind', held: false, captured: false });
+    expect(battle.cast('bind')).toEqual({ method: 'bind', held: false, trust: 0 });
     expect(battle.phase).toBe('defend');
     expect(battle.bond).toBeNull();
   });
@@ -187,7 +188,7 @@ describe('Battle capture', () => {
     battle.choose(1);
     battle.resolveAttack('success'); // 25 → 10 HP, under half
     battle.resolveDefense('success');
-    expect(battle.cast('bind')).toMatchObject({ held: true, captured: true });
+    expect(battle.cast('bind').held).toBe(true);
     expect(battle.phase).toBe('captured');
     expect(battle.bond).toMatchObject({ method: 'bind', morale: -10, mayTurnDark: true });
   });

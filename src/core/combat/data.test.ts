@@ -35,7 +35,10 @@ describe('combat data', () => {
 
   it('makes taming slower than binding, and their morale pull opposite', () => {
     const { tame, bind, outcome } = CAPTURE_RULES;
-    expect(tame.healthyGain).toBeLessThan(tame.goal);
+    // Binding takes one cast; taming takes several, even at its fastest.
+    expect(Math.ceil(tame.goal / tame.healthyGain)).toBeGreaterThan(1);
+    expect(tame.gain).toBeLessThanOrEqual(tame.healthyGain);
+    // Binding needs the creature weakened first.
     expect(bind.maxHpShare).toBeLessThan(1);
     expect(outcome.tame.morale).toBeGreaterThan(0);
     expect(outcome.bind.morale).toBeLessThan(0);

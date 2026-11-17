@@ -16,7 +16,7 @@ import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
-import { progressOf, recordBond } from '../progress/installProgress';
+import { progressOf } from '../progress/installProgress';
 import { WORLD_SCENE } from './keys';
 import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
 
@@ -74,15 +74,17 @@ const COLORS = {
   cursor: 0xffffff,
   trust: 0xf2a7c3,
 };
+const LIGHT_TEXT = '#fdf6e3';
+
 /** The type badge each capture spell wears: its alignment (GAME_DESIGN.md §6). */
 const SPELL_TYPE: Readonly<Record<CaptureMethod, TypeId>> = { tame: 'light', bind: 'darkness' };
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
+const COLUMNS = [0, 1] as const;
 
 /** One line of the menu: attacks in the left column, capture spells in the right one. */
 type MenuEntry =
   | { kind: 'attack'; index: number; def: AttackDef; column: 0; row: number }
   | { kind: 'spell'; method: CaptureMethod; column: 1; row: number };
-const LIGHT_TEXT = '#fdf6e3';
 
 /** A line of the message box, looked up in the current language each frame. */
 type Line = (t: Translator) => string;
@@ -124,6 +126,8 @@ export class BattleScene extends Phaser.Scene {
   private options: { name: Phaser.GameObjects.Text; type: Phaser.GameObjects.Text }[] = [];
   /** The familiar's attacks then the capture spells, in menu order: fixed for the whole fight. */
   private entries: readonly MenuEntry[] = [];
+  /** Where each column's badges start, for one language and cursor position. */
+  private badgeX: { key: string; x: readonly [number, number] } | null = null;
   private trustLabel!: Phaser.GameObjects.Text;
 
   constructor() {
@@ -135,6 +139,7 @@ export class BattleScene extends Phaser.Scene {
     this.fading = true;
     this.cursor = 0;
     this.options = [];
+    this.badgeX = null;
   }
 
   preload(): void {
@@ -299,14 +304,14 @@ export class BattleScene extends Phaser.Scene {
     const lines: Line[] = [
       (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
     ];
+    const bond = this.battle.bond;
     if (cast.method === 'tame') {
-      lines.push((t) => t.t(cast.captured ? 'capture.tamed' : 'capture.trust', { name }));
+      lines.push((t) => t.t(bond !== null ? 'capture.tamed' : 'capture.trust', { name }));
     } else {
       lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));
     }
-    const bond = this.battle.bond;
     if (bond !== null) {
-      recordBond(progressOf(this), bond);
+      progressOf(this).record(bond);
       if (bond.method === 'bind') this.wildSprite.setTint(BOUND_TINT);
       this.tweens.add({ targets: this.wildSprite, alpha: 0, duration: 600 });
       this.stage = { kind: 'message', lines, next: () => this.finish('captured') };
@@ -440,23 +445,39 @@ export class BattleScene extends Phaser.Scene {
       option.type.setVisible(inMenu);
     });
     if (!inMenu) return;
-    // In each column, badges line up after the widest name, whatever the language.
-    for (const column of [0, 1]) {
-      const inColumn = this.entries.flatMap((entry, i) => {
-        const option = this.options[i];
-        return entry.column === column && option !== undefined ? [{ entry, option }] : [];
-      });
-      const badgeX =
-        Math.max(...inColumn.map(({ option }) => option.name.x + Math.ceil(option.name.width))) + 6;
-      for (const { entry, option } of inColumn) {
-        // A spell wears its alignment's kanji alone: the box has no room for the name.
-        if (entry.kind === 'attack') {
-          this.badge(boxHud, option.type, entry.def.type, badgeX, option.name.y);
-        } else {
-          this.badge(boxHud, option.type, SPELL_TYPE[entry.method], badgeX, option.name.y, true);
-        }
+    const badgeX = this.measureBadgeX();
+    this.entries.forEach((entry, i) => {
+      const option = this.options[i];
+      if (option === undefined) return;
+      const x = badgeX[entry.column];
+      // A spell wears its alignment's kanji alone: the box has no room for the name.
+      if (entry.kind === 'attack') {
+        this.badge(boxHud, option.type, entry.def.type, x, option.name.y);
+      } else {
+        this.badge(boxHud, option.type, SPELL_TYPE[entry.method], x, option.name.y, true);
       }
-    }
+    });
+  }
+
+  /**
+   * In each column, badges line up after the widest name, whatever the language.
+   * The names only change with the language or the cursor's marker: measured again only then.
+   */
+  private measureBadgeX(): readonly [number, number] {
+    const key = `${this.texts.locale}:${this.cursor}`;
+    if (this.badgeX?.key === key) return this.badgeX.x;
+    const [left, right] = COLUMNS.map((column) => {
+      const widths = this.entries.flatMap((entry, i) => {
+        const name = this.options[i]?.name;
+        return entry.column === column && name !== undefined
+          ? [name.x + Math.ceil(name.width)]
+          : [];
+      });
+      return Math.max(...widths) + 6;
+    });
+    const x: readonly [number, number] = [left ?? 0, right ?? 0];
+    this.badgeX = { key, x };
+    return x;
   }
 
   /** The wild creature's trust, under its HP bar, once taming has begun. */
