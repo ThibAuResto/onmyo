@@ -41,6 +41,8 @@ const PLAYER_HOME = { x: 84, y: 90 };
 /** Share of the way to the familiar the wild creature lunges before its hit lands. */
 const LUNGE = 0.6;
 const PAD = 8;
+/** Fade in from black when the fight opens, and out to black when it ends, in ms. */
+const FADE_MS = 250;
 /** How long a finished gesture stays on screen, showing how it went. */
 const LINGER_MS = 450;
 /** HP bars drain at this pace instead of jumping. */
@@ -85,8 +87,11 @@ export class BattleScene extends Phaser.Scene {
   private wildId!: SpeciesId;
   private stage: Stage = { kind: 'menu' };
   private cursor = 0;
-  /** The input that started the fight must not also act in it. */
-  private opening = true;
+  /**
+   * True while the fight fades in or out: input is ignored, so the confirm
+   * that started the fight does not also act in it, nor one pressed while it ends.
+   */
+  private fading = true;
   /** HP as the bars show them, catching up with the real HP. */
   private shownHp = { player: 0, wild: 0 };
 
@@ -108,7 +113,7 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: BattleStart): void {
     this.wildId = data.wild;
-    this.opening = true;
+    this.fading = true;
     this.cursor = 0;
     this.options = [];
   }
@@ -172,14 +177,14 @@ export class BattleScene extends Phaser.Scene {
       next: () => this.toMenu(),
     };
     this.draw();
+
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => (this.fading = false));
+    camera.fadeIn(FADE_MS);
   }
 
   override update(_time: number, delta: number): void {
-    if (this.opening) {
-      this.opening = false;
-    } else {
-      this.step(delta);
-    }
+    if (!this.fading) this.step(delta);
     this.drainHp(delta);
     this.draw();
   }
@@ -264,10 +269,16 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** Fades to black, then hands the world its outcome. */
   private finish(outcome: BattleEnd['outcome']): void {
-    const end: BattleEnd = { outcome };
-    this.scene.resume(WORLD_SCENE, end);
-    this.scene.stop();
+    this.fading = true;
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      const end: BattleEnd = { outcome };
+      this.scene.resume(WORLD_SCENE, end);
+      this.scene.stop();
+    });
+    camera.fade(FADE_MS, 0, 0, 0, true);
   }
 
   /**

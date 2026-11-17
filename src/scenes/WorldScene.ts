@@ -41,6 +41,8 @@ const TILE = 16;
 const WALK_TILES_PER_SECOND = 4;
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
 const FADE_MS = 250;
+/** White flash on the map when a fight starts, before its fade to black, in ms. */
+const FIGHT_FLASH_MS = 200;
 const WALK_FPS = 8;
 /**
  * Lantern height over the ground, as a share of its radius. Our art has no
@@ -89,6 +91,8 @@ export class WorldScene extends Phaser.Scene {
   private leaving = false;
   /** True while a dialogue box is open: the player stands still. */
   private talking = false;
+  /** True from the moment a fight starts until the world is back: the player stands still. */
+  private fighting = false;
   private npcs: Npc[] = [];
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
   /** Wild creatures still standing in this zone; a beaten one leaves the map. */
@@ -110,6 +114,7 @@ export class WorldScene extends Phaser.Scene {
     this.entry = { zone, spawn, viaDoor };
     this.leaving = false;
     this.talking = false;
+    this.fighting = false;
     this.npcSprites = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
@@ -237,7 +242,7 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
-    const free = !this.leaving && !this.talking;
+    const free = !this.leaving && !this.talking && !this.fighting;
     // Player first: its new step feeds the familiar's trail this same frame.
     this.mover.update(seconds, free ? this.heldDirection() : null);
     this.follower.update(seconds);
@@ -321,21 +326,34 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Starts a fight with the wild creature, and pauses the world under it.
-   * On resume, a beaten creature leaves the map; after a loss it stays.
+   * Starts a fight with the wild creature: a white flash, a fade to black,
+   * then the fight over the paused world. On resume, the map fades back in;
+   * a beaten creature has left it, after a loss it stays.
    */
   private fight(wild: WildSpot, facing: Direction): void {
     if (!isSpeciesId(wild.species)) return;
+    const species = wild.species;
     this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    this.fighting = true;
+    const camera = this.cameras.main;
+
     this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
+      this.fighting = false;
+      camera.fadeIn(FADE_MS);
       if (end?.outcome !== 'won') return;
       this.wilds = this.wilds.filter((w) => w !== wild);
       this.wildSprites.get(wild)?.destroy();
       this.wildSprites.delete(wild);
     });
-    const start: BattleStart = { wild: wild.species };
-    this.scene.launch(BATTLE_SCENE, start);
-    this.scene.pause();
+    camera.once(Phaser.Cameras.Scene2D.Events.FLASH_COMPLETE, () => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        const start: BattleStart = { wild: species };
+        this.scene.launch(BATTLE_SCENE, start);
+        this.scene.pause();
+      });
+      camera.fade(FADE_MS, 0, 0, 0, true);
+    });
+    camera.flash(FIGHT_FLASH_MS, 255, 255, 255, true);
   }
 
   /** Fades out, then restarts the scene on the zone the door leads to. */
