@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { isSheetKey } from '../../../data/characters';
 import { isDialogueId } from '../../../data/dialogues';
+import { LANTERN_DEFAULTS } from '../../../data/lighting';
+import { parseGlows } from '../lighting/glows';
+import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { doorAt, parseDoors, parseNpcs, parseSpawns, tilesOf } from './zone';
 
 const TILE = 16;
@@ -10,6 +13,7 @@ const GID_MASK = 0x1fffffff;
 
 interface TiledMap {
   width: number;
+  height: number;
   tilesets: {
     name: string;
     firstgid: number;
@@ -50,6 +54,9 @@ function load(zone: ZoneKey) {
     doors: parseDoors(objects('doors'), TILE),
     spawns: parseSpawns(objects('spawns'), TILE),
     npcs: parseNpcs(objects('npcs'), TILE),
+    lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
+    glows: parseGlows(objects('windows')),
+    size: { width: map.width * TILE, height: map.height * TILE },
     isBlocked,
   };
 }
@@ -99,6 +106,20 @@ describe('zone maps', () => {
       expect(isBlocked(tile.x, tile.y), `NPC "${name}" on a blocked tile`).toBe(false);
       expect(doorAt(doors, tile), `NPC "${name}" on a door`).toBeNull();
       expect(spawnTiles, `NPC "${name}" on a spawn`).not.toContain(`${tile.x},${tile.y}`);
+    }
+  });
+
+  it.each(zones)('%s has its lanterns on the map, within the light budget', (zone) => {
+    const { lanterns, glows, size } = load(zone);
+    // Indoors stays lit: lanterns and lit windows there would never show.
+    if (!ZONES[zone].outdoors) {
+      expect(lanterns).toEqual([]);
+      expect(glows).toEqual([]);
+    }
+    expect(lanterns.length).toBeLessThanOrEqual(MAX_LIGHTS);
+    for (const { x, y } of lanterns) {
+      const inside = x >= 0 && x <= size.width && y >= 0 && y <= size.height;
+      expect(inside, `lantern at ${x},${y}`).toBe(true);
     }
   });
 });

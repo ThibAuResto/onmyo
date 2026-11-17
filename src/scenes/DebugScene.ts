@@ -1,0 +1,80 @@
+import Phaser from 'phaser';
+import { DEBUG_TIME_SPEEDS, FPS_LIMITS } from '../../data/lighting';
+import { nextInCycle } from '../core/cycle';
+import type { ActionReader } from '../core/input/actions';
+import type { DayClock } from '../core/lighting/dayCycle';
+import { FpsStats } from '../core/perf/FpsStats';
+import { actionsOf } from '../input/installInput';
+import { dayClockOf } from '../lighting/installDayClock';
+
+export const DEBUG_SCENE = 'Debug';
+
+/** The fps figures cover this much recent time (ms). */
+const FPS_WINDOW_MS = 5000;
+/** How often the overlay text is rewritten (ms): often enough to read, not every frame. */
+const REFRESH_MS = 250;
+const FONT = { key: 'normal-font', url: 'assets/ninja/normal-font.ttf' };
+
+/**
+ * Developer overlay, only with `?debug` in the URL: fps (average and slowest
+ * frame), time of day, and the fps limit. `debugTime` fast-forwards the day,
+ * `debugFps` steps the limit 60 → 30 → none.
+ * Its text is for developers, not players: it is not translated.
+ */
+export class DebugScene extends Phaser.Scene {
+  private actions!: ActionReader;
+  private clock!: DayClock;
+  private stats = new FpsStats(FPS_WINDOW_MS);
+  private text!: Phaser.GameObjects.Text;
+  private sinceRefresh = 0;
+
+  constructor() {
+    super(DEBUG_SCENE);
+  }
+
+  preload(): void {
+    // Same font as the dialogue box; Phaser keeps fonts in document.fonts, not a cache.
+    const loaded = [...document.fonts].some((face) => face.family === FONT.key);
+    if (!loaded) this.load.font(FONT.key, FONT.url, 'truetype');
+  }
+
+  create(): void {
+    this.actions = actionsOf(this);
+    this.clock = dayClockOf(this);
+    this.text = this.add.text(2, 1, '', {
+      fontFamily: FONT.key,
+      fontSize: '9px',
+      color: '#ffffff',
+      backgroundColor: '#000000a0',
+      padding: { x: 2, y: 1 },
+    });
+    this.refresh();
+  }
+
+  override update(_time: number, delta: number): void {
+    this.stats.record(delta);
+    if (this.actions.justPressed('debugTime')) {
+      this.clock.speed = nextInCycle(DEBUG_TIME_SPEEDS, this.clock.speed);
+    }
+    if (this.actions.justPressed('debugFps')) {
+      const loop = this.game.loop;
+      loop.setFPSLimit(nextInCycle(FPS_LIMITS, loop.fpsLimit));
+      this.stats.reset();
+    }
+    this.sinceRefresh += delta;
+    if (this.sinceRefresh >= REFRESH_MS) this.refresh();
+  }
+
+  private refresh(): void {
+    this.sinceRefresh = 0;
+    const limit = this.game.loop.fpsLimit;
+    const hour = this.clock.hour;
+    const hh = String(Math.floor(hour)).padStart(2, '0');
+    const mm = String(Math.floor((hour % 1) * 60)).padStart(2, '0');
+    this.text.setText([
+      `fps ${this.stats.average.toFixed(0)}  min ${this.stats.min.toFixed(0)}`,
+      `limit ${limit > 0 ? limit : 'none'} [F]`,
+      `${hh}:${mm}  x${this.clock.speed} [T]`,
+    ]);
+  }
+}

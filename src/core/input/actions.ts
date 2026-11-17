@@ -2,6 +2,7 @@
  * Every action a scene can read. Scenes never read a key, only these.
  * Gestures (tap, hold, release) are states of an action, not extra actions.
  * `language` is temporary: it goes once a settings menu offers the choice (#40).
+ * `debugTime` and `debugFps` act only in debug mode (`?debug` in the URL).
  */
 export const ACTIONS = [
   'confirm',
@@ -12,6 +13,8 @@ export const ACTIONS = [
   'right',
   'menu',
   'language',
+  'debugTime',
+  'debugFps',
 ] as const;
 
 export type Action = (typeof ACTIONS)[number];

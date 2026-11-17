@@ -1,8 +1,17 @@
 import Phaser from 'phaser';
 import { isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
 import { isDialogueId } from '../../data/dialogues';
+import {
+  DAY_KEYFRAMES,
+  LANTERN_DEFAULTS,
+  WINDOW_GLOW,
+  WINDOW_HALO_ALPHAS,
+} from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../data/maps/zones';
 import type { ActionReader } from '../core/input/actions';
+import { lightAt, type DayClock } from '../core/lighting/dayCycle';
+import { haloAround, parseGlows } from '../core/lighting/glows';
+import { parseLanterns, type Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover, type Direction, type TilePoint } from '../core/movement/GridMover';
 import {
@@ -18,6 +27,7 @@ import {
   type Npc,
 } from '../core/world/zone';
 import { actionsOf } from '../input/installInput';
+import { dayClockOf } from '../lighting/installDayClock';
 import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
 import { emitZoneChange } from './zoneEvents';
 
@@ -26,6 +36,13 @@ const WALK_TILES_PER_SECOND = 4;
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
 const FADE_MS = 250;
 const WALK_FPS = 8;
+/**
+ * Lantern height over the ground, as a share of its radius. Our art has no
+ * normal maps (flat ground): a higher light spreads a wider, softer pool.
+ */
+const LANTERN_HEIGHT = 0.5;
+/** Lit windows draw over the tile layers (depth 0), under every walker (depth = y). */
+const GLOW_DEPTH = 1;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
@@ -69,6 +86,11 @@ export class WorldScene extends Phaser.Scene {
   private talking = false;
   private npcs: Npc[] = [];
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
+  /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
+  private clock: DayClock | null = null;
+  private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
+  /** Lit window panes: not lit by the scene, they shine by themselves at night. */
+  private glows: Phaser.GameObjects.Graphics | null = null;
 
   constructor() {
     super('World');
@@ -81,6 +103,9 @@ export class WorldScene extends Phaser.Scene {
     this.leaving = false;
     this.talking = false;
     this.npcSprites = new Map();
+    this.clock = null;
+    this.lanterns = [];
+    this.glows = null;
   }
 
   preload(): void {
@@ -168,6 +193,9 @@ export class WorldScene extends Phaser.Scene {
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
 
+    const lit = [...layers, ...this.npcSprites.values(), this.familiar, this.player];
+    this.setUpLighting(map, lit);
+
     const camera = this.cameras.main;
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     camera.startFollow(this.player, true);
@@ -187,6 +215,56 @@ export class WorldScene extends Phaser.Scene {
     if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.talkToFacedNpc();
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
+    this.applyDaylight();
+  }
+
+  /**
+   * Outdoors, the day cycle tints the zone and its lanterns light up at night.
+   * Indoors, no lights at all: the art shows as drawn, at no GPU cost.
+   */
+  private setUpLighting(
+    map: Phaser.Tilemaps.Tilemap,
+    lit: readonly { setLighting(enable: boolean): unknown }[],
+  ): void {
+    if (!ZONES[this.entry.zone].outdoors) {
+      // The manager outlives a scene restart: a door from outdoors leaves it on.
+      this.lights.disable();
+      return;
+    }
+    this.lights.enable();
+    for (const object of lit) object.setLighting(true);
+    this.clock = dayClockOf(this);
+    this.lanterns = parseLanterns(objectsOf(map, 'lights'), LANTERN_DEFAULTS).map((lantern) => ({
+      lantern,
+      light: this.lights.addLight(
+        lantern.x,
+        lantern.y,
+        lantern.radius,
+        lantern.color,
+        0,
+        lantern.radius * LANTERN_HEIGHT,
+      ),
+    }));
+    // No setLighting: the panes keep their own colour whatever the ambient.
+    this.glows = this.add.graphics().setDepth(GLOW_DEPTH);
+    const panes = parseGlows(objectsOf(map, 'windows'));
+    for (const { x, y, ring } of haloAround(panes, WINDOW_HALO_ALPHAS.length)) {
+      this.glows.fillStyle(WINDOW_GLOW, WINDOW_HALO_ALPHAS[ring - 1]).fillRect(x, y, 1, 1);
+    }
+    this.glows.fillStyle(WINDOW_GLOW);
+    for (const { x, y, width, height } of panes) this.glows.fillRect(x, y, width, height);
+    this.applyDaylight();
+  }
+
+  /** Ambient colour and lantern brightness for the clock's hour. */
+  private applyDaylight(): void {
+    if (this.clock === null) return;
+    const { ambient, lanterns } = lightAt(this.clock.hour, DAY_KEYFRAMES);
+    this.lights.setAmbientColor(ambient);
+    for (const { lantern, light } of this.lanterns) {
+      light.intensity = lantern.intensity * lanterns;
+    }
+    this.glows?.setAlpha(lanterns);
   }
 
   /** Opens the dialogue of the NPC right in front of the player, if any; they turn to face. */

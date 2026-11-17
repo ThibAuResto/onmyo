@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { FPS_LIMITS } from '../data/lighting';
+import { MAX_LIGHTS } from './core/lighting/lanterns';
 import { DialogueScene } from './scenes/DialogueScene';
 import { WorldScene } from './scenes/WorldScene';
 
@@ -14,7 +16,10 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
     render: {
       // Nearest-neighbour sampling, no antialias, rounded pixels.
       pixelArt: true,
+      maxLights: MAX_LIGHTS,
     },
+    // Logic runs on delta time, so the limit changes smoothness, not speed.
+    fps: { limit: FPS_LIMITS[0] ?? 0 },
     scale: {
       mode: Phaser.Scale.NONE,
       width: BASE_WIDTH,

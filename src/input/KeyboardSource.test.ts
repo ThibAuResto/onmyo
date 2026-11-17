@@ -12,6 +12,8 @@ const mapping = parseMapping({
   right: ['ArrowRight'],
   menu: ['Tab'],
   language: ['KeyL'],
+  debugTime: ['KeyT'],
+  debugFps: ['KeyF'],
 });
 
 /** Builds a keyboard-like event; Node has Event but not KeyboardEvent. */

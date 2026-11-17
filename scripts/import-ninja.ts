@@ -21,6 +21,7 @@ const FILES: Record<string, string> = {
   'tileset-floor.png': 'Backgrounds/Tilesets/TilesetFloor.png',
   'tileset-nature.png': 'Backgrounds/Tilesets/TilesetNature.png',
   'tileset-house.png': 'Backgrounds/Tilesets/TilesetHouse.png',
+  'tileset-camp.png': 'Backgrounds/Tilesets/tileset_camp.png',
   'interior-floor.png': 'Backgrounds/Tilesets/Interior/TilesetInteriorFloor.png',
   'interior-wall.png': 'Backgrounds/Tilesets/Interior/TilesetWallSimple.png',
   'boy.png': 'Actor/Character/Boy/SpriteSheet.png',
