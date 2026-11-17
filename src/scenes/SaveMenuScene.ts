@@ -98,9 +98,14 @@ export class SaveMenuScene extends Phaser.Scene {
       .then(() => this.auto.saves.slots())
       .then((slots) => {
         this.slots = slots;
-        this.busy = false;
         this.layout();
-      });
+      })
+      .catch((error: unknown) => {
+        // The menu still opens and closes: only the slot details are missing.
+        console.error(error);
+        this.show('save.failed');
+      })
+      .finally(() => (this.busy = false));
   }
 
   override update(): void {
