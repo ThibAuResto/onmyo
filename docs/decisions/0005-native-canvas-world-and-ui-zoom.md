@@ -26,5 +26,5 @@ Décision prise sur l'issue (2026-11-17) : **séparer le monde et l'interface**.
 - **Coût GPU** : le monde est rendu à la taille de l'écran (8 Mpx en 4K) au lieu de 57 600 pixels. Mesuré sans souci en 4K de nuit avec les lanternes, sur la machine de dev uniquement, pas sur un GPU intégré. Si la mesure §8 le demande, on ajoutera un plafond de qualité (ex. canvas limité à 1080p).
 - Toute mise en page d'interface se fait en pixels d'interface, ancrée sur la taille réelle (`layout.ui`), pas sur 320×180. Elle se replace au redimensionnement.
 - Changer encore de police ne touche que `FONT` et `TEXT_STYLE` (`src/scenes/pixelText.ts`), plus les pas de ligne s'ils changent : le canvas est déjà natif.
-- La licence de m5x7 est à confirmer avant publication (`public/assets/fonts/CREDITS.md`).
+- m5x7 est libre d'usage, crédit apprécié : à citer dans les crédits du jeu (`public/assets/fonts/CREDITS.md`).
 - La base 640×360 de #75 (grille de 32) reste à faire au Jalon 1 : elle ne change que `BASE` dans `src/scenes/screen.ts`.
