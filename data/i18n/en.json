@@ -29,7 +29,7 @@
   "battle": {
     "appears": "A wild {{name}} appears!",
     "choose": "What will {{name}} do?",
-    "hp": "HP",
+    "hp": "HP {{hp}}/{{max}}",
     "gesture": {
       "tap": "Press when the cursor is in the zone!",
       "hold": "Hold, then release in the zone!"

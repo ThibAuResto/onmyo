@@ -10,11 +10,12 @@ import {
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import { Battle, type Fighter, type Hit } from '../core/combat/Battle';
 import { GestureRun } from '../core/combat/GestureRun';
-import type { GestureDef } from '../core/combat/model';
+import type { AttackDef, GestureDef } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { WORLD_SCENE } from './keys';
 import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
 
 export const BATTLE_SCENE = 'Battle';
@@ -98,6 +99,8 @@ export class BattleScene extends Phaser.Scene {
   private playerInfo!: InfoTexts;
   private message!: Phaser.GameObjects.Text;
   private options: { name: Phaser.GameObjects.Text; type: Phaser.GameObjects.Text }[] = [];
+  /** The familiar's attacks, in menu order: fixed for the whole fight. */
+  private attacks: readonly AttackDef[] = [];
 
   constructor() {
     super(BATTLE_SCENE);
@@ -156,7 +159,8 @@ export class BattleScene extends Phaser.Scene {
       ...TEXT_STYLE,
       wordWrap: { width: BOX.width - 2 * PAD },
     });
-    this.options = this.battle.playerAttacks.map((_, i) => ({
+    this.attacks = this.battle.playerAttacks;
+    this.options = this.attacks.map((_, i) => ({
       name: this.add.text(left + PAD + 10, boxTop + PAD + 14 + i * 12, '', TEXT_STYLE),
       type: this.add.text(0, boxTop + PAD + 14 + i * 12, '', { ...TEXT_STYLE, color: LIGHT_TEXT }),
     }));
@@ -204,9 +208,9 @@ export class BattleScene extends Phaser.Scene {
           pressed: confirm,
           released: this.actions.justReleased('confirm'),
         });
-        if (stage.kind === 'parry') this.lunge(stage.run);
+        if (result !== null) stage.lingerMs += delta;
+        if (stage.kind === 'parry') this.lunge(stage.run, stage.lingerMs);
         if (result === null) return;
-        stage.lingerMs += delta;
         if (stage.lingerMs < LINGER_MS) return;
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
         else this.afterHit(this.battle.resolveDefense(result));
@@ -262,16 +266,18 @@ export class BattleScene extends Phaser.Scene {
 
   private finish(outcome: BattleEnd['outcome']): void {
     const end: BattleEnd = { outcome };
-    // The world scene key; importing it from WorldScene would loop the imports.
-    this.scene.resume('World', end);
+    this.scene.resume(WORLD_SCENE, end);
     this.scene.stop();
   }
 
-  /** The wild creature closes in as its hit draws near: the parry cue. */
-  private lunge(run: GestureRun): void {
+  /**
+   * The wild creature closes in as its hit draws near: the parry cue.
+   * Once the parry is judged, it keeps going (time spent lingering) to its full reach.
+   */
+  private lunge(run: GestureRun, lingerMs: number): void {
     const def = run.def;
     if (def.kind !== 'tap') return;
-    const k = LUNGE * Math.min(1, run.elapsedMs / def.targetMs);
+    const k = LUNGE * Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
     this.wildSprite.setPosition(
       Math.round(WILD_HOME.x + (PLAYER_HOME.x - WILD_HOME.x) * k),
       Math.round(WILD_HOME.y + (PLAYER_HOME.y - WILD_HOME.y) * k),
@@ -318,21 +324,28 @@ export class BattleScene extends Phaser.Scene {
     }
     showText(this.message, widenSpaces(text));
 
-    this.battle.playerAttacks.forEach((attack, i) => {
+    this.attacks.forEach((attack, i) => {
       const option = this.options[i];
       if (option === undefined) return;
       const marker = i === this.cursor ? '> ' : '  ';
       showText(option.name, widenSpaces(`${marker}${t.t(attack.name)}`));
       option.name.setVisible(inMenu);
       option.type.setVisible(inMenu);
-      if (inMenu) this.badge(boxHud, option.type, attack.type, option.name.x + 120, option.name.y);
+    });
+    // Badges line up after the widest name, whatever the language.
+    const badgeX = Math.max(...this.options.map((o) => o.name.x + Math.ceil(o.name.width))) + 8;
+    this.attacks.forEach((attack, i) => {
+      const option = this.options[i];
+      if (inMenu && option !== undefined) {
+        this.badge(boxHud, option.type, attack.type, badgeX, option.name.y);
+      }
     });
   }
 
   private drawInfo(info: InfoTexts, fighter: Fighter, shownHp: number): void {
     const t = this.texts;
     showText(info.name, fighter.species.name);
-    const hpText = `${t.t('battle.hp')} ${fighter.hp}/${fighter.maxHp}`;
+    const hpText = t.t('battle.hp', { hp: fighter.hp, max: fighter.maxHp });
     showText(info.hp, widenSpaces(hpText));
     const typeX = info.name.x + info.name.width + 6;
     this.badge(this.hud, info.type, fighter.species.type, typeX, info.name.y);

@@ -29,7 +29,7 @@
   "battle": {
     "appears": "Un {{name}} sauvage apparaît !",
     "choose": "Que doit faire {{name}} ?",
-    "hp": "PV",
+    "hp": "PV {{hp}}/{{max}}",
     "gesture": {
       "tap": "Appuie quand le curseur est dans la zone !",
       "hold": "Maintiens, puis relâche dans la zone !"

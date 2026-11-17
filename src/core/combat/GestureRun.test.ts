@@ -54,10 +54,10 @@ describe('GestureRun, tap', () => {
     expect(fast.update(0, PRESS)).toBe(slow.update(0, PRESS));
   });
 
-  it('shows its progress along the bar', () => {
+  it('tells how long it has run', () => {
     const run = new GestureRun(TAP);
     wait(run, 500);
-    expect(run.progress).toBeCloseTo(0.5);
+    expect(run.elapsedMs).toBe(500);
   });
 });
 

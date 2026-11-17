@@ -24,12 +24,6 @@ export class GestureRun {
     return this.elapsed;
   }
 
-  /** Share of the bar the cursor has swept (tap), or of the time left to start a hold. */
-  get progress(): number {
-    const end = this.def.kind === 'tap' ? this.def.durationMs : this.def.timeoutMs;
-    return Math.min(1, this.elapsed / end);
-  }
-
   /** Length of the current hold, in ms; 0 when not holding. */
   get holdMs(): number {
     return this.holdStart === null ? 0 : this.elapsed - this.holdStart;

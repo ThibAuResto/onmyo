@@ -34,6 +34,7 @@ import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
+import { WORLD_SCENE } from './keys';
 import { emitZoneChange } from './zoneEvents';
 
 const TILE = 16;
@@ -100,7 +101,7 @@ export class WorldScene extends Phaser.Scene {
   private glows: Phaser.GameObjects.Graphics | null = null;
 
   constructor() {
-    super('World');
+    super(WORLD_SCENE);
   }
 
   /** Phaser passes `{}` on the first start, the next zone on a restart. */
