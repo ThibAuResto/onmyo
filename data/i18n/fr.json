@@ -26,6 +26,18 @@
     "shellBash": "Coup de carapace",
     "bambooLash": "Fouet de bambou"
   },
+  "spell": {
+    "tame": "Apprivoiser",
+    "bind": "Lier"
+  },
+  "capture": {
+    "casts": "Tu lances {{spell}} : {{incantation}} !",
+    "trust": "{{name}} te fait un peu plus confiance.",
+    "tamed": "{{name}} te fait confiance et rejoint ton équipe !",
+    "resists": "Le lien cède : {{name}} a encore trop de forces.",
+    "bound": "Le lien tient. {{name}} te suit, mais à regret.",
+    "trustLabel": "Confiance"
+  },
   "battle": {
     "appears": "Un {{name}} sauvage apparaît !",
     "choose": "Que doit faire {{name}} ?",

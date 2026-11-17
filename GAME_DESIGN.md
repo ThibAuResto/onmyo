@@ -126,6 +126,12 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 - Les captures et quelques **décisions narratives clés** remplissent une **jauge de morale cachée**.
 - C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
+- **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'a pas de cours, les deux sorts sont disponibles d'office.
+
+**En combat (Jalon 0, réglages provisoires dans `data/combat/capture.ts`)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
+- *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours.
+- *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu.
+- La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
 
 ---
 
@@ -252,7 +258,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - L'académie (extérieur, plus 3 ou 4 intérieurs) et une zone extérieure.
 - **6 à 8 créatures de rang 1.**
 - Apprivoiser et lier par sortilège, jauge de morale.
-- Au moins un cours, qui débloque une mécanique.
+- Au moins un cours, qui débloque une mécanique. Le premier enseigne la capture (§6).
 - Un sort d'exploration (CS, la lumière).
 - Le duel contre le rival.
 - L'examen de fin d'année et la mini-conclusion.

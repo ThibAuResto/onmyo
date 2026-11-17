@@ -1,15 +1,37 @@
+import { bindHolds, bondOf, tameGain } from './capture';
 import { damage, effectiveness } from './damage';
 import type { GestureResult } from './GestureRun';
-import type { AttackDef, CombatRules, SpeciesDef, TypeChart } from './model';
+import type {
+  AttackDef,
+  Bond,
+  CaptureMethod,
+  CaptureRules,
+  CombatRules,
+  SpeciesDef,
+  TypeChart,
+} from './model';
 
 /** Everything a fight needs. `random` returns [0, 1), injected so tests are exact. */
 export interface BattleSetup {
   readonly player: SpeciesDef;
   readonly wild: SpeciesDef;
+  /** The wild species' id, kept by the bond if it is captured. */
+  readonly wildId: string;
   readonly attacks: Readonly<Record<string, AttackDef>>;
   readonly chart: TypeChart;
   readonly rules: CombatRules;
+  readonly capture: CaptureRules;
   readonly random: () => number;
+}
+
+/** What one capture spell did. */
+export interface Cast {
+  readonly method: CaptureMethod;
+  /** Taming always reaches the creature; a binding may not hold. */
+  readonly held: boolean;
+  /** The wild creature's trust after the cast. */
+  readonly trust: number;
+  readonly captured: boolean;
 }
 
 export interface Fighter {
@@ -23,8 +45,10 @@ export type Side = 'player' | 'wild';
 /**
  * `choose` an attack → `attack` (the player's gesture) → `defend` (the parry)
  * → back to `choose`, until one side is down: `won` or `lost`.
+ * From `choose`, a capture spell skips the gesture: straight to `defend`,
+ * or to `captured` if it worked.
  */
-export type Phase = 'choose' | 'attack' | 'defend' | 'won' | 'lost';
+export type Phase = 'choose' | 'attack' | 'defend' | 'won' | 'lost' | 'captured';
 
 /** What one attack did. */
 export interface Hit {
@@ -44,6 +68,8 @@ export class Battle {
   private current: Phase = 'choose';
   private chosen: AttackDef | null = null;
   private incoming: AttackDef | null = null;
+  private trusted = 0;
+  private captured: Bond | null = null;
 
   constructor(private readonly setup: BattleSetup) {
     this.player = fighter(setup.player);
@@ -86,16 +112,59 @@ export class Battle {
     this.expect('attack');
     const hit = this.strike('player', this.playerAttack, gesture === 'success', false);
     this.chosen = null;
-    if (this.wild.hp === 0) {
-      this.current = 'won';
-    } else {
-      const ids = this.setup.wild.attacks;
-      const id = ids[Math.floor(this.setup.random() * ids.length)];
-      if (id === undefined) throw new Error(`${this.setup.wild.name} has no attack`);
-      this.incoming = this.attackDef(id);
-      this.current = 'defend';
-    }
+    if (this.wild.hp === 0) this.current = 'won';
+    else this.strikeBack();
     return hit;
+  }
+
+  /** The wild creature's trust so far, from 0 to the taming goal. */
+  get trust(): number {
+    return this.trusted;
+  }
+
+  /** The taming goal: trust captures the creature once it gets there. */
+  get trustGoal(): number {
+    return this.setup.capture.tame.goal;
+  }
+
+  /** The captured creature, once `captured`. */
+  get bond(): Bond | null {
+    return this.captured;
+  }
+
+  /**
+   * The player spends the turn on a capture spell (GAME_DESIGN.md §6). Taming
+   * adds trust, more on a healthy creature, and captures at the goal. Binding
+   * captures at once, but only a weakened creature. Otherwise the wild one strikes back.
+   */
+  cast(method: CaptureMethod): Cast {
+    this.expect('choose');
+    const { capture } = this.setup;
+    const { hp, maxHp } = this.wild;
+    let held: boolean;
+    if (method === 'tame') {
+      held = true;
+      this.trusted = Math.min(this.trustGoal, this.trusted + tameGain(hp, maxHp, capture));
+    } else {
+      held = bindHolds(hp, maxHp, capture);
+    }
+    const done = method === 'tame' ? this.trusted >= this.trustGoal : held;
+    if (done) {
+      this.captured = bondOf(this.setup.wildId, method, capture);
+      this.current = 'captured';
+    } else {
+      this.strikeBack();
+    }
+    return { method, held, trust: this.trusted, captured: done };
+  }
+
+  /** The wild creature picks its attack; the player's parry comes next. */
+  private strikeBack(): void {
+    const ids = this.setup.wild.attacks;
+    const id = ids[Math.floor(this.setup.random() * ids.length)];
+    if (id === undefined) throw new Error(`${this.setup.wild.name} has no attack`);
+    this.incoming = this.attackDef(id);
+    this.current = 'defend';
   }
 
   /** The player's parry is over: the wild attack lands. */

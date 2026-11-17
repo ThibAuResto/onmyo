@@ -26,6 +26,18 @@
     "shellBash": "Shell Bash",
     "bambooLash": "Bamboo Lash"
   },
+  "spell": {
+    "tame": "Tame",
+    "bind": "Bind"
+  },
+  "capture": {
+    "casts": "You cast {{spell}}: {{incantation}}!",
+    "trust": "{{name}} trusts you a little more.",
+    "tamed": "{{name}} trusts you and joins your team!",
+    "resists": "The binding breaks: {{name}} still has too much strength.",
+    "bound": "The binding holds. {{name}} follows you, reluctantly.",
+    "trustLabel": "Trust"
+  },
   "battle": {
     "appears": "A wild {{name}} appears!",
     "choose": "What will {{name}} do?",

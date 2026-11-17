@@ -6,6 +6,7 @@ import type { DayClock } from '../core/lighting/dayCycle';
 import { FpsStats } from '../core/perf/FpsStats';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
+import { progressOf } from '../progress/installProgress';
 
 export const DEBUG_SCENE = 'Debug';
 
@@ -17,7 +18,7 @@ const FONT = { key: 'normal-font', url: 'assets/ninja/normal-font.ttf' };
 
 /**
  * Developer overlay, only with `?debug` in the URL: fps (average and slowest
- * frame), time of day, and the fps limit. `debugTime` fast-forwards the day,
+ * frame), time of day, the fps limit, and the hidden morale with the bond count. `debugTime` fast-forwards the day,
  * `debugFps` steps the limit 60 → 30 → none.
  * Its text is for developers, not players: it is not translated.
  */
@@ -71,10 +72,12 @@ export class DebugScene extends Phaser.Scene {
     const hour = this.clock.hour;
     const hh = String(Math.floor(hour)).padStart(2, '0');
     const mm = String(Math.floor((hour % 1) * 60)).padStart(2, '0');
+    const progress = progressOf(this);
     this.text.setText([
       `fps ${this.stats.average.toFixed(0)}  min ${this.stats.min.toFixed(0)}`,
       `limit ${limit > 0 ? limit : 'none'} [F]`,
       `${hh}:${mm}  x${this.clock.speed} [T]`,
+      `morale ${progress.morale.value}  bonds ${progress.bonds.length}`,
     ]);
   }
 }

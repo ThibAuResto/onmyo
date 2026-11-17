@@ -63,3 +63,38 @@ export interface CombatRules {
   /** The timing the defender must hit to parry. */
   readonly parryGesture: TapGesture;
 }
+
+/** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
+export type CaptureMethod = 'tame' | 'bind';
+
+/** What a capture leaves behind, by method. */
+export interface CaptureOutcome {
+  /** Added to the hidden morale gauge: above 0 towards light, below towards darkness. */
+  readonly morale: number;
+  /** 1 obeys always; lower may disobey (later). */
+  readonly loyalty: number;
+  /** May turn to the Darkness type (later). */
+  readonly mayTurnDark: boolean;
+}
+
+/** Tuning of both capture methods. */
+export interface CaptureRules {
+  /** Taming: earn trust turn after turn, up to `goal`. */
+  readonly tame: {
+    readonly goal: number;
+    /** Trust per cast. */
+    readonly gain: number;
+    /** Trust per cast while the creature keeps more than `healthyShare` of its HP. */
+    readonly healthyGain: number;
+    readonly healthyShare: number;
+  };
+  /** Binding: holds at once, but only on a creature down to `maxHpShare` of its HP. */
+  readonly bind: { readonly maxHpShare: number };
+  readonly outcome: Readonly<Record<CaptureMethod, CaptureOutcome>>;
+}
+
+/** A captured creature and how it was won. */
+export interface Bond extends CaptureOutcome {
+  readonly species: string;
+  readonly method: CaptureMethod;
+}
