@@ -10,6 +10,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
+import { chunk } from './png';
 
 const PACK = 'assets-src/ninja-adventure/Ninja Adventure - Asset Pack';
 const OUT = 'public/assets/ninja';
@@ -91,29 +92,11 @@ function trimPngHeight(png: Buffer, step: number): { png: Buffer; trimmed: numbe
   return {
     png: Buffer.concat([
       png.subarray(0, 8),
-      chunkOf('IHDR', ihdrData),
+      chunk('IHDR', ihdrData),
       ...before.slice(1),
-      chunkOf('IDAT', deflateSync(data)),
+      chunk('IDAT', deflateSync(data)),
       ...after,
     ]),
     trimmed: height - keep,
   };
-}
-
-function chunkOf(type: string, data: Buffer): Buffer {
-  const head = Buffer.alloc(8);
-  head.writeUInt32BE(data.length, 0);
-  head.write(type, 4, 'latin1');
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
-  return Buffer.concat([head, data, crc]);
-}
-
-function crc32(bytes: Buffer): number {
-  let crc = 0xffffffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
-  }
-  return (crc ^ 0xffffffff) >>> 0;
 }

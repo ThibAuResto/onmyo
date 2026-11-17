@@ -6,6 +6,8 @@ import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { isSpeciesId } from '../../../data/combat/creatures';
+import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
+import { COLLIDING, placePatch, TILE_COUNT } from '../art/tiles';
 import { doorAt, npcAt, parseDoors, parseNpcs, parseSpawns, parseWilds, tilesOf } from './zone';
 
 const TILE = 16;
@@ -18,6 +20,7 @@ interface TiledMap {
   tilesets: {
     name: string;
     firstgid: number;
+    tilecount?: number;
     tiles?: { id: number; properties?: { name: string; value: unknown }[] }[];
   }[];
   layers: { name: string; type: string; data?: number[]; objects?: unknown[] }[];
@@ -138,6 +141,34 @@ describe('zone maps', () => {
     for (const { x, y } of lanterns) {
       const inside = x >= 0 && x <= size.width && y >= 0 && y <= size.height;
       expect(inside, `lantern at ${x},${y}`).toBe(true);
+    }
+  });
+});
+
+describe('code-drawn ground on the outdoor map', () => {
+  const map = JSON.parse(files['../../../data/maps/outdoor.tmj'] ?? '{}') as TiledMap;
+  const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
+  const layer = (name: string): number[] => map.layers.find((l) => l.name === name)?.data ?? [];
+
+  it('matches OUTDOOR_PATCH and the tileset layout (run `bun run tiles:gen` if not)', () => {
+    expect(tileset?.tilecount).toBe(TILE_COUNT);
+    const first = tileset?.firstgid ?? 0;
+    const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
+    expect(colliding).toEqual([...COLLIDING]);
+    for (const cell of placePatch(OUTDOOR_PATCH)) {
+      const i = cell.y * map.width + cell.x;
+      expect(layer('ground')[i], `ground at ${cell.x},${cell.y}`).toBe(first + cell.ground);
+      expect(layer('deco')[i], `deco at ${cell.x},${cell.y}`).toBe(
+        cell.deco === null ? 0 : first + cell.deco,
+      );
+    }
+  });
+
+  it('blocks the walls and nothing else', () => {
+    const { isBlocked } = load('outdoor');
+    for (const cell of placePatch(OUTDOOR_PATCH)) {
+      const wall = COLLIDING.includes(cell.ground);
+      expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
     }
   });
 });
