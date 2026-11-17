@@ -54,6 +54,16 @@ export const SPECIES = {
     defense: 10,
     attacks: ['bambooLash'],
   },
+  /** AI art spike (#12): stats and attacks borrowed for the test, only the sprite is new. */
+  aobi: {
+    name: 'Aobi',
+    type: 'spirit',
+    sheet: 'fox',
+    hp: 34,
+    attack: 10,
+    defense: 10,
+    attacks: ['bambooLash'],
+  },
 } as const satisfies Record<string, Species>;
 
 export type SpeciesId = keyof typeof SPECIES;

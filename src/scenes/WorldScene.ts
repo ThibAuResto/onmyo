@@ -8,7 +8,7 @@ import {
   WINDOW_GLOW,
   WINDOW_HALO_ALPHAS,
 } from '../../data/lighting';
-import { isZoneKey, START, ZONES, type ZoneKey } from '../../data/maps/zones';
+import { isZoneKey, START, tilesetUrl, ZONES, type ZoneKey } from '../../data/maps/zones';
 import type { ActionReader } from '../core/input/actions';
 import { lightAt, type DayClock } from '../core/lighting/dayCycle';
 import { haloAround, parseGlows } from '../core/lighting/glows';
@@ -136,7 +136,7 @@ export class WorldScene extends Phaser.Scene {
       this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
     }
     for (const name of ZONES[zone].tilesets) {
-      if (!this.textures.exists(name)) this.load.image(name, `assets/ninja/${name}.png`);
+      if (!this.textures.exists(name)) this.load.image(name, tilesetUrl(name));
     }
     for (const [key, url] of Object.entries(SHEETS)) {
       if (!this.textures.exists(key)) {

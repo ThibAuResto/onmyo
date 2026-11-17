@@ -1,3 +1,4 @@
+import { CODE_TILESET } from './codePatch';
 import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 
@@ -5,7 +6,7 @@ import outdoorUrl from './outdoor.tmj?url';
 export interface ZoneDef {
   /** URL of the Tiled map; the file is `data/maps/<zone key>.tmj`. */
   readonly map: string;
-  /** Tileset names in the map; each is `public/assets/ninja/<name>.png`. */
+  /** Tileset names in the map; each is served from `tilesetUrl(name)`. */
   readonly tilesets: readonly string[];
   /** Outdoors, the day cycle lights the zone and lanterns burn at night; indoors stays lit. */
   readonly outdoors: boolean;
@@ -19,7 +20,7 @@ export interface ZoneDef {
 export const ZONES = {
   outdoor: {
     map: outdoorUrl,
-    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp'],
+    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp', 'tileset-code'],
     outdoors: true,
     spawns: ['player', 'familiar', 'house-door'],
   },
@@ -30,6 +31,14 @@ export const ZONES = {
     spawns: ['entrance'],
   },
 } as const satisfies Record<string, ZoneDef>;
+
+/** Tilesets drawn in code (`bun run tiles:gen`, src/core/art/tiles.ts); the rest are Ninja Adventure. */
+const CODE_TILESETS: ReadonlySet<string> = new Set([CODE_TILESET]);
+
+/** Where a tileset image is served, relative to the site root. */
+export function tilesetUrl(name: string): string {
+  return `assets/${CODE_TILESETS.has(name) ? 'gen' : 'ninja'}/${name}.png`;
+}
 
 /** True if `spawn` is a spawn point of `zone`'s map. */
 export function hasSpawn(zone: ZoneKey, spawn: string): boolean {

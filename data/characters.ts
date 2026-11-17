@@ -7,6 +7,8 @@ export const SHEETS = {
   kappa: 'assets/ninja/kappa.png',
   master: 'assets/ninja/master.png',
   bamboo: 'assets/ninja/bamboo.png',
+  /** AI art spike (#12): one front view repeated over the 4×4 layout (`bun run art:clean`). */
+  fox: 'assets/ai/fox.png',
 } as const;
 
 export type SheetKey = keyof typeof SHEETS;

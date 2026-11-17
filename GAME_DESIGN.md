@@ -178,11 +178,12 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - **Pipeline IA** (à tester dans le Jalon 0) : générateur d'images gratuit → **script de nettoyage** (réduction en 16×16 au plus proche voisin, réduction à la palette maîtresse, détourage) → retouches manuelles.
   - Réaliste pour : créatures, personnages, portraits, icônes.
   - Difficile pour : tilesets (raccords, transitions) et animations (cohérence d'une image à l'autre).
-  - Des tiles simples (sols, variations) peuvent aussi être générés directement en code.
+  - Résultat du spike (#12, `docs/spikes/12-ai-art.md`) : le design des créatures est bon, mais 16×16 est trop petit pour une réduction automatique, alors que 32×32 reste lisible. Les tiles IA ne tiennent pas pour les structures (murs).
+- **Tiles en code** (décidé au spike #12) : les **sols et les murs** sont dessinés **en code**, par un script déterministe (`bun run tiles:gen`) qui produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, aucune pierre n'est coupée, et les raccords (bords de chemin, haut de mur) sont des tiles calculées selon les voisins. Les couleurs viennent de la palette. L'**IA reste la piste pour les créatures**, et les **packs** pour le reste (bâtiments, décor) tant que rien d'autre n'est décidé.
 - **Règle de licence** : l'IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
 - **Palette maîtresse** : fixée lors du choix de l'art définitif, puis imposée à toutes les sources.
 - **Aide extérieure** : un ami graphiste, en **dernier recours seulement**. Il n'est pas impliqué dans le projet pour l'instant.
-- **Décision à la fin du Jalon 0**, sur pièces : tout en IA, IA plus packs gratuits, ou un petit achat ciblé.
+- **Décision à la fin du Jalon 0**, sur pièces : tout en IA, IA plus packs gratuits, ou un petit achat ciblé. Les sols et les murs sont déjà tranchés : ils seront faits en code.
 
 #### Packs repérés (référence, rien d'acheté)
 | Pack | Auteur | Prix | Points forts | Réserves |
