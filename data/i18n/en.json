@@ -56,5 +56,22 @@
     "damage": "{{name}} loses {{damage}} HP.",
     "won": "{{name}} is down. Victory!",
     "lost": "{{name}} is down. You retreat..."
+  },
+  "save": {
+    "title": "Save: slot {{n}}",
+    "slot": "Slot {{n}}",
+    "slotLine": "{{name}}: {{detail}}",
+    "empty": "empty",
+    "damaged": "unreadable",
+    "creatures_one": "{{count}} creature",
+    "creatures_other": "{{count}} creatures",
+    "export": "Export",
+    "import": "Import",
+    "close": "Close",
+    "exported": "File exported.",
+    "invalid": "Unreadable file: nothing changed.",
+    "failed": "Saving failed.",
+    "here": "You are already playing this slot.",
+    "importConfirm": "Replace this game? Confirm again."
   }
 }

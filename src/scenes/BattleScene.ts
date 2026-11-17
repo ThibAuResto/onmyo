@@ -16,11 +16,15 @@ import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { moveInGrid, type GridCell, type GridMove } from '../core/menu/grid';
 import { progressOf } from '../progress/installProgress';
+import { emitBattleEnd } from './gameEvents';
 import { WORLD_SCENE } from './keys';
 import { BOX, preloadPixelUi, showText, TEXT_STYLE, widenSpaces } from './pixelText';
 
 export const BATTLE_SCENE = 'Battle';
+
+const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 
 /** What the world passes to `scene.launch(BATTLE_SCENE, …)`. */
 export interface BattleStart {
@@ -279,22 +283,13 @@ export class BattleScene extends Phaser.Scene {
   private moveCursor(): void {
     const current = this.entries[this.cursor];
     if (current === undefined) return;
-    const column = (c: number): MenuEntry[] => this.entries.filter((e) => e.column === c);
-    const find = (c: number, row: number): number => {
-      const entries = column(c);
-      const target = entries[Math.min(row, entries.length - 1)];
-      return target === undefined ? this.cursor : this.entries.indexOf(target);
-    };
-    const rows = column(current.column).length;
-    if (this.actions.justPressed('up')) {
-      this.cursor = find(current.column, (current.row + rows - 1) % rows);
+    const sizes = [0, 1].map((c) => this.entries.filter((e) => e.column === c).length);
+    let cell: GridCell = current;
+    for (const move of MOVES) {
+      if (this.actions.justPressed(move)) cell = moveInGrid(cell, move, sizes);
     }
-    if (this.actions.justPressed('down')) {
-      this.cursor = find(current.column, (current.row + 1) % rows);
-    }
-    if (this.actions.justPressed('left') || this.actions.justPressed('right')) {
-      this.cursor = find(1 - current.column, current.row);
-    }
+    const index = this.entries.findIndex((e) => e.column === cell.column && e.row === cell.row);
+    if (index !== -1) this.cursor = index;
   }
 
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
@@ -375,6 +370,7 @@ export class BattleScene extends Phaser.Scene {
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       const end: BattleEnd = { outcome };
       this.scene.resume(WORLD_SCENE, end);
+      emitBattleEnd(this.game, end);
       this.scene.stop();
     });
     camera.fade(FADE_MS, 0, 0, 0, true);

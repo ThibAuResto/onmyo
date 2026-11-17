@@ -9,6 +9,11 @@ export interface ZoneDef {
   readonly tilesets: readonly string[];
   /** Outdoors, the day cycle lights the zone and lanterns burn at night; indoors stays lit. */
   readonly outdoors: boolean;
+  /**
+   * Names in the map's `spawns` layer: a save may only name one of these.
+   * Checked against the map file by the tests.
+   */
+  readonly spawns: readonly string[];
 }
 
 export const ZONES = {
@@ -16,13 +21,20 @@ export const ZONES = {
     map: outdoorUrl,
     tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp'],
     outdoors: true,
+    spawns: ['player', 'familiar', 'house-door'],
   },
   house: {
     map: houseUrl,
     tilesets: ['interior-floor', 'interior-wall', 'tileset-house'],
     outdoors: false,
+    spawns: ['entrance'],
   },
 } as const satisfies Record<string, ZoneDef>;
+
+/** True if `spawn` is a spawn point of `zone`'s map. */
+export function hasSpawn(zone: ZoneKey, spawn: string): boolean {
+  return (ZONES[zone].spawns as readonly string[]).includes(spawn);
+}
 
 export type ZoneKey = keyof typeof ZONES;
 
