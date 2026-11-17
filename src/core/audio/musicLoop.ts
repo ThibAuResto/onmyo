@@ -15,11 +15,12 @@ export function shouldCrossfade(position: number, loop: MusicLoop): boolean {
 }
 
 /**
- * Where the next voice starts. It fades in while the old one fades out,
- * and both reach the cut point (loopEnd for the old, loopStart for the new) together.
+ * Where the next voice starts when the old one is at `position`: the same moment,
+ * one loop earlier. Both reach the cut (loopEnd for the old, loopStart for the new)
+ * together, even if the crossfade fires a frame or a stall late.
  */
-export function reentrySeek(loop: MusicLoop): number {
-  return loop.loopStart - loop.fade;
+export function nextVoiceSeek(position: number, loop: MusicLoop): number {
+  return position - (loop.loopEnd - loop.loopStart);
 }
 
 /** Throws if the loop does not fit a sound of `duration` seconds. */

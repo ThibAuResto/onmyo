@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { THEME_MUSIC } from '../../data/music/tracks';
-import { checkLoop, reentrySeek, shouldCrossfade } from '../core/audio/musicLoop';
+import { checkLoop, nextVoiceSeek, shouldCrossfade } from '../core/audio/musicLoop';
 export const MUSIC_SCENE = 'Music';
 
 type Voice = ReturnType<Phaser.Sound.BaseSoundManager['add']> & { seek: number };
@@ -40,11 +40,18 @@ export class MusicScene extends Phaser.Scene {
       duration: THEME_MUSIC.fade * 1000,
       onComplete: () => voice.destroy(),
     });
-    this.voice = this.startVoice(reentrySeek(THEME_MUSIC), true);
+    this.voice = this.startVoice(nextVoiceSeek(voice.seek, THEME_MUSIC), true);
   }
 
   private startVoice(seek: number, fadeIn: boolean): Voice {
     const voice = this.sound.add(THEME_MUSIC.key) as Voice;
+    // If the loop missed the crossfade (stalled game loop) and the file ran out,
+    // pick the music up again at the loop start rather than stay silent.
+    voice.once(Phaser.Sound.Events.COMPLETE, () => {
+      if (this.voice !== voice) return;
+      voice.destroy();
+      this.voice = this.startVoice(THEME_MUSIC.loopStart, false);
+    });
     voice.play({ seek, volume: fadeIn ? 0 : THEME_MUSIC.volume });
     if (fadeIn) {
       this.tweens.add({

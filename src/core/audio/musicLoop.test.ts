@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { THEME_MUSIC } from '../../../data/music/tracks';
-import { checkLoop, reentrySeek, shouldCrossfade, type MusicLoop } from './musicLoop';
+import { checkLoop, nextVoiceSeek, shouldCrossfade, type MusicLoop } from './musicLoop';
 
 const loop: MusicLoop = { loopStart: 10, loopEnd: 50, fade: 2 };
 
@@ -16,11 +16,20 @@ describe('shouldCrossfade', () => {
   });
 });
 
-describe('reentrySeek', () => {
+describe('nextVoiceSeek', () => {
   it('starts the next voice one fade before the loop start, so both line up at the cut', () => {
-    // The old voice reaches loopEnd when the new one reaches loopStart.
     // Old voice at 48 → 50, new voice at 8 → 10: both hit the cut after one fade.
-    expect(reentrySeek(loop)).toBe(8);
+    expect(nextVoiceSeek(48, loop)).toBe(8);
+  });
+
+  it('keeps the voices in phase when the crossfade fires late', () => {
+    // One frame late at 30 fps: the new voice starts 33 ms further too.
+    expect(nextVoiceSeek(48.033, loop)).toBeCloseTo(8.033, 6);
+  });
+
+  it('stays in phase after a long stall', () => {
+    // Past the loop end: the same moment, one period earlier.
+    expect(nextVoiceSeek(55, loop)).toBe(15);
   });
 });
 
