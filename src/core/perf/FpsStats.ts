@@ -1,0 +1,39 @@
+/**
+ * Frame rate over a sliding window of real time: the average, and the
+ * minimum as the slowest single frame (what a player feels as a hitch).
+ */
+export class FpsStats {
+  private deltas: number[] = [];
+  private total = 0;
+
+  constructor(private readonly windowMs: number) {}
+
+  /** Records one frame that took `deltaMs`. */
+  record(deltaMs: number): void {
+    this.deltas.push(deltaMs);
+    this.total += deltaMs;
+    // Drop the oldest frames while the rest still fill the window.
+    let oldest = this.deltas[0];
+    while (this.deltas.length > 1 && oldest !== undefined && this.total - oldest >= this.windowMs) {
+      this.total -= oldest;
+      this.deltas.shift();
+      oldest = this.deltas[0];
+    }
+  }
+
+  /** Frames per second over the window, 0 before any frame. */
+  get average(): number {
+    return this.total > 0 ? (this.deltas.length * 1000) / this.total : 0;
+  }
+
+  /** The rate of the slowest frame in the window, 0 before any frame. */
+  get min(): number {
+    const slowest = Math.max(0, ...this.deltas);
+    return slowest > 0 ? 1000 / slowest : 0;
+  }
+
+  reset(): void {
+    this.deltas = [];
+    this.total = 0;
+  }
+}

@@ -163,6 +163,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - **Tiles de 16×16**, rendu en pixel art agrandi (nearest-neighbor).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
+- **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
 - Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
 
 ### 9.2 Production des graphismes

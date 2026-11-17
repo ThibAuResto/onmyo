@@ -7,11 +7,21 @@ export interface ZoneDef {
   readonly map: string;
   /** Tileset names in the map; each is `public/assets/ninja/<name>.png`. */
   readonly tilesets: readonly string[];
+  /** Outdoors, the day cycle lights the zone and lanterns burn at night; indoors stays lit. */
+  readonly outdoors: boolean;
 }
 
 export const ZONES = {
-  outdoor: { map: outdoorUrl, tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house'] },
-  house: { map: houseUrl, tilesets: ['interior-floor', 'interior-wall', 'tileset-house'] },
+  outdoor: {
+    map: outdoorUrl,
+    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp'],
+    outdoors: true,
+  },
+  house: {
+    map: houseUrl,
+    tilesets: ['interior-floor', 'interior-wall', 'tileset-house'],
+    outdoors: false,
+  },
 } as const satisfies Record<string, ZoneDef>;
 
 export type ZoneKey = keyof typeof ZONES;
