@@ -1,8 +1,18 @@
 /**
  * Every action a scene can read. Scenes never read a key, only these.
  * Gestures (tap, hold, release) are states of an action, not extra actions.
+ * `language` is temporary: it goes once a settings menu offers the choice (#40).
  */
-export const ACTIONS = ['confirm', 'cancel', 'up', 'down', 'left', 'right', 'menu'] as const;
+export const ACTIONS = [
+  'confirm',
+  'cancel',
+  'up',
+  'down',
+  'left',
+  'right',
+  'menu',
+  'language',
+] as const;
 
 export type Action = (typeof ACTIONS)[number];
 

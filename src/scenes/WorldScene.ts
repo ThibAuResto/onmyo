@@ -1,10 +1,24 @@
 import Phaser from 'phaser';
+import { isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
+import { isDialogueId } from '../../data/dialogues';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../data/maps/zones';
 import type { ActionReader } from '../core/input/actions';
 import { Follower } from '../core/movement/Follower';
 import { GridMover, type Direction, type TilePoint } from '../core/movement/GridMover';
-import { arrival, doorAt, parseDoors, parseSpawns, type Door } from '../core/world/zone';
+import {
+  arrival,
+  doorAt,
+  npcAt,
+  opposite,
+  parseDoors,
+  parseNpcs,
+  parseSpawns,
+  tileInFront,
+  type Door,
+  type Npc,
+} from '../core/world/zone';
 import { actionsOf } from '../input/installInput';
+import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
 import { emitZoneChange } from './zoneEvents';
 
 const TILE = 16;
@@ -13,13 +27,6 @@ const WALK_TILES_PER_SECOND = 4;
 const FADE_MS = 250;
 const WALK_FPS = 8;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
-
-/** Character sheets drawn on the map; keys are texture keys. */
-const SHEETS = {
-  boy: 'assets/ninja/boy.png',
-  kappa: 'assets/ninja/kappa.png',
-} as const;
-type SheetKey = keyof typeof SHEETS;
 
 const PLAYER_SHEET: SheetKey = 'boy';
 /** Placeholder look for the bound familiar until creatures exist as data. */
@@ -58,6 +65,10 @@ export class WorldScene extends Phaser.Scene {
   private entry!: ZoneEntry;
   /** True from the moment a door is taken until the scene restarts: input is ignored. */
   private leaving = false;
+  /** True while a dialogue box is open: the player stands still. */
+  private talking = false;
+  private npcs: Npc[] = [];
+  private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
 
   constructor() {
     super('World');
@@ -68,6 +79,8 @@ export class WorldScene extends Phaser.Scene {
     const { zone = START.zone, spawn = START.spawn, viaDoor = false } = data;
     this.entry = { zone, spawn, viaDoor };
     this.leaving = false;
+    this.talking = false;
+    this.npcSprites = new Map();
   }
 
   preload(): void {
@@ -95,12 +108,20 @@ export class WorldScene extends Phaser.Scene {
     const tilesets = map.tilesets.flatMap((t) => map.addTilesetImage(t.name) ?? []);
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
 
+    this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE);
+    for (const npc of this.npcs) {
+      if (!isSheetKey(npc.sheet)) throw new Error(`NPC "${npc.name}" has unknown sheet`);
+      if (!isDialogueId(npc.dialogue)) throw new Error(`NPC "${npc.name}" has unknown dialogue`);
+    }
+
+    // An NPC stands on its tile: nobody walks through.
     const isBlocked = (x: number, y: number): boolean =>
       x < 0 ||
       y < 0 ||
       x >= map.width ||
       y >= map.height ||
-      layers.some((layer) => collides(layer.getTileAt(x, y)));
+      layers.some((layer) => collides(layer.getTileAt(x, y))) ||
+      npcAt(this.npcs, { x, y }) !== null;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
@@ -136,6 +157,12 @@ export class WorldScene extends Phaser.Scene {
     });
 
     for (const key of [PLAYER_SHEET, FAMILIAR_SHEET]) this.createWalkAnimations(key);
+    for (const npc of this.npcs) {
+      const { x, y } = npc.tile;
+      const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
+      sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
+      this.npcSprites.set(npc, sprite);
+    }
     this.familiar = this.add.sprite(0, 0, FAMILIAR_SHEET, SHEET_COLUMN.down);
     this.player = this.add.sprite(0, 0, PLAYER_SHEET, SHEET_COLUMN.down);
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
@@ -153,11 +180,29 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
+    const free = !this.leaving && !this.talking;
     // Player first: its new step feeds the familiar's trail this same frame.
-    this.mover.update(seconds, this.leaving ? null : this.heldDirection());
+    this.mover.update(seconds, free ? this.heldDirection() : null);
     this.follower.update(seconds);
+    if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.talkToFacedNpc();
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
+  }
+
+  /** Opens the dialogue of the NPC right in front of the player, if any; they turn to face. */
+  private talkToFacedNpc(): void {
+    const { position, facing } = this.mover;
+    const here = { x: Math.round(position.x), y: Math.round(position.y) };
+    const npc = npcAt(this.npcs, tileInFront(here, facing));
+    if (npc === null || !isDialogueId(npc.dialogue)) return;
+
+    this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    this.talking = true;
+    this.scene
+      .get(DIALOGUE_SCENE)
+      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.talking = false));
+    const start: DialogueStart = { id: npc.dialogue };
+    this.scene.launch(DIALOGUE_SCENE, start);
   }
 
   /** Fades out, then restarts the scene on the zone the door leads to. */

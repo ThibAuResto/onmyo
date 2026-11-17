@@ -22,9 +22,9 @@ export function installInput(game: Phaser.Game): void {
   game.registry.set(REGISTRY_KEY, state);
 }
 
-/** The only door from a scene to the input: actions, never keys. */
-export function actionsOf(scene: Phaser.Scene): ActionReader {
-  const actions: unknown = scene.registry.get(REGISTRY_KEY);
+/** The only door from a scene (or the game) to the input: actions, never keys. */
+export function actionsOf(owner: { readonly registry: Phaser.Data.DataManager }): ActionReader {
+  const actions: unknown = owner.registry.get(REGISTRY_KEY);
   if (!(actions instanceof ActionState)) {
     throw new Error('Input layer missing: call installInput(game) first');
   }

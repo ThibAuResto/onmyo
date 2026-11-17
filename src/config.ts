@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { DialogueScene } from './scenes/DialogueScene';
 import { WorldScene } from './scenes/WorldScene';
 
 /** Base resolution in game pixels (16:9, 20×11.25 tiles of 16 px). */
@@ -23,6 +24,7 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
     },
     // Scenes read actions from our input layer (src/input), never Phaser keys.
     input: { keyboard: false },
-    scene: [WorldScene],
+    // Later in the list draws on top: the dialogue box over the world.
+    scene: [WorldScene, DialogueScene],
   };
 }

@@ -1,7 +1,8 @@
 /**
  * Copies the few Ninja Adventure files the game uses from the raw pack
  * (assets-src/, not in git) into public/assets/ninja/.
- * PNG heights are trimmed down to a multiple of 16 so every tileset is whole tiles.
+ * PNG heights are trimmed down to a multiple of 16 so every tileset is whole tiles
+ * (UI images excepted).
  *
  * Usage: bun run assets:ninja
  * The pack is CC0 (Pixel-boy & AAA); its license travels with the files.
@@ -24,7 +25,13 @@ const FILES: Record<string, string> = {
   'interior-wall.png': 'Backgrounds/Tilesets/Interior/TilesetWallSimple.png',
   'boy.png': 'Actor/Character/Boy/SpriteSheet.png',
   'kappa.png': 'Actor/Monster/KappaGreen/SpriteSheet.png',
+  'master.png': 'Actor/Character/Master/SpriteSheet.png',
+  'dialog-box.png': 'Ui/Dialog/DialogueBoxSimple.png',
+  'normal-font.ttf': 'Ui/Font/NormalFont.ttf',
 };
+
+/** PNGs copied as they are, not trimmed to whole tiles. */
+const UNTRIMMED = new Set(['dialog-box.png']);
 
 if (!existsSync(PACK)) {
   console.error(`Pack not found: ${PACK}\nUnzip "Ninja Adventure - Asset Pack.zip" there first.`);
@@ -35,7 +42,8 @@ for (const [dest, src] of Object.entries(FILES)) {
   const from = join(PACK, src);
   const to = join(OUT, dest);
   mkdirSync(dirname(to), { recursive: true });
-  if (to.endsWith('.png')) {
+  // UI images are not tile grids: keep them whole.
+  if (to.endsWith('.png') && !UNTRIMMED.has(dest)) {
     const { png, trimmed } = trimPngHeight(readFileSync(from), TILE);
     writeFileSync(to, png);
     console.log(`${src} → ${to}${trimmed ? ` (trimmed ${trimmed} px)` : ''}`);

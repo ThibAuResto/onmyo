@@ -1,0 +1,12 @@
+{
+  "npc": {
+    "sensei": { "name": "Sensei Hoshi" }
+  },
+  "dialogue": {
+    "sensei": {
+      "1": "Ah, te voilà enfin. Bienvenue sur l'île, petit.",
+      "2": "Ton familier te suit déjà partout. C'est bon signe : il te fait confiance.",
+      "3": "Prends soin de lui, et il prendra soin de toi. Va, maintenant !"
+    }
+  }
+}
