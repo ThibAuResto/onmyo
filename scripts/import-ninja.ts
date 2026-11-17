@@ -12,7 +12,8 @@ import { dirname, join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { chunk } from './png';
 
-const PACK = 'assets-src/ninja-adventure/Ninja Adventure - Asset Pack';
+/** The pack, unzipped with its top folder flattened: Actor/, Backgrounds/, Ui/… right here. */
+const PACK = 'assets-src/ninja-adventure';
 const OUT = 'public/assets/ninja';
 const TILE = 16;
 
@@ -36,7 +37,9 @@ const FILES: Record<string, string> = {
 const UNTRIMMED = new Set(['dialog-box.png']);
 
 if (!existsSync(PACK)) {
-  console.error(`Pack not found: ${PACK}\nUnzip "Ninja Adventure - Asset Pack.zip" there first.`);
+  console.error(
+    `Pack not found: ${PACK}\nUnzip "Ninja Adventure - Asset Pack.zip" and move its contents (Actor/, Backgrounds/, Ui/…) there first.`,
+  );
   process.exit(1);
 }
 
