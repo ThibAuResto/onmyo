@@ -92,9 +92,40 @@ describe('GestureRun, hold', () => {
     expect(run.update(10, IDLE)).toBe('miss');
   });
 
-  it('ignores a release with no press seen (a key held from the menu)', () => {
+  it('ignores a release with no press seen', () => {
     const run = new GestureRun(HOLD);
     expect(run.update(10, RELEASE)).toBeNull();
     expect(run.holdMs).toBe(0);
+  });
+});
+
+describe('GestureRun, hold with confirm already down (kept from the menu)', () => {
+  it('counts the hold from the start: released in the window is a success', () => {
+    const run = new GestureRun(HOLD, { heldAtStart: true });
+    wait(run, 600);
+    expect(run.holdMs).toBe(600);
+    expect(run.update(10, RELEASE)).toBe('success');
+  });
+
+  it('misses when released too soon, past the quick tap that picked the attack', () => {
+    const run = new GestureRun(HOLD, { heldAtStart: true });
+    wait(run, 300);
+    expect(run.update(10, RELEASE)).toBe('miss');
+  });
+
+  it('ignores the end of a quick tap, then judges a new hold normally', () => {
+    const run = new GestureRun(HOLD, { heldAtStart: true });
+    wait(run, 50);
+    expect(run.update(10, RELEASE)).toBeNull();
+    expect(run.holdMs).toBe(0);
+    run.update(10, PRESS);
+    wait(run, 600);
+    expect(run.update(10, RELEASE)).toBe('success');
+  });
+
+  it('changes nothing for a tap gesture', () => {
+    const run = new GestureRun(TAP, { heldAtStart: true });
+    wait(run, 550);
+    expect(run.update(10, PRESS)).toBe('success');
   });
 });
