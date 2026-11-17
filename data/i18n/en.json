@@ -60,6 +60,7 @@
   "save": {
     "title": "Save: slot {{n}}",
     "slot": "Slot {{n}}",
+    "slotLine": "{{name}}: {{detail}}",
     "empty": "empty",
     "damaged": "unreadable",
     "creatures_one": "{{count}} creature",

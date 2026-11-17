@@ -77,6 +77,8 @@ describe('parseSave', () => {
     ['a version from a newer game', { ...VALID, version: SAVE_VERSION + 1 }],
     ['an unknown zone', { ...VALID, place: { zone: 'moon', spawn: 'player' } }],
     ['an empty spawn', { ...VALID, place: { zone: 'house', spawn: '' } }],
+    ['a spawn the zone does not have', { ...VALID, place: { zone: 'house', spawn: 'nowhere' } }],
+    ['a spawn from another zone', { ...VALID, place: { zone: 'house', spawn: 'player' } }],
     ['a morale that is not a number', { ...VALID, morale: 'high' }],
     ['a morale past the gauge', { ...VALID, morale: 1000 }],
     ['bonds that are not a list', { ...VALID, bonds: {} }],

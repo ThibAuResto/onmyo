@@ -221,8 +221,11 @@ export class SaveMenuScene extends Phaser.Scene {
     const name = t.t('save.slot', { n: entry.slot });
     const view = this.slots.find((s) => s.slot === entry.slot);
     if (view === undefined) return name;
-    if (view.damaged) return `${name}: ${t.t('save.damaged')}`;
-    if (view.save === null) return `${name}: ${t.t('save.empty')}`;
-    return `${name}: ${t.t('save.creatures', { count: view.save.bonds.length })}`;
+    const detail = view.damaged
+      ? t.t('save.damaged')
+      : view.save === null
+        ? t.t('save.empty')
+        : t.t('save.creatures', { count: view.save.bonds.length });
+    return t.t('save.slotLine', { name, detail });
   }
 }

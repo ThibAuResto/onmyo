@@ -70,6 +70,10 @@ describe('zone maps', () => {
     expect(load(START.zone).spawns.has(START.spawn)).toBe(true);
   });
 
+  it.each(zones)('%s declares exactly the spawn points its map has', (zone) => {
+    expect([...load(zone).spawns.keys()].sort()).toEqual([...ZONES[zone].spawns].sort());
+  });
+
   it.each(zones)('%s declares exactly the tilesets its map uses', (zone) => {
     expect([...load(zone).tilesets].sort()).toEqual([...ZONES[zone].tilesets].sort());
   });

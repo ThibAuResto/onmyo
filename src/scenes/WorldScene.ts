@@ -177,17 +177,9 @@ export class WorldScene extends Phaser.Scene {
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
     const spawn = spawns.get(spawnName);
+    // Doors and saves only name spawns the map has: the tests and the save parser check it.
     if (spawn === undefined) {
-      const atStart = zone === START.zone && spawnName === START.spawn;
-      if (viaDoor || atStart) {
-        throw new Error(`Zone "${zone}" has no "${spawnName}" point in its "spawns" layer`);
-      }
-      // A save (imported, or older than a map edit) names a spawn the map no
-      // longer has: start over at the start point rather than never start.
-      console.warn(`Saved spawn "${spawnName}" not in zone "${zone}": back to the start`);
-      autoSaveOf(this).place = START;
-      this.scene.restart({});
-      return;
+      throw new Error(`Zone "${zone}" has no "${spawnName}" point in its "spawns" layer`);
     }
     // Through a door, or reloaded at one, the familiar comes in right behind;
     // on a new game it has its own spawn point, or starts under the player.

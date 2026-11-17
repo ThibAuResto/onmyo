@@ -7,7 +7,7 @@ function saveAt(zone: 'outdoor' | 'house', morale = 0): SaveData {
   return {
     version: SAVE_VERSION,
     savedAt: '2026-11-17T10:00:00.000Z',
-    place: { zone, spawn: 'player' },
+    place: zone === 'house' ? { zone, spawn: 'entrance' } : { zone, spawn: 'player' },
     morale,
     bonds: [],
   };

@@ -1,6 +1,6 @@
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId } from '../../data/combat/creatures';
-import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
+import { hasSpawn, isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { CaptureMethod } from '../core/combat/model';
 import type { Progress, SpeciesBond } from '../progress/installProgress';
 
@@ -115,7 +115,9 @@ function parsePlace(raw: unknown): Place {
   if (!isRecord(raw)) throw new SaveError('A save has a place');
   const { zone, spawn } = raw;
   if (typeof zone !== 'string' || !isZoneKey(zone)) throw new SaveError('Unknown zone');
-  if (typeof spawn !== 'string' || spawn === '') throw new SaveError('A place has a spawn');
+  if (typeof spawn !== 'string' || !hasSpawn(zone, spawn)) {
+    throw new SaveError(`Zone "${zone}" has no spawn "${String(spawn)}"`);
+  }
   return { zone, spawn };
 }
 
