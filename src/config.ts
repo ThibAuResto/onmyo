@@ -1,17 +1,19 @@
 import Phaser from 'phaser';
 import { FPS_LIMITS } from '../data/lighting';
 import { MAX_LIGHTS } from './core/lighting/lanterns';
+import type { Size } from './core/scale';
 import { BattleScene } from './scenes/BattleScene';
 import { DialogueScene } from './scenes/DialogueScene';
 import { MusicScene } from './scenes/MusicScene';
 import { SaveMenuScene } from './scenes/SaveMenuScene';
 import { WorldScene } from './scenes/WorldScene';
 
-/** Base resolution in game pixels (16:9, 20×11.25 tiles of 16 px). */
-export const BASE_WIDTH = 320;
-export const BASE_HEIGHT = 180;
-
-export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
+/**
+ * The canvas has one pixel per device pixel (`canvas`), shown at `zoom` = 1 / devicePixelRatio
+ * so it fills the window in CSS pixels. Scenes zoom the world and the interface
+ * themselves (ADR 0005, `src/scenes/screen.ts`).
+ */
+export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.GameConfig {
   return {
     type: Phaser.AUTO,
     parent: 'game',
@@ -25,8 +27,8 @@ export function createGameConfig(zoom: number): Phaser.Types.Core.GameConfig {
     fps: { limit: FPS_LIMITS[0] ?? 0 },
     scale: {
       mode: Phaser.Scale.NONE,
-      width: BASE_WIDTH,
-      height: BASE_HEIGHT,
+      width: canvas.width,
+      height: canvas.height,
       zoom,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },

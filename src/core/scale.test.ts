@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { integerZoom } from './scale';
+import { bottomCentre, canvasSize, integerZoom, screenLayout } from './scale';
+
+describe('bottomCentre', () => {
+  const box = { width: 316, height: 60 };
+
+  it('centres a box at the bottom, above a margin', () => {
+    expect(bottomCentre({ width: 640, height: 360 }, box, 2)).toEqual({ left: 162, top: 298 });
+  });
+
+  it('lands on whole pixels when the room is fractional', () => {
+    // 2240×1260 at world x7 and interface x3: 746.67×420.
+    const corner = bottomCentre({ width: 2240 / 3, height: 1260 / 3 }, box, 2);
+    expect(corner).toEqual({ left: 215, top: 358 });
+  });
+
+  it('stays inside the smallest interface', () => {
+    expect(bottomCentre({ width: 320, height: 180 }, box, 2)).toEqual({ left: 2, top: 118 });
+  });
+});
 
 describe('integerZoom', () => {
   it('fills a 1080p screen exactly at x6', () => {
@@ -20,5 +38,73 @@ describe('integerZoom', () => {
 
   it('rejects an empty base resolution', () => {
     expect(() => integerZoom(800, 600, 0, 180)).toThrow(RangeError);
+  });
+});
+
+describe('canvasSize', () => {
+  it('matches the window on a plain screen', () => {
+    expect(canvasSize(1920, 1080, 1)).toEqual({ width: 1920, height: 1080 });
+  });
+
+  it('counts device pixels, not CSS pixels', () => {
+    // A 4K screen at 150 % Windows scaling: the browser reports 2560×1440.
+    expect(canvasSize(2560, 1440, 1.5)).toEqual({ width: 3840, height: 2160 });
+  });
+
+  it('rounds to whole pixels', () => {
+    expect(canvasSize(1366.5, 767.6, 1.25)).toEqual({ width: 1708, height: 960 });
+  });
+});
+
+const BASE = { width: 320, height: 180 };
+const UI = { width: 640, height: 360 };
+
+describe('screenLayout', () => {
+  it('fills a 1080p screen: world x6, interface x3', () => {
+    expect(screenLayout(1920, 1080, BASE, UI)).toEqual({
+      worldZoom: 6,
+      uiZoom: 3,
+      viewport: { x: 0, y: 0, width: 1920, height: 1080 },
+      ui: { width: 640, height: 360 },
+    });
+  });
+
+  it('fills a 4K screen: world x12, interface x6', () => {
+    const layout = screenLayout(3840, 2160, BASE, UI);
+    expect(layout.worldZoom).toBe(12);
+    expect(layout.uiZoom).toBe(6);
+    expect(layout.ui).toEqual({ width: 640, height: 360 });
+  });
+
+  it('centres the world in a window it does not fill', () => {
+    const layout = screenLayout(1366, 768, BASE, UI);
+    expect(layout.worldZoom).toBe(4);
+    expect(layout.viewport).toEqual({ x: 43, y: 24, width: 1280, height: 720 });
+  });
+
+  it('rounds the interface zoom to the nearest whole one', () => {
+    // 1024×768: world x3 (960×540), interface x2 rather than a tiny x1.
+    const layout = screenLayout(1024, 768, BASE, UI);
+    expect(layout.worldZoom).toBe(3);
+    expect(layout.uiZoom).toBe(2);
+    expect(layout.ui).toEqual({ width: 480, height: 270 });
+  });
+
+  it('gives the interface less room when the zoom rounds up', () => {
+    // 2240×1260: world x7, interface 3.5 rounded up to x4, so 560×315 instead of 640×360.
+    const layout = screenLayout(2240, 1260, BASE, UI);
+    expect(layout.worldZoom).toBe(7);
+    expect(layout.uiZoom).toBe(4);
+    expect(layout.ui).toEqual({ width: 560, height: 315 });
+  });
+
+  it('rejects an empty interface reference', () => {
+    expect(() => screenLayout(800, 600, BASE, { width: 0, height: 360 })).toThrow(RangeError);
+  });
+
+  it('never shrinks the interface below one pixel per pixel', () => {
+    const layout = screenLayout(320, 180, BASE, UI);
+    expect(layout.uiZoom).toBe(1);
+    expect(layout.ui).toEqual({ width: 320, height: 180 });
   });
 });

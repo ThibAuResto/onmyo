@@ -5,7 +5,8 @@ import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
-import { BOX, preloadPixelUi, TEXT_STYLE, WIDE_SPACE, widenSpaces } from './pixelText';
+import { BOX, boxAt, LINE_SPACING, preloadPixelUi, TEXT_STYLE } from './pixelText';
+import { fitUiCamera, onScreenResize } from './screen';
 
 export const DIALOGUE_SCENE = 'Dialogue';
 
@@ -17,7 +18,7 @@ export interface DialogueStart {
 /** Typing speed of a line, in characters per second. */
 const CHARS_PER_SECOND = 30;
 
-/** Space between the box edge and the text, in game pixels. */
+/** Space between the box edge and the text, in interface pixels. */
 const PAD = 8;
 
 /**
@@ -55,15 +56,18 @@ export class DialogueScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.dialogue = new Dialogue(this.def.lines, CHARS_PER_SECOND);
 
-    // Game size, not screen size: zoom is applied on top.
-    const { width, height } = this.scale.gameSize;
-    const left = Math.round((width - BOX.width) / 2);
-    const top = height - BOX.height - 2;
-    this.add.image(left, top, BOX.key).setOrigin(0);
-    this.speaker = this.add.text(left + PAD, top + PAD - 2, '', TEXT_STYLE);
-    this.body = this.add.text(left + PAD, top + PAD + 10, '', {
-      ...TEXT_STYLE,
-      wordWrap: { width: BOX.width - 2 * PAD },
+    // Interface pixels, in a box that follows the bottom of the screen.
+    const panel = this.add.container();
+    this.speaker = this.add.text(PAD, PAD - 2, '', TEXT_STYLE);
+    // Right under the speaker's descenders, so 4 lines fit the box.
+    this.body = this.add
+      .text(PAD, PAD + 8, '', { ...TEXT_STYLE, wordWrap: { width: BOX.width - 2 * PAD } })
+      .setLineSpacing(LINE_SPACING);
+    panel.add([this.add.image(0, 0, BOX.key).setOrigin(0), this.speaker, this.body]);
+    onScreenResize(this, (layout) => {
+      fitUiCamera(this.cameras.main, layout);
+      const { left, top } = boxAt(layout.ui);
+      panel.setPosition(left, top);
     });
 
     const unsubscribe = this.texts.onChange(() => this.layout());
@@ -90,16 +94,14 @@ export class DialogueScene extends Phaser.Scene {
   private layout(): void {
     const key = this.dialogue.lineKey;
     if (key === null) return;
-    this.speaker.setText(widenSpaces(this.texts.t(this.def.speaker)));
+    this.speaker.setText(this.texts.t(this.def.speaker));
     // Wrapping the whole line first keeps each word on its line while it types.
-    // Wrap with wide spaces (as drawn), but type with single ones (even pace).
-    const wrapped = this.body.getWrappedText(widenSpaces(this.texts.t(key))).join('\n');
-    this.line = wrapped.replaceAll(WIDE_SPACE, ' ');
+    this.line = this.body.getWrappedText(this.texts.t(key)).join('\n');
     this.showTyped();
   }
 
   private showTyped(): void {
-    const shown = widenSpaces(this.line.slice(0, this.dialogue.visibleChars(this.line.length)));
+    const shown = this.line.slice(0, this.dialogue.visibleChars(this.line.length));
     if (shown !== this.body.text) this.body.setText(shown);
   }
 }

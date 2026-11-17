@@ -37,6 +37,7 @@ import { autoSaveOf } from '../save/installSave';
 import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
 import { WORLD_SCENE } from './keys';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { fitWorldCamera, onScreenResize } from './screen';
 import { emitZoneChange } from './gameEvents';
 
 const TILE = 16;
@@ -239,7 +240,9 @@ export class WorldScene extends Phaser.Scene {
     this.setUpLighting(map, lit);
 
     const camera = this.cameras.main;
+    onScreenResize(this, (layout) => fitWorldCamera(camera, layout));
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    // The player stands on whole world pixels: the camera scrolls by whole ones too.
     camera.startFollow(this.player, true);
 
     if (viaDoor) {
@@ -406,8 +409,9 @@ export class WorldScene extends Phaser.Scene {
   /** Places a sprite on its walker and plays the matching walk or idle frame. */
   private show(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey, walker: Walker): void {
     const { x, y } = walker.position;
-    // Exact position for the logic; pixelArt rounds it on screen.
-    sprite.setPosition(x * TILE + TILE / 2, y * TILE + TILE / 2);
+    // Exact position for the logic, whole world pixels on screen: at zoom ×12,
+    // device-pixel rounding alone would slide sprites by twelfths of an art pixel.
+    sprite.setPosition(Math.round(x * TILE + TILE / 2), Math.round(y * TILE + TILE / 2));
     // Lower on screen draws in front; tile layers stay at depth 0, below.
     sprite.setDepth(sprite.y);
 
