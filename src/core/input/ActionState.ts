@@ -9,10 +9,15 @@ interface Slot {
   pendingPress: boolean;
   pendingRelease: boolean;
   pendingHoldMs: number;
+  /** Event time of the first press and the last release since the last `update`. */
+  pendingPressAt: number | null;
+  pendingReleaseAt: number | null;
   /** Edges visible to scenes during the current frame. */
   framePress: boolean;
   frameRelease: boolean;
   frameHoldMs: number;
+  framePressAgeMs: number;
+  frameReleaseAgeMs: number;
 }
 
 /**
@@ -30,9 +35,13 @@ export class ActionState implements ActionReader, ActionSink {
         pendingPress: false,
         pendingRelease: false,
         pendingHoldMs: 0,
+        pendingPressAt: null,
+        pendingReleaseAt: null,
         framePress: false,
         frameRelease: false,
         frameHoldMs: 0,
+        framePressAgeMs: 0,
+        frameReleaseAgeMs: 0,
       },
     ]),
   );
@@ -44,6 +53,7 @@ export class ActionState implements ActionReader, ActionSink {
     if (slot.controls.size === 1) {
       slot.pressedAt = timeMs;
       slot.pendingPress = true;
+      slot.pendingPressAt ??= timeMs;
     }
   }
 
@@ -54,6 +64,7 @@ export class ActionState implements ActionReader, ActionSink {
       slot.pendingRelease = true;
       slot.pendingHoldMs = Math.max(0, timeMs - (slot.pressedAt ?? timeMs));
       slot.pressedAt = null;
+      slot.pendingReleaseAt = timeMs;
     }
   }
 
@@ -65,12 +76,21 @@ export class ActionState implements ActionReader, ActionSink {
     }
   }
 
-  /** Call once per frame, before scenes read the state. */
-  update(): void {
+  /**
+   * Call once per frame, before scenes read the state. `nowMs` is the frame's
+   * time, on the events' clock: it dates this frame's edges (`pressAgeMs`).
+   */
+  update(nowMs?: number): void {
+    const age = (at: number | null): number =>
+      at === null || nowMs === undefined ? 0 : Math.max(0, nowMs - at);
     for (const slot of this.slots.values()) {
       slot.framePress = slot.pendingPress;
       slot.frameRelease = slot.pendingRelease;
       slot.frameHoldMs = slot.pendingRelease ? slot.pendingHoldMs : 0;
+      slot.framePressAgeMs = age(slot.pendingPressAt);
+      slot.frameReleaseAgeMs = age(slot.pendingReleaseAt);
+      slot.pendingPressAt = null;
+      slot.pendingReleaseAt = null;
       slot.pendingPress = false;
       slot.pendingRelease = false;
       slot.pendingHoldMs = 0;
@@ -100,6 +120,14 @@ export class ActionState implements ActionReader, ActionSink {
 
   releasedHoldMs(action: Action): number {
     return this.slot(action).frameHoldMs;
+  }
+
+  pressAgeMs(action: Action): number {
+    return this.slot(action).framePressAgeMs;
+  }
+
+  releaseAgeMs(action: Action): number {
+    return this.slot(action).frameReleaseAgeMs;
   }
 
   private slot(action: Action): Slot {

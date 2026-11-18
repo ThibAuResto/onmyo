@@ -83,6 +83,34 @@ describe('ActionState', () => {
     expect(state.pressedAt('cancel')).toBe(20);
   });
 
+  it('tells how long before the frame a press came', () => {
+    const state = new ActionState();
+    state.press('confirm', 'keyboard:KeyZ', 1000);
+    state.update(1030);
+    expect(state.pressAgeMs('confirm')).toBe(30);
+    expect(state.pressAgeMs('cancel')).toBe(0);
+    state.update(1060);
+    expect(state.pressAgeMs('confirm')).toBe(0);
+  });
+
+  it('dates the first press and the last release of a busy frame', () => {
+    const state = new ActionState();
+    state.press('confirm', 'keyboard:KeyZ', 1000);
+    state.release('confirm', 'keyboard:KeyZ', 1010);
+    state.press('confirm', 'keyboard:KeyZ', 1015);
+    state.release('confirm', 'keyboard:KeyZ', 1020);
+    state.update(1030);
+    expect(state.pressAgeMs('confirm')).toBe(30);
+    expect(state.releaseAgeMs('confirm')).toBe(10);
+  });
+
+  it('never dates an edge after the frame', () => {
+    const state = new ActionState();
+    state.press('confirm', 'keyboard:KeyZ', 1031);
+    state.update(1030);
+    expect(state.pressAgeMs('confirm')).toBe(0);
+  });
+
   it('releases every control of one source', () => {
     const state = new ActionState();
     state.press('up', 'keyboard:ArrowUp', 0);

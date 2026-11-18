@@ -332,6 +332,8 @@ export class BattleScene extends Phaser.Scene {
         const result = stage.run.update(delta, {
           pressed: confirm,
           released: this.actions.justReleased('confirm'),
+          pressAgeMs: this.actions.pressAgeMs('confirm'),
+          releaseAgeMs: this.actions.releaseAgeMs('confirm'),
         });
         if (result !== null) stage.lingerMs += delta;
         if (stage.kind === 'parry') this.lunge(stage.run, stage.lingerMs);
