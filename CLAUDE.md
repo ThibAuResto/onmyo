@@ -59,6 +59,7 @@ Concrètement :
 7. **Doc de librairie** : vérifie l'API Phaser (et autres libs) via Context7 plutôt que de mémoire.
 8. **Lib avant code maison** : avant de coder une fonctionnalité, cherche si une lib populaire (maintenue, bien téléchargée) la fait déjà, et si elle vaut la dépendance. Dis ce que tu as trouvé dans le plan ; recode seulement si rien ne convient.
 9. **Dépôt de référence** : [sofianedjerbi/megastructure-demo](https://github.com/sofianedjerbi/megastructure-demo), un jeu 2D vu de dessus jouable dans le navigateur (moteur maison en JS, pas Phaser), pour s'inspirer des idées (boucle d'images, overlay de perf, éclairage de nuit…). On réécrit en **TypeScript** à notre façon. Le dépôt n'a **pas de licence** : on ne copie ni son code ni ses assets (Sprout Lands, non redistribuable).
+   **Avant de coder une fonctionnalité**, regarde comment ce dépôt la fait (`gh api repos/sofianedjerbi/megastructure-demo/contents/<chemin>`), et dis dans le plan ce que tu en retiens ou pourquoi tu fais autrement.
 
 ## Skills : lequel, quand
 `/task-start` et `/task-ship` ne se déclenchent que si l'utilisateur les tape : **propose-les** au bon moment. Pour les autres, utilise-les toi-même ou propose-les quand la situation se présente :
