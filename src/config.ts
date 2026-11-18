@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FPS_LIMITS } from '../data/lighting';
+import { FPS_LIMITS } from '../data/performance';
 import { MAX_LIGHTS } from './core/lighting/lanterns';
 import type { Size } from './core/scale';
 import { BattleScene } from './scenes/BattleScene';

@@ -41,6 +41,3 @@ export const WINDOW_HALO_ALPHAS: readonly number[] = [0.3, 0.12];
 
 /** Debug: speeds the `debugTime` action steps through (×60: a day in 20 s). */
 export const DEBUG_TIME_SPEEDS: readonly number[] = [1, 60, 600];
-
-/** Frame rate limits the `debugFps` action steps through; 0 = no limit (120/144 Hz screens). */
-export const FPS_LIMITS: readonly number[] = [60, 30, 0];
