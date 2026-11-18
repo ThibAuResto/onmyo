@@ -54,7 +54,10 @@ export const SPECIES = {
     defense: 10,
     attacks: ['bambooLash'],
   },
-  /** AI art spike (#12): stats and attacks borrowed for the test, only the sprite is new. */
+  /**
+   * AI art spike (#12): stats and attacks borrowed for the test, only the sprite is new.
+   * Kept in game until Jalon 1 (#72, GAME_DESIGN.md §9.2), when creatures go to the artist.
+   */
   aobi: {
     name: 'Aobi',
     type: 'spirit',
