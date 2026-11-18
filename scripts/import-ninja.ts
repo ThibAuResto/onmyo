@@ -52,6 +52,10 @@ for (const [dest, src] of Object.entries(FILES)) {
     const { png, trimmed } = trimPngHeight(readFileSync(from), TILE);
     writeFileSync(to, png);
     console.log(`${src} → ${to}${trimmed ? ` (trimmed ${trimmed} px)` : ''}`);
+  } else if (to.endsWith('.txt')) {
+    // The pack ships CRLF text; write LF so git (eol=lf) sees no change.
+    writeFileSync(to, readFileSync(from, 'utf8').replace(/\r\n/g, '\n'));
+    console.log(`${src} → ${to}`);
   } else {
     copyFileSync(from, to);
     console.log(`${src} → ${to}`);
