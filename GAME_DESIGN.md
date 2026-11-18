@@ -109,7 +109,10 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 
 La table complète des forces et faiblesses reste à définir.
 
-### 5.3 Équipe
+### 5.3 Rencontres
+- **Les créatures sauvages sont visibles sur la carte** (décidé au #15). On les voit, on les approche, et le combat se lance au contact. Pas de rencontres aléatoires dans les herbes (#114).
+
+### 5.4 Équipe
 - **4 créatures actives** maximum, familier compris.
 - Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
 
@@ -124,6 +127,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 | **Apprivoiser** | Lumière | Gagner la confiance de la créature (nourriture, mini-défi, quête) | Plus lent, créature **plus loyale** |
 | **Lier par sortilège** | Ténèbres | La soumettre après l'avoir affaiblie | Rapide, créature **susceptible de désobéir**, et qui peut basculer en type Ténèbres |
 
+- **On affaiblit une créature sauvage pour la capturer, on ne la tue jamais** (décidé au #15). À **0 PV, elle s'enfuit** : le combat se termine sans capture. Elle réapparaît ailleurs dans la même zone, avec un indice visible (traces, buisson qui bouge). Elle garde ses PV bas et récupère lentement avec le temps. On ne peut pas la perdre pour de bon. Les réglages (vitesse de récupération, lieux) se fixent dans #115.
 - Les captures et quelques **décisions narratives clés** remplissent une **jauge de morale cachée**.
 - C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
 - **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'a pas de cours, les deux sorts sont disponibles d'office.
@@ -141,7 +145,9 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 - **Les créatures combattent.** Leurs attaques sont leurs capacités naturelles.
 - **En attaque**, chaque capacité a un **mini-geste au clavier** une fois choisie : appui au bon moment, courte séquence de touches, ou maintenir puis relâcher. Réussi, il **amplifie** l'attaque.
+- **Les gestes varient** : la position de la zone à viser et la vitesse de la barre changent selon la créature et l'attaque, avec une part d'aléa (bilan du Jalon 0, #116). Au Jalon 0, elles sont fixes.
 - **En défense**, un appui bien timé **réduit les dégâts**.
+- **Contre une créature sauvage, le but est la capture, pas le KO** : à 0 PV, elle fuit (§6).
 - **Le sorcier** peut utiliser son tour pour lancer un **sort de soutien** au lieu d'une attaque, comme un objet dans Pokémon :
   - apprivoiser ou lier (la capture) ;
   - soigner ou protéger une créature ;
@@ -203,6 +209,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Musique : générée par Gemini** (décision du spike #13, [docs/spikes/13-chiptune-theme.md](docs/spikes/13-chiptune-theme.md)). Elle a battu à l'écoute un thème composé en code. Thème actuel : _Path of the Hidden Shrine_, joué en boucle avec un fondu enchaîné.
   - **Usage commercial permis** par les conditions de Gemini, vérifiées par l'utilisateur. Revers : la musique n'est pas protégeable par droit d'auteur.
   - Chaque morceau est chargé à la demande, avec ses points de boucle en données.
+  - **Confirmé au bilan du Jalon 0** (#15) : Gemini reste la source pour l'instant, y compris pour les morceaux du Jalon 1 (#77). Une autre source pourra la remplacer plus tard.
 - **Bruitages** : générés de façon procédurale (style sfxr).
 
 ---
@@ -261,6 +268,15 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 **Hors périmètre** : les vrais graphismes (Ninja Adventure en provisoire), l'histoire, les menus complets, la manette et le mobile.
 
 **En sortie** : la décision sur la source de la musique. L'art est déjà tranché (§9.2, #74).
+
+#### Bilan du Jalon 0 (#15, 2026-11-18)
+- **Fps** : mesurés sur la machine de dev seulement (RTX 5070) : environ 1 ms par image pour un budget de 8,3 ms à 120 fps, soit une marge d'environ ×10 (ADR 0005, #88). **Le critère 3 (60 fps sur GPU intégré) n'est pas mesuré** : aucune machine disponible. Reporté au Jalon 1 (#119).
+- **Premier chargement** : build de prod de **3,2 Mo** (dont 1,5 Mo de musique), sous la limite de 10 Mo.
+- **Combat** : la boucle tient (attaques, gestes, défense, deux captures, morale). Les gestes manquent de variété : zone et vitesse toujours identiques (#116). Bug ouvert : un appui sur deux raté (#107). Décisions prises au bilan : créatures visibles sur la carte (§5.3), et une créature à 0 PV fuit au lieu de mourir (§6).
+- **Pipeline IA** : la créature générée est réussie et reste en jeu. Le tileset IA a échoué et a été remplacé par les tiles en code. Le pipeline est ensuite abandonné au profit du graphiste et des packs (§9.2, #12, #74).
+- **Musique** : Gemini a battu le thème en code (#13). Gardé pour l'instant (§9.3).
+- **Reste avant le Jalon 1** : revue de code des PR d'avant #39 (#120).
+- **Jalon 1 découpé en issues** : #110 à #119, en plus des issues déjà ouvertes (design #16 à #24, assets #75…).
 
 ### Jalon 1 — Année 1
 - Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
