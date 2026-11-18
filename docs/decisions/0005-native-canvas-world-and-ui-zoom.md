@@ -28,3 +28,16 @@ Décision prise sur l'issue (2026-11-17) : **séparer le monde et l'interface**.
 - Changer encore de police ne touche que `FONT` et `TEXT_STYLE` (`src/scenes/pixelText.ts`), plus les pas de ligne s'ils changent : le canvas est déjà natif.
 - m5x7 est libre d'usage, crédit apprécié : à citer dans les crédits du jeu (`public/assets/fonts/CREDITS.md`).
 - La base 640×360 de #75 (grille de 32) reste à faire au Jalon 1 : elle ne change que `BASE` dans `src/scenes/screen.ts`.
+
+## Mesures (#83, 2026-11-18)
+Les 50 fps de l'iPhone 15 Pro ne venaient **pas** du canvas natif, mais du limiteur de fps de Phaser. Il comptait deux fois le temps qu'il reportait d'une image à l'autre, et l'overlay sous-estimait les fps. Corrigé par l'ADR 0006 (#47).
+
+| Machine | Avant #47 | Après #47 |
+|---|---|---|
+| iPhone 15 Pro, Safari (plafonné à 60), de jour | 50 de moyenne, 40 au min | 60 de moyenne, 50 au min une fois stable (30 juste après le chargement) |
+| iPhone 15 Pro, de nuit, lanternes | – | 60 de moyenne, 50 au min |
+| RTX (dev), temps par image, GPU forcé à finir | – | 1,0 à 1,2 ms en 320×180 ; 1,3 à 1,5 ms en 2556×1179 ; 1,4 ms en 4K, de jour comme de nuit |
+
+- **Décision inchangée** : pas de plafond de canvas ni de rendu du monde en 320×180. Le canvas natif coûte environ 0,3 ms sur la machine de dev.
+- Le **min** est encore calculé sur le delta lissé de Phaser (#67) : les à-coups réels peuvent être plus forts. À 60 Hz, une image en retard dure 33 ms, d'où le min de 30 juste après le chargement.
+- **Limite** : aucun GPU intégré mesuré (l'Intel UHD 770 du PC de dev est désactivé). À refaire dès qu'une machine est disponible.
