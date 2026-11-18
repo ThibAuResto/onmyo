@@ -57,6 +57,7 @@ Concrètement :
 5. **Terminé** = critères de l'issue cochés + tests, typecheck et build verts + jeu lancé dans le navigateur sans erreur console (`/task-ship`).
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
 7. **Doc de librairie** : vérifie l'API Phaser (et autres libs) via Context7 plutôt que de mémoire.
+8. **Lib avant code maison** : avant de coder une fonctionnalité, cherche si une lib populaire (maintenue, bien téléchargée) la fait déjà, et si elle vaut la dépendance. Dis ce que tu as trouvé dans le plan ; recode seulement si rien ne convient.
 
 ## Skills : lequel, quand
 `/task-start` et `/task-ship` ne se déclenchent que si l'utilisateur les tape : **propose-les** au bon moment. Pour les autres, utilise-les toi-même ou propose-les quand la situation se présente :
