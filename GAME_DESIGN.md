@@ -219,12 +219,19 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Clavier** pour le Jalon 0. **Manette** puis **mobile tactile** ensuite, sans toucher à la logique.
 
 ### 10.3 Performance (budget mesuré dès le Jalon 0)
-- **60 fps garantis** sur un portable avec GPU intégré.
-- Réglage de limite : **30 / 60 / sans limite**, cette dernière pour suivre un écran 120 ou 144 Hz.
-- **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time).
+- **60 fps garantis** sur un portable avec GPU intégré. C'est le plancher.
+- **Objectif 120 fps** sur un PC récent (GPU intégré récent compris), **sans garantie**. Le travail d'optimisation vient après celui du canvas natif (#83).
+- Réglage de limite : **120 / 60 / 30 / sans limite**, **120 par défaut** (#85).
+  - La limite est un **plafond**, pas une promesse : sur un écran 60 Hz, le défaut donne 60 ; sur un écran 144 Hz, il donne 120.
+  - « Sans limite » suit la fréquence de l'écran (144, 165 Hz…), jamais au-delà.
+  - **Pas de bascule automatique** vers 60 si la machine ne tient pas 120 : le joueur choisit 60 s'il préfère une image régulière.
+- **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time) : **même résultat de jeu à 30, 60 et 120 fps**, gestes de timing compris (#55).
 - **Premier chargement de moins de 10 Mo**. Zones et musiques chargées à la demande.
 - Textures regroupées en **atlas**, et **nombre de lumières dynamiques à l'écran limité**.
-- Cible future : 30 fps minimum sur un mobile milieu de gamme.
+- **Cible mobile** (hors Jalon 0, §11) :
+  - **30 fps minimum** sur un mobile milieu de gamme ;
+  - **60 fps** sur un mobile haut de gamme (iPhone 15 Pro) ;
+  - **120 fps en bonus** là où le navigateur le permet (Chrome sur Android), sans promesse. Sur iPhone, Safari plafonne les pages à 60 fps par défaut (réglage « Prefer Page Rendering Updates near 60fps ») et à 30 en mode économie d'énergie : le jeu n'y peut rien, la cible iPhone est donc 60.
 
 ### 10.4 Langues
 - **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie.
