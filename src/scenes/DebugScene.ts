@@ -57,11 +57,18 @@ export class DebugScene extends Phaser.Scene {
       fitUiCamera(this.cameras.main, layout);
       this.text.setX(Math.floor(layout.ui.width) - 2);
     });
+    // The loop pauses while the tab is hidden: that gap is not a slow frame.
+    const restartStats = (): void => this.stats.reset();
+    this.game.events.on(Phaser.Core.Events.VISIBLE, restartStats);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.game.events.off(Phaser.Core.Events.VISIBLE, restartStats),
+    );
     this.refresh();
   }
 
-  override update(_time: number, delta: number): void {
-    this.stats.record(delta);
+  override update(time: number, delta: number): void {
+    // Real time between steps, not `delta`: Phaser smooths it and hides hitches (#67).
+    this.stats.tick(time);
     if (this.actions.justPressed('debugTime')) {
       this.clock.speed = nextInCycle(DEBUG_TIME_SPEEDS, this.clock.speed);
     }

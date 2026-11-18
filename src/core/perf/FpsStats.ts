@@ -5,8 +5,21 @@
 export class FpsStats {
   private deltas: number[] = [];
   private total = 0;
+  /** Timestamp of the previous `tick`, null until one comes after a reset. */
+  private lastTime: number | null = null;
 
   constructor(private readonly windowMs: number) {}
+
+  /**
+   * One frame the game stepped, at `nowMs` (the browser timestamp). Records
+   * the real gap since the previous tick: unlike Phaser's smoothed delta, it
+   * keeps hitches, and it measures the game's steps even when a frame limit
+   * skips browser frames (#67). The first tick only sets the baseline.
+   */
+  tick(nowMs: number): void {
+    if (this.lastTime !== null) this.record(Math.max(0, nowMs - this.lastTime));
+    this.lastTime = nowMs;
+  }
 
   /** Records one frame that took `deltaMs`. */
   record(deltaMs: number): void {
@@ -35,5 +48,6 @@ export class FpsStats {
   reset(): void {
     this.deltas = [];
     this.total = 0;
+    this.lastTime = null;
   }
 }
