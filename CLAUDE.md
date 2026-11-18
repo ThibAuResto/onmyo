@@ -25,7 +25,7 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun run build` : typecheck + build Vite dans `dist/`
   - `bun run assets:ninja` : copie les fichiers utiles du pack Ninja Adventure (`assets-src/`, hors git) vers `public/assets/ninja/`
   - `bun run tiles:gen` : dessine les tiles en code (`src/core/art/tiles.ts`) dans `public/assets/gen/tileset-code.png` et pose le carré de `data/maps/codePatch.ts` dans `outdoor.tmj`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
-  - `bun run art:clean` : nettoie les images IA de `assets-src/ai/` (hors git) en sprites 16×16 (`public/assets/ai/`) et en images de comparaison (`docs/spikes/`)
+  - `bun run art:clean` : nettoie les images IA de `assets-src/ai/` (hors git) en sprites 16×16 (`public/assets/ai/`) et en images de comparaison (`docs/spikes/`). Pipeline IA abandonné (GAME_DESIGN.md §9.2) : script gardé pour la créature provisoire du spike, à ne pas étendre
 - **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu (cartes Tiled dans `data/maps/`), `public/assets/` = assets traités, `scripts/` = outils (import d'assets).
 
 ## Garde-fou : aide-moi à ne pas partir dans tous les sens

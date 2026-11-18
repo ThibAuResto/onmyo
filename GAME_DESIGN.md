@@ -166,20 +166,20 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Les assets actuels (cartes Tiled, `tiles:gen`, sprites) sont encore en 16 px, en provisoire jusqu'au Jalon 1 (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
 - Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
 
 ### 9.2 Production des graphismes
-- **Qui fait quoi** (décidé le 2026-11-17, #74) :
+- **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
   - **Un ami graphiste** fait les **créatures**, les **personnages** (sprites, portraits) et les **retouches** des autres assets. Il devient la source principale de l'art propre au jeu.
   - Les **structures** (sols, murs, bâtiments, décor) viennent de **packs**, téléchargés ou achetés, en 32×32 / 64×64. Les créer à la main prendrait trop de temps. Le graphiste les retouche pour les accorder au reste, si la licence du pack autorise la modification.
-- **Budget** : un **petit budget pour les packs** est autorisé, montant fixé au cas par cas. Le reste du projet reste à 0 €.
-- **Accord écrit avec le graphiste sur les droits**, à signer **avant toute publication** : à qui appartiennent les assets, usage commercial autorisé, forme du crédit. Indispensable si des skins payants arrivent un jour.
-- **Calendrier** : le **Jalon 0 se termine avec les assets actuels** (Ninja Adventure, tiles en code, créature du spike IA). Le **remplacement commence au Jalon 1, asset par asset** (#75), au rythme des livraisons du graphiste et des achats de packs.
-- **Tiles en code** (spike #12, `bun run tiles:gen`) : **gardées en provisoire** pour les sols et les murs, jusqu'à leur remplacement par un pack. Un script déterministe produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, et les raccords sont calculés selon les voisins.
+- **Budget** : un **petit budget pour les packs** est autorisé, montant fixé au cas par cas. La rémunération éventuelle du graphiste n'est pas décidée : elle se règle dans l'accord sur les droits.
+- **Accord écrit avec le graphiste sur les droits**, à signer **avant toute publication** : à qui appartiennent les assets, usage commercial autorisé, forme du crédit, contrepartie éventuelle. Indispensable si des skins payants arrivent un jour.
+- **Calendrier** : le **Jalon 0 se termine avec les assets actuels** (**Ninja Adventure**, Pixel-boy & AAA, **CC0** ; tiles en code ; créature du spike IA). Le **remplacement commence au Jalon 1, asset par asset** (#75), au rythme des livraisons du graphiste et des achats de packs.
+- **Tiles en code** (spike #12, `bun run tiles:gen`) : **gardées en provisoire** pour les sols et les murs, jusqu'à leur remplacement par un pack. Un script déterministe produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, aucune pierre n'est coupée, les raccords sont calculés selon les voisins, et les couleurs viennent de la palette.
 - **Pipeline IA abandonné** (#74) : les créatures passent au graphiste. Le spike (#12, `docs/spikes/12-ai-art.md`) avait montré un bon design de créature, mais 16×16 trop petit pour une réduction automatique, et des tiles IA qui ne tiennent pas pour les structures. La créature du spike reste en jeu jusqu'au Jalon 1.
 - **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. La règle vaut aussi pour le graphiste s'il utilise une IA. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
 - **Palette maîtresse et format de livraison** : à fixer avec le graphiste en début de Jalon 1, en tenant compte des packs retenus (palette, taille des frames d'animation, atlas). Ensuite, la palette s'impose à toutes les sources.
@@ -249,11 +249,11 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 4. **Combat** : le familier contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
 5. **Sauvegarde** : auto, recharger la page et retrouver sa partie, export du fichier.
 6. **Input** : tout passe par la couche d'actions, au clavier.
-7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un petit morceau de tileset en IA (herbe, chemin, mur), et le test musique (code contre Gemini).
+7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un essai de tileset en IA (fait au spike #12 : échec, remplacé par les tiles en code ; pipeline IA ensuite abandonné au #74), et le test musique (code contre Gemini).
 
 **Hors périmètre** : les vrais graphismes (Ninja Adventure en provisoire), l'histoire, les menus complets, la manette et le mobile.
 
-**En sortie** : la décision sur l'art définitif (§9.2) et sur la source de la musique.
+**En sortie** : la décision sur la source de la musique. L'art est déjà tranché (§9.2, #74).
 
 ### Jalon 1 — Année 1
 - Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
