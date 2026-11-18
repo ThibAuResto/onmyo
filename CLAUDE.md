@@ -25,7 +25,7 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun run build` : typecheck + build Vite dans `dist/`
   - `bun run assets:ninja` : copie les fichiers utiles du pack Ninja Adventure (`assets-src/`, hors git) vers `public/assets/ninja/`
   - `bun run tiles:gen` : dessine les tiles en code (`src/core/art/tiles.ts`) dans `public/assets/gen/tileset-code.png` et pose le carré de `data/maps/codePatch.ts` dans `outdoor.tmj`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
-  - `bun run art:clean` : nettoie les images IA de `assets-src/ai/` (hors git) en sprites 16×16 (`public/assets/ai/`) et en images de comparaison (`docs/spikes/`)
+  - `bun run art:clean` : nettoie les images IA de `assets-src/ai/` (hors git) en sprites 16×16 (`public/assets/ai/`) et en images de comparaison (`docs/spikes/`). Pipeline IA abandonné (GAME_DESIGN.md §9.2) : script gardé pour la créature provisoire du spike, à ne pas étendre
 - **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu (cartes Tiled dans `data/maps/`), `public/assets/` = assets traités, `scripts/` = outils (import d'assets).
 
 ## Garde-fou : aide-moi à ne pas partir dans tous les sens
@@ -82,5 +82,5 @@ Concrètement :
 - **i18n** : aucun texte joueur en dur dans le code. FR et EN, bascule en direct.
 - **Input** : les scènes ne lisent que des actions (`confirm`, `cancel`, `up`…), jamais une touche.
 - **Performance** : 60 fps sur GPU intégré, logique indépendante du framerate (delta time), premier chargement < 10 Mo, atlas, lumières dynamiques limitées.
-- **Pixel art** : tiles 16×16, `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
+- **Pixel art HD** : grille de 32×32 (sols, murs, personnages), gros éléments en 64×64 posés sur la grille (GAME_DESIGN.md §9.1). Les assets 16×16 actuels sont provisoires jusqu'au Jalon 1. `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
 - **TypeScript strict**, tests Vitest pour la logique pure (dégâts, morale, sauvegarde, input).

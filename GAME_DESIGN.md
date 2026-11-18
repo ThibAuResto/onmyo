@@ -166,26 +166,27 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Tiles de 16×16**, rendu en pixel art agrandi (nearest-neighbor).
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Les assets actuels (cartes Tiled, `tiles:gen`, sprites) sont encore en 16 px, en provisoire jusqu'au Jalon 1 (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
 - Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
 
 ### 9.2 Production des graphismes
-- **Budget : 0 €** pour l'instant. Quelques euros seulement si quelque chose ne peut vraiment pas se faire autrement.
-- **Jalon 0** : graphismes provisoires tirés de **Ninja Adventure** (Pixel-boy & AAA, **CC0**).
-- **Pipeline IA** (à tester dans le Jalon 0) : générateur d'images gratuit → **script de nettoyage** (réduction en 16×16 au plus proche voisin, réduction à la palette maîtresse, détourage) → retouches manuelles.
-  - Réaliste pour : créatures, personnages, portraits, icônes.
-  - Difficile pour : tilesets (raccords, transitions) et animations (cohérence d'une image à l'autre).
-  - Résultat du spike (#12, `docs/spikes/12-ai-art.md`) : le design des créatures est bon, mais 16×16 est trop petit pour une réduction automatique, alors que 32×32 reste lisible. Les tiles IA ne tiennent pas pour les structures (murs).
-- **Tiles en code** (décidé au spike #12) : les **sols et les murs** sont dessinés **en code**, par un script déterministe (`bun run tiles:gen`) qui produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, aucune pierre n'est coupée, et les raccords (bords de chemin, haut de mur) sont des tiles calculées selon les voisins. Les couleurs viennent de la palette. L'**IA reste la piste pour les créatures**, et les **packs** pour le reste (bâtiments, décor) tant que rien d'autre n'est décidé.
-- **Règle de licence** : l'IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
-- **Palette maîtresse** : fixée lors du choix de l'art définitif, puis imposée à toutes les sources.
-- **Aide extérieure** : un ami graphiste, en **dernier recours seulement**. Il n'est pas impliqué dans le projet pour l'instant.
-- **Décision à la fin du Jalon 0**, sur pièces : tout en IA, IA plus packs gratuits, ou un petit achat ciblé. Les sols et les murs sont déjà tranchés : ils seront faits en code.
+- **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
+  - **Un ami graphiste** fait les **créatures**, les **personnages** (sprites, portraits) et les **retouches** des autres assets. Il devient la source principale de l'art propre au jeu.
+  - Les **structures** (sols, murs, bâtiments, décor) viennent de **packs**, téléchargés ou achetés, en 32×32 / 64×64. Les créer à la main prendrait trop de temps. Le graphiste les retouche pour les accorder au reste, si la licence du pack autorise la modification.
+- **Budget** : un **petit budget pour les packs** est autorisé, montant fixé au cas par cas. La rémunération éventuelle du graphiste n'est pas décidée : elle se règle dans l'accord sur les droits.
+- **Accord écrit avec le graphiste sur les droits**, à signer **avant toute publication** : à qui appartiennent les assets, usage commercial autorisé, forme du crédit, contrepartie éventuelle. Indispensable si des skins payants arrivent un jour.
+- **Calendrier** : le **Jalon 0 se termine avec les assets actuels** (**Ninja Adventure**, Pixel-boy & AAA, **CC0** ; tiles en code ; créature du spike IA). Le **remplacement commence au Jalon 1, asset par asset** (#75), au rythme des livraisons du graphiste et des achats de packs.
+- **Tiles en code** (spike #12, `bun run tiles:gen`) : **gardées en provisoire** pour les sols et les murs, jusqu'à leur remplacement par un pack. Un script déterministe produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, aucune pierre n'est coupée, les raccords sont calculés selon les voisins, et les couleurs viennent de la palette.
+- **Pipeline IA abandonné** (#74) : les créatures passent au graphiste. Le spike (#12, `docs/spikes/12-ai-art.md`) avait montré un bon design de créature, mais 16×16 trop petit pour une réduction automatique, et des tiles IA qui ne tiennent pas pour les structures. La créature du spike reste en jeu jusqu'au Jalon 1.
+- **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. La règle vaut aussi pour le graphiste s'il utilise une IA. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
+- **Palette maîtresse et format de livraison** : à fixer avec le graphiste en début de Jalon 1, en tenant compte des packs retenus (palette, taille des frames d'animation, atlas). Ensuite, la palette s'impose à toutes les sources.
 
 #### Packs repérés (référence, rien d'acheté)
+Repérage fait pour le 16×16 : la plupart sont à remplacer par leur équivalent 32×32 ou par d'autres packs.
+
 | Pack | Auteur | Prix | Points forts | Réserves |
 |---|---|---|---|---|
 | Ninja Adventure | Pixel-boy & AAA | Gratuit, CC0 | Tiles, 50+ personnages, monstres, UI, sons, musiques | Style chibi, moins « DS » |
@@ -248,11 +249,11 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 4. **Combat** : le familier contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
 5. **Sauvegarde** : auto, recharger la page et retrouver sa partie, export du fichier.
 6. **Input** : tout passe par la couche d'actions, au clavier.
-7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un petit morceau de tileset en IA (herbe, chemin, mur), et le test musique (code contre Gemini).
+7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un essai de tileset en IA (fait au spike #12 : échec, remplacé par les tiles en code ; pipeline IA ensuite abandonné au #74), et le test musique (code contre Gemini).
 
 **Hors périmètre** : les vrais graphismes (Ninja Adventure en provisoire), l'histoire, les menus complets, la manette et le mobile.
 
-**En sortie** : la décision sur l'art définitif (§9.2) et sur la source de la musique.
+**En sortie** : la décision sur la source de la musique. L'art est déjà tranché (§9.2, #74).
 
 ### Jalon 1 — Année 1
 - Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
@@ -276,6 +277,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Format de la cérémonie de répartition** (omikuji, esprit qui pose des questions…).
 - **Table des forces et faiblesses** des 8 types.
 - **Liste des sorts**, avec leurs incantations.
-- **Pack d'art définitif et palette maîtresse** (décidés à la fin du Jalon 0).
+- **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
 - **Rendu exact des badges de type.**
 - **Rangement des créatures hors équipe.**
