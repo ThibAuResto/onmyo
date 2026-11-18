@@ -82,5 +82,5 @@ Concrètement :
 - **i18n** : aucun texte joueur en dur dans le code. FR et EN, bascule en direct.
 - **Input** : les scènes ne lisent que des actions (`confirm`, `cancel`, `up`…), jamais une touche.
 - **Performance** : 60 fps sur GPU intégré, logique indépendante du framerate (delta time), premier chargement < 10 Mo, atlas, lumières dynamiques limitées.
-- **Pixel art** : tiles 16×16, `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
+- **Pixel art HD** : grille de 32×32 (sols, murs, personnages), gros éléments en 64×64 posés sur la grille (GAME_DESIGN.md §9.1). Les assets 16×16 actuels sont provisoires jusqu'au Jalon 1. `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
 - **TypeScript strict**, tests Vitest pour la logique pure (dégâts, morale, sauvegarde, input).
