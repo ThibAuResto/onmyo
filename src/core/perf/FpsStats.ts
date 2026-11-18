@@ -21,8 +21,8 @@ export class FpsStats {
     this.lastTime = nowMs;
   }
 
-  /** Records one frame that took `deltaMs`. */
-  record(deltaMs: number): void {
+  /** Records one frame that took `deltaMs`. Private: callers give timestamps (`tick`). */
+  private record(deltaMs: number): void {
     this.deltas.push(deltaMs);
     this.total += deltaMs;
     // Drop the oldest frames while the rest still fill the window.

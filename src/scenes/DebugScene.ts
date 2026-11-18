@@ -29,7 +29,8 @@ export class DebugScene extends Phaser.Scene {
   private clock!: DayClock;
   private stats = new FpsStats(FPS_WINDOW_MS);
   private text!: Phaser.GameObjects.Text;
-  private sinceRefresh = 0;
+  /** Browser timestamp of the last overlay rewrite: same real clock as the stats. */
+  private refreshedAt = -Infinity;
 
   constructor() {
     super(DEBUG_SCENE);
@@ -66,7 +67,7 @@ export class DebugScene extends Phaser.Scene {
     this.refresh();
   }
 
-  override update(time: number, delta: number): void {
+  override update(time: number): void {
     // Real time between steps, not `delta`: Phaser smooths it and hides hitches (#67).
     this.stats.tick(time);
     if (this.actions.justPressed('debugTime')) {
@@ -77,12 +78,13 @@ export class DebugScene extends Phaser.Scene {
       loop.setFPSLimit(nextInCycle(FPS_LIMITS, loop.fpsLimit));
       this.stats.reset();
     }
-    this.sinceRefresh += delta;
-    if (this.sinceRefresh >= REFRESH_MS) this.refresh();
+    if (time - this.refreshedAt >= REFRESH_MS) {
+      this.refreshedAt = time;
+      this.refresh();
+    }
   }
 
   private refresh(): void {
-    this.sinceRefresh = 0;
     const limit = this.game.loop.fpsLimit;
     const hour = this.clock.hour;
     const hh = String(Math.floor(hour)).padStart(2, '0');
