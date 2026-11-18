@@ -17,8 +17,7 @@ export function installInput(game: Phaser.Game): void {
   const keyboard = new KeyboardSource(window, parseMapping(keyboardMapping));
   keyboard.attach(state);
 
-  // The frame's time is a rAF timestamp: same clock as the key events' timeStamp.
-  game.events.on(Phaser.Core.Events.PRE_STEP, (time: number) => state.update(time));
+  game.events.on(Phaser.Core.Events.PRE_STEP, () => state.update());
   game.events.once(Phaser.Core.Events.DESTROY, () => keyboard.detach());
   game.registry.set(REGISTRY_KEY, state);
 }

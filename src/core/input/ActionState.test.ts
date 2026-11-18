@@ -83,32 +83,39 @@ describe('ActionState', () => {
     expect(state.pressedAt('cancel')).toBe(20);
   });
 
-  it('tells how long before the frame a press came', () => {
+  it('lists the frame edges with their event time, for one frame', () => {
     const state = new ActionState();
     state.press('confirm', 'keyboard:KeyZ', 1000);
-    state.update(1030);
-    expect(state.pressAgeMs('confirm')).toBe(30);
-    expect(state.pressAgeMs('cancel')).toBe(0);
-    state.update(1060);
-    expect(state.pressAgeMs('confirm')).toBe(0);
+    state.update();
+    expect(state.edges('confirm')).toEqual([{ kind: 'press', atMs: 1000 }]);
+    expect(state.edges('cancel')).toEqual([]);
+    state.update();
+    expect(state.edges('confirm')).toEqual([]);
   });
 
-  it('dates the first press and the last release of a busy frame', () => {
+  it('keeps every edge of a busy frame, in order', () => {
     const state = new ActionState();
-    state.press('confirm', 'keyboard:KeyZ', 1000);
-    state.release('confirm', 'keyboard:KeyZ', 1010);
-    state.press('confirm', 'keyboard:KeyZ', 1015);
+    state.press('confirm', 'keyboard:KeyZ', 990);
+    state.update();
+    state.release('confirm', 'keyboard:KeyZ', 1005);
+    state.press('confirm', 'keyboard:KeyZ', 1010);
     state.release('confirm', 'keyboard:KeyZ', 1020);
-    state.update(1030);
-    expect(state.pressAgeMs('confirm')).toBe(30);
-    expect(state.releaseAgeMs('confirm')).toBe(10);
+    state.update();
+    expect(state.edges('confirm')).toEqual([
+      { kind: 'release', atMs: 1005 },
+      { kind: 'press', atMs: 1010 },
+      { kind: 'release', atMs: 1020 },
+    ]);
   });
 
-  it('never dates an edge after the frame', () => {
+  it('lists no edge for a control that changes nothing', () => {
     const state = new ActionState();
-    state.press('confirm', 'keyboard:KeyZ', 1031);
-    state.update(1030);
-    expect(state.pressAgeMs('confirm')).toBe(0);
+    state.press('up', 'keyboard:ArrowUp', 0);
+    state.update();
+    state.press('up', 'gamepad:dpad-up', 50);
+    state.release('up', 'keyboard:ArrowUp', 60);
+    state.update();
+    expect(state.edges('up')).toEqual([]);
   });
 
   it('releases every control of one source', () => {

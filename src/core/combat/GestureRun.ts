@@ -2,19 +2,15 @@ import type { GestureDef } from './model';
 
 export type GestureResult = 'success' | 'miss';
 
-/** This frame's edges of the gesture action (`confirm`). */
-export interface GestureInput {
-  readonly pressed: boolean;
-  readonly released: boolean;
-  /** How long before the end of this frame the press came (ms). 0 by default. */
-  readonly pressAgeMs?: number;
-  /** How long before the end of this frame the release came (ms). 0 by default. */
-  readonly releaseAgeMs?: number;
+/** The gesture action (`confirm`) went down or up at `atMs`, on the key events' clock. */
+export interface GestureEdge {
+  readonly kind: 'press' | 'release';
+  readonly atMs: number;
 }
 
-type EdgeKind = 'press' | 'release';
-
 export interface GestureOptions {
+  /** When the gesture began, on the key events' clock (ms): the frame that started it. */
+  readonly startMs?: number;
   /** `confirm` is already down when the gesture begins: the press that picked the attack. */
   readonly heldAtStart?: boolean;
 }
@@ -26,12 +22,16 @@ export interface GestureOptions {
 export const CARRY_GRACE_MS = 150;
 
 /**
- * One gesture being played, timed on delta time (ms), never on frames.
- * An edge counts at the moment it came, not at the end of its frame: its age
- * moves it back inside the frame (#55), so a gesture judges the same at 30,
- * 60 and 120 fps. The first result sticks.
+ * One gesture being played, timed on the real clock of the key events (ms),
+ * never on frames: an edge counts at the moment it came, so a gesture judges
+ * the same at 30, 60 and 120 fps, hitches included (#55).
+ *
+ * A deadline (end of the window, timeout, hold too long) is judged one frame
+ * after it passes: a key event from before it can still come in the next
+ * frame, when it was sent after the frame began. The first result sticks.
  */
 export class GestureRun {
+  private readonly startMs: number;
   private elapsed = 0;
   private holdStart: number | null = null;
   /** The current hold began before the gesture (kept down from the menu). */
@@ -42,6 +42,7 @@ export class GestureRun {
     readonly def: GestureDef,
     options: GestureOptions = {},
   ) {
+    this.startMs = options.startMs ?? 0;
     // Keeping the key down from the menu is the natural way to start a hold.
     if (def.kind === 'hold' && options.heldAtStart === true) {
       this.holdStart = 0;
@@ -56,49 +57,41 @@ export class GestureRun {
 
   /** Length of the current hold, in ms; 0 when not holding. Stops at the judged moment. */
   get holdMs(): number {
-    return this.holdStart === null ? 0 : this.elapsed - this.holdStart;
+    return this.holdStart === null ? 0 : Math.max(0, this.elapsed - this.holdStart);
   }
 
   get result(): GestureResult | null {
     return this.outcome;
   }
 
-  update(deltaMs: number, input: GestureInput): GestureResult | null {
+  /** One frame at `nowMs`, with the edges seen in it, in order (same clock). */
+  update(nowMs: number, edges: readonly GestureEdge[] = []): GestureResult | null {
     if (this.outcome !== null) return this.outcome;
-    this.elapsed += deltaMs;
-    const end = this.elapsed;
-    // An age is real time, the delta game time (smoothed): keep the edge inside the frame.
-    const at = (ageMs = 0): number => end - Math.min(Math.max(ageMs, 0), deltaMs);
-
-    const edges: { kind: EdgeKind; at: number }[] = [];
-    if (input.pressed) edges.push({ kind: 'press', at: at(input.pressAgeMs) });
-    if (input.released) edges.push({ kind: 'release', at: at(input.releaseAgeMs) });
-    // Same moment (ages unknown): a hold under way ends before a new one starts.
-    const first: EdgeKind = this.holdStart === null ? 'press' : 'release';
-    edges.sort((a, b) => a.at - b.at || (a.kind === first ? -1 : 1));
+    // Deadlines passed by the previous frame are settled: no edge from before them is left.
+    const settled = this.elapsed;
+    this.elapsed = Math.max(settled, nowMs - this.startMs);
     for (const edge of edges) {
-      this.edge(edge.kind, edge.at);
+      // An edge from before the start (sent late) counts as made at the start.
+      this.edge(edge.kind, Math.max(0, edge.atMs - this.startMs));
       if (this.outcome !== null) return this.outcome;
     }
 
     const def = this.def;
     if (def.kind === 'tap') {
-      if (end >= def.durationMs) this.outcome = 'miss';
+      if (settled >= def.durationMs) this.outcome = 'miss';
     } else if (this.holdStart === null) {
-      if (end >= def.timeoutMs) this.outcome = 'miss';
-    } else if (this.holdMs > def.maxMs) {
+      if (settled >= def.timeoutMs) this.outcome = 'miss';
+    } else if (settled - this.holdStart > def.maxMs) {
       this.outcome = 'miss';
     }
     return this.outcome;
   }
 
   /** One edge, `at` ms after the gesture began. */
-  private edge(kind: EdgeKind, at: number): void {
+  private edge(kind: GestureEdge['kind'], at: number): void {
     const def = this.def;
     if (def.kind === 'tap') {
-      if (kind === 'press') {
-        this.judge(Math.abs(at - def.targetMs) <= def.toleranceMs, at);
-      }
+      if (kind === 'press') this.judge(Math.abs(at - def.targetMs) <= def.toleranceMs, at);
       return;
     }
 

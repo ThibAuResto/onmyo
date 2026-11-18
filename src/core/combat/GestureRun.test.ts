@@ -1,111 +1,129 @@
 import { describe, expect, it } from 'vitest';
-import { GestureRun, type GestureInput } from './GestureRun';
+import { GestureRun, type GestureEdge } from './GestureRun';
 import type { HoldGesture, TapGesture } from './model';
 
 const TAP: TapGesture = { kind: 'tap', durationMs: 1000, targetMs: 600, toleranceMs: 100 };
 const HOLD: HoldGesture = { kind: 'hold', minMs: 500, maxMs: 800, timeoutMs: 2000 };
 
-const IDLE: GestureInput = { pressed: false, released: false };
-const PRESS: GestureInput = { pressed: true, released: false };
-const RELEASE: GestureInput = { pressed: false, released: true };
+/** The frame clock of each run, in ms since it began. */
+const clocks = new WeakMap<GestureRun, number>();
 
-interface KeyEdge {
-  readonly kind: 'press' | 'release';
-  /** Real time of the key event, in ms since the gesture began. */
-  readonly at: number;
+/** One frame of `stepMs`, with these edges dated at its end. */
+function step(run: GestureRun, stepMs: number, ...kinds: GestureEdge['kind'][]) {
+  const now = (clocks.get(run) ?? 0) + stepMs;
+  clocks.set(run, now);
+  return run.update(
+    now,
+    kinds.map((kind) => ({ kind, atMs: now })),
+  );
+}
+
+/** One frame of `stepMs`, with these edges at their own time. */
+function frame(run: GestureRun, stepMs: number, edges: readonly GestureEdge[]) {
+  const now = (clocks.get(run) ?? 0) + stepMs;
+  clocks.set(run, now);
+  return run.update(now, edges);
+}
+
+/** Runs `ms` of idle frames of `stepMs` each. */
+function wait(run: GestureRun, ms: number, stepMs = 10): void {
+  for (let t = 0; t < ms; t += stepMs) step(run, stepMs);
 }
 
 const FRAME_RATES = [30, 60, 120] as const;
 
 /**
- * Plays real-time key edges at `fps`, the way the game sees them: each edge
- * shows up at the end of its frame, dated by its age. Returns the result.
+ * Plays key edges at `fps`, the way the game sees them: each edge shows up at
+ * the end of the frame it came in, with its own time. `frames` overrides the
+ * length of some frames (a hitch). Returns the run once judged.
  */
 function play(
   def: TapGesture | HoldGesture,
   fps: number,
-  edges: readonly KeyEdge[],
-  options?: { heldAtStart?: boolean },
+  edges: readonly GestureEdge[],
+  frames: Readonly<Record<number, number>> = {},
 ): GestureRun {
-  const run = new GestureRun(def, options);
-  const frameMs = 1000 / fps;
-  for (let end = frameMs; run.result === null && end < 5000; end += frameMs) {
-    const inFrame = edges.filter((e) => e.at > end - frameMs && e.at <= end);
-    const press = inFrame.find((e) => e.kind === 'press');
-    const release = inFrame.filter((e) => e.kind === 'release').at(-1);
-    run.update(frameMs, {
-      pressed: press !== undefined,
-      released: release !== undefined,
-      pressAgeMs: press === undefined ? 0 : end - press.at,
-      releaseAgeMs: release === undefined ? 0 : end - release.at,
-    });
+  const run = new GestureRun(def);
+  let end = 0;
+  for (let i = 0; run.result === null && end < 5000; i++) {
+    const start = end;
+    end += frames[i] ?? 1000 / fps;
+    run.update(
+      end,
+      edges.filter((e) => e.atMs > start && e.atMs <= end),
+    );
   }
   return run;
 }
 
-/** Runs `ms` of idle frames of `stepMs` each. */
-function wait(run: GestureRun, ms: number, stepMs = 10): void {
-  for (let t = 0; t < ms; t += stepMs) run.update(stepMs, IDLE);
-}
+const press = (atMs: number): GestureEdge => ({ kind: 'press', atMs });
+const release = (atMs: number): GestureEdge => ({ kind: 'release', atMs });
 
 describe('GestureRun, tap', () => {
   it('succeeds on a press inside the window', () => {
     const run = new GestureRun(TAP);
     wait(run, 550);
-    expect(run.update(10, PRESS)).toBe('success');
+    expect(step(run, 10, 'press')).toBe('success');
     expect(run.result).toBe('success');
   });
 
   it('misses on a press too early or too late', () => {
     const early = new GestureRun(TAP);
     wait(early, 400);
-    expect(early.update(10, PRESS)).toBe('miss');
+    expect(step(early, 10, 'press')).toBe('miss');
 
     const late = new GestureRun(TAP);
     wait(late, 750);
-    expect(late.update(10, PRESS)).toBe('miss');
+    expect(step(late, 10, 'press')).toBe('miss');
   });
 
-  it('misses when nothing is pressed before the end', () => {
+  it('misses one frame after the end, when nothing was pressed', () => {
     const run = new GestureRun(TAP);
-    wait(run, 990);
+    wait(run, 1000);
+    // The end has passed, but a press from before it may still come in this frame.
     expect(run.result).toBeNull();
-    expect(run.update(10, IDLE)).toBe('miss');
+    expect(step(run, 10)).toBe('miss');
   });
 
   it('keeps its first result', () => {
     const run = new GestureRun(TAP);
-    run.update(10, PRESS);
+    step(run, 10, 'press');
     wait(run, 590);
-    expect(run.update(10, PRESS)).toBe('miss');
-  });
-
-  it('judges the same whatever the frame rate', () => {
-    const fast = new GestureRun(TAP);
-    const slow = new GestureRun(TAP);
-    for (let i = 0; i < 72; i++) fast.update(1000 / 120, IDLE);
-    for (let i = 0; i < 18; i++) slow.update(1000 / 30, IDLE);
-    expect(fast.update(0, PRESS)).toBe(slow.update(0, PRESS));
+    expect(step(run, 10, 'press')).toBe('miss');
   });
 
   it.each(FRAME_RATES)('judges a press by its real time, at %i fps', (fps) => {
     // TAP window: 500 to 700 ms.
-    expect(play(TAP, fps, [{ kind: 'press', at: 695 }]).result).toBe('success');
-    expect(play(TAP, fps, [{ kind: 'press', at: 505 }]).result).toBe('success');
-    expect(play(TAP, fps, [{ kind: 'press', at: 705 }]).result).toBe('miss');
-    expect(play(TAP, fps, [{ kind: 'press', at: 495 }]).result).toBe('miss');
+    expect(play(TAP, fps, [press(695)]).result).toBe('success');
+    expect(play(TAP, fps, [press(505)]).result).toBe('success');
+    expect(play(TAP, fps, [press(705)]).result).toBe('miss');
+    expect(play(TAP, fps, [press(495)]).result).toBe('miss');
   });
 
-  it('never dates a press outside its frame', () => {
-    const run = new GestureRun(TAP);
-    wait(run, 700);
-    // Real age past the (smoothed) delta: the press stays in this frame, at 700.
-    expect(run.update(50, { ...PRESS, pressAgeMs: 200 })).toBe('success');
-    expect(run.elapsedMs).toBe(700);
+  it('judges a press by its real time through a hitch', () => {
+    // Frame 20 lasts 60 ms instead of 33: the press inside it keeps its time.
+    expect(play(TAP, 30, [press(695)], { 20: 60 }).result).toBe('success');
+  });
 
-    const negative = new GestureRun(TAP);
-    wait(negative, 690);
-    expect(negative.update(20, { ...PRESS, pressAgeMs: -5 })).toBe('miss');
+  it('counts the time from the frame that started it', () => {
+    const run = new GestureRun(TAP, { startMs: 10_000 });
+    run.update(10_300);
+    expect(run.elapsedMs).toBe(300);
+    expect(run.update(10_620, [press(10_610)])).toBe('success');
+    expect(run.elapsedMs).toBe(610);
+  });
+
+  it('counts a press from before the start as made at the start', () => {
+    const run = new GestureRun(TAP, { startMs: 1000 });
+    expect(run.update(1030, [press(995)])).toBe('miss');
+    expect(run.elapsedMs).toBe(0);
+  });
+
+  it('counts a press that came in late, even past the end', () => {
+    const run = new GestureRun({ ...TAP, targetMs: 950, toleranceMs: 50 });
+    wait(run, 1000);
+    // Pressed at 998 ms, but seen only in the frame after the end.
+    expect(frame(run, 10, [press(998)])).toBe('success');
   });
 
   it('tells how long it has run', () => {
@@ -119,71 +137,84 @@ describe('GestureRun, hold', () => {
   it('succeeds on a release inside the window', () => {
     const run = new GestureRun(HOLD);
     wait(run, 200);
-    run.update(10, PRESS);
+    step(run, 10, 'press');
     wait(run, 600);
     expect(run.holdMs).toBe(600);
-    expect(run.update(10, RELEASE)).toBe('success');
+    expect(step(run, 10, 'release')).toBe('success');
   });
 
   it('misses on a release too soon', () => {
     const run = new GestureRun(HOLD);
-    run.update(10, PRESS);
+    step(run, 10, 'press');
     wait(run, 300);
-    expect(run.update(10, RELEASE)).toBe('miss');
+    expect(step(run, 10, 'release')).toBe('miss');
   });
 
-  it('misses as soon as the hold goes past the window', () => {
+  it('misses one frame after the hold goes past the window', () => {
     const run = new GestureRun(HOLD);
-    run.update(10, PRESS);
-    wait(run, 790);
+    step(run, 10, 'press');
+    wait(run, 810);
+    // Held 810 ms by now, past 800, but a release from before 800 may still come.
     expect(run.result).toBeNull();
-    expect(run.update(20, IDLE)).toBe('miss');
+    expect(step(run, 10)).toBe('miss');
   });
 
-  it('misses when no hold starts before the timeout', () => {
+  it('misses one frame after the timeout, when no hold started', () => {
     const run = new GestureRun(HOLD);
-    wait(run, 1990);
-    expect(run.update(10, IDLE)).toBe('miss');
+    wait(run, 2000);
+    expect(run.result).toBeNull();
+    expect(step(run, 10)).toBe('miss');
   });
 
   it.each(FRAME_RATES)('judges a hold by its real length, at %i fps', (fps) => {
     // HOLD window: 500 to 800 ms.
-    const hold = (from: number, to: number): KeyEdge[] => [
-      { kind: 'press', at: from },
-      { kind: 'release', at: to },
-    ];
-    expect(play(HOLD, fps, hold(100, 895)).result).toBe('success');
-    expect(play(HOLD, fps, hold(100, 605)).result).toBe('success');
-    expect(play(HOLD, fps, hold(100, 905)).result).toBe('miss');
-    expect(play(HOLD, fps, hold(100, 595)).result).toBe('miss');
+    expect(play(HOLD, fps, [press(100), release(895)]).result).toBe('success');
+    expect(play(HOLD, fps, [press(100), release(605)]).result).toBe('success');
+    expect(play(HOLD, fps, [press(100), release(905)]).result).toBe('miss');
+    expect(play(HOLD, fps, [press(100), release(595)]).result).toBe('miss');
   });
 
   it.each(FRAME_RATES)('counts a press just before the timeout, at %i fps', (fps) => {
-    const late = [
-      { kind: 'press', at: 1995 },
-      { kind: 'release', at: 2595 },
-    ] as const;
-    expect(play(HOLD, fps, late).result).toBe('success');
+    expect(play(HOLD, fps, [press(1995), release(2595)]).result).toBe('success');
+  });
+
+  it('misses a press after the timeout', () => {
+    const run = new GestureRun(HOLD);
+    wait(run, 2000);
+    expect(frame(run, 10, [press(2005)])).toBe('miss');
+  });
+
+  it('counts a release that came in late, even past the window', () => {
+    const run = new GestureRun(HOLD);
+    step(run, 100, 'press');
+    wait(run, 810);
+    // Released at 895 ms (held 795), seen only in the frame after 900.
+    expect(frame(run, 10, [release(895)])).toBe('success');
   });
 
   it('stops the clock at the judged release', () => {
-    const run = play(HOLD, 30, [
-      { kind: 'press', at: 100 },
-      { kind: 'release', at: 750 },
-    ]);
+    const run = play(HOLD, 30, [press(100), release(750)]);
     expect(run.holdMs).toBe(650);
+    expect(run.elapsedMs).toBe(750);
   });
 
   it('judges a press and a release in one frame as a hold that short', () => {
     const run = new GestureRun(HOLD);
-    expect(run.update(33, { ...PRESS, released: true, pressAgeMs: 30, releaseAgeMs: 5 })).toBe(
-      'miss',
-    );
+    expect(frame(run, 33, [press(3), release(28)])).toBe('miss');
+  });
+
+  it('ends a hold at its own release, in a busy frame', () => {
+    const run = new GestureRun(HOLD);
+    step(run, 10, 'press');
+    wait(run, 600);
+    // Released at 615 (held 605), pressed again, released again.
+    expect(frame(run, 33, [release(615), press(625), release(640)])).toBe('success');
+    expect(run.holdMs).toBe(605);
   });
 
   it('ignores a release with no press seen', () => {
     const run = new GestureRun(HOLD);
-    expect(run.update(10, RELEASE)).toBeNull();
+    expect(step(run, 10, 'release')).toBeNull();
     expect(run.holdMs).toBe(0);
   });
 });
@@ -193,46 +224,36 @@ describe('GestureRun, hold with confirm already down (kept from the menu)', () =
     const run = new GestureRun(HOLD, { heldAtStart: true });
     wait(run, 600);
     expect(run.holdMs).toBe(600);
-    expect(run.update(10, RELEASE)).toBe('success');
+    expect(step(run, 10, 'release')).toBe('success');
   });
 
   it('misses when released too soon, past the quick tap that picked the attack', () => {
     const run = new GestureRun(HOLD, { heldAtStart: true });
     wait(run, 300);
-    expect(run.update(10, RELEASE)).toBe('miss');
+    expect(step(run, 10, 'release')).toBe('miss');
   });
 
   it('ignores the end of a quick tap, then judges a new hold normally', () => {
     const run = new GestureRun(HOLD, { heldAtStart: true });
     wait(run, 50);
-    expect(run.update(10, RELEASE)).toBeNull();
+    expect(step(run, 10, 'release')).toBeNull();
     expect(run.holdMs).toBe(0);
-    run.update(10, PRESS);
+    step(run, 10, 'press');
     wait(run, 600);
-    expect(run.update(10, RELEASE)).toBe('success');
+    expect(step(run, 10, 'release')).toBe('success');
   });
 
   it('ignores the quick tap, then takes a press in the same frame as a new hold', () => {
     const run = new GestureRun(HOLD, { heldAtStart: true });
-    // Released at 3 ms, pressed again at 20 ms, frame ends at 33 ms.
-    expect(
-      run.update(33, { pressed: true, released: true, pressAgeMs: 13, releaseAgeMs: 30 }),
-    ).toBeNull();
+    expect(frame(run, 33, [release(3), press(20)])).toBeNull();
     expect(run.holdMs).toBe(13);
     wait(run, 600);
-    expect(run.update(10, RELEASE)).toBe('success');
-  });
-
-  it('keeps the carried hold when the release and a press share a moment', () => {
-    const run = new GestureRun(HOLD, { heldAtStart: true });
-    wait(run, 600);
-    // Ages unknown: the hold under way ends first, and is judged.
-    expect(run.update(10, { pressed: true, released: true })).toBe('success');
+    expect(step(run, 10, 'release')).toBe('success');
   });
 
   it('changes nothing for a tap gesture', () => {
     const run = new GestureRun(TAP, { heldAtStart: true });
     wait(run, 550);
-    expect(run.update(10, PRESS)).toBe('success');
+    expect(step(run, 10, 'press')).toBe('success');
   });
 });

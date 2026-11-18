@@ -131,7 +131,7 @@ type Stage =
 
 /**
  * The familiar against one wild creature (GAME_DESIGN.md §7). The rules live
- * in the pure `Battle`; this scene shows it, and times each gesture on delta time.
+ * in the pure `Battle`; this scene shows it, and times each gesture on the key events' clock.
  * The world is paused underneath and resumed with the outcome.
  */
 export class BattleScene extends Phaser.Scene {
@@ -146,6 +146,8 @@ export class BattleScene extends Phaser.Scene {
    * that started the fight does not also act in it, nor one pressed while it ends.
    */
   private fading = true;
+  /** This frame's time: a rAF timestamp, on the same clock as the key events (#55). */
+  private now = 0;
   /** HP as the bars show them, catching up with the real HP. */
   private shownHp = { player: 0, wild: 0 };
 
@@ -295,7 +297,8 @@ export class BattleScene extends Phaser.Scene {
     this.playerInfo.name.setPosition(Math.round(layout.ui.width) - HP_BAR.width - 60, playerY);
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number, delta: number): void {
+    this.now = time;
     if (!this.fading) this.step(delta);
     this.drainHp(delta);
     this.draw();
@@ -321,6 +324,7 @@ export class BattleScene extends Phaser.Scene {
         this.stage = {
           kind: 'attack',
           run: new GestureRun(attack.gesture, {
+            startMs: this.now,
             heldAtStart: this.actions.isDown('confirm'),
           }),
           lingerMs: 0,
@@ -329,12 +333,7 @@ export class BattleScene extends Phaser.Scene {
       }
       case 'attack':
       case 'parry': {
-        const result = stage.run.update(delta, {
-          pressed: confirm,
-          released: this.actions.justReleased('confirm'),
-          pressAgeMs: this.actions.pressAgeMs('confirm'),
-          releaseAgeMs: this.actions.releaseAgeMs('confirm'),
-        });
+        const result = stage.run.update(this.now, this.actions.edges('confirm'));
         if (result !== null) stage.lingerMs += delta;
         if (stage.kind === 'parry') this.lunge(stage.run, stage.lingerMs);
         if (result === null) return;
@@ -390,7 +389,11 @@ export class BattleScene extends Phaser.Scene {
       kind: 'message',
       lines,
       next: () => {
-        this.stage = { kind: 'parry', run: new GestureRun(COMBAT_RULES.parryGesture), lingerMs: 0 };
+        this.stage = {
+          kind: 'parry',
+          run: new GestureRun(COMBAT_RULES.parryGesture, { startMs: this.now }),
+          lingerMs: 0,
+        };
       },
     };
   }
@@ -435,7 +438,11 @@ export class BattleScene extends Phaser.Scene {
         next: () => this.finish(phase),
       };
     } else if (phase === 'defend') {
-      this.stage = { kind: 'parry', run: new GestureRun(COMBAT_RULES.parryGesture), lingerMs: 0 };
+      this.stage = {
+        kind: 'parry',
+        run: new GestureRun(COMBAT_RULES.parryGesture, { startMs: this.now }),
+        lingerMs: 0,
+      };
     } else {
       this.toMenu();
     }
