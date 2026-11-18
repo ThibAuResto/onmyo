@@ -6,6 +6,7 @@ import { installI18n } from './i18n/installI18n';
 import { installInput } from './input/installInput';
 import { installFrameLimiter } from './perf/installFrameLimiter';
 import { installDayClock } from './lighting/installDayClock';
+import { installSfx } from './audio/playSfx';
 import { installProgress, Progress } from './progress/installProgress';
 import { installSave, openSaves } from './save/installSave';
 import { DEBUG_SCENE, DebugScene } from './scenes/DebugScene';
@@ -26,6 +27,7 @@ installInput(game);
 // After the input: the language toggle reads this frame's actions.
 installI18n(game);
 installDayClock(game);
+installSfx(game);
 installProgress(game, progress);
 installSave(game, saves, progress);
 // Added last, so drawn over every other scene.

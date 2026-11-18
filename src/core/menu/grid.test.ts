@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveInGrid } from './grid';
+import { moveInGrid, sameCell } from './grid';
 
 const FULL = [3, 3];
 
@@ -28,5 +28,13 @@ describe('moveInGrid', () => {
 
   it('stays put rather than enter an empty column', () => {
     expect(moveInGrid({ column: 0, row: 1 }, 'right', [3, 0])).toEqual({ column: 0, row: 1 });
+  });
+});
+
+describe('sameCell', () => {
+  it('tells whether the cursor moved', () => {
+    expect(sameCell({ column: 1, row: 2 }, { column: 1, row: 2 })).toBe(true);
+    expect(sameCell({ column: 1, row: 2 }, { column: 0, row: 2 })).toBe(false);
+    expect(sameCell({ column: 1, row: 2 }, { column: 1, row: 0 })).toBe(false);
   });
 });
