@@ -37,6 +37,17 @@ export interface ActionReader {
   heldMs(action: Action, now: number): number;
   /** Length (ms) of the hold that ended this frame, or 0 if none ended. */
   releasedHoldMs(action: Action): number;
+  /**
+   * Every edge seen this frame, in order, dated by the event time: for timing
+   * that must not depend on the frame rate (gestures, #55). Valid for one frame.
+   */
+  edges(action: Action): readonly ActionEdge[];
+}
+
+/** The action went down (`press`) or up (`release`) at `atMs`, on the events' clock. */
+export interface ActionEdge {
+  readonly kind: 'press' | 'release';
+  readonly atMs: number;
 }
 
 /** What an input source (keyboard, gamepad, touch) writes into. */

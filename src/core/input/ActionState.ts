@@ -1,4 +1,10 @@
-import { ACTIONS, type Action, type ActionReader, type ActionSink } from './actions';
+import {
+  ACTIONS,
+  type Action,
+  type ActionEdge,
+  type ActionReader,
+  type ActionSink,
+} from './actions';
 
 interface Slot {
   /** Controls holding the action right now. */
@@ -9,10 +15,13 @@ interface Slot {
   pendingPress: boolean;
   pendingRelease: boolean;
   pendingHoldMs: number;
+  /** Every edge since the last `update`, in order. Swapped with `frameEdges`, never reallocated. */
+  pendingEdges: ActionEdge[];
   /** Edges visible to scenes during the current frame. */
   framePress: boolean;
   frameRelease: boolean;
   frameHoldMs: number;
+  frameEdges: ActionEdge[];
 }
 
 /**
@@ -30,9 +39,11 @@ export class ActionState implements ActionReader, ActionSink {
         pendingPress: false,
         pendingRelease: false,
         pendingHoldMs: 0,
+        pendingEdges: [],
         framePress: false,
         frameRelease: false,
         frameHoldMs: 0,
+        frameEdges: [],
       },
     ]),
   );
@@ -44,6 +55,7 @@ export class ActionState implements ActionReader, ActionSink {
     if (slot.controls.size === 1) {
       slot.pressedAt = timeMs;
       slot.pendingPress = true;
+      slot.pendingEdges.push({ kind: 'press', atMs: timeMs });
     }
   }
 
@@ -54,6 +66,7 @@ export class ActionState implements ActionReader, ActionSink {
       slot.pendingRelease = true;
       slot.pendingHoldMs = Math.max(0, timeMs - (slot.pressedAt ?? timeMs));
       slot.pressedAt = null;
+      slot.pendingEdges.push({ kind: 'release', atMs: timeMs });
     }
   }
 
@@ -71,6 +84,10 @@ export class ActionState implements ActionReader, ActionSink {
       slot.framePress = slot.pendingPress;
       slot.frameRelease = slot.pendingRelease;
       slot.frameHoldMs = slot.pendingRelease ? slot.pendingHoldMs : 0;
+      const shown = slot.frameEdges;
+      slot.frameEdges = slot.pendingEdges;
+      shown.length = 0;
+      slot.pendingEdges = shown;
       slot.pendingPress = false;
       slot.pendingRelease = false;
       slot.pendingHoldMs = 0;
@@ -100,6 +117,10 @@ export class ActionState implements ActionReader, ActionSink {
 
   releasedHoldMs(action: Action): number {
     return this.slot(action).frameHoldMs;
+  }
+
+  edges(action: Action): readonly ActionEdge[] {
+    return this.slot(action).frameEdges;
   }
 
   private slot(action: Action): Slot {

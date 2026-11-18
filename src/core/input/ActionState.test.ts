@@ -83,6 +83,41 @@ describe('ActionState', () => {
     expect(state.pressedAt('cancel')).toBe(20);
   });
 
+  it('lists the frame edges with their event time, for one frame', () => {
+    const state = new ActionState();
+    state.press('confirm', 'keyboard:KeyZ', 1000);
+    state.update();
+    expect(state.edges('confirm')).toEqual([{ kind: 'press', atMs: 1000 }]);
+    expect(state.edges('cancel')).toEqual([]);
+    state.update();
+    expect(state.edges('confirm')).toEqual([]);
+  });
+
+  it('keeps every edge of a busy frame, in order', () => {
+    const state = new ActionState();
+    state.press('confirm', 'keyboard:KeyZ', 990);
+    state.update();
+    state.release('confirm', 'keyboard:KeyZ', 1005);
+    state.press('confirm', 'keyboard:KeyZ', 1010);
+    state.release('confirm', 'keyboard:KeyZ', 1020);
+    state.update();
+    expect(state.edges('confirm')).toEqual([
+      { kind: 'release', atMs: 1005 },
+      { kind: 'press', atMs: 1010 },
+      { kind: 'release', atMs: 1020 },
+    ]);
+  });
+
+  it('lists no edge for a control that changes nothing', () => {
+    const state = new ActionState();
+    state.press('up', 'keyboard:ArrowUp', 0);
+    state.update();
+    state.press('up', 'gamepad:dpad-up', 50);
+    state.release('up', 'keyboard:ArrowUp', 60);
+    state.update();
+    expect(state.edges('up')).toEqual([]);
+  });
+
   it('releases every control of one source', () => {
     const state = new ActionState();
     state.press('up', 'keyboard:ArrowUp', 0);
