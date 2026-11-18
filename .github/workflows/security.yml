@@ -1,0 +1,54 @@
+# Security scan with Trivy (ADR 0008): known vulnerabilities in dependencies
+# and secrets committed by mistake. Private repo, so no SARIF / Security tab:
+# the report goes to the job summary and the job fails on HIGH / CRITICAL.
+name: Security
+
+on:
+  pull_request:
+    branches: [intg, qlt, main]
+  push:
+    branches: [intg]
+  schedule:
+    # Mondays 06:00 UTC: catches new CVEs on unchanged code.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy scan
+        # Pinned by commit SHA (v0.36.0): a scanner runs with repo access.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy-report.txt
+          exit-code: '1'
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Trivy (HIGH / CRITICAL, failles corrigeables + secrets)"
+            echo ""
+            if [ -s trivy-report.txt ]; then
+              echo '```'
+              cat trivy-report.txt
+              echo '```'
+            else
+              echo "Rien trouvé."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

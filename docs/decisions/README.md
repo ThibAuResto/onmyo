@@ -24,3 +24,4 @@ Modèle :
 | [0004](0004-i18n-i18next.md) | Traductions avec i18next, derrière un `Translator` à nous |
 | [0006](0006-own-frame-limiter.md) | Notre limiteur de fps (`FrameLimiter`) à la place de celui de Phaser 4.2.1 |
 | [0007](0007-sfx-jsfxr-runtime.md) | Bruitages synthétisés dans le navigateur avec jsfxr, joués comme dans megastructure |
+| [0008](0008-ci-security.md) | Sécurité de la CI : Dependabot et Trivy (dépôt privé, sans SARIF ni CodeQL) |
