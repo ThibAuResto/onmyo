@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { moveInGrid, type GridCell, type GridMove } from '../core/menu/grid';
+import { playSfx } from '../audio/playSfx';
+import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
@@ -129,6 +130,7 @@ export class SaveMenuScene extends Phaser.Scene {
       this.scene.stop();
       return;
     }
+    const from = this.cursor;
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) {
         this.cursor = moveInGrid(this.cursor, move, [ROWS, ROWS]);
@@ -137,6 +139,8 @@ export class SaveMenuScene extends Phaser.Scene {
         this.layout();
       }
     }
+    // One sound per frame, however many moves were pressed in it.
+    if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
     if (this.actions.justPressed('confirm')) this.pick(entryAt(this.cursor));
   }
 

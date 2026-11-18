@@ -16,9 +16,11 @@ import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
-import { moveInGrid, type GridCell, type GridMove } from '../core/menu/grid';
+import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
+import { playSfx } from '../audio/playSfx';
+import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import type { ScreenLayout } from '../core/scale';
 import {
@@ -354,8 +356,11 @@ export class BattleScene extends Phaser.Scene {
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) cell = moveInGrid(cell, move, sizes);
     }
-    const index = this.entries.findIndex((e) => e.column === cell.column && e.row === cell.row);
-    if (index !== -1) this.cursor = index;
+    if (sameCell(cell, current)) return;
+    const index = this.entries.findIndex((e) => sameCell(e, cell));
+    if (index === -1) return;
+    this.cursor = index;
+    playSfx(this, 'menuMove');
   }
 
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
@@ -372,6 +377,7 @@ export class BattleScene extends Phaser.Scene {
       lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));
     }
     if (bond !== null) {
+      playSfx(this, 'capture');
       progressOf(this).record(bond);
       if (bond.method === 'bind') this.wildSprite.setTint(BOUND_TINT);
       this.tweens.add({ targets: this.wildSprite, alpha: 0, duration: 600 });
@@ -393,6 +399,10 @@ export class BattleScene extends Phaser.Scene {
     const sprite = hit.target === 'wild' ? this.wildSprite : this.playerSprite;
     this.wildSprite.setPosition(WILD_HOME.x, WILD_HOME.y);
     this.shake(sprite);
+    // The player's attack lands: full when the gesture landed too, softer when it missed.
+    if (hit.attacker === 'player') {
+      playSfx(this, 'hit', hit.amplified ? 1 : SFX_RULES.missedHitVolume);
+    }
 
     const attacker = hit.attacker === 'wild' ? this.battle.wild : this.battle.player;
     const lines: Line[] = [

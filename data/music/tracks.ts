@@ -22,5 +22,6 @@ export const THEME_MUSIC: MusicTrack = {
   loopStart: 12.11,
   loopEnd: 53.27,
   fade: 1.5,
-  volume: 0.6,
+  // Background: well under the sound effects (#14).
+  volume: 0.15,
 };

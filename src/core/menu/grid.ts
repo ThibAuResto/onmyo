@@ -6,6 +6,11 @@ export interface GridCell {
 
 export type GridMove = 'up' | 'down' | 'left' | 'right';
 
+/** True when both cells are the same: the cursor did not move. */
+export function sameCell(a: GridCell, b: GridCell): boolean {
+  return a.column === b.column && a.row === b.row;
+}
+
 /**
  * Moves the cursor of a menu whose columns may have different lengths
  * (`columnSizes[c]` rows in column c), wrapping around at each edge.
