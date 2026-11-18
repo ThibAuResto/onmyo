@@ -68,3 +68,7 @@ Idée reprise de `pavement.js` (sofianedjerbi/megastructure-demo), qui pose des 
 - La palette est provisoire : le rendu changera avec la palette maîtresse.
 - Les conditions d'usage commercial des images Gemini ne sont pas vérifiées. À faire avant toute publication, comme pour la musique (§9.3).
 - Aobi emprunte les statistiques et l'attaque de Takoro. Seul le sprite est nouveau.
+
+## Suite (#72)
+
+Le carré de tiles en code et Aobi **restent sur la carte extérieure** jusqu'au Jalon 1, comme le prévoit GAME_DESIGN.md §9.2 (décision de #74). Ils seront remplacés asset par asset (#75) : le carré par un pack, Aobi par une créature du graphiste.

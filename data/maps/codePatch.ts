@@ -1,7 +1,8 @@
 import type { Patch } from '../../src/core/art/tiles';
 
 /**
- * Code-drawn ground on the outdoor map (spike #12), south of the starting road.
+ * Code-drawn ground on the outdoor map, south of the starting road. Born in spike #12, kept on
+ * purpose (#72, GAME_DESIGN.md §9.2) as provisional ground until a pack replaces it (Jalon 1, #75).
  * `bun run tiles:gen` writes it into data/maps/outdoor.tmj; the map tests check they agree.
  * Letters: g grass, p path, w wall.
  */
