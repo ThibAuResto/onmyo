@@ -14,15 +14,29 @@ const TOLERANCE_MS = 1;
  * runs at real speed under any limit.
  */
 export class FrameLimiter {
-  private readonly interval: number;
+  private interval = 0;
   /** Real time since the last step, plus the phase carried from it (ms). */
   private since = 0;
   /** Game time since the last step, handed out on the next one (ms). */
   private pending = 0;
 
   constructor(limit: number) {
+    this.setLimit(limit);
+  }
+
+  /** Changes the limit; game time not yet handed out is kept. */
+  setLimit(limit: number): void {
     if (!(limit > 0)) throw new RangeError(`Frame limit must be above 0, got ${limit}`);
     this.interval = 1000 / limit;
+    this.since = 0;
+  }
+
+  /**
+   * The loop restarted (tab shown again, limit changed): drop the carried
+   * phase, keep the game time not yet handed out.
+   */
+  restart(): void {
+    this.since = 0;
   }
 
   /**

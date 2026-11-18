@@ -23,11 +23,12 @@ Rejoué avec le vrai `stepLimitFPS` sur une horloge factice, l'écart va jusqu'�
 **Option 3.**
 - **Logique pure, testée** : `src/core/perf/FrameLimiter.ts`. Un pas est fait quand le temps réel cumulé atteint l'intervalle, moins **1 ms** de marge. La phase est gardée (retenue ou petite avance), donc un écran 144 ou 165 Hz tient 120 en moyenne. Une image en retard d'un intervalle entier ou plus repart à zéro, sans rafale de rattrapage.
 - **Temps compté une fois** : chaque pas reçoit la somme des deltas (lissés par Phaser) depuis le pas d'avant, et rien d'autre.
-- **Branchement** : `src/perf/installFrameLimiter.ts` remplace `game.loop.stepLimitFPS` juste après `new Phaser.Game`, avant que la boucle démarre. Le reste de la boucle de Phaser ne change pas (lissage, `actualFps`, `setFPSLimit`).
-- `FPS_LIMITS = [120, 60, 30, 0]` dans `data/lighting.ts`, 120 par défaut.
+- **Branchement** : `src/perf/installFrameLimiter.ts` remplace `game.loop.stepLimitFPS` juste après `new Phaser.Game`, puis rappelle `setFPSLimit` au cas où la boucle tournerait déjà. Il enveloppe aussi `resetDelta` : quand la boucle redémarre (onglet de nouveau visible), le limiteur oublie sa phase mais garde le temps de jeu pas encore donné. Un changement de limite garde aussi ce temps. Il refuse de s'installer si Phaser n'a plus ces méthodes.
+- Le lissage de Phaser ne change pas. `actualFps` compte désormais les pas du jeu, pas les images de l'écran.
+- `FPS_LIMITS = [120, 60, 30, 0]` dans `data/performance.ts`, 120 par défaut.
 
 ## Conséquences
 - Tests : écrans de 60, 120, 144, 165 et 240 Hz, avec 0 à 2 ms de bruit dans les horloges. La cadence tient à ±1 de min(limite, Hz), et le jeu reçoit exactement le temps réel.
 - Mesure après correctif (même Chrome) : 120 → 120,0 ; 60 → 60,0 ; 30 → 30,0. Overlay identique, horloge ×1,000.
-- On dépend d'un détail interne de Phaser : le nom `stepLimitFPS` et les champs de `TimeStep`. **À revérifier à chaque mise à jour de Phaser**, et à retirer si Phaser corrige son limiteur.
+- On dépend d'un détail interne de Phaser : le nom `stepLimitFPS` et les champs de `TimeStep`. **À revérifier à chaque mise à jour de Phaser**, et à retirer si Phaser corrige son limiteur. Un test fige la version (`4.2.1`) : il échoue au prochain changement de version pour forcer cette vérification.
 - Pas d'écran 60 Hz pour la mesure sur la machine de dev : ce cas est couvert par les tests, et reste à mesurer sur un vrai écran 60 Hz.

@@ -69,6 +69,48 @@ describe('FrameLimiter', () => {
     expect(after.filter(Boolean)).toHaveLength(3);
   });
 
+  it("hands out Phaser's smoothed time once, hitch included", () => {
+    // Phaser's smoothing: the average of the last 10 deltas, history starting at 1000/60.
+    const history = Array.from({ length: 10 }, () => 1000 / 60);
+    const smooth = (ms: number): number => {
+      history.shift();
+      history.push(ms);
+      return history.reduce((a, b) => a + b, 0) / history.length;
+    };
+    const limiter = new FrameLimiter(60);
+    const elapsed = [...frames(120, 5), 100, ...frames(120, 5)];
+    let smoothed = 0;
+    let handedOut = 0;
+    for (const ms of elapsed) {
+      const delta = smooth(ms);
+      smoothed += delta;
+      handedOut += limiter.frame(ms, delta) ?? 0;
+    }
+    // Every smoothed ms handed out once; only the frames after the last step wait.
+    expect(smoothed - handedOut).toBeGreaterThanOrEqual(-1e-6);
+    expect(smoothed - handedOut).toBeLessThan(1000 / 60);
+    // And the smoothed time stays within one history window of real time.
+    const real = elapsed.reduce((a, b) => a + b, 0);
+    expect(Math.abs(real - smoothed)).toBeLessThan(10 * 100);
+  });
+
+  it('keeps the game time not yet handed out when the limit changes', () => {
+    const limiter = new FrameLimiter(30);
+    expect(limiter.frame(10)).toBeNull();
+    limiter.setLimit(60);
+    expect(limiter.frame(10)).toBeNull();
+    expect(limiter.frame(10)).toBe(30);
+  });
+
+  it('drops the carried phase on a restart, not the pending time', () => {
+    const limiter = new FrameLimiter(60);
+    expect(limiter.frame(10)).toBeNull();
+    limiter.restart();
+    // Without the restart, 10 + 6 ms would reach the interval and step.
+    expect(limiter.frame(6)).toBeNull();
+    expect(limiter.frame(12)).toBe(28);
+  });
+
   it('rejects a limit that is not above 0', () => {
     expect(() => new FrameLimiter(0)).toThrow(RangeError);
     expect(() => new FrameLimiter(-30)).toThrow(RangeError);

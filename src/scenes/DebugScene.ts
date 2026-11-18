@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { DEBUG_TIME_SPEEDS, FPS_LIMITS } from '../../data/lighting';
+import { DEBUG_TIME_SPEEDS } from '../../data/lighting';
+import { FPS_LIMITS } from '../../data/performance';
 import { nextInCycle } from '../core/cycle';
 import type { ActionReader } from '../core/input/actions';
 import type { DayClock } from '../core/lighting/dayCycle';
