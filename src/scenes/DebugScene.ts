@@ -20,7 +20,7 @@ const REFRESH_MS = 250;
 /**
  * Developer overlay, only with `?debug` in the URL: fps (average and slowest
  * frame), time of day, the fps limit, and the hidden morale with the bond count. `debugTime` fast-forwards the day,
- * `debugFps` steps the limit 60 → 30 → none.
+ * `debugFps` steps the limit 120 → 60 → 30 → none.
  * Its text is for developers, not players: it is not translated.
  */
 export class DebugScene extends Phaser.Scene {

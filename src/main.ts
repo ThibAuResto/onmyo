@@ -4,6 +4,7 @@ import { isDebug } from './core/debug';
 import { canvasSize, type Size } from './core/scale';
 import { installI18n } from './i18n/installI18n';
 import { installInput } from './input/installInput';
+import { installFrameLimiter } from './perf/installFrameLimiter';
 import { installDayClock } from './lighting/installDayClock';
 import { installProgress, Progress } from './progress/installProgress';
 import { installSave, openSaves } from './save/installSave';
@@ -19,6 +20,8 @@ const saves = await openSaves();
 const progress = saves.loaded === null ? new Progress() : Progress.restore(saves.loaded);
 
 const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
+// Before the loop starts: it binds its fps-limited step then.
+installFrameLimiter(game);
 installInput(game);
 // After the input: the language toggle reads this frame's actions.
 installI18n(game);

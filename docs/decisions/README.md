@@ -22,3 +22,5 @@ Modèle :
 | [0002](0002-phaser-version-and-tooling.md) | Phaser 4, bun, TS 6, Vitest, ESLint, Prettier ; base 320×180 en zoom entier (affichage remplacé par 0005) |
 | [0003](0003-hosting-cloudflare-pages.md) | Hébergement Cloudflare Pages (une URL par environnement), déployé par GitHub Actions |
 | [0004](0004-i18n-i18next.md) | Traductions avec i18next, derrière un `Translator` à nous |
+| [0005](0005-native-canvas-world-and-ui-zoom.md) | Canvas natif : le monde et l'interface ont chacun leur zoom entier |
+| [0006](0006-own-frame-limiter.md) | Notre limiteur de fps (`FrameLimiter`) à la place de celui de Phaser 4.2.1 |
