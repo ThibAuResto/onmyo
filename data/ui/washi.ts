@@ -18,6 +18,8 @@ export const WASHI_COLORS = {
   /** HP bar, and the vermilion trail it leaves as it drops. */
   hp: 0x4f8a4b,
   hpTrail: 0xc23b22,
+  /** A save slot that cannot be read. */
+  damaged: 0x8c1c13,
 } as const;
 
 /** The accent: seal, ofuda column, cursor, gesture zone. Only it changes with the years. */
@@ -205,4 +207,46 @@ export const BATTLE_ARENA = {
   lungeClear: 2,
   /** The grass starts this far above the wild creature's feet. */
   groundAboveFeet: 8,
+} as const;
+
+/**
+ * The save menu, from the #130 mockup (« Menus washi d'onmyo », drawn at ×2:
+ * values are half of it). A panel centred on the world: the title, the 3 slots
+ * on the left, export, import and close on the right, a message line at the foot.
+ */
+export const SAVE_PANEL = {
+  width: 400,
+  height: 250,
+  /** Room from the panel's sides to its content. */
+  padX: 20,
+  /** The title, in Shippori Mincho, in a header closed by a faint ink line. */
+  header: { height: 48, title: { font: 'title', size: 16, height: 22 }, lineAlpha: 0.3 },
+  /** Between the header's line and the slots and buttons. */
+  bodyTop: 13,
+  /** The slots: the name in Shippori Mincho, the detail under it. */
+  slot: {
+    height: 42,
+    gap: 7,
+    padX: 10,
+    name: { font: 'title', size: 11, top: 7, height: 14 },
+    detail: { font: 'text', size: 9.5, top: 22, height: 13 },
+  },
+  /** Between the slots and the right column's dotted line. */
+  columnGap: 14,
+  /** Export, import, close: right of a dotted line, their border faint until chosen. */
+  buttons: {
+    width: 100,
+    padLeft: 12,
+    height: 26,
+    gap: 7,
+    padX: 8,
+    label: { font: 'strong', size: 10.5 },
+    borderAlpha: 0.35,
+  },
+  /** The message line, under a faint ink line. A diamond marks the import's question. */
+  footer: { height: 30, text: { font: 'strong', size: 9.5, height: 13 }, mark: 6, markGap: 7 },
+  /** The cursor's diamond, centred on the left edge of the chosen item. */
+  cursor: 7,
+  /** Dashes of the right column's dotted line. */
+  dash: { length: 3, gap: 2, alpha: 0.35 },
 } as const;

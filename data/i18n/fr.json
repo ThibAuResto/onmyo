@@ -69,7 +69,6 @@
   "save": {
     "title": "Sauvegarde : emplacement {{n}}",
     "slot": "Emplacement {{n}}",
-    "slotLine": "{{name}} : {{detail}}",
     "empty": "vide",
     "damaged": "illisible",
     "creatures_one": "{{count}} créature",

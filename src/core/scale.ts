@@ -47,14 +47,6 @@ export function canvasSize(cssWidth: number, cssHeight: number, pixelRatio: numb
   };
 }
 
-/** Top-left corner of a box centred at the bottom of `room`, `margin` above its edge, on whole pixels. */
-export function bottomCentre(room: Size, box: Size, margin: number): { left: number; top: number } {
-  return {
-    left: Math.round((room.width - box.width) / 2),
-    top: Math.round(room.height - box.height - margin),
-  };
-}
-
 /** Where the world and the interface sit on the canvas (ADR 0005). */
 export interface ScreenLayout {
   /** Device pixels per world pixel: a whole number, so the pixel art stays sharp. */

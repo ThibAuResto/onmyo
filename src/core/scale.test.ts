@@ -1,31 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  BASE,
-  bottomCentre,
-  canvasSize,
-  integerZoom,
-  narrowestUi,
-  screenLayout,
-  UI_REFERENCE,
-} from './scale';
-
-describe('bottomCentre', () => {
-  const box = { width: 316, height: 60 };
-
-  it('centres a box at the bottom, above a margin', () => {
-    expect(bottomCentre({ width: 640, height: 360 }, box, 2)).toEqual({ left: 162, top: 298 });
-  });
-
-  it('lands on whole pixels when the room is fractional', () => {
-    // 2240×1260 at world x7 and interface x3: 746.67×420.
-    const corner = bottomCentre({ width: 2240 / 3, height: 1260 / 3 }, box, 2);
-    expect(corner).toEqual({ left: 215, top: 358 });
-  });
-
-  it('stays inside the smallest interface', () => {
-    expect(bottomCentre({ width: 320, height: 180 }, box, 2)).toEqual({ left: 2, top: 118 });
-  });
-});
+import { BASE, canvasSize, integerZoom, narrowestUi, screenLayout, UI_REFERENCE } from './scale';
 
 describe('integerZoom', () => {
   it('fills a 1080p screen exactly at x6', () => {
