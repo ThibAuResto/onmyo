@@ -52,7 +52,10 @@ export interface ActionEdge {
 
 /** What an input source (keyboard, gamepad, touch) writes into. */
 export interface ActionSink {
-  /** `control` names the physical control, e.g. `keyboard:KeyZ`. */
+  /**
+   * `control` names the physical control, e.g. `keyboard:KeyZ`.
+   * Pressing a control that is already down does nothing.
+   */
   press(action: Action, control: string, timeMs: number): void;
   release(action: Action, control: string, timeMs: number): void;
   /** Release every control whose name starts with `prefix`. */

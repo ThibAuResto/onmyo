@@ -17,12 +17,29 @@ const mapping = parseMapping({
 });
 
 /** Builds a keyboard-like event; Node has Event but not KeyboardEvent. */
-function key(type: 'keydown' | 'keyup', code: string, timeStamp: number, repeat = false): Event {
+interface KeyOptions {
+  repeat?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+}
+
+function key(
+  type: 'keydown' | 'keyup',
+  code: string,
+  timeStamp: number,
+  options: KeyOptions = {},
+): Event {
   const event = new Event(type, { cancelable: true });
   Object.defineProperties(event, {
     code: { value: code },
-    repeat: { value: repeat },
     timeStamp: { value: timeStamp },
+    repeat: { value: options.repeat ?? false },
+    ctrlKey: { value: options.ctrlKey ?? false },
+    metaKey: { value: options.metaKey ?? false },
+    altKey: { value: options.altKey ?? false },
+    shiftKey: { value: options.shiftKey ?? false },
   });
   return event;
 }
@@ -65,13 +82,50 @@ describe('KeyboardSource', () => {
     expect(other.defaultPrevented).toBe(false);
   });
 
-  it('ignores auto-repeat', () => {
+  it('ignores auto-repeat of a held key', () => {
     target.dispatchEvent(key('keydown', 'Enter', 0));
     state.update();
-    target.dispatchEvent(key('keydown', 'Enter', 500, true));
+    target.dispatchEvent(key('keydown', 'Enter', 500, { repeat: true }));
     state.update();
     expect(state.justPressed('confirm')).toBe(false);
     expect(state.pressedAt('confirm')).toBe(0);
+  });
+
+  it.each([
+    ['Ctrl', { ctrlKey: true }],
+    ['Cmd', { metaKey: true }],
+    ['Alt', { altKey: true }],
+  ])('leaves %s + key to the browser', (_name, modifier) => {
+    const find = key('keydown', 'KeyF', 0, modifier);
+    target.dispatchEvent(find);
+    state.update();
+    expect(state.isDown('debugFps')).toBe(false);
+    expect(find.defaultPrevented).toBe(false);
+  });
+
+  it('still maps Shift + key', () => {
+    const event = key('keydown', 'KeyZ', 0, { shiftKey: true });
+    target.dispatchEvent(event);
+    state.update();
+    expect(state.justPressed('confirm')).toBe(true);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('releases a held key even when Ctrl is down at keyup', () => {
+    target.dispatchEvent(key('keydown', 'ArrowRight', 0));
+    target.dispatchEvent(key('keyup', 'ArrowRight', 50, { ctrlKey: true }));
+    state.update();
+    expect(state.isDown('right')).toBe(false);
+  });
+
+  it('picks up a key still held when focus comes back', () => {
+    target.dispatchEvent(key('keydown', 'ArrowLeft', 0));
+    target.dispatchEvent(blur(100));
+    state.update();
+    target.dispatchEvent(key('keydown', 'ArrowLeft', 400, { repeat: true }));
+    state.update();
+    expect(state.isDown('left')).toBe(true);
+    expect(state.pressedAt('left')).toBe(400);
   });
 
   it('keeps the action down while a second key for it is held', () => {
