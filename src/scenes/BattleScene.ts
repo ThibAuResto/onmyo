@@ -44,6 +44,7 @@ import {
 import {
   badgeWidth,
   battleLayout,
+  slideBand,
   type BattleLayout,
   type CardLayout,
   type TextArea,
@@ -166,6 +167,8 @@ export class BattleScene extends Phaser.Scene {
   private fading = true;
   /** This frame's time: a rAF timestamp, on the same clock as the key events (#55). */
   private now = 0;
+  /** The band's height right now, sliding between its message and menu heights. */
+  private bandHeight: number = BATTLE_BAND.messageHeight;
   /** HP the red trails show, catching up with the real HP. */
   private shownHp = { player: 0, wild: 0 };
 
@@ -200,6 +203,7 @@ export class BattleScene extends Phaser.Scene {
     this.wildId = data.wild;
     this.fading = true;
     this.cursor = 0;
+    this.bandHeight = BATTLE_BAND.messageHeight;
     this.rows = [];
     this.cells = [];
     this.spellNames = [];
@@ -301,11 +305,7 @@ export class BattleScene extends Phaser.Scene {
   private place(): void {
     const { ui } = this.screen;
     const perWorld = ui.width / BASE.width;
-    this.layout = battleLayout(ui, {
-      trust: this.battle.trust > 0,
-      creatureSize: CREATURE_SIZE * perWorld,
-      spells: METHODS.length,
-    });
+    this.relayout();
     const { wild, player, groundTop } = this.layout;
     const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
       x: Math.round(at.x / perWorld),
@@ -326,11 +326,37 @@ export class BattleScene extends Phaser.Scene {
     this.wrapped = { text: '', width: 0 };
   }
 
+  /** Lays the interface out for the screen and the band's current height. */
+  private relayout(): void {
+    const { ui } = this.screen;
+    this.layout = battleLayout(ui, {
+      trust: this.battle.trust > 0,
+      creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
+      spells: METHODS.length,
+      bandHeight: this.bandHeight,
+    });
+  }
+
   override update(time: number, delta: number): void {
     this.now = time;
     if (!this.fading) this.step(delta);
     this.drainHp(delta);
+    this.slideBand(delta);
     this.draw();
+  }
+
+  /** The band's height for the stage: tall for the menu, as the dialogue's for the rest. */
+  private bandTarget(): number {
+    const { height, messageHeight } = BATTLE_BAND;
+    return this.stage.kind === 'menu' ? height : messageHeight;
+  }
+
+  /** Slides the band towards its height for the stage; only the band moves. */
+  private slideBand(delta: number): void {
+    const next = slideBand(this.bandHeight, this.bandTarget(), delta);
+    if (next === this.bandHeight) return;
+    this.bandHeight = next;
+    this.relayout();
   }
 
   /** Advances the current stage by one frame of input and time. */
@@ -515,10 +541,14 @@ export class BattleScene extends Phaser.Scene {
     drawOfudaColumn(g, layout.column, this.accent);
 
     const stage = this.stage;
-    const inMenu = stage.kind === 'menu';
+    // While the band slides, it is empty paper: its content shows once it is in place.
+    const settled = this.bandHeight === this.bandTarget();
+    const inMenu = settled && stage.kind === 'menu';
     for (const cell of this.cells) setVisible(cell, inMenu);
     this.spellsTitle.setVisible(inMenu);
     for (const name of this.spellNames) name.setVisible(inMenu);
+    for (const row of this.rows) row.setVisible(settled);
+    if (!settled) return;
     switch (stage.kind) {
       case 'message':
         this.showMessage(joinLines(stage.lines, t), layout.message);

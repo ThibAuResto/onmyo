@@ -62,6 +62,22 @@ export interface BattleLayoutOptions {
   readonly creatureSize: number;
   /** How many capture spells the menu lists. */
   readonly spells: number;
+  /**
+   * The band's height right now, between its message and menu heights while
+   * it slides; the menu's height by default. Only the band moves with it:
+   * the cards and the creatures stay put, laid out for the menu.
+   */
+  readonly bandHeight?: number;
+}
+
+/**
+ * The band's height after `deltaMs` of sliding from `current` to `target`:
+ * the whole way from message to menu height takes `BATTLE_BAND.slideMs`.
+ */
+export function slideBand(current: number, target: number, deltaMs: number): number {
+  const { height, messageHeight, slideMs } = BATTLE_BAND;
+  const step = ((height - messageHeight) * deltaMs) / slideMs;
+  return current < target ? Math.min(target, current + step) : Math.max(target, current - step);
 }
 
 /**
@@ -71,15 +87,20 @@ export interface BattleLayoutOptions {
  */
 export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayout {
   const B = BATTLE_BAND;
+  const bottom = Math.round(ui.height - B.bottom);
+  const height = Math.round(options.bandHeight ?? B.height);
   const band = {
     x: B.side,
-    y: Math.round(ui.height - B.bottom - B.height),
+    y: bottom - height,
     width: Math.round(ui.width - 2 * B.side),
-    height: B.height,
+    height,
   };
+  /** The band's top in the menu, at its tallest: the cards and creatures stand on it. */
+  const menuTop = bottom - B.height;
   const left = band.x + B.column + B.pad.left;
   const width = band.x + band.width - B.pad.right - left;
   const top = band.y + B.pad.top;
+  const menuLineTop = menuTop + B.pad.top;
   const line = B.text.lineHeight;
   const text = (y: number, maxLines: number): TextArea => ({
     x: left,
@@ -90,7 +111,7 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   });
 
   const { grid, spells } = B;
-  const gridTop = top + line + B.promptGap;
+  const gridTop = menuLineTop + line + B.promptGap;
   const gridWidth = width - spells.gap - spells.width;
   const cellWidth = Math.floor((gridWidth - grid.columnGap) / 2);
   const cells = Array.from({ length: ATTACK_SLOTS }, (_, i) => {
@@ -126,7 +147,7 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   const playerHeight = cardHeight(true, false);
   const playerCard = card(
     Math.round(ui.width - C.side - C.width),
-    band.y - C.aboveBand - playerHeight,
+    menuTop - C.aboveBand - playerHeight,
     true,
     false,
   );
@@ -137,14 +158,14 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   const wildCardBottom = C.top + cardHeight(false, true);
   const playerTop = Math.max(
     wildCardBottom + A.familiarBelowCard,
-    band.y - Math.round(size * (1 - A.familiarInBand)),
+    menuTop - Math.round(size * (1 - A.familiarInBand)),
   );
   const wildFeet = playerCard.rect.y - A.wildAboveCard;
   return {
     band,
     column: { x: band.x, y: band.y, width: B.column, height: band.height },
     message: text(top, B.messageLines),
-    prompt: text(top, 1),
+    prompt: text(menuLineTop, 1),
     cells,
     spells: {
       divider: { x: dividerX, y: gridTop, width: 1, height: gridHeight },

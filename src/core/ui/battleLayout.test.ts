@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BATTLE_ARENA, BATTLE_BAND, READABILITY } from '../../../data/ui/washi';
 import { BASE, screenLayout, UI_REFERENCE, type Size } from '../scale';
-import { battleLayout, type BattleLayout } from './battleLayout';
+import { battleLayout, slideBand, type BattleLayout, type TextArea } from './battleLayout';
 import type { UiRect } from './dialogueBand';
 
 /** A creature's sprite: 16 world pixels drawn ×3, in interface pixels. */
@@ -62,22 +62,40 @@ describe('battleLayout', () => {
   for (const ui of INTERFACES) {
     describe(`on a ${ui.width}×${ui.height} interface`, () => {
       const layout = layoutAt(ui);
-      const { band, cells, spells, gesture, message, prompt } = layout;
+      const { band, cells, spells, prompt } = layout;
       const screen = { x: 0, y: 0, ...ui };
-      const lines = (area: typeof message): UiRect => ({
+      const lines = (area: TextArea): UiRect => ({
         x: area.x,
         y: area.y,
         width: area.width,
         height: area.maxLines * area.lineHeight,
       });
 
-      it('keeps every text area, cell and the gesture bar in the band', () => {
-        for (const area of [message, prompt, gesture.text])
-          expect(inside(lines(area), band)).toBe(true);
-        for (const r of [...cells, ...spells.rows, spells.title, spells.divider, gesture.bar]) {
+      it('keeps the menu line, the cells and the spells in the menu band', () => {
+        expect(inside(lines(prompt), band)).toBe(true);
+        for (const r of [...cells, ...spells.rows, spells.title, spells.divider]) {
           expect(inside(r, band)).toBe(true);
         }
         expect(inside(band, screen)).toBe(true);
+      });
+
+      it('keeps a message and a gesture in the shorter band', () => {
+        const short = battleLayout(ui, {
+          trust: true,
+          creatureSize: creatureSize(ui),
+          spells: 2,
+          bandHeight: BATTLE_BAND.messageHeight,
+        });
+        expect(bottom(short.band)).toBe(bottom(band));
+        expect(short.band.height).toBe(BATTLE_BAND.messageHeight);
+        for (const area of [short.message, short.gesture.text]) {
+          expect(inside(lines(area), short.band)).toBe(true);
+        }
+        expect(inside(short.gesture.bar, short.band)).toBe(true);
+        // Only the band moves: the cards and the creatures stay where the menu put them.
+        expect(short.playerCard).toEqual(layout.playerCard);
+        expect(short.wild).toEqual(layout.wild);
+        expect(short.player).toEqual(layout.player);
       });
 
       it('puts the menu under its line, the grid left of the spells, cells apart', () => {
@@ -90,7 +108,7 @@ describe('battleLayout', () => {
         );
         for (const row of [spells.title, ...spells.rows])
           expect(row.x).toBeGreaterThan(spells.divider.x);
-        expect(gesture.bar.y).toBeGreaterThanOrEqual(bottom(lines(gesture.text)));
+        expect(layout.gesture.bar.y).toBeGreaterThanOrEqual(bottom(lines(layout.gesture.text)));
       });
 
       it('keeps the cards on screen, apart, and off the band', () => {
@@ -117,6 +135,25 @@ describe('battleLayout', () => {
       });
     });
   }
+
+  describe('slideBand', () => {
+    const { height, messageHeight, slideMs } = BATTLE_BAND;
+
+    it('goes the whole way from message to menu height in slideMs', () => {
+      expect(slideBand(messageHeight, height, slideMs / 2)).toBe((messageHeight + height) / 2);
+      expect(slideBand(messageHeight, height, slideMs)).toBe(height);
+    });
+
+    it('shrinks back the same way, and never overshoots', () => {
+      expect(slideBand(height, messageHeight, slideMs / 2)).toBe((messageHeight + height) / 2);
+      expect(slideBand(height, messageHeight, 10 * slideMs)).toBe(messageHeight);
+      expect(slideBand(messageHeight, height, 10 * slideMs)).toBe(height);
+    });
+
+    it('stays put once there', () => {
+      expect(slideBand(height, height, 16)).toBe(height);
+    });
+  });
 
   it('makes room for the trust row only when asked', () => {
     const ui = { width: 640, height: 360 };

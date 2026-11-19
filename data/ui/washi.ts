@@ -115,7 +115,11 @@ export const BATTLE_BAND = {
   /** From the sides and from the bottom of the screen. */
   side: 20,
   bottom: 12,
+  /** In the menu; and for a message or a gesture, as high as the dialogue's band. */
   height: 124,
+  messageHeight: 84,
+  /** The band slides from one height to the other in this long, instead of jumping. */
+  slideMs: 120,
   /** The accent column, as in the dialogue. */
   column: 28,
   /** Room around the content, inside the band. */
@@ -123,7 +127,7 @@ export const BATTLE_BAND = {
   /** Sentences: the menu's one line, the messages, the gesture's instruction. */
   text: { font: 'text', size: 12, lineHeight: 18 },
   /** Lines a message may take, and a gesture's instruction above its bar. */
-  messageLines: 5,
+  messageLines: 3,
   gestureLines: 2,
   /** Between the menu's line and the grid. */
   promptGap: 6,
@@ -148,7 +152,7 @@ export const BATTLE_BAND = {
   /** Dashes of the dotted lines: the empty cells, the spells' separator. */
   dash: { length: 3, gap: 2, alpha: 0.35 },
   /** The timing bar, under the instruction: rail, accent zone, ink cursor. */
-  gestureBar: { gap: 13, height: 17, cursorWidth: 3, cursorOver: 4, burst: 3, burstAlpha: 0.55 },
+  gestureBar: { gap: 12, height: 17, cursorWidth: 3, cursorOver: 4, burst: 3, burstAlpha: 0.55 },
 } as const;
 
 /** The two creature cards: the wild one top left, the familiar right, above the band. */
