@@ -26,3 +26,4 @@ Modèle :
 | [0006](0006-own-frame-limiter.md) | Notre limiteur de fps (`FrameLimiter`) à la place de celui de Phaser 4.2.1 |
 | [0007](0007-sfx-jsfxr-runtime.md) | Bruitages synthétisés dans le navigateur avec jsfxr, joués comme dans megastructure |
 | [0008](0008-ci-security.md) | Sécurité de la CI : Dependabot et Trivy (dépôt privé, sans SARIF ni CodeQL) |
+| [0009](0009-ui-drawn-in-phaser.md) | Interface dessinée dans Phaser (Text, Graphics), polices en sous-ensemble woff2 ; à l'essai, repli HTML/CSS |

@@ -77,4 +77,4 @@ L'interface ne s'assombrit pas avec les années. Seul l'accent change :
 | Fin lumière | Or de lune `#f6d77a` |
 | Fin ténèbres | Indigo noir `#1b1f3b` |
 
-Le détail des écrans (dialogue, combat, sauvegarde) se règle dans #130.
+Le détail des écrans (dialogue, combat, sauvegarde) et le rendu des badges de type sont décidés dans [GAME_DESIGN.md §9.1](../GAME_DESIGN.md#91-visuel), « Interface : les écrans » (#130).
