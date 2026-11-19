@@ -94,7 +94,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - Chaque créature a **un seul nom inventé**, identique en FR et en EN, sans traduction.
 
 ### 5.2 Types
-**8 types.** En jeu, chacun s'affiche comme un **badge coloré avec le nom à l'intérieur**, et le kanji en accent si le rendu est bon. Le rendu exact sera fixé lors du travail sur l'UI.
+**8 types.** En jeu, chacun s'affiche comme un **badge « sceau + nom »** (décidé le 2026-11-19, #130) : un carré à la teinte du type avec le kanji en Shippori Mincho, collé à une étiquette blanc washi avec le nom. Liseré d'encre, coins droits. Teintes et règles d'affichage : §9.1, « Interface : les écrans ».
 
 | Kanji | FR | EN | Rôle |
 |---|---|---|---|
@@ -199,11 +199,63 @@ Planche de référence pour le graphiste : [`docs/art-direction.md`](docs/art-di
 - **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
   - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
   - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
-  - Les deux sont sous licence OFL (Google Fonts) et couvrent le FR et l'EN. On ne charge que le sous-ensemble latin, pour le budget de poids (§10.3).
+  - Les deux sont sous licence OFL (Google Fonts) et couvrent le FR et l'EN. On ne charge que le sous-ensemble latin, plus les kanji affichés par l'interface (ceux des types), pour le budget de poids (§10.3). Voir ADR 0009.
 - **Interface** : du **papier washi posé sur le monde**. Fond crème, liseré d'encre, ombre courte et douce, coins droits marqués d'un **petit sceau vermillon**. La boîte de dialogue est une **bande d'ofuda**.
   - L'interface **ne s'assombrit pas** avec les années, pour rester lisible. Seul l'**accent** (sceau, liseré) change : vermillon en année 1, rouge sombre en année 7.
   - Aux fins, l'accent passe à l'**or de lune** pour la lumière, à l'**indigo noir** pour les ténèbres.
-  - Le détail de chaque écran (dialogue, combat, sauvegarde) se règle dans #130.
+  - Le détail de chaque écran est ci-dessous.
+
+#### Interface : les écrans (décidés le 2026-11-19, #130)
+Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en **pixels d'interface**, dans le repère 640×360 (ADR 0005).
+
+**Règles communes**
+- **Panneau de papier** : fond crème `#f4ead5`, liseré d'encre `#121018` de 1 px, filet intérieur d'encre à 28 % à 3 px du bord, ombre courte vers le bas à droite (2 × 3 px, encre à 40 %). Coins droits. Ni flou ni transparence : le monde reste net autour.
+- **Sceau** : petit carré à l'accent de l'année, dans le coin haut droit du panneau, avec un **croissant de lune** crème. Sur les petites fiches de combat, le sceau (11 px) reste uni, sans lune. Sur l'or de lune (fin lumière), la lune passe à l'encre. Jamais d'étoile de Seimei ni de yin-yang, réservés à la magie.
+- **Curseur** : un losange à l'accent, liseré d'encre, à gauche du choix. Le choix courant passe sur un fond blanc washi `#fbf8f0`.
+- **Texte** : Zen Maru Gothic 500 en 12 px pour les phrases, en 700 pour les choix et les chiffres (largeur fixe). Titres et noms en Shippori Mincho 700, de 11 à 16 px. Encre `#121018` ; texte secondaire en gris pierre `#4a4a52`.
+- **Lisibilité** (Xbox Accessibility Guidelines 101) : aucun texte sous **8 px d'interface** (24 px en 1080p, au-dessus du minimum de 18 px pour PC), interligne d'au moins 1,5 pour tout texte de plus d'une ligne.
+- **Rien ne déborde** : aucun texte ne sort de sa case ni n'est coupé. Chaque zone de texte a une largeur et un nombre de lignes maximum, vérifiés par un test avec la plus longue chaîne FR et EN qu'elle peut recevoir (noms d'attaque, de créature, messages). Si un texte ne tient pas, on change la mise en page ou le texte, jamais la taille de police.
+- **Ce qui change avec les années** : l'accent seulement (sceau, colonne de l'ofuda, curseur, zone de geste). Le papier, l'encre et les teintes de type ne bougent pas.
+
+**Dialogue : bande d'ofuda**
+- Une bande en bas de l'écran, sur toute la largeur : à 20 px des côtés et 16 px du bas, haute de 84 px.
+- À gauche, une colonne de 28 px à l'accent, avec la lune en haut.
+- Le nom de l'orateur est dans un onglet de papier qui déborde au-dessus de la bande, en Shippori Mincho.
+- Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
+
+**Combat**
+- **Fiches** : la créature sauvage en haut à gauche, le familier à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le familier.
+- **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Trois cases remplies en or de lune `#e0b04a`, suivies de « 1/3 ».
+- **Bande du bas**, une bande d'ofuda comme celle du dialogue, mais haute de 108 px (12 px du bas) : le message à gauche, le menu à droite.
+  - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
+  - **Efficacité visible avant de choisir**, selon le type de la créature en face, rien quand c'est neutre :
+    - dans la case, une **icône** carrée de 11 px à droite du nom : triangle vers le haut en encre sur or de lune (efficace), vers le bas en gris pierre (peu efficace). Pas de texte dans la case : il ne tiendrait pas à côté d'un nom long ;
+    - le texte complet va dans la zone du message, sous la question, pour l'attaque sous le curseur (« Jet d'eau : peu efficace contre Takoro. »).
+  - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
+- **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
+  - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » ou « Paré ! ». Un geste raté ne clignote pas.
+
+**Sauvegarde**
+- Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
+- Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
+- À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
+- À droite, Exporter, Importer et Fermer, séparés par un trait pointillé.
+- En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent.
+
+**Badges de type (§5.2)** : teintes prises dans la palette maîtresse, texte lisible (contraste ≥ 4,5:1).
+
+| Type | Teinte | Kanji |
+|---|---|---|
+| Feu | `#c23b22` | crème |
+| Eau | `#2d6f8e` | crème |
+| Forêt | `#2f5a3a` | crème |
+| Vent | `#5fa8c8` | encre |
+| Roche | `#6b4226` | crème |
+| Esprit | `#3d4a8a` | crème |
+| Lumière | `#e0b04a` | encre |
+| Ténèbres | `#1b1f3b` | crème |
+
+Le Feu partage sa teinte avec l'accent de l'année 1 : le badge garde toujours son liseré d'encre et son nom, la confusion n'est pas possible.
 
 ### 9.2 Production des graphismes
 - **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
