@@ -253,12 +253,13 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
-    const free = !this.leaving && !this.talking && !this.fighting && !this.inMenu;
     // Player first: its new step feeds the familiar's trail this same frame.
-    this.mover.update(seconds, free ? this.heldDirection() : null);
+    this.mover.update(seconds, this.free() ? this.heldDirection() : null);
     this.follower.update(seconds);
-    if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.interact();
-    if (free && !this.mover.moving && this.actions.justPressed('menu')) this.openSaveMenu();
+    // Asked again before each: a step onto a door, or the confirm, may have opened
+    // something this frame, and only one window opens at a time.
+    if (this.free() && !this.mover.moving && this.actions.justPressed('confirm')) this.interact();
+    if (this.free() && !this.mover.moving && this.actions.justPressed('menu')) this.openSaveMenu();
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
@@ -313,13 +314,20 @@ export class WorldScene extends Phaser.Scene {
     this.glows?.setAlpha(lanterns);
   }
 
-  /** Talks to, or fights, whoever stands right in front of the player. */
+  /** True when nothing (a door, a dialogue, a fight, the menu) holds the player. */
+  private free(): boolean {
+    return !this.leaving && !this.talking && !this.fighting && !this.inMenu;
+  }
+
+  /** Talks to, or else fights, whoever stands right in front of the player. */
   private interact(): void {
-    const { position, facing } = this.mover;
-    const here = { x: Math.round(position.x), y: Math.round(position.y) };
-    const front = tileInFront(here, facing);
+    const { tile, facing } = this.mover;
+    const front = tileInFront(tile, facing);
     const npc = npcAt(this.npcs, front);
-    if (npc !== null) this.talkTo(npc, facing);
+    if (npc !== null) {
+      this.talkTo(npc, facing);
+      return;
+    }
     const wild = wildAt(this.wilds, front);
     if (wild !== null) this.fight(wild, facing);
   }
