@@ -214,6 +214,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Curseur** : un losange à l'accent, liseré d'encre, à gauche du choix. Le choix courant passe sur un fond blanc washi `#fbf8f0`.
 - **Texte** : Zen Maru Gothic 500 en 12 px pour les phrases, en 700 pour les choix et les chiffres (largeur fixe). Titres et noms en Shippori Mincho 700, de 11 à 16 px. Encre `#121018` ; texte secondaire en gris pierre `#4a4a52`.
 - **Lisibilité** (Xbox Accessibility Guidelines 101) : aucun texte sous **8 px d'interface** (24 px en 1080p, au-dessus du minimum de 18 px pour PC), interligne d'au moins 1,5 pour tout texte de plus d'une ligne.
+- **Rien ne déborde** : aucun texte ne sort de sa case ni n'est coupé. Chaque zone de texte a une largeur et un nombre de lignes maximum, vérifiés par un test avec la plus longue chaîne FR et EN qu'elle peut recevoir (noms d'attaque, de créature, messages). Si un texte ne tient pas, on change la mise en page ou le texte, jamais la taille de police.
 - **Ce qui change avec les années** : l'accent seulement (sceau, colonne de l'ofuda, curseur, zone de geste). Le papier, l'encre et les teintes de type ne bougent pas.
 
 **Dialogue : bande d'ofuda**
@@ -227,7 +228,9 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Trois cases remplies en or de lune `#e0b04a`, suivies de « 1/3 ».
 - **Bande du bas**, une bande d'ofuda comme celle du dialogue, mais haute de 108 px (12 px du bas) : le message à gauche, le menu à droite.
   - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
-  - **Efficacité visible avant de choisir** : la case montre « Efficace » (encre sur or de lune) ou « Peu efficace » (gris pierre), selon le type de la créature en face. Rien quand c'est neutre.
+  - **Efficacité visible avant de choisir**, selon le type de la créature en face, rien quand c'est neutre :
+    - dans la case, une **icône** carrée de 11 px à droite du nom : triangle vers le haut en encre sur or de lune (efficace), vers le bas en gris pierre (peu efficace). Pas de texte dans la case : il ne tiendrait pas à côté d'un nom long ;
+    - le texte complet va dans la zone du message, sous la question, pour l'attaque sous le curseur (« Jet d'eau : peu efficace contre Takoro. »).
   - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » ou « Paré ! ». Un geste raté ne clignote pas.
