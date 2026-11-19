@@ -56,7 +56,7 @@ Encre et papier : traits de pinceau, ofuda qui volent, étoile de Seimei tracée
 | Titres | **Shippori Mincho** (serif japonaise, pinceau fin) | OFL, Google Fonts |
 | Texte, chiffres | **Zen Maru Gothic** (arrondie, chiffres à largeur fixe) | OFL, Google Fonts |
 
-Vectorielles, sous-ensemble latin seulement (FR et EN).
+Vectorielles, sous-ensemble latin (FR et EN), plus les kanji des types dans Shippori Mincho (ADR 0009).
 
 ## Interface : papier posé sur le monde
 

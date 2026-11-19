@@ -210,13 +210,13 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 
 **Règles communes**
 - **Panneau de papier** : fond crème `#f4ead5`, liseré d'encre `#121018` de 1 px, filet intérieur d'encre à 28 % à 3 px du bord, ombre courte vers le bas à droite (2 × 3 px, encre à 40 %). Coins droits. Ni flou ni transparence : le monde reste net autour.
-- **Sceau** : petit carré à l'accent de l'année, dans le coin haut droit du panneau, avec un **croissant de lune** crème. Sur l'or de lune (fin lumière), la lune passe à l'encre. Jamais d'étoile de Seimei ni de yin-yang, réservés à la magie.
+- **Sceau** : petit carré à l'accent de l'année, dans le coin haut droit du panneau, avec un **croissant de lune** crème. Sur les petites fiches de combat, le sceau (11 px) reste uni, sans lune. Sur l'or de lune (fin lumière), la lune passe à l'encre. Jamais d'étoile de Seimei ni de yin-yang, réservés à la magie.
 - **Curseur** : un losange à l'accent, liseré d'encre, à gauche du choix. Le choix courant passe sur un fond blanc washi `#fbf8f0`.
 - **Texte** : Zen Maru Gothic 500 en 12 px pour les phrases, en 700 pour les choix et les chiffres (largeur fixe). Titres et noms en Shippori Mincho 700, de 11 à 16 px. Encre `#121018` ; texte secondaire en gris pierre `#4a4a52`.
 - **Ce qui change avec les années** : l'accent seulement (sceau, colonne de l'ofuda, curseur, zone de geste). Le papier, l'encre et les teintes de type ne bougent pas.
 
 **Dialogue : bande d'ofuda**
-- Une bande en bas de l'écran, à 20 px des bords, haute de 84 px, sur toute la largeur.
+- Une bande en bas de l'écran, sur toute la largeur : à 20 px des côtés et 16 px du bas, haute de 84 px.
 - À gauche, une colonne de 28 px à l'accent, avec la lune en haut.
 - Le nom de l'orateur est dans un onglet de papier qui déborde au-dessus de la bande, en Shippori Mincho.
 - Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
@@ -224,7 +224,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 **Combat**
 - **Fiches** : la créature sauvage en haut à gauche, le familier à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le familier.
 - **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Trois cases remplies en or de lune `#e0b04a`, suivies de « 1/3 ».
-- **Bande du bas**, même bande d'ofuda que le dialogue : le message à gauche, le menu à droite.
+- **Bande du bas**, une bande d'ofuda comme celle du dialogue, mais haute de 108 px (12 px du bas) : le message à gauche, le menu à droite.
   - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
   - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
