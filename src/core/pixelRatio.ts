@@ -1,0 +1,34 @@
+/** The bit of `MediaQueryList` the watcher needs. */
+export interface MediaQuery {
+  addEventListener(type: 'change', listener: () => void): void;
+  removeEventListener(type: 'change', listener: () => void): void;
+}
+
+/**
+ * Calls `onChange` each time the device pixel ratio changes, e.g. the window
+ * moves to a screen at another scale: some browsers send no `resize` then.
+ * A resolution query only matches one ratio, so it is re-armed from the new
+ * ratio after each change. Returns a function that stops watching.
+ */
+export function watchPixelRatio(
+  media: (query: string) => MediaQuery,
+  ratio: () => number,
+  onChange: () => void,
+): () => void {
+  let current: MediaQuery | null = null;
+  const listener = (): void => {
+    disarm();
+    onChange();
+    arm();
+  };
+  const arm = (): void => {
+    current = media(`(resolution: ${ratio()}dppx)`);
+    current.addEventListener('change', listener);
+  };
+  const disarm = (): void => {
+    current?.removeEventListener('change', listener);
+    current = null;
+  };
+  arm();
+  return disarm;
+}
