@@ -93,8 +93,6 @@ const CREATURE_SIZE = TILE * CREATURE_SCALE;
 /** Down (facing us) and up (its back to us) columns of a Ninja Adventure sheet. */
 const FRAME_FRONT = 0;
 const FRAME_BACK = 1;
-/** Share of the way to the familiar the wild creature lunges before its hit lands. */
-const LUNGE = 0.6;
 /** Fade in from black when the fight opens, and out to black when it ends, in ms. */
 const FADE_MS = 250;
 /** How long a finished gesture stays on screen, showing how it went. */
@@ -175,7 +173,7 @@ export class BattleScene extends Phaser.Scene {
   private screen!: ScreenLayout;
   private layout!: BattleLayout;
   /** Where each creature stands, in world pixels: the middle of its sprite. */
-  private homes = { wild: { x: 0, y: 0 }, player: { x: 0, y: 0 } };
+  private homes = { wild: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
 
   private arena!: Phaser.GameObjects.Graphics;
   private paper!: Phaser.GameObjects.Graphics;
@@ -306,12 +304,12 @@ export class BattleScene extends Phaser.Scene {
     const { ui } = this.screen;
     const perWorld = ui.width / BASE.width;
     this.relayout();
-    const { wild, player, groundTop } = this.layout;
+    const { wild, player, lunge, groundTop } = this.layout;
     const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
       x: Math.round(at.x / perWorld),
       y: Math.round(at.feet / perWorld - CREATURE_SIZE / 2),
     });
-    this.homes = { wild: home(wild), player: home(player) };
+    this.homes = { wild: home(wild), player: home(player), lunge: home(lunge) };
     this.wildSprite.setPosition(this.homes.wild.x, this.homes.wild.y);
     this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
 
@@ -353,14 +351,25 @@ export class BattleScene extends Phaser.Scene {
 
   /** Slides the band towards its height for the stage; only the band moves. */
   private slideBand(delta: number): void {
-    const next = slideBand(this.bandHeight, this.bandTarget(), delta);
+    const target = this.bandTarget();
+    const next = slideBand(this.bandHeight, target, delta);
     if (next === this.bandHeight) return;
     this.bandHeight = next;
     this.relayout();
+    // A gesture's clock starts once its bar shows: the slide hid it until now.
+    const stage = this.stage;
+    if (next === target && (stage.kind === 'attack' || stage.kind === 'parry')) {
+      stage.run = new GestureRun(stage.run.def, {
+        startMs: this.now,
+        heldAtStart: this.actions.isDown('confirm'),
+      });
+    }
   }
 
   /** Advances the current stage by one frame of input and time. */
   private step(delta: number): void {
+    // While the band slides, its content is hidden: no input reaches it.
+    if (this.bandHeight !== this.bandTarget()) return;
     const stage = this.stage;
     const confirm = this.actions.justPressed('confirm');
     switch (stage.kind) {
@@ -509,11 +518,11 @@ export class BattleScene extends Phaser.Scene {
   private lunge(run: GestureRun, lingerMs: number): void {
     const def = run.def;
     if (def.kind !== 'tap') return;
-    const k = LUNGE * Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
-    const { wild, player } = this.homes;
+    const k = Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
+    const { wild, lunge } = this.homes;
     this.wildSprite.setPosition(
-      Math.round(wild.x + (player.x - wild.x) * k),
-      Math.round(wild.y + (player.y - wild.y) * k),
+      Math.round(wild.x + (lunge.x - wild.x) * k),
+      Math.round(wild.y + (lunge.y - wild.y) * k),
     );
   }
 

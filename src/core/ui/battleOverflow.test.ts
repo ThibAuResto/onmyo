@@ -22,6 +22,13 @@ const layout = battleLayout(ui, {
   creatureSize: (48 * ui.width) / BASE.width,
   spells: 2,
 });
+/** Messages and gestures show in the shorter band. */
+const short = battleLayout(ui, {
+  trust: true,
+  creatureSize: (48 * ui.width) / BASE.width,
+  spells: 2,
+  bandHeight: BATTLE_BAND.messageHeight,
+});
 const names = Object.values(SPECIES).map((s) => s.name);
 const attacks: AttackDef[] = Object.values(ATTACKS);
 /** HP never reach 3 digits: the widest damage and HP the texts get. */
@@ -106,10 +113,10 @@ describe('the battle screen holds every text', () => {
 
     it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
       for (const lines of [...hitMessages(), ...castMessages()])
-        fits(joinLines(lines, t), layout.message);
+        fits(joinLines(lines, t), short.message);
       for (const name of names) {
         for (const key of ['battle.appears', 'battle.won', 'battle.lost']) {
-          fits(t.t(key, { name }), layout.message);
+          fits(t.t(key, { name }), short.message);
         }
       }
     });
@@ -126,9 +133,9 @@ describe('the battle screen holds every text', () => {
     });
 
     it(`${locale}: each gesture's instruction fits above its bar`, () => {
-      fits(t.t('battle.gesture.tap'), layout.gesture.text);
-      fits(t.t('battle.gesture.hold'), layout.gesture.text);
-      for (const name of names) fits(t.t('battle.parry', { name }), layout.gesture.text);
+      fits(t.t('battle.gesture.tap'), short.gesture.text);
+      fits(t.t('battle.gesture.hold'), short.gesture.text);
+      for (const name of names) fits(t.t('battle.parry', { name }), short.gesture.text);
     });
 
     it(`${locale}: each attack fits any cell, its icon, badge and gesture included`, () => {

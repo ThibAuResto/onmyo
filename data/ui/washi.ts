@@ -196,6 +196,13 @@ export const BATTLE_ARENA = {
    */
   familiarInBand: 0.1,
   familiarInBandMax: 0.25,
+  /**
+   * The parry cue: the wild creature lunges across towards the familiar, this
+   * share of the way, but stops `lungeClear` px short of the wild card, which
+   * would hide it.
+   */
+  lungeShare: 0.6,
+  lungeClear: 2,
   /** The grass starts this far above the wild creature's feet. */
   groundAboveFeet: 8,
 } as const;

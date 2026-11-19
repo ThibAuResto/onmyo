@@ -51,6 +51,8 @@ export interface BattleLayout {
   readonly playerCard: CardLayout;
   readonly wild: Footing;
   readonly player: Footing;
+  /** How far the wild creature lunges at the parry: across, at its own height, clear of the cards. */
+  readonly lunge: Footing;
   /** Top of the grass. */
   readonly groundTop: number;
 }
@@ -161,6 +163,7 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     menuTop - Math.round(size * (1 - A.familiarInBand)),
   );
   const wildFeet = playerCard.rect.y - A.wildAboveCard;
+  const wildX = centreX(playerCard.rect);
   return {
     band,
     column: { x: band.x, y: band.y, width: B.column, height: band.height },
@@ -176,6 +179,13 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     wildCard,
     playerCard,
     wild: { x: centreX(playerCard.rect), feet: wildFeet },
+    lunge: {
+      x: Math.max(
+        Math.round(wildX - (wildX - centreX(wildCard.rect)) * A.lungeShare),
+        wildCard.rect.x + wildCard.rect.width + Math.ceil(size / 2) + A.lungeClear,
+      ),
+      feet: wildFeet,
+    },
     player: { x: centreX(wildCard.rect), feet: playerTop + size },
     groundTop: wildFeet - A.groundAboveFeet,
   };

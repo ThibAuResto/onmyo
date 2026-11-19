@@ -131,6 +131,11 @@ describe('battleLayout', () => {
           expect(overlap(player, card)).toBe(false);
         }
         expect(overlap(wild, band)).toBe(false);
+        // The parry lunge stays in view: off both cards and the band.
+        const lunge = sprite(layout.lunge.x, layout.lunge.feet, size);
+        for (const card of cards) expect(overlap(lunge, card)).toBe(false);
+        expect(overlap(lunge, band)).toBe(false);
+        expect(lunge.x).toBeLessThan(wild.x);
         expect(bottom(player) - band.y).toBeLessThanOrEqual(size * BATTLE_ARENA.familiarInBandMax);
       });
     });
