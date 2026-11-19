@@ -1,4 +1,4 @@
-import { STEP, type Direction, type TilePoint } from '../movement/GridMover';
+import { STEP, type Direction, type TilePoint } from '../movement/Walker';
 
 /** Where a walker appears in a zone, and the way it looks. */
 export interface Spawn {

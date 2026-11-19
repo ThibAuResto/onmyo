@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Follower } from './Follower';
-import { GridMover, type Direction } from './GridMover';
+import { GridMover } from './GridMover';
+import type { Direction } from './Walker';
 
 /** Open field with walls at the given tiles. */
 const walls =

@@ -17,12 +17,15 @@ export function watchPixelRatio(
 ): () => void {
   let current: MediaQuery | null = null;
   const listener = (): void => {
+    // Re-armed first: a throwing callback must not stop the watch.
     disarm();
-    onChange();
     arm();
+    onChange();
   };
   const arm = (): void => {
-    current = media(`(resolution: ${ratio()}dppx)`);
+    const r = ratio();
+    // Safari before 16 has no dppx: the -webkit- form, joined by "or", covers it.
+    current = media(`(resolution: ${r}dppx), (-webkit-device-pixel-ratio: ${r})`);
     current.addEventListener('change', listener);
   };
   const disarm = (): void => {

@@ -1,7 +1,5 @@
 import { EPSILON, STEP, Walker, type Direction, type TilePoint } from './Walker';
 
-export { EPSILON, STEP, type Direction, type TilePoint };
-
 export interface GridMoverOptions {
   tileX: number;
   tileY: number;
@@ -38,11 +36,11 @@ export class GridMover extends Walker {
 
   /**
    * `seconds` is the frame length; `intent` the direction held, if any.
-   * The whole frame is spent, however long. In the game a frame stays short:
-   * Phaser's smoothed delta (`smoothStep`, on by default) holds a browser frame
-   * to 1000 / `minFps` (5 by default) = 200 ms, and `FrameLimiter` adds at most
-   * one interval (33 ms at 30 fps): about 0.9 tile at 4 tiles/s, never a jump.
-   * No cap here: the follower must see the same time as the player.
+   * The whole frame is spent, however long; no cap here, so the follower sees the
+   * same time. The game keeps frames short: Phaser's smoothed delta (`smoothStep`)
+   * caps a browser frame at 1000 / `fps.min`, plus one `FrameLimiter` interval.
+   * That bound times the walk speed must stay under one tile, or a long frame
+   * skips a tile unanimated: check it when changing any of the three.
    */
   update(seconds: number, intent: Direction | null): void {
     let budget = seconds * this.speed;

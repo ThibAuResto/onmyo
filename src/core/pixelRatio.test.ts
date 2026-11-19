@@ -22,7 +22,20 @@ describe('watchPixelRatio', () => {
   it('listens for the ratio leaving its current value', () => {
     const { media, queries } = fakeMedia();
     watchPixelRatio(media, () => 1.5, vi.fn());
-    expect(queries.map((q) => q.query)).toEqual(['(resolution: 1.5dppx)']);
+    // The -webkit- query covers Safari before 16, which has no dppx.
+    expect(queries.map((q) => q.query)).toEqual([
+      '(resolution: 1.5dppx), (-webkit-device-pixel-ratio: 1.5)',
+    ]);
+  });
+
+  it('keeps watching even if the callback throws', () => {
+    const { media, queries, fire } = fakeMedia();
+    const onChange = vi.fn(() => {
+      throw new Error('boom');
+    });
+    watchPixelRatio(media, () => 1, onChange);
+    expect(fire).toThrow('boom');
+    expect(queries.at(-1)?.listener).not.toBeNull();
   });
 
   it('reports a change, then listens again from the new ratio', () => {
@@ -37,7 +50,7 @@ describe('watchPixelRatio', () => {
     fire();
 
     expect(onChange).toHaveBeenCalledTimes(2);
-    expect(queries.map((q) => q.query)).toEqual([
+    expect(queries.map((q) => q.query.split(',')[0])).toEqual([
       '(resolution: 1dppx)',
       '(resolution: 1.5dppx)',
       '(resolution: 2dppx)',
