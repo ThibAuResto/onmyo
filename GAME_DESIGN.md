@@ -178,6 +178,33 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
 - Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
 
+#### Direction artistique (décidée le 2026-11-19, #131)
+Planche de référence pour le graphiste : [`docs/art-direction.md`](docs/art-direction.md).
+
+- **Ambiance** : un **merveilleux chaud**, façon Ghibli, en année 1. Le sombre arrive avec les années (§1). Le crépuscule et la nuit ont une lumière d'estampe : bleus profonds, lanternes chaudes.
+- **Références** (ce qu'on prend de chacune) :
+  - *Le Voyage de Chihiro* : les esprits, les lanternes, un merveilleux qui peut inquiéter.
+  - *Ōkami* : les motifs à l'encre, la magie au pinceau.
+  - Les estampes de **Kawase Hasui** (shin-hanga) : nuits bleues, neige, lanternes. Elles donnent la palette de nuit.
+  - *Sea of Stars* : pixel art moderne, éclairage dynamique, interface propre.
+  - *Harry Potter*, **comme trope seulement** (§2) : la vie d'internat, la grande salle chaleureuse, les confréries. On ne prend rien de visuel : ni château, ni blason, ni couleurs de maison.
+  - Pokémon HG/SS reste la référence de lisibilité (contours, couleurs franches), sans rien d'autre.
+- **Motifs** :
+  - **Identité** : la **lune** (Tsukikage) et le **papier** (ofuda, shikigami en papier). On les trouve dans le décor, l'interface et les effets.
+  - **Pouvoir** : l'**étoile de Seimei** (pentagramme) et le yin-yang, **réservés à la magie** : cercles de sort, effets de capture.
+- **Palette maîtresse** : une base de **32 couleurs**, proposée dans la planche et ajustée ensuite par le graphiste (§9.2). Quatre couleurs fortes : **indigo nuit**, **vermillon** (torii, lanternes), **crème washi**, **or de lune**. Autour : verts mousse, gris pierre, bois, eau.
+  - **Jour/nuit** : par la lumière seulement, pas de seconde palette.
+  - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
+- **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée au sol pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
+- **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
+  - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
+  - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
+  - Les deux sont sous licence OFL (Google Fonts) et couvrent le FR et l'EN. On ne charge que le sous-ensemble latin, pour le budget de poids (§10.3).
+- **Interface** : du **papier washi posé sur le monde**. Fond crème, liseré d'encre, ombre courte et douce, coins droits marqués d'un **petit sceau vermillon**. La boîte de dialogue est une **bande d'ofuda**.
+  - L'interface **ne s'assombrit pas** avec les années, pour rester lisible. Seul l'**accent** (sceau, liseré) change : vermillon en année 1, rouge sombre en année 7.
+  - Aux fins, l'accent passe à l'**or de lune** pour la lumière, à l'**indigo noir** pour les ténèbres.
+  - Le détail de chaque écran (dialogue, combat, sauvegarde) se règle dans #130.
+
 ### 9.2 Production des graphismes
 - **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
   - **Un ami graphiste** fait les **créatures**, les **personnages** (sprites, portraits) et les **retouches** des autres assets. Il devient la source principale de l'art propre au jeu.
@@ -188,7 +215,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - **Tiles en code** (spike #12, `bun run tiles:gen`) : **gardées en provisoire** pour les sols et les murs, jusqu'à leur remplacement par un pack. Un script déterministe produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, aucune pierre n'est coupée, les raccords sont calculés selon les voisins, et les couleurs viennent de la palette.
 - **Pipeline IA abandonné** (#74) : les créatures passent au graphiste. Le spike (#12, `docs/spikes/12-ai-art.md`) avait montré un bon design de créature, mais 16×16 trop petit pour une réduction automatique, et des tiles IA qui ne tiennent pas pour les structures. La créature du spike reste en jeu jusqu'au Jalon 1.
 - **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. La règle vaut aussi pour le graphiste s'il utilise une IA. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
-- **Palette maîtresse et format de livraison** : à fixer avec le graphiste en début de Jalon 1, en tenant compte des packs retenus (palette, taille des frames d'animation, atlas). Ensuite, la palette s'impose à toutes les sources.
+- **Palette maîtresse et format de livraison** : une base est proposée (§9.1, #131). Le graphiste l'ajuste en début de Jalon 1, en tenant compte des packs retenus, et fixe le format de livraison (taille des frames d'animation, atlas). Ensuite, la palette s'impose à toutes les sources.
 
 #### Packs repérés (référence, rien d'acheté)
 Repérage fait pour le 16×16 : la plupart sont à remplacer par leur équivalent 32×32 ou par d'autres packs.
