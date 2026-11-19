@@ -4,6 +4,15 @@ export interface Size {
   readonly height: number;
 }
 
+/** The world's frame in world pixels (16:9, 20×11.25 tiles of 16 px), at a whole zoom. */
+export const BASE: Size = { width: 320, height: 180 };
+
+/**
+ * The interface's reference frame in interface pixels: 1920×1080 at ×3.
+ * Twice as fine as the world, so its 9 px font is half the size of a world tile.
+ */
+export const UI_REFERENCE: Size = { width: 640, height: 360 };
+
 /** A rectangle on the canvas, in device pixels. */
 export interface Rect extends Size {
   readonly x: number;
@@ -90,4 +99,25 @@ export function screenLayout(
     },
     ui: { width: width / uiZoom, height: height / uiZoom },
   };
+}
+
+/**
+ * The narrowest interface the game can get: every text must fit in it.
+ * From a world zoom of ×2 (a 640×360 canvas and up); below that the game
+ * overflows anyway.
+ *
+ * At world zoom k the interface zoom is round(r·k), with r = base / reference
+ * width, so the interface is base·k / round(r·k) ≥ reference / (1 + 0.5 / (r·k)) wide.
+ * That floor only grows with k: once it reaches the narrowest width found,
+ * no larger zoom can be narrower, and the search stops.
+ */
+export function narrowestUi(base: Size, uiReference: Size): Size {
+  const ratio = base.width / uiReference.width;
+  const floorAt = (zoom: number): number => uiReference.width / (1 + 0.5 / (ratio * zoom));
+  let narrowest = screenLayout(base.width * 2, base.height * 2, base, uiReference).ui;
+  for (let zoom = 3; floorAt(zoom) < narrowest.width; zoom++) {
+    const { ui } = screenLayout(base.width * zoom, base.height * zoom, base, uiReference);
+    if (ui.width < narrowest.width) narrowest = ui;
+  }
+  return narrowest;
 }

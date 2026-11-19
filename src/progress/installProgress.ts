@@ -13,6 +13,11 @@ export type SpeciesBond = Bond & { readonly species: SpeciesId };
 /** What the player has done so far: what the save keeps, with the place. */
 export class Progress {
   readonly morale: Morale;
+  /**
+   * The school year (1 to 7), which sets the interface's accent. Always 1 for
+   * now: the save keeps it once the story moves on to year 2.
+   */
+  readonly year = 1;
   /** Every captured creature, oldest first. */
   readonly bonds: SpeciesBond[];
 
