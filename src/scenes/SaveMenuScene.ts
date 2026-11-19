@@ -1,54 +1,77 @@
 import Phaser from 'phaser';
+import { SAVE_PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
 import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
+import type { ScreenLayout } from '../core/scale';
+import { accentOf, type Accent } from '../core/ui/accent';
+import type { UiRect } from '../core/ui/dialogueBand';
+import { saveMenuLayout } from '../core/ui/saveMenu';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { progressOf } from '../progress/installProgress';
 import { downloadText, pickTextFile } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { SaveError, toFileText } from '../core/save/saveFormat';
 import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
-import { BOX, boxAt, preloadPixelUi, showText, TEXT_STYLE } from './pixelText';
+import { showText, tint } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
+import {
+  centred,
+  cssColor,
+  dottedLine,
+  drawChosen,
+  drawCursor,
+  drawPaper,
+  frame,
+  INK,
+  preloadWashi,
+  washiText,
+} from './washi';
 
 export const SAVE_MENU_SCENE = 'SaveMenu';
 
-/** Space between the box edge and the text, in interface pixels. */
-const PAD = 8;
-const ROW_HEIGHT = 11;
-/** The right column (export, import, close) starts this far into the box. */
-const RIGHT_COLUMN_X = 200;
-const COLUMNS = 2;
 const ROWS = 3;
 const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
+const STONE = cssColor(WASHI_COLORS.stone);
+const DAMAGED = cssColor(WASHI_COLORS.damaged);
+/** The import's question: the message line marks it with a diamond. */
+const IMPORT_CONFIRM = 'save.importConfirm';
 
 type Entry =
   { kind: 'slot'; slot: Slot } | { kind: 'export' } | { kind: 'import' } | { kind: 'close' };
 
+const BUTTONS = ['export', 'import', 'close'] as const;
+
 /** Left column: the slots. Right column: export, import, close. */
 function entryAt({ column, row }: GridCell): Entry {
   if (column === 0) return { kind: 'slot', slot: SLOTS[row] ?? 1 };
-  return (
-    [{ kind: 'export' } as const, { kind: 'import' } as const, { kind: 'close' } as const][row] ?? {
-      kind: 'close',
-    }
-  );
+  return { kind: BUTTONS[row] ?? 'close' };
+}
+
+/** The texts of one slot: its name, then its detail. */
+interface SlotTexts {
+  readonly name: Phaser.GameObjects.Text;
+  readonly detail: Phaser.GameObjects.Text;
 }
 
 /**
  * The save panel, opened from the world with `menu` (GAME_DESIGN.md §10.5):
  * pick one of the 3 slots, export the game to a file, or import one.
  * Picking another slot or importing reloads the page on that game.
+ * Drawn as a sheet of washi centred on the world (§9.1, « Sauvegarde »).
  */
 export class SaveMenuScene extends Phaser.Scene {
   private actions!: ActionReader;
   private texts!: Translator;
   private auto!: AutoSave;
+  private accent!: Accent;
+  private screen!: ScreenLayout;
   private cursor: GridCell = { column: 0, row: 0 };
   private slots: SlotView[] = [];
-  /** Text key shown on the top line instead of the title, after an action. */
+  /** Text key shown on the message line after an action; null leaves it empty. */
   private status: string | null = null;
   /** True while a slot list, a write or a file picker is pending: input is ignored. */
   private busy = false;
@@ -56,8 +79,11 @@ export class SaveMenuScene extends Phaser.Scene {
   private importArmed = false;
   /** The `menu` press that opened the panel must not also close it. */
   private opening = true;
+  private paper!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
-  private cells: Phaser.GameObjects.Text[] = [];
+  private slotTexts: SlotTexts[] = [];
+  private labels: Phaser.GameObjects.Text[] = [];
+  private message!: Phaser.GameObjects.Text;
 
   constructor() {
     super(SAVE_MENU_SCENE);
@@ -69,41 +95,49 @@ export class SaveMenuScene extends Phaser.Scene {
     this.opening = true;
     this.busy = true;
     this.importArmed = false;
-    this.cells = [];
+    // The list of the last opening is out of date: no details until the new one loads.
+    this.slots = [];
+    this.slotTexts = [];
+    this.labels = [];
   }
 
   preload(): void {
-    preloadPixelUi(this);
+    preloadWashi(this);
   }
 
   create(): void {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     this.auto = autoSaveOf(this);
+    this.accent = accentOf(progressOf(this.game).year);
     this.cursor = { column: 0, row: SLOTS.indexOf(this.auto.saves.slot) };
 
-    // Interface pixels, in a box that follows the bottom of the screen.
-    const panel = this.add.container();
-    this.title = this.add.text(PAD, PAD - 2, '', TEXT_STYLE);
-    panel.add([this.add.image(0, 0, BOX.key).setOrigin(0), this.title]);
-    for (let column = 0; column < COLUMNS; column++) {
-      for (let row = 0; row < ROWS; row++) {
-        const x = PAD + (column === 0 ? 0 : RIGHT_COLUMN_X);
-        const y = PAD - 2 + (row + 1) * ROW_HEIGHT;
-        const cell = this.add.text(x, y, '', TEXT_STYLE);
-        this.cells.push(cell);
-        panel.add(cell);
-      }
-    }
-    onScreenResize(this, (layout) => {
-      fitUiCamera(this.cameras.main, layout);
-      const { left, top } = boxAt(layout.ui);
-      panel.setPosition(left, top);
-    });
+    const { header, slot, buttons, footer } = SAVE_PANEL;
+    const text = (font: WashiFont, size: number): Phaser.GameObjects.Text =>
+      washiText(this, font, size, 1);
+    this.paper = this.add.graphics();
+    this.title = text(header.title.font, header.title.size);
+    this.slotTexts = SLOTS.map(() => ({
+      name: text(slot.name.font, slot.name.size),
+      detail: text(slot.detail.font, slot.detail.size),
+    }));
+    this.labels = BUTTONS.map(() => text(buttons.label.font, buttons.label.size));
+    this.message = text(footer.text.font, footer.text.size);
+    const all = [
+      this.title,
+      ...this.slotTexts.flatMap((s) => [s.name, s.detail]),
+      ...this.labels,
+      this.message,
+    ];
 
+    onScreenResize(this, (layout) => {
+      this.screen = layout;
+      fitUiCamera(this.cameras.main, layout);
+      for (const object of all) object.setResolution(layout.uiZoom);
+      this.layout();
+    });
     const unsubscribe = this.texts.onChange(() => this.layout());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, unsubscribe);
-    this.layout();
     // Save first, so the current slot shows the game as it is now.
     void this.auto
       .save()
@@ -131,15 +165,20 @@ export class SaveMenuScene extends Phaser.Scene {
       return;
     }
     const from = this.cursor;
+    let moved = false;
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) {
         this.cursor = moveInGrid(this.cursor, move, [ROWS, ROWS]);
-        this.status = null;
-        this.importArmed = false;
-        this.layout();
+        moved = true;
       }
     }
-    // One sound per frame, however many moves were pressed in it.
+    // One sound and one redraw per frame, however many moves were pressed in it.
+    if (moved) {
+      // Any move, even against an edge, clears the message and disarms the import.
+      this.status = null;
+      this.importArmed = false;
+      this.layout();
+    }
     if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
     if (this.actions.justPressed('confirm')) this.pick(entryAt(this.cursor));
   }
@@ -159,7 +198,7 @@ export class SaveMenuScene extends Phaser.Scene {
       case 'import':
         if (!this.importArmed) {
           this.importArmed = true;
-          this.show('save.importConfirm');
+          this.show(IMPORT_CONFIRM);
           return;
         }
         this.importArmed = false;
@@ -213,31 +252,84 @@ export class SaveMenuScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** Writes every line in the current language, with the cursor on its cell. */
+  /**
+   * Writes every text in the current language and draws the panel for the
+   * screen, the cursor on its item. Only on a change: never once a frame.
+   */
   private layout(): void {
     const t = this.texts;
-    const title =
-      this.status !== null ? t.t(this.status) : t.t('save.title', { n: this.auto.saves.slot });
-    showText(this.title, title);
-    this.cells.forEach((cell, index) => {
-      const at = { column: Math.floor(index / ROWS), row: index % ROWS };
-      const selected = at.column === this.cursor.column && at.row === this.cursor.row;
-      const label = this.label(entryAt(at));
-      showText(cell, `${selected ? '>' : ' '} ${label}`);
+    const at = saveMenuLayout(this.screen.ui);
+    const confirm = this.status === IMPORT_CONFIRM;
+
+    showText(this.title, t.t('save.title', { n: this.auto.saves.slot }));
+    place(this.title, at.title);
+    SLOTS.forEach((slot, i) => {
+      const texts = this.slotTexts[i];
+      const box = at.slots[i];
+      if (texts === undefined || box === undefined) return;
+      showText(texts.name, t.t('save.slot', { n: slot }));
+      place(texts.name, box.name);
+      const detail = this.detail(slot);
+      showText(texts.detail, detail.text);
+      tint(texts.detail, detail.color);
+      place(texts.detail, box.detail);
     });
+    BUTTONS.forEach((key, i) => {
+      const label = this.labels[i];
+      const box = at.buttons[i];
+      if (label === undefined || box === undefined) return;
+      showText(label, t.t(`save.${key}`));
+      place(label, box.label);
+    });
+    showText(this.message, this.status === null ? '' : t.t(this.status));
+    tint(this.message, this.status === 'save.here' ? STONE : INK);
+    place(this.message, confirm ? at.marked : at.message);
+
+    const g = this.paper.clear();
+    const { header, buttons, dash, cursor, footer } = SAVE_PANEL;
+    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    for (const line of [at.headerLine, at.footerLine]) {
+      g.fillStyle(WASHI_COLORS.ink, header.lineAlpha);
+      g.fillRect(line.x, line.y, line.width, line.height);
+    }
+    at.slots.forEach(({ rect }, row) => {
+      this.cell(g, rect, this.isChosen({ column: 0, row }), 1);
+    });
+    dottedLine(g, at.divider.x, at.divider.y, at.divider.height, false, dash);
+    at.buttons.forEach(({ rect }, row) => {
+      this.cell(g, rect, this.isChosen({ column: 1, row }), buttons.borderAlpha);
+    });
+    const chosen =
+      this.cursor.column === 0 ? at.slots[this.cursor.row] : at.buttons[this.cursor.row];
+    if (chosen !== undefined) {
+      const { rect } = chosen;
+      drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
+    }
+    if (confirm) drawCursor(g, at.mark.x, at.mark.y, footer.mark, this.accent);
   }
 
-  private label(entry: Entry): string {
-    const t = this.texts;
-    if (entry.kind !== 'slot') return t.t(`save.${entry.kind}`);
-    const name = t.t('save.slot', { n: entry.slot });
-    const view = this.slots.find((s) => s.slot === entry.slot);
-    if (view === undefined) return name;
-    const detail = view.damaged
-      ? t.t('save.damaged')
-      : view.save === null
-        ? t.t('save.empty')
-        : t.t('save.creatures', { count: view.save.bonds.length });
-    return t.t('save.slotLine', { name, detail });
+  private isChosen(cell: GridCell): boolean {
+    return sameCell(cell, this.cursor);
   }
+
+  /** An item's box: drawn as chosen, or only its border at `alpha`. */
+  private cell(g: Phaser.GameObjects.Graphics, rect: UiRect, chosen: boolean, alpha: number): void {
+    if (chosen) drawChosen(g, rect);
+    else frame(g, rect, WASHI_COLORS.ink, alpha);
+  }
+
+  /** A slot's detail and its colour: empty in stone grey, unreadable in dark red. */
+  private detail(slot: Slot): { text: string; color: string } {
+    const t = this.texts;
+    const view = this.slots.find((s) => s.slot === slot);
+    if (view === undefined) return { text: '', color: INK };
+    if (view.damaged) return { text: t.t('save.damaged'), color: DAMAGED };
+    if (view.save === null) return { text: t.t('save.empty'), color: STONE };
+    return { text: t.t('save.creatures', { count: view.save.bonds.length }), color: INK };
+  }
+}
+
+/** A text at the left of its box, centred down it, on whole interface pixels. */
+function place(text: Phaser.GameObjects.Text, box: UiRect): void {
+  text.setPosition(box.x, centred(box.y, box.height, text));
 }

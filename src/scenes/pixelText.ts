@@ -1,21 +1,7 @@
 import Phaser from 'phaser';
-import { bottomCentre, type Size } from '../core/scale';
 
-/** Ninja Adventure UI: the box under every text panel. */
-export const BOX = {
-  key: 'dialog-box',
-  url: 'assets/ninja/dialog-box.png',
-  width: 316,
-  height: 60,
-};
-
-/** m5x7 by Daniel Linssen (managore.itch.io): a pixel font for French and English. */
+/** m5x7 by Daniel Linssen (managore.itch.io): the debug panel's pixel font (ADR 0009). */
 export const FONT = { key: 'm5x7', url: 'assets/fonts/m5x7.ttf' };
-
-/** Top-left corner of the box, centred at the bottom of the interface, in interface pixels. */
-export function boxAt(ui: Size): { left: number; top: number } {
-  return bottomCentre(ui, BOX, 2);
-}
 
 export const TEXT_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: FONT.key,
@@ -37,12 +23,6 @@ export const GLYPHS = { top: 4, baseline: 11, bottom: 13 };
  */
 export const LINE_SPACING = -3;
 
-/** Loads the box and the font once for the whole game. */
-export function preloadPixelUi(scene: Phaser.Scene): void {
-  if (!scene.textures.exists(BOX.key)) scene.load.image(BOX.key, BOX.url);
-  loadFont(scene);
-}
-
 /** Phaser keeps fonts in `document.fonts`, not in a cache: load it only once. */
 export function loadFont(scene: Phaser.Scene): void {
   const loaded = [...document.fonts].some((face) => face.family === FONT.key);
@@ -52,4 +32,9 @@ export function loadFont(scene: Phaser.Scene): void {
 /** Sets a text only when it changed: each `setText` redraws its canvas. */
 export function showText(object: Phaser.GameObjects.Text, text: string): void {
   if (object.text !== text) object.setText(text);
+}
+
+/** Sets a text's colour only when it changed: each `setColor` redraws its canvas. */
+export function tint(object: Phaser.GameObjects.Text, color: string): void {
+  if (object.style.color !== color) object.setColor(color);
 }

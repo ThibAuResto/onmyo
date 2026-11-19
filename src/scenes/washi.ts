@@ -156,6 +156,18 @@ export function drawCursor(
   fillDiamond(g, x, y, size);
 }
 
+/** The chosen item (GAME_DESIGN.md §9.1): white washi inside an ink border. */
+export function drawChosen(g: Phaser.GameObjects.Graphics, rect: UiRect): void {
+  g.fillStyle(WASHI_COLORS.white, 1);
+  g.fillRect(rect.x, rect.y, rect.width, rect.height);
+  frame(g, rect, WASHI_COLORS.ink, 1);
+}
+
+/** Top of `text` so that it sits centred on a row `height` px high starting at `top`. */
+export function centred(top: number, height: number, text: Phaser.GameObjects.Text): number {
+  return top + Math.round((height - text.height) / 2);
+}
+
 /** Dashes of a dotted line: `length` px of ink, then `gap` px of nothing. */
 export interface Dash {
   readonly length: number;

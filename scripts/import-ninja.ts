@@ -29,11 +29,7 @@ const FILES: Record<string, string> = {
   'kappa.png': 'Actor/Monster/KappaGreen/SpriteSheet.png',
   'master.png': 'Actor/Character/Master/SpriteSheet.png',
   'bamboo.png': 'Actor/Monster/Bamboo/SpriteSheet.png',
-  'dialog-box.png': 'Ui/Dialog/DialogueBoxSimple.png',
 };
-
-/** PNGs copied as they are, not trimmed to whole tiles. */
-const UNTRIMMED = new Set(['dialog-box.png']);
 
 if (!existsSync(PACK)) {
   console.error(
@@ -46,8 +42,7 @@ for (const [dest, src] of Object.entries(FILES)) {
   const from = join(PACK, src);
   const to = join(OUT, dest);
   mkdirSync(dirname(to), { recursive: true });
-  // UI images are not tile grids: keep them whole.
-  if (to.endsWith('.png') && !UNTRIMMED.has(dest)) {
+  if (to.endsWith('.png')) {
     const { png, trimmed } = trimPngHeight(readFileSync(from), TILE);
     writeFileSync(to, png);
     console.log(`${src} → ${to}${trimmed ? ` (trimmed ${trimmed} px)` : ''}`);

@@ -60,9 +60,11 @@ import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, onScreenResize } from './screen';
 import {
+  centred,
   cssColor,
   dottedFrame,
   dottedLine,
+  drawChosen,
   drawCursor,
   drawOfudaColumn,
   drawPaper,
@@ -637,11 +639,8 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
       const chosen = this.entries[this.cursor] === entry;
-      frame(g, rect, WASHI_COLORS.ink, 1);
-      if (chosen) {
-        g.fillStyle(WASHI_COLORS.white, 1);
-        g.fillRect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2);
-      }
+      if (chosen) drawChosen(g, rect);
+      else frame(g, rect, WASHI_COLORS.ink, 1);
       const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
       showText(texts.name, t.t(entry.def.name));
       texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
@@ -667,11 +666,7 @@ export class BattleScene extends Phaser.Scene {
       if (name === undefined || method === undefined) return;
       const chosen =
         this.entries[this.cursor]?.cell.row === i && this.entries[this.cursor]?.kind === 'spell';
-      if (chosen) {
-        g.fillStyle(WASHI_COLORS.white, 1);
-        g.fillRect(row.x, row.y, row.width, row.height);
-        frame(g, row, WASHI_COLORS.ink, 1);
-      }
+      if (chosen) drawChosen(g, row);
       showText(name, t.t(SPELLS[method].name));
       name.setPosition(row.x + B.spells.row.padX, centred(row.y, row.height, name));
       if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
@@ -887,11 +882,6 @@ export class BattleScene extends Phaser.Scene {
       label: this.text(C.trust.text.font, C.trust.text.size),
     };
   }
-}
-
-/** Top of `text` so that it sits centred on a row `height` px high starting at `top`. */
-function centred(top: number, height: number, text: Phaser.GameObjects.Text): number {
-  return top + Math.round((height - text.height) / 2);
 }
 
 function setVisible(texts: CellTexts, visible: boolean): void {
