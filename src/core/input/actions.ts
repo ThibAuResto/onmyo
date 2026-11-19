@@ -40,7 +40,7 @@ export interface ActionReader {
   /**
    * Every edge seen this frame, in order, dated by the event time: for timing
    * that must not depend on the frame rate (gestures, #55). Valid for one frame:
-   * the array is reused, emptied two frames later. Copy it to keep it longer.
+   * the array is reused, emptied at the next `update` then refilled. Copy it to keep it.
    */
   edges(action: Action): readonly ActionEdge[];
 }
