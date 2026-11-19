@@ -213,6 +213,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Sceau** : petit carré à l'accent de l'année, dans le coin haut droit du panneau, avec un **croissant de lune** crème. Sur les petites fiches de combat, le sceau (11 px) reste uni, sans lune. Sur l'or de lune (fin lumière), la lune passe à l'encre. Jamais d'étoile de Seimei ni de yin-yang, réservés à la magie.
 - **Curseur** : un losange à l'accent, liseré d'encre, à gauche du choix. Le choix courant passe sur un fond blanc washi `#fbf8f0`.
 - **Texte** : Zen Maru Gothic 500 en 12 px pour les phrases, en 700 pour les choix et les chiffres (largeur fixe). Titres et noms en Shippori Mincho 700, de 11 à 16 px. Encre `#121018` ; texte secondaire en gris pierre `#4a4a52`.
+- **Lisibilité** (Xbox Accessibility Guidelines 101) : aucun texte sous **8 px d'interface** (24 px en 1080p, au-dessus du minimum de 18 px pour PC), interligne d'au moins 1,5 pour tout texte de plus d'une ligne.
 - **Ce qui change avec les années** : l'accent seulement (sceau, colonne de l'ofuda, curseur, zone de geste). Le papier, l'encre et les teintes de type ne bougent pas.
 
 **Dialogue : bande d'ofuda**
@@ -226,8 +227,10 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Trois cases remplies en or de lune `#e0b04a`, suivies de « 1/3 ».
 - **Bande du bas**, une bande d'ofuda comme celle du dialogue, mais haute de 108 px (12 px du bas) : le message à gauche, le menu à droite.
   - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
+  - **Efficacité visible avant de choisir** : la case montre « Efficace » (encre sur or de lune) ou « Peu efficace » (gris pierre), selon le type de la créature en face. Rien quand c'est neutre.
   - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
+  - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » ou « Paré ! ». Un geste raté ne clignote pas.
 
 **Sauvegarde**
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
