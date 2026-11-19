@@ -18,8 +18,8 @@ describe('measureText', () => {
     expect(measureText('', MONO, 10)).toBe(0);
   });
 
-  it('refuses a character the font does not have', () => {
-    expect(() => measureText('a火', MONO, 10)).toThrow(/火/);
+  it('counts a character the font does not have as a full em, without throwing', () => {
+    expect(measureText('a火', MONO, 10)).toBe(15);
   });
 });
 
@@ -47,6 +47,13 @@ describe('wrapText', () => {
 
   it('leaves a word wider than the box alone on its line, for fitText to catch', () => {
     expect(wrapText('a abcdefgh b', MONO, 10, 20)).toEqual(['a', 'abcdefgh', 'b']);
+  });
+
+  it('never starts a line with French closing punctuation, nor ends one with «', () => {
+    // "aa" is 10 px, "aa :" 17.5 px: the colon goes down with its word.
+    expect(wrapText('aa bb : cc', MONO, 10, 14)).toEqual(['aa', 'bb :', 'cc']);
+    expect(wrapText('aa bb ! cc ?', MONO, 10, 14)).toEqual(['aa', 'bb !', 'cc ?']);
+    expect(wrapText('aa « bb »', MONO, 10, 14)).toEqual(['aa', '« bb »']);
   });
 
   it('collapses runs of spaces', () => {

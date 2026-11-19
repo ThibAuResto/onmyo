@@ -23,7 +23,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { TYPES } from '../data/combat/types';
-import { TEXTS } from '../data/i18n/texts';
+import { allPlayerTexts } from '../data/i18n/texts';
 import { FONTS, type WashiFont } from '../data/ui/washi';
 import type { FontMetrics } from '../src/core/text/textLayout';
 
@@ -93,16 +93,9 @@ function fontInfo(path: string, chars: string): FontInfo {
   return JSON.parse(run('python3', ['scripts/font-info.py', path, chars])) as FontInfo;
 }
 
-/** Every string a player can read, in both languages. */
-function playerTexts(value: unknown): string[] {
-  if (typeof value === 'string') return [value];
-  if (value !== null && typeof value === 'object') return Object.values(value).flatMap(playerTexts);
-  return [];
-}
-
 // Player texts must only use characters every font keeps.
 const outside = new Set(
-  [...playerTexts(TEXTS).join('')].filter((c) => !LATIN.includes(c) && c !== '\n'),
+  [...allPlayerTexts().join('')].filter((c) => !LATIN.includes(c) && c !== '\n'),
 );
 if (outside.size > 0) {
   fail(

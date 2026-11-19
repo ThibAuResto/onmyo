@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
-import { DIALOGUE_BAND, WASHI_COLORS } from '../../data/ui/washi';
+import { DIALOGUE_BAND, PANEL, WASHI_COLORS } from '../../data/ui/washi';
 import { Dialogue } from '../core/dialogue/Dialogue';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
@@ -51,8 +51,10 @@ export class DialogueScene extends Phaser.Scene {
   private speaker!: Phaser.GameObjects.Text;
   /** One text object per line: the line pitch is ours, not the font's. */
   private rows: Phaser.GameObjects.Text[] = [];
-  /** The current line in the current language, wrapped to the band. */
+  /** The current line in the current language, wrapped to the band… */
   private lines: string[] = [];
+  /** …and joined back with its line breaks: the text that types out. */
+  private typed = '';
   /** Seconds since the current line became whole, for the triangle. */
   private wholeFor = 0;
   /** The confirm that opened the dialogue must not also skip its first line. */
@@ -106,7 +108,7 @@ export class DialogueScene extends Phaser.Scene {
       }
       if (result === 'next') this.layout();
     }
-    this.dialogue.update(delta / 1000, this.typedLength());
+    this.dialogue.update(delta / 1000, this.typed.length);
     this.showTyped();
     this.wholeFor = this.dialogue.complete ? this.wholeFor + delta / 1000 : 0;
     const { periodSeconds, faint, sink } = DIALOGUE_BAND.more;
@@ -124,6 +126,16 @@ export class DialogueScene extends Phaser.Scene {
     showText(this.speaker, speaker);
     // Wrapping the whole line first keeps each word on its line while it types.
     this.lines = wrapText(this.texts.t(key), metricsOf(text.font), text.size, this.band.text.width);
+    this.typed = this.lines.join('\n');
+    if (this.lines.length > text.maxLines) {
+      // The overflow test guards the data; a text it does not know is shown whole, not cut.
+      console.warn(
+        `Dialogue line ${key} needs ${this.lines.length} lines, the band holds ${text.maxLines}`,
+      );
+    }
+    while (this.rows.length < this.lines.length) {
+      this.rows.push(washiText(this, text.font, text.size, this.screen.uiZoom));
+    }
     this.draw();
     this.showTyped();
   }
@@ -160,11 +172,16 @@ export class DialogueScene extends Phaser.Scene {
   private drawColumn(g: Phaser.GameObjects.Graphics, column: UiRect): void {
     const { moonSize, moonTop, lineGap, lineAlpha, diamond, diamondBottom } =
       DIALOGUE_BAND.columnMarks;
-    const inside = { x: column.x + 1, y: column.y + 1, height: column.height - 2 };
+    const { border } = PANEL;
+    const inside = {
+      x: column.x + border,
+      y: column.y + border,
+      height: column.height - 2 * border,
+    };
     g.fillStyle(this.accent.color, 1);
-    g.fillRect(inside.x, inside.y, column.width - 1, inside.height);
+    g.fillRect(inside.x, inside.y, column.width - border, inside.height);
     g.fillStyle(WASHI_COLORS.ink, 1);
-    g.fillRect(column.x + column.width, inside.y, 1, inside.height);
+    g.fillRect(column.x + column.width, inside.y, border, inside.height);
 
     const centre = column.x + Math.round(column.width / 2);
     const moon = {
@@ -198,16 +215,8 @@ export class DialogueScene extends Phaser.Scene {
     );
   }
 
-  /** Characters of the wrapped line, line breaks counted. */
-  private typedLength(): number {
-    return this.lines.join('\n').length;
-  }
-
   private showTyped(): void {
-    const shown = this.lines
-      .join('\n')
-      .slice(0, this.dialogue.visibleChars(this.typedLength()))
-      .split('\n');
+    const shown = this.typed.slice(0, this.dialogue.visibleChars(this.typed.length)).split('\n');
     this.rows.forEach((row, i) => showText(row, shown[i] ?? ''));
   }
 }

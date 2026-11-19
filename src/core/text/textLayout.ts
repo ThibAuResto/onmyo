@@ -37,15 +37,33 @@ export function missingChars(text: string, metrics: FontMetrics): string[] {
 /**
  * Width of one line of text at `size` px, in pixels. Kerning is left out: it
  * mostly brings letters closer, so the real line is at most this wide.
+ * A character the font lacks counts as a full em: the game keeps running and
+ * stays on the safe side; the font tests (`missingChars`) catch it.
  */
 export function measureText(text: string, metrics: FontMetrics, size: number): number {
   let units = 0;
-  for (const char of text) {
-    const advance = metrics.advances[char];
-    if (advance === undefined) throw new Error(`The font has no glyph for "${char}"`);
-    units += advance;
-  }
+  for (const char of text) units += metrics.advances[char] ?? metrics.unitsPerEm;
   return (units * size) / metrics.unitsPerEm;
+}
+
+/** French puts a space before these, but they never start a line. */
+const CLOSING = /^[:;!?»]/;
+/** …and a space after this one, which never ends a line. */
+const OPENING = /«$/;
+
+/** The words of a paragraph, each French punctuation mark glued to its word by its space. */
+function wordsOf(paragraph: string): string[] {
+  const words: string[] = [];
+  for (const token of paragraph.split(' ').filter((w) => w !== '')) {
+    const last = words.length - 1;
+    const previous = words[last];
+    if (previous !== undefined && (CLOSING.test(token) || OPENING.test(previous))) {
+      words[last] = `${previous} ${token}`;
+    } else {
+      words.push(token);
+    }
+  }
+  return words;
 }
 
 /**
@@ -62,7 +80,7 @@ export function wrapText(
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
     let line = '';
-    for (const word of paragraph.split(' ').filter((w) => w !== '')) {
+    for (const word of wordsOf(paragraph)) {
       const longer = line === '' ? word : `${line} ${word}`;
       if (line !== '' && measureText(longer, metrics, size) > width) {
         lines.push(line);
