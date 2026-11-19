@@ -5,6 +5,7 @@ import { ATTACKS, COMBAT_RULES, FAMILIAR, SPECIES } from '../../../data/combat/c
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
+import { ATTACK_SLOTS } from '../ui/battleMenu';
 
 const isType = (id: string): boolean => Object.hasOwn(TYPES, id);
 
@@ -57,6 +58,8 @@ describe('combat data', () => {
       expect(isSheetKey(species.sheet)).toBe(true);
       expect(isType(species.type)).toBe(true);
       expect(species.attacks.length).toBeGreaterThan(0);
+      // The battle menu's grid holds 4 (GAME_DESIGN.md §9.1).
+      expect(species.attacks.length).toBeLessThanOrEqual(ATTACK_SLOTS);
     }
   });
 

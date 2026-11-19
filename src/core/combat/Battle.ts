@@ -1,5 +1,5 @@
 import { bindHolds, bondOf, tameGain } from './capture';
-import { damage, effectiveness } from './damage';
+import { damage, effectiveness, matchupOf, type Matchup } from './damage';
 import type { GestureResult } from './GestureRun';
 import type {
   AttackDef,
@@ -59,6 +59,8 @@ export interface Hit {
   readonly attack: AttackDef;
   readonly damage: number;
   readonly effectiveness: number;
+  /** Where `effectiveness` comes from: the type chart's verdict. */
+  readonly matchup: Matchup;
   readonly amplified: boolean;
   readonly parried: boolean;
 }
@@ -202,6 +204,7 @@ export class Battle {
       attack,
       damage: dealt,
       effectiveness: factor,
+      matchup: matchupOf(attack.type, to.species.type, chart),
       amplified,
       parried,
     };

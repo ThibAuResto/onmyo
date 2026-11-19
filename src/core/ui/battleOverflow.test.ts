@@ -42,7 +42,11 @@ const width = (text: string, font: Parameters<typeof metricsOf>[0], size: number
 function hitMessages(): Line[][] {
   const messages: Line[][] = [];
   for (const attack of attacks) {
-    for (const effectiveness of [0.5, 1, 2]) {
+    for (const [matchup, effectiveness] of [
+      ['weak', 0.5],
+      ['neutral', 1],
+      ['strong', 2],
+    ] as const) {
       for (const [attacker, flags] of [
         [
           'player',
@@ -66,6 +70,7 @@ function hitMessages(): Line[][] {
             attack,
             damage: MAX_HP,
             effectiveness,
+            matchup,
             ...flag,
           };
           for (const a of names) for (const b of names) messages.push(hitLines(hit, a, b));

@@ -42,6 +42,7 @@ import {
   trustBoxes,
 } from '../core/ui/battleMenu';
 import {
+  badgeWidth,
   battleLayout,
   type BattleLayout,
   type CardLayout,
@@ -58,6 +59,7 @@ import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, onScreenResize } from './screen';
 import {
+  cssColor,
   dottedFrame,
   dottedLine,
   drawCursor,
@@ -106,8 +108,7 @@ const HOLD_BAR_SPAN = 1.3;
 /** The arena, in world pixels: sky over grass, a shadow under each creature. */
 const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 56, h: 12 } };
 /** Text colours. */
-const STONE = `#${WASHI_COLORS.stone.toString(16).padStart(6, '0')}`;
-const css = (color: number): string => `#${color.toString(16).padStart(6, '0')}`;
+const STONE = cssColor(WASHI_COLORS.stone);
 
 /** The type badge each capture spell stands for: its alignment (GAME_DESIGN.md §6). */
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
@@ -242,10 +243,16 @@ export class BattleScene extends Phaser.Scene {
     this.paper = this.add.graphics();
     this.wildCard = this.cardTexts(false);
     this.playerCard = this.cardTexts(true);
+    const attacks = this.battle.playerAttacks;
+    // The data test keeps every species within the grid: more is a data error, not a silent cut.
+    menuColumnSizes(attacks.length, METHODS.length);
     this.entries = [
-      ...this.battle.playerAttacks
-        .slice(0, ATTACK_SLOTS)
-        .map((def, index): MenuEntry => ({ kind: 'attack', index, def, cell: attackCell(index) })),
+      ...attacks.map((def, index): MenuEntry => ({
+        kind: 'attack',
+        index,
+        def,
+        cell: attackCell(index),
+      })),
       ...METHODS.map((method, i): MenuEntry => ({ kind: 'spell', method, cell: spellCell(i) })),
     ];
     const { attack, badge, gestureTag, spells } = BATTLE_BAND;
@@ -560,7 +567,10 @@ export class BattleScene extends Phaser.Scene {
         console.warn(`Battle message needs ${lines.length} lines, its area holds ${area.maxLines}`);
       }
       while (this.rows.length < lines.length) {
-        this.rows.push(this.text(font, size).setResolution(this.screen.uiZoom));
+        // Made after the cameras split the scene: the world camera must not draw it too.
+        const row = this.text(font, size).setResolution(this.screen.uiZoom);
+        this.cameras.main.ignore(row);
+        this.rows.push(row);
       }
       this.rows.forEach((row, i) => showText(row, lines[i] ?? ''));
       this.wrapped = { text, width: area.width };
@@ -743,10 +753,12 @@ export class BattleScene extends Phaser.Scene {
   ): number {
     const def = TYPES[type as TypeId];
     showText(texts.kanji, def.kanji);
-    texts.kanji.setColor(css(WASHI_COLORS[def.kanjiColor]));
+    // `setColor` redraws the text: only when the colour changes.
+    const color = cssColor(WASHI_COLORS[def.kanjiColor]);
+    if (texts.kanji.style.color !== color) texts.kanji.setColor(color);
     showText(texts.name, this.texts.t(def.name));
     const h = style.height;
-    const width = h + 2 * style.padX + Math.ceil(texts.name.width) + 1;
+    const width = badgeWidth(style, texts.name.width);
     g.fillStyle(WASHI_COLORS.ink, 1);
     g.fillRect(x, y, width, h);
     g.fillStyle(def.color, 1);

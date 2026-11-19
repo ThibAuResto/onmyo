@@ -16,13 +16,6 @@ export interface SpellName {
   readonly incantation: string;
 }
 
-/** The matchup of a hit, read from its damage factor. */
-function matchupOfHit(hit: Hit): Matchup {
-  if (hit.effectiveness > 1) return 'strong';
-  if (hit.effectiveness < 1) return 'weak';
-  return 'neutral';
-}
-
 /** What a hit did, line by line: the attack, the gesture, the matchup, the damage. */
 export function hitLines(hit: Hit, attackerName: string, targetName: string): Line[] {
   const lines: Line[] = [
@@ -33,7 +26,7 @@ export function hitLines(hit: Hit, attackerName: string, targetName: string): Li
   } else if (hit.parried) {
     lines.push((t) => t.t('battle.parried'));
   }
-  const matchup = matchupOfHit(hit);
+  const { matchup } = hit;
   if (matchup !== 'neutral') lines.push((t) => t.t(`battle.${matchup}`));
   lines.push((t) => t.t('battle.damage', { name: targetName, damage: hit.damage }));
   return lines;

@@ -11,8 +11,13 @@ export function preloadWashi(scene: Phaser.Scene): void {
   }
 }
 
+/** A colour (0xrrggbb) as a CSS string, for text. */
+export function cssColor(color: number): string {
+  return `#${color.toString(16).padStart(6, '0')}`;
+}
+
 /** Ink colour as a CSS string, for text. */
-export const INK = `#${WASHI_COLORS.ink.toString(16).padStart(6, '0')}`;
+export const INK = cssColor(WASHI_COLORS.ink);
 
 /** A text in a washi font, drawn at `resolution` device pixels per interface pixel. */
 export function washiText(
