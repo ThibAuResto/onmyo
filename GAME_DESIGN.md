@@ -224,13 +224,15 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
 
 **Combat**
-- **Fiches** : la créature sauvage en haut à gauche, le familier à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le familier.
-- **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Trois cases remplies en or de lune `#e0b04a`, suivies de « 1/3 ».
-- **Bande du bas**, une bande d'ofuda comme celle du dialogue, mais haute de 108 px (12 px du bas) : le message à gauche, le menu à droite.
+- **Fiches** : la créature sauvage en haut à gauche, le familier à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le familier. Pas d'étiquette « Sauvage » : tous les combats sont contre une créature sauvage, elle n'apprendrait rien (#134).
+- **Créatures** : placées autour des fiches pour que rien ne les cache. La sauvage se tient juste au-dessus de la fiche du familier. Le familier, vu de dos, se tient sous la fiche de la sauvage, et la bande peut cacher le bas de son sprite : 10 % quand il y a la place, 25 % au plus sur l'interface la plus étroite (480 px).
+- **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Le mot « Confiance », trois cases remplies en or de lune `#e0b04a`, puis « 1/3 ». La première case se remplit dès le premier sort, la dernière seulement à la capture.
+- **Bande du bas** (décidée le 2026-11-19, #134), une bande d'ofuda comme celle du dialogue, haute de 124 px dans le menu (12 px du bas). En haut, une ligne de message ; dessous, sur toute la largeur, la grille des attaques puis la colonne des sorts. La maquette mettait le message à gauche et le menu à droite, sur 108 px : à 480 px de large, il ne restait que 46 px au message. Hors du menu, la bande redescend à 84 px, la hauteur de celle du dialogue : le message (3 lignes au plus) et la consigne du geste (2 lignes, puis la barre) y prennent toute la largeur. Elle glisse d'une hauteur à l'autre en 120 ms, sans bouger les fiches ni les créatures.
   - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
   - **Efficacité visible avant de choisir**, selon le type de la créature en face, rien quand c'est neutre :
     - dans la case, une **icône** carrée de 11 px à droite du nom : triangle vers le haut en encre sur or de lune (efficace), vers le bas en gris pierre (peu efficace). Pas de texte dans la case : il ne tiendrait pas à côté d'un nom long ;
-    - le texte complet va dans la zone du message, sous la question, pour l'attaque sous le curseur (« Jet d'eau : peu efficace contre Takoro. »).
+    - le texte complet remplace la question sur la ligne du message, pour l'attaque sous le curseur (« Jet d'eau : peu efficace contre Takoro. »). Sur une attaque neutre ou un sort, la question revient.
+  - Après un coup, le message dit « L'attaque porte bien ! » ou « L'attaque porte mal. » (EN « A telling blow! », « A glancing blow. »), des formules à nous (§2).
   - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » ou « Paré ! ». Un geste raté ne clignote pas.

@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest';
+import { SPELLS } from '../../../data/combat/capture';
+import { ATTACKS, SPECIES } from '../../../data/combat/creatures';
+import { TYPES, type TypeId } from '../../../data/combat/types';
+import { TEXTS } from '../../../data/i18n/texts';
+import { BATTLE_BAND, BATTLE_CARD } from '../../../data/ui/washi';
+import type { Cast, Hit } from '../combat/Battle';
+import { castLines, hitLines, joinLines, matchupLine, type Line } from '../combat/battleMessages';
+import type { AttackDef, CaptureMethod } from '../combat/model';
+import { LOCALES } from '../i18n/locale';
+import { Translator } from '../i18n/Translator';
+import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { metricsOf } from '../text/fontMetrics';
+import { fitText, measureText } from '../text/textLayout';
+import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
+
+// GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
+// languages, with every creature and attack, on the narrowest interface.
+const ui = narrowestUi(BASE, UI_REFERENCE);
+const layout = battleLayout(ui, {
+  trust: true,
+  creatureSize: (48 * ui.width) / BASE.width,
+  spells: 2,
+});
+/** Messages and gestures show in the shorter band. */
+const short = battleLayout(ui, {
+  trust: true,
+  creatureSize: (48 * ui.width) / BASE.width,
+  spells: 2,
+  bandHeight: BATTLE_BAND.messageHeight,
+});
+const names = Object.values(SPECIES).map((s) => s.name);
+const attacks: AttackDef[] = Object.values(ATTACKS);
+/** HP never reach 3 digits: the widest damage and HP the texts get. */
+const MAX_HP = Math.max(...Object.values(SPECIES).map((s) => s.hp));
+const B = BATTLE_BAND;
+
+/** The value, or a failed test if there is none. */
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('Expected a value');
+  return value;
+}
+const C = BATTLE_CARD;
+const textMetrics = metricsOf(B.text.font);
+const width = (text: string, font: Parameters<typeof metricsOf>[0], size: number): number =>
+  measureText(text, metricsOf(font), size);
+
+/** Every message a hit can make, for every pair of creatures and every attack. */
+function hitMessages(): Line[][] {
+  const messages: Line[][] = [];
+  for (const attack of attacks) {
+    for (const [matchup, effectiveness] of [
+      ['weak', 0.5],
+      ['neutral', 1],
+      ['strong', 2],
+    ] as const) {
+      for (const [attacker, flags] of [
+        [
+          'player',
+          [
+            { amplified: true, parried: false },
+            { amplified: false, parried: false },
+          ],
+        ],
+        [
+          'wild',
+          [
+            { amplified: false, parried: true },
+            { amplified: false, parried: false },
+          ],
+        ],
+      ] as const) {
+        for (const flag of flags) {
+          const hit: Hit = {
+            attacker,
+            target: attacker === 'player' ? 'wild' : 'player',
+            attack,
+            damage: MAX_HP,
+            effectiveness,
+            matchup,
+            ...flag,
+          };
+          for (const a of names) for (const b of names) messages.push(hitLines(hit, a, b));
+        }
+      }
+    }
+  }
+  return messages;
+}
+
+/** Every message a capture spell can make. */
+function castMessages(): Line[][] {
+  const messages: Line[][] = [];
+  for (const method of ['tame', 'bind'] as CaptureMethod[]) {
+    for (const held of [true, false]) {
+      const cast: Cast = { method, held, trust: 0 };
+      for (const name of names) {
+        for (const captured of [true, false]) {
+          messages.push(castLines(cast, captured, SPELLS[method], name));
+        }
+      }
+    }
+  }
+  return messages;
+}
+
+describe('the battle screen holds every text', () => {
+  for (const locale of LOCALES) {
+    const t = new Translator(TEXTS, locale);
+    const fits = (text: string, area: { width: number; maxLines: number }): void => {
+      expect(fitText(text, textMetrics, B.text.size, area), text).toMatchObject({ fits: true });
+    };
+
+    it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
+      for (const lines of [...hitMessages(), ...castMessages()])
+        fits(joinLines(lines, t), short.message);
+      for (const name of names) {
+        for (const key of ['battle.appears', 'battle.won', 'battle.lost']) {
+          fits(t.t(key, { name }), short.message);
+        }
+      }
+    });
+
+    it(`${locale}: the menu's line holds the question and every effectiveness`, () => {
+      for (const name of names) {
+        fits(t.t('battle.choose', { name }), layout.prompt);
+        for (const attack of attacks) {
+          for (const matchup of ['strong', 'weak'] as const) {
+            fits(defined(matchupLine(attack.name, matchup, name))(t), layout.prompt);
+          }
+        }
+      }
+    });
+
+    it(`${locale}: each gesture's instruction fits above its bar`, () => {
+      fits(t.t('battle.gesture.tap'), short.gesture.text);
+      fits(t.t('battle.gesture.hold'), short.gesture.text);
+      for (const name of names) fits(t.t('battle.parry', { name }), short.gesture.text);
+    });
+
+    it(`${locale}: each attack fits any cell, its icon, badge and gesture included`, () => {
+      const room = defined(layout.cells[0]).width - 2 * B.grid.padX;
+      for (const attack of attacks) {
+        const name = width(t.t(attack.name), B.attack.font, B.attack.size);
+        expect(name + B.icon.gap + B.icon.size, attack.name).toBeLessThanOrEqual(room);
+        const type = TYPES[attack.type as TypeId];
+        const badge = badgeWidth(B.badge, width(t.t(type.name), 'strong', B.badge.nameSize));
+        const tag = width(
+          t.t(`battle.gestureTag.${attack.gesture.kind}`),
+          B.gestureTag.font,
+          B.gestureTag.size,
+        );
+        expect(badge + B.gestureTag.gap + tag, attack.name).toBeLessThanOrEqual(room);
+      }
+    });
+
+    it(`${locale}: the spells and their title fit their column`, () => {
+      const row = defined(layout.spells.rows[0]);
+      for (const spell of Object.values(SPELLS)) {
+        const w = width(t.t(spell.name), B.spells.row.font, B.spells.row.size);
+        expect(w + 2 * B.spells.row.padX, spell.name).toBeLessThanOrEqual(row.width);
+      }
+      const title = width(t.t('battle.spells'), B.spells.title.font, B.spells.title.size);
+      expect(title).toBeLessThanOrEqual(layout.spells.title.width);
+    });
+
+    it(`${locale}: each creature's name and badge fit its card`, () => {
+      for (const species of Object.values(SPECIES)) {
+        const name = width(species.name, C.name.font, C.name.size);
+        const type = TYPES[species.type];
+        const badge = badgeWidth(C.badge, width(t.t(type.name), 'strong', C.badge.nameSize));
+        expect(name + C.nameGap + badge, species.name).toBeLessThanOrEqual(
+          layout.wildCard.nameRow.width,
+        );
+      }
+    });
+
+    it(`${locale}: the familiar's HP leave its bar room, and trust fits its row`, () => {
+      const hp = t.t('battle.hp', { hp: MAX_HP, max: MAX_HP });
+      const bar =
+        layout.playerCard.hpRow.width - C.hp.textGap - width(hp, C.hp.text.font, C.hp.text.size);
+      expect(bar).toBeGreaterThanOrEqual(80);
+      const { trust } = C;
+      const label = width(t.t('capture.trustLabel'), trust.text.font, trust.text.size);
+      const count = width(`${trust.boxes}/${trust.boxes}`, trust.text.font, trust.text.size);
+      const row = label + trust.textGap + trustBoxesWidth() + trust.textGap + count;
+      expect(row).toBeLessThanOrEqual(defined(layout.wildCard.trustRow).width);
+    });
+  }
+});

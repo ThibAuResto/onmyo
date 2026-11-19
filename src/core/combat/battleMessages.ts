@@ -1,0 +1,66 @@
+import type { Translator } from '../i18n/Translator';
+import type { Cast, Hit } from './Battle';
+import type { Matchup } from './damage';
+
+/**
+ * A line of the battle's message, looked up in the current language each
+ * time it is shown: a language switch mid-message changes it at once.
+ */
+export type Line = (t: Translator) => string;
+
+/** A capture spell as the message names it. */
+export interface SpellName {
+  /** Text key of its name. */
+  readonly name: string;
+  /** The same in every language. */
+  readonly incantation: string;
+}
+
+/** What a hit did, line by line: the attack, the gesture, the matchup, the damage. */
+export function hitLines(hit: Hit, attackerName: string, targetName: string): Line[] {
+  const lines: Line[] = [
+    (t) => t.t('battle.uses', { name: attackerName, attack: t.t(hit.attack.name) }),
+  ];
+  if (hit.attacker === 'player') {
+    lines.push((t) => t.t(hit.amplified ? 'battle.amplified' : 'battle.missed'));
+  } else if (hit.parried) {
+    lines.push((t) => t.t('battle.parried'));
+  }
+  const { matchup } = hit;
+  if (matchup !== 'neutral') lines.push((t) => t.t(`battle.${matchup}`));
+  lines.push((t) => t.t('battle.damage', { name: targetName, damage: hit.damage }));
+  return lines;
+}
+
+/** What a capture spell did; `captured` once taming reached its goal or the binding held. */
+export function castLines(
+  cast: Cast,
+  captured: boolean,
+  spell: SpellName,
+  wildName: string,
+): Line[] {
+  const name = wildName;
+  const lines: Line[] = [
+    (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+  ];
+  if (cast.method === 'tame') {
+    lines.push((t) => t.t(captured ? 'capture.tamed' : 'capture.trust', { name }));
+  } else {
+    lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));
+  }
+  return lines;
+}
+
+/**
+ * The menu's line for the attack under the cursor: its effectiveness against
+ * the wild creature, or null when neutral (the question stays).
+ */
+export function matchupLine(attackName: string, matchup: Matchup, wildName: string): Line | null {
+  if (matchup === 'neutral') return null;
+  return (t) => t.t(`battle.matchup.${matchup}`, { attack: t.t(attackName), name: wildName });
+}
+
+/** A message's lines, joined into one text. */
+export function joinLines(lines: readonly Line[], t: Translator): string {
+  return lines.map((line) => line(t)).join(' ');
+}

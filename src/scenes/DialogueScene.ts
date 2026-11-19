@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
-import { DIALOGUE_BAND, PANEL, WASHI_COLORS } from '../../data/ui/washi';
+import { DIALOGUE_BAND, WASHI_COLORS } from '../../data/ui/washi';
 import { Dialogue } from '../core/dialogue/Dialogue';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
@@ -8,17 +8,12 @@ import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
-import {
-  breath,
-  dialogueBand,
-  type DialogueBandLayout,
-  type UiRect,
-} from '../core/ui/dialogueBand';
+import { breath, dialogueBand, type DialogueBandLayout } from '../core/ui/dialogueBand';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { fitUiCamera, onScreenResize } from './screen';
-import { drawMoon, drawPaper, preloadWashi, washiText } from './washi';
+import { drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
 import { showText } from './pixelText';
 
 export const DIALOGUE_SCENE = 'Dialogue';
@@ -144,7 +139,7 @@ export class DialogueScene extends Phaser.Scene {
     const { band, column, name, text, more } = this.band;
     const g = this.paper.clear();
     drawPaper(g, band, this.accent);
-    this.drawColumn(g, column);
+    drawOfudaColumn(g, column, this.accent);
     drawPaper(g, name, this.accent, { innerLine: false });
 
     // The name sits centred on its tab; the lines on their pitch.
@@ -166,53 +161,6 @@ export class DialogueScene extends Phaser.Scene {
     m.fillTriangle(more.x, more.y, more.x + more.width, more.y, tip.x, tip.y);
     m.lineStyle(1, WASHI_COLORS.ink, 1);
     m.strokeTriangle(more.x, more.y, more.x + more.width, more.y, tip.x, tip.y);
-  }
-
-  /** The accent column: an ink edge on its right, the moon, a thin line, a diamond. */
-  private drawColumn(g: Phaser.GameObjects.Graphics, column: UiRect): void {
-    const { moonSize, moonTop, lineGap, lineAlpha, diamond, diamondBottom } =
-      DIALOGUE_BAND.columnMarks;
-    const { border } = PANEL;
-    const inside = {
-      x: column.x + border,
-      y: column.y + border,
-      height: column.height - 2 * border,
-    };
-    g.fillStyle(this.accent.color, 1);
-    g.fillRect(inside.x, inside.y, column.width - border, inside.height);
-    g.fillStyle(WASHI_COLORS.ink, 1);
-    g.fillRect(column.x + column.width, inside.y, border, inside.height);
-
-    const centre = column.x + Math.round(column.width / 2);
-    const moon = {
-      x: centre - moonSize / 2,
-      y: column.y + moonTop,
-      width: moonSize,
-      height: moonSize,
-    };
-    drawMoon(g, moon, this.accent);
-    const diamondTop = column.y + column.height - diamondBottom - diamond;
-    const lineTop = moon.y + moonSize + lineGap;
-    g.fillStyle(this.accent.moon, lineAlpha);
-    g.fillRect(centre, lineTop, 1, diamondTop - lineGap - lineTop);
-    g.fillStyle(this.accent.moon, 1);
-    const half = diamond / 2;
-    g.fillTriangle(
-      centre - half,
-      diamondTop + half,
-      centre + half,
-      diamondTop + half,
-      centre,
-      diamondTop,
-    );
-    g.fillTriangle(
-      centre - half,
-      diamondTop + half,
-      centre + half,
-      diamondTop + half,
-      centre,
-      diamondTop + diamond,
-    );
   }
 
   private showTyped(): void {
