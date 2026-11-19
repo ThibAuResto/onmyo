@@ -34,10 +34,13 @@ export class KeyboardSource implements InputSource {
 
   private readonly onKeyDown = (event: Event): void => {
     const key = event as KeyboardEvent;
+    // Ctrl/Cmd/Alt + key is a browser shortcut (Ctrl+F, Ctrl+L…): leave it.
+    if (key.ctrlKey || key.metaKey || key.altKey) return;
     const action = this.mapping.get(key.code);
     if (!action || !this.sink) return;
     key.preventDefault(); // no page scroll on arrows, no focus jump on Tab
-    if (key.repeat) return;
+    // No `repeat` check: a key still held when focus comes back only sends
+    // repeats, and the sink ignores a press on a control already down.
     this.sink.press(action, PREFIX + key.code, key.timeStamp);
   };
 
