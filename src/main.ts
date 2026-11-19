@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { createGameConfig } from './config';
 import { isDebug } from './core/debug';
+import { watchPixelRatio } from './core/pixelRatio';
 import { canvasSize, type Size } from './core/scale';
 import { installI18n } from './i18n/installI18n';
 import { installInput } from './input/installInput';
@@ -34,9 +35,16 @@ installSave(game, saves, progress);
 if (isDebug(window.location.search)) game.scene.add(DEBUG_SCENE, DebugScene, true);
 
 // Scenes refit their cameras on the Scale Manager's RESIZE event (src/scenes/screen.ts).
-window.addEventListener('resize', () => {
+const refit = (): void => {
   const { width, height } = currentCanvas();
   const zoom = cssZoom();
   if (zoom !== game.scale.zoom) game.scale.setZoom(zoom);
   if (width !== game.scale.width || height !== game.scale.height) game.scale.resize(width, height);
-});
+};
+window.addEventListener('resize', refit);
+// A move to a screen at another scale may change the ratio with no resize.
+watchPixelRatio(
+  (query) => window.matchMedia(query),
+  () => window.devicePixelRatio,
+  refit,
+);

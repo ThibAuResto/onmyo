@@ -1,0 +1,63 @@
+export type Direction = 'up' | 'down' | 'left' | 'right';
+
+export interface TilePoint {
+  x: number;
+  y: number;
+}
+
+export const STEP: Record<Direction, TilePoint> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+
+/** Absorbs float drift when a step lands right on a tile boundary. */
+export const EPSILON = 1e-9;
+
+/**
+ * Step state shared by everything that walks tile by tile: the tile it stands
+ * on, where it faces, and how far into a step it is. Subclasses decide when
+ * a step starts and how a frame's budget is spent.
+ */
+export abstract class Walker {
+  protected tileX: number;
+  protected tileY: number;
+  protected dir: Direction;
+  /** Fraction of the current step done, 0..1. Null when idle. */
+  protected progress: number | null = null;
+
+  protected constructor(tileX: number, tileY: number, facing: Direction = 'down') {
+    this.tileX = tileX;
+    this.tileY = tileY;
+    this.dir = facing;
+  }
+
+  get facing(): Direction {
+    return this.dir;
+  }
+
+  get moving(): boolean {
+    return this.progress !== null;
+  }
+
+  /** The tile it stands on; changes only when a step ends. */
+  get tile(): TilePoint {
+    return { x: this.tileX, y: this.tileY };
+  }
+
+  /** Exact position, in tiles. */
+  get position(): TilePoint {
+    const p = this.progress ?? 0;
+    const step = STEP[this.dir];
+    return { x: this.tileX + step.x * p, y: this.tileY + step.y * p };
+  }
+
+  /** Ends the current step on the next tile. */
+  protected arrive(): void {
+    const step = STEP[this.dir];
+    this.tileX += step.x;
+    this.tileY += step.y;
+    this.progress = null;
+  }
+}

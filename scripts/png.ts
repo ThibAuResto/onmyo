@@ -100,6 +100,54 @@ export function encodePng(image: Bitmap): Buffer {
   ]);
 }
 
+/**
+ * Drops the bottom rows of a non-interlaced PNG so its height is a multiple of `step`.
+ * PNG row filters only look at rows above, so cutting the tail of the image data is safe.
+ * Throws if the width is not whole tiles, or the image is shorter than one tile.
+ */
+export function trimPngHeight(png: Buffer, step: number): { png: Buffer; trimmed: number } {
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  if (width % step !== 0) throw new Error(`PNG width ${width} is not a multiple of ${step}`);
+  if (height < step) throw new Error(`PNG height ${height} is under ${step}: nothing to keep`);
+  const [bitDepth, colorType, , , interlace] = png.subarray(24, 29);
+  const keep = height - (height % step);
+  if (keep === height) return { png, trimmed: 0 };
+  if (interlace !== 0) throw new Error('Interlaced PNG: cannot trim');
+
+  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType ?? -1];
+  if (channels === undefined || bitDepth === undefined) throw new Error('Unknown PNG format');
+  const rowBytes = 1 + Math.ceil((width * channels * bitDepth) / 8);
+
+  const before: Buffer[] = [];
+  const idat: Buffer[] = [];
+  const after: Buffer[] = [];
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at);
+    const part = png.subarray(at, at + 12 + length);
+    const type = part.toString('latin1', 4, 8);
+    if (type === 'IDAT') idat.push(part.subarray(8, 8 + length));
+    else (idat.length ? after : before).push(part);
+    at += 12 + length;
+  }
+
+  const ihdr = before[0];
+  if (ihdr === undefined) throw new Error('PNG without IHDR');
+  const ihdrData = Buffer.from(ihdr.subarray(8, 8 + 13));
+  ihdrData.writeUInt32BE(keep, 4);
+  const data = inflateSync(Buffer.concat(idat)).subarray(0, keep * rowBytes);
+  return {
+    png: Buffer.concat([
+      png.subarray(0, 8),
+      chunk('IHDR', ihdrData),
+      ...before.slice(1),
+      chunk('IDAT', deflateSync(data)),
+      ...after,
+    ]),
+    trimmed: height - keep,
+  };
+}
+
 /** One PNG chunk: length, type, data, CRC. */
 export function chunk(type: string, data: Buffer): Buffer {
   const head = Buffer.alloc(8);

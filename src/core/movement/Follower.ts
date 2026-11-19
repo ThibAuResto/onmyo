@@ -1,4 +1,4 @@
-import { EPSILON, STEP, type Direction, type TilePoint } from './GridMover';
+import { EPSILON, STEP, Walker, type Direction, type TilePoint } from './Walker';
 
 export interface FollowerOptions {
   tileX: number;
@@ -15,40 +15,13 @@ export interface FollowerOptions {
  * Feed it with `follow()` from the leader's `onStepStart`, then `update()`
  * with the same frame length as the leader: it stays one tile behind.
  */
-export class Follower {
-  private tileX: number;
-  private tileY: number;
-  private dir: Direction;
-  /** Fraction of the current step done, 0..1. Null when idle. */
-  private progress: number | null = null;
+export class Follower extends Walker {
   private readonly trail: TilePoint[] = [];
   private readonly speed: number;
 
   constructor(options: FollowerOptions) {
-    this.tileX = options.tileX;
-    this.tileY = options.tileY;
-    this.dir = options.facing ?? 'down';
+    super(options.tileX, options.tileY, options.facing);
     this.speed = options.tilesPerSecond;
-  }
-
-  get facing(): Direction {
-    return this.dir;
-  }
-
-  get moving(): boolean {
-    return this.progress !== null;
-  }
-
-  /** The tile it stands on; changes only when a step ends. */
-  get tile(): TilePoint {
-    return { x: this.tileX, y: this.tileY };
-  }
-
-  /** Exact position, in tiles. */
-  get position(): TilePoint {
-    const p = this.progress ?? 0;
-    const step = STEP[this.dir];
-    return { x: this.tileX + step.x * p, y: this.tileY + step.y * p };
   }
 
   /** Queues a tile to walk to, after the ones already queued. */
@@ -92,12 +65,5 @@ export class Follower {
     this.dir = dir;
     this.progress = 0;
     return true;
-  }
-
-  private arrive(): void {
-    const step = STEP[this.dir];
-    this.tileX += step.x;
-    this.tileY += step.y;
-    this.progress = null;
   }
 }

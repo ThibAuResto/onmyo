@@ -14,7 +14,9 @@ import { lightAt, type DayClock } from '../core/lighting/dayCycle';
 import { haloAround, parseGlows } from '../core/lighting/glows';
 import { parseLanterns, type Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
-import { GridMover, type Direction, type TilePoint } from '../core/movement/GridMover';
+import { GridMover } from '../core/movement/GridMover';
+import type { Direction, TilePoint } from '../core/movement/Walker';
+import { chooseOpening, type Hold } from '../core/world/opening';
 import {
   arrival,
   doorAt,
@@ -90,14 +92,11 @@ export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private familiar!: Phaser.GameObjects.Sprite;
   private entry!: ZoneEntry;
-  /** True from the moment a door is taken until the scene restarts: input is ignored. */
-  private leaving = false;
-  /** True while a dialogue box is open: the player stands still. */
-  private talking = false;
-  /** True from the moment a fight starts until the world is back: the player stands still. */
-  private fighting = false;
-  /** True while the save menu is open: the player stands still. */
-  private inMenu = false;
+  /**
+   * What holds the player: a door taken (until the scene restarts), a dialogue,
+   * a fight (until the world is back) or the save menu. One at a time.
+   */
+  private hold: Hold = 'free';
   private npcs: Npc[] = [];
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
   /** Wild creatures still standing in this zone; a beaten one leaves the map. */
@@ -118,10 +117,7 @@ export class WorldScene extends Phaser.Scene {
     const saved = autoSaveOf(this).place;
     const { zone = saved.zone, spawn = saved.spawn, viaDoor = false } = data;
     this.entry = { zone, spawn, viaDoor };
-    this.leaving = false;
-    this.talking = false;
-    this.inMenu = false;
-    this.fighting = false;
+    this.hold = 'free';
     this.npcSprites = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
@@ -253,12 +249,11 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
-    const free = !this.leaving && !this.talking && !this.fighting && !this.inMenu;
     // Player first: its new step feeds the familiar's trail this same frame.
-    this.mover.update(seconds, free ? this.heldDirection() : null);
+    this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
     this.follower.update(seconds);
-    if (free && !this.mover.moving && this.actions.justPressed('confirm')) this.interact();
-    if (free && !this.mover.moving && this.actions.justPressed('menu')) this.openSaveMenu();
+    // After the step: reaching a door this frame holds the player already.
+    this.openWindow();
     this.show(this.familiar, FAMILIAR_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
@@ -313,15 +308,27 @@ export class WorldScene extends Phaser.Scene {
     this.glows?.setAlpha(lanterns);
   }
 
-  /** Talks to, or fights, whoever stands right in front of the player. */
-  private interact(): void {
-    const { position, facing } = this.mover;
-    const here = { x: Math.round(position.x), y: Math.round(position.y) };
-    const front = tileInFront(here, facing);
-    const npc = npcAt(this.npcs, front);
-    if (npc !== null) this.talkTo(npc, facing);
-    const wild = wildAt(this.wilds, front);
-    if (wild !== null) this.fight(wild, facing);
+  /** Opens at most one window this frame: dialogue, fight or menu (#123). */
+  private openWindow(): void {
+    const { tile, facing } = this.mover;
+    const front = tileInFront(tile, facing);
+    const confirm = this.actions.justPressed('confirm');
+    const opening = chooseOpening({
+      hold: this.hold,
+      moving: this.mover.moving,
+      confirm,
+      menu: this.actions.justPressed('menu'),
+      npc: confirm ? npcAt(this.npcs, front) : null,
+      wild: confirm ? wildAt(this.wilds, front) : null,
+    });
+    if (opening?.kind === 'talk') this.talkTo(opening.npc, facing);
+    else if (opening?.kind === 'fight') this.fight(opening.wild, facing);
+    else if (opening?.kind === 'menu') this.openSaveMenu();
+  }
+
+  /** Back to free once the window `held` closes, unless something else holds the player. */
+  private release(held: Hold): void {
+    if (this.hold === held) this.hold = 'free';
   }
 
   /** Opens the NPC's dialogue; they turn to face the player. */
@@ -329,20 +336,20 @@ export class WorldScene extends Phaser.Scene {
     if (!isDialogueId(npc.dialogue)) return;
 
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
-    this.talking = true;
+    this.hold = 'talking';
     this.scene
       .get(DIALOGUE_SCENE)
-      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.talking = false));
+      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release('talking'));
     const start: DialogueStart = { id: npc.dialogue };
     this.scene.launch(DIALOGUE_SCENE, start);
   }
 
   /** Opens the save menu over the world; the player waits until it closes. */
   private openSaveMenu(): void {
-    this.inMenu = true;
+    this.hold = 'menu';
     this.scene
       .get(SAVE_MENU_SCENE)
-      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => (this.inMenu = false));
+      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release('menu'));
     this.scene.launch(SAVE_MENU_SCENE);
   }
 
@@ -355,11 +362,11 @@ export class WorldScene extends Phaser.Scene {
     if (!isSpeciesId(wild.species)) return;
     const species = wild.species;
     this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
-    this.fighting = true;
+    this.hold = 'fighting';
     const camera = this.cameras.main;
 
     this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
-      this.fighting = false;
+      this.release('fighting');
       camera.fadeIn(FADE_MS);
       if (end === undefined || end.outcome === 'lost') return;
       this.wilds = this.wilds.filter((w) => w !== wild);
@@ -381,7 +388,7 @@ export class WorldScene extends Phaser.Scene {
   private leaveThrough(door: Door): void {
     const { to, spawn } = door;
     if (!isZoneKey(to)) throw new Error(`Door leads to unknown zone "${to}"`);
-    this.leaving = true;
+    this.hold = 'leaving';
     const camera = this.cameras.main;
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       const next: ZoneEntry = { zone: to, spawn, viaDoor: true };
