@@ -33,3 +33,8 @@ export function loadFont(scene: Phaser.Scene): void {
 export function showText(object: Phaser.GameObjects.Text, text: string): void {
   if (object.text !== text) object.setText(text);
 }
+
+/** Sets a text's colour only when it changed: each `setColor` redraws its canvas. */
+export function tint(object: Phaser.GameObjects.Text, color: string): void {
+  if (object.style.color !== color) object.setColor(color);
+}

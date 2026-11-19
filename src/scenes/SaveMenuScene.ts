@@ -16,11 +16,13 @@ import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { SaveError, toFileText } from '../core/save/saveFormat';
 import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
-import { showText } from './pixelText';
+import { showText, tint } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import {
+  centred,
   cssColor,
   dottedLine,
+  drawChosen,
   drawCursor,
   drawPaper,
   frame,
@@ -93,6 +95,8 @@ export class SaveMenuScene extends Phaser.Scene {
     this.opening = true;
     this.busy = true;
     this.importArmed = false;
+    // The list of the last opening is out of date: no details until the new one loads.
+    this.slots = [];
     this.slotTexts = [];
     this.labels = [];
   }
@@ -308,13 +312,10 @@ export class SaveMenuScene extends Phaser.Scene {
     return sameCell(cell, this.cursor);
   }
 
-  /** An item's box: white washi and an ink border when chosen; else its border at `alpha`. */
+  /** An item's box: drawn as chosen, or only its border at `alpha`. */
   private cell(g: Phaser.GameObjects.Graphics, rect: UiRect, chosen: boolean, alpha: number): void {
-    if (chosen) {
-      g.fillStyle(WASHI_COLORS.white, 1);
-      g.fillRect(rect.x, rect.y, rect.width, rect.height);
-    }
-    frame(g, rect, WASHI_COLORS.ink, chosen ? 1 : alpha);
+    if (chosen) drawChosen(g, rect);
+    else frame(g, rect, WASHI_COLORS.ink, alpha);
   }
 
   /** A slot's detail and its colour: empty in stone grey, unreadable in dark red. */
@@ -328,12 +329,7 @@ export class SaveMenuScene extends Phaser.Scene {
   }
 }
 
-/** Sets a text's colour only when it changed: each `setColor` redraws its canvas. */
-function tint(text: Phaser.GameObjects.Text, color: string): void {
-  if (text.style.color !== color) text.setColor(color);
-}
-
 /** A text at the left of its box, centred down it, on whole interface pixels. */
 function place(text: Phaser.GameObjects.Text, box: UiRect): void {
-  text.setPosition(box.x, box.y + Math.round((box.height - text.height) / 2));
+  text.setPosition(box.x, centred(box.y, box.height, text));
 }
