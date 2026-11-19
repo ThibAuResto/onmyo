@@ -1,4 +1,5 @@
 import { PANEL, SAVE_PANEL } from '../../../data/ui/washi';
+import { SLOTS } from '../save/Saves';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
@@ -36,7 +37,8 @@ export interface SaveMenuLayout {
   readonly mark: { readonly x: number; readonly y: number };
 }
 
-const SLOT_COUNT = 3;
+const SLOT_COUNT = SLOTS.length;
+/** Export, import, close. */
 const BUTTON_COUNT = 3;
 
 /**
@@ -57,7 +59,7 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
   const title = {
     x: left,
     y: panel.y + Math.round((header.height - header.title.height) / 2),
-    width: panel.x + width - PANEL.seal.size - left,
+    width: panel.x + width - PANEL.seal.size - header.title.sealGap - left,
     height: header.title.height,
   };
   const headerLine = line(panel, panel.y + header.height - 1);

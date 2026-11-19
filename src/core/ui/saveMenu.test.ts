@@ -38,7 +38,7 @@ describe('saveMenuLayout', () => {
   it('keeps the title in the header, clear of the seal', () => {
     const { panel, title, headerLine } = layout;
     expect(title.x).toBe(panel.x + P.padX);
-    expect(right(title)).toBeLessThanOrEqual(right(panel) - PANEL.seal.size);
+    expect(right(title)).toBe(right(panel) - PANEL.seal.size - P.header.title.sealGap);
     expect(title.y).toBeGreaterThan(panel.y);
     expect(bottom(title)).toBeLessThanOrEqual(headerLine.y);
     expect(headerLine).toMatchObject({ y: panel.y + P.header.height - 1, height: 1 });

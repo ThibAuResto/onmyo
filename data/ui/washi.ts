@@ -220,7 +220,12 @@ export const SAVE_PANEL = {
   /** Room from the panel's sides to its content. */
   padX: 20,
   /** The title, in Shippori Mincho, in a header closed by a faint ink line. */
-  header: { height: 48, title: { font: 'title', size: 16, height: 22 }, lineAlpha: 0.3 },
+  header: {
+    height: 48,
+    /** The title stops `sealGap` px short of the seal. */
+    title: { font: 'title', size: 16, height: 22, sealGap: 6 },
+    lineAlpha: 0.3,
+  },
   /** Between the header's line and the slots and buttons. */
   bodyTop: 13,
   /** The slots: the name in Shippori Mincho, the detail under it. */
@@ -243,8 +248,12 @@ export const SAVE_PANEL = {
     label: { font: 'strong', size: 10.5 },
     borderAlpha: 0.35,
   },
-  /** The message line, under a faint ink line. A diamond marks the import's question. */
-  footer: { height: 30, text: { font: 'strong', size: 9.5, height: 13 }, mark: 6, markGap: 7 },
+  /**
+   * The message line, under a faint ink line: a sentence, so 12 px Zen Maru
+   * Gothic 500 as in §9.1 (the mockup drew it smaller). A diamond marks the
+   * import's question.
+   */
+  footer: { height: 30, text: { font: 'text', size: 12, height: 18 }, mark: 6, markGap: 7 },
   /** The cursor's diamond, centred on the left edge of the chosen item. */
   cursor: 7,
   /** Dashes of the right column's dotted line. */

@@ -267,7 +267,7 @@ export class SaveMenuScene extends Phaser.Scene {
       place(texts.name, box.name);
       const detail = this.detail(slot);
       showText(texts.detail, detail.text);
-      texts.detail.setColor(detail.color);
+      tint(texts.detail, detail.color);
       place(texts.detail, box.detail);
     });
     BUTTONS.forEach((key, i) => {
@@ -278,7 +278,7 @@ export class SaveMenuScene extends Phaser.Scene {
       place(label, box.label);
     });
     showText(this.message, this.status === null ? '' : t.t(this.status));
-    this.message.setColor(this.status === 'save.here' ? STONE : INK);
+    tint(this.message, this.status === 'save.here' ? STONE : INK);
     place(this.message, confirm ? at.marked : at.message);
 
     const g = this.paper.clear();
@@ -326,6 +326,11 @@ export class SaveMenuScene extends Phaser.Scene {
     if (view.save === null) return { text: t.t('save.empty'), color: STONE };
     return { text: t.t('save.creatures', { count: view.save.bonds.length }), color: INK };
   }
+}
+
+/** Sets a text's colour only when it changed: each `setColor` redraws its canvas. */
+function tint(text: Phaser.GameObjects.Text, color: string): void {
+  if (text.style.color !== color) text.setColor(color);
 }
 
 /** A text at the left of its box, centred down it, on whole interface pixels. */
