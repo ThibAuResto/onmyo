@@ -39,7 +39,8 @@ export interface ActionReader {
   releasedHoldMs(action: Action): number;
   /**
    * Every edge seen this frame, in order, dated by the event time: for timing
-   * that must not depend on the frame rate (gestures, #55). Valid for one frame.
+   * that must not depend on the frame rate (gestures, #55). Valid for one frame:
+   * the array is reused, emptied two frames later. Copy it to keep it longer.
    */
   edges(action: Action): readonly ActionEdge[];
 }

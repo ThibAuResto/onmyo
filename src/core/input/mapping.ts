@@ -22,6 +22,9 @@ export function parseMapping(raw: unknown): ControlMapping {
         throw new Error(`Action "${action}" has an invalid control`);
       }
       const taken = mapping.get(control);
+      if (taken === action) {
+        throw new Error(`Control "${control}" is listed twice under "${action}"`);
+      }
       if (taken)
         throw new Error(`Control "${control}" is bound to both "${taken}" and "${action}"`);
       mapping.set(control, action);

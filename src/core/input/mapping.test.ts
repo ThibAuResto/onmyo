@@ -51,6 +51,12 @@ describe('parseMapping', () => {
     expect(() => parseMapping({ ...full, cancel: ['Escape', 'Enter'] })).toThrow(/both/);
   });
 
+  it('rejects a control listed twice under the same action', () => {
+    expect(() => parseMapping({ ...full, confirm: ['Enter', 'Enter'] })).toThrow(
+      /Control "Enter" is listed twice under "confirm"/,
+    );
+  });
+
   it('rejects a mapping that leaves an action unbound', () => {
     const partial: Partial<typeof full> = { ...full };
     delete partial.menu;
