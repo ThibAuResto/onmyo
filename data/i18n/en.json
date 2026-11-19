@@ -51,11 +51,20 @@
     "amplified": "Amplified!",
     "missed": "Gesture missed.",
     "parried": "Parried!",
-    "strong": "It's super effective!",
-    "weak": "It's not very effective...",
+    "strong": "A telling blow!",
+    "weak": "A glancing blow.",
     "damage": "{{name}} loses {{damage}} HP.",
     "won": "{{name}} is down. Victory!",
-    "lost": "{{name}} is down. You retreat..."
+    "lost": "{{name}} is down. You retreat...",
+    "matchup": {
+      "strong": "{{attack}}: strong against {{name}}.",
+      "weak": "{{attack}}: weak against {{name}}."
+    },
+    "gestureTag": {
+      "tap": "Tap",
+      "hold": "Hold"
+    },
+    "spells": "Spells"
   },
   "save": {
     "title": "Save: slot {{n}}",

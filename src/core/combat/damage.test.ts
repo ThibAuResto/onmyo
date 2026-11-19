@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { damage, effectiveness } from './damage';
+import { damage, effectiveness, matchupOf } from './damage';
 import type { CombatRules } from './model';
 
 const RULES: CombatRules = {
@@ -35,6 +35,15 @@ describe('effectiveness', () => {
   it('is neutral for any pair the chart does not list', () => {
     expect(effectiveness('rock', 'water', CHART, RULES)).toBe(1);
     expect(effectiveness('water', 'water', CHART, RULES)).toBe(1);
+  });
+});
+
+// Shown in the menu before the player picks (GAME_DESIGN.md §9.1, efficacité visible).
+describe('matchupOf', () => {
+  it('names the matchup the factor comes from', () => {
+    expect(matchupOf('water', 'fire', CHART)).toBe('strong');
+    expect(matchupOf('fire', 'water', CHART)).toBe('weak');
+    expect(matchupOf('rock', 'water', CHART)).toBe('neutral');
   });
 });
 

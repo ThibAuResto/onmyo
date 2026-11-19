@@ -11,6 +11,13 @@ export const WASHI_COLORS = {
   ink: 0x121018,
   /** Secondary text. */
   stone: 0x4a4a52,
+  /** Cream under ink: the gesture rail, empty trust boxes, the « weak » icon. */
+  rail: 0xe6d6b3,
+  /** Moon gold: trust boxes and the « strong » icon. */
+  gold: 0xe0b04a,
+  /** HP bar, and the vermilion trail it leaves as it drops. */
+  hp: 0x4f8a4b,
+  hpTrail: 0xc23b22,
 } as const;
 
 /** The accent: seal, ofuda column, cursor, gesture zone. Only it changes with the years. */
@@ -36,7 +43,7 @@ export const PANEL = {
   /** Short shadow, down and to the right, with no blur. */
   shadow: { x: 2, y: 3, alpha: 0.4 },
   /** The accent seal over the top-right corner, ink-bordered, with a cream crescent moon. */
-  seal: { size: 20 },
+  seal: { size: 20, plainSize: 11 },
   /** The crescent: a moon disc (`radius`, a share of its square), cut by an accent disc (shares of that radius). */
   moon: { radius: 0.4, cutX: 0.55, cutY: -0.3, cutRadius: 0.85 },
 } as const;
@@ -85,4 +92,106 @@ export const DIALOGUE_BAND = {
   name: { font: 'title', size: 11, left: 8, padX: 9, height: 20, overlap: 8, maxWidth: 220 },
   /** The triangle at the bottom right once the line is whole: it fades and sinks a little, then back. */
   more: { width: 11, height: 8, right: 15, bottom: 11, periodSeconds: 1.2, faint: 0.55, sink: 2 },
+} as const;
+
+/** A type badge (GAME_DESIGN.md §5.2): a tinted square with the kanji, then the name on white. */
+export interface BadgeStyle {
+  /** Height, and width of the kanji square, border included. */
+  readonly height: number;
+  /** The kanji, in Shippori Mincho 700. */
+  readonly kanjiSize: number;
+  /** The name, in Zen Maru Gothic 700, with this much white either side. */
+  readonly nameSize: number;
+  readonly padX: number;
+}
+
+/**
+ * The battle screen, from the #130 mockup (« Menus washi d'onmyo », drawn at
+ * ×2: values are half of it). The bottom band follows layout A (#134): the
+ * message on one line at the top, the attack grid and the spells under it,
+ * across the band, so that a 480 px interface still holds 2 × 2 attacks.
+ */
+export const BATTLE_BAND = {
+  /** From the sides and from the bottom of the screen. */
+  side: 20,
+  bottom: 12,
+  height: 124,
+  /** The accent column, as in the dialogue. */
+  column: 28,
+  /** Room around the content, inside the band. */
+  pad: { left: 14, right: 14, top: 9, bottom: 10 },
+  /** Sentences: the menu's one line, the messages, the gesture's instruction. */
+  text: { font: 'text', size: 12, lineHeight: 18 },
+  /** Lines a message may take, and a gesture's instruction above its bar. */
+  messageLines: 5,
+  gestureLines: 2,
+  /** Between the menu's line and the grid. */
+  promptGap: 6,
+  grid: { columnGap: 8, rowGap: 5, cellHeight: 38, padX: 6, padY: 5 },
+  /** An attack's name, its effectiveness icon on the right. */
+  attack: { font: 'strong', size: 10.5, lineHeight: 13 },
+  /** Its badge and gesture under it. */
+  badge: { height: 12, kanjiSize: 8, nameSize: 8, padX: 4 } satisfies BadgeStyle,
+  gestureTag: { font: 'strong', size: 8, gap: 4 },
+  /** The effectiveness icon: a square with a triangle, up (strong) or down (weak). */
+  icon: { size: 11, gap: 4, triangle: { width: 6, height: 5 } },
+  /** The capture spells, right of the grid past a dotted line. */
+  spells: {
+    width: 85,
+    gap: 11,
+    padLeft: 10,
+    title: { font: 'title', size: 8.5, height: 13 },
+    row: { font: 'strong', size: 10.5, height: 16, gap: 4, padX: 3 },
+  },
+  /** The cursor's diamond, centred on the left edge of the chosen item. */
+  cursor: 7,
+  /** Dashes of the dotted lines: the empty cells, the spells' separator. */
+  dash: { length: 3, gap: 2, alpha: 0.35 },
+  /** The timing bar, under the instruction: rail, accent zone, ink cursor. */
+  gestureBar: { gap: 13, height: 17, cursorWidth: 3, cursorOver: 4, burst: 3, burstAlpha: 0.55 },
+} as const;
+
+/** The two creature cards: the wild one top left, the familiar right, above the band. */
+export const BATTLE_CARD = {
+  width: 210,
+  /** From the screen's side and top (wild card), and above the band (familiar). */
+  side: 20,
+  top: 16,
+  aboveBand: 8,
+  pad: { x: 11, top: 8, bottom: 9 },
+  /** Name in Shippori Mincho, its badge beside it. */
+  name: { font: 'title', size: 14 },
+  nameGap: 7,
+  badge: { height: 15, kanjiSize: 9.5, nameSize: 8, padX: 5 } satisfies BadgeStyle,
+  /** HP: the bar under the name; the familiar's numbers on its right. */
+  hp: { gap: 6, barHeight: 7, rowHeight: 12, text: { font: 'strong', size: 10 }, textGap: 7 },
+  /** Trust, once taming has begun: a label, boxes of moon gold, « 1/3 ». */
+  trust: {
+    gap: 6,
+    rowHeight: 8,
+    boxes: 3,
+    box: { width: 22, height: 6, gap: 2 },
+    text: { font: 'strong', size: 8 },
+    textGap: 5,
+  },
+} as const;
+
+/**
+ * Where the creatures stand, around the cards, in interface pixels: the wild
+ * one just above the familiar's card, the familiar under the wild one's card,
+ * its back a little into the band, as seen from behind it.
+ */
+export const BATTLE_ARENA = {
+  /** Between the wild creature's feet and the familiar's card. */
+  wildAboveCard: 2,
+  /** Between the wild creature's card (trust row shown) and the familiar's head. */
+  familiarBelowCard: 2,
+  /**
+   * Share of the familiar the band hides when there is room, and at most, on
+   * the smallest interfaces, where it must clear the wild creature's card.
+   */
+  familiarInBand: 0.1,
+  familiarInBandMax: 0.25,
+  /** The grass starts this far above the wild creature's feet. */
+  groundAboveFeet: 8,
 } as const;

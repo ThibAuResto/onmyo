@@ -1,5 +1,14 @@
 import type { CombatRules, TypeChart } from './model';
 
+export type Matchup = 'strong' | 'weak' | 'neutral';
+
+/** How an attack type fares against a defender type, by the chart. */
+export function matchupOf(attackType: string, defenderType: string, chart: TypeChart): Matchup {
+  if (chart[attackType]?.includes(defenderType)) return 'strong';
+  if (chart[defenderType]?.includes(attackType)) return 'weak';
+  return 'neutral';
+}
+
 /** Damage factor of an attack type against a defender type. */
 export function effectiveness(
   attackType: string,
@@ -7,9 +16,8 @@ export function effectiveness(
   chart: TypeChart,
   rules: CombatRules,
 ): number {
-  if (chart[attackType]?.includes(defenderType)) return rules.strong;
-  if (chart[defenderType]?.includes(attackType)) return rules.weak;
-  return 1;
+  const matchup = matchupOf(attackType, defenderType, chart);
+  return matchup === 'neutral' ? 1 : rules[matchup];
 }
 
 export interface DamageInput {

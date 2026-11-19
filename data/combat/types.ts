@@ -3,21 +3,23 @@ import type { TypeChart } from '../../src/core/combat/model';
 /** The 8 types (GAME_DESIGN.md §5.2). */
 export interface TypeDef {
   readonly kanji: string;
-  /** Badge colour. Provisional until the UI work fixes the look. */
+  /** Badge tint, from the master palette (GAME_DESIGN.md §9.1, badges de type). */
   readonly color: number;
+  /** The kanji on the tint: cream on dark tints, ink on light ones. */
+  readonly kanjiColor: 'white' | 'ink';
   /** Text key of its name. */
   readonly name: string;
 }
 
 export const TYPES = {
-  fire: { kanji: '火', color: 0xd9502b, name: 'type.fire' },
-  water: { kanji: '水', color: 0x3b7dd8, name: 'type.water' },
-  forest: { kanji: '森', color: 0x3f9a4a, name: 'type.forest' },
-  wind: { kanji: '風', color: 0x7cc7b2, name: 'type.wind' },
-  rock: { kanji: '岩', color: 0x8c7356, name: 'type.rock' },
-  spirit: { kanji: '霊', color: 0x8a6ccf, name: 'type.spirit' },
-  light: { kanji: '光', color: 0xe8c547, name: 'type.light' },
-  darkness: { kanji: '闇', color: 0x3d2f52, name: 'type.darkness' },
+  fire: { kanji: '火', color: 0xc23b22, kanjiColor: 'white', name: 'type.fire' },
+  water: { kanji: '水', color: 0x2d6f8e, kanjiColor: 'white', name: 'type.water' },
+  forest: { kanji: '森', color: 0x2f5a3a, kanjiColor: 'white', name: 'type.forest' },
+  wind: { kanji: '風', color: 0x5fa8c8, kanjiColor: 'ink', name: 'type.wind' },
+  rock: { kanji: '岩', color: 0x6b4226, kanjiColor: 'white', name: 'type.rock' },
+  spirit: { kanji: '霊', color: 0x3d4a8a, kanjiColor: 'white', name: 'type.spirit' },
+  light: { kanji: '光', color: 0xe0b04a, kanjiColor: 'ink', name: 'type.light' },
+  darkness: { kanji: '闇', color: 0x1b1f3b, kanjiColor: 'white', name: 'type.darkness' },
 } as const satisfies Record<string, TypeDef>;
 
 export type TypeId = keyof typeof TYPES;

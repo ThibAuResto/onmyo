@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FONTS, PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
+import { DIALOGUE_BAND, FONTS, PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
 import type { UiRect } from '../core/ui/dialogueBand';
 import type { Accent } from '../core/ui/accent';
 
@@ -31,8 +31,11 @@ export function washiText(
 
 /** What to draw on a paper panel besides the paper itself. */
 export interface PaperOptions {
-  /** The accent seal with its moon, in the top-right corner. */
-  readonly seal?: boolean;
+  /**
+   * The accent seal in the top-right corner: with its moon, or small and
+   * plain on the battle's creature cards.
+   */
+  readonly seal?: 'moon' | 'plain';
   /** The ink line just inside the border. */
   readonly innerLine?: boolean;
 }
@@ -60,19 +63,15 @@ export function drawPaper(
   if (options.innerLine ?? true) {
     frame(g, inset(rect, border + innerLineInset), WASHI_COLORS.ink, innerLineAlpha);
   }
-  if (options.seal) {
+  if (options.seal !== undefined) {
     // Over the corner, sharing the panel's border.
-    const square = { x: x + width - seal.size, y, width: seal.size, height: seal.size };
+    const size = options.seal === 'moon' ? seal.size : seal.plainSize;
+    const square = { x: x + width - size, y, width: size, height: size };
     g.fillStyle(WASHI_COLORS.ink, 1);
     g.fillRect(square.x, square.y, square.width, square.height);
     g.fillStyle(accent.color, 1);
-    g.fillRect(
-      square.x + border,
-      square.y + border,
-      seal.size - 2 * border,
-      seal.size - 2 * border,
-    );
-    drawMoon(g, square, accent);
+    g.fillRect(square.x + border, square.y + border, size - 2 * border, size - 2 * border);
+    if (options.seal === 'moon') drawMoon(g, square, accent);
   }
 }
 
@@ -86,6 +85,103 @@ export function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent:
   g.fillCircle(centreX, centreY, r);
   g.fillStyle(accent.color, 1);
   g.fillCircle(centreX + r * cutX, centreY + r * cutY, r * cutRadius);
+}
+
+/**
+ * The ofuda's accent column, shared by the dialogue and the battle: an ink
+ * edge on its right, the moon at its top, a thin line, a diamond at its foot.
+ */
+export function drawOfudaColumn(
+  g: Phaser.GameObjects.Graphics,
+  column: UiRect,
+  accent: Accent,
+): void {
+  const { moonSize, moonTop, lineGap, lineAlpha, diamond, diamondBottom } =
+    DIALOGUE_BAND.columnMarks;
+  const { border } = PANEL;
+  const inside = {
+    x: column.x + border,
+    y: column.y + border,
+    height: column.height - 2 * border,
+  };
+  g.fillStyle(accent.color, 1);
+  g.fillRect(inside.x, inside.y, column.width - border, inside.height);
+  g.fillStyle(WASHI_COLORS.ink, 1);
+  g.fillRect(column.x + column.width, inside.y, border, inside.height);
+
+  const centre = column.x + Math.round(column.width / 2);
+  const moon = {
+    x: centre - moonSize / 2,
+    y: column.y + moonTop,
+    width: moonSize,
+    height: moonSize,
+  };
+  drawMoon(g, moon, accent);
+  const diamondTop = column.y + column.height - diamondBottom - diamond;
+  const lineTop = moon.y + moonSize + lineGap;
+  g.fillStyle(accent.moon, lineAlpha);
+  g.fillRect(centre, lineTop, 1, diamondTop - lineGap - lineTop);
+  g.fillStyle(accent.moon, 1);
+  fillDiamond(g, centre, diamondTop + diamond / 2, diamond);
+}
+
+/** A diamond `size` px across, centred on (x, y), in the current fill. */
+export function fillDiamond(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  const half = size / 2;
+  g.fillTriangle(x - half, y, x + half, y, x, y - half);
+  g.fillTriangle(x - half, y, x + half, y, x, y + half);
+}
+
+/** The menu cursor (GAME_DESIGN.md §9.1): a diamond of the accent with an ink border, centred on (x, y). */
+export function drawCursor(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  size: number,
+  accent: Accent,
+): void {
+  g.fillStyle(WASHI_COLORS.ink, 1);
+  fillDiamond(g, x, y, size + 2 * PANEL.border * Math.SQRT2);
+  g.fillStyle(accent.color, 1);
+  fillDiamond(g, x, y, size);
+}
+
+/** Dashes of a dotted line: `length` px of ink, then `gap` px of nothing. */
+export interface Dash {
+  readonly length: number;
+  readonly gap: number;
+  readonly alpha: number;
+}
+
+/** A 1 px dotted line, across (`horizontal`) or down from (x, y), `length` px long. */
+export function dottedLine(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  length: number,
+  horizontal: boolean,
+  dash: Dash,
+): void {
+  g.fillStyle(WASHI_COLORS.ink, dash.alpha);
+  for (let at = 0; at < length; at += dash.length + dash.gap) {
+    const piece = Math.min(dash.length, length - at);
+    if (horizontal) g.fillRect(x + at, y, piece, 1);
+    else g.fillRect(x, y + at, 1, piece);
+  }
+}
+
+/** A 1 px dotted rectangle outline: an empty cell. */
+export function dottedFrame(g: Phaser.GameObjects.Graphics, rect: UiRect, dash: Dash): void {
+  const { x, y, width, height } = rect;
+  dottedLine(g, x, y, width, true, dash);
+  dottedLine(g, x, y + height - 1, width, true, dash);
+  dottedLine(g, x, y + 1, height - 2, false, dash);
+  dottedLine(g, x + width - 1, y + 1, height - 2, false, dash);
 }
 
 /** A 1 px rectangle outline. */

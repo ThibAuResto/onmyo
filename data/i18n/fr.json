@@ -51,11 +51,20 @@
     "amplified": "Amplifié !",
     "missed": "Geste raté.",
     "parried": "Paré !",
-    "strong": "C'est très efficace !",
-    "weak": "Ce n'est pas très efficace...",
+    "strong": "L'attaque porte bien !",
+    "weak": "L'attaque porte mal.",
     "damage": "{{name}} perd {{damage}} PV.",
     "won": "{{name}} est K.O. Victoire !",
-    "lost": "{{name}} est K.O. Tu bats en retraite..."
+    "lost": "{{name}} est K.O. Tu bats en retraite...",
+    "matchup": {
+      "strong": "{{attack}} : efficace contre {{name}}.",
+      "weak": "{{attack}} : peu efficace contre {{name}}."
+    },
+    "gestureTag": {
+      "tap": "Appuyer",
+      "hold": "Maintenir"
+    },
+    "spells": "Sorts"
   },
   "save": {
     "title": "Sauvegarde : emplacement {{n}}",

@@ -9,32 +9,65 @@ import {
   type SpeciesId,
 } from '../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
+import {
+  ACCENTS,
+  BATTLE_BAND,
+  BATTLE_CARD,
+  WASHI_COLORS,
+  type BadgeStyle,
+} from '../../data/ui/washi';
 import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
+import {
+  castLines,
+  hitLines,
+  joinLines,
+  matchupLine,
+  type Line,
+} from '../core/combat/battleMessages';
+import { matchupOf, type Matchup } from '../core/combat/damage';
 import { GestureRun } from '../core/combat/GestureRun';
-import type { AttackDef, CaptureMethod, GestureDef } from '../core/combat/model';
+import type { AttackDef, CaptureMethod } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
+import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
+import type { ScreenLayout } from '../core/scale';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
+import { accentOf, type Accent } from '../core/ui/accent';
+import {
+  ATTACK_SLOTS,
+  attackCell,
+  menuColumnSizes,
+  spellCell,
+  trustBoxes,
+} from '../core/ui/battleMenu';
+import {
+  battleLayout,
+  type BattleLayout,
+  type CardLayout,
+  type TextArea,
+} from '../core/ui/battleLayout';
+import type { UiRect } from '../core/ui/dialogueBand';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
-import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
-import type { ScreenLayout } from '../core/scale';
-import {
-  BOX,
-  boxAt,
-  GLYPHS,
-  LINE_SPACING,
-  preloadPixelUi,
-  showText,
-  TEXT_STYLE,
-} from './pixelText';
-import { FONTS } from '../../data/ui/washi';
-import { preloadWashi } from './washi';
+import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, onScreenResize } from './screen';
+import {
+  dottedFrame,
+  dottedLine,
+  drawCursor,
+  drawOfudaColumn,
+  drawPaper,
+  frame,
+  INK,
+  preloadWashi,
+  washiText,
+} from './washi';
 
 export const BATTLE_SCENE = 'Battle';
 
@@ -53,77 +86,36 @@ export interface BattleEnd {
 const TILE = 16;
 /** Creatures drawn 3× their sheet size: a whole number keeps pixels square. */
 const CREATURE_SCALE = 3;
+const CREATURE_SIZE = TILE * CREATURE_SCALE;
 /** Down (facing us) and up (its back to us) columns of a Ninja Adventure sheet. */
 const FRAME_FRONT = 0;
 const FRAME_BACK = 1;
-const WILD_HOME = { x: 236, y: 50 };
-const PLAYER_HOME = { x: 84, y: 90 };
 /** Share of the way to the familiar the wild creature lunges before its hit lands. */
 const LUNGE = 0.6;
-const PAD = 8;
 /** Fade in from black when the fight opens, and out to black when it ends, in ms. */
 const FADE_MS = 250;
 /** How long a finished gesture stays on screen, showing how it went. */
 const LINGER_MS = 450;
-/** HP bars drain at this pace instead of jumping. */
+/** The red trail of an HP bar drains at this pace, once the hit has landed. */
 const HP_PER_SECOND = 30;
-const HP_BAR = { width: 80, height: 4 };
-/** The HP bar sits one pixel under the descenders of the name above it. */
-const BAR_BELOW_NAME = GLYPHS.bottom + 1;
-/** A text beside a bar starts this far above it, so its capitals centre on the bar. */
-const TEXT_ABOVE_BAR = Math.round((GLYPHS.top + GLYPHS.baseline) / 2) - HP_BAR.height / 2;
-/** Under the wild creature's HP bar, once taming has begun. */
-const TRUST_BAR = { gap: 3, height: 3 };
-/** Spells sit in a second menu column, this far into the box. */
-const SPELL_COLUMN_X = 168;
-const MENU_ROW = 13;
-/** A type badge's band, from the top of the text beside it: around the letters, not their line box. */
-const BADGE = { top: GLYPHS.top - 2, height: GLYPHS.bottom - GLYPHS.top + 3 };
 /** A bound creature darkens as it gives in. */
 const BOUND_TINT = 0x5a4a7a;
-/** In the message box, from its top-left corner, in interface pixels. */
-const GESTURE_BAR = { x: 28, y: 30, width: 260, height: 8 };
-/** Top of the grass band, in world pixels: the creatures stand on it. */
-const GROUND_TOP = 78;
 /** The hold bar spans this share past the end of its window. */
 const HOLD_BAR_SPAN = 1.3;
 
-const COLORS = {
-  ground: 0x77a85f,
-  sky: 0xa7d08a,
-  shadow: 0x4f7a43,
-  barBack: 0x3e2731,
-  hp: 0x58c25b,
-  hpLow: 0xd9502b,
-  zone: 0xe8c547,
-  success: 0xfff3a0,
-  miss: 0x8c8c8c,
-  cursor: 0xffffff,
-  trust: 0xf2a7c3,
-};
-const LIGHT_TEXT = '#fdf6e3';
-/**
- * Kanji are in Shippori Mincho, whose subset carries the type kanji (#56): rendered at the
- * interface zoom (`place` sets the resolution), so they are not blown up into blurry blocks.
- */
-const KANJI_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
-  fontFamily: FONTS.title.key,
-  fontSize: '10px',
-  color: LIGHT_TEXT,
-};
+/** The arena, in world pixels: sky over grass, a shadow under each creature. */
+const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 56, h: 12 } };
+/** Text colours. */
+const STONE = `#${WASHI_COLORS.stone.toString(16).padStart(6, '0')}`;
+const css = (color: number): string => `#${color.toString(16).padStart(6, '0')}`;
 
-/** The type badge each capture spell wears: its alignment (GAME_DESIGN.md §6). */
-const SPELL_TYPE: Readonly<Record<CaptureMethod, TypeId>> = { tame: 'light', bind: 'darkness' };
+/** The type badge each capture spell stands for: its alignment (GAME_DESIGN.md §6). */
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
-const COLUMNS = [0, 1] as const;
 
-/** One line of the menu: attacks in the left column, capture spells in the right one. */
+/** One item of the menu: an attack in the grid, or a capture spell in its column. */
 type MenuEntry =
-  | { kind: 'attack'; index: number; def: AttackDef; column: 0; row: number }
-  | { kind: 'spell'; method: CaptureMethod; column: 1; row: number };
-
-/** A line of the message box, looked up in the current language each frame. */
-type Line = (t: Translator) => string;
+  | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
+  | { kind: 'spell'; method: CaptureMethod; cell: GridCell };
 
 type Stage =
   | { kind: 'message'; lines: readonly Line[]; next: () => void }
@@ -131,16 +123,39 @@ type Stage =
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
 
+/** A type badge's texts: its kanji, in Shippori Mincho, and its name. */
+interface BadgeTexts {
+  kanji: Phaser.GameObjects.Text;
+  name: Phaser.GameObjects.Text;
+}
+
+interface CardTexts {
+  name: Phaser.GameObjects.Text;
+  badge: BadgeTexts;
+  /** The familiar's HP, or the wild creature's trust count. */
+  numbers: Phaser.GameObjects.Text;
+  /** « Confiance », on the wild creature's card. */
+  label: Phaser.GameObjects.Text;
+}
+
+interface CellTexts {
+  name: Phaser.GameObjects.Text;
+  badge: BadgeTexts;
+  tag: Phaser.GameObjects.Text;
+}
+
 /**
- * The familiar against one wild creature (GAME_DESIGN.md §7). The rules live
- * in the pure `Battle`; this scene shows it, and times each gesture on the key events' clock.
- * The world is paused underneath and resumed with the outcome.
+ * The familiar against one wild creature (GAME_DESIGN.md §7), drawn in washi
+ * (§9.1, layout A of #134). The rules live in the pure `Battle`; this scene
+ * shows it, and times each gesture on the key events' clock. The world is
+ * paused underneath and resumed with the outcome.
  */
 export class BattleScene extends Phaser.Scene {
   private actions!: ActionReader;
   private texts!: Translator;
   private battle!: Battle;
   private wildId!: SpeciesId;
+  private accent!: Accent;
   private stage: Stage = { kind: 'menu' };
   private cursor = 0;
   /**
@@ -150,26 +165,31 @@ export class BattleScene extends Phaser.Scene {
   private fading = true;
   /** This frame's time: a rAF timestamp, on the same clock as the key events (#55). */
   private now = 0;
-  /** HP as the bars show them, catching up with the real HP. */
+  /** HP the red trails show, catching up with the real HP. */
   private shownHp = { player: 0, wild: 0 };
 
-  private hud!: Phaser.GameObjects.Graphics;
-  /** Drawn over the message box: the gesture bar and the menu badges. */
-  private boxHud!: Phaser.GameObjects.Graphics;
+  private screen!: ScreenLayout;
+  private layout!: BattleLayout;
+  /** Where each creature stands, in world pixels: the middle of its sprite. */
+  private homes = { wild: { x: 0, y: 0 }, player: { x: 0, y: 0 } };
+
+  private arena!: Phaser.GameObjects.Graphics;
+  private paper!: Phaser.GameObjects.Graphics;
   private wildSprite!: Phaser.GameObjects.Sprite;
   private playerSprite!: Phaser.GameObjects.Sprite;
-  private wildInfo!: InfoTexts;
-  private playerInfo!: InfoTexts;
-  private message!: Phaser.GameObjects.Text;
-  private options: { name: Phaser.GameObjects.Text; type: BadgeTexts }[] = [];
+  private wildCard!: CardTexts;
+  private playerCard!: CardTexts;
+  /** One text per line of the band's message: the line pitch is ours, not the font's. */
+  private rows: Phaser.GameObjects.Text[] = [];
+  /** The message as last wrapped, to wrap it again only when it changes. */
+  private wrapped = { text: '', width: 0 };
+  private cells: CellTexts[] = [];
+  private spellsTitle!: Phaser.GameObjects.Text;
+  private spellNames: Phaser.GameObjects.Text[] = [];
+  /** Every interface text, made sharp again on each resize. */
+  private uiTexts: Phaser.GameObjects.Text[] = [];
   /** The familiar's attacks then the capture spells, in menu order: fixed for the whole fight. */
   private entries: readonly MenuEntry[] = [];
-  /** Where each column's badges start, for one language and cursor position. */
-  private badgeX: { key: string; x: readonly [number, number] } | null = null;
-  private trustLabel!: Phaser.GameObjects.Text;
-  private box!: Phaser.GameObjects.Image;
-  /** Top-left corner of the message box, in interface pixels. */
-  private boxCorner = { left: 0, top: 0 };
 
   constructor() {
     super(BATTLE_SCENE);
@@ -179,12 +199,14 @@ export class BattleScene extends Phaser.Scene {
     this.wildId = data.wild;
     this.fading = true;
     this.cursor = 0;
-    this.options = [];
-    this.badgeX = null;
+    this.rows = [];
+    this.cells = [];
+    this.spellNames = [];
+    this.uiTexts = [];
+    this.wrapped = { text: '', width: 0 };
   }
 
   preload(): void {
-    preloadPixelUi(this);
     preloadWashi(this);
     for (const id of [FAMILIAR, this.wildId]) {
       const sheet = SPECIES[id].sheet;
@@ -197,6 +219,7 @@ export class BattleScene extends Phaser.Scene {
   create(): void {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
+    this.accent = accentOf(progressOf(this.game).year);
     this.battle = new Battle({
       player: SPECIES[FAMILIAR],
       wild: SPECIES[this.wildId],
@@ -209,44 +232,33 @@ export class BattleScene extends Phaser.Scene {
     });
     this.shownHp = { player: this.battle.player.hp, wild: this.battle.wild.hp };
 
-    // The arena, in world pixels, under the world camera.
-    const { width, height } = BASE;
-    const scene = this.add.graphics();
-    scene.fillStyle(COLORS.sky).fillRect(0, 0, width, GROUND_TOP);
-    scene.fillStyle(COLORS.ground).fillRect(0, GROUND_TOP, width, height - GROUND_TOP);
-    scene.fillStyle(COLORS.shadow);
-    scene.fillEllipse(WILD_HOME.x, WILD_HOME.y + 22, 56, 12);
-    scene.fillEllipse(PLAYER_HOME.x, PLAYER_HOME.y + 22, 56, 12);
-    this.wildSprite = this.creature(this.battle.wild, WILD_HOME, FRAME_FRONT);
-    this.playerSprite = this.creature(this.battle.player, PLAYER_HOME, FRAME_BACK);
-    const arena: Phaser.GameObjects.GameObject[] = [scene, this.wildSprite, this.playerSprite];
+    // The arena, in world pixels, under the world camera; placed by `place`.
+    this.arena = this.add.graphics();
+    this.wildSprite = this.creature(this.battle.wild, FRAME_FRONT);
+    this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
+    const arena: Phaser.GameObjects.GameObject[] = [this.arena, this.wildSprite, this.playerSprite];
 
-    // The rest, in interface pixels, under the interface camera; placed by `place`.
-    // Bars and badges, under their texts.
-    this.hud = this.add.graphics();
-    this.wildInfo = this.info();
-    this.playerInfo = this.info();
-    this.trustLabel = this.add.text(0, 0, '', TEXT_STYLE).setVisible(false);
-
-    this.box = this.add.image(0, 0, BOX.key).setOrigin(0);
-    this.boxHud = this.add.graphics();
-    this.message = this.add
-      .text(0, 0, '', { ...TEXT_STYLE, wordWrap: { width: BOX.width - 2 * PAD } })
-      .setLineSpacing(LINE_SPACING);
+    // The rest, in interface pixels, under the interface camera.
+    this.paper = this.add.graphics();
+    this.wildCard = this.cardTexts(false);
+    this.playerCard = this.cardTexts(true);
     this.entries = [
-      ...this.battle.playerAttacks.map((def, index): MenuEntry => ({
-        kind: 'attack',
-        index,
-        def,
-        column: 0,
-        row: index,
-      })),
-      ...METHODS.map((method, row): MenuEntry => ({ kind: 'spell', method, column: 1, row })),
+      ...this.battle.playerAttacks
+        .slice(0, ATTACK_SLOTS)
+        .map((def, index): MenuEntry => ({ kind: 'attack', index, def, cell: attackCell(index) })),
+      ...METHODS.map((method, i): MenuEntry => ({ kind: 'spell', method, cell: spellCell(i) })),
     ];
-    this.options = this.entries.map(() => ({
-      name: this.add.text(0, 0, '', TEXT_STYLE),
-      type: this.badgeTexts(),
+    const { attack, badge, gestureTag, spells } = BATTLE_BAND;
+    this.cells = Array.from({ length: ATTACK_SLOTS }, () => ({
+      name: this.text(attack.font, attack.size),
+      badge: this.badgeTexts(badge),
+      tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
+    this.spellsTitle = this.text(spells.title.font, spells.title.size).setColor(STONE);
+    this.spellNames = METHODS.map(() => this.text(spells.row.font, spells.row.size));
+    this.rows = Array.from({ length: BATTLE_BAND.messageLines }, () =>
+      this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
+    );
 
     const world = this.cameras.main;
     const ui = this.cameras.add();
@@ -254,11 +266,13 @@ export class BattleScene extends Phaser.Scene {
     world.ignore(panel);
     ui.ignore(arena);
     onScreenResize(this, (layout) => {
+      this.screen = layout;
       fitWorldCamera(world, layout);
       // World pixel (0, 0) at the frame's top-left corner, like the interface.
       world.setOrigin(0, 0).setScroll(0, 0);
       fitUiCamera(ui, layout);
-      this.place(layout);
+      for (const text of this.uiTexts) text.setResolution(layout.uiZoom);
+      this.place();
     });
 
     const wildName = this.battle.wild.species.name;
@@ -274,30 +288,35 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Puts the panel in interface pixels: the box at the bottom, the wild
-   * creature's info top-left, the familiar's beside it (its world height, converted).
+   * Lays the screen out for the current interface: the band, the cards, and
+   * the creatures around them, converted to world pixels for the arena.
    */
-  private place(layout: ScreenLayout): void {
-    const { left, top } = boxAt(layout.ui);
-    this.boxCorner = { left, top };
-    this.box.setPosition(left, top);
-    this.message.setPosition(left + PAD, top + PAD - 2);
-    this.entries.forEach((entry, i) => {
-      const option = this.options[i];
-      if (option === undefined) return;
-      const x = left + PAD + 10 + entry.column * SPELL_COLUMN_X;
-      const y = top + PAD + 14 + entry.row * MENU_ROW;
-      // Badges follow their names: `draw` places them.
-      option.name.setPosition(x, y);
+  private place(): void {
+    const { ui } = this.screen;
+    const perWorld = ui.width / BASE.width;
+    this.layout = battleLayout(ui, {
+      trust: this.battle.trust > 0,
+      creatureSize: CREATURE_SIZE * perWorld,
+      spells: METHODS.length,
     });
-    this.badgeX = null;
-    // Kanji drawn at the screen's own resolution: smooth, but sharp.
-    for (const { type } of [...this.options, this.wildInfo, this.playerInfo]) {
-      type.kanji.setResolution(layout.uiZoom);
+    const { wild, player, groundTop } = this.layout;
+    const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
+      x: Math.round(at.x / perWorld),
+      y: Math.round(at.feet / perWorld - CREATURE_SIZE / 2),
+    });
+    this.homes = { wild: home(wild), player: home(player) };
+    this.wildSprite.setPosition(this.homes.wild.x, this.homes.wild.y);
+    this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
+
+    const g = this.arena.clear();
+    const ground = Math.round(groundTop / perWorld);
+    g.fillStyle(ARENA.sky).fillRect(0, 0, BASE.width, ground);
+    g.fillStyle(ARENA.ground).fillRect(0, ground, BASE.width, BASE.height - ground);
+    g.fillStyle(ARENA.shadow);
+    for (const at of [this.homes.wild, this.homes.player]) {
+      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 2, ARENA.shadowSize.w, ARENA.shadowSize.h);
     }
-    this.wildInfo.name.setPosition(12, 8);
-    const playerY = Math.round((PLAYER_HOME.y * layout.worldZoom) / layout.uiZoom);
-    this.playerInfo.name.setPosition(Math.round(layout.ui.width) - HP_BAR.width - 60, playerY);
+    this.wrapped = { text: '', width: 0 };
   }
 
   override update(time: number, delta: number): void {
@@ -351,17 +370,18 @@ export class BattleScene extends Phaser.Scene {
     this.stage = { kind: 'menu' };
   }
 
-  /** Up and down within a column, left and right across, wrapping around. */
+  /** Through the grid and the spells' column, wrapping around; empty cells are skipped. */
   private moveCursor(): void {
     const current = this.entries[this.cursor];
     if (current === undefined) return;
-    const sizes = [0, 1].map((c) => this.entries.filter((e) => e.column === c).length);
-    let cell: GridCell = current;
+    const attacks = this.entries.filter((e) => e.kind === 'attack').length;
+    const sizes = menuColumnSizes(attacks, METHODS.length);
+    let cell = current.cell;
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) cell = moveInGrid(cell, move, sizes);
     }
-    if (sameCell(cell, current)) return;
-    const index = this.entries.findIndex((e) => sameCell(e, cell));
+    if (sameCell(cell, current.cell)) return;
+    const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
     if (index === -1) return;
     this.cursor = index;
     playSfx(this, 'menuMove');
@@ -369,17 +389,15 @@ export class BattleScene extends Phaser.Scene {
 
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
   private afterCast(cast: Cast): void {
-    const name = this.battle.wild.species.name;
-    const spell = SPELLS[cast.method];
-    const lines: Line[] = [
-      (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
-    ];
     const bond = this.battle.bond;
-    if (cast.method === 'tame') {
-      lines.push((t) => t.t(bond !== null ? 'capture.tamed' : 'capture.trust', { name }));
-    } else {
-      lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));
-    }
+    const lines = castLines(
+      cast,
+      bond !== null,
+      SPELLS[cast.method],
+      this.battle.wild.species.name,
+    );
+    // The trust row shows from the first taming on: the card grows.
+    this.place();
     if (bond !== null) {
       playSfx(this, 'capture');
       progressOf(this).record(bond);
@@ -405,26 +423,14 @@ export class BattleScene extends Phaser.Scene {
   private afterHit(hit: Hit): void {
     const target = hit.target === 'wild' ? this.battle.wild : this.battle.player;
     const sprite = hit.target === 'wild' ? this.wildSprite : this.playerSprite;
-    this.wildSprite.setPosition(WILD_HOME.x, WILD_HOME.y);
+    this.wildSprite.setPosition(this.homes.wild.x, this.homes.wild.y);
     this.shake(sprite);
     // The player's attack lands: full when the gesture landed too, softer when it missed.
     if (hit.attacker === 'player') {
       playSfx(this, 'hit', hit.amplified ? 1 : SFX_RULES.missedHitVolume);
     }
-
     const attacker = hit.attacker === 'wild' ? this.battle.wild : this.battle.player;
-    const lines: Line[] = [
-      (t) => t.t('battle.uses', { name: attacker.species.name, attack: t.t(hit.attack.name) }),
-    ];
-    if (hit.attacker === 'player') {
-      lines.push((t) => t.t(hit.amplified ? 'battle.amplified' : 'battle.missed'));
-    } else if (hit.parried) {
-      lines.push((t) => t.t('battle.parried'));
-    }
-    if (hit.effectiveness > 1) lines.push((t) => t.t('battle.strong'));
-    if (hit.effectiveness < 1) lines.push((t) => t.t('battle.weak'));
-    lines.push((t) => t.t('battle.damage', { name: target.species.name, damage: hit.damage }));
-
+    const lines = hitLines(hit, attacker.species.name, target.species.name);
     this.stage = { kind: 'message', lines, next: () => this.afterMessage(target) };
   }
 
@@ -471,9 +477,10 @@ export class BattleScene extends Phaser.Scene {
     const def = run.def;
     if (def.kind !== 'tap') return;
     const k = LUNGE * Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
+    const { wild, player } = this.homes;
     this.wildSprite.setPosition(
-      Math.round(WILD_HOME.x + (PLAYER_HOME.x - WILD_HOME.x) * k),
-      Math.round(WILD_HOME.y + (PLAYER_HOME.y - WILD_HOME.y) * k),
+      Math.round(wild.x + (player.x - wild.x) * k),
+      Math.round(wild.y + (player.y - wild.y) * k),
     );
   }
 
@@ -489,191 +496,356 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Redraws the bars and sets every text in the current language. */
+  /** Redraws the paper and sets every text in the current language. */
   private draw(): void {
+    const g = this.paper.clear();
     const t = this.texts;
-    this.hud.clear();
-    const boxHud = this.boxHud.clear();
-    this.drawInfo(this.wildInfo, this.battle.wild, this.shownHp.wild);
-    this.drawInfo(this.playerInfo, this.battle.player, this.shownHp.player);
-    this.drawTrust();
+    const { battle, layout } = this;
+    this.drawCard(g, layout.wildCard, this.wildCard, battle.wild, this.shownHp.wild, false);
+    this.drawCard(g, layout.playerCard, this.playerCard, battle.player, this.shownHp.player, true);
+
+    drawPaper(g, layout.band, this.accent);
+    drawOfudaColumn(g, layout.column, this.accent);
 
     const stage = this.stage;
     const inMenu = stage.kind === 'menu';
-    let text: string;
+    for (const cell of this.cells) setVisible(cell, inMenu);
+    this.spellsTitle.setVisible(inMenu);
+    for (const name of this.spellNames) name.setVisible(inMenu);
     switch (stage.kind) {
       case 'message':
-        text = stage.lines.map((line) => line(t)).join(' ');
+        this.showMessage(joinLines(stage.lines, t), layout.message);
         break;
       case 'menu':
-        text = t.t('battle.choose', { name: this.battle.player.species.name });
+        this.showMessage(this.menuLine(), layout.prompt);
+        this.drawMenu(g);
         break;
       case 'attack':
-        text = t.t(`battle.gesture.${stage.run.def.kind}`);
-        this.drawGesture(stage.run);
-        break;
-      case 'parry':
-        text = t.t('battle.parry', { name: this.battle.wild.species.name });
-        this.drawGesture(stage.run);
-    }
-    showText(this.message, text);
-
-    this.entries.forEach((entry, i) => {
-      const option = this.options[i];
-      if (option === undefined) return;
-      const marker = i === this.cursor ? '> ' : '  ';
-      const label = entry.kind === 'attack' ? entry.def.name : SPELLS[entry.method].name;
-      showText(option.name, `${marker}${t.t(label)}`);
-      option.name.setVisible(inMenu);
-      option.type.kanji.setVisible(inMenu);
-      option.type.name.setVisible(inMenu);
-    });
-    if (!inMenu) return;
-    const badgeX = this.measureBadgeX();
-    this.entries.forEach((entry, i) => {
-      const option = this.options[i];
-      if (option === undefined) return;
-      const x = badgeX[entry.column];
-      // A spell wears its alignment's kanji alone: the box has no room for the name.
-      if (entry.kind === 'attack') {
-        this.badge(boxHud, option.type, entry.def.type, x, option.name.y);
-      } else {
-        this.badge(boxHud, option.type, SPELL_TYPE[entry.method], x, option.name.y, true);
+      case 'parry': {
+        // A landed gesture says so while its zone bursts (GAME_DESIGN.md §9.1).
+        const landed = stage.run.result === 'success';
+        const instruction =
+          stage.kind === 'attack'
+            ? t.t(landed ? 'battle.amplified' : `battle.gesture.${stage.run.def.kind}`)
+            : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.wild.species.name });
+        this.showMessage(instruction, layout.gesture.text);
+        this.drawGesture(g, stage.run, stage.lingerMs);
       }
+    }
+  }
+
+  /** The menu's line: the effectiveness of the attack under the cursor, or the question. */
+  private menuLine(): string {
+    const t = this.texts;
+    const entry = this.entries[this.cursor];
+    const wild = this.battle.wild.species;
+    if (entry?.kind === 'attack') {
+      const line = matchupLine(entry.def.name, this.matchup(entry.def), wild.name);
+      if (line !== null) return line(t);
+    }
+    return t.t('battle.choose', { name: this.battle.player.species.name });
+  }
+
+  private matchup(attack: AttackDef): Matchup {
+    return matchupOf(attack.type, this.battle.wild.species.type, TYPE_CHART);
+  }
+
+  /** Wraps `text` in `area` and shows it, one line per row. */
+  private showMessage(text: string, area: TextArea): void {
+    const { font, size } = BATTLE_BAND.text;
+    if (this.wrapped.text !== text || this.wrapped.width !== area.width) {
+      const lines = wrapText(text, metricsOf(font), size, area.width);
+      if (lines.length > area.maxLines) {
+        // The overflow test guards the data; a text it does not know is shown whole, not cut.
+        console.warn(`Battle message needs ${lines.length} lines, its area holds ${area.maxLines}`);
+      }
+      while (this.rows.length < lines.length) {
+        this.rows.push(this.text(font, size).setResolution(this.screen.uiZoom));
+      }
+      this.rows.forEach((row, i) => showText(row, lines[i] ?? ''));
+      this.wrapped = { text, width: area.width };
+    }
+    this.rows.forEach((row, i) => {
+      row.setPosition(
+        area.x,
+        area.y + i * area.lineHeight + Math.round((area.lineHeight - row.height) / 2),
+      );
     });
+  }
+
+  /** The attack grid, then the spells' column; the cursor on the current item. */
+  private drawMenu(g: Phaser.GameObjects.Graphics): void {
+    const t = this.texts;
+    const { cells, spells } = this.layout;
+    const B = BATTLE_BAND;
+    cells.forEach((rect, i) => {
+      const texts = this.cells[i];
+      if (texts === undefined) return;
+      const entry = this.entries.find((e) => e.kind === 'attack' && e.index === i);
+      if (entry?.kind !== 'attack') {
+        dottedFrame(g, rect, B.dash);
+        setVisible(texts, false);
+        return;
+      }
+      const chosen = this.entries[this.cursor] === entry;
+      frame(g, rect, WASHI_COLORS.ink, 1);
+      if (chosen) {
+        g.fillStyle(WASHI_COLORS.white, 1);
+        g.fillRect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2);
+      }
+      const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
+      showText(texts.name, t.t(entry.def.name));
+      texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
+      this.drawMatchupIcon(g, this.matchup(entry.def), rect, inner.y);
+
+      const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
+      const badgeEnd = this.drawBadge(g, texts.badge, B.badge, entry.def.type, inner.x, badgeY);
+      showText(texts.tag, t.t(`battle.gestureTag.${entry.def.gesture.kind}`));
+      texts.tag.setPosition(
+        badgeEnd + B.gestureTag.gap,
+        centred(badgeY, B.badge.height, texts.tag),
+      );
+      if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
+    });
+
+    const { divider, title, rows } = spells;
+    dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
+    showText(this.spellsTitle, t.t('battle.spells'));
+    this.spellsTitle.setPosition(title.x, centred(title.y, title.height, this.spellsTitle));
+    rows.forEach((row, i) => {
+      const name = this.spellNames[i];
+      const method = METHODS[i];
+      if (name === undefined || method === undefined) return;
+      const chosen =
+        this.entries[this.cursor]?.cell.row === i && this.entries[this.cursor]?.kind === 'spell';
+      if (chosen) {
+        g.fillStyle(WASHI_COLORS.white, 1);
+        g.fillRect(row.x, row.y, row.width, row.height);
+        frame(g, row, WASHI_COLORS.ink, 1);
+      }
+      showText(name, t.t(SPELLS[method].name));
+      name.setPosition(row.x + B.spells.row.padX, centred(row.y, row.height, name));
+      if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
+    });
+  }
+
+  /** The effectiveness icon at the right of a cell's name: nothing when neutral. */
+  private drawMatchupIcon(
+    g: Phaser.GameObjects.Graphics,
+    matchup: Matchup,
+    cell: UiRect,
+    nameTop: number,
+  ): void {
+    if (matchup === 'neutral') return;
+    const { icon, attack, grid } = BATTLE_BAND;
+    const box = {
+      x: cell.x + cell.width - grid.padX - icon.size,
+      y: nameTop + Math.round((attack.lineHeight - icon.size) / 2),
+      width: icon.size,
+      height: icon.size,
+    };
+    const strong = matchup === 'strong';
+    const mark = strong ? WASHI_COLORS.ink : WASHI_COLORS.stone;
+    g.fillStyle(strong ? WASHI_COLORS.gold : WASHI_COLORS.rail, 1);
+    g.fillRect(box.x, box.y, box.width, box.height);
+    frame(g, box, mark, 1);
+    const { width, height } = icon.triangle;
+    const left = box.x + (box.width - width) / 2;
+    const top = box.y + (box.height - height) / 2;
+    g.fillStyle(mark, 1);
+    if (strong)
+      g.fillTriangle(left, top + height, left + width, top + height, left + width / 2, top);
+    else g.fillTriangle(left, top, left + width, top, left + width / 2, top + height);
+  }
+
+  /** A creature's card: name, badge, HP bar with its red trail, and trust or HP numbers. */
+  private drawCard(
+    g: Phaser.GameObjects.Graphics,
+    card: CardLayout,
+    texts: CardTexts,
+    fighter: Fighter,
+    shownHp: number,
+    player: boolean,
+  ): void {
+    const t = this.texts;
+    const C = BATTLE_CARD;
+    drawPaper(g, card.rect, this.accent, { seal: 'plain' });
+    const { nameRow, hpRow, trustRow } = card;
+    showText(texts.name, fighter.species.name);
+    texts.name.setPosition(nameRow.x, centred(nameRow.y, nameRow.height, texts.name));
+    const badgeX = nameRow.x + Math.ceil(texts.name.width) + C.nameGap;
+    this.drawBadge(g, texts.badge, C.badge, fighter.species.type, badgeX, nameRow.y);
+
+    let barWidth = hpRow.width;
+    if (player) {
+      showText(texts.numbers, t.t('battle.hp', { hp: fighter.hp, max: fighter.maxHp }));
+      const x = hpRow.x + hpRow.width - Math.ceil(texts.numbers.width);
+      texts.numbers.setPosition(x, centred(hpRow.y, hpRow.height, texts.numbers));
+      barWidth = x - C.hp.textGap - hpRow.x;
+    }
+    const bar = {
+      x: hpRow.x,
+      y: hpRow.y + Math.round((hpRow.height - C.hp.barHeight) / 2),
+      width: barWidth,
+      height: C.hp.barHeight,
+    };
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    g.fillRect(bar.x, bar.y, bar.width, bar.height);
+    const inner = bar.width - 2;
+    const fill = (share: number, color: number): void => {
+      g.fillStyle(color, 1);
+      g.fillRect(bar.x + 1, bar.y + 1, Math.round(inner * share), bar.height - 2);
+    };
+    fill(shownHp / fighter.maxHp, WASHI_COLORS.hpTrail);
+    fill(fighter.hp / fighter.maxHp, WASHI_COLORS.hp);
+
+    texts.label.setVisible(trustRow !== null);
+    if (player) return;
+    texts.numbers.setVisible(trustRow !== null);
+    if (trustRow === null) return;
+    this.drawTrust(g, texts, trustRow);
+  }
+
+  /** « Confiance », the boxes of moon gold, and « 1/3 ». */
+  private drawTrust(g: Phaser.GameObjects.Graphics, texts: CardTexts, row: UiRect): void {
+    const { trust } = BATTLE_CARD;
+    const { trust: value, trustGoal } = this.battle;
+    const filled = trustBoxes(value, trustGoal, trust.boxes);
+    showText(texts.label, this.texts.t('capture.trustLabel'));
+    texts.label.setPosition(row.x, centred(row.y, row.height, texts.label));
+    let x = row.x + Math.ceil(texts.label.width) + trust.textGap;
+    const y = row.y + Math.round((row.height - trust.box.height) / 2);
+    for (let i = 0; i < trust.boxes; i++) {
+      const box = { x, y, width: trust.box.width, height: trust.box.height };
+      g.fillStyle(i < filled ? WASHI_COLORS.gold : WASHI_COLORS.rail, 1);
+      g.fillRect(box.x, box.y, box.width, box.height);
+      frame(g, box, WASHI_COLORS.ink, 1);
+      x += trust.box.width + trust.box.gap;
+    }
+    showText(texts.numbers, `${filled}/${trust.boxes}`);
+    texts.numbers.setPosition(
+      x - trust.box.gap + trust.textGap,
+      centred(row.y, row.height, texts.numbers),
+    );
   }
 
   /**
-   * In each column, badges line up after the widest name, whatever the language.
-   * The names only change with the language or the cursor's marker: measured again only then.
+   * A type badge (GAME_DESIGN.md §5.2): the kanji on its tint, then the name
+   * on white, in an ink border. Returns where it ends.
    */
-  private measureBadgeX(): readonly [number, number] {
-    const key = `${this.texts.locale}:${this.cursor}`;
-    if (this.badgeX?.key === key) return this.badgeX.x;
-    const [left, right] = COLUMNS.map((column) => {
-      const widths = this.entries.flatMap((entry, i) => {
-        const name = this.options[i]?.name;
-        return entry.column === column && name !== undefined
-          ? [name.x + Math.ceil(name.width)]
-          : [];
-      });
-      return Math.max(...widths) + 6;
-    });
-    const x: readonly [number, number] = [left ?? 0, right ?? 0];
-    this.badgeX = { key, x };
-    return x;
-  }
-
-  /** The wild creature's trust, under its HP bar, once taming has begun. */
-  private drawTrust(): void {
-    const { trust, trustGoal } = this.battle;
-    const label = this.trustLabel.setVisible(trust > 0);
-    if (trust === 0) return;
-    const x = this.wildInfo.name.x;
-    const y = this.wildInfo.name.y + BAR_BELOW_NAME + HP_BAR.height + TRUST_BAR.gap;
-    this.hud.fillStyle(COLORS.barBack).fillRect(x, y, HP_BAR.width, TRUST_BAR.height);
-    this.hud
-      .fillStyle(COLORS.trust)
-      .fillRect(x, y, Math.round((HP_BAR.width * trust) / trustGoal), TRUST_BAR.height);
-    showText(label, this.texts.t('capture.trustLabel'));
-    // 2 px lower than the HP text beside its bar, so the two lines do not touch.
-    label.setPosition(x + HP_BAR.width + 4, y - TEXT_ABOVE_BAR + 2);
-  }
-
-  private drawInfo(info: InfoTexts, fighter: Fighter, shownHp: number): void {
-    const t = this.texts;
-    showText(info.name, fighter.species.name);
-    const hpText = t.t('battle.hp', { hp: fighter.hp, max: fighter.maxHp });
-    showText(info.hp, hpText);
-    const typeX = info.name.x + info.name.width + 6;
-    this.badge(this.hud, info.type, fighter.species.type, typeX, info.name.y);
-
-    const share = shownHp / fighter.maxHp;
-    const x = info.name.x;
-    const y = info.name.y + BAR_BELOW_NAME;
-    this.hud.fillStyle(COLORS.barBack).fillRect(x, y, HP_BAR.width, HP_BAR.height);
-    this.hud
-      .fillStyle(share > 0.3 ? COLORS.hp : COLORS.hpLow)
-      .fillRect(x, y, Math.round(HP_BAR.width * share), HP_BAR.height);
-    info.hp.setPosition(x + HP_BAR.width + 4, y - TEXT_ABOVE_BAR);
-  }
-
-  /** A type badge: its colour, its kanji and, unless `kanjiOnly`, its name in the current language. */
-  private badge(
-    hud: Phaser.GameObjects.Graphics,
-    badge: BadgeTexts,
+  private drawBadge(
+    g: Phaser.GameObjects.Graphics,
+    texts: BadgeTexts,
+    style: BadgeStyle,
     type: string,
     x: number,
     y: number,
-    kanjiOnly = false,
-  ): void {
+  ): number {
     const def = TYPES[type as TypeId];
-    showText(badge.kanji, def.kanji);
-    badge.kanji.setPosition(x + 3, y + BADGE.top + 1);
-    const kanjiEnd = x + 3 + Math.ceil(badge.kanji.width);
-    showText(badge.name, kanjiOnly ? '' : this.texts.t(def.name));
-    badge.name.setPosition(kanjiEnd + 3, y);
-    const width = kanjiOnly ? kanjiEnd + 3 - x : kanjiEnd + 6 + Math.ceil(badge.name.width) - x;
-    hud.fillStyle(def.color).fillRect(x, y + BADGE.top, width, BADGE.height);
+    showText(texts.kanji, def.kanji);
+    texts.kanji.setColor(css(WASHI_COLORS[def.kanjiColor]));
+    showText(texts.name, this.texts.t(def.name));
+    const h = style.height;
+    const width = h + 2 * style.padX + Math.ceil(texts.name.width) + 1;
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    g.fillRect(x, y, width, h);
+    g.fillStyle(def.color, 1);
+    g.fillRect(x + 1, y + 1, h - 2, h - 2);
+    g.fillStyle(WASHI_COLORS.white, 1);
+    g.fillRect(x + h, y + 1, width - h - 1, h - 2);
+    texts.kanji.setPosition(
+      x + Math.round((h - texts.kanji.width) / 2),
+      centred(y, h, texts.kanji),
+    );
+    texts.name.setPosition(x + h + style.padX, centred(y, h, texts.name));
+    return x + width;
   }
 
-  /** The gesture bar: its target zone, and the cursor (tap) or the hold so far. */
-  private drawGesture(run: GestureRun): void {
-    const { width, height } = GESTURE_BAR;
-    const x = this.boxCorner.left + GESTURE_BAR.x;
-    const y = this.boxCorner.top + GESTURE_BAR.y;
-    const def: GestureDef = run.def;
-    const zoneColor =
-      run.result === null ? COLORS.zone : run.result === 'success' ? COLORS.success : COLORS.miss;
-    const hud = this.boxHud;
-    hud.fillStyle(COLORS.barBack).fillRect(x - 1, y - 1, width + 2, height + 2);
+  /**
+   * The timing bar: a cream rail, the zone of the accent bordered in ink, and
+   * an ink cursor (tap) or the hold so far. A landed gesture makes the zone
+   * burst in moon gold, fading while the result lingers; a missed one does not.
+   */
+  private drawGesture(g: Phaser.GameObjects.Graphics, run: GestureRun, lingerMs: number): void {
+    const bar = this.layout.gesture.bar;
+    const B = BATTLE_BAND.gestureBar;
+    g.fillStyle(WASHI_COLORS.rail, 1);
+    g.fillRect(bar.x, bar.y, bar.width, bar.height);
+    frame(g, bar, WASHI_COLORS.ink, 1);
 
+    const def = run.def;
     const span = def.kind === 'tap' ? def.durationMs : def.maxMs * HOLD_BAR_SPAN;
     const from = def.kind === 'tap' ? def.targetMs - def.toleranceMs : def.minMs;
     const to = def.kind === 'tap' ? def.targetMs + def.toleranceMs : def.maxMs;
-    const px = (ms: number): number => x + Math.round((width * Math.min(ms, span)) / span);
-    hud.fillStyle(zoneColor).fillRect(px(from), y, px(to) - px(from), height);
-
-    hud.fillStyle(COLORS.cursor);
-    if (def.kind === 'tap') {
-      hud.fillRect(px(run.elapsedMs) - 1, y - 3, 2, height + 6);
+    const inner = { x: bar.x + 1, width: bar.width - 2 };
+    const px = (ms: number): number =>
+      inner.x + Math.round((inner.width * Math.min(ms, span)) / span);
+    const zone = { x: px(from), y: bar.y, width: px(to) - px(from), height: bar.height };
+    if (run.result === 'success') {
+      const fade = 1 - Math.min(1, lingerMs / LINGER_MS);
+      const burst = B.burst;
+      g.fillStyle(ACCENTS.light, B.burstAlpha * fade);
+      g.fillRect(zone.x - burst, zone.y - burst, zone.width + 2 * burst, zone.height + 2 * burst);
+      g.fillStyle(ACCENTS.light, 1);
     } else {
-      hud.fillRect(x, y + 2, px(run.holdMs) - x, height - 4);
+      g.fillStyle(this.accent.color, 1);
+    }
+    g.fillRect(zone.x, zone.y, zone.width, zone.height);
+    frame(g, zone, WASHI_COLORS.ink, 1);
+
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    const half = Math.floor(B.cursorWidth / 2);
+    if (def.kind === 'tap') {
+      const x = px(run.elapsedMs) - half;
+      g.fillRect(x, bar.y - B.cursorOver, B.cursorWidth, bar.height + 2 * B.cursorOver);
+    } else {
+      const end = px(run.holdMs);
+      g.fillRect(inner.x, bar.y + 6, end - inner.x, bar.height - 12);
+      if (run.holdMs > 0) {
+        g.fillRect(end - half, bar.y - B.cursorOver, B.cursorWidth, bar.height + 2 * B.cursorOver);
+      }
     }
   }
 
-  private creature(
-    fighter: Fighter,
-    at: { x: number; y: number },
-    frame: number,
-  ): Phaser.GameObjects.Sprite {
-    return this.add.sprite(at.x, at.y, fighter.species.sheet, frame).setScale(CREATURE_SCALE);
+  private creature(fighter: Fighter, frameIndex: number): Phaser.GameObjects.Sprite {
+    return this.add.sprite(0, 0, fighter.species.sheet, frameIndex).setScale(CREATURE_SCALE);
   }
 
-  private info(): InfoTexts {
+  /** An interface text, kept sharp on resize. */
+  private text(font: Parameters<typeof washiText>[1], size: number): Phaser.GameObjects.Text {
+    const text = washiText(this, font, size, 1);
+    this.uiTexts.push(text);
+    return text;
+  }
+
+  private badgeTexts(style: BadgeStyle): BadgeTexts {
     return {
-      name: this.add.text(0, 0, '', TEXT_STYLE),
-      type: this.badgeTexts(),
-      hp: this.add.text(0, 0, '', TEXT_STYLE),
+      kanji: this.text('title', style.kanjiSize),
+      name: this.text('strong', style.nameSize).setColor(INK),
     };
   }
 
-  private badgeTexts(): BadgeTexts {
+  /** The familiar's card shows its HP numbers; the wild one's, its trust count. */
+  private cardTexts(player: boolean): CardTexts {
+    const C = BATTLE_CARD;
+    const numbers = player ? C.hp.text : C.trust.text;
     return {
-      kanji: this.add.text(0, 0, '', KANJI_STYLE),
-      name: this.add.text(0, 0, '', { ...TEXT_STYLE, color: LIGHT_TEXT }),
+      name: this.text(C.name.font, C.name.size),
+      badge: this.badgeTexts(C.badge),
+      numbers: this.text(numbers.font, numbers.size),
+      label: this.text(C.trust.text.font, C.trust.text.size),
     };
   }
 }
 
-/** A badge's kanji (Shippori Mincho) and name (pixel font until #134). */
-interface BadgeTexts {
-  kanji: Phaser.GameObjects.Text;
-  name: Phaser.GameObjects.Text;
+/** Top of `text` so that it sits centred on a row `height` px high starting at `top`. */
+function centred(top: number, height: number, text: Phaser.GameObjects.Text): number {
+  return top + Math.round((height - text.height) / 2);
 }
 
-interface InfoTexts {
-  name: Phaser.GameObjects.Text;
-  type: BadgeTexts;
-  hp: Phaser.GameObjects.Text;
+function setVisible(texts: CellTexts, visible: boolean): void {
+  texts.name.setVisible(visible);
+  texts.badge.kanji.setVisible(visible);
+  texts.badge.name.setVisible(visible);
+  texts.tag.setVisible(visible);
 }

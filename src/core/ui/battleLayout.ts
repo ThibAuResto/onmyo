@@ -1,0 +1,207 @@
+import { BATTLE_ARENA, BATTLE_BAND, BATTLE_CARD, type BadgeStyle } from '../../../data/ui/washi';
+import type { Size } from '../scale';
+import { ATTACK_SLOTS, attackCell } from './battleMenu';
+import type { UiRect } from './dialogueBand';
+
+/** A text area: its top-left corner, width, and room in lines. */
+export interface TextArea {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly maxLines: number;
+  readonly lineHeight: number;
+}
+
+/** A creature card and its rows. */
+export interface CardLayout {
+  readonly rect: UiRect;
+  /** The name, then the type badge. */
+  readonly nameRow: UiRect;
+  /** The HP bar; the familiar's numbers too. */
+  readonly hpRow: UiRect;
+  /** Trust, on the wild creature's card once taming has begun. */
+  readonly trustRow: UiRect | null;
+}
+
+/** Where a creature stands: the middle of its feet. */
+export interface Footing {
+  readonly x: number;
+  readonly feet: number;
+}
+
+/** Every part of the battle screen, in interface pixels. */
+export interface BattleLayout {
+  readonly band: UiRect;
+  readonly column: UiRect;
+  /** A message, across the band. */
+  readonly message: TextArea;
+  /** The menu's line, over the grid: the question, or the effectiveness of the attack under the cursor. */
+  readonly prompt: TextArea;
+  /** One cell per attack slot, in menu order. */
+  readonly cells: readonly UiRect[];
+  readonly spells: {
+    /** The dotted line on their left. */
+    readonly divider: UiRect;
+    readonly title: UiRect;
+    readonly rows: readonly UiRect[];
+  };
+  /** A gesture: its instruction, then the timing bar. */
+  readonly gesture: { readonly text: TextArea; readonly bar: UiRect };
+  readonly wildCard: CardLayout;
+  readonly playerCard: CardLayout;
+  readonly wild: Footing;
+  readonly player: Footing;
+  /** Top of the grass. */
+  readonly groundTop: number;
+}
+
+export interface BattleLayoutOptions {
+  /** The wild creature's card shows its trust. */
+  readonly trust: boolean;
+  /** Height of a creature's sprite, in interface pixels. */
+  readonly creatureSize: number;
+  /** How many capture spells the menu lists. */
+  readonly spells: number;
+}
+
+/**
+ * The battle screen on an interface `ui` wide and high (GAME_DESIGN.md §9.1,
+ * layout A of #134): the ofuda band at the bottom, the cards above it, and
+ * the creatures placed around the cards so that nothing covers them.
+ */
+export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayout {
+  const B = BATTLE_BAND;
+  const band = {
+    x: B.side,
+    y: Math.round(ui.height - B.bottom - B.height),
+    width: Math.round(ui.width - 2 * B.side),
+    height: B.height,
+  };
+  const left = band.x + B.column + B.pad.left;
+  const width = band.x + band.width - B.pad.right - left;
+  const top = band.y + B.pad.top;
+  const line = B.text.lineHeight;
+  const text = (y: number, maxLines: number): TextArea => ({
+    x: left,
+    y,
+    width,
+    maxLines,
+    lineHeight: line,
+  });
+
+  const { grid, spells } = B;
+  const gridTop = top + line + B.promptGap;
+  const gridWidth = width - spells.gap - spells.width;
+  const cellWidth = Math.floor((gridWidth - grid.columnGap) / 2);
+  const cells = Array.from({ length: ATTACK_SLOTS }, (_, i) => {
+    const { column, row } = attackCell(i);
+    return {
+      x: left + column * (cellWidth + grid.columnGap),
+      y: gridTop + row * (grid.cellHeight + grid.rowGap),
+      width: cellWidth,
+      height: grid.cellHeight,
+    };
+  });
+  const gridHeight = 2 * grid.cellHeight + grid.rowGap;
+  const dividerX = left + gridWidth + spells.gap;
+  const spellLeft = dividerX + spells.padLeft;
+  const spellWidth = left + width - spellLeft;
+  const rowsTop = gridTop + spells.title.height + spells.row.gap;
+  const spellRows = Array.from({ length: options.spells }, (_, i) => ({
+    x: spellLeft,
+    y: rowsTop + i * (spells.row.height + spells.row.gap),
+    width: spellWidth,
+    height: spells.row.height,
+  }));
+
+  const gestureText = text(top, B.gestureLines);
+  const bar = B.gestureBar;
+  const gesture = {
+    text: gestureText,
+    bar: { x: left, y: top + B.gestureLines * line + bar.gap, width, height: bar.height },
+  };
+
+  const C = BATTLE_CARD;
+  const wildCard = card(C.side, C.top, false, options.trust);
+  const playerHeight = cardHeight(true, false);
+  const playerCard = card(
+    Math.round(ui.width - C.side - C.width),
+    band.y - C.aboveBand - playerHeight,
+    true,
+    false,
+  );
+
+  // The familiar stays clear of the wild card at its tallest, so it never moves when trust shows.
+  const size = options.creatureSize;
+  const A = BATTLE_ARENA;
+  const wildCardBottom = C.top + cardHeight(false, true);
+  const playerTop = Math.max(
+    wildCardBottom + A.familiarBelowCard,
+    band.y - Math.round(size * (1 - A.familiarInBand)),
+  );
+  const wildFeet = playerCard.rect.y - A.wildAboveCard;
+  return {
+    band,
+    column: { x: band.x, y: band.y, width: B.column, height: band.height },
+    message: text(top, B.messageLines),
+    prompt: text(top, 1),
+    cells,
+    spells: {
+      divider: { x: dividerX, y: gridTop, width: 1, height: gridHeight },
+      title: { x: spellLeft, y: gridTop, width: spellWidth, height: spells.title.height },
+      rows: spellRows,
+    },
+    gesture,
+    wildCard,
+    playerCard,
+    wild: { x: centreX(playerCard.rect), feet: wildFeet },
+    player: { x: centreX(wildCard.rect), feet: playerTop + size },
+    groundTop: wildFeet - A.groundAboveFeet,
+  };
+}
+
+/**
+ * Width of a type badge whose name is `nameWidth` px wide: the kanji square
+ * (as wide as the badge is high), the name with its white either side, and
+ * the ink border closing it.
+ */
+export function badgeWidth(style: BadgeStyle, nameWidth: number): number {
+  return style.height + 2 * style.padX + Math.ceil(nameWidth) + 1;
+}
+
+/** Width of the trust row's boxes. */
+export function trustBoxesWidth(): number {
+  const { boxes, box } = BATTLE_CARD.trust;
+  return boxes * box.width + (boxes - 1) * box.gap;
+}
+
+/** A card's height: name row, HP row, and the trust row if shown. */
+function cardHeight(player: boolean, trust: boolean): number {
+  const { pad, badge, hp, trust: t } = BATTLE_CARD;
+  const hpRow = player ? hp.rowHeight : hp.barHeight;
+  return pad.top + badge.height + hp.gap + hpRow + (trust ? t.gap + t.rowHeight : 0) + pad.bottom;
+}
+
+function card(x: number, y: number, player: boolean, trust: boolean): CardLayout {
+  const { width, pad, badge, hp, trust: t } = BATTLE_CARD;
+  const inner = { x: x + pad.x, width: width - 2 * pad.x };
+  const nameRow = { ...inner, y: y + pad.top, height: badge.height };
+  const hpRow = {
+    ...inner,
+    y: nameRow.y + nameRow.height + hp.gap,
+    height: player ? hp.rowHeight : hp.barHeight,
+  };
+  const trustRow = trust
+    ? { ...inner, y: hpRow.y + hpRow.height + t.gap, height: t.rowHeight }
+    : null;
+  return {
+    rect: { x, y, width, height: cardHeight(player, trust) },
+    nameRow,
+    hpRow,
+    trustRow,
+  };
+}
+
+function centreX(rect: UiRect): number {
+  return Math.round(rect.x + rect.width / 2);
+}
