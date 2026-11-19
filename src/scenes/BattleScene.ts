@@ -32,6 +32,8 @@ import {
   showText,
   TEXT_STYLE,
 } from './pixelText';
+import { FONTS } from '../../data/ui/washi';
+import { preloadWashi } from './washi';
 import { BASE, fitUiCamera, fitWorldCamera, onScreenResize } from './screen';
 
 export const BATTLE_SCENE = 'Battle';
@@ -101,11 +103,11 @@ const COLORS = {
 };
 const LIGHT_TEXT = '#fdf6e3';
 /**
- * Kanji come from a smooth system font (#56 will draw them): rendered at the
+ * Kanji are in Shippori Mincho, whose subset carries the type kanji (#56): rendered at the
  * interface zoom (`place` sets the resolution), so they are not blown up into blurry blocks.
  */
 const KANJI_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
-  fontFamily: 'sans-serif',
+  fontFamily: FONTS.title.key,
   fontSize: '10px',
   color: LIGHT_TEXT,
 };
@@ -183,6 +185,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadPixelUi(this);
+    preloadWashi(this);
     for (const id of [FAMILIAR, this.wildId]) {
       const sheet = SPECIES[id].sheet;
       if (!this.textures.exists(sheet)) {
@@ -663,7 +666,7 @@ export class BattleScene extends Phaser.Scene {
   }
 }
 
-/** The pixel font has no kanji: they come from a system font until drawn by hand (#56). */
+/** A badge's kanji (Shippori Mincho) and name (pixel font until #134). */
 interface BadgeTexts {
   kanji: Phaser.GameObjects.Text;
   name: Phaser.GameObjects.Text;

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { bottomCentre, canvasSize, integerZoom, screenLayout } from './scale';
+import {
+  BASE,
+  bottomCentre,
+  canvasSize,
+  integerZoom,
+  narrowestUi,
+  screenLayout,
+  UI_REFERENCE,
+} from './scale';
 
 describe('bottomCentre', () => {
   const box = { width: 316, height: 60 };
@@ -56,7 +64,6 @@ describe('canvasSize', () => {
   });
 });
 
-const BASE = { width: 320, height: 180 };
 const UI = { width: 640, height: 360 };
 
 describe('screenLayout', () => {
@@ -106,5 +113,19 @@ describe('screenLayout', () => {
     const layout = screenLayout(320, 180, BASE, UI);
     expect(layout.uiZoom).toBe(1);
     expect(layout.ui).toEqual({ width: 320, height: 180 });
+  });
+});
+
+describe('narrowestUi', () => {
+  it('is 480×270 for the game frames: a 960×540 frame at ×2', () => {
+    expect(narrowestUi(BASE, UI_REFERENCE)).toEqual({ width: 480, height: 270 });
+  });
+
+  it('is the smallest interface over every whole world zoom from ×2', () => {
+    const narrowest = narrowestUi(BASE, UI_REFERENCE);
+    for (let zoom = 2; zoom <= 24; zoom++) {
+      const { ui } = screenLayout(BASE.width * zoom, BASE.height * zoom, BASE, UI_REFERENCE);
+      expect(ui.width).toBeGreaterThanOrEqual(narrowest.width);
+    }
   });
 });

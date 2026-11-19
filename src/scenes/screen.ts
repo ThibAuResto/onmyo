@@ -1,14 +1,7 @@
 import Phaser from 'phaser';
-import { screenLayout, type ScreenLayout, type Size } from '../core/scale';
+import { BASE, screenLayout, UI_REFERENCE, type ScreenLayout } from '../core/scale';
 
-/** The world's frame in world pixels (16:9, 20×11.25 tiles of 16 px), at a whole zoom. */
-export const BASE: Size = { width: 320, height: 180 };
-
-/**
- * The interface's reference frame in interface pixels: 1920×1080 at ×3.
- * Twice as fine as the world, so its 9 px font is half the size of a world tile.
- */
-export const UI_REFERENCE: Size = { width: 640, height: 360 };
+export { BASE, UI_REFERENCE };
 
 /** Where the world and the interface sit on this game's canvas. */
 export function layoutOf(scene: Phaser.Scene): ScreenLayout {

@@ -4,6 +4,15 @@ export interface Size {
   readonly height: number;
 }
 
+/** The world's frame in world pixels (16:9, 20×11.25 tiles of 16 px), at a whole zoom. */
+export const BASE: Size = { width: 320, height: 180 };
+
+/**
+ * The interface's reference frame in interface pixels: 1920×1080 at ×3.
+ * Twice as fine as the world, so its 9 px font is half the size of a world tile.
+ */
+export const UI_REFERENCE: Size = { width: 640, height: 360 };
+
 /** A rectangle on the canvas, in device pixels. */
 export interface Rect extends Size {
   readonly x: number;
@@ -90,4 +99,17 @@ export function screenLayout(
     },
     ui: { width: width / uiZoom, height: height / uiZoom },
   };
+}
+
+/**
+ * The narrowest interface the game can get: every text must fit in it.
+ * From a world zoom of ×2 (a 640×360 canvas and up); below that the game
+ * overflows anyway. The interface zoom repeats every two world zooms, so a
+ * few dozen cover every screen.
+ */
+export function narrowestUi(base: Size, uiReference: Size): Size {
+  const zooms = Array.from({ length: 31 }, (_, i) => i + 2);
+  return zooms
+    .map((zoom) => screenLayout(base.width * zoom, base.height * zoom, base, uiReference).ui)
+    .reduce((narrowest, ui) => (ui.width < narrowest.width ? ui : narrowest));
 }

@@ -54,7 +54,7 @@ Encre et papier : traits de pinceau, ofuda qui volent, étoile de Seimei tracée
 | Usage | Police | Licence |
 |---|---|---|
 | Titres | **Shippori Mincho** (serif japonaise, pinceau fin) | OFL, Google Fonts |
-| Texte, chiffres | **Zen Maru Gothic** (arrondie, chiffres à largeur fixe) | OFL, Google Fonts |
+| Texte, chiffres | **Zen Maru Gothic** (arrondie ; chiffres rendus à largeur fixe par `fonts:subset`, ADR 0009) | OFL, Google Fonts |
 
 Vectorielles, sous-ensemble latin (FR et EN), plus les kanji des types dans Shippori Mincho (ADR 0009).
 
