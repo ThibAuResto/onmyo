@@ -17,7 +17,7 @@ export interface CardLayout {
   readonly rect: UiRect;
   /** The name, then the type badge. */
   readonly nameRow: UiRect;
-  /** The HP bar; the familiar's numbers too. */
+  /** The HP bar; the shiki's numbers too. */
   readonly hpRow: UiRect;
   /** Trust, on the wild creature's card once taming has begun. */
   readonly trustRow: UiRect | null;
@@ -154,13 +154,13 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     false,
   );
 
-  // The familiar stays clear of the wild card at its tallest, so it never moves when trust shows.
+  // The shiki stays clear of the wild card at its tallest, so it never moves when trust shows.
   const size = options.creatureSize;
   const A = BATTLE_ARENA;
   const wildCardBottom = C.top + cardHeight(false, true);
   const playerTop = Math.max(
-    wildCardBottom + A.familiarBelowCard,
-    menuTop - Math.round(size * (1 - A.familiarInBand)),
+    wildCardBottom + A.shikiBelowCard,
+    menuTop - Math.round(size * (1 - A.shikiInBand)),
   );
   const wildFeet = playerCard.rect.y - A.wildAboveCard;
   const wildX = centreX(playerCard.rect);

@@ -20,7 +20,7 @@ const ATTACKS: Record<string, AttackDef> = {
   bite: { name: 'a.bite', type: 'rock', power: 4, gesture: TAP },
 };
 
-const FAMILIAR: SpeciesDef = {
+const SHIKI: SpeciesDef = {
   name: 'Fam',
   type: 'water',
   sheet: 'x',
@@ -30,7 +30,7 @@ const FAMILIAR: SpeciesDef = {
   attacks: ['splash', 'bash'],
 };
 const WILD: SpeciesDef = {
-  ...FAMILIAR,
+  ...SHIKI,
   name: 'Wild',
   type: 'forest',
   hp: 25,
@@ -48,7 +48,7 @@ const CAPTURE: CaptureRules = {
 
 function setup(random: () => number = () => 0): BattleSetup {
   return {
-    player: FAMILIAR,
+    player: SHIKI,
     wild: WILD,
     wildId: 'wild',
     attacks: ATTACKS,
@@ -115,7 +115,7 @@ describe('Battle', () => {
     expect(battle.phase).toBe('won');
   });
 
-  it('is lost when the familiar drops to 0 HP', () => {
+  it('is lost when the shiki drops to 0 HP', () => {
     const battle = new Battle(setup());
     for (let round = 0; round < 3; round++) {
       battle.choose(0);

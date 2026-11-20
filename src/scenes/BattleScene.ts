@@ -1,13 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
-import {
-  ATTACKS,
-  COMBAT_RULES,
-  FAMILIAR,
-  SPECIES,
-  type SpeciesId,
-} from '../../data/combat/creatures';
+import { ATTACKS, COMBAT_RULES, SHIKI, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import {
   ACCENTS,
@@ -134,7 +128,7 @@ interface BadgeTexts {
 interface CardTexts {
   name: Phaser.GameObjects.Text;
   badge: BadgeTexts;
-  /** The familiar's HP, or the wild creature's trust count. */
+  /** The shiki's HP, or the wild creature's trust count. */
   numbers: Phaser.GameObjects.Text;
   /** « Confiance », on the wild creature's card. */
   label: Phaser.GameObjects.Text;
@@ -147,7 +141,7 @@ interface CellTexts {
 }
 
 /**
- * The familiar against one wild creature (GAME_DESIGN.md §7), drawn in washi
+ * The shiki against one wild creature (GAME_DESIGN.md §7), drawn in washi
  * (§9.1, layout A of #134). The rules live in the pure `Battle`; this scene
  * shows it, and times each gesture on the key events' clock. The world is
  * paused underneath and resumed with the outcome.
@@ -192,7 +186,7 @@ export class BattleScene extends Phaser.Scene {
   private spellNames: Phaser.GameObjects.Text[] = [];
   /** Every interface text, made sharp again on each resize. */
   private uiTexts: Phaser.GameObjects.Text[] = [];
-  /** The familiar's attacks then the capture spells, in menu order: fixed for the whole fight. */
+  /** The shiki's attacks then the capture spells, in menu order: fixed for the whole fight. */
   private entries: readonly MenuEntry[] = [];
 
   constructor() {
@@ -213,7 +207,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    for (const id of [FAMILIAR, this.wildId]) {
+    for (const id of [SHIKI, this.wildId]) {
       const sheet = SPECIES[id].sheet;
       if (!this.textures.exists(sheet)) {
         this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: TILE, frameHeight: TILE });
@@ -226,7 +220,7 @@ export class BattleScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
     this.battle = new Battle({
-      player: SPECIES[FAMILIAR],
+      player: SPECIES[SHIKI],
       wild: SPECIES[this.wildId],
       wildId: this.wildId,
       attacks: ATTACKS,
@@ -871,7 +865,7 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
-  /** The familiar's card shows its HP numbers; the wild one's, its trust count. */
+  /** The shiki's card shows its HP numbers; the wild one's, its trust count. */
   private cardTexts(player: boolean): CardTexts {
     const C = BATTLE_CARD;
     const numbers = player ? C.hp.text : C.trust.text;

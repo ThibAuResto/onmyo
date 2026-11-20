@@ -175,7 +175,7 @@ describe('the battle screen holds every text', () => {
       }
     });
 
-    it(`${locale}: the familiar's HP leave its bar room, and trust fits its row`, () => {
+    it(`${locale}: the shiki's HP leave its bar room, and trust fits its row`, () => {
       const hp = t.t('battle.hp', { hp: MAX_HP, max: MAX_HP });
       const bar =
         layout.playerCard.hpRow.width - C.hp.textGap - width(hp, C.hp.text.font, C.hp.text.size);

@@ -77,15 +77,15 @@ describe('parseSpawns', () => {
 describe('arrival', () => {
   const nothing = (): boolean => false;
 
-  it('puts the player on the spawn and the familiar one tile behind', () => {
+  it('puts the player on the spawn and the shiki one tile behind', () => {
     const placed = arrival({ tile: { x: 19, y: 7 }, facing: 'down' }, nothing);
-    expect(placed).toEqual({ player: { x: 19, y: 7 }, familiar: { x: 19, y: 6 } });
+    expect(placed).toEqual({ player: { x: 19, y: 7 }, shiki: { x: 19, y: 6 } });
   });
 
-  it('puts the familiar under the player when the tile behind is blocked', () => {
+  it('puts the shiki under the player when the tile behind is blocked', () => {
     const wallBehind = (x: number, y: number): boolean => x === 7 && y === 5;
     const placed = arrival({ tile: { x: 8, y: 5 }, facing: 'right' }, wallBehind);
-    expect(placed.familiar).toEqual({ x: 8, y: 5 });
+    expect(placed.shiki).toEqual({ x: 8, y: 5 });
   });
 });
 

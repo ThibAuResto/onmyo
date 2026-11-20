@@ -12,7 +12,7 @@ La nuit de l'arrivée, le joueur traverse le sanctuaire de l'école. Trois petit
 |---|---|
 | **Lieu** | Le sanctuaire de l'école, en plein air : torii, lanternes, cordes shimenawa, ofuda. Pas d'étoile de Seimei dans le décor (réservée à la magie, [art-direction.md](art-direction.md)). |
 | **Moment** | La nuit de l'arrivée, sous une lune montante. **Pas une pleine lune** : la première pleine lune reste l'événement 4 de l'année 1 ([story.md](story.md)). |
-| **Durée** | Courte : 3 à 5 minutes, 3 actes. Le joueur doit avoir son familier vite. |
+| **Durée** | Courte : 3 à 5 minutes, 3 actes. Le joueur doit avoir son shiki vite. |
 | **Guide** | Le **prêtre du sanctuaire**, un humain de l'école. Il accueille en deux lignes, puis se tait jusqu'au papier. Pas d'esprit qui juge, pas d'objet qui parle. |
 | **Les gardiens** | Les 3 gardiens de confrérie sont là, visibles, au bout du chemin. Ils observent sans parler pendant les actes. Ce sont les piliers du sceau (story.md) : on les montre dès la première scène, sans rien expliquer. |
 | **Morale** | La cérémonie **ne touche pas** la jauge de morale (§6). Elle recommande une confrérie, rien d'autre. La morale commence au premier cours (#60). |
@@ -24,8 +24,8 @@ La nuit de l'arrivée, le joueur traverse le sanctuaire de l'école. Trois petit
 3. **L'omikuji.** Au bout du chemin, le joueur tire un papier. Ce n'est **pas du hasard** : le papier écrit le résultat des actes.
 4. **La phrase du prêtre**, la même pour tous, avant le choix : « Le papier conseille, le pas décide. »
 5. **Le choix.** Le joueur marche vers le gardien qu'il veut. Il l'approche, un message demande de confirmer. Il peut suivre le papier ou non, sans pénalité ni réplique de reproche.
-6. **La remise du familier.** Le gardien choisi s'avance. Un jeune sort de derrière lui et suit le joueur (§4.2). Scène courte.
-7. **Le rival, en accéléré.** Il passe **après** le joueur : un montage de 3 ou 4 secondes vu depuis les marches. Il traverse vite, tire son papier et va droit vers un gardien. C'est la confrérie du **type que le starter du joueur bat** ([rival.md](rival.md), #18), donc forcément une autre. Son gardien lui confie son familier. Pas de réplique ici : elles viennent avec ses dialogues.
+6. **La remise du shiki.** Le gardien choisi s'avance. Un jeune sort de derrière lui et suit le joueur (§4.2). Scène courte.
+7. **Le rival, en accéléré.** Il passe **après** le joueur : un montage de 3 ou 4 secondes vu depuis les marches. Il traverse vite, tire son papier et va droit vers un gardien. C'est la confrérie du **type que le shiki du joueur bat** ([rival.md](rival.md), #18), donc forcément une autre. Son gardien lui confie son shiki. Pas de réplique ici : elles viennent avec ses dialogues.
 8. **Coupe** au dortoir, au matin. Pas de banquet au Jalon 1.
 
 ## Les trois actes (squelette)
@@ -73,7 +73,7 @@ Sur l'escalier, un petit esprit apeuré bloque les marches. Il n'est pas dangere
 ## Pour #110 (cérémonie jouable)
 - Les actes, les réponses, les vers du papier et les répliques du prêtre sont des **données** (FR et EN), pas du code.
 - Le calcul du papier est de la **logique pure**, testée (Vitest) : 27 combinaisons de réponses, égalité comprise.
-- La sauvegarde garde **la confrérie choisie et le starter**, rien d'autre. Le résultat du papier n'est pas gardé, et suivre le papier ou non n'a aucune suite.
+- La sauvegarde garde **la confrérie choisie et le shiki**, rien d'autre. Le résultat du papier n'est pas gardé, et suivre le papier ou non n'a aucune suite.
 
 ## Garde-fous de propriété intellectuelle (§2)
 - **Évité** (*Harry Potter*) : un chapeau ou un objet qui parle, un juge qui lit dans la tête, un choix murmuré au juge, une répartition devant toute l'école dans la grande salle, des couleurs ou des blasons de maison.

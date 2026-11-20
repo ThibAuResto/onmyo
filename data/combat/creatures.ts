@@ -75,8 +75,8 @@ export function isSpeciesId(value: string): value is SpeciesId {
   return Object.hasOwn(SPECIES, value);
 }
 
-/** The player's bound familiar, until the starter choice exists (Jalon 1). */
-export const FAMILIAR: SpeciesId = 'kawaro';
+/** The player's bound shiki, until the house species choice exists (Jalon 1). */
+export const SHIKI: SpeciesId = 'kawaro';
 
 export const COMBAT_RULES: CombatRules = {
   amplify: 1.5,

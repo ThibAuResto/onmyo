@@ -16,13 +16,13 @@ Les fondateurs de l'académie ont bâti l'école en liant de force une grande cr
 - **Devant : la révolte des créatures.** Elle monte chaque année : quelques créatures agitées en année 1, des zones qui tombent en année 4, l'académie assiégée en année 6. Elle colle à la règle des rangs (§3.2) : chaque année, des créatures plus dangereuses.
 - **Derrière : un humain, le prof de capture.** Présenté dès l'année 1, sympathique, c'est lui qui enseigne Apprivoiser et Lier au premier cours. Il présente Lier comme « l'outil sûr ». Il sait que le sceau craque et veut **lier toutes les créatures, pour toujours**, comme les fondateurs, pour « sauver » l'île. Son motif se comprend. Il est **révélé en année 5**. C'est l'excès de la voie ténèbres : aucune des deux fins ne lui donne raison. L'autre fin en chair et en os, c'est le rival ([`rival.md`](rival.md)).
 
-### Le joueur et son familier
-- **Le joueur est un élève ordinaire.** Pas de prophétie, pas de marque, pas de lignée. Ce qui le distingue, ce sont son familier et ses choix.
-- **Le familier entend la légendaire.** Il perçoit son appel dès la fin de l'année 1 et sert de lien avec elle jusqu'à la confrontation de l'année 7. Il reste incorruptible (§4.2), mais réagit à la morale.
+### Le joueur et son shiki
+- **Le joueur est un élève ordinaire.** Pas de prophétie, pas de marque, pas de lignée. Ce qui le distingue, ce sont son shiki et ses choix.
+- **Le shiki entend la légendaire.** Il perçoit son appel dès la fin de l'année 1 et sert de lien avec elle jusqu'à la confrontation de l'année 7. Il reste incorruptible (§4.2), mais réagit à la morale.
 
 ### Les gardiens de confrérie
-- Les **3 créatures gardiennes** (celles qui confient le starter, §4.1) sont les anciens compagnons des fondateurs. Elles sont les **3 piliers du sceau**.
-- Le familier du joueur est le petit d'un pilier.
+- Les **3 créatures gardiennes** (celles qui confient le shiki, §4.1) sont les anciens compagnons des fondateurs. Elles sont les **3 piliers du sceau**.
+- Le shiki du joueur est le petit d'un pilier.
 - **En année 5, le gardien de la confrérie du rival s'éteint.** Le sceau perd un pilier et la révolte explose. Aucun personnage nommé ne meurt avant l'année 5. L'arc du rival : [`rival.md`](rival.md) (#18).
 
 ### La légendaire
@@ -61,7 +61,7 @@ Rentrée → cours (une mécanique) → un signe de la révolte → enquête →
 
 Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouable seule comme un « épisode 1 » (§3.4). Elle doit aussi **donner envie de la suite** : le mystère de l'arc se voit toute l'année, et la dernière scène ouvre une question.
 
-1. **Arrivée** sur l'île, cérémonie de répartition ([`ceremony.md`](ceremony.md), #20), choix de la confrérie. Le gardien confie le familier.
+1. **Arrivée** sur l'île, cérémonie de répartition ([`ceremony.md`](ceremony.md), #20), choix de la confrérie. Le gardien confie le shiki.
 2. **La porte scellée.** Sous l'académie, une porte interdite « jusqu'au rang 7 ». On la voit tous les jours. Les élèves en font des rumeurs.
 3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé.
 4. **Première pleine lune** : les créatures de la zone de l'année 1 s'agitent. Le joueur enquête avec ses amis et le rival.
@@ -72,7 +72,7 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
    - le **refouler par sortilège** (ténèbres) : il est renvoyé de force sous le sceau.
    Il pourra revenir plus tard dans l'arc.
 8. **Examen** de fin d'année (#118) et **premier fragment** du secret, trouvé sur les traces du yōkai.
-9. **Dernière scène** : à la fête de fin d'année, la lune se voile. Le familier entend un **appel venu de sous la porte scellée**. Saut dans le temps.
+9. **Dernière scène** : à la fête de fin d'année, la lune se voile. Le shiki entend un **appel venu de sous la porte scellée**. Saut dans le temps.
 
 Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
 
@@ -84,7 +84,7 @@ Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au m
 |---|---|---|---|
 | 2 | Les créatures apprivoisées par les élèves deviennent nerveuses | Les fondateurs étaient trois, chacun avec son compagnon | Une enquête menée avec le rival |
 | 3 | Une zone de l'île se ferme sous une brume | L'académie est bâtie sur la porte | Un voyage hors de l'académie |
-| 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le familier fait voir la légendaire en rêve |
+| 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le shiki fait voir la légendaire en rêve |
 | 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |
 | 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
 | 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |

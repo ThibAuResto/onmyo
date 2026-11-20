@@ -120,7 +120,7 @@ describe('battleLayout', () => {
         expect(overlap(layout.wildCard.rect, layout.playerCard.rect)).toBe(false);
       });
 
-      it('leaves both creatures uncovered, but for the familiar’s back in the band', () => {
+      it('leaves both creatures uncovered, but for the shiki’s back in the band', () => {
         const size = creatureSize(ui);
         const wild = sprite(layout.wild.x, layout.wild.feet, size);
         const player = sprite(layout.player.x, layout.player.feet, size);
@@ -136,7 +136,7 @@ describe('battleLayout', () => {
         for (const card of cards) expect(overlap(lunge, card)).toBe(false);
         expect(overlap(lunge, band)).toBe(false);
         expect(lunge.x).toBeLessThan(wild.x);
-        expect(bottom(player) - band.y).toBeLessThanOrEqual(size * BATTLE_ARENA.familiarInBandMax);
+        expect(bottom(player) - band.y).toBeLessThanOrEqual(size * BATTLE_ARENA.shikiInBandMax);
       });
     });
   }
@@ -166,7 +166,7 @@ describe('battleLayout', () => {
     const withTrust = layoutAt(ui, true).wildCard;
     expect(withTrust.trustRow).not.toBeNull();
     expect(bottom(defined(withTrust.trustRow))).toBeLessThan(bottom(withTrust.rect));
-    // The familiar does not move when trust appears.
+    // The shiki does not move when trust appears.
     expect(layoutAt(ui, false).player).toEqual(layoutAt(ui, true).player);
   });
 });

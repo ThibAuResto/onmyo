@@ -65,7 +65,7 @@ export interface Hit {
   readonly parried: boolean;
 }
 
-/** The familiar against one wild creature, turn by turn. Pure: the scene times the gestures. */
+/** The shiki against one wild creature, turn by turn. Pure: the scene times the gestures. */
 export class Battle {
   readonly player: Fighter;
   readonly wild: Fighter;

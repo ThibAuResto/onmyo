@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
-import { FAMILIAR, isSpeciesId, SPECIES } from '../../data/combat/creatures';
+import { SHIKI, isSpeciesId, SPECIES } from '../../data/combat/creatures';
 import { isDialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
@@ -59,7 +59,7 @@ const GLOW_DEPTH = 1;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
-const FAMILIAR_SHEET: SheetKey = SPECIES[FAMILIAR].sheet;
+const SHIKI_SHEET: SheetKey = SPECIES[SHIKI].sheet;
 
 /** Ninja Adventure character sheets: one column per direction, walk cycle down rows 0–3. */
 const SHEET_COLUMNS = 4;
@@ -83,14 +83,14 @@ interface ZoneEntry {
 
 /**
  * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
- * the familiar follows, the camera too. A door restarts the scene on another zone.
+ * the shiki follows, the camera too. A door restarts the scene on another zone.
  */
 export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
   private follower!: Follower;
   private player!: Phaser.GameObjects.Sprite;
-  private familiar!: Phaser.GameObjects.Sprite;
+  private shiki!: Phaser.GameObjects.Sprite;
   private entry!: ZoneEntry;
   /**
    * What holds the player: a door taken (until the scene restarts), a dialogue,
@@ -178,16 +178,16 @@ export class WorldScene extends Phaser.Scene {
     if (spawn === undefined) {
       throw new Error(`Zone "${zone}" has no "${spawnName}" point in its "spawns" layer`);
     }
-    // Through a door, or reloaded at one, the familiar comes in right behind;
+    // Through a door, or reloaded at one, the shiki comes in right behind;
     // on a new game it has its own spawn point, or starts under the player.
     const placed =
       viaDoor || spawnName !== START.spawn
         ? arrival(spawn, isBlocked)
-        : { player: spawn.tile, familiar: spawns.get('familiar')?.tile ?? spawn.tile };
+        : { player: spawn.tile, shiki: spawns.get('shiki')?.tile ?? spawn.tile };
 
     this.follower = new Follower({
-      tileX: placed.familiar.x,
-      tileY: placed.familiar.y,
+      tileX: placed.shiki.x,
+      tileY: placed.shiki.y,
       tilesPerSecond: WALK_TILES_PER_SECOND,
       facing: spawn.facing,
     });
@@ -197,7 +197,7 @@ export class WorldScene extends Phaser.Scene {
       tilesPerSecond: WALK_TILES_PER_SECOND,
       facing: spawn.facing,
       isBlocked,
-      // The familiar walks only where the player walked: no wall in its way.
+      // The shiki walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
         const door = doorAt(doors, tile);
@@ -206,7 +206,7 @@ export class WorldScene extends Phaser.Scene {
       },
     });
 
-    for (const key of [PLAYER_SHEET, FAMILIAR_SHEET]) this.createWalkAnimations(key);
+    for (const key of [PLAYER_SHEET, SHIKI_SHEET]) this.createWalkAnimations(key);
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
@@ -221,16 +221,16 @@ export class WorldScene extends Phaser.Scene {
       sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
       this.wildSprites.set(wild, sprite);
     }
-    this.familiar = this.add.sprite(0, 0, FAMILIAR_SHEET, SHEET_COLUMN.down);
+    this.shiki = this.add.sprite(0, 0, SHIKI_SHEET, SHEET_COLUMN.down);
     this.player = this.add.sprite(0, 0, PLAYER_SHEET, SHEET_COLUMN.down);
-    this.show(this.familiar, FAMILIAR_SHEET, this.follower);
+    this.show(this.shiki, SHIKI_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
 
     const lit = [
       ...layers,
       ...this.npcSprites.values(),
       ...this.wildSprites.values(),
-      this.familiar,
+      this.shiki,
       this.player,
     ];
     this.setUpLighting(map, lit);
@@ -249,12 +249,12 @@ export class WorldScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
-    // Player first: its new step feeds the familiar's trail this same frame.
+    // Player first: its new step feeds the shiki's trail this same frame.
     this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
     this.follower.update(seconds);
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
-    this.show(this.familiar, FAMILIAR_SHEET, this.follower);
+    this.show(this.shiki, SHIKI_SHEET, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
   }
