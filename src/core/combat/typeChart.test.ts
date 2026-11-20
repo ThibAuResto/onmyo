@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMBAT_RULES } from '../../../data/combat/creatures';
+import { COMBAT_RULES, SPECIES } from '../../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../../data/combat/types';
 import { matchupOf, type Matchup } from './damage';
 
@@ -14,10 +14,17 @@ const beats = (a: TypeId, b: TypeId): boolean => TYPE_CHART[a]?.includes(b) ?? f
 const wins = (type: TypeId): number => ALL.filter((other) => beats(type, other)).length;
 const losses = (type: TypeId): number => ALL.filter((other) => beats(other, type)).length;
 
+const typesOf = (kind: 'house' | 'wild'): TypeId[] =>
+  Object.values(SPECIES)
+    .filter((s) => s.origin.kind === kind)
+    .map((s) => s.type);
 /** The house species' types, so the three shiki types (GAME_DESIGN.md §4.1). */
-const SHIKI_TYPES: TypeId[] = ['fire', 'water', 'forest'];
-/** What a shiki faces in year 1 (docs/bestiary.md): Hayute, Iwabe, and the lost yōkai. */
-const YEAR_ONE_FOES: TypeId[] = ['wind', 'rock', 'darkness'];
+const SHIKI_TYPES = typesOf('house');
+/**
+ * What a shiki faces in year 1 (docs/bestiary.md): Hayute, Iwabe, and the lost yōkai.
+ * Every wild species in the data is from year 1 for now; filter by year once later ones land.
+ */
+const YEAR_ONE_FOES = typesOf('wild');
 
 describe('type chart', () => {
   it('splits the 8 types into a nature circle of 5 and a soul circle of 3', () => {

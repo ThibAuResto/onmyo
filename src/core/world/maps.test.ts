@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
-import { isSheetKey } from '../../../data/characters';
+import { BATTLE_ONLY_SHEETS, isSheetKey } from '../../../data/characters';
 import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
-import { isSpeciesId } from '../../../data/combat/creatures';
+import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
 import { COLLIDING, placePatch, TILE_COUNT } from '../art/tiles';
 import { doorAt, npcAt, parseDoors, parseNpcs, parseSpawns, parseWilds, tilesOf } from './zone';
@@ -69,6 +69,13 @@ function load(zone: ZoneKey) {
 const zones = Object.keys(ZONES) as ZoneKey[];
 
 describe('zone maps', () => {
+  it('loads the sheet of every house species, any of which may follow the player', () => {
+    for (const species of Object.values(SPECIES)) {
+      if (species.origin.kind === 'house')
+        expect(BATTLE_ONLY_SHEETS.has(species.sheet)).toBe(false);
+    }
+  });
+
   it('start on a spawn point that exists', () => {
     expect(load(START.zone).spawns.has(START.spawn)).toBe(true);
   });
@@ -110,6 +117,7 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, sheet, dialogue } of npcs) {
       expect(isSheetKey(sheet), `NPC "${name}" sheet "${sheet}"`).toBe(true);
+      if (isSheetKey(sheet)) expect(BATTLE_ONLY_SHEETS.has(sheet), `NPC "${name}"`).toBe(false);
       expect(isDialogueId(dialogue), `NPC "${name}" dialogue "${dialogue}"`).toBe(true);
       // An NPC blocks its tile: on a door or a spawn, it would wall the player in.
       expect(isBlocked(tile.x, tile.y), `NPC "${name}" on a blocked tile`).toBe(false);
@@ -123,6 +131,15 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, species } of wilds) {
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
+      // A house species is never wild; every zone is year 1 so far (GAME_DESIGN.md §3.2).
+      if (isSpeciesId(species)) {
+        const { sheet } = SPECIES[species];
+        expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
+        expect(SPECIES[species].origin, `wild "${name}" of a rank 1 species`).toEqual({
+          kind: 'wild',
+          rank: 1,
+        });
+      }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
       expect(doorAt(doors, tile), `wild "${name}" on a door`).toBeNull();
       expect(npcAt(npcs, tile), `wild "${name}" on an NPC`).toBeNull();

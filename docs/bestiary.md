@@ -1,7 +1,7 @@
 # Bestiaire
 
 > Décidé le 2026-11-20 (#19). Le résumé fait foi dans [GAME_DESIGN.md §5.5](../GAME_DESIGN.md#55-bestiaire). Ce document donne le détail.
-> Les **stats et les attaques** se fixent avec les données, dans #114. La **table des types** est dans [`types.md`](types.md) (#21). Les **dessins** sont au graphiste (§9.2) : les fiches ci-dessous sont des brèves en texte, pas des designs.
+> Les **stats et les attaques** sont dans les données (`data/combat/creatures.ts`, #114), résumées plus bas. La **table des types** est dans [`types.md`](types.md) (#21). Les **dessins** sont au graphiste (§9.2) : les fiches ci-dessous sont des brèves en texte, pas des designs.
 
 ## En une phrase
 28 espèces sur les 7 ans, tout compris. Trois espèces de confrérie, dont le joueur et le rival reçoivent un jeune. Peu de captures par an, donc chaque créature compte et l'histoire porte le jeu.
@@ -33,7 +33,7 @@ Le gardien de chaque confrérie (pilier du sceau, [`story.md`](story.md)) confie
 - **Le jeune** : un petit renard entouré de **flammes bleues qui flottent** autour de lui, détachées du corps. Motifs de masque de renard et d'ofuda. Son nom dit sa couleur : *ao* (bleu) et *bi* (feu).
 - **Le gardien** : un **renard d'Inari**, comme une statue de sanctuaire devenue vivante, un joyau ou une clé dans la gueule.
 - **Interdits** (trop proche de Pokémon) : pas de queue en flamme, pas de flammes orange qui sortent du corps, **jamais 9 queues**, pas de renard à grandes oreilles du désert.
-- **Note** : c'est la créature du spike IA (#12), à retravailler par le graphiste. Elle passe d'Esprit à Feu.
+- **Note** : c'est la créature du spike IA (#12), à retravailler par le graphiste. Elle est passée d'Esprit à Feu (#114).
 
 ### Kawaro — 水 Eau — Sagemer
 - **Folklore** : le *kappa*, l'esprit des rivières, avec sa coupelle d'eau sur la tête, poli et rusé.
@@ -69,7 +69,7 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 - **Type** : 闇 Ténèbres. **Rang** : 5, bien trop haut pour l'année 1 : on ne peut pas le capturer (§3.2).
 - **Rôle** : le climax de l'année 1 ([`story.md`](story.md)). On l'apaise (lumière) ou on le refoule sous le sceau (ténèbres). Il pourra revenir plus tard dans l'arc.
 - **Taille** : 64×64.
-- **Nom** : provisoire, choisi avec les dialogues.
+- **Nom** : provisoire, choisi avec les dialogues. Les données l'appellent « Kuromoya » en attendant (de *kuro*, noir, et *moya*, brume). Pas « Nue » : c'est le nom japonais d'un Yo-kai de Yo-kai Watch (Chymera en anglais).
 
 ## La légendaire
 
@@ -86,13 +86,27 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 ## Garde-fous de propriété intellectuelle (§2)
 
 - **Sources** : le folklore d'avant 1900 (Toriyama Sekien, 1776–1784 ; *Ehon Hyaku Monogatari*, 1841 ; contes anciens). Exception : une légende orale recueillie plus tard (le nurikabe, par Yanagita), dont on ne garde que l'idée, jamais un dessin. Jamais les dessins modernes de yōkai (Mizuki, sites d'illustration), qui ont leurs droits.
-- **Noms** : inventés, le même en FR et en EN (§5.1). Une recherche web (2026-11-20) ne trouve aucun des noms ci-dessus chez Pokémon ni chez Yo-kai Watch. À revérifier nom par nom avant de les figer dans les données (#114).
+- **Noms** : inventés, le même en FR et en EN (§5.1). Revérifiés le 2026-11-20 (#114), par recherche web générale puis sur Bulbapedia, Poképédia et le wiki Yo-kai Watch : aucun des noms Aobi, Kawaro, Takoro, Hayute, Iwabe n'existe tel quel. **Point d'attention** : Kawaro est proche de **Kawataro**, un Yo-kai kappa de type Eau (Yo-kai Watch Wibble Wobble). Les noms d'attaque, FR et EN, ne sortent pas sur ces wikis ; le plus proche est « Racines » (Ingrain), à côté de « Prise des racines ». Cette recherche ne vaut pas un avis juridique.
 - **Folklore partagé** : Pokémon puise aussi dans les yōkai (kamaitachi → Farfuret, kitsune → Goupix). Pour chaque espèce dont le yōkai a un Pokémon connu, la fiche liste ce qu'on ne reprend pas.
 - **Pas de copie Pokémon** : ni nom, ni forme, ni évolution calqués. Pas de chaîne d'évolution en 3 formes. Les espèces de confrérie sont des créatures du folklore, pas un « renard de feu, tortue d'eau, lézard plante ». Les interdits de chaque fiche vont au graphiste avec la brève.
 - **Une IA ne voit jamais** les sprites d'un pack (§9.2).
 
+## Stats de l'année 1
+
+Fixées dans #114, réglage provisoire. Chaque espèce frappe avec son propre type. Les trois espèces de confrérie restent équitables : mêmes PV, même attaque, même défense, même puissance totale : face à un même adversaire, chaque shiki tient le même nombre de coups (un test le vérifie).
+
+| Espèce | Rang | PV | Attaque | Défense | Attaques |
+|---|---|---|---|---|---|
+| Aobi | confrérie | 40 | 10 | 10 | Danse des lueurs, Saut de braise |
+| Kawaro | confrérie | 40 | 10 | 10 | Jet d'eau, Crue soudaine |
+| Takoro | confrérie | 40 | 10 | 10 | Fouet de bambou, Prise des racines |
+| Hayute | 1 | 26 | 7 | 7 | Rafale filante |
+| Iwabe | 1 | 30 | 6 | 10 | Poussée de roche |
+| Kuromoya (provisoire) | 5 | 90 | 16 | 14 | Cri nocturne, Nuage noir |
+
+Sprites provisoires tirés du pack Ninja Adventure (renard du spike IA pour Aobi), jusqu'au graphiste.
+
 ## Ce qui reste ouvert
-- **Stats et attaques** de chaque espèce (#114).
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
 - **Les 21 sauvages** des années 2 à 7.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.
