@@ -28,7 +28,7 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
   | `idea` | idée parquée, **non triée** : on n'y touche pas avant le tri |
   | `needs-user` | bloqué tant que tu n'as pas fourni quelque chose (assets, choix…) |
 
-- Voir où on en est : `gh issue list --milestone "Jalon 0"`, ou l'onglet Milestones du dépôt.
+- Voir où on en est : `gh issue list --milestone "<jalon en cours>"` (son nom est dans CLAUDE.md), ou l'onglet Milestones du dépôt.
 
 ## 3. La boucle d'une session
 
