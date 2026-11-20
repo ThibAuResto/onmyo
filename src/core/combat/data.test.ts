@@ -119,9 +119,10 @@ describe('combat data', () => {
 
   it('lets any shiki outlast a wild creature of rank 1, with no gesture landed', () => {
     type Fighter = (typeof SPECIES)[keyof typeof SPECIES];
-    // Plain hits of its strongest attack, full damage (no spread), until the other drops.
-    const hitsToDown = (from: Fighter, to: Fighter): number => {
-      const best = Math.max(
+    // Plain hits, full damage (no spread), until the other drops: the shiki with its
+    // weakest attack, the wild creature with its strongest.
+    const hitsToDown = (from: Fighter, to: Fighter, pick: (...n: number[]) => number): number => {
+      const best = pick(
         ...from.attacks.map((id) =>
           damage(
             {
@@ -142,8 +143,8 @@ describe('combat data', () => {
     for (const shiki of houseSpecies()) {
       for (const wild of [SPECIES.hayute, SPECIES.iwabe]) {
         // Strictly fewer hits: the shiki also strikes first, so a missed gesture or two still wins.
-        expect(hitsToDown(shiki, wild), `${shiki.name} vs ${wild.name}`).toBeLessThan(
-          hitsToDown(wild, shiki),
+        expect(hitsToDown(shiki, wild, Math.min), `${shiki.name} vs ${wild.name}`).toBeLessThan(
+          hitsToDown(wild, shiki, Math.max),
         );
       }
     }
