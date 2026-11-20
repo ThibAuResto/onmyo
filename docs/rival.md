@@ -60,7 +60,7 @@ Le rival ne s'allie **jamais** au prof.
 Elle suit [`story.md`](story.md), année 1.
 
 1. **Rencontre au port**, à l'arrivée du joueur sur l'île.
-2. **Sa cérémonie de répartition**, juste après celle du joueur, **montrée en accéléré** (format de la cérémonie : #20). Son gardien lui confie son familier.
+2. **Sa cérémonie de répartition**, juste après celle du joueur, **montrée en accéléré** (format de la cérémonie : [`ceremony.md`](ceremony.md), #20). Son gardien lui confie son familier.
 3. **Première pleine lune** : il enquête avec le joueur et ses amis.
 4. **Duel** (#117) : il veut régler l'affaire seul.
 5. Le reste de l'année : un rival respecté, pas un ennemi.

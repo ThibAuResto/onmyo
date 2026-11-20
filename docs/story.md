@@ -61,7 +61,7 @@ Rentrée → cours (une mécanique) → un signe de la révolte → enquête →
 
 Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouable seule comme un « épisode 1 » (§3.4). Elle doit aussi **donner envie de la suite** : le mystère de l'arc se voit toute l'année, et la dernière scène ouvre une question.
 
-1. **Arrivée** sur l'île, cérémonie de répartition (#20), choix de la confrérie. Le gardien confie le familier.
+1. **Arrivée** sur l'île, cérémonie de répartition ([`ceremony.md`](ceremony.md), #20), choix de la confrérie. Le gardien confie le familier.
 2. **La porte scellée.** Sous l'académie, une porte interdite « jusqu'au rang 7 ». On la voit tous les jours. Les élèves en font des rumeurs.
 3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé.
 4. **Première pleine lune** : les créatures de la zone de l'année 1 s'agitent. Le joueur enquête avec ses amis et le rival.
@@ -98,7 +98,7 @@ Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au m
 - **Noms** : la légendaire, le prof de capture, les fondateurs, le yōkai égaré.
 - **Apparence de la légendaire** et du yōkai égaré (graphiste, bestiaire #19).
 - **La légendaire rejoint-elle l'équipe ?** En fin lumière, elle est apprivoisée puis libérée ; en fin ténèbres, liée. Sa place dans l'équipe après la fin reste à trancher.
-- **Le rival** (#18), **la cérémonie** (#20) et **le bestiaire** (#19) se décident dans leurs issues.
+- **Le bestiaire** (#19) se décide dans son issue. Le rival ([`rival.md`](rival.md), #18) et la cérémonie ([`ceremony.md`](ceremony.md), #20) sont décidés.
 - **Réglages** de la jauge de morale (seuils des fins).
 
 Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.

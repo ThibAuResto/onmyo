@@ -65,7 +65,7 @@ Sur l'escalier, un petit esprit apeuré bloque les marches. Il n'est pas dangere
 
 ### Ce qu'il porte
 - Le **nom de la confrérie** recommandée.
-- Un **vers court** qui rappelle un acte du joueur (« tu as rallumé la lanterne… »).
+- Un **vers court** qui rappelle un acte du joueur (« tu as rallumé la lanterne… »). Règle provisoire : le vers vient du **dernier acte** qui a donné un point à la confrérie recommandée. Soit 9 vers, un par réponse.
 - En cas d'égalité, la mention **« chemin partagé »**, avec un texte qui pousse le joueur à choisir lui-même.
 - **Pas de rang de chance** (大吉, 凶…) : un « 凶 » ferait croire à un mauvais sort.
 - Le kanji de chaque confrérie : hors de #20, à voir avec le graphiste.
