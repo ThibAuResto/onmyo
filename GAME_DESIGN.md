@@ -58,6 +58,19 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - **Premier jeu complet** : **l'année 1**, avec sa propre mini-conclusion, publiable seule comme un « épisode 1 ».
 - **Architecture** : données (cartes, créatures, dialogues, années) séparées du moteur, pour ajouter des années (et peut-être d'autres régions, à choisir à la création de partie) sans réécrire le code.
 
+### 3.5 Histoire
+Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : [`docs/story.md`](docs/story.md). Noms provisoires.
+
+- **Le cœur** : les fondateurs ont bâti l'académie en **liant de force une grande créature de la lune**, la légendaire. L'école cache cette faute. Le sceau craque, et les créatures de l'île se **révoltent**, de plus en plus chaque année.
+- **La mécanique rejoue l'histoire** : lier, c'est refaire le geste des fondateurs ; apprivoiser, c'est remplacer le sceau par la confiance (§6).
+- **L'antagoniste** : le **prof de capture**, sympathique dès l'année 1, qui veut tout lier pour « sauver » l'île. Révélé en année 5.
+- **Le joueur** est un élève ordinaire, sans prophétie. **Son familier entend la légendaire.**
+- **Les 3 gardiens de confrérie** sont les piliers du sceau. Celui du rival s'éteint en année 5.
+- **Forme** : kishōtenketsu. Début (années 1–2), développement (3–4), retournement (5), fin (6–7). Chaque année suit la même boucle, apporte une vraie nouveauté et livre un fragment du secret.
+- **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
+- **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
+- **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
+
 ---
 
 ## 4. Le joueur
@@ -375,7 +388,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
-- **Histoire détaillée** : l'arc des 7 ans, l'intrigue de l'année 1, la légendaire.
 - **Le rival** : personnalité, confrérie, arc.
 - **Bestiaire de l'année 1** : les 6 à 8 créatures, les 3 starters et les 3 gardiens de confrérie.
 - **Format de la cérémonie de répartition** (omikuji, esprit qui pose des questions…).

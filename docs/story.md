@@ -1,0 +1,104 @@
+# Histoire
+
+> Décidée le 2026-11-20 (#17). Le résumé fait foi dans [GAME_DESIGN.md §3.5](../GAME_DESIGN.md#35-histoire). Ce document donne le détail.
+> Les noms sont **provisoires** (« la légendaire », « le prof de capture », « les fondateurs ») : on les fixera avec les dialogues et le titre (#16).
+
+## En une phrase
+Les fondateurs de l'académie ont bâti l'école en liant de force une grande créature de la lune. Le sceau craque, les créatures se révoltent, et le joueur décide s'il faut la lier à nouveau ou gagner sa confiance.
+
+## Le cœur de l'histoire
+
+- **La faute des fondateurs** : pour protéger l'île et bâtir l'académie, les fondateurs ont **lié par sortilège** la légendaire, sous l'école. L'académie cache cette faute. Le conseil de l'école sait.
+- **Le sceau craque** : la légendaire enchaînée trouble les créatures de l'île. D'année en année, elles s'agitent, puis se révoltent.
+- **La mécanique rejoue l'histoire** : apprivoiser ou lier (§6), c'est aussi la question de l'arc entier. Lier, c'est refaire le geste des fondateurs. Apprivoiser, c'est remplacer le sceau par la confiance.
+
+### La menace
+- **Devant : la révolte des créatures.** Elle monte chaque année : quelques créatures agitées en année 1, des zones qui tombent en année 4, l'académie assiégée en année 6. Elle colle à la règle des rangs (§3.2) : chaque année, des créatures plus dangereuses.
+- **Derrière : un humain, le prof de capture.** Présenté dès l'année 1, sympathique, c'est lui qui enseigne Apprivoiser et Lier au premier cours. Il présente Lier comme « l'outil sûr ». Il sait que le sceau craque et veut **lier toutes les créatures, pour toujours**, comme les fondateurs, pour « sauver » l'île. Son motif se comprend. Il est **révélé en année 5**. C'est la voie ténèbres en chair et en os, le miroir du joueur.
+
+### Le joueur et son familier
+- **Le joueur est un élève ordinaire.** Pas de prophétie, pas de marque, pas de lignée. Ce qui le distingue, ce sont son familier et ses choix.
+- **Le familier entend la légendaire.** Il perçoit son appel dès la fin de l'année 1 et sert de lien avec elle jusqu'à la confrontation de l'année 7. Il reste incorruptible (§4.2), mais réagit à la morale.
+
+### Les gardiens de confrérie
+- Les **3 créatures gardiennes** (celles qui confient le starter, §4.1) sont les anciens compagnons des fondateurs. Elles sont les **3 piliers du sceau**.
+- Le familier du joueur est le petit d'un pilier.
+- **En année 5, le gardien de la confrérie du rival s'éteint.** Le sceau perd un pilier et la révolte explose. Aucun personnage nommé ne meurt avant l'année 5. L'arc du rival lui-même se décide dans #18.
+
+### La légendaire
+- **Une seule légendaire.** Une grande créature de la lune, ni dieu ni démon, enchaînée sous l'académie depuis la fondation.
+- **Créature originale**, nom inventé (§5.1), racines dans le folklore lunaire japonais (lapin de la lune, *Taketori monogatari*, dragons). Pas un kami réel : pas de Tsukuyomi.
+- Son **nom** et son **apparence** viendront plus tard, avec le graphiste et le bestiaire.
+
+### Les deux fins
+Les deux fins sauvent l'île, chacune avec son prix. Aucune n'est une « mauvaise fin ». La jauge de morale cachée (§6) choisit.
+
+| Fin | Ce que fait le joueur | Ce que devient l'île |
+|---|---|---|
+| **Lumière** | Gagne la confiance de la légendaire et la libère. Le sceau tombe, la confiance le remplace. | Plus sauvage et plus libre. Un équilibre fragile. |
+| **Ténèbres** | La lie à nouveau et devient le nouveau gardien du sceau. | Un ordre sûr, tenu par la force. |
+
+Dans chaque fin, la scène **varie un peu selon la confrérie** : le gardien du joueur y a son rôle et ses lignes (3 variantes d'une même scène, pas de fin en plus).
+
+## Forme des 7 ans : le kishōtenketsu
+
+On suit les quatre temps du récit japonais : un début, un développement, un retournement tardif qui change le sens, puis la fin.
+
+| Temps | Années | Rôle |
+|---|---|---|
+| **Ki** (début) | 1 – 2 | Le merveilleux, l'école, de petits mystères |
+| **Shō** (développement) | 3 – 4 | Les mystères se relient, l'ombre monte |
+| **Ten** (retournement) | 5 | La faute des fondateurs et le prof de capture révélés, un pilier tombe |
+| **Ketsu** (fin) | 6 – 7 | Les conséquences, la légendaire, la fin |
+
+### La boucle d'une année
+Rentrée → cours (une mécanique) → un signe de la révolte → enquête → climax → examen → **un fragment du secret** → saut dans le temps.
+
+- La boucle est fixe, mais **chaque année apporte une vraie nouveauté** : des années qui se ressemblent lassent.
+- **Un fragment du secret par an** (un parchemin, un souvenir, un esprit qui parle). En année 5, tout s'assemble.
+
+## Année 1 (détaillée)
+
+Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouable seule comme un « épisode 1 » (§3.4). Elle doit aussi **donner envie de la suite** : le mystère de l'arc se voit toute l'année, et la dernière scène ouvre une question.
+
+1. **Arrivée** sur l'île, cérémonie de répartition (#20), choix de la confrérie. Le gardien confie le familier.
+2. **La porte scellée.** Sous l'académie, une porte interdite « jusqu'au rang 7 ». On la voit tous les jours. Les élèves en font des rumeurs.
+3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé.
+4. **Première pleine lune** : les créatures de la zone de l'année 1 s'agitent. Le joueur enquête avec ses amis et le rival.
+5. **Un cours de sortilège** donne la Lumière (sort d'exploration, §8) : elle ouvre les lieux sombres de l'enquête.
+6. **Duel contre le rival** (#117), qui veut régler l'affaire seul.
+7. **Climax, à une nouvelle pleine lune** : un **yōkai égaré**, d'un rang bien trop haut pour l'année 1, rôde. On **ne peut pas le capturer** (§3.2). Deux choix, qui font bouger la morale :
+   - l'**apaiser** (lumière) : il repart de lui-même ;
+   - le **refouler par sortilège** (ténèbres) : il est renvoyé de force sous le sceau.
+   Il pourra revenir plus tard dans l'arc.
+8. **Examen** de fin d'année (#118) et **premier fragment** du secret, trouvé sur les traces du yōkai.
+9. **Dernière scène** : à la fête de fin d'année, la lune se voile. Le familier entend un **appel venu de sous la porte scellée**. Saut dans le temps.
+
+Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
+
+## Années 2 à 7 (pistes)
+
+Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au moment de la coder.
+
+| Année | Signe de la révolte | Fragment du secret | Nouveauté |
+|---|---|---|---|
+| 2 | Les créatures apprivoisées par les élèves deviennent nerveuses | Les fondateurs étaient trois, chacun avec son compagnon | Une enquête menée avec le rival |
+| 3 | Une zone de l'île se ferme sous une brume | L'académie est bâtie sur la porte | Un voyage hors de l'académie |
+| 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le familier fait voir la légendaire en rêve |
+| 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |
+| 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
+| 7 | La porte s'ouvre | — | Confrontation avec le prof de capture, puis la légendaire, puis la fin |
+
+## Garde-fous de propriété intellectuelle (§2)
+
+- **Permis, comme trope** : l'internat, la magie noire, un professeur qui trahit, un secret de l'école.
+- **Évité** : un mage noir qui revient, une marque sur le bras, un nom qu'on n'ose pas dire, un culte masqué, un élu marqué ou une prophétie (*Harry Potter*). Une équipe maléfique qui chasse la légendaire (*Pokémon*).
+
+## Ce qui reste ouvert
+- **Noms** : la légendaire, le prof de capture, les fondateurs, le yōkai égaré.
+- **Apparence de la légendaire** et du yōkai égaré (graphiste, bestiaire #19).
+- **La légendaire rejoint-elle l'équipe ?** En fin lumière, elle est apprivoisée puis libérée ; en fin ténèbres, liée. Sa place dans l'équipe après la fin reste à trancher.
+- **Le rival** (#18), **la cérémonie** (#20) et **le bestiaire** (#19) se décident dans leurs issues.
+- **Réglages** de la jauge de morale (seuils des fins).
+
+Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.
