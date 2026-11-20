@@ -96,9 +96,9 @@ Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au m
 
 ## Ce qui reste ouvert
 - **Noms** : la légendaire, le prof de capture, les fondateurs, le yōkai égaré.
-- **Apparence de la légendaire** et du yōkai égaré (graphiste, bestiaire #19).
+- **Apparence de la légendaire** et du yōkai égaré (graphiste). Le bestiaire ([`bestiary.md`](bestiary.md), #19) fixe leur type : légendaire Lumière, yōkai égaré Ténèbres (une nue, rang 5).
 - **La légendaire rejoint-elle l'équipe ?** En fin lumière, elle est apprivoisée puis libérée ; en fin ténèbres, liée. Sa place dans l'équipe après la fin reste à trancher.
-- **Le bestiaire** (#19) se décide dans son issue. Le rival ([`rival.md`](rival.md), #18) et la cérémonie ([`ceremony.md`](ceremony.md), #20) sont décidés.
+- Le bestiaire ([`bestiary.md`](bestiary.md), #19), le rival ([`rival.md`](rival.md), #18) et la cérémonie ([`ceremony.md`](ceremony.md), #20) sont décidés.
 - **Réglages** de la jauge de morale (seuils des fins).
 
 Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.

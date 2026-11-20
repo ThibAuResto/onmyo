@@ -13,9 +13,25 @@ _À éviter_ : race, monstre, pokémon
 Un individu d'une espèce, avec ses propres PV.
 _À éviter_ : monstre, bête
 
-**Familier** (`familiar`) :
-La créature liée au joueur depuis le départ ; il le suit sur la carte et combat pour lui.
-_À éviter_ : starter, compagnon, pet
+**Shiki** (`shiki`) :
+La créature liée au joueur depuis le départ, le jeune d'un gardien ; il le suit sur la carte et combat pour lui. Le rival a aussi le sien.
+_À éviter_ : familier, starter, compagnon, pet
+
+**Gardien** (`guardian`) :
+La créature adulte d'une confrérie, pilier du sceau, qui confie son jeune au joueur à la cérémonie. Même espèce que ce jeune.
+_À éviter_ : boss, maître, légendaire
+
+**Espèce de confrérie** (`house species`) :
+L'une des 3 espèces dont un gardien est l'adulte et un shiki le jeune ; jamais sauvage.
+_À éviter_ : starter, espèce de départ
+
+**Rang** (`rank`) :
+Le niveau de danger d'une espèce, de 1 à 7 ; en année N, on approche les créatures de rang N ou moins.
+_À éviter_ : niveau, tier, classe
+
+**Légendaire** (`legendary`) :
+La seule grande créature de la lune, hors rang, enchaînée sous l'académie.
+_À éviter_ : boss, dieu, kami
 
 **Créature sauvage** (`wild creature`) :
 Une créature qui n'appartient à personne, qu'on affronte sur la carte.

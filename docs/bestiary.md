@@ -1,0 +1,99 @@
+# Bestiaire
+
+> Décidé le 2026-11-20 (#19). Le résumé fait foi dans [GAME_DESIGN.md §5.5](../GAME_DESIGN.md#55-bestiaire). Ce document donne le détail.
+> Les **stats et les attaques** se fixent avec les données, dans #114. La **table des types** reste à #21. Les **dessins** sont au graphiste (§9.2) : les fiches ci-dessous sont des brèves en texte, pas des designs.
+
+## En une phrase
+28 espèces sur les 7 ans, tout compris. Trois espèces de confrérie, dont le joueur et le rival reçoivent un jeune. Peu de captures par an, donc chaque créature compte et l'histoire porte le jeu.
+
+## Le compte
+
+| Groupe | Nombre | Détail |
+|---|---|---|
+| Espèces de confrérie | 3 | Aobi, Kawaro, Takoro. Un jeune pour le joueur, un pour le rival. Non capturables. |
+| Yōkai égaré | 1 | Le climax de l'année 1. Non capturable en année 1. |
+| Légendaire | 1 | Hors classe, année 7. |
+| Sauvages | 23 | 2 en année 1, puis 21 sur les années 2 à 7 (3 ou 4 par an). |
+| **Total** | **28** | |
+
+- **Une espèce = un nom.** Le gardien et son jeune sont la même espèce : le gardien est un adulte, avec son propre nom de personnage (choisi avec les dialogues). Il ne compte pas en plus.
+- **Pas d'évolution de forme.** Aucune espèce ne change de forme avec le niveau. Le shiki grandit en compétences (nouvelles attaques), pas en sprite : un seul sprite au Jalon 1. Un passage du jeune à l'adulte, plus tard dans l'arc, reste possible et sera tranché alors.
+- **Les sauvages n'évoluent pas.**
+- **Les rangs** (§3.2) : chaque sauvage a un rang de 1 à 7 ; en année N, on approche celles de rang ≤ N.
+
+## Les espèces de confrérie
+
+Le gardien de chaque confrérie (pilier du sceau, [`story.md`](story.md)) confie un jeune au joueur à la cérémonie ([`ceremony.md`](ceremony.md)). Le rival reçoit le jeune d'une autre confrérie ([`rival.md`](rival.md)). On ne croise **jamais** ces espèces à l'état sauvage.
+
+- Le jeune fait **32×32**, le gardien **64×64** (§9.1).
+- Les mots « starter » et « familier » sont remplacés par **shiki** (glossaire).
+
+### Aobi — 火 Feu — Ardemont
+- **Folklore** : le *kitsunebi*, le feu follet des renards ; les renards messagers des sanctuaires d'Inari.
+- **Le jeune** : un petit renard entouré de **flammes bleues qui flottent** autour de lui, détachées du corps. Motifs de masque de renard et d'ofuda. Son nom dit sa couleur : *ao* (bleu) et *bi* (feu).
+- **Le gardien** : un **renard d'Inari**, comme une statue de sanctuaire devenue vivante, un joyau ou une clé dans la gueule.
+- **Interdits** (trop proche de Pokémon) : pas de queue en flamme, pas de flammes orange qui sortent du corps, **jamais 9 queues**, pas de renard à grandes oreilles du désert.
+- **Note** : c'est la créature du spike IA (#12), à retravailler par le graphiste. Elle passe d'Esprit à Feu.
+
+### Kawaro — 水 Eau — Sagemer
+- **Folklore** : le *kappa*, l'esprit des rivières, avec sa coupelle d'eau sur la tête, poli et rusé.
+- **Le jeune** : un petit kappa malin, la coupelle d'eau sur la tête.
+- **Le gardien** : un vieux kappa, grand et calme, le sage de la rivière.
+- **Interdits** : pas d'air de tortue, pas de carapace ronde de tortue, pas de nénuphar sur la tête.
+
+### Takoro — 森 Forêt — Sylvegarde
+- **Folklore** : les esprits du bambou ; le *Taketori monogatari* (la princesse née dans une tige de bambou, et repartie vers la lune).
+- **Le jeune** : un petit esprit de bambou, tige et feuilles.
+- **Le gardien** : un grand esprit de bambou, ancien comme un bosquet. Le lien avec le conte lunaire fait écho à la légendaire.
+- **Interdits** : pas de dino-plante, pas de bulbe ni de fleur sur le dos, pas de lézard ou de tortue végétale.
+
+## Année 1 : les sauvages
+
+Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place les lieux exacts). Plusieurs individus sur la carte, visibles (§5.3). Des types hors du triangle : aucun shiki ne gagne d'office.
+
+| Espèce | Type | Rang | Folklore | Où |
+|---|---|---|---|---|
+| **Hayute** | 風 Vent | 1 | *Kamaitachi* (Sekien) : la belette des rafales, qui coupe sans qu'on la voie | Hautes herbes, crête ventée |
+| **Iwabe** | 岩 Roche | 1 | *Nurikabe* : légende orale de Kyūshū, recueillie par Yanagita Kunio (*Yōkai meii*, 1938) : un mur invisible barre la route la nuit | Chemin de pierre, vieux mur |
+
+- **Hayute** : nom de *hayate* (la bourrasque). Petite, vive, on la voit filer dans les herbes. 32×32.
+  - **Interdits** : Farfuret (Sneasel) vient lui aussi du kamaitachi. Donc pas de corps sombre de chat-belette, pas de plumes rouges sur la tête ou l'oreille, pas de glace, pas de grandes griffes en faucille. Le vent passe par le mouvement (traînée d'herbes, rafale), pas par des lames.
+- **Iwabe** : nom de *iwa* (roche) et *kabe* (mur). Lente, têtue, elle bloque le passage. 32×32.
+  - **Source** : seulement la légende (un mur qu'on ne voit pas et qui barre la route). Pas de texte d'avant 1900, d'où l'exception à la règle des sources plus bas.
+  - **Interdits** : le nurikabe dessiné par Mizuki (un mur gris plat, avec deux petits yeux et de courts bras et jambes) a ses droits. Pas de dalle grise avec des yeux et des membres. Pas de visage-bouclier façon Bastiodon. Partir de la pierre du chemin, mousse et lichen.
+- Pas de Lumière ni de Ténèbres natifs en année 1 : Ténèbres vient par la bascule d'une créature liée (§6).
+
+## Le yōkai égaré
+
+- **Folklore** : la **nue**, chimère d'un nuage noir, qui crie la nuit et porte malheur (*Heike monogatari*, Sekien).
+- **Type** : 闇 Ténèbres. **Rang** : 5, bien trop haut pour l'année 1 : on ne peut pas le capturer (§3.2).
+- **Rôle** : le climax de l'année 1 ([`story.md`](story.md)). On l'apaise (lumière) ou on le refoule sous le sceau (ténèbres). Il pourra revenir plus tard dans l'arc.
+- **Taille** : 64×64.
+- **Nom** : provisoire, choisi avec les dialogues.
+
+## La légendaire
+
+- **Type** : 光 Lumière. Une créature de la lune, enchaînée dans le noir sous l'académie.
+- **Rang** : hors classe.
+- **Racines** : le folklore lunaire japonais (lapin de la lune, *Taketori monogatari*, dragons), sans kami réel ([`story.md`](story.md)).
+- **Taille** : 64×64 ou plus.
+- **Nom et apparence** : plus tard, avec le titre (#16) et le graphiste.
+
+## Années 2 à 7
+
+21 sauvages, 3 ou 4 par an, de rang 2 à 7. On les choisit au moment de coder chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
+
+## Garde-fous de propriété intellectuelle (§2)
+
+- **Sources** : le folklore d'avant 1900 (Toriyama Sekien, 1776–1784 ; *Ehon Hyaku Monogatari*, 1841 ; contes anciens). Exception : une légende orale recueillie plus tard (le nurikabe, par Yanagita), dont on ne garde que l'idée, jamais un dessin. Jamais les dessins modernes de yōkai (Mizuki, sites d'illustration), qui ont leurs droits.
+- **Noms** : inventés, le même en FR et en EN (§5.1). Une recherche web (2026-11-20) ne trouve aucun des noms ci-dessus chez Pokémon ni chez Yo-kai Watch. À revérifier nom par nom avant de les figer dans les données (#114).
+- **Folklore partagé** : Pokémon puise aussi dans les yōkai (kamaitachi → Farfuret, kitsune → Goupix). Pour chaque espèce dont le yōkai a un Pokémon connu, la fiche liste ce qu'on ne reprend pas.
+- **Pas de copie Pokémon** : ni nom, ni forme, ni évolution calqués. Pas de chaîne d'évolution en 3 formes. Les espèces de confrérie sont des créatures du folklore, pas un « renard de feu, tortue d'eau, lézard plante ». Les interdits de chaque fiche vont au graphiste avec la brève.
+- **Une IA ne voit jamais** les sprites d'un pack (§9.2).
+
+## Ce qui reste ouvert
+- **Stats et attaques** de chaque espèce (#114).
+- **Table des types** (#21).
+- **Noms** des gardiens, du yōkai égaré et de la légendaire.
+- **Les 21 sauvages** des années 2 à 7.
+- **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.

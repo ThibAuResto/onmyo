@@ -41,7 +41,7 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - Chaque année se termine par un **examen** (l'équivalent d'un badge), suivi d'un **saut dans le temps** jusqu'à l'année suivante. Pas de saisons à gérer.
 - Chaque année, le joueur a le droit d'approcher des créatures **plus dangereuses**, et **de nouvelles zones** de l'île s'ouvrent.
 - **7e année** : capture de la **créature légendaire** et **fin lumière ou ténèbres**.
-- Bestiaire total visé : **environ 40 à 50 créatures** sur les 7 années. L'année 1 en compte environ 6 à 8.
+- Bestiaire total : **28 espèces** sur les 7 années, tout compris (révisé le 2026-11-20, #19 ; avant : 40 à 50). L'année 1 en montre 6, dont **2 sauvages** à capturer (§5.5).
 
 ### 3.2 Rangs de danger
 - **7 rangs**, alignés sur les années : en année N, on peut approcher les créatures de rang ≤ N.
@@ -140,6 +140,16 @@ La table complète des forces et faiblesses reste à définir.
 ### 5.4 Équipe
 - **4 créatures actives** maximum, familier compris.
 - Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
+
+### 5.5 Bestiaire
+Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques dans #114.
+
+- **28 espèces** sur les 7 ans, tout compris : 3 espèces de confrérie, le yōkai égaré, la légendaire et 23 sauvages (2 en année 1, puis 3 ou 4 par an).
+- **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).
+- **Pas d'évolution de forme** : le shiki (ex-« familier », glossaire) gagne des attaques, pas un nouveau sprite. Les sauvages n'évoluent pas.
+- **Année 1** : **Hayute** (Vent, rang 1, d'après le kamaitachi) et **Iwabe** (Roche, rang 1, d'après la légende du nurikabe). Le **yōkai égaré** est une nue, Ténèbres, rang 5.
+- **La légendaire** est Lumière, hors classe. Nom et apparence plus tard.
+- **Garde-fous** : folklore d'avant 1900, noms inventés, rien de calqué sur Pokémon (ni renard de feu à queue en flamme, ni tortue d'eau, ni dino-plante).
 
 ---
 
@@ -387,7 +397,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### Jalon 1 — Année 1
 - Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
 - L'académie (extérieur, plus 3 ou 4 intérieurs) et une zone extérieure.
-- **6 à 8 créatures de rang 1.**
+- **2 créatures sauvages de rang 1**, les 3 espèces de confrérie et le yōkai égaré (§5.5).
 - Apprivoiser et lier par sortilège, jauge de morale.
 - Au moins un cours, qui débloque une mécanique. Le premier enseigne la capture (§6).
 - Un sort d'exploration (CS, la lumière).
@@ -400,7 +410,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
-- **Bestiaire de l'année 1** : les 6 à 8 créatures, les 3 starters et les 3 gardiens de confrérie.
 - **Table des forces et faiblesses** des 8 types.
 - **Liste des sorts**, avec leurs incantations.
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
