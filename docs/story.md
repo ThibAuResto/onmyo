@@ -14,7 +14,7 @@ Les fondateurs de l'académie ont bâti l'école en liant de force une grande cr
 
 ### La menace
 - **Devant : la révolte des créatures.** Elle monte chaque année : quelques créatures agitées en année 1, des zones qui tombent en année 4, l'académie assiégée en année 6. Elle colle à la règle des rangs (§3.2) : chaque année, des créatures plus dangereuses.
-- **Derrière : un humain, le prof de capture.** Présenté dès l'année 1, sympathique, c'est lui qui enseigne Apprivoiser et Lier au premier cours. Il présente Lier comme « l'outil sûr ». Il sait que le sceau craque et veut **lier toutes les créatures, pour toujours**, comme les fondateurs, pour « sauver » l'île. Son motif se comprend. Il est **révélé en année 5**. C'est la voie ténèbres en chair et en os, le miroir du joueur.
+- **Derrière : un humain, le prof de capture.** Présenté dès l'année 1, sympathique, c'est lui qui enseigne Apprivoiser et Lier au premier cours. Il présente Lier comme « l'outil sûr ». Il sait que le sceau craque et veut **lier toutes les créatures, pour toujours**, comme les fondateurs, pour « sauver » l'île. Son motif se comprend. Il est **révélé en année 5**. C'est l'excès de la voie ténèbres : aucune des deux fins ne lui donne raison. L'autre fin en chair et en os, c'est le rival ([`rival.md`](rival.md)).
 
 ### Le joueur et son familier
 - **Le joueur est un élève ordinaire.** Pas de prophétie, pas de marque, pas de lignée. Ce qui le distingue, ce sont son familier et ses choix.
@@ -23,7 +23,7 @@ Les fondateurs de l'académie ont bâti l'école en liant de force une grande cr
 ### Les gardiens de confrérie
 - Les **3 créatures gardiennes** (celles qui confient le starter, §4.1) sont les anciens compagnons des fondateurs. Elles sont les **3 piliers du sceau**.
 - Le familier du joueur est le petit d'un pilier.
-- **En année 5, le gardien de la confrérie du rival s'éteint.** Le sceau perd un pilier et la révolte explose. Aucun personnage nommé ne meurt avant l'année 5. L'arc du rival lui-même se décide dans #18.
+- **En année 5, le gardien de la confrérie du rival s'éteint.** Le sceau perd un pilier et la révolte explose. Aucun personnage nommé ne meurt avant l'année 5. L'arc du rival : [`rival.md`](rival.md) (#18).
 
 ### La légendaire
 - **Une seule légendaire.** Une grande créature de la lune, ni dieu ni démon, enchaînée sous l'académie depuis la fondation.
@@ -87,7 +87,7 @@ Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au m
 | 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le familier fait voir la légendaire en rêve |
 | 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |
 | 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
-| 7 | La porte s'ouvre | — | Confrontation avec le prof de capture, puis la légendaire, puis la fin |
+| 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |
 
 ## Garde-fous de propriété intellectuelle (§2)
 

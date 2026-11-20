@@ -71,6 +71,17 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : 
 - **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
 
+### 3.6 Le rival
+Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
+
+- **Son rôle** : il incarne **l'autre fin**. Le prof de capture reste l'ennemi commun et l'excès (tout lier) ; le rival veut seulement lier la légendaire ou la libérer. Il ne s'allie jamais au prof.
+- **Qui il est** : un enfant de l'île, sérieux, bosseur, un peu raide, humour sec. Il rêve de devenir gardien de sa confrérie. Pas noble, pas méprisant. Genre fixe.
+- **Sa confrérie** : celle du **type que le starter du joueur bat** (jamais le type fort contre lui). Son familier est le petit de son gardien, mais n'entend pas la légendaire.
+- **Son arc** : un duel par an, une amitié qui grandit. En année 5, son gardien s'éteint. Ensuite, il glisse **à l'inverse de la jauge de morale du joueur**, et le choix de l'année 7 le confirme. Sa bascule se voit dans son équipe (liées ou apprivoisées).
+- **Année 7** : le joueur et le rival battent le prof ensemble, puis leurs voies se séparent : duel contre le rival, puis la légendaire.
+- **Il ne meurt pas.** Fin douce-amère dans les deux cas.
+- **Année 1** : rencontre au port, sa répartition montrée en accéléré, l'enquête, puis le duel (#117).
+
 ---
 
 ## 4. Le joueur
@@ -388,7 +399,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
-- **Le rival** : personnalité, confrérie, arc.
 - **Bestiaire de l'année 1** : les 6 à 8 créatures, les 3 starters et les 3 gardiens de confrérie.
 - **Format de la cérémonie de répartition** (omikuji, esprit qui pose des questions…).
 - **Table des forces et faiblesses** des 8 types.

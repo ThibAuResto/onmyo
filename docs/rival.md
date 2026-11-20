@@ -1,0 +1,92 @@
+# Le rival
+
+> Décidé le 2026-11-20 (#18). Le résumé fait foi dans [GAME_DESIGN.md §3.6](../GAME_DESIGN.md#36-le-rival). Ce document donne le détail.
+> Nom et apparence **provisoires** : on les fixera avec les dialogues et le titre (#16), et avec le graphiste.
+
+## En une phrase
+Un enfant de l'île qui rêve de devenir gardien de sa confrérie. La faute des fondateurs lui prend son gardien, et il finit par choisir **l'autre fin** que le joueur.
+
+## Son rôle dans l'histoire
+
+Le rival et le prof de capture ne jouent pas le même rôle.
+
+| | Ce qu'il veut | Rôle |
+|---|---|---|
+| **Le prof de capture** | Lier **toutes** les créatures, pour toujours | L'ennemi commun, l'excès de la voie ténèbres. Aucune des deux fins ne lui donne raison. |
+| **Le rival** | Lier **seulement** la légendaire et devenir gardien, ou la libérer | **L'autre fin**, en chair et en os. Un enjeu personnel, pas une menace pour l'île. |
+
+Le rival ne s'allie **jamais** au prof.
+
+## Qui il est
+
+- **Enfant de l'île** : le joueur arrive d'ailleurs, le rival est né à Tsukikage-jima. Il connaît les légendes et les créatures, et il le montre.
+- **Sérieux, bosseur, un peu raide, humour sec.** Pas noble, pas riche, pas méprisant (§2).
+- **Son rêve** : devenir un jour le gardien de sa confrérie. C'est pour ça que la mort de son gardien, en année 5, le brise.
+- **Pourquoi il se mesure au joueur** : le joueur progresse vite. Le rival veut le dépasser, il ne le méprise pas.
+- **Genre fixe**, un seul personnage, un seul jeu de sprites.
+
+## Sa confrérie et son familier
+
+- **Il prend la confrérie du type que le starter du joueur bat** (triangle Feu > Forêt > Eau > Feu, §5.2) :
+
+  | Confrérie du joueur | Confrérie du rival |
+  |---|---|
+  | Ardemont (Feu) | Sylvegarde (Forêt) |
+  | Sylvegarde (Forêt) | Sagemer (Eau) |
+  | Sagemer (Eau) | Ardemont (Feu) |
+
+  Jamais le type fort contre le starter du joueur (ce serait Pokémon, §2). Dans le récit, c'est **son** choix, pas un calcul contre le joueur.
+- **Le gardien qui s'éteint en année 5** est donc celui du type que le starter du joueur bat.
+- **Son familier** est le petit de son gardien, comme celui du joueur. Il ressent la mort du pilier, mais **il n'entend pas la légendaire** : ça reste le lien du familier du joueur.
+
+## Son arc sur les 7 ans
+
+| Temps | Années | Le rival |
+|---|---|---|
+| **Ki** | 1 – 2 | Rencontre, rivalité, une amitié qui naît. Un duel par an. |
+| **Shō** | 3 – 4 | L'amitié grandit, la rivalité reste. De petits signes, neutres, de ce qu'il deviendra. |
+| **Ten** | 5 | Son gardien s'éteint. Deuil, colère contre l'école qui savait. Il doute de tout. |
+| **Ketsu** | 6 – 7 | Il glisse **à l'inverse de la jauge de morale du joueur**. Le choix de l'année 7 le confirme. |
+
+### La bascule
+- **Avant l'année 5**, sa voie n'est pas fixée : rien ne trahit la fin.
+- **À partir de l'année 5**, il prend peu à peu la voie inverse de celle du joueur, d'après la jauge de morale (§6). Chaque voie sort de la même blessure :
+  - **joueur lumière → rival ténèbres** : « plus jamais rien ne cassera ». Il veut lier la légendaire et devenir lui-même le gardien du sceau, son rêve devenu dur ;
+  - **joueur ténèbres → rival lumière** : « on a enchaîné une créature, et mon gardien en est mort ». Il veut la libérer, contre le joueur.
+- **On voit la bascule dans son équipe**, pas en redessinant son familier : plus de créatures liées, dont certaines passées Ténèbres (§5.2), côté ténèbres ; plus de créatures apprivoisées côté lumière. Son familier garde le même sprite.
+
+## Année 1 (détaillée)
+
+Elle suit [`story.md`](story.md), année 1.
+
+1. **Rencontre au port**, à l'arrivée du joueur sur l'île.
+2. **Sa cérémonie de répartition**, juste après celle du joueur, **montrée en accéléré** (format de la cérémonie : #20). Son gardien lui confie son familier.
+3. **Première pleine lune** : il enquête avec le joueur et ses amis.
+4. **Duel** (#117) : il veut régler l'affaire seul.
+5. Le reste de l'année : un rival respecté, pas un ennemi.
+
+## Années 2 à 7 (pistes)
+
+| Année | Le rival |
+|---|---|
+| 2 | L'enquête menée à deux. Duel de l'année. |
+| 3 | Duel de l'année. L'amitié grandit. |
+| 4 | Duel de l'année. Petits signes neutres. |
+| 5 | Son gardien s'éteint. Deuil et colère, il doute. |
+| 6 | Il glisse vers la voie inverse du joueur. |
+| 7 | Avec le joueur, il bat le prof. Puis la porte s'ouvre, leurs voies se séparent : **duel contre le rival**, puis la légendaire. |
+
+Le duel de chaque année tombe le plus souvent avant l'examen.
+
+## Après la fin
+- **Le rival ne meurt pas.** Il perd le duel de l'année 7, l'accepte et garde son respect pour le joueur.
+- **Une fin douce-amère** dans les deux cas : il a perdu son gardien et sa voie, pas son amitié.
+
+## Garde-fous de propriété intellectuelle (§2)
+- **Évité** : le rival blond et arrogant d'une maison rivale, l'héritier d'une famille noble (*Harry Potter*). Le rival qui choisit le type fort contre le starter du joueur, ou qui le vole (*Pokémon*).
+
+## Ce qui reste ouvert
+- **Nom, genre et apparence** : avec les dialogues (#16) et le graphiste.
+- **L'équipe du rival** à chaque duel : avec le bestiaire (#19) et le duel (#117).
+
+Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.
