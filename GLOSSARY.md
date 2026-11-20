@@ -26,8 +26,12 @@ L'une des 3 espèces dont un gardien est l'adulte et un shiki le jeune ; jamais 
 _À éviter_ : starter, espèce de départ
 
 **Rang** (`rank`) :
-Le niveau de danger d'une espèce, de 1 à 7 ; en année N, on approche les créatures de rang N ou moins.
+Le niveau de danger d'une espèce sauvage, de 1 à 7 ; en année N, on approche les créatures de rang N ou moins. Une espèce de confrérie n'a pas de rang.
 _À éviter_ : niveau, tier, classe
+
+**Yōkai égaré** (`lost yokai`) :
+La créature sauvage de rang 5, une nue, qui menace l'école à la fin de l'année 1 ; trop dangereuse pour être capturée cette année-là.
+_À éviter_ : boss, monstre final
 
 **Légendaire** (`legendary`) :
 La seule grande créature de la lune, hors rang, enchaînée sous l'académie.

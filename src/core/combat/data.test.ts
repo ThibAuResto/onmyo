@@ -8,6 +8,7 @@ import { Translator } from '../i18n/Translator';
 import { ATTACK_SLOTS } from '../ui/battleMenu';
 
 const isType = (id: string): boolean => Object.hasOwn(TYPES, id);
+const houseSpecies = () => Object.values(SPECIES).filter((s) => s.origin.kind === 'house');
 
 /** Checks the real combat data, so a typo shows up here, not mid-fight. */
 describe('combat data', () => {
@@ -63,9 +64,63 @@ describe('combat data', () => {
     }
   });
 
-  it('gives the shiki two attacks with two different gestures', () => {
-    const kinds = SPECIES[SHIKI].attacks.map((id) => ATTACKS[id].gesture.kind);
-    expect(new Set(kinds).size).toBe(2);
+  it('has the 6 species of year 1 (docs/bestiary.md)', () => {
+    const origins = Object.fromEntries(
+      Object.entries(SPECIES).map(([id, species]) => [id, species.origin]),
+    );
+    expect(origins).toEqual({
+      aobi: { kind: 'house' },
+      kawaro: { kind: 'house' },
+      takoro: { kind: 'house' },
+      hayute: { kind: 'wild', rank: 1 },
+      iwabe: { kind: 'wild', rank: 1 },
+      nue: { kind: 'wild', rank: 5 },
+    });
+    expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
+      'fire',
+      'water',
+      'forest',
+    ]);
+    expect([SPECIES.hayute, SPECIES.iwabe, SPECIES.nue].map((s) => s.type)).toEqual([
+      'wind',
+      'rock',
+      'darkness',
+    ]);
+  });
+
+  it('names each species in plain letters, the same in every language', () => {
+    // An invented name, not a text key; the pixel font has no macron.
+    for (const species of Object.values(SPECIES)) expect(species.name).toMatch(/^[A-Z][a-z]+$/);
+  });
+
+  it('gives each species attacks of its own type', () => {
+    for (const species of Object.values(SPECIES)) {
+      for (const id of species.attacks) expect(ATTACKS[id].type).toBe(species.type);
+    }
+  });
+
+  it('gives every house species, so any shiki, two attacks with two different gestures', () => {
+    for (const species of houseSpecies()) {
+      const kinds = species.attacks.map((id) => ATTACKS[id].gesture.kind);
+      expect(new Set(kinds).size, species.name).toBe(2);
+    }
+    expect(SPECIES[SHIKI].origin.kind).toBe('house');
+  });
+
+  it('keeps the house species fair to each other', () => {
+    const [first, ...others] = houseSpecies().map((s) => ({
+      hp: s.hp,
+      attackAndDefense: s.attack + s.defense,
+      power: s.attacks.reduce((sum, id) => sum + ATTACKS[id].power, 0),
+    }));
+    for (const other of others) expect(other).toEqual(first);
+  });
+
+  it('makes the wild creatures of rank 1 weaker than a shiki, and the lost yokai stronger', () => {
+    const shiki = SPECIES[SHIKI];
+    for (const wild of [SPECIES.hayute, SPECIES.iwabe]) expect(wild.hp).toBeLessThan(shiki.hp);
+    expect(SPECIES.nue.hp).toBeGreaterThan(shiki.hp);
+    expect(SPECIES.nue.attack).toBeGreaterThan(shiki.attack);
   });
 
   it('puts every timing target inside its gesture', () => {

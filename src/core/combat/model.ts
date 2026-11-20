@@ -46,6 +46,15 @@ export interface SpeciesDef {
   readonly attacks: readonly string[];
 }
 
+/** Danger rank (GAME_DESIGN.md §3.2): in year N, the player may approach rank N or less. */
+export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/**
+ * Where a species comes from (GLOSSARY.md). A house species gives its young as
+ * shiki and is never wild, so it has no rank; a wild one always has a rank.
+ */
+export type Origin = { readonly kind: 'house' } | { readonly kind: 'wild'; readonly rank: Rank };
+
 /** Each type, and the types it is strong against. Any pair not listed is neutral. */
 export type TypeChart = Readonly<Record<string, readonly string[]>>;
 

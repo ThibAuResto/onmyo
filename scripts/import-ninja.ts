@@ -29,6 +29,9 @@ const FILES: Record<string, string> = {
   'kappa.png': 'Actor/Monster/KappaGreen/SpriteSheet.png',
   'master.png': 'Actor/Character/Master/SpriteSheet.png',
   'bamboo.png': 'Actor/Monster/Bamboo/SpriteSheet.png',
+  'racoon.png': 'Actor/Monster/GoldRacoon/SpriteSheet.png',
+  'mole.png': 'Actor/Monster/Mole2/Mole2.png',
+  'beast.png': 'Actor/Monster/Beast2/Beast2.png',
 };
 
 if (!existsSync(PACK)) {

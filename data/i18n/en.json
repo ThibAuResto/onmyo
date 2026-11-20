@@ -22,9 +22,16 @@
     "darkness": "Darkness"
   },
   "attack": {
+    "wispDance": "Wisp Dance",
+    "cinderLeap": "Cinder Leap",
     "waterJet": "Water Jet",
-    "shellBash": "Shell Bash",
-    "bambooLash": "Bamboo Lash"
+    "flashFlood": "Flash Flood",
+    "bambooLash": "Bamboo Lash",
+    "rootGrip": "Root Grip",
+    "galeDash": "Gale Dash",
+    "rockShove": "Rock Shove",
+    "nightCry": "Night Cry",
+    "blackCloud": "Black Cloud"
   },
   "spell": {
     "tame": "Tame",

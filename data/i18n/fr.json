@@ -22,9 +22,16 @@
     "darkness": "Ténèbres"
   },
   "attack": {
+    "wispDance": "Danse des lueurs",
+    "cinderLeap": "Saut de braise",
     "waterJet": "Jet d'eau",
-    "shellBash": "Coup de carapace",
-    "bambooLash": "Fouet de bambou"
+    "flashFlood": "Crue soudaine",
+    "bambooLash": "Fouet de bambou",
+    "rootGrip": "Prise des racines",
+    "galeDash": "Rafale filante",
+    "rockShove": "Poussée de roche",
+    "nightCry": "Cri nocturne",
+    "blackCloud": "Nuage noir"
   },
   "spell": {
     "tame": "Apprivoiser",

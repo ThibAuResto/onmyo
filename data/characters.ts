@@ -7,6 +7,10 @@ export const SHEETS = {
   kappa: 'assets/ninja/kappa.png',
   master: 'assets/ninja/master.png',
   bamboo: 'assets/ninja/bamboo.png',
+  /** Stand-ins for Hayute, Iwabe and the lost yokai, until the artist's (#114). */
+  racoon: 'assets/ninja/racoon.png',
+  mole: 'assets/ninja/mole.png',
+  beast: 'assets/ninja/beast.png',
   /** AI art spike (#12): one front view repeated over the 4×4 layout (`bun run art:clean`). */
   fox: 'assets/ai/fox.png',
 } as const;

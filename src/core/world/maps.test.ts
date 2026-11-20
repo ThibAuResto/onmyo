@@ -5,7 +5,7 @@ import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
-import { isSpeciesId } from '../../../data/combat/creatures';
+import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
 import { COLLIDING, placePatch, TILE_COUNT } from '../art/tiles';
 import { doorAt, npcAt, parseDoors, parseNpcs, parseSpawns, parseWilds, tilesOf } from './zone';
@@ -123,6 +123,13 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, species } of wilds) {
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
+      // A house species is never wild; every zone is year 1 so far (GAME_DESIGN.md §3.2).
+      if (isSpeciesId(species)) {
+        expect(SPECIES[species].origin, `wild "${name}" of a rank 1 species`).toEqual({
+          kind: 'wild',
+          rank: 1,
+        });
+      }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
       expect(doorAt(doors, tile), `wild "${name}" on a door`).toBeNull();
       expect(npcAt(npcs, tile), `wild "${name}" on an NPC`).toBeNull();
