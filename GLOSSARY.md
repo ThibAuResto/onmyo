@@ -60,5 +60,13 @@ L'appui bien timé pendant l'attaque adverse, qui réduit les dégâts reçus.
 _À éviter_ : blocage, esquive, garde
 
 **Efficacité** (`effectiveness`) :
-Le multiplicateur d'un type d'attaque contre le type d'une créature : très efficace, neutre ou peu efficace.
-_À éviter_ : faiblesse, résistance (pour le multiplicateur lui-même)
+Le multiplicateur d'un type d'attaque contre le type d'une créature : efficace ou peu efficace, sinon sans effet sur les dégâts.
+_À éviter_ : très efficace, super efficace, faiblesse, résistance (pour le multiplicateur lui-même)
+
+**Cercle de la nature** (`nature circle`) :
+Les 5 types Feu, Eau, Forêt, Vent et Roche, liés en pentagramme : chaque paire a un vainqueur.
+_À éviter_ : éléments, cercle élémentaire
+
+**Cercle de l'âme** (`soul circle`) :
+Les 3 types Esprit, Lumière et Ténèbres, liés en cycle ; neutres face au cercle de la nature.
+_À éviter_ : types spéciaux, types magiques

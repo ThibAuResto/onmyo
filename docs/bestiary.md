@@ -1,7 +1,7 @@
 # Bestiaire
 
 > Décidé le 2026-11-20 (#19). Le résumé fait foi dans [GAME_DESIGN.md §5.5](../GAME_DESIGN.md#55-bestiaire). Ce document donne le détail.
-> Les **stats et les attaques** se fixent avec les données, dans #114. La **table des types** reste à #21. Les **dessins** sont au graphiste (§9.2) : les fiches ci-dessous sont des brèves en texte, pas des designs.
+> Les **stats et les attaques** se fixent avec les données, dans #114. La **table des types** est dans [`types.md`](types.md) (#21). Les **dessins** sont au graphiste (§9.2) : les fiches ci-dessous sont des brèves en texte, pas des designs.
 
 ## En une phrase
 28 espèces sur les 7 ans, tout compris. Trois espèces de confrérie, dont le joueur et le rival reçoivent un jeune. Peu de captures par an, donc chaque créature compte et l'histoire porte le jeu.
@@ -93,7 +93,6 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 
 ## Ce qui reste ouvert
 - **Stats et attaques** de chaque espèce (#114).
-- **Table des types** (#21).
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
 - **Les 21 sauvages** des années 2 à 7.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.

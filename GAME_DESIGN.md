@@ -132,7 +132,11 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 | 光 | Lumière | Light | Lié à la morale |
 | 闇 | Ténèbres | Darkness | Lié à la morale. Une créature liée par sortilège peut basculer en Ténèbres. |
 
-La table complète des forces et faiblesses reste à définir.
+**Table des forces et faiblesses** (décidée le 2026-11-20, #21). Détail, table complète et moyens de retenir : [`docs/types.md`](docs/types.md).
+- **Deux cercles, neutres entre eux.** La **nature** (Feu, Eau, Forêt, Vent, Roche) se dessine en pentagramme, le sceau de l'onmyōdō : chaque type en bat 2 et perd contre 2. L'**âme** (Esprit, Lumière, Ténèbres) tourne en cycle, d'après le mythe d'Iwato : Ténèbres > Lumière > Esprit > Ténèbres.
+- **Nature** : Feu > Forêt > Eau > Feu (le triangle), Roche > Eau, Roche > Forêt, Feu > Roche, Vent > Feu, Vent > Roche, Forêt > Vent, Eau > Vent.
+- **Efficace ×1,5, peu efficace ×⅔**, neutre ×1. Pas d'immunité, pas de résistance au même type.
+- **Équité** : aucun type de shiki n'a d'avantage sur un autre face aux sauvages de l'année 1 ni face au yōkai égaré.
 
 ### 5.3 Rencontres
 - **Les créatures sauvages sont visibles sur la carte** (décidé au #15). On les voit, on les approche, et le combat se lance au contact. Pas de rencontres aléatoires dans les herbes (#114).
@@ -410,7 +414,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
-- **Table des forces et faiblesses** des 8 types.
 - **Liste des sorts**, avec leurs incantations.
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
 - **Rendu exact des badges de type.**

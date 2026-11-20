@@ -81,8 +81,9 @@ export const SHIKI: SpeciesId = 'kawaro';
 export const COMBAT_RULES: CombatRules = {
   amplify: 1.5,
   parry: 0.5,
-  strong: 2,
-  weak: 0.5,
+  /** As much as a landed gesture (amplify); weak is its inverse, so the two cancel out. */
+  strong: 1.5,
+  weak: 2 / 3,
   spread: 0.15,
   parryGesture: { kind: 'tap', durationMs: 1400, targetMs: 1000, toleranceMs: 110 },
 };
