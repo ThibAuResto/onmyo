@@ -70,3 +70,29 @@ _À éviter_ : éléments, cercle élémentaire
 **Cercle de l'âme** (`soul circle`) :
 Les 3 types Esprit, Lumière et Ténèbres, liés en cycle ; neutres face au cercle de la nature.
 _À éviter_ : types spéciaux, types magiques
+
+## Magie
+
+**Sort** (`spell`) :
+Une magie que le sorcier écrit au pinceau sur un ofuda puis lance ; il s'apprend en cours. Soit de soutien, soit d'exploration.
+_À éviter_ : sortilège (pour le sort lui-même), formule, magie, pouvoir
+
+**Sort de soutien** (`support spell`) :
+Un sort lancé en combat à la place d'une attaque : capture, soin, protection.
+_À éviter_ : objet, item, sort de combat
+
+**Sort de capture** (`capture spell`) :
+L'un des deux sorts de soutien qui capturent : Apprivoiser (lumière) ou Lier (ténèbres).
+_À éviter_ : pokéball, sort de piège
+
+**Sort d'exploration** (`exploration spell`) :
+Un sort lancé sur la carte, qui ouvre un lieu ou un passage.
+_À éviter_ : CS, sort de baguette, sort de terrain
+
+**Incantation** (`incantation`) :
+Le mot japonais court dit et affiché au lancement d'un sort, le même dans toutes les langues.
+_À éviter_ : formule, mot magique, nom du sort
+
+**Parchemin** (`scroll`) :
+Un objet qui apprend une attaque à une créature ; ce n'est pas un sort.
+_À éviter_ : CT, TM, manuel

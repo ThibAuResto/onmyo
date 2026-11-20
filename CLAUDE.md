@@ -43,6 +43,7 @@ Concrètement :
 - **Il veut ajouter une fonctionnalité qui n'est dans aucun jalon** (multijoueur, nouvelle région, skins…) → rappelle le jalon en cours et propose `/idea`.
 - **Plus de ~10 issues `idea` non triées**, ou plus d'une semaine sans tri → propose le tri en début de session.
 - **Session sans issue** (« on code juste un truc ») → propose d'abord `/task-start`.
+- **Il écrit que la PR est mergée** → dis-lui avec quelle issue continuer : une issue ouverte du jalon en cours, dont les dépendances sont mergées, la plus prioritaire ou celle qui en débloque le plus, avec la raison en une phrase. Propose `/task-start <n°>`.
 - Reste bref et sans sermon : une phrase de rappel, une proposition, puis tu suis sa décision.
 
 ## Règles de travail (détail)

@@ -65,7 +65,7 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
 2. **La porte scellée.** Sous l'académie, une porte interdite « jusqu'au rang 7 ». On la voit tous les jours. Les élèves en font des rumeurs.
 3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé.
 4. **Première pleine lune** : les créatures de la zone de l'année 1 s'agitent. Le joueur enquête avec ses amis et le rival.
-5. **Un cours de sortilège** donne la Lumière (sort d'exploration, §8) : elle ouvre les lieux sombres de l'enquête.
+5. **L'enquête de nuit**, à la lanterne : elle mène aux lieux sombres de la zone. Pas de sort d'exploration en année 1 (§8, [`spells.md`](spells.md)).
 6. **Duel contre le rival** (#117), qui veut régler l'affaire seul.
 7. **Climax, à une nouvelle pleine lune** : un **yōkai égaré**, d'un rang bien trop haut pour l'année 1, rôde. On **ne peut pas le capturer** (§3.2). Deux choix, qui font bouger la morale :
    - l'**apaiser** (lumière) : il repart de lui-même ;
