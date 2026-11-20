@@ -6,6 +6,7 @@ import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
 import { ATTACK_SLOTS } from '../ui/battleMenu';
+import { damage, effectiveness } from './damage';
 
 const isType = (id: string): boolean => Object.hasOwn(TYPES, id);
 const houseSpecies = () => Object.values(SPECIES).filter((s) => s.origin.kind === 'house');
@@ -74,14 +75,14 @@ describe('combat data', () => {
       takoro: { kind: 'house' },
       hayute: { kind: 'wild', rank: 1 },
       iwabe: { kind: 'wild', rank: 1 },
-      nue: { kind: 'wild', rank: 5 },
+      kuromoya: { kind: 'wild', rank: 5 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',
       'water',
       'forest',
     ]);
-    expect([SPECIES.hayute, SPECIES.iwabe, SPECIES.nue].map((s) => s.type)).toEqual([
+    expect([SPECIES.hayute, SPECIES.iwabe, SPECIES.kuromoya].map((s) => s.type)).toEqual([
       'wind',
       'rock',
       'darkness',
@@ -116,11 +117,43 @@ describe('combat data', () => {
     for (const other of others) expect(other).toEqual(first);
   });
 
+  it('lets any shiki outlast a wild creature of rank 1, with no gesture landed', () => {
+    type Fighter = (typeof SPECIES)[keyof typeof SPECIES];
+    // Plain hits of its strongest attack, full damage (no spread), until the other drops.
+    const hitsToDown = (from: Fighter, to: Fighter): number => {
+      const best = Math.max(
+        ...from.attacks.map((id) =>
+          damage(
+            {
+              power: ATTACKS[id].power,
+              attack: from.attack,
+              defense: to.defense,
+              effectiveness: effectiveness(ATTACKS[id].type, to.type, TYPE_CHART, COMBAT_RULES),
+              amplified: false,
+              parried: false,
+              roll: 0,
+            },
+            COMBAT_RULES,
+          ),
+        ),
+      );
+      return Math.ceil(to.hp / best);
+    };
+    for (const shiki of houseSpecies()) {
+      for (const wild of [SPECIES.hayute, SPECIES.iwabe]) {
+        // Strictly fewer hits: the shiki also strikes first, so a missed gesture or two still wins.
+        expect(hitsToDown(shiki, wild), `${shiki.name} vs ${wild.name}`).toBeLessThan(
+          hitsToDown(wild, shiki),
+        );
+      }
+    }
+  });
+
   it('makes the wild creatures of rank 1 weaker than a shiki, and the lost yokai stronger', () => {
     const shiki = SPECIES[SHIKI];
     for (const wild of [SPECIES.hayute, SPECIES.iwabe]) expect(wild.hp).toBeLessThan(shiki.hp);
-    expect(SPECIES.nue.hp).toBeGreaterThan(shiki.hp);
-    expect(SPECIES.nue.attack).toBeGreaterThan(shiki.attack);
+    expect(SPECIES.kuromoya.hp).toBeGreaterThan(shiki.hp);
+    expect(SPECIES.kuromoya.attack).toBeGreaterThan(shiki.attack);
   });
 
   it('puts every timing target inside its gesture', () => {

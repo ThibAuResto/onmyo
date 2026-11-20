@@ -139,14 +139,14 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - **Équité** : aucun type de shiki n'a d'avantage sur un autre face aux sauvages de l'année 1 ni face au yōkai égaré.
 
 ### 5.3 Rencontres
-- **Les créatures sauvages sont visibles sur la carte** (décidé au #15). On les voit, on les approche, et le combat se lance au contact. Pas de rencontres aléatoires dans les herbes (#114).
+- **Les créatures sauvages sont visibles sur la carte** (décidé au #15). On les voit, on les approche, et le combat se lance au contact : face à la créature, le joueur appuie sur Confirmer (précisé le 2026-11-20, #114). Pas de rencontres aléatoires dans les herbes.
 
 ### 5.4 Équipe
 - **4 créatures actives** maximum, shiki compris.
 - Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
 
 ### 5.5 Bestiaire
-Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques dans #114.
+Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques de l'année 1 : table du bestiaire (#114).
 
 - **28 espèces** sur les 7 ans, tout compris : 3 espèces de confrérie, le yōkai égaré, la légendaire et 23 sauvages (2 en année 1, puis 3 ou 4 par an).
 - **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).

@@ -92,8 +92,8 @@ export const SPECIES = {
     type: 'wind',
     origin: { kind: 'wild', rank: 1 },
     sheet: 'racoon',
-    hp: 28,
-    attack: 9,
+    hp: 26,
+    attack: 7,
     defense: 7,
     attacks: ['galeDash'],
   },
@@ -103,17 +103,17 @@ export const SPECIES = {
     type: 'rock',
     origin: { kind: 'wild', rank: 1 },
     sheet: 'mole',
-    hp: 34,
-    attack: 7,
-    defense: 11,
+    hp: 30,
+    attack: 6,
+    defense: 10,
     attacks: ['rockShove'],
   },
   /**
    * The lost yokai, the climax of year 1: a nue. Rank 5, far above year 1, so it
-   * cannot be captured then (§3.2). Its name is provisional, picked with the dialogues.
+   * cannot be captured then (§3.2). Its name is provisional, picked with the dialogues (not « Nue »: a Yo-kai Watch name).
    */
-  nue: {
-    name: 'Nue',
+  kuromoya: {
+    name: 'Kuromoya',
     type: 'darkness',
     origin: { kind: 'wild', rank: 5 },
     sheet: 'beast',

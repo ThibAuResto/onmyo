@@ -20,7 +20,10 @@ const typesOf = (kind: 'house' | 'wild'): TypeId[] =>
     .map((s) => s.type);
 /** The house species' types, so the three shiki types (GAME_DESIGN.md §4.1). */
 const SHIKI_TYPES = typesOf('house');
-/** What a shiki faces in year 1 (docs/bestiary.md): Hayute, Iwabe, and the lost yōkai. */
+/**
+ * What a shiki faces in year 1 (docs/bestiary.md): Hayute, Iwabe, and the lost yōkai.
+ * Every wild species in the data is from year 1 for now; filter by year once later ones land.
+ */
 const YEAR_ONE_FOES = typesOf('wild');
 
 describe('type chart', () => {
