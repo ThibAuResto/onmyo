@@ -49,6 +49,8 @@ Un merveilleux chaud, façon Ghibli, qui s'assombrit avec les années. La lune e
 ## Effets de magie
 Encre et papier : traits de pinceau, ofuda qui volent, étoile de Seimei tracée au sol. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
 
+Le sorcier lance ses sorts au **pinceau et à l'ofuda**, jamais à la baguette ([spells.md](spells.md), #22).
+
 ## Typographie
 
 | Usage | Police | Licence |

@@ -1,0 +1,66 @@
+# Sorts et incantations
+
+> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). Seule l'année 1 est ferme ; les années 2 à 7 sont des pistes.
+
+## L'outil : le pinceau et l'ofuda
+
+Le sorcier **écrit le sort au pinceau sur un ofuda**, puis le lance. Pas de baguette : le §2 la permet comme trope, mais on ne la prend pas. Le pinceau fait le même travail (on le tient, on trace le sort), il vient de l'onmyōdō et il colle à la direction artistique, encre et papier ([art-direction.md](art-direction.md)).
+
+## Trois familles
+
+| Famille | Où | Rôle | Équivalent Pokémon |
+|---|---|---|---|
+| **Sort de soutien** | En combat, à la place d'une attaque | Capture (apprivoiser, lier), soin, protection, sorts tactiques | Objets de combat |
+| **Sort d'exploration** | Sur la carte | Ouvrir un lieu ou un passage | CS |
+| **Parchemin** | Hors combat | Pas un sort : il apprend une attaque à une créature | CT |
+
+- **Coût** : aucun. Le prix d'un sort de soutien, c'est le tour perdu : il remplace une attaque. Le soin pourra être limité (une fois par combat, par exemple), réglage à fixer quand il arrive.
+- **Geste** : chaque sort de soutien a un geste, comme une attaque, pris parmi les gestes qui existent (appui, maintenir-relâcher, séquence). Réussi, il **renforce** le sort. La forme et les chiffres se décident dans #58.
+- **Apprentissage** : un cours par an, qui apporte ses sorts (§3.3). La capture s'apprend au premier cours de l'année 1 (§6, #60).
+
+## Les incantations
+
+Chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, dite et affichée au lancement, la même dans toutes les langues (§8). Règles :
+
+- un **vrai mot japonais court**, natif de préférence, de 2 à 4 syllabes ;
+- écrit en **romaji ASCII**, sans macron ni kanji (sinon il faut relancer `bun run fonts:subset`) ;
+- il **dit l'effet** (*akari*, la lumière) ;
+- **vérifié** avant d'entrer en jeu contre les noms d'attaques Pokémon (JP et EN), les formules Harry Potter, Yo-kai Watch et Naruto ;
+- pas de latin, pas de formule à rallonge.
+
+## Année 1 (ferme)
+
+Deux sorts, et rien d'autre. Ils sont enseignés ensemble au premier cours.
+
+| Sort (FR / EN) | Famille | Incantation | Sens | Effet |
+|---|---|---|---|---|
+| Apprivoiser / Tame | soutien (capture) | *Nagomi* | 和み, l'apaisement | Fait monter la confiance (§6) |
+| Lier / Bind | soutien (capture) | *Fuin* | 封印, le sceau | Capture une créature au tiers de ses PV (§6) |
+
+- **Le soin** passe par l'infirmerie ou le repos, pas par un sort.
+- **Pas de sort d'exploration** : l'enquête de nuit se fait à la lanterne (story.md, étape 5).
+- **Le yōkai égaré** (climax) : on l'**apaise** avec Apprivoiser, on le **refoule** avec Lier. Il n'est pas capturé, il repart ou il est renvoyé sous le sceau. Aucun sort neuf.
+
+## Années 2 à 7 (pistes, provisoires)
+
+| Année | Sort | Famille | Incantation (à vérifier) |
+|---|---|---|---|
+| 2 | Révéler : montre les traces cachées | exploration | à choisir |
+| 2 | Soin | soutien | *Iyashi* (Pokémon JP l'emploie dans des noms composés : à revoir) |
+| 3 | Lumière : un halo autour du joueur, pour les grottes quand le jeu s'assombrit (#45) | exploration | *Akari* |
+| 4 | Protection | soutien | *Mamori* (proche de *mamoru*, Abri dans Pokémon JP : à revoir) |
+| 5–6 | Sorts tactiques (révéler une faiblesse, ralentir), dissiper une barrière | soutien, exploration | à choisir |
+| 7 | **Le grand sort du sceau**, appris en cérémonie | à part | à choisir |
+
+**Le grand sort du sceau** : un sort, deux gestes, un par fin. Aux **ténèbres**, on **scelle** la légendaire et on devient gardien du sceau. À la **lumière**, on **dénoue** le sceau et on la libère. Le joueur choisit le geste au moment de la fin. Noms, incantations et scène viendront avec l'année 7.
+
+## Ce qu'on évite (§2)
+
+- Rien de Harry Potter : ni formule latine, ni sort interdit. La baguette, permise comme trope, n'est pas prise non plus.
+- Rien de Pokémon : aucun nom d'attaque repris, en japonais comme en anglais.
+- Le **kuji** (les neuf signes des mains) vient du Shugendō plus que de l'onmyōdō, et il évoque Naruto : on ne le prend pas. *Fuin* (封印) est un mot courant, mais Naruto l'emploie aussi : à garder en tête en choisissant les incantations suivantes.
+
+## Sources
+
+- L'onmyōdō historique : l'étoile de Seimei, la grille de Dōman, le pas rituel *henbai*, les ofuda ([Onmyōdō](https://en.wikipedia.org/wiki/Onmy%C5%8Dd%C5%8D), [Abe no Seimei](https://en.wikipedia.org/wiki/Abe_no_Seimei)).
+- Les sorts à geste : *Arx Fatalis* fait tracer des runes à la souris, mais la reconnaissance du dessin rate en combat. D'où des gestes courts au clavier (§7).

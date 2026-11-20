@@ -50,7 +50,7 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 
 ### 3.3 Vie à l'école
 - L'académie est le **hub** : amis, rival, professeurs.
-- Les **cours sont de courts événements scénarisés** qui **débloquent des mécaniques** : soins aux créatures → apprivoisement, potions → objets, sortilèges → sort d'exploration.
+- Les **cours sont de courts événements scénarisés** qui **débloquent des mécaniques** : soins aux créatures → apprivoisement, potions → objets, sortilèges → sort d'exploration (dès l'année 2, §8).
 - **Pas d'emploi du temps ni de calendrier à gérer.**
 
 ### 3.4 Ambition et découpage
@@ -198,13 +198,20 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 ## 8. Magie du sorcier
 
+Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des années 2 à 7 : [`docs/spells.md`](docs/spells.md).
+
+- **L'outil** : le sorcier **écrit le sort au pinceau sur un ofuda**, puis le lance. Pas de baguette (permise au §2, mais pas retenue).
+
 | Équivalent Pokémon | Dans onmyo | Rôle |
 |---|---|---|
-| **CS** | **Sorts de baguette** | Ouvrir l'exploration (lumière dans une grotte, lévitation, dissiper une barrière). Appris en cours. |
-| **CT** | **Parchemins** | Apprendre une attaque à une créature |
-| Objets de combat | **Sorts de soutien** | Capture, soin, protection (§7) |
+| **CS** | **Sorts d'exploration** | Sur la carte : ouvrir un lieu (révéler des traces, lumière dans une grotte, dissiper une barrière). Appris en cours. |
+| **CT** | **Parchemins** | Pas un sort : apprendre une attaque à une créature |
+| Objets de combat | **Sorts de soutien** | En combat, à la place d'une attaque : capture, soin, protection, sorts tactiques (§7) |
 
-**Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus (*Lueur* / *Glow*) et une **courte incantation d'inspiration japonaise**, prononcée et affichée au lancement (« *Akari !* »). L'incantation est identique dans toutes les langues, comme une formule magique.
+- **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (détail dans #58).
+- **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
+- **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
+- **Pistes** : Révéler et Soin en année 2, Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
 
 ---
 
@@ -404,7 +411,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **2 créatures sauvages de rang 1**, les 3 espèces de confrérie et le yōkai égaré (§5.5).
 - Apprivoiser et lier par sortilège, jauge de morale.
 - Au moins un cours, qui débloque une mécanique. Le premier enseigne la capture (§6).
-- Un sort d'exploration (CS, la lumière).
+- Pas de sort d'exploration : il arrive en année 2 (§8, #22).
 - Le duel contre le rival.
 - L'examen de fin d'année et la mini-conclusion.
 
@@ -414,7 +421,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
-- **Liste des sorts**, avec leurs incantations.
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
 - **Rendu exact des badges de type.**
 - **Rangement des créatures hors équipe.**
