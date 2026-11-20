@@ -111,7 +111,8 @@ describe('combat data', () => {
   it('keeps the house species fair to each other', () => {
     const [first, ...others] = houseSpecies().map((s) => ({
       hp: s.hp,
-      attackAndDefense: s.attack + s.defense,
+      attack: s.attack,
+      defense: s.defense,
       power: s.attacks.reduce((sum, id) => sum + ATTACKS[id].power, 0),
     }));
     for (const other of others) expect(other).toEqual(first);

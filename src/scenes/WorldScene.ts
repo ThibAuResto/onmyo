@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
+import { BATTLE_ONLY_SHEETS, isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
 import { SHIKI, isSpeciesId, SPECIES } from '../../data/combat/creatures';
 import { isDialogueId } from '../../data/dialogues';
 import {
@@ -136,7 +136,7 @@ export class WorldScene extends Phaser.Scene {
       if (!this.textures.exists(name)) this.load.image(name, tilesetUrl(name));
     }
     for (const [key, url] of Object.entries(SHEETS)) {
-      if (!this.textures.exists(key)) {
+      if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
         this.load.spritesheet(key, url, { frameWidth: TILE, frameHeight: TILE });
       }
     }

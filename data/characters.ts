@@ -17,6 +17,9 @@ export const SHEETS = {
 
 export type SheetKey = keyof typeof SHEETS;
 
+/** Sheets never drawn on a map, only in battle: the world scene skips them (the map test checks it). */
+export const BATTLE_ONLY_SHEETS: ReadonlySet<SheetKey> = new Set(['beast']);
+
 export function isSheetKey(value: string): value is SheetKey {
   return Object.hasOwn(SHEETS, value);
 }

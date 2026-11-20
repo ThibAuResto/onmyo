@@ -49,7 +49,7 @@ type Species = SpeciesDef & {
 /**
  * The species of year 1 (docs/bestiary.md, #114), by id. A wild creature in
  * Tiled names one with its `species` property. Sheets are provisional (§9.2).
- * The three house species stay fair to each other: same HP, same attack plus
+ * The three house species stay fair to each other: same HP, attack and
  * defense, same total power (the data test checks it).
  */
 export const SPECIES = {
@@ -60,8 +60,8 @@ export const SPECIES = {
     origin: { kind: 'house' },
     sheet: 'fox',
     hp: 40,
-    attack: 12,
-    defense: 8,
+    attack: 10,
+    defense: 10,
     attacks: ['wispDance', 'cinderLeap'],
   },
   /** Water, Sagemer. */
@@ -82,8 +82,8 @@ export const SPECIES = {
     origin: { kind: 'house' },
     sheet: 'bamboo',
     hp: 40,
-    attack: 8,
-    defense: 12,
+    attack: 10,
+    defense: 10,
     attacks: ['bambooLash', 'rootGrip'],
   },
   /** Wind, rank 1: the gust weasel, after the kamaitachi. Quick, frail. */

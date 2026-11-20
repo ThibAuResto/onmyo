@@ -33,7 +33,7 @@ Le gardien de chaque confrérie (pilier du sceau, [`story.md`](story.md)) confie
 - **Le jeune** : un petit renard entouré de **flammes bleues qui flottent** autour de lui, détachées du corps. Motifs de masque de renard et d'ofuda. Son nom dit sa couleur : *ao* (bleu) et *bi* (feu).
 - **Le gardien** : un **renard d'Inari**, comme une statue de sanctuaire devenue vivante, un joyau ou une clé dans la gueule.
 - **Interdits** (trop proche de Pokémon) : pas de queue en flamme, pas de flammes orange qui sortent du corps, **jamais 9 queues**, pas de renard à grandes oreilles du désert.
-- **Note** : c'est la créature du spike IA (#12), à retravailler par le graphiste. Elle passe d'Esprit à Feu.
+- **Note** : c'est la créature du spike IA (#12), à retravailler par le graphiste. Elle est passée d'Esprit à Feu (#114).
 
 ### Kawaro — 水 Eau — Sagemer
 - **Folklore** : le *kappa*, l'esprit des rivières, avec sa coupelle d'eau sur la tête, poli et rusé.
@@ -93,13 +93,13 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 
 ## Stats de l'année 1
 
-Fixées dans #114, réglage provisoire. Chaque espèce frappe avec son propre type. Les trois espèces de confrérie restent équitables : mêmes PV, même attaque + défense, même puissance totale (un test le vérifie).
+Fixées dans #114, réglage provisoire. Chaque espèce frappe avec son propre type. Les trois espèces de confrérie restent équitables : mêmes PV, même attaque, même défense, même puissance totale : face à un même adversaire, chaque shiki tient le même nombre de coups (un test le vérifie).
 
 | Espèce | Rang | PV | Attaque | Défense | Attaques |
 |---|---|---|---|---|---|
-| Aobi | confrérie | 40 | 12 | 8 | Danse des lueurs, Saut de braise |
+| Aobi | confrérie | 40 | 10 | 10 | Danse des lueurs, Saut de braise |
 | Kawaro | confrérie | 40 | 10 | 10 | Jet d'eau, Crue soudaine |
-| Takoro | confrérie | 40 | 8 | 12 | Fouet de bambou, Prise des racines |
+| Takoro | confrérie | 40 | 10 | 10 | Fouet de bambou, Prise des racines |
 | Hayute | 1 | 26 | 7 | 7 | Rafale filante |
 | Iwabe | 1 | 30 | 6 | 10 | Poussée de roche |
 | Kuromoya (provisoire) | 5 | 90 | 16 | 14 | Cri nocturne, Nuage noir |

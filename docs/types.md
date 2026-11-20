@@ -85,7 +85,7 @@ Ligne = type de l'attaque, colonne = type de la créature touchée. ▲ efficace
 | Eau | ▲ | ▽ | · |
 | Forêt | ▲ | ▽ | · |
 
-Chaque shiki bat une des deux sauvages, perd contre l'autre, et reste neutre contre le yōkai égaré. La règle ne compte que le type des espèces : les attaques et leurs types se fixent dans #114, qui devra garder l'équilibre.
+Chaque shiki bat une des deux sauvages, perd contre l'autre, et reste neutre contre le yōkai égaré. La règle ne compte que le type des espèces : les attaques et leurs stats sont fixées dans #114 (table du [bestiaire](bestiary.md)), et un test vérifie que chaque shiki bat les deux sauvages de rang 1.
 
 ## Ce qu'on évite (§2)
 
