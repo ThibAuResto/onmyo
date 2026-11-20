@@ -90,7 +90,8 @@ Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md
 - Personnage plutôt muet, mais avec des **choix de réponses dans les dialogues clés**, qui pèsent sur la morale.
 
 ### 4.1 Répartition et confréries
-- À l'arrivée, une **cérémonie de répartition propre à l'univers** (un tirage d'omikuji au sanctuaire de l'école, ou un esprit qui pose des questions ; format à fixer) **recommande** une confrérie selon les réponses du joueur.
+- À l'arrivée, une **cérémonie de répartition propre à l'univers** **recommande** une confrérie selon les actes du joueur. Décidée le 2026-11-20 (#20), détail : [`docs/ceremony.md`](docs/ceremony.md).
+  - La nuit de l'arrivée, au sanctuaire de l'école, le joueur fait **trois petits actes** en chemin, sans savoir qu'ils comptent. Un **omikuji** (pas du hasard) écrit la confrérie que ses actes ont montrée. Puis il **marche vers le gardien de son choix**, devant les 3 gardiens. La cérémonie ne touche pas la morale.
 - **Le joueur garde le dernier mot** et peut choisir une autre confrérie.
 - **La confrérie détermine le starter** : sa créature gardienne confie un jeune au joueur.
 
@@ -400,7 +401,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
 - **Bestiaire de l'année 1** : les 6 à 8 créatures, les 3 starters et les 3 gardiens de confrérie.
-- **Format de la cérémonie de répartition** (omikuji, esprit qui pose des questions…).
 - **Table des forces et faiblesses** des 8 types.
 - **Liste des sorts**, avec leurs incantations.
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
