@@ -25,7 +25,7 @@ export const TYPES = {
 export type TypeId = keyof typeof TYPES;
 
 /**
- * Provisional: only the starters' triangle, every other pair neutral.
+ * Provisional: only the house species' triangle, every other pair neutral.
  * The full chart is still to be designed (GAME_DESIGN.md §5.2).
  */
 export const TYPE_CHART: TypeChart = {

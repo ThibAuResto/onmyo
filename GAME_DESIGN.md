@@ -1,6 +1,6 @@
 # `onmyo` — Document de game design
 
-> Nom de code : **onmyo** (陰陽, *on'myō* — l'équilibre ombre/lumière, l'art des sorciers japonais qui lient des esprits-familiers).
+> Nom de code : **onmyo** (陰陽, *on'myō* — l'équilibre ombre/lumière, l'art des sorciers japonais qui lient des esprits, les shiki).
 > Titre définitif : à décider plus tard.
 > Statut : décisions de conception validées le 2026-11-16. Prochaine étape : **Jalon 0**.
 
@@ -64,7 +64,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : 
 - **Le cœur** : les fondateurs ont bâti l'académie en **liant de force une grande créature de la lune**, la légendaire. L'école cache cette faute. Le sceau craque, et les créatures de l'île se **révoltent**, de plus en plus chaque année.
 - **La mécanique rejoue l'histoire** : lier, c'est refaire le geste des fondateurs ; apprivoiser, c'est remplacer le sceau par la confiance (§6).
 - **L'antagoniste** : le **prof de capture**, sympathique dès l'année 1, qui veut tout lier pour « sauver » l'île. Révélé en année 5.
-- **Le joueur** est un élève ordinaire, sans prophétie. **Son familier entend la légendaire.**
+- **Le joueur** est un élève ordinaire, sans prophétie. **Son shiki entend la légendaire.**
 - **Les 3 gardiens de confrérie** sont les piliers du sceau. Celui du rival s'éteint en année 5.
 - **Forme** : kishōtenketsu. Début (années 1–2), développement (3–4), retournement (5), fin (6–7). Chaque année suit la même boucle, apporte une vraie nouveauté et livre un fragment du secret.
 - **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
@@ -76,7 +76,7 @@ Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md
 
 - **Son rôle** : il incarne **l'autre fin**. Le prof de capture reste l'ennemi commun et l'excès (tout lier) ; le rival veut seulement lier la légendaire ou la libérer. Il ne s'allie jamais au prof.
 - **Qui il est** : un enfant de l'île, sérieux, bosseur, un peu raide, humour sec. Il rêve de devenir gardien de sa confrérie. Pas noble, pas méprisant. Genre fixe.
-- **Sa confrérie** : celle du **type que le starter du joueur bat** (jamais le type fort contre lui). Son familier est le petit de son gardien, mais n'entend pas la légendaire.
+- **Sa confrérie** : celle du **type que le shiki du joueur bat** (jamais le type fort contre lui). Son shiki est le petit de son gardien, mais n'entend pas la légendaire.
 - **Son arc** : un duel par an, une amitié qui grandit. En année 5, son gardien s'éteint. Ensuite, il glisse **à l'inverse de la jauge de morale du joueur**, et le choix de l'année 7 le confirme. Sa bascule se voit dans son équipe (liées ou apprivoisées).
 - **Année 7** : le joueur et le rival battent le prof ensemble, puis leurs voies se séparent : duel contre le rival, puis la légendaire.
 - **Il ne meurt pas.** Fin douce-amère dans les deux cas.
@@ -93,9 +93,9 @@ Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md
 - À l'arrivée, une **cérémonie de répartition propre à l'univers** **recommande** une confrérie selon les actes du joueur. Décidée le 2026-11-20 (#20), détail : [`docs/ceremony.md`](docs/ceremony.md).
   - La nuit de l'arrivée, au sanctuaire de l'école, le joueur fait **trois petits actes** en chemin, sans savoir qu'ils comptent. Un **omikuji** (pas du hasard) écrit la confrérie que ses actes ont montrée. Puis il **marche vers le gardien de son choix**, devant les 3 gardiens. La cérémonie ne touche pas la morale.
 - **Le joueur garde le dernier mot** et peut choisir une autre confrérie.
-- **La confrérie détermine le starter** : sa créature gardienne confie un jeune au joueur.
+- **La confrérie détermine le shiki** : sa créature gardienne confie un jeune au joueur.
 
-| Confrérie | Construction | Valeur | Type du starter |
+| Confrérie | Construction | Valeur | Type du shiki |
 |---|---|---|---|
 | **Ardemont** | *ardent* + *mont* | Courage, volonté | 🔥 Feu |
 | **Sagemer** | *sage* + *mer* | Intelligence, écoute | 💧 Eau |
@@ -103,8 +103,8 @@ Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md
 
 Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** est d'une autre confrérie.
 
-### 4.2 Le familier
-- **Le starter est le familier lié** du joueur.
+### 4.2 Le shiki
+- **Le shiki est la créature liée** au joueur : le jeune d'un gardien.
 - Il **suit le joueur sur la carte**.
 - On ne peut **ni le relâcher ni le corrompre**.
 - Il évolue avec l'histoire et **réagit aux choix moraux**.
@@ -123,9 +123,9 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 
 | Kanji | FR | EN | Rôle |
 |---|---|---|---|
-| 火 | Feu | Fire | Triangle des starters |
-| 水 | Eau | Water | Triangle des starters |
-| 森 | Forêt | Forest | Triangle des starters |
+| 火 | Feu | Fire | Triangle des espèces de confrérie |
+| 水 | Eau | Water | Triangle des espèces de confrérie |
+| 森 | Forêt | Forest | Triangle des espèces de confrérie |
 | 風 | Vent | Wind | |
 | 岩 | Roche | Rock | |
 | 霊 | Esprit | Spirit | Yōkai, fantômes, kami |
@@ -138,7 +138,7 @@ La table complète des forces et faiblesses reste à définir.
 - **Les créatures sauvages sont visibles sur la carte** (décidé au #15). On les voit, on les approche, et le combat se lance au contact. Pas de rencontres aléatoires dans les herbes (#114).
 
 ### 5.4 Équipe
-- **4 créatures actives** maximum, familier compris.
+- **4 créatures actives** maximum, shiki compris.
 - Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
 
 ### 5.5 Bestiaire
@@ -146,7 +146,7 @@ Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/best
 
 - **28 espèces** sur les 7 ans, tout compris : 3 espèces de confrérie, le yōkai égaré, la légendaire et 23 sauvages (2 en année 1, puis 3 ou 4 par an).
 - **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).
-- **Pas d'évolution de forme** : le shiki (ex-« familier », glossaire) gagne des attaques, pas un nouveau sprite. Les sauvages n'évoluent pas.
+- **Pas d'évolution de forme** : le shiki (glossaire) gagne des attaques, pas un nouveau sprite. Les sauvages n'évoluent pas.
 - **Année 1** : **Hayute** (Vent, rang 1, d'après le kamaitachi) et **Iwabe** (Roche, rang 1, d'après la légende du nurikabe). Le **yōkai égaré** est une nue, Ténèbres, rang 5.
 - **La légendaire** est Lumière, hors classe. Nom et apparence plus tard.
 - **Garde-fous** : folklore d'avant 1900, noms inventés, rien de calqué sur Pokémon (ni renard de feu à queue en flamme, ni tortue d'eau, ni dino-plante).
@@ -259,8 +259,8 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
 
 **Combat**
-- **Fiches** : la créature sauvage en haut à gauche, le familier à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le familier. Pas d'étiquette « Sauvage » : tous les combats sont contre une créature sauvage, elle n'apprendrait rien (#134).
-- **Créatures** : placées autour des fiches pour que rien ne les cache. La sauvage se tient juste au-dessus de la fiche du familier. Le familier, vu de dos, se tient sous la fiche de la sauvage, et la bande peut cacher le bas de son sprite : 10 % quand il y a la place, 25 % au plus sur l'interface la plus étroite (480 px).
+- **Fiches** : la créature sauvage en haut à gauche, le shiki à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le shiki. Pas d'étiquette « Sauvage » : tous les combats sont contre une créature sauvage, elle n'apprendrait rien (#134).
+- **Créatures** : placées autour des fiches pour que rien ne les cache. La sauvage se tient juste au-dessus de la fiche du shiki. Le shiki, vu de dos, se tient sous la fiche de la sauvage, et la bande peut cacher le bas de son sprite : 10 % quand il y a la place, 25 % au plus sur l'interface la plus étroite (480 px).
 - **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Le mot « Confiance », trois cases remplies en or de lune `#e0b04a`, puis « 1/3 ». La première case se remplit dès le premier sort, la dernière seulement à la capture.
 - **Bande du bas** (décidée le 2026-11-19, #134), une bande d'ofuda comme celle du dialogue, haute de 124 px dans le menu (12 px du bas). En haut, une ligne de message ; dessous, sur toute la largeur, la grille des attaques puis la colonne des sorts. La maquette mettait le message à gauche et le menu à droite, sur 108 px : à 480 px de large, il ne restait que 46 px au message. Hors du menu, la bande redescend à 84 px, la hauteur de celle du dialogue : le message (3 lignes au plus) et la consigne du geste (2 lignes, puis la barre) y prennent toute la largeur. Elle glisse d'une hauteur à l'autre en 120 ms, sans bouger les fiches ni les créatures.
   - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
@@ -373,10 +373,10 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### Jalon 0 — Tranche technique
 **But** : éliminer les risques techniques avant d'investir dans l'art et le contenu. **Terminé quand**, sur l'URL de prod (Cloudflare Pages) :
 
-1. **Carte** : un extérieur dessiné dans Tiled, le familier qui suit le joueur, l'entrée dans un bâtiment (transition de scène).
+1. **Carte** : un extérieur dessiné dans Tiled, le shiki qui suit le joueur, l'entrée dans un bâtiment (transition de scène).
 2. **Dialogue** : un PNJ qui parle, avec bascule **FR/EN** en direct.
 3. **Éclairage** : un cycle jour/nuit et 5 à 10 lumières (lanternes), **mesuré à 60 fps** sur un GPU intégré.
-4. **Combat** : le familier contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
+4. **Combat** : le shiki contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
 5. **Sauvegarde** : auto, recharger la page et retrouver sa partie, export du fichier.
 6. **Input** : tout passe par la couche d'actions, au clavier.
 7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un essai de tileset en IA (fait au spike #12 : échec, remplacé par les tiles en code ; pipeline IA ensuite abandonné au #74), et le test musique (code contre Gemini).
@@ -395,7 +395,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Jalon 1 découpé en issues** : #110 à #119, en plus des issues déjà ouvertes (design #16 à #24, assets #75…).
 
 ### Jalon 1 — Année 1
-- Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
+- Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du shiki.
 - L'académie (extérieur, plus 3 ou 4 intérieurs) et une zone extérieure.
 - **2 créatures sauvages de rang 1**, les 3 espèces de confrérie et le yōkai égaré (§5.5).
 - Apprivoiser et lier par sortilège, jauge de morale.

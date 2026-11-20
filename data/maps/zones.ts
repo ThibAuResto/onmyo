@@ -22,7 +22,7 @@ export const ZONES = {
     map: outdoorUrl,
     tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp', 'tileset-code'],
     outdoors: true,
-    spawns: ['player', 'familiar', 'house-door'],
+    spawns: ['player', 'shiki', 'house-door'],
   },
   house: {
     map: houseUrl,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isSheetKey } from '../../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../../data/combat/capture';
-import { ATTACKS, COMBAT_RULES, FAMILIAR, SPECIES } from '../../../data/combat/creatures';
+import { ATTACKS, COMBAT_RULES, SHIKI, SPECIES } from '../../../data/combat/creatures';
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
@@ -63,8 +63,8 @@ describe('combat data', () => {
     }
   });
 
-  it('gives the familiar two attacks with two different gestures', () => {
-    const kinds = SPECIES[FAMILIAR].attacks.map((id) => ATTACKS[id].gesture.kind);
+  it('gives the shiki two attacks with two different gestures', () => {
+    const kinds = SPECIES[SHIKI].attacks.map((id) => ATTACKS[id].gesture.kind);
     expect(new Set(kinds).size).toBe(2);
   });
 

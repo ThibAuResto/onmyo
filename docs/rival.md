@@ -25,9 +25,9 @@ Le rival ne s'allie **jamais** au prof.
 - **Pourquoi il se mesure au joueur** : le joueur progresse vite. Le rival veut le dépasser, il ne le méprise pas.
 - **Genre fixe**, un seul personnage, un seul jeu de sprites.
 
-## Sa confrérie et son familier
+## Sa confrérie et son shiki
 
-- **Il prend la confrérie du type que le starter du joueur bat** (triangle Feu > Forêt > Eau > Feu, §5.2) :
+- **Il prend la confrérie du type que le shiki du joueur bat** (triangle Feu > Forêt > Eau > Feu, §5.2) :
 
   | Confrérie du joueur | Confrérie du rival |
   |---|---|
@@ -35,9 +35,9 @@ Le rival ne s'allie **jamais** au prof.
   | Sylvegarde (Forêt) | Sagemer (Eau) |
   | Sagemer (Eau) | Ardemont (Feu) |
 
-  Jamais le type fort contre le starter du joueur (ce serait Pokémon, §2). Dans le récit, c'est **son** choix, pas un calcul contre le joueur.
-- **Le gardien qui s'éteint en année 5** est donc celui du type que le starter du joueur bat.
-- **Son familier** est le petit de son gardien, comme celui du joueur. Il ressent la mort du pilier, mais **il n'entend pas la légendaire** : ça reste le lien du familier du joueur.
+  Jamais le type fort contre le shiki du joueur (ce serait Pokémon, §2). Dans le récit, c'est **son** choix, pas un calcul contre le joueur.
+- **Le gardien qui s'éteint en année 5** est donc celui du type que le shiki du joueur bat.
+- **Son shiki** est le petit de son gardien, comme celui du joueur. Il ressent la mort du pilier, mais **il n'entend pas la légendaire** : ça reste le lien du shiki du joueur.
 
 ## Son arc sur les 7 ans
 
@@ -53,14 +53,14 @@ Le rival ne s'allie **jamais** au prof.
 - **À partir de l'année 5**, il prend peu à peu la voie inverse de celle du joueur, d'après la jauge de morale (§6). Chaque voie sort de la même blessure :
   - **joueur lumière → rival ténèbres** : « plus jamais rien ne cassera ». Il veut lier la légendaire et devenir lui-même le gardien du sceau, son rêve devenu dur ;
   - **joueur ténèbres → rival lumière** : « on a enchaîné une créature, et mon gardien en est mort ». Il veut la libérer, contre le joueur.
-- **On voit la bascule dans son équipe**, pas en redessinant son familier : plus de créatures liées, dont certaines passées Ténèbres (§5.2), côté ténèbres ; plus de créatures apprivoisées côté lumière. Son familier garde le même sprite.
+- **On voit la bascule dans son équipe**, pas en redessinant son shiki : plus de créatures liées, dont certaines passées Ténèbres (§5.2), côté ténèbres ; plus de créatures apprivoisées côté lumière. Son shiki garde le même sprite.
 
 ## Année 1 (détaillée)
 
 Elle suit [`story.md`](story.md), année 1.
 
 1. **Rencontre au port**, à l'arrivée du joueur sur l'île.
-2. **Sa cérémonie de répartition**, juste après celle du joueur, **montrée en accéléré** (format de la cérémonie : [`ceremony.md`](ceremony.md), #20). Son gardien lui confie son familier.
+2. **Sa cérémonie de répartition**, juste après celle du joueur, **montrée en accéléré** (format de la cérémonie : [`ceremony.md`](ceremony.md), #20). Son gardien lui confie son shiki.
 3. **Première pleine lune** : il enquête avec le joueur et ses amis.
 4. **Duel** (#117) : il veut régler l'affaire seul.
 5. Le reste de l'année : un rival respecté, pas un ennemi.
@@ -83,7 +83,7 @@ Le duel de chaque année tombe le plus souvent avant l'examen.
 - **Une fin douce-amère** dans les deux cas : il a perdu son gardien et sa voie, pas son amitié.
 
 ## Garde-fous de propriété intellectuelle (§2)
-- **Évité** : le rival blond et arrogant d'une maison rivale, l'héritier d'une famille noble (*Harry Potter*). Le rival qui choisit le type fort contre le starter du joueur, ou qui le vole (*Pokémon*).
+- **Évité** : le rival blond et arrogant d'une maison rivale, l'héritier d'une famille noble (*Harry Potter*). Le rival qui choisit le type fort contre le shiki du joueur, ou qui le vole (*Pokémon*).
 
 ## Ce qui reste ouvert
 - **Nom, genre et apparence** : avec les dialogues (#16) et le graphiste.

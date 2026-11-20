@@ -167,14 +167,14 @@ function isDirection(value: string): value is Direction {
   return Object.hasOwn(STEP, value);
 }
 
-/** Where the player and the familiar stand after walking through a door. */
+/** Where the player and the shiki stand after walking through a door. */
 export interface Arrival {
   readonly player: TilePoint;
-  readonly familiar: TilePoint;
+  readonly shiki: TilePoint;
 }
 
 /**
- * The player stands on the spawn; the familiar one tile behind, as if it
+ * The player stands on the spawn; the shiki one tile behind, as if it
  * came through the door just after. If that tile is blocked, under the player.
  */
 export function arrival(spawn: Spawn, isBlocked: (x: number, y: number) => boolean): Arrival {
@@ -183,7 +183,7 @@ export function arrival(spawn: Spawn, isBlocked: (x: number, y: number) => boole
   const behind = { x: tile.x - step.x, y: tile.y - step.y };
   return {
     player: { ...tile },
-    familiar: isBlocked(behind.x, behind.y) ? { ...tile } : behind,
+    shiki: isBlocked(behind.x, behind.y) ? { ...tile } : behind,
   };
 }
 

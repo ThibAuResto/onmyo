@@ -157,10 +157,10 @@ export const BATTLE_BAND = {
   gestureBar: { gap: 12, height: 17, cursorWidth: 3, cursorOver: 4, burst: 3, burstAlpha: 0.55 },
 } as const;
 
-/** The two creature cards: the wild one top left, the familiar right, above the band. */
+/** The two creature cards: the wild one top left, the shiki right, above the band. */
 export const BATTLE_CARD = {
   width: 210,
-  /** From the screen's side and top (wild card), and above the band (familiar). */
+  /** From the screen's side and top (wild card), and above the band (shiki). */
   side: 20,
   top: 16,
   aboveBand: 8,
@@ -169,7 +169,7 @@ export const BATTLE_CARD = {
   name: { font: 'title', size: 14 },
   nameGap: 7,
   badge: { height: 15, kanjiSize: 9.5, nameSize: 8, padX: 5 } satisfies BadgeStyle,
-  /** HP: the bar under the name; the familiar's numbers on its right. */
+  /** HP: the bar under the name; the shiki's numbers on its right. */
   hp: { gap: 6, barHeight: 7, rowHeight: 12, text: { font: 'strong', size: 10 }, textGap: 7 },
   /** Trust, once taming has begun: a label, boxes of moon gold, « 1/3 ». */
   trust: {
@@ -184,22 +184,22 @@ export const BATTLE_CARD = {
 
 /**
  * Where the creatures stand, around the cards, in interface pixels: the wild
- * one just above the familiar's card, the familiar under the wild one's card,
+ * one just above the shiki's card, the shiki under the wild one's card,
  * its back a little into the band, as seen from behind it.
  */
 export const BATTLE_ARENA = {
-  /** Between the wild creature's feet and the familiar's card. */
+  /** Between the wild creature's feet and the shiki's card. */
   wildAboveCard: 2,
-  /** Between the wild creature's card (trust row shown) and the familiar's head. */
-  familiarBelowCard: 2,
+  /** Between the wild creature's card (trust row shown) and the shiki's head. */
+  shikiBelowCard: 2,
   /**
-   * Share of the familiar the band hides when there is room, and at most, on
+   * Share of the shiki the band hides when there is room, and at most, on
    * the smallest interfaces, where it must clear the wild creature's card.
    */
-  familiarInBand: 0.1,
-  familiarInBandMax: 0.25,
+  shikiInBand: 0.1,
+  shikiInBandMax: 0.25,
   /**
-   * The parry cue: the wild creature lunges across towards the familiar, this
+   * The parry cue: the wild creature lunges across towards the shiki, this
    * share of the way, but stops `lungeClear` px short of the wild card, which
    * would hide it.
    */
