@@ -25,7 +25,7 @@ La nuit de l'arrivée, le joueur traverse le sanctuaire de l'école. Trois petit
 4. **La phrase du prêtre**, la même pour tous, avant le choix : « Le papier conseille, le pas décide. »
 5. **Le choix.** Le joueur marche vers le gardien qu'il veut. Il l'approche, un message demande de confirmer. Il peut suivre le papier ou non, sans pénalité ni réplique de reproche.
 6. **La remise du familier.** Le gardien choisi s'avance. Un jeune sort de derrière lui et suit le joueur (§4.2). Scène courte.
-7. **Le rival, en accéléré.** Il passe **après** le joueur : un montage de 3 ou 4 secondes vu depuis les marches. Il traverse vite, tire son papier et va droit vers un gardien. C'est **forcément un des deux autres** (§4.1). La règle exacte, et ses répliques, se décident dans #18.
+7. **Le rival, en accéléré.** Il passe **après** le joueur : un montage de 3 ou 4 secondes vu depuis les marches. Il traverse vite, tire son papier et va droit vers un gardien. C'est la confrérie du **type que le starter du joueur bat** ([rival.md](rival.md), #18), donc forcément une autre. Son gardien lui confie son familier. Pas de réplique ici : elles viennent avec ses dialogues.
 8. **Coupe** au dortoir, au matin. Pas de banquet au Jalon 1.
 
 ## Les trois actes (squelette)
