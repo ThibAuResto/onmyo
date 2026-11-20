@@ -54,10 +54,13 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 | Espèce | Type | Rang | Folklore | Où |
 |---|---|---|---|---|
 | **Hayute** | 風 Vent | 1 | *Kamaitachi* (Sekien) : la belette des rafales, qui coupe sans qu'on la voie | Hautes herbes, crête ventée |
-| **Iwabe** | 岩 Roche | 1 | *Nurikabe* : le mur invisible qui barre la route la nuit | Chemin de pierre, vieux mur |
+| **Iwabe** | 岩 Roche | 1 | *Nurikabe* : légende orale de Kyūshū, recueillie par Yanagita Kunio (*Yōkai meii*, 1938) : un mur invisible barre la route la nuit | Chemin de pierre, vieux mur |
 
 - **Hayute** : nom de *hayate* (la bourrasque). Petite, vive, on la voit filer dans les herbes. 32×32.
+  - **Interdits** : Farfuret (Sneasel) vient lui aussi du kamaitachi. Donc pas de corps sombre de chat-belette, pas de plumes rouges sur la tête ou l'oreille, pas de glace, pas de grandes griffes en faucille. Le vent passe par le mouvement (traînée d'herbes, rafale), pas par des lames.
 - **Iwabe** : nom de *iwa* (roche) et *kabe* (mur). Lente, têtue, elle bloque le passage. 32×32.
+  - **Source** : seulement la légende (un mur qu'on ne voit pas et qui barre la route). Pas de texte d'avant 1900, d'où l'exception à la règle des sources plus bas.
+  - **Interdits** : le nurikabe dessiné par Mizuki (un mur gris plat, avec deux petits yeux et de courts bras et jambes) a ses droits. Pas de dalle grise avec des yeux et des membres. Pas de visage-bouclier façon Bastiodon. Partir de la pierre du chemin, mousse et lichen.
 - Pas de Lumière ni de Ténèbres natifs en année 1 : Ténèbres vient par la bascule d'une créature liée (§6).
 
 ## Le yōkai égaré
@@ -82,8 +85,9 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 
 ## Garde-fous de propriété intellectuelle (§2)
 
-- **Sources** : le folklore d'avant 1900 (Toriyama Sekien, 1776–1784 ; *Ehon Hyaku Monogatari*, 1841 ; contes anciens). Jamais les dessins modernes de yōkai (Mizuki, sites d'illustration), qui ont leurs droits.
-- **Noms** : inventés, le même en FR et en EN (§5.1). Vérifiés contre Pokémon et Yo-kai Watch : aucun des noms ci-dessus n'y figure.
+- **Sources** : le folklore d'avant 1900 (Toriyama Sekien, 1776–1784 ; *Ehon Hyaku Monogatari*, 1841 ; contes anciens). Exception : une légende orale recueillie plus tard (le nurikabe, par Yanagita), dont on ne garde que l'idée, jamais un dessin. Jamais les dessins modernes de yōkai (Mizuki, sites d'illustration), qui ont leurs droits.
+- **Noms** : inventés, le même en FR et en EN (§5.1). Une recherche web (2026-11-20) ne trouve aucun des noms ci-dessus chez Pokémon ni chez Yo-kai Watch. À revérifier nom par nom avant de les figer dans les données (#114).
+- **Folklore partagé** : Pokémon puise aussi dans les yōkai (kamaitachi → Farfuret, kitsune → Goupix). Pour chaque espèce dont le yōkai a un Pokémon connu, la fiche liste ce qu'on ne reprend pas.
 - **Pas de copie Pokémon** : ni nom, ni forme, ni évolution calqués. Pas de chaîne d'évolution en 3 formes. Les espèces de confrérie sont des créatures du folklore, pas un « renard de feu, tortue d'eau, lézard plante ». Les interdits de chaque fiche vont au graphiste avec la brève.
 - **Une IA ne voit jamais** les sprites d'un pack (§9.2).
 

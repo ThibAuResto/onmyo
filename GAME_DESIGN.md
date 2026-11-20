@@ -147,7 +147,7 @@ Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/best
 - **28 espèces** sur les 7 ans, tout compris : 3 espèces de confrérie, le yōkai égaré, la légendaire et 23 sauvages (2 en année 1, puis 3 ou 4 par an).
 - **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).
 - **Pas d'évolution de forme** : le shiki (ex-« familier », glossaire) gagne des attaques, pas un nouveau sprite. Les sauvages n'évoluent pas.
-- **Année 1** : **Hayute** (Vent, rang 1, d'après le kamaitachi) et **Iwabe** (Roche, rang 1, d'après le nurikabe). Le **yōkai égaré** est une nue, Ténèbres, rang 5.
+- **Année 1** : **Hayute** (Vent, rang 1, d'après le kamaitachi) et **Iwabe** (Roche, rang 1, d'après la légende du nurikabe). Le **yōkai égaré** est une nue, Ténèbres, rang 5.
 - **La légendaire** est Lumière, hors classe. Nom et apparence plus tard.
 - **Garde-fous** : folklore d'avant 1900, noms inventés, rien de calqué sur Pokémon (ni renard de feu à queue en flamme, ni tortue d'eau, ni dino-plante).
 
