@@ -169,7 +169,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - **On affaiblit une créature sauvage pour la capturer, on ne la tue jamais** (décidé au #15). À **0 PV, elle s'enfuit** : le combat se termine sans capture. Elle réapparaît ailleurs dans la même zone, avec un indice visible (traces, buisson qui bouge). Elle garde ses PV bas et récupère lentement avec le temps. On ne peut pas la perdre pour de bon. Les réglages (vitesse de récupération, lieux) se fixent dans #115.
 - Les captures et quelques **décisions narratives clés** remplissent une **jauge de morale cachée**.
 - C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
-- **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'a pas de cours, les deux sorts sont disponibles d'office.
+- **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'avait pas de cours, les deux sorts étaient disponibles d'office : les parties sauvegardées avant #60 les gardent. Le cours (#60, `data/lessons.ts`) est donné pour l'instant par Sensei Hoshi, sur la carte extérieure, une fois le shiki reçu ; la sauvegarde retient les sorts connus.
 
 **En combat (Jalon 0, réglages provisoires dans `data/combat/capture.ts`)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
 - *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours.

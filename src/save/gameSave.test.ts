@@ -52,8 +52,10 @@ describe('game save', () => {
     delete v1['house'];
     delete v1['shiki'];
     delete v1['duels'];
+    delete v1['spells'];
     const restored = parseGameSave(v1);
-    expect(restored).toMatchObject({ version: 3, house: 'sagemer', shiki: 'kawaro', duels: [] });
+    expect(restored).toMatchObject({ version: 4, house: 'sagemer', shiki: 'kawaro', duels: [] });
+    expect(restored.spells).toEqual(['tame', 'bind']);
   });
 
   it('keeps the duels won across a reload, and a save from before them (version 2) has none', () => {
@@ -66,7 +68,23 @@ describe('game save', () => {
 
     const v2: Record<string, unknown> = { ...save, version: 2 };
     delete v2['duels'];
+    delete v2['spells'];
     expect(Progress.restore(parseGameSave(v2)).hasWon('rivalYear1')).toBe(false);
+  });
+
+  it('keeps the spells learned across a reload, and a save from before lessons (version 3) knows both', () => {
+    const progress = played();
+    progress.learn(['tame', 'bind']);
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    expect(Progress.restore(gameSaveFromFile(toFileText(save))).spells).toEqual(['tame', 'bind']);
+    expect(snapshotGame(played(), { zone: 'outdoor', spawn: 'player' }, NOW).spells).toEqual([]);
+
+    const v3: Record<string, unknown> = {
+      ...snapshotGame(played(), { zone: 'outdoor', spawn: 'player' }, NOW),
+      version: 3,
+    };
+    delete v3['spells'];
+    expect(Progress.restore(parseGameSave(v3)).spells).toEqual(['tame', 'bind']);
   });
 
   it('wins a duel only once', () => {

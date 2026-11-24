@@ -28,6 +28,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     house: 'den',
     shiki: 'fox',
     duels: [],
+    spells: [],
   };
 }
 

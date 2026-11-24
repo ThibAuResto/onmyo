@@ -3,7 +3,7 @@ import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
 import type { DuelId } from '../../data/duels';
 import { shikiOf, type HouseId } from '../../data/houses';
-import type { Bond } from '../core/combat/model';
+import type { Bond, CaptureMethod } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
 import type { GameSave } from '../save/gameSave';
 
@@ -24,22 +24,27 @@ export class Progress {
   readonly bonds: SpeciesBond[];
   private joined: HouseId | null;
   private readonly won: DuelId[];
+  private readonly learned: CaptureMethod[];
 
   constructor(
     morale = 0,
     bonds: readonly SpeciesBond[] = [],
     house: HouseId | null = null,
     duels: readonly DuelId[] = [],
+    spells: readonly CaptureMethod[] = [],
   ) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
     this.joined = house;
     this.won = [...duels];
+    this.learned = [...spells];
   }
 
-  /** The progress a save holds: its morale, its bonds, its house and the duels won. */
-  static restore(save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels'>): Progress {
-    return new Progress(save.morale, save.bonds, save.house, save.duels);
+  /** The progress a save holds: its morale, its bonds, its house, the duels won, the spells known. */
+  static restore(
+    save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels' | 'spells'>,
+  ): Progress {
+    return new Progress(save.morale, save.bonds, save.house, save.duels, save.spells);
   }
 
   /** The duels won, in the order they were won. */
@@ -55,6 +60,20 @@ export class Progress {
   winDuel(duel: DuelId): void {
     if (this.hasWon(duel)) throw new Error(`Duel "${duel}" is already won`);
     this.won.push(duel);
+  }
+
+  /** The capture spells learned in class, in the order they were learned. */
+  get spells(): readonly CaptureMethod[] {
+    return this.learned;
+  }
+
+  knows(spell: CaptureMethod): boolean {
+    return this.learned.includes(spell);
+  }
+
+  /** A lesson taught these spells: the ones already known stay as they were. */
+  learn(spells: readonly CaptureMethod[]): void {
+    for (const spell of spells) if (!this.knows(spell)) this.learned.push(spell);
   }
 
   /** The house joined at the ceremony, or null before it. */

@@ -206,7 +206,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleStart): void {
-    const { house, shiki } = progressOf(this.game);
+    const progress = progressOf(this.game);
+    const { house, shiki } = progress;
     // Fights only happen after the ceremony, which hands the shiki over.
     if (house === null || shiki === null) {
       throw new Error('A fight needs a shiki: no house joined yet');
@@ -217,7 +218,8 @@ export class BattleScene extends Phaser.Scene {
       data.kind === 'wild'
         ? [data.wild]
         : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
-    this.methods = data.kind === 'wild' ? METHODS : [];
+    // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
+    this.methods = data.kind === 'wild' ? METHODS.filter((m) => progress.knows(m)) : [];
     this.fading = true;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
