@@ -69,6 +69,17 @@ describe('auto-save', () => {
     expect(await auto.save()).toBe(true);
   });
 
+  it('keeps a write asked while a failing erase was pending', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    store.delete = () => Promise.reject(new Error('blocked'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const erased = auto.erase();
+    const saved = auto.save();
+    expect(await erased).toBe(false);
+    expect(await saved).toBe(true);
+  });
+
   it('starts a new game at the start point: the ceremony, with no house yet', async () => {
     const { game } = await boot(new MemoryStore());
     expect(autoSaveOf(game).place).toEqual({ zone: 'shrine', spawn: 'player' });

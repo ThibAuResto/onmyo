@@ -40,16 +40,18 @@ export class AutoSave {
    * the game (slot switch, export) check it.
    */
   save(): Promise<boolean> {
-    if (this.erased) return Promise.resolve(false);
     const save = this.current();
+    // Checked once the writes before have landed: an erase that failed lets it through.
     this.queue = this.queue.then(() =>
-      this.saves.write(save).then(
-        () => true,
-        (error: unknown) => {
-          console.error('Auto-save failed:', error);
-          return false;
-        },
-      ),
+      this.erased
+        ? false
+        : this.saves.write(save).then(
+            () => true,
+            (error: unknown) => {
+              console.error('Auto-save failed:', error);
+              return false;
+            },
+          ),
     );
     return this.queue;
   }

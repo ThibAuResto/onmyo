@@ -81,6 +81,8 @@ export class SaveMenuScene extends Phaser.Scene {
   private busy = false;
   /** The button whose question is asked: its next confirm acts. Null when none is. */
   private armed: Risky | null = null;
+  /** Set once the slot is erased and the page reloads: input stays off. */
+  private leaving = false;
   /** The `menu` press that opened the panel must not also close it. */
   private opening = true;
   private paper!: Phaser.GameObjects.Graphics;
@@ -99,6 +101,7 @@ export class SaveMenuScene extends Phaser.Scene {
     this.opening = true;
     this.busy = true;
     this.armed = null;
+    this.leaving = false;
     // The list of the last opening is out of date: no details until the new one loads.
     this.slots = [];
     this.slotTexts = [];
@@ -204,7 +207,7 @@ export class SaveMenuScene extends Phaser.Scene {
         if (this.ask('import')) this.run(() => this.importFile());
         return;
       case 'erase':
-        if (this.ask('erase')) this.run(() => this.eraseSlot(), 'save.eraseFailed');
+        if (this.ask('erase')) this.run(() => this.eraseSlot());
     }
   }
 
@@ -226,8 +229,8 @@ export class SaveMenuScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** Runs an async action with input off, and shows `failedKey` if it fails. */
-  private run(action: () => Promise<void>, failedKey = 'save.failed'): void {
+  /** Runs an async action with input off, and shows its error if it fails. */
+  private run(action: () => Promise<void>): void {
     this.busy = true;
     action()
       .catch((error: unknown) => {
@@ -237,10 +240,11 @@ export class SaveMenuScene extends Phaser.Scene {
           this.show('save.invalid');
         } else {
           console.error(error);
-          this.show(failedKey);
+          this.show('save.failed');
         }
       })
-      .finally(() => (this.busy = false));
+      // Input stays off once the page is reloading: nothing may act in between.
+      .finally(() => (this.busy = this.leaving));
   }
 
   /** Saves the current game, then plays the other slot from a fresh page. */
@@ -269,7 +273,12 @@ export class SaveMenuScene extends Phaser.Scene {
 
   /** Empties the current slot, then reloads on a new game there: the ceremony. */
   private async eraseSlot(): Promise<void> {
-    if (!(await this.auto.erase())) throw new Error('Erase failed: slot kept');
+    // The auto-save logged why: the slot and the game are kept.
+    if (!(await this.auto.erase())) {
+      this.show('save.eraseFailed');
+      return;
+    }
+    this.leaving = true;
     window.location.reload();
   }
 
