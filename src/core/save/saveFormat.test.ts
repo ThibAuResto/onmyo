@@ -33,6 +33,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
     1: (old) => ({ ...old, version: 2, house: 'den', shiki: 'fox' }),
     // Version 2 had no duels: none was won.
     2: (old) => ({ ...old, version: 3, duels: [] }),
+    // Version 3 had no lessons: those games knew both spells.
+    3: (old) => ({ ...old, version: 4, spells: ['tame', 'bind'] }),
   },
 };
 
@@ -57,6 +59,7 @@ const STATE = {
   house: 'nest',
   shiki: 'owl',
   duels: ['twin'],
+  spells: ['bind'],
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel> = {
@@ -68,16 +71,17 @@ const VALID: SaveData<Zone, Species, House, Duel> = {
   house: 'nest',
   shiki: 'owl',
   duels: ['twin'],
+  spells: ['bind'],
 };
 
 describe('snapshot', () => {
-  it('records where the player is, the morale, every bond, the house, the shiki and the duels', () => {
+  it('records where the player is, the morale, every bond, the house, the shiki, the duels and the spells', () => {
     expect(snapshot(STATE, { zone: 'hut', spawn: 'door' }, NOW)).toEqual(VALID);
   });
 
   it('copies the bonds: changing them later does not change a taken snapshot', () => {
     const bonds = [{ ...TAMED }];
-    const state = { morale: 0, bonds, house: null, shiki: null, duels: [] };
+    const state = { morale: 0, bonds, house: null, shiki: null, duels: [], spells: [] };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
     expect(save.bonds).toHaveLength(1);
@@ -113,6 +117,9 @@ describe('parseSave', () => {
     ['duels that are not a list', { ...VALID, duels: undefined }],
     ['an unknown duel', { ...VALID, duels: ['ghost'] }],
     ['a duel won twice', { ...VALID, duels: ['twin', 'twin'] }],
+    ['spells that are not a list', { ...VALID, spells: undefined }],
+    ['an unknown spell', { ...VALID, spells: ['curse'] }],
+    ['a spell learned twice', { ...VALID, spells: ['bind', 'bind'] }],
   ])('refuses %s', (_label, raw) => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
@@ -131,13 +138,20 @@ describe('parseSave', () => {
       house: 'den',
       shiki: 'fox',
       duels: [],
+      spells: ['tame', 'bind'],
     });
   });
 
   it('brings a version 2 save up: no duel won yet', () => {
     const v2: Record<string, unknown> = { ...VALID, version: 2 };
     delete v2['duels'];
-    expect(parseSave(v2, CATALOG)).toEqual({ ...VALID, duels: [] });
+    expect(parseSave(v2, CATALOG)).toEqual({ ...VALID, duels: [], spells: ['tame', 'bind'] });
+  });
+
+  it('brings a version 3 save up: it knew both spells, from before the first lesson', () => {
+    const v3: Record<string, unknown> = { ...VALID, version: 3 };
+    delete v3['spells'];
+    expect(parseSave(v3, CATALOG)).toEqual({ ...VALID, spells: ['tame', 'bind'] });
   });
 
   it('refuses a file that is not JSON', () => {

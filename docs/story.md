@@ -63,7 +63,7 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
 
 1. **Arrivée** sur l'île, cérémonie de répartition ([`ceremony.md`](ceremony.md), #20), choix de la confrérie. Le gardien confie le shiki.
 2. **La porte scellée.** Sous l'académie, une porte interdite « jusqu'au rang 7 ». On la voit tous les jours. Les élèves en font des rumeurs.
-3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé.
+3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé. Pour l'instant, c'est Sensei Hoshi, sur la carte extérieure, qui joue ce rôle.
 4. **Première pleine lune** : les créatures de la zone de l'année 1 s'agitent. Le joueur enquête avec ses amis et le rival.
 5. **L'enquête de nuit**, à la lanterne : elle mène aux lieux sombres de la zone. Pas de sort d'exploration en année 1 (§8, [`spells.md`](spells.md)).
 6. **Duel contre le rival** (#117), qui veut régler l'affaire seul.

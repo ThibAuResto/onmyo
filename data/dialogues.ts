@@ -93,6 +93,15 @@ export const DIALOGUES = {
   rivalWon: { speaker: 'npc.rival.name', lines: lines('rivalWon', 2) },
   rivalLost: { speaker: 'npc.rival.name', lines: lines('rivalLost', 1) },
   rivalDone: { speaker: 'npc.rival.name', lines: lines('rivalDone', 1) },
+  // The first lesson (data/lessons.ts): whatever the answer, the teacher goes on the same way.
+  firstLesson: {
+    speaker: 'npc.sensei.name',
+    // Hoshi's welcome comes first: after the ceremony, he only speaks through the lesson.
+    lines: ['dialogue.sensei.1', 'dialogue.sensei.2', ...lines('firstLesson', 5)],
+    choices: ['lesson.answer.understood', 'lesson.answer.unwilling'],
+  },
+  firstLessonAfter: { speaker: 'npc.sensei.name', lines: lines('firstLessonAfter', 2) },
+  firstLessonDone: { speaker: 'npc.sensei.name', lines: lines('firstLessonDone', 1) },
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

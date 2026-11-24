@@ -10,6 +10,7 @@ import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
 import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
 import { CEREMONY } from '../../../data/ceremony';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
+import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import {
   doorAt,
@@ -230,6 +231,20 @@ describe('the duels on the maps', () => {
       // The scene plays the duel's challenge, not the NPC's own dialogue: keep them the same.
       expect(challenger.dialogue).toBe(DUELS[id].challenge);
       expect(isBlocked(challenger.tile.x, challenger.tile.y)).toBe(false);
+    }
+  });
+});
+
+describe('the lessons on the maps', () => {
+  it('place each teacher in their zone once, on a walkable tile', () => {
+    for (const id of LESSON_IDS) {
+      const { zone, npc } = LESSONS[id];
+      const { npcs, isBlocked } = load(zone);
+      const found = npcs.filter((n) => n.name === npc);
+      expect(found, id).toHaveLength(1);
+      const [teacher] = found;
+      if (teacher === undefined) return;
+      expect(isBlocked(teacher.tile.x, teacher.tile.y)).toBe(false);
     }
   });
 });

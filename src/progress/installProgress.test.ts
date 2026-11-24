@@ -49,3 +49,19 @@ describe('Progress', () => {
     expect(progress.morale.value).toBe(0);
   });
 });
+
+describe('Progress spells', () => {
+  it('knows no capture spell in a new game, before the first lesson', () => {
+    const progress = new Progress();
+    expect(progress.spells).toEqual([]);
+    expect(progress.knows('tame')).toBe(false);
+  });
+
+  it('learns each spell once, in the order taught', () => {
+    const progress = new Progress();
+    progress.learn(['bind']);
+    progress.learn(['tame', 'bind']);
+    expect(progress.spells).toEqual(['bind', 'tame']);
+    expect(progress.knows('tame')).toBe(true);
+  });
+});

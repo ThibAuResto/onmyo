@@ -44,6 +44,7 @@ import {
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
+import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
 import { DIALOGUE_SCENE, type DialogueScene, type DialogueStart } from './DialogueScene';
@@ -388,6 +389,12 @@ export class WorldScene extends Phaser.Scene {
       void this.challenge(duel);
       return;
     }
+    // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
+    const lesson = lessonOf(this.entry.zone, npc.name);
+    if (lesson !== null && progressOf(this).shiki !== null) {
+      void this.teach(lesson);
+      return;
+    }
     this.hold = 'talking';
     this.scene
       .get(DIALOGUE_SCENE)
@@ -442,6 +449,30 @@ export class WorldScene extends Phaser.Scene {
       }
     } finally {
       // Whatever happened, the player walks again.
+      this.release('talking');
+    }
+  }
+
+  /**
+   * The teacher's lesson (data/lessons.ts): the lesson, the same follow-up
+   * whatever the answer, then the spells learned, saved at once. Once taught,
+   * the teacher only talks.
+   */
+  private async teach(id: LessonId): Promise<void> {
+    const lesson = LESSONS[id];
+    const progress = progressOf(this);
+    this.hold = 'talking';
+    try {
+      if (lesson.teaches.every((spell) => progress.knows(spell))) {
+        await this.say({ id: lesson.done });
+        return;
+      }
+      await this.say({ id: lesson.lesson });
+      await this.say({ id: lesson.after });
+      progress.learn(lesson.teaches);
+      void autoSaveOf(this).save();
+      await this.say({ def: learnedDialogue(lesson.teaches) });
+    } finally {
       this.release('talking');
     }
   }

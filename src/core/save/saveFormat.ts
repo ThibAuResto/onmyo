@@ -2,9 +2,10 @@ import type { Bond, CaptureMethod } from '../combat/model';
 
 /**
  * Bump it when the format changes, and give the catalog the step from the old
- * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117).
+ * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117),
+ * version 4 the capture spells known (#60).
  */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** What the format checks a save against: the game's own data, passed in. */
 export interface SaveCatalog<
@@ -57,6 +58,8 @@ export interface SaveData<
   readonly shiki: Species | null;
   /** The duels won, each once, in the order they were won. */
   readonly duels: readonly Duel[];
+  /** The capture spells learned in class, each once, in the order they were learned. */
+  readonly spells: readonly CaptureMethod[];
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -66,6 +69,7 @@ export interface SavedState<Species extends string, House extends string, Duel e
   readonly house: House | null;
   readonly shiki: Species | null;
   readonly duels: readonly Duel[];
+  readonly spells: readonly CaptureMethod[];
 }
 
 /** A save that cannot be read: corrupt, tampered with, or from a newer game. */
@@ -100,6 +104,7 @@ export function snapshot<
     house: state.house,
     shiki: state.shiki,
     duels: [...state.duels],
+    spells: [...state.spells],
   };
 }
 
@@ -143,7 +148,7 @@ export function parseSave<
   if (version > SAVE_VERSION) throw new SaveError(`Save version ${version} is from a newer game`);
   const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
-  const { savedAt, place, morale, bonds, house, shiki, duels } = save;
+  const { savedAt, place, morale, bonds, house, shiki, duels, spells } = save;
   if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) {
     throw new SaveError('A save has a date');
   }
@@ -163,7 +168,20 @@ export function parseSave<
     bonds: bonds.map((bond) => parseBond(bond, catalog)),
     ...parseHouse(house, shiki, catalog),
     duels: parseDuels(duels, catalog),
+    spells: parseSpells(spells),
   };
+}
+
+/** The capture spells known: known ones, each once. */
+function parseSpells(raw: unknown): CaptureMethod[] {
+  if (!Array.isArray(raw)) throw new SaveError('A save has a list of spells known');
+  const spells = raw.map((spell: unknown) => {
+    const known = METHODS.find((m) => m === spell);
+    if (known === undefined) throw new SaveError('A save names known spells');
+    return known;
+  });
+  if (new Set(spells).size !== spells.length) throw new SaveError('A spell is learned only once');
+  return spells;
 }
 
 /** The duels won: known ones, each once. */
