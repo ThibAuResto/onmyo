@@ -58,7 +58,7 @@ Concrètement :
    - Commits conventionnels (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 5. **Terminé** = critères de l'issue cochés + tests, typecheck et build verts + jeu lancé dans le navigateur sans erreur console (`/task-ship`).
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
-7. **Doc de librairie** : vérifie l'API Phaser (et autres libs) via Context7 plutôt que de mémoire.
+7. **Doc de librairie** : jamais de mémoire. **Skills Phaser d'abord** (`.claude/skills/`, Phaser 4.2.1), **Context7 pour le reste** (autres libs, sujets Phaser hors des skills). Quand un skill diverge du projet, le projet prime : voir [.claude/skills/SOURCES.md](.claude/skills/SOURCES.md) (input par actions, i18n, bun, GAME_DESIGN.md avant les conseils de métier).
 8. **Lib avant code maison** : avant de coder une fonctionnalité, cherche si une lib populaire (maintenue, bien téléchargée) la fait déjà, et si elle vaut la dépendance. Dis ce que tu as trouvé dans le plan ; recode seulement si rien ne convient.
 9. **Dépôt de référence** : [sofianedjerbi/megastructure-demo](https://github.com/sofianedjerbi/megastructure-demo), un jeu 2D vu de dessus jouable dans le navigateur (moteur maison en JS, pas Phaser), pour s'inspirer des idées (boucle d'images, overlay de perf, éclairage de nuit…). On réécrit en **TypeScript** à notre façon. Le dépôt n'a **pas de licence** : on ne copie ni son code ni ses assets (Sprout Lands, non redistribuable).
    **Avant de coder une fonctionnalité**, regarde comment ce dépôt la fait (`gh api repos/sofianedjerbi/megastructure-demo/contents/<chemin>`), et dis dans le plan ce que tu en retiens ou pourquoi tu fais autrement.
@@ -78,7 +78,14 @@ Concrètement :
 | PR touchant le combat, la sauvegarde ou l'architecture | `/code-review` avant de proposer le merge |
 | Bug qui ne cède pas au premier essai | `/diagnosing-bugs` |
 | Montrer le jeu ou vérifier une fonctionnalité | `/run` (navigateur intégré) |
-| API de Phaser, Vite, Vitest, Tiled | outil Context7, jamais de mémoire |
+| API de Phaser | skill Phaser du sujet : `scenes`, `tilemaps`, `input-keyboard-mouse-touch`, `cameras`, `loading-assets`, `sprites-and-images`, `animations`, `tweens`, `text-and-bitmaptext`, `audio-and-sound`, `v4-new-features` |
+| Écrire ou configurer des tests | `vitest` |
+| Effets de jeu (shake, hit-stop, rebond) | `game-feel` |
+| Sauvegarde, versions, migrations | `save-systems` (GAME_DESIGN.md §10.5 prime) |
+| Dialogues à embranchements | `dialogue-systems` |
+| Menus, HUD, focus clavier ou manette | `game-ui-ux` (GAME_DESIGN.md §9.1 prime) |
+| Plan d'une carte, accès, rythme | `level-design` |
+| Vite, Tiled, sujet Phaser sans skill | outil Context7, jamais de mémoire |
 
 ## Règles du projet (non négociables)
 - **Propriété intellectuelle** : rien de Harry Potter ni de Pokémon (noms, sprites, formules, créatures, sons). Voir GAME_DESIGN.md §2.
