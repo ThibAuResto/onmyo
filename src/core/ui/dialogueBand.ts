@@ -66,6 +66,49 @@ export function dialogueBand(ui: Size, nameWidth: number): DialogueBandLayout {
   };
 }
 
+/** Where the answers sit: their paper panel, and each row with its cursor. */
+export interface ChoicePanelLayout {
+  readonly panel: UiRect;
+  readonly rows: readonly {
+    /** Left of the answer's text, and the row's top. */
+    readonly x: number;
+    readonly y: number;
+    /** Centre of the cursor diamond when this row is picked. */
+    readonly cursorX: number;
+    readonly cursorY: number;
+  }[];
+}
+
+/**
+ * The answers' panel over a dialogue band, sized to the widest answer
+ * (`widths`, in interface pixels): flush with the band's right edge, and
+ * above the name tab so the two never cover each other.
+ */
+export function choicePanel(
+  band: DialogueBandLayout,
+  widths: readonly number[],
+): ChoicePanelLayout {
+  const { rowHeight, padX, padY, cursor, cursorGap, gap } = DIALOGUE_BAND.choices;
+  const width = Math.ceil(Math.max(0, ...widths)) + 2 * padX + cursor + cursorGap;
+  const height = widths.length * rowHeight + 2 * padY;
+  const panel = {
+    x: band.band.x + band.band.width - width,
+    y: band.name.y - gap - height,
+    width,
+    height,
+  };
+  const rows = widths.map((_, i) => {
+    const y = panel.y + padY + i * rowHeight;
+    return {
+      x: panel.x + padX + cursor + cursorGap,
+      y,
+      cursorX: panel.x + padX + cursor / 2,
+      cursorY: y + rowHeight / 2,
+    };
+  });
+  return { panel, rows };
+}
+
 /** How the « more » triangle looks at a moment: its opacity and how far it has sunk. */
 export interface Breath {
   readonly alpha: number;

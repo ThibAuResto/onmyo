@@ -1,8 +1,9 @@
 /**
  * What holds the player in the world. One value, so two windows can never be
  * open at once: anything but `free` blocks walking and opening another.
+ * `ceremony`: a step of the ceremony plays (src/scenes/ShrineCeremony.ts).
  */
-export type Hold = 'free' | 'leaving' | 'talking' | 'fighting' | 'menu';
+export type Hold = 'free' | 'leaving' | 'talking' | 'fighting' | 'menu' | 'ceremony';
 
 export interface OpeningInput<N, W> {
   hold: Hold;

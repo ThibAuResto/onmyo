@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrival, doorAt, parseDoors, parseSpawns } from './zone';
+import { arrival, doorAt, inArea, parseDoors, parseMarks, parseSpawns } from './zone';
 
 /** A door rectangle as Tiled exports it, from tile (tx, ty), `wide` tiles wide. */
 function tiledDoor(tx: number, ty: number, to: string, spawn: string, wide = 1): unknown {
@@ -101,5 +101,44 @@ describe('doorAt', () => {
 
   it('finds nothing on a plain tile', () => {
     expect(doorAt(doors, { x: 19, y: 7 })).toBeNull();
+  });
+});
+
+describe('parseMarks', () => {
+  const marks = parseMarks(
+    [
+      { name: 'paper', x: 40, y: 72, width: 0, height: 0 },
+      { name: 'act', x: 32, y: 48, width: 48, height: 16 },
+    ],
+    16,
+  );
+
+  it('reads a point as its tile, a rectangle as every tile under it', () => {
+    expect(marks.get('paper')).toEqual({ x: 2, y: 4, width: 1, height: 1 });
+    expect(marks.get('act')).toEqual({ x: 2, y: 3, width: 3, height: 1 });
+  });
+
+  it('refuses a mark without a name, or two of the same name', () => {
+    expect(() => parseMarks([{ x: 0, y: 0 }], 16)).toThrow();
+    expect(() =>
+      parseMarks(
+        [
+          { name: 'a', x: 0, y: 0 },
+          { name: 'a', x: 16, y: 0 },
+        ],
+        16,
+      ),
+    ).toThrow();
+  });
+});
+
+describe('inArea', () => {
+  const area = { x: 2, y: 3, width: 3, height: 1 };
+
+  it('holds the tiles of the area, and only those', () => {
+    expect(inArea(area, { x: 2, y: 3 })).toBe(true);
+    expect(inArea(area, { x: 4, y: 3 })).toBe(true);
+    expect(inArea(area, { x: 5, y: 3 })).toBe(false);
+    expect(inArea(area, { x: 3, y: 4 })).toBe(false);
   });
 });

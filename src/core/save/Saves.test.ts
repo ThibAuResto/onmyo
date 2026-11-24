@@ -11,6 +11,9 @@ const CATALOG: SaveCatalog<Zone, 'fox'> = {
   isZone: (value): value is Zone => value === 'outdoor' || value === 'house',
   hasSpawn: (zone, spawn) => spawn === (zone === 'house' ? 'entrance' : 'player'),
   isSpecies: (value): value is 'fox' => value === 'fox',
+  isHouse: (value): value is string => value === 'den',
+  shikiOf: () => 'fox',
+  migrations: {},
 };
 const parse = (raw: unknown) => parseSave(raw, CATALOG);
 
@@ -21,6 +24,8 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     place: zone === 'house' ? { zone, spawn: 'entrance' } : { zone, spawn: 'player' },
     morale,
     bonds: [],
+    house: 'den',
+    shiki: 'fox',
   };
 }
 

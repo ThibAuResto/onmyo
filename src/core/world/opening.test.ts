@@ -47,9 +47,12 @@ describe('chooseOpening', () => {
     expect(chooseOpening({ ...base, confirm: true, menu: true })).toEqual({ kind: 'menu' });
   });
 
-  it.each(['leaving', 'talking', 'fighting', 'menu'] as const)('opens nothing while %s', (hold) => {
-    expect(chooseOpening({ ...base, hold, confirm: true, menu: true, npc })).toBeNull();
-  });
+  it.each(['leaving', 'talking', 'fighting', 'menu', 'ceremony'] as const)(
+    'opens nothing while %s',
+    (hold) => {
+      expect(chooseOpening({ ...base, hold, confirm: true, menu: true, npc })).toBeNull();
+    },
+  );
 
   it('opens nothing mid-step', () => {
     expect(chooseOpening({ ...base, moving: true, confirm: true, menu: true, npc })).toBeNull();

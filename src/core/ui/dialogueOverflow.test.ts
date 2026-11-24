@@ -7,7 +7,17 @@ import { Translator } from '../i18n/Translator';
 import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
-import { dialogueBand } from './dialogueBand';
+import { CEREMONY, paperDialogue } from '../../../data/ceremony';
+import { HOUSE_IDS } from '../../../data/houses';
+import { choicePanel, dialogueBand } from './dialogueBand';
+
+/** Every omikuji the ceremony can draw: built from its data, not listed in DIALOGUES. */
+const PAPERS = HOUSE_IDS.flatMap((house) => [
+  paperDialogue(house, null),
+  ...CEREMONY.acts.flatMap((act) =>
+    act.answers.map((answer) => paperDialogue(house, answer.verse)),
+  ),
+]);
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every line and every name, in both
 // languages, on the narrowest interface the game can get, as the game looks them up.
@@ -30,6 +40,30 @@ describe('the dialogue band holds every text', () => {
         const width = measureText(texts.t(def.speaker), metricsOf(name.font), name.size);
         expect(width).toBeLessThanOrEqual(name.maxWidth);
       });
+
+      const choices: readonly string[] = 'choices' in def ? def.choices : [];
+      if (choices.length === 0) continue;
+      it(`${id}, ${locale}: the answers fit their panel, above the band`, () => {
+        const { font, size } = DIALOGUE_BAND.choices;
+        const nameWidth = measureText(texts.t(def.speaker), metricsOf(name.font), name.size);
+        const band = dialogueBand(ui, nameWidth);
+        const widths = choices.map((key) => measureText(texts.t(key), metricsOf(font), size));
+        const { panel } = choicePanel(band, widths);
+        expect(panel.x, 'panel wider than the band').toBeGreaterThanOrEqual(band.band.x);
+        expect(panel.y, 'panel above the screen').toBeGreaterThanOrEqual(0);
+      });
     }
+
+    it(`omikuji, ${locale}: every paper fits, and its name its tab`, () => {
+      const box = dialogueBand(ui, 0).text;
+      for (const paper of PAPERS) {
+        for (const key of paper.lines) {
+          const fit = fitText(texts.t(key), metricsOf(text.font), text.size, box);
+          expect(fit, key).toMatchObject({ fits: true });
+        }
+        const width = measureText(texts.t(paper.speaker), metricsOf(name.font), name.size);
+        expect(width).toBeLessThanOrEqual(name.maxWidth);
+      }
+    });
   }
 });

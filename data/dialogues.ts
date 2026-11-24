@@ -3,13 +3,85 @@ export interface DialogueDef {
   /** Text key of the speaker's name. */
   readonly speaker: string;
   readonly lines: readonly string[];
+  /**
+   * Text keys of the answers offered once the last line is read, in the order
+   * shown. The dialogue then ends on the one picked; without them, on the last line.
+   */
+  readonly choices?: readonly string[];
 }
 
-/** Every dialogue, by id. An NPC in Tiled names one with its `dialogue` property. */
+/** A dialogue line of the ceremony, under `dialogue.<id>.<n>` in the texts. */
+const lines = (id: string, count: number): string[] =>
+  Array.from({ length: count }, (_, i) => `dialogue.${id}.${i + 1}`);
+
+/**
+ * Every dialogue, by id. An NPC in Tiled names one with its `dialogue` property.
+ * The ceremony's (docs/ceremony.md) are played by its scene, in their order.
+ */
 export const DIALOGUES = {
   sensei: {
     speaker: 'npc.sensei.name',
     lines: ['dialogue.sensei.1', 'dialogue.sensei.2', 'dialogue.sensei.3'],
+  },
+  priestWelcome: { speaker: 'npc.priest.name', lines: lines('priestWelcome', 2) },
+  priest: { speaker: 'npc.priest.name', lines: lines('priest', 1) },
+  priestAdvice: { speaker: 'npc.priest.name', lines: lines('priestAdvice', 2) },
+  // The three acts: each answer gives a point to a house (data/ceremony.ts), in this order.
+  actLanterns: {
+    speaker: 'ceremony.place',
+    lines: lines('actLanterns', 2),
+    choices: [
+      'ceremony.answer.lanterns.ardemont',
+      'ceremony.answer.lanterns.sagemer',
+      'ceremony.answer.lanterns.sylvegarde',
+    ],
+  },
+  actLanternsAfter: { speaker: 'ceremony.place', lines: lines('actLanternsAfter', 1) },
+  actSpirit: {
+    speaker: 'ceremony.place',
+    lines: lines('actSpirit', 2),
+    choices: [
+      'ceremony.answer.spirit.sagemer',
+      'ceremony.answer.spirit.sylvegarde',
+      'ceremony.answer.spirit.ardemont',
+    ],
+  },
+  actSpiritAfter: { speaker: 'ceremony.place', lines: lines('actSpiritAfter', 1) },
+  actStudent: {
+    speaker: 'ceremony.place',
+    lines: lines('actStudent', 2),
+    choices: [
+      'ceremony.answer.student.sylvegarde',
+      'ceremony.answer.student.ardemont',
+      'ceremony.answer.student.sagemer',
+    ],
+  },
+  actStudentAfter: { speaker: 'ceremony.place', lines: lines('actStudentAfter', 1) },
+  /** Talked to before their act: they only show how they are. */
+  spirit: { speaker: 'ceremony.place', lines: lines('spirit', 1) },
+  student: { speaker: 'ceremony.place', lines: lines('student', 1) },
+  /** A guardian before the paper is read: it watches, and says nothing. */
+  guardianSilent: { speaker: 'ceremony.place', lines: lines('guardianSilent', 1) },
+  joinArdemont: {
+    speaker: 'npc.guardian.ardemont',
+    lines: lines('joinArdemont', 1),
+    choices: ['ceremony.join.ardemont', 'ceremony.notYet'],
+  },
+  joinSagemer: {
+    speaker: 'npc.guardian.sagemer',
+    lines: lines('joinSagemer', 1),
+    choices: ['ceremony.join.sagemer', 'ceremony.notYet'],
+  },
+  joinSylvegarde: {
+    speaker: 'npc.guardian.sylvegarde',
+    lines: lines('joinSylvegarde', 1),
+    choices: ['ceremony.join.sylvegarde', 'ceremony.notYet'],
+  },
+  handoverArdemont: { speaker: 'npc.guardian.ardemont', lines: lines('handoverArdemont', 1) },
+  handoverSagemer: { speaker: 'npc.guardian.sagemer', lines: lines('handoverSagemer', 1) },
+  handoverSylvegarde: {
+    speaker: 'npc.guardian.sylvegarde',
+    lines: lines('handoverSylvegarde', 1),
   },
 } as const satisfies Record<string, DialogueDef>;
 

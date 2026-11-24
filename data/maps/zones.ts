@@ -1,6 +1,7 @@
 import { CODE_TILESET } from './codePatch';
 import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
+import shrineUrl from './shrine.tmj?url';
 
 /** A zone of the world: one Tiled map and the tilesets it draws with. */
 export interface ZoneDef {
@@ -15,6 +16,8 @@ export interface ZoneDef {
    * Checked against the map file by the tests.
    */
   readonly spawns: readonly string[];
+  /** Outdoors, an hour the zone keeps whatever the clock says (the ceremony's night). */
+  readonly fixedHour?: number;
 }
 
 export const ZONES = {
@@ -23,6 +26,15 @@ export const ZONES = {
     tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp', 'tileset-code'],
     outdoors: true,
     spawns: ['player', 'shiki', 'house-door'],
+  },
+  /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
+  shrine: {
+    map: shrineUrl,
+    tilesets: ['tileset-floor', 'tileset-nature'],
+    outdoors: true,
+    spawns: ['player'],
+    // The night of the arrival, under a rising moon.
+    fixedHour: 21.5,
   },
   house: {
     map: houseUrl,
@@ -51,8 +63,8 @@ export function isZoneKey(value: string): value is ZoneKey {
   return Object.hasOwn(ZONES, value);
 }
 
-/** Where a new game starts: zone and spawn point name. */
-export const START = { zone: 'outdoor', spawn: 'player' } as const satisfies {
+/** Where a new game starts: the ceremony, at the shrine's torii. */
+export const START = { zone: 'shrine', spawn: 'player' } as const satisfies {
   zone: ZoneKey;
   spawn: string;
 };

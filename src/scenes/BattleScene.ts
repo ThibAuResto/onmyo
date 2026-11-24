@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
-import { ATTACKS, COMBAT_RULES, SHIKI, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import {
   ACCENTS,
@@ -151,6 +151,8 @@ export class BattleScene extends Phaser.Scene {
   private texts!: Translator;
   private battle!: Battle;
   private wildId!: SpeciesId;
+  /** The player's shiki: the young of their house's guardian. */
+  private shikiId!: SpeciesId;
   private accent!: Accent;
   private stage: Stage = { kind: 'menu' };
   private cursor = 0;
@@ -195,6 +197,10 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: BattleStart): void {
     this.wildId = data.wild;
+    const shiki = progressOf(this.game).shiki;
+    // Fights only happen after the ceremony, which hands the shiki over.
+    if (shiki === null) throw new Error('A fight needs a shiki: no house joined yet');
+    this.shikiId = shiki;
     this.fading = true;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
@@ -207,7 +213,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    for (const id of [SHIKI, this.wildId]) {
+    for (const id of [this.shikiId, this.wildId]) {
       const sheet = SPECIES[id].sheet;
       if (!this.textures.exists(sheet)) {
         this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: TILE, frameHeight: TILE });
@@ -220,7 +226,7 @@ export class BattleScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
     this.battle = new Battle({
-      player: SPECIES[SHIKI],
+      player: SPECIES[this.shikiId],
       wild: SPECIES[this.wildId],
       wildId: this.wildId,
       attacks: ATTACKS,

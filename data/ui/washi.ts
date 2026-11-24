@@ -94,6 +94,21 @@ export const DIALOGUE_BAND = {
   name: { font: 'title', size: 11, left: 8, padX: 9, height: 20, overlap: 8, maxWidth: 220 },
   /** The triangle at the bottom right once the line is whole: it fades and sinks a little, then back. */
   more: { width: 11, height: 8, right: 15, bottom: 11, periodSeconds: 1.2, faint: 0.55, sink: 2 },
+  /**
+   * The answers, on a paper panel at the band's right, above the name tab
+   * (#110): one per row, the cursor diamond left of the one picked.
+   */
+  choices: {
+    font: 'text',
+    size: 12,
+    rowHeight: 20,
+    padX: 12,
+    padY: 7,
+    cursor: 6,
+    cursorGap: 8,
+    /** Space between the panel and the name tab under it. */
+    gap: 6,
+  },
 } as const;
 
 /** A type badge (GAME_DESIGN.md §5.2): a tinted square with the kanji, then the name on white. */

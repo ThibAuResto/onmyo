@@ -36,6 +36,25 @@ describe('game save', () => {
     expect(restored.bonds).toEqual(played().bonds);
   });
 
+  it('keeps the house joined at the ceremony, and its shiki', () => {
+    const progress = played();
+    progress.join('sylvegarde');
+    const save = snapshotGame(progress, { zone: 'house', spawn: 'entrance' }, NOW);
+    expect(save).toMatchObject({ house: 'sylvegarde', shiki: 'takoro' });
+    const restored = Progress.restore(gameSaveFromFile(toFileText(save)));
+    expect(restored.house).toBe('sylvegarde');
+    expect(restored.shiki).toBe('takoro');
+  });
+
+  it('gives a save from before the ceremony (version 1) the house it was played with', () => {
+    const save = snapshotGame(played(), { zone: 'house', spawn: 'entrance' }, NOW);
+    const v1: Record<string, unknown> = { ...save, version: 1 };
+    delete v1['house'];
+    delete v1['shiki'];
+    const restored = parseGameSave(v1);
+    expect(restored).toMatchObject({ version: 2, house: 'sagemer', shiki: 'kawaro' });
+  });
+
   it('copies the bonds: a later capture does not change a taken snapshot', () => {
     const progress = played();
     const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);

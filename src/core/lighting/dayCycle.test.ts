@@ -12,6 +12,13 @@ describe('DayClock', () => {
     expect(new DayClock({ dayLengthSeconds: 240, startHour: 9 }).hour).toBe(9);
   });
 
+  it('jumps to a set hour, within the day', () => {
+    const clock = new DayClock({ dayLengthSeconds: 240, startHour: 21 });
+    clock.set(7);
+    expect(clock.hour).toBe(7);
+    expect(() => clock.set(24)).toThrow();
+  });
+
   it('turns one game hour per 1/24 of the day length', () => {
     const clock = new DayClock({ dayLengthSeconds: 240, startHour: 9 });
     clock.update(10);

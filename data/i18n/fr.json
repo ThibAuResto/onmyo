@@ -2,6 +2,14 @@
   "npc": {
     "sensei": {
       "name": "Sensei Hoshi"
+    },
+    "priest": {
+      "name": "Prêtre du sanctuaire"
+    },
+    "guardian": {
+      "ardemont": "Gardien d'Ardemont",
+      "sagemer": "Gardien de Sagemer",
+      "sylvegarde": "Gardien de Sylvegarde"
     }
   },
   "dialogue": {
@@ -9,7 +17,116 @@
       "1": "Ah, te voilà enfin. Bienvenue sur l'île, petit.",
       "2": "Ton shiki te suit déjà partout. C'est bon signe : il te fait confiance.",
       "3": "Prends soin de lui, et il prendra soin de toi. Va, maintenant !"
+    },
+    "priestWelcome": {
+      "1": "Bienvenue au sanctuaire de l'école, jeunes gens. La lune monte : il est temps.",
+      "2": "Ce chemin mène aux trois gardiens. Suivez-le jusqu'au bout."
+    },
+    "priest": {
+      "1": "Le chemin mène aux gardiens. Va."
+    },
+    "priestAdvice": {
+      "1": "Le papier conseille, le pas décide.",
+      "2": "Va vers le gardien de ton choix."
+    },
+    "actLanterns": {
+      "1": "Un coup de vent passe sous le torii. Les lanternes du chemin s'éteignent une à une.",
+      "2": "Que fais-tu ?"
+    },
+    "actLanternsAfter": {
+      "1": "Le vent retombe. Le chemin brille de nouveau sous la lune."
+    },
+    "actSpirit": {
+      "1": "Sur l'escalier, un petit esprit apeuré tremble et bloque les marches.",
+      "2": "Il n'a rien de dangereux. Que fais-tu ?"
+    },
+    "actSpiritAfter": {
+      "1": "Le petit esprit file entre les lanternes et disparaît dans la nuit."
+    },
+    "actStudent": {
+      "1": "À la dernière porte, un autre nouvel élève reste figé.",
+      "2": "Il n'ose plus avancer. Que fais-tu ?"
+    },
+    "actStudentAfter": {
+      "1": "L'élève prend une grande inspiration et passe la porte."
+    },
+    "spirit": {
+      "1": "Le petit esprit tremble sur sa marche."
+    },
+    "student": {
+      "1": "L'élève fixe la porte sans bouger."
+    },
+    "guardianSilent": {
+      "1": "Le gardien t'observe sans un mot."
+    },
+    "joinArdemont": {
+      "1": "Le gardien d'Ardemont baisse la tête vers toi et attend."
+    },
+    "joinSagemer": {
+      "1": "Le gardien de Sagemer baisse la tête vers toi et attend."
+    },
+    "joinSylvegarde": {
+      "1": "Le gardien de Sylvegarde baisse la tête vers toi et attend."
+    },
+    "handoverArdemont": {
+      "1": "Le gardien s'avance. Aobi sort de derrière lui et vient se placer à tes côtés."
+    },
+    "handoverSagemer": {
+      "1": "Le gardien s'avance. Kawaro sort de derrière lui et vient se placer à tes côtés."
+    },
+    "handoverSylvegarde": {
+      "1": "Le gardien s'avance. Takoro sort de derrière lui et vient se placer à tes côtés."
     }
+  },
+  "ceremony": {
+    "place": "Sanctuaire",
+    "paperName": "Omikuji",
+    "answer": {
+      "lanterns": {
+        "ardemont": "Les rallumer tout de suite, malgré le vent",
+        "sagemer": "Chercher d'où vient le vent, attendre l'accalmie",
+        "sylvegarde": "Faire écran de ton corps pour celles encore allumées"
+      },
+      "spirit": {
+        "ardemont": "Avancer doucement vers lui, pour le rassurer",
+        "sagemer": "T'asseoir sur une marche et attendre qu'il se montre",
+        "sylvegarde": "Le prendre dans tes mains et le poser à l'abri"
+      },
+      "student": {
+        "ardemont": "Passer le premier, pour lui montrer que c'est sûr",
+        "sagemer": "Lui demander ce qui lui fait peur",
+        "sylvegarde": "Rester à côté de lui, jusqu'à ce qu'il soit prêt"
+      }
+    },
+    "verse": {
+      "lanterns": {
+        "ardemont": "Tu as rallumé la lanterne que le vent avait soufflée.",
+        "sagemer": "Tu as écouté le vent avant de lui répondre.",
+        "sylvegarde": "Tu as gardé la flamme qui tenait encore."
+      },
+      "spirit": {
+        "ardemont": "Tu as marché vers ce qui tremblait.",
+        "sagemer": "Tu as attendu que le petit esprit montre ce qu'il voulait.",
+        "sylvegarde": "Tu as mis le petit esprit à l'abri."
+      },
+      "student": {
+        "ardemont": "Tu as passé la porte le premier, pour un autre.",
+        "sagemer": "Tu as demandé avant d'avancer.",
+        "sylvegarde": "Tu n'as pas laissé seul celui qui avait peur."
+      }
+    },
+    "paper": {
+      "ardemont": "Le papier porte un nom : Ardemont.",
+      "sagemer": "Le papier porte un nom : Sagemer.",
+      "sylvegarde": "Le papier porte un nom : Sylvegarde.",
+      "shared": "Chemin partagé. Tes pas ont pris toutes les routes : à toi de choisir la tienne."
+    },
+    "join": {
+      "ardemont": "Rejoindre Ardemont",
+      "sagemer": "Rejoindre Sagemer",
+      "sylvegarde": "Rejoindre Sylvegarde"
+    },
+    "notYet": "Pas encore"
   },
   "type": {
     "fire": "Feu",

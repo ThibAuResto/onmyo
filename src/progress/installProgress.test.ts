@@ -27,6 +27,21 @@ describe('Progress', () => {
     expect(progress.morale.value).toBe(10);
   });
 
+  it('has no house nor shiki before the ceremony, then the house’s shiki', () => {
+    const progress = new Progress();
+    expect(progress.house).toBeNull();
+    expect(progress.shiki).toBeNull();
+    progress.join('ardemont');
+    expect(progress.house).toBe('ardemont');
+    expect(progress.shiki).toBe('aobi');
+  });
+
+  it('joins a house only once', () => {
+    const progress = new Progress(0, [], 'sagemer');
+    expect(() => progress.join('ardemont')).toThrow();
+    expect(progress.shiki).toBe('kawaro');
+  });
+
   it('refuses a bond with a species the data does not know', () => {
     const progress = new Progress();
     expect(() => progress.record({ ...TAMED, species: 'nobody' })).toThrow();

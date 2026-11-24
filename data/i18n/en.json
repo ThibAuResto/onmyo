@@ -2,6 +2,14 @@
   "npc": {
     "sensei": {
       "name": "Sensei Hoshi"
+    },
+    "priest": {
+      "name": "Shrine priest"
+    },
+    "guardian": {
+      "ardemont": "Guardian of Ardemont",
+      "sagemer": "Guardian of Sagemer",
+      "sylvegarde": "Guardian of Sylvegarde"
     }
   },
   "dialogue": {
@@ -9,7 +17,116 @@
       "1": "Ah, there you are at last. Welcome to the island, kid.",
       "2": "Your shiki already follows you everywhere. A good sign: it trusts you.",
       "3": "Take care of it, and it will take care of you. Off you go!"
+    },
+    "priestWelcome": {
+      "1": "Welcome to the school shrine, young ones. The moon is rising: it is time.",
+      "2": "This path leads to the three guardians. Follow it to the end."
+    },
+    "priest": {
+      "1": "The path leads to the guardians. Go on."
+    },
+    "priestAdvice": {
+      "1": "The paper advises, the step decides.",
+      "2": "Walk to the guardian of your choice."
+    },
+    "actLanterns": {
+      "1": "A gust sweeps under the torii. The lanterns along the path go out one by one.",
+      "2": "What do you do?"
+    },
+    "actLanternsAfter": {
+      "1": "The wind dies down. The path shines again under the moon."
+    },
+    "actSpirit": {
+      "1": "On the stairs, a frightened little spirit trembles and blocks the steps.",
+      "2": "It is not dangerous at all. What do you do?"
+    },
+    "actSpiritAfter": {
+      "1": "The little spirit slips between the lanterns and vanishes into the night."
+    },
+    "actStudent": {
+      "1": "At the last gate, another new student stands frozen.",
+      "2": "They dare not take another step. What do you do?"
+    },
+    "actStudentAfter": {
+      "1": "The student takes a deep breath and walks through the gate."
+    },
+    "spirit": {
+      "1": "The little spirit trembles on its step."
+    },
+    "student": {
+      "1": "The student stares at the gate without moving."
+    },
+    "guardianSilent": {
+      "1": "The guardian watches you without a word."
+    },
+    "joinArdemont": {
+      "1": "The guardian of Ardemont lowers its head toward you, and waits."
+    },
+    "joinSagemer": {
+      "1": "The guardian of Sagemer lowers its head toward you, and waits."
+    },
+    "joinSylvegarde": {
+      "1": "The guardian of Sylvegarde lowers its head toward you, and waits."
+    },
+    "handoverArdemont": {
+      "1": "The guardian steps forward. Aobi comes out from behind it and takes its place at your side."
+    },
+    "handoverSagemer": {
+      "1": "The guardian steps forward. Kawaro comes out from behind it and takes its place at your side."
+    },
+    "handoverSylvegarde": {
+      "1": "The guardian steps forward. Takoro comes out from behind it and takes its place at your side."
     }
+  },
+  "ceremony": {
+    "place": "Shrine",
+    "paperName": "Omikuji",
+    "answer": {
+      "lanterns": {
+        "ardemont": "Light them again at once, wind or not",
+        "sagemer": "Find where the wind comes from, wait for a lull",
+        "sylvegarde": "Shield the ones still lit with your body"
+      },
+      "spirit": {
+        "ardemont": "Step slowly toward it, to show there is nothing to fear",
+        "sagemer": "Sit on a step and wait for it to show what it wants",
+        "sylvegarde": "Pick it up and set it down somewhere safe"
+      },
+      "student": {
+        "ardemont": "Go through first, to show them it is safe",
+        "sagemer": "Ask them what frightens them",
+        "sylvegarde": "Stay beside them until they are ready"
+      }
+    },
+    "verse": {
+      "lanterns": {
+        "ardemont": "You lit again the lantern the wind had blown out.",
+        "sagemer": "You listened to the wind before you answered it.",
+        "sylvegarde": "You kept safe the flame that still held."
+      },
+      "spirit": {
+        "ardemont": "You walked toward what was trembling.",
+        "sagemer": "You waited for the little spirit to show what it wanted.",
+        "sylvegarde": "You carried the little spirit to safety."
+      },
+      "student": {
+        "ardemont": "You went through the gate first, for someone else.",
+        "sagemer": "You asked before you stepped forward.",
+        "sylvegarde": "You did not leave alone the one who was afraid."
+      }
+    },
+    "paper": {
+      "ardemont": "The paper bears one name: Ardemont.",
+      "sagemer": "The paper bears one name: Sagemer.",
+      "sylvegarde": "The paper bears one name: Sylvegarde.",
+      "shared": "Shared path. Your steps took every road: now choose your own."
+    },
+    "join": {
+      "ardemont": "Join Ardemont",
+      "sagemer": "Join Sagemer",
+      "sylvegarde": "Join Sylvegarde"
+    },
+    "notYet": "Not yet"
   },
   "type": {
     "fire": "Fire",

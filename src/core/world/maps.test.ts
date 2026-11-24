@@ -8,7 +8,18 @@ import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
 import { COLLIDING, placePatch, TILE_COUNT } from '../art/tiles';
-import { doorAt, npcAt, parseDoors, parseNpcs, parseSpawns, parseWilds, tilesOf } from './zone';
+import { CEREMONY } from '../../../data/ceremony';
+import { HOUSE_IDS, shikiOf } from '../../../data/houses';
+import {
+  doorAt,
+  npcAt,
+  parseDoors,
+  parseMarks,
+  parseNpcs,
+  parseSpawns,
+  parseWilds,
+  tilesOf,
+} from './zone';
 
 const TILE = 16;
 /** Tiled stores flip flags in the top bits of a gid. */
@@ -186,6 +197,63 @@ describe('code-drawn ground on the outdoor map', () => {
     for (const cell of placePatch(OUTDOOR_PATCH)) {
       const wall = COLLIDING.includes(cell.ground);
       expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
+    }
+  });
+});
+
+describe('the shrine, where the ceremony takes place', () => {
+  const map = JSON.parse(files[`../../../data/maps/${CEREMONY.zone}.tmj`] ?? '{}') as TiledMap;
+  const marks = parseMarks(
+    map.layers.find((l) => l.type === 'objectgroup' && l.name === 'ceremony')?.objects ?? [],
+    TILE,
+  );
+  const { npcs, isBlocked } = load(CEREMONY.zone);
+  const npcNames = npcs.map((npc) => npc.name);
+
+  it('keeps a fixed night', () => {
+    expect(ZONES[CEREMONY.zone]).toMatchObject({ outdoors: true });
+    expect(ZONES[CEREMONY.zone].fixedHour).toBeDefined();
+  });
+
+  it('marks every act, the omikuji and the rival’s path, on walkable tiles', () => {
+    const names = [
+      ...CEREMONY.acts.map((act) => act.area),
+      CEREMONY.omikuji,
+      CEREMONY.rival.start,
+      CEREMONY.rival.paper,
+    ];
+    for (const name of names) {
+      const area = marks.get(name);
+      expect(area, name).toBeDefined();
+      for (const t of area === undefined ? [] : tilesOf(area)) {
+        expect(isBlocked(t.x, t.y), `${name} at ${t.x},${t.y}`).toBe(false);
+      }
+    }
+  });
+
+  it('meets the acts in order on the way up, then the paper', () => {
+    const rows = [...CEREMONY.acts.map((act) => act.area), CEREMONY.omikuji].map(
+      (name) => marks.get(name)?.y ?? Number.NaN,
+    );
+    expect(rows).toEqual([...rows].sort((a, b) => b - a));
+  });
+
+  it('has the priest, a guardian for every house, and whoever an act clears', () => {
+    expect(npcNames).toContain(CEREMONY.priest.npc);
+    for (const house of HOUSE_IDS) expect(npcNames).toContain(CEREMONY.guardians[house].npc);
+    for (const act of CEREMONY.acts) {
+      if ('clears' in act) expect(npcNames).toContain(act.clears);
+    }
+  });
+
+  it('draws each guardian with its own species, the young it hands over', () => {
+    for (const house of HOUSE_IDS) {
+      const guardian = npcs.find((npc) => npc.name === CEREMONY.guardians[house].npc);
+      expect(guardian?.sheet, house).toBe(SPECIES[shikiOf(house)].sheet);
+      // Its young comes out one tile below it, where the player stands to talk.
+      if (guardian !== undefined) {
+        expect(isBlocked(guardian.tile.x, guardian.tile.y + 1), house).toBe(false);
+      }
     }
   });
 });

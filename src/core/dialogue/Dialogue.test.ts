@@ -62,5 +62,51 @@ describe('Dialogue', () => {
     expect(() => new Dialogue([], 10)).toThrow();
     expect(() => new Dialogue(['a'], 0)).toThrow();
     expect(() => new Dialogue(['a'], Number.NaN)).toThrow();
+    expect(() => new Dialogue(['a'], 10, -1)).toThrow();
+  });
+});
+
+describe('Dialogue with answers', () => {
+  it('offers the answers once the last line is whole, not before', () => {
+    const dialogue = new Dialogue(['a', 'b'], 10, 3);
+    dialogue.update(10, 5);
+    expect(dialogue.choosing).toBe(false);
+    dialogue.confirm();
+    expect(dialogue.choosing).toBe(false);
+    dialogue.update(10, 5);
+    expect(dialogue.choosing).toBe(true);
+  });
+
+  it('moves the cursor round the answers', () => {
+    const dialogue = new Dialogue(['a'], 10, 3);
+    dialogue.update(10, 5);
+    expect(dialogue.choice).toBe(0);
+    dialogue.move('up');
+    expect(dialogue.choice).toBe(2);
+    dialogue.move('down');
+    dialogue.move('down');
+    expect(dialogue.choice).toBe(1);
+  });
+
+  it('keeps the cursor still while the line is typing', () => {
+    const dialogue = new Dialogue(['a'], 10, 3);
+    dialogue.move('down');
+    expect(dialogue.choice).toBe(0);
+  });
+
+  it('ends on confirm, with the answer under the cursor', () => {
+    const dialogue = new Dialogue(['a'], 10, 2);
+    dialogue.update(10, 5);
+    dialogue.move('down');
+    expect(dialogue.confirm()).toBe('end');
+    expect(dialogue.ended).toBe(true);
+    expect(dialogue.choice).toBe(1);
+    expect(dialogue.choosing).toBe(false);
+  });
+
+  it('offers nothing without answers', () => {
+    const dialogue = new Dialogue(['a'], 10);
+    dialogue.update(10, 5);
+    expect(dialogue.choosing).toBe(false);
   });
 });
