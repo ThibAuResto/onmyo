@@ -12,6 +12,7 @@ import { CEREMONY } from '../../../data/ceremony';
 import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import {
   doorAt,
+  inArea,
   npcAt,
   parseDoors,
   parseMarks,
@@ -227,6 +228,19 @@ describe('the shrine, where the ceremony takes place', () => {
       expect(area, name).toBeDefined();
       for (const t of area === undefined ? [] : tilesOf(area)) {
         expect(isBlocked(t.x, t.y), `${name} at ${t.x},${t.y}`).toBe(false);
+      }
+    }
+  });
+
+  it('cannot be walked around: each act and the paper cover every walkable tile of their row', () => {
+    for (const name of [...CEREMONY.acts.map((act) => act.area), CEREMONY.omikuji]) {
+      const area = marks.get(name);
+      if (area === undefined) continue;
+      for (let x = 0; x < map.width; x++) {
+        if (isBlocked(x, area.y)) continue;
+        expect(inArea(area, { x, y: area.y }), `${name}: ${x},${area.y} walkable, outside`).toBe(
+          true,
+        );
       }
     }
   });
