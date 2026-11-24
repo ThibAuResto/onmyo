@@ -95,6 +95,7 @@ export class DebugScene extends Phaser.Scene {
       `limit ${limit > 0 ? limit : 'none'} [F]`,
       `${hh}:${mm}  x${this.clock.speed} [T]`,
       `morale ${progress.morale.value}  bonds ${progress.bonds.length}`,
+      `spells ${progress.spells.join(',') || 'none'}`,
     ]);
   }
 }

@@ -96,7 +96,8 @@ export const DIALOGUES = {
   // The first lesson (data/lessons.ts): whatever the answer, the teacher goes on the same way.
   firstLesson: {
     speaker: 'npc.sensei.name',
-    lines: lines('firstLesson', 5),
+    // Hoshi's welcome comes first: after the ceremony, he only speaks through the lesson.
+    lines: ['dialogue.sensei.1', 'dialogue.sensei.2', ...lines('firstLesson', 5)],
     choices: ['lesson.answer.understood', 'lesson.answer.unwilling'],
   },
   firstLessonAfter: { speaker: 'npc.sensei.name', lines: lines('firstLessonAfter', 2) },

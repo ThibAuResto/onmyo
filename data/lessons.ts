@@ -22,7 +22,7 @@ export interface LessonDef {
 
 /**
  * Every lesson, by id. Only the first of year 1 for now (#60, docs/story.md):
- * the capture teacher, Sensei Hoshi for now, teaches both capture spells.
+ * His welcome opens the lesson: once the player has a shiki, he only speaks through it.
  * Texts are provisional.
  */
 export const LESSONS = {
