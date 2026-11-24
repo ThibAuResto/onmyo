@@ -28,8 +28,11 @@ export interface DuelDef {
   readonly won: DialogueId;
   readonly lost: DialogueId;
   readonly done: DialogueId;
-  /** Who fights after the challenger's shiki, in order. */
-  readonly team: readonly SpeciesId[];
+  /**
+   * Who fights after the challenger's shiki, in order, by the player's house:
+   * never a type strong against the player's shiki (docs/rival.md, the tests check it).
+   */
+  readonly team: Readonly<Record<HouseId, readonly SpeciesId[]>>;
 }
 
 /** Every duel, by id. Only the rival's of year 1 for now (#117); texts are provisional. */
@@ -46,8 +49,9 @@ export const DUELS = {
     won: 'rivalWon',
     lost: 'rivalLost',
     done: 'rivalDone',
-    // Year 1: his young shiki, and a creature of rank 1 caught since the first course.
-    team: ['iwabe'],
+    // Year 1: his young shiki, and a creature of rank 1 caught since the first course,
+    // one the player's shiki is not weak against: rock beats water and forest, wind beats fire.
+    team: { ardemont: ['iwabe'], sagemer: ['hayute'], sylvegarde: ['hayute'] },
   },
 } as const satisfies Record<string, DuelDef>;
 
@@ -70,5 +74,5 @@ export function duelOf(zone: ZoneKey, npc: string): DuelId | null {
  */
 export function duelTeam(duel: DuelId, playerHouse: HouseId): SpeciesId[] {
   const rival = rivalHouse(playerHouse, HOUSE_TYPES, TYPE_CHART);
-  return [shikiOf(rival), ...DUELS[duel].team];
+  return [shikiOf(rival), ...DUELS[duel].team[playerHouse]];
 }

@@ -227,6 +227,8 @@ describe('the duels on the maps', () => {
       const [challenger] = found;
       if (challenger === undefined) return;
       expect(challenger.sheet).toBe(sheet);
+      // The scene plays the duel's challenge, not the NPC's own dialogue: keep them the same.
+      expect(challenger.dialogue).toBe(DUELS[id].challenge);
       expect(isBlocked(challenger.tile.x, challenger.tile.y)).toBe(false);
     }
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIES } from '../../../data/combat/creatures';
+import { ATTACKS, COMBAT_RULES, SPECIES, type AttackId } from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
 import { DIALOGUES } from '../../../data/dialogues';
 import { DUEL_IDS, DUELS, duelOf, duelTeam } from '../../../data/duels';
@@ -7,6 +7,8 @@ import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
+import { damage, effectiveness } from './damage';
+import type { SpeciesDef } from './model';
 
 describe('the duels', () => {
   it('open on the rival’s shiki: never the player’s, always one the player’s type beats', () => {
@@ -22,10 +24,57 @@ describe('the duels', () => {
 
   it('field only wild creatures behind the shiki, within the year’s rank', () => {
     for (const id of DUEL_IDS) {
-      for (const species of DUELS[id].team) {
+      for (const species of Object.values(DUELS[id].team).flat()) {
         const { origin } = SPECIES[species];
         expect(origin.kind, species).toBe('wild');
         if (origin.kind === 'wild') expect(origin.rank).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('never field a type strong against the player’s shiki (docs/rival.md)', () => {
+    for (const id of DUEL_IDS) {
+      for (const house of HOUSE_IDS) {
+        const player = SPECIES[shikiOf(house)].type;
+        for (const foe of duelTeam(id, house)) {
+          expect(TYPE_CHART[SPECIES[foe].type] ?? [], `${id}: ${foe} vs ${house}`).not.toContain(
+            player,
+          );
+        }
+      }
+    }
+  });
+
+  it('can be won by any shiki with no gesture landed, the foe striking its hardest', () => {
+    // The shiki's weakest attack, never amplified, against each foe's strongest, never parried.
+    const hit = (from: SpeciesDef, to: SpeciesDef, pick: (...n: number[]) => number): number =>
+      pick(
+        ...from.attacks.map((a) => {
+          const attack = ATTACKS[a as AttackId];
+          const factor = effectiveness(attack.type, to.type, TYPE_CHART, COMBAT_RULES);
+          const base = {
+            power: attack.power,
+            attack: from.attack,
+            defense: to.defense,
+            effectiveness: factor,
+            amplified: false,
+            parried: false,
+          };
+          // roll 0 is the full damage, just under 1 the least.
+          return damage({ ...base, roll: pick === Math.min ? 0.999 : 0 }, COMBAT_RULES);
+        }),
+      );
+    for (const id of DUEL_IDS) {
+      for (const house of HOUSE_IDS) {
+        const shiki = SPECIES[shikiOf(house)];
+        let taken = 0;
+        for (const foeId of duelTeam(id, house)) {
+          const foe = SPECIES[foeId];
+          const turns = Math.ceil(foe.hp / hit(shiki, foe, Math.min));
+          // The foe strikes back after every hit but the last.
+          taken += (turns - 1) * hit(foe, shiki, Math.max);
+        }
+        expect(taken, `${id} vs ${house}`).toBeLessThan(shiki.hp);
       }
     }
   });

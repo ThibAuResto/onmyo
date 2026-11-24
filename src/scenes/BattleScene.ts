@@ -507,7 +507,8 @@ export class BattleScene extends Phaser.Scene {
       let line: Line = (t) => t.t(phase === 'won' ? 'battle.won' : 'battle.lost', { name });
       if (phase === 'won' && start.kind === 'duel') {
         // Kept before the world hears of it: the auto-save on the fight's end records it.
-        progressOf(this).winDuel(start.duel);
+        const progress = progressOf(this);
+        if (!progress.hasWon(start.duel)) progress.winDuel(start.duel);
         const rival = DUELS[start.duel].name;
         line = (t) => t.t('battle.duel.won', { name, rival: t.t(rival) });
       }

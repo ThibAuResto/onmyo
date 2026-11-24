@@ -429,16 +429,21 @@ export class WorldScene extends Phaser.Scene {
     const def = DUELS[duel];
     const progress = progressOf(this);
     this.hold = 'talking';
-    if (progress.hasWon(duel)) {
-      await this.say({ id: def.done });
-    } else if ((await this.say({ id: def.challenge })) !== def.accept) {
-      await this.say({ id: def.declined });
-    } else {
-      const end = await this.battle({ kind: 'duel', duel });
-      this.hold = 'talking';
-      await this.say({ id: end?.outcome === 'won' ? def.won : def.lost });
+    try {
+      if (progress.hasWon(duel)) {
+        await this.say({ id: def.done });
+      } else if ((await this.say({ id: def.challenge })) !== def.accept) {
+        await this.say({ id: def.declined });
+      } else {
+        const end = await this.battle({ kind: 'duel', duel });
+        if (end === undefined) return;
+        this.hold = 'talking';
+        await this.say({ id: end.outcome === 'won' ? def.won : def.lost });
+      }
+    } finally {
+      // Whatever happened, the player walks again.
+      this.release('talking');
     }
-    this.release('talking');
   }
 
   /**
