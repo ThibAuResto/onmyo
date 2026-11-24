@@ -121,7 +121,11 @@ export class ShrineCeremony {
     this.busy = true;
     this.stage.hold(true);
     step()
-      .catch((error: unknown) => console.error('Ceremony step failed:', error))
+      .catch((error: unknown) => {
+        console.error('Ceremony step failed:', error);
+        // Whatever the step had dimmed comes back: the path stays lit.
+        this.stage.dimLanterns(1);
+      })
       .finally(() => {
         this.busy = false;
         if (this.run.phase !== 'done') this.stage.hold(false);

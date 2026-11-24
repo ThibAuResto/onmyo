@@ -398,7 +398,8 @@ export class WorldScene extends Phaser.Scene {
    * a beaten or captured creature has left it, after a loss it stays.
    */
   private fight(wild: WildSpot, facing: Direction): void {
-    if (!isSpeciesId(wild.species)) return;
+    // No shiki yet (a game from before the ceremony): no fight, rather than a paused world.
+    if (!isSpeciesId(wild.species) || progressOf(this).shiki === null) return;
     const species = wild.species;
     this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     this.hold = 'fighting';
@@ -459,9 +460,27 @@ export class WorldScene extends Phaser.Scene {
       y: tile.y * TILE + TILE / 2,
     });
     const npcNamed = (name: string): Npc | undefined => this.npcs.find((npc) => npc.name === name);
-    const tween = (config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> =>
+    // Moves a sprite to a point: the tween runs on exact values, the sprite
+    // stands on whole world pixels, like every walker (no half pixels).
+    const tween = (
+      sprite: Phaser.GameObjects.Sprite,
+      to: { x: number; y: number },
+      duration: number,
+      ease = 'Linear',
+    ): Promise<void> =>
       new Promise((resolve) => {
-        this.tweens.add({ ...config, onComplete: () => resolve() });
+        const at = { x: sprite.x, y: sprite.y };
+        this.tweens.add({
+          targets: at,
+          x: to.x,
+          y: to.y,
+          duration,
+          ease,
+          onUpdate: () => {
+            sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+          },
+          onComplete: () => resolve(),
+        });
       });
     return {
       hold: (held) => {
@@ -506,29 +525,12 @@ export class WorldScene extends Phaser.Scene {
           facing =
             Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
           sprite.anims.play(walkKey(sheet, facing), true);
-          await tween({
-            targets: sprite,
-            x: to.x,
-            y: to.y,
-            duration: (tiles / tilesPerSecond) * 1000,
-            onUpdate: () => sprite.setDepth(sprite.y),
-          });
+          await tween(sprite, to, (tiles / tilesPerSecond) * 1000);
         }
         sprite.anims.stop();
         sprite.setFrame(SHEET_COLUMN[facing]);
       },
-      glide: (actor, to, ms) => {
-        const { x, y } = centre(to);
-        const { sprite } = actor;
-        return tween({
-          targets: sprite,
-          x,
-          y,
-          duration: ms,
-          ease: 'Sine.easeOut',
-          onUpdate: () => sprite.setDepth(sprite.y),
-        });
-      },
+      glide: (actor, to, ms) => tween(actor.sprite, centre(to), ms, 'Sine.easeOut'),
       bindShiki: (species: SpeciesId, from) => {
         const sheet = SPECIES[species].sheet;
         this.shikiSheet = sheet;
