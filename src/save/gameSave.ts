@@ -1,6 +1,7 @@
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
 import { isDuelId, type DuelId } from '../../data/duels';
+import { LESSONS } from '../../data/lessons';
 import { isHouseId, LEGACY_HOUSE, shikiOf, type HouseId } from '../../data/houses';
 import { hasSpawn, isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import {
@@ -31,7 +32,7 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId> = {
     // Version 2 came before the rival's duel: none was won yet.
     2: (old) => ({ ...old, version: 3, duels: [] }),
     // Version 3 came before the first lesson: those games had both capture spells from the start.
-    3: (old) => ({ ...old, version: 4, spells: ['tame', 'bind'] }),
+    3: (old) => ({ ...old, version: 4, spells: [...LESSONS.captureYear1.teaches] }),
   },
 };
 
