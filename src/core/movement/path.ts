@@ -9,7 +9,8 @@ export interface PathPoint extends Point {
   readonly leg: number;
 }
 
-const legLength = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.y - a.y);
+/** Grid walkers count tiles across plus tiles down: a diagonal leg costs both. */
+const legLength = (a: Point, b: Point): number => Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
 
 /** The length of the path through `points`, in order. */
 export function pathLength(points: readonly Point[]): number {

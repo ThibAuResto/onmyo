@@ -13,6 +13,15 @@ describe('pathLength', () => {
     expect(pathLength(L)).toBe(48);
   });
 
+  it('counts a diagonal leg as tiles across plus tiles down, like a grid walker', () => {
+    expect(
+      pathLength([
+        { x: 0, y: 0 },
+        { x: 16, y: 16 },
+      ]),
+    ).toBe(32);
+  });
+
   it('is 0 for a single point or none', () => {
     expect(pathLength([{ x: 3, y: 4 }])).toBe(0);
     expect(pathLength([])).toBe(0);

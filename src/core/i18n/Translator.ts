@@ -44,11 +44,13 @@ export class Translator {
    * has it, with a warning, since the player would read the raw key.
    */
   t(key: string, params?: TextParams): string {
-    if (!this.missing.has(key) && !this.i18n.exists(key, params ?? {})) {
+    const text = this.i18n.t(key, params ?? {});
+    // Checked only when i18next gave the key back: one lookup per call otherwise.
+    if (text === key && !this.missing.has(key) && !this.i18n.exists(key, params ?? {})) {
       this.missing.add(key);
       console.warn(`Missing text: ${key}`);
     }
-    return this.i18n.t(key, params ?? {});
+    return text;
   }
 
   /** Switches language now; listeners run before this returns. */
