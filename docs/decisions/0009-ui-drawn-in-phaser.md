@@ -28,6 +28,7 @@ Deux questions : avec quoi dessiner les écrans, et comment charger les polices 
 - **Texte** : des objets Text avec une `resolution` égale au zoom de l'interface, recalculée au redimensionnement (`onScreenResize`). Tailles et pas de ligne dans `src/scenes/pixelText.ts`, qui sera renommé si besoin.
 - **Polices** : un sous-ensemble woff2 par police et par graisse, servi depuis `public/assets/fonts/` et chargé par `this.load.font`.
   - Il contient le latin de base et le latin-1 (français, anglais), plus les kanji affichés par l'interface : les 8 kanji des types.
+  - *Amendé (#170)* : il contient aussi `œ Œ … ‘ ’ “ ”`, la typographie française hors latin-1 (« cœur »). Cela fait environ 1 Ko de plus par police.
   - Un script `bun run fonts:subset` produit ces fichiers avec fonttools (`pyftsubset`). Il lit les kanji dans `data/combat/types.ts`.
   - Les fichiers sources (Google Fonts, OFL) restent hors git, comme `assets-src/`.
   - Les crédits OFL vont dans `public/assets/fonts/CREDITS.md`.

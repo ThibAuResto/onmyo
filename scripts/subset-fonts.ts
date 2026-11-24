@@ -3,7 +3,7 @@
  * public/assets/fonts/, and writes their glyph widths to data/fonts/metrics.json
  * for the text layout (src/core/text/textLayout.ts).
  *
- * Kept: basic Latin and Latin-1 (French, English) in every font, plus the type
+ * Kept: basic Latin, Latin-1 and the French extras œ Œ … ‘ ’ “ ” in every font, plus the type
  * kanji (data/combat/types.ts) in Shippori Mincho only. It fails when a font
  * lacks one of them, when a player text uses a character outside the subset,
  * or when a font's license reserves its name.
@@ -56,13 +56,21 @@ const SUBSETS: Record<
   title: { family: 'shippori', file: 'ShipporiMincho-Bold.ttf', kanji: true, tabularDigits: false },
 };
 
-/** Basic Latin and Latin-1, printable characters only. */
-const LATIN = [
-  ...range(0x20, 0x7e),
-  ...range(0xa0, 0xff).filter((c) => c !== 0xad), // no soft hyphen
-]
-  .map((c) => String.fromCodePoint(c))
-  .join('');
+/**
+ * French typography outside Latin-1: the œ of « cœur », the ellipsis and the
+ * curly quotes and apostrophe. Kept in data/fonts/metrics.json, so tests can
+ * check them (src/core/text/fontMetrics.test.ts).
+ */
+const FRENCH_EXTRA = 'œŒ…‘’“”';
+
+/** Basic Latin and Latin-1, printable characters only, plus FRENCH_EXTRA. */
+const LATIN =
+  [
+    ...range(0x20, 0x7e),
+    ...range(0xa0, 0xff).filter((c) => c !== 0xad), // no soft hyphen
+  ]
+    .map((c) => String.fromCodePoint(c))
+    .join('') + FRENCH_EXTRA;
 const KANJI = Object.values(TYPES)
   .map((type) => type.kanji)
   .join('');

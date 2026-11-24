@@ -15,6 +15,8 @@ export type TextParams = Readonly<Record<string, string | number>>;
  */
 export class Translator {
   private readonly i18n: i18n;
+  /** Keys already warned about: one warning each, not one a frame. */
+  private readonly missing = new Set<string>();
 
   constructor(texts: Readonly<Record<Locale, Texts>>, locale: Locale) {
     this.i18n = i18next.createInstance();
@@ -37,8 +39,15 @@ export class Translator {
     return isLocale(lng) ? lng : FALLBACK_LOCALE;
   }
 
-  /** The text for `key` in the current language; the key itself if it has none. */
+  /**
+   * The text for `key` in the current language; the key itself if no language
+   * has it, with a warning, since the player would read the raw key.
+   */
   t(key: string, params?: TextParams): string {
+    if (!this.missing.has(key) && !this.i18n.exists(key, params ?? {})) {
+      this.missing.add(key);
+      console.warn(`Missing text: ${key}`);
+    }
     return this.i18n.t(key, params ?? {});
   }
 

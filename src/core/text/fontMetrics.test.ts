@@ -16,6 +16,13 @@ describe('the font subsets', () => {
     });
   }
 
+  // The texts of year 1 will need them (« cœur », « … »): no rerun to forget then.
+  for (const font of Object.keys(FONTS) as WashiFont[]) {
+    it(`${font} has the French typography outside Latin-1`, () => {
+      expect(missingChars('œŒ…‘’“”«»', metricsOf(font))).toEqual([]);
+    });
+  }
+
   it('Shippori Mincho has every type kanji', () => {
     const kanji = Object.values(TYPES)
       .map((type) => type.kanji)
