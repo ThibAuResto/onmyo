@@ -531,6 +531,8 @@ export class WorldScene extends Phaser.Scene {
     const { tile } = wild;
     const tracks = this.add.graphics().fillStyle(WILD_HINT.trackColor, WILD_HINT.trackAlpha);
     for (const offset of WILD_HINT.tracks) {
+      // No tracks on a tree, a wall or off the map.
+      if (this.isBlocked(tile.x + offset.x, tile.y + offset.y)) continue;
       const x = (tile.x + offset.x) * TILE;
       const y = (tile.y + offset.y) * TILE;
       // Two small paw prints, one step apart, on whole pixels.
