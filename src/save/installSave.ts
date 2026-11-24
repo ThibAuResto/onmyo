@@ -18,6 +18,8 @@ const REGISTRY_KEY = 'save';
 export class AutoSave {
   /** Writes run one after the other, so the last one always lands last. */
   private queue: Promise<boolean> = Promise.resolve(true);
+  /** Set once the slot is erased: no write may fill it again before the reload. */
+  private erased = false;
 
   constructor(
     readonly saves: GameSaves,
@@ -39,11 +41,34 @@ export class AutoSave {
    */
   save(): Promise<boolean> {
     const save = this.current();
+    // Checked once the writes before have landed: an erase that failed lets it through.
     this.queue = this.queue.then(() =>
-      this.saves.write(save).then(
+      this.erased
+        ? false
+        : this.saves.write(save).then(
+            () => true,
+            (error: unknown) => {
+              console.error('Auto-save failed:', error);
+              return false;
+            },
+          ),
+    );
+    return this.queue;
+  }
+
+  /**
+   * Empties the current slot once every pending write has landed, then
+   * writes nothing more: the caller reloads the page on a new game.
+   * Resolves to false if the erase failed: the game then keeps saving.
+   */
+  erase(): Promise<boolean> {
+    this.erased = true;
+    this.queue = this.queue.then(() =>
+      this.saves.erase().then(
         () => true,
         (error: unknown) => {
-          console.error('Auto-save failed:', error);
+          console.error('Erase failed:', error);
+          this.erased = false;
           return false;
         },
       ),

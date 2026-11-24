@@ -30,6 +30,10 @@ export class IndexedDbStore implements SaveStore {
     await this.run('readwrite', (store) => store.put(value, key));
   }
 
+  async delete(key: string): Promise<void> {
+    await this.run('readwrite', (store) => store.delete(key));
+  }
+
   /** One request in its own transaction; resolves once the transaction is done. */
   private run<T>(mode: IDBTransactionMode, call: (store: IDBObjectStore) => IDBRequest<T>) {
     return new Promise<T>((resolve, reject) => {

@@ -224,12 +224,15 @@
     "creatures_other": "{{count}} creatures",
     "export": "Export",
     "import": "Import",
+    "erase": "Delete",
     "close": "Close",
     "exported": "File exported.",
     "invalid": "Unreadable file: nothing changed.",
     "failed": "Saving failed.",
+    "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
-    "importConfirm": "Replace this game? Confirm again."
+    "importConfirm": "Replace this game? Confirm again.",
+    "eraseConfirm": "Delete this game? Confirm again."
   },
   "duel": {
     "accept": "I accept.",

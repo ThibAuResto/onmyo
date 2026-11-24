@@ -7,7 +7,7 @@ import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { saveMenuLayout } from '../core/ui/saveMenu';
+import { SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -33,22 +33,26 @@ import {
 
 export const SAVE_MENU_SCENE = 'SaveMenu';
 
-const ROWS = 3;
+const COLUMN_SIZES = [SLOTS.length, SAVE_BUTTONS.length];
 const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 const STONE = cssColor(WASHI_COLORS.stone);
 const DAMAGED = cssColor(WASHI_COLORS.damaged);
-/** The import's question: the message line marks it with a diamond. */
-const IMPORT_CONFIRM = 'save.importConfirm';
 
-type Entry =
-  { kind: 'slot'; slot: Slot } | { kind: 'export' } | { kind: 'import' } | { kind: 'close' };
+/** The buttons that ask first: a first confirm asks, a second one acts. */
+type Risky = 'import' | 'erase';
+/** Each one's question: the message line marks it with a diamond. */
+const QUESTIONS: Readonly<Record<Risky, string>> = {
+  import: 'save.importConfirm',
+  erase: 'save.eraseConfirm',
+};
+const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
 
-const BUTTONS = ['export', 'import', 'close'] as const;
+type Entry = { kind: 'slot'; slot: Slot } | { kind: SaveButton };
 
-/** Left column: the slots. Right column: export, import, close. */
+/** Left column: the slots. Right column: SAVE_BUTTONS. */
 function entryAt({ column, row }: GridCell): Entry {
   if (column === 0) return { kind: 'slot', slot: SLOTS[row] ?? 1 };
-  return { kind: BUTTONS[row] ?? 'close' };
+  return { kind: SAVE_BUTTONS[row] ?? 'close' };
 }
 
 /** The texts of one slot: its name, then its detail. */
@@ -59,8 +63,8 @@ interface SlotTexts {
 
 /**
  * The save panel, opened from the world with `menu` (GAME_DESIGN.md §10.5):
- * pick one of the 3 slots, export the game to a file, or import one.
- * Picking another slot or importing reloads the page on that game.
+ * pick one of the 3 slots, export the game to a file, import one, or delete it.
+ * Picking another slot, importing or deleting reloads the page on that game.
  * Drawn as a sheet of washi centred on the world (§9.1, « Sauvegarde »).
  */
 export class SaveMenuScene extends Phaser.Scene {
@@ -75,8 +79,10 @@ export class SaveMenuScene extends Phaser.Scene {
   private status: string | null = null;
   /** True while a slot list, a write or a file picker is pending: input is ignored. */
   private busy = false;
-  /** Import replaces the current game: a first confirm asks, a second one imports. */
-  private importArmed = false;
+  /** The button whose question is asked: its next confirm acts. Null when none is. */
+  private armed: Risky | null = null;
+  /** Set once the page reloads on another game: input stays off. */
+  private leaving = false;
   /** The `menu` press that opened the panel must not also close it. */
   private opening = true;
   private paper!: Phaser.GameObjects.Graphics;
@@ -94,7 +100,8 @@ export class SaveMenuScene extends Phaser.Scene {
     this.status = null;
     this.opening = true;
     this.busy = true;
-    this.importArmed = false;
+    this.armed = null;
+    this.leaving = false;
     // The list of the last opening is out of date: no details until the new one loads.
     this.slots = [];
     this.slotTexts = [];
@@ -121,7 +128,7 @@ export class SaveMenuScene extends Phaser.Scene {
       name: text(slot.name.font, slot.name.size),
       detail: text(slot.detail.font, slot.detail.size),
     }));
-    this.labels = BUTTONS.map(() => text(buttons.label.font, buttons.label.size));
+    this.labels = SAVE_BUTTONS.map(() => text(buttons.label.font, buttons.label.size));
     this.message = text(footer.text.font, footer.text.size);
     const all = [
       this.title,
@@ -160,6 +167,11 @@ export class SaveMenuScene extends Phaser.Scene {
       return;
     }
     if (this.busy) return;
+    // Cancel takes back a question first; with none asked, it closes the panel.
+    if (this.actions.justPressed('cancel') && this.armed !== null) {
+      this.disarm();
+      return;
+    }
     if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
       this.scene.stop();
       return;
@@ -168,17 +180,13 @@ export class SaveMenuScene extends Phaser.Scene {
     let moved = false;
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) {
-        this.cursor = moveInGrid(this.cursor, move, [ROWS, ROWS]);
+        this.cursor = moveInGrid(this.cursor, move, COLUMN_SIZES);
         moved = true;
       }
     }
     // One sound and one redraw per frame, however many moves were pressed in it.
-    if (moved) {
-      // Any move, even against an edge, clears the message and disarms the import.
-      this.status = null;
-      this.importArmed = false;
-      this.layout();
-    }
+    // Any move, even against an edge, clears the message and takes back the question.
+    if (moved) this.disarm();
     if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
     if (this.actions.justPressed('confirm')) this.pick(entryAt(this.cursor));
   }
@@ -196,14 +204,29 @@ export class SaveMenuScene extends Phaser.Scene {
         this.run(() => this.exportFile());
         return;
       case 'import':
-        if (!this.importArmed) {
-          this.importArmed = true;
-          this.show(IMPORT_CONFIRM);
-          return;
-        }
-        this.importArmed = false;
-        this.run(() => this.importFile());
+        if (this.ask('import')) this.run(() => this.importFile());
+        return;
+      case 'erase':
+        if (this.ask('erase')) this.run(() => this.eraseSlot());
     }
+  }
+
+  /** True on the second confirm of `button`: it may act. On the first, asks its question. */
+  private ask(button: Risky): boolean {
+    if (this.armed === button) {
+      this.armed = null;
+      return true;
+    }
+    this.armed = button;
+    this.show(QUESTIONS[button]);
+    return false;
+  }
+
+  /** Takes back the question, if any, and clears the message line. */
+  private disarm(): void {
+    this.armed = null;
+    this.status = null;
+    this.layout();
   }
 
   /** Runs an async action with input off, and shows its error if it fails. */
@@ -220,7 +243,8 @@ export class SaveMenuScene extends Phaser.Scene {
           this.show('save.failed');
         }
       })
-      .finally(() => (this.busy = false));
+      // Input stays off once the page is reloading: nothing may act in between.
+      .finally(() => (this.busy = this.leaving));
   }
 
   /** Saves the current game, then plays the other slot from a fresh page. */
@@ -228,6 +252,7 @@ export class SaveMenuScene extends Phaser.Scene {
     // Never leave a slot whose latest play could not be written.
     if (!(await this.auto.save())) throw new Error('Save failed: slot not switched');
     await this.auto.saves.choose(slot);
+    this.leaving = true;
     window.location.reload();
   }
 
@@ -244,6 +269,18 @@ export class SaveMenuScene extends Phaser.Scene {
     const text = await pickTextFile();
     if (text === null) return;
     await this.auto.saves.write(gameSaveFromFile(text));
+    this.leaving = true;
+    window.location.reload();
+  }
+
+  /** Empties the current slot, then reloads on a new game there: the ceremony. */
+  private async eraseSlot(): Promise<void> {
+    // The auto-save logged why: the slot and the game are kept.
+    if (!(await this.auto.erase())) {
+      this.show('save.eraseFailed');
+      return;
+    }
+    this.leaving = true;
     window.location.reload();
   }
 
@@ -259,7 +296,7 @@ export class SaveMenuScene extends Phaser.Scene {
   private layout(): void {
     const t = this.texts;
     const at = saveMenuLayout(this.screen.ui);
-    const confirm = this.status === IMPORT_CONFIRM;
+    const confirm = this.status !== null && QUESTION_KEYS.includes(this.status);
 
     showText(this.title, t.t('save.title', { n: this.auto.saves.slot }));
     place(this.title, at.title);
@@ -274,7 +311,7 @@ export class SaveMenuScene extends Phaser.Scene {
       tint(texts.detail, detail.color);
       place(texts.detail, box.detail);
     });
-    BUTTONS.forEach((key, i) => {
+    SAVE_BUTTONS.forEach((key, i) => {
       const label = this.labels[i];
       const box = at.buttons[i];
       if (label === undefined || box === undefined) return;

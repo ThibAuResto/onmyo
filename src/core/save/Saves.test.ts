@@ -72,6 +72,35 @@ describe('Saves', () => {
     expect((await saves.slots())[1]).toEqual({ slot: 2, save: null, damaged: true });
   });
 
+  it('empties the current slot: a reload starts a new game there', async () => {
+    const store = new MemoryStore();
+    const saves = await Saves.open(store, parse);
+    await saves.choose(2);
+    await saves.write(saveAt('house'));
+    await saves.erase();
+
+    const reloaded = await Saves.open(store, parse);
+    expect(reloaded.slot).toBe(2);
+    expect(reloaded.loaded).toBeNull();
+    expect((await reloaded.slots())[1]).toEqual({ slot: 2, save: null, damaged: false });
+  });
+
+  it('empties a damaged slot, leaving the others alone', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', saveAt('outdoor'));
+    await store.put('slot-2', { version: 1, garbage: true });
+    await store.put('current-slot', 2);
+    const saves = await Saves.open(store, parse);
+    await saves.erase();
+
+    const slots = await saves.slots();
+    expect(slots.map((s) => [s.save?.place.zone ?? null, s.damaged])).toEqual([
+      ['outdoor', false],
+      [null, false],
+      [null, false],
+    ]);
+  });
+
   it('falls back to slot 1 when the stored slot is not one', async () => {
     const store = new MemoryStore();
     await store.put('current-slot', 7);

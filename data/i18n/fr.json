@@ -224,12 +224,15 @@
     "creatures_other": "{{count}} créatures",
     "export": "Exporter",
     "import": "Importer",
+    "erase": "Supprimer",
     "close": "Fermer",
     "exported": "Fichier exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
+    "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
-    "importConfirm": "Remplacer cette partie ? Valide encore."
+    "importConfirm": "Remplacer cette partie ? Valide encore.",
+    "eraseConfirm": "Supprimer cette partie ? Valide encore."
   },
   "duel": {
     "accept": "J'accepte.",

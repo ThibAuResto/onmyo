@@ -26,20 +26,23 @@ export interface SaveMenuLayout {
   readonly slots: readonly SlotLayout[];
   /** The dotted line left of the buttons. */
   readonly divider: UiRect;
-  /** Export, import, close. */
+  /** One per SAVE_BUTTONS, in order. */
   readonly buttons: readonly ButtonLayout[];
   /** The faint line over the message. */
   readonly footerLine: UiRect;
   /** The message's box, across the footer… */
   readonly message: UiRect;
-  /** …or right of the import's diamond, which is centred on `mark`. */
+  /** …or right of a question's diamond, which is centred on `mark`. */
   readonly marked: UiRect;
   readonly mark: { readonly x: number; readonly y: number };
 }
 
+/** The right column, top to bottom: each one's label is the text `save.<key>`. */
+export const SAVE_BUTTONS = ['export', 'import', 'erase', 'close'] as const;
+export type SaveButton = (typeof SAVE_BUTTONS)[number];
+
 const SLOT_COUNT = SLOTS.length;
-/** Export, import, close. */
-const BUTTON_COUNT = 3;
+const BUTTON_COUNT = SAVE_BUTTONS.length;
 
 /**
  * The save menu (GAME_DESIGN.md §9.1, « Sauvegarde »): a panel centred on an
