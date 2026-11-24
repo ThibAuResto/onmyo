@@ -11,6 +11,14 @@ type GameSaves = Saves<GameSave>;
 
 const REGISTRY_KEY = 'save';
 
+/** Why the player's game may not be kept: a text key for the save menu's message line. */
+export type SaveWarning = 'save.volatile' | 'save.failing';
+
+export interface SaveOptions {
+  /** True when the slots only live in this page (IndexedDB refused): a reload loses them. */
+  readonly volatile?: boolean;
+}
+
 /**
  * Saves the game into the current slot at each zone change and after each
  * fight (GAME_DESIGN.md §10.5), and remembers where the player came in.
@@ -20,6 +28,8 @@ export class AutoSave {
   private queue: Promise<boolean> = Promise.resolve(true);
   /** Set once the slot is erased: no write may fill it again before the reload. */
   private erased = false;
+  /** Set while the last write failed: the slot holds an older game than the one played. */
+  private failing = false;
 
   constructor(
     readonly saves: GameSaves,
@@ -27,7 +37,14 @@ export class AutoSave {
     /** Where the player stands: the zone and the spawn they entered it by. */
     public place: GamePlace,
     private readonly now: () => Date = () => new Date(),
+    private readonly volatile = false,
   ) {}
+
+  /** What the player must be told about their saves, or null when all is well. */
+  warning(): SaveWarning | null {
+    if (this.volatile) return 'save.volatile';
+    return this.failing ? 'save.failing' : null;
+  }
 
   /** The game as it is now, ready to write or export. */
   current(): GameSave {
@@ -46,9 +63,13 @@ export class AutoSave {
       this.erased
         ? false
         : this.saves.write(save).then(
-            () => true,
+            () => {
+              this.failing = false;
+              return true;
+            },
             (error: unknown) => {
               console.error('Auto-save failed:', error);
+              this.failing = true;
               return false;
             },
           ),
@@ -81,8 +102,14 @@ export class AutoSave {
  * Shares the auto-save with every scene and hooks it to zone changes and
  * fight ends. Call after installProgress, with the slots read at boot.
  */
-export function installSave(game: Phaser.Game, saves: GameSaves, progress: Progress): AutoSave {
-  const auto = new AutoSave(saves, progress, saves.loaded?.place ?? START);
+export function installSave(
+  game: Phaser.Game,
+  saves: GameSaves,
+  progress: Progress,
+  { volatile = false }: SaveOptions = {},
+): AutoSave {
+  const place = saves.loaded?.place ?? START;
+  const auto = new AutoSave(saves, progress, place, () => new Date(), volatile);
   game.registry.set(REGISTRY_KEY, auto);
   onZoneChange(game, (change) => {
     auto.place = { zone: change.zone, spawn: change.spawn };
@@ -98,17 +125,20 @@ const OPEN_TIMEOUT_MS = 3000;
 /**
  * Reads the slots from IndexedDB before the game starts. If the browser
  * refuses it (some private modes) or never answers, the game still runs,
- * saved for this page only.
+ * saved for this page only, and `volatile` says so.
  */
-export async function openSaves(timeoutMs = OPEN_TIMEOUT_MS): Promise<GameSaves> {
+export async function openSaves(
+  timeoutMs = OPEN_TIMEOUT_MS,
+): Promise<{ saves: GameSaves; volatile: boolean }> {
   try {
-    return await withTimeout(
+    const saves = await withTimeout(
       IndexedDbStore.open().then((store) => Saves.open(store, parseGameSave)),
       timeoutMs,
     );
+    return { saves, volatile: false };
   } catch (error) {
     console.warn('IndexedDB unavailable, saves will not survive a reload:', error);
-    return Saves.open(new MemoryStore(), parseGameSave);
+    return { saves: await Saves.open(new MemoryStore(), parseGameSave), volatile: true };
   }
 }
 

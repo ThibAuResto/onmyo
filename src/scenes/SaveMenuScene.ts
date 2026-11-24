@@ -267,7 +267,11 @@ export class SaveMenuScene extends Phaser.Scene {
   /** Replaces the current slot's game with the file's, then reloads on it. */
   private async importFile(): Promise<void> {
     const text = await pickTextFile();
-    if (text === null) return;
+    // No file picked: take the question back, as Cancel would.
+    if (text === null) {
+      this.disarm();
+      return;
+    }
     await this.auto.saves.write(gameSaveFromFile(text));
     this.leaving = true;
     window.location.reload();
@@ -318,8 +322,11 @@ export class SaveMenuScene extends Phaser.Scene {
       showText(label, t.t(`save.${key}`));
       place(label, box.label);
     });
-    showText(this.message, this.status === null ? '' : t.t(this.status));
-    tint(this.message, this.status === 'save.here' ? STONE : INK);
+    // With nothing else to say, the line warns if the game may not be kept.
+    const warning = this.status === null ? this.auto.warning() : null;
+    const key = this.status ?? warning;
+    showText(this.message, key === null ? '' : t.t(key));
+    tint(this.message, warning !== null ? DAMAGED : this.status === 'save.here' ? STONE : INK);
     place(this.message, confirm ? at.marked : at.message);
 
     const g = this.paper.clear();
