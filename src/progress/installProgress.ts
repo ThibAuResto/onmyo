@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
+import type { DuelId } from '../../data/duels';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
@@ -22,16 +23,38 @@ export class Progress {
   /** Every captured creature, oldest first. */
   readonly bonds: SpeciesBond[];
   private joined: HouseId | null;
+  private readonly won: DuelId[];
 
-  constructor(morale = 0, bonds: readonly SpeciesBond[] = [], house: HouseId | null = null) {
+  constructor(
+    morale = 0,
+    bonds: readonly SpeciesBond[] = [],
+    house: HouseId | null = null,
+    duels: readonly DuelId[] = [],
+  ) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
     this.joined = house;
+    this.won = [...duels];
   }
 
-  /** The progress a save holds: its morale, its bonds and its house. */
-  static restore(save: Pick<GameSave, 'morale' | 'bonds' | 'house'>): Progress {
-    return new Progress(save.morale, save.bonds, save.house);
+  /** The progress a save holds: its morale, its bonds, its house and the duels won. */
+  static restore(save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels'>): Progress {
+    return new Progress(save.morale, save.bonds, save.house, save.duels);
+  }
+
+  /** The duels won, in the order they were won. */
+  get duels(): readonly DuelId[] {
+    return this.won;
+  }
+
+  hasWon(duel: DuelId): boolean {
+    return this.won.includes(duel);
+  }
+
+  /** The player beat the challenger: the duel is over for good. */
+  winDuel(duel: DuelId): void {
+    if (this.hasWon(duel)) throw new Error(`Duel "${duel}" is already won`);
+    this.won.push(duel);
   }
 
   /** The house joined at the ceremony, or null before it. */

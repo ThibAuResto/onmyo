@@ -65,6 +65,13 @@ Elle suit [`story.md`](story.md), année 1.
 4. **Duel** (#117) : il veut régler l'affaire seul.
 5. Le reste de l'année : un rival respecté, pas un ennemi.
 
+### Le duel de l'année 1 (décidé le 2026-11-24, #117)
+- **Son équipe** : son shiki, puis un Iwabe (rang 1). Ils entrent l'un après l'autre. Le joueur combat avec son shiki seul : faire combattre les créatures capturées viendra plus tard.
+- **Le défi** : il attend sur la carte extérieure dès la fin de la cérémonie, tant que le cours et l'enquête n'existent pas. Il propose le duel et le joueur peut répondre « pas maintenant ».
+- **Rien ne se capture** : pas de sorts de capture, pas de morale.
+- **Défaite** : il propose de réessayer plus tard. **Victoire** : la sauvegarde la garde, et il ne défie plus, il parle.
+- Données : [`data/duels.ts`](../data/duels.ts), textes provisoires.
+
 ## Années 2 à 7 (pistes)
 
 | Année | Le rival |
@@ -86,7 +93,7 @@ Le duel de chaque année tombe le plus souvent avant l'examen.
 - **Évité** : le rival blond et arrogant d'une maison rivale, l'héritier d'une famille noble (*Harry Potter*). Le rival qui choisit le type fort contre le shiki du joueur, ou qui le vole (*Pokémon*).
 
 ## Ce qui reste ouvert
-- **Nom, genre et apparence** : avec les dialogues (#16) et le graphiste.
-- **L'équipe du rival** à chaque duel : avec le bestiaire (#19) et le duel (#117).
+- **Nom, genre et apparence** : avec les dialogues (#16) et le graphiste. « Ren » est provisoire.
+- **L'équipe du rival** aux duels des années 2 à 7 : avec le bestiaire (#19).
 
 Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.

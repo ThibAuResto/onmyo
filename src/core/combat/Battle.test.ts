@@ -49,8 +49,7 @@ const CAPTURE: CaptureRules = {
 function setup(random: () => number = () => 0): BattleSetup {
   return {
     player: SHIKI,
-    wild: WILD,
-    wildId: 'wild',
+    opponent: { kind: 'wild', species: WILD, id: 'wild' },
     attacks: ATTACKS,
     chart: { forest: ['water'] },
     rules: RULES,
@@ -64,19 +63,19 @@ describe('Battle', () => {
     const battle = new Battle(setup());
     expect(battle.phase).toBe('choose');
     expect(battle.player.hp).toBe(30);
-    expect(battle.wild.hp).toBe(25);
+    expect(battle.foe.hp).toBe(25);
   });
 
-  it('runs a whole round: choose, attack, wild attacks back, choose again', () => {
+  it('runs a whole round: choose, attack, foe attacks back, choose again', () => {
     const battle = new Battle(setup());
     expect(battle.choose(1).name).toBe('a.bash');
     expect(battle.phase).toBe('attack');
 
     const hit = battle.resolveAttack('success');
-    expect(hit).toMatchObject({ target: 'wild', damage: 15, amplified: true, effectiveness: 1 });
-    expect(battle.wild.hp).toBe(10);
+    expect(hit).toMatchObject({ target: 'foe', damage: 15, amplified: true, effectiveness: 1 });
+    expect(battle.foe.hp).toBe(10);
     expect(battle.phase).toBe('defend');
-    expect(battle.wildAttack.name).toBe('a.lash');
+    expect(battle.foeAttack.name).toBe('a.lash');
 
     const back = battle.resolveDefense('miss');
     expect(back).toMatchObject({ target: 'player', damage: 10, parried: false, effectiveness: 2 });
@@ -97,11 +96,11 @@ describe('Battle', () => {
     expect(battle.resolveDefense('success')).toMatchObject({ damage: 5, parried: true });
   });
 
-  it('picks the wild attack with the injected random', () => {
+  it('picks the foe attack with the injected random', () => {
     const battle = new Battle(setup(() => 0.99));
     battle.choose(1);
     battle.resolveAttack('miss');
-    expect(battle.wildAttack.name).toBe('a.bite');
+    expect(battle.foeAttack.name).toBe('a.bite');
   });
 
   it('is won when the wild creature drops to 0 HP, never below', () => {
@@ -111,7 +110,7 @@ describe('Battle', () => {
     battle.resolveDefense('success');
     battle.choose(1);
     battle.resolveAttack('success');
-    expect(battle.wild.hp).toBe(0);
+    expect(battle.foe.hp).toBe(0);
     expect(battle.phase).toBe('won');
   });
 
@@ -197,5 +196,72 @@ describe('Battle capture', () => {
     const battle = new Battle(setup());
     battle.choose(0);
     expect(() => battle.cast('tame')).toThrow();
+  });
+});
+
+describe('Battle duel', () => {
+  const FIRST: SpeciesDef = { ...WILD, name: 'First', hp: 10 };
+  const SECOND: SpeciesDef = { ...WILD, name: 'Second', type: 'rock', hp: 12 };
+
+  function duel(team: readonly SpeciesDef[] = [FIRST, SECOND]): Battle {
+    return new Battle({ ...setup(), opponent: { kind: 'duel', team } });
+  }
+
+  it('faces the first of the team, the rest waiting', () => {
+    const battle = duel();
+    expect(battle.isDuel).toBe(true);
+    expect(battle.foe.species.name).toBe('First');
+    expect(battle.foesLeft).toBe(1);
+  });
+
+  it('sends the next one in once a foe is down, at full HP, then the player chooses', () => {
+    const battle = duel();
+    battle.choose(1);
+    expect(battle.resolveAttack('success').damage).toBe(15);
+    expect(battle.foe.hp).toBe(0);
+    expect(battle.phase).toBe('next');
+
+    const next = battle.nextFoe();
+    expect(next.species.name).toBe('Second');
+    expect(battle.foe).toBe(next);
+    expect(next.hp).toBe(12);
+    expect(battle.foesLeft).toBe(0);
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('is won once the last of the team is down', () => {
+    const battle = duel();
+    battle.choose(1);
+    battle.resolveAttack('success');
+    battle.nextFoe();
+    battle.choose(0); // water vs rock: neutral here, 15 amplified
+    battle.resolveAttack('success');
+    expect(battle.phase).toBe('won');
+    expect(() => battle.nextFoe()).toThrow();
+  });
+
+  it('is lost when the shiki drops, whatever is left of the team', () => {
+    const battle = duel([{ ...FIRST, hp: 99 }]);
+    for (let round = 0; round < 3; round++) {
+      battle.choose(0);
+      battle.resolveAttack('miss');
+      battle.resolveDefense('miss');
+    }
+    expect(battle.phase).toBe('lost');
+  });
+
+  it('refuses any capture: a duel is fought, never captured', () => {
+    const battle = duel();
+    expect(() => battle.cast('tame')).toThrow(/duel/);
+    expect(() => battle.cast('bind')).toThrow(/duel/);
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('needs a team', () => {
+    expect(() => duel([])).toThrow(/team/);
+  });
+
+  it('is no duel against a wild creature', () => {
+    expect(new Battle(setup()).isDuel).toBe(false);
   });
 });

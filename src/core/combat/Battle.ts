@@ -11,12 +11,23 @@ import type {
   TypeChart,
 } from './model';
 
+/**
+ * Who stands across from the shiki: a wild creature, to capture or to beat,
+ * or a duel against a team (the rival's), fought one after the other and never captured.
+ */
+export type Opponent =
+  | {
+      readonly kind: 'wild';
+      readonly species: SpeciesDef;
+      /** The wild species' id, kept by the bond if it is captured. */
+      readonly id: string;
+    }
+  | { readonly kind: 'duel'; readonly team: readonly SpeciesDef[] };
+
 /** Everything a fight needs. `random` returns [0, 1), injected so tests are exact. */
 export interface BattleSetup {
   readonly player: SpeciesDef;
-  readonly wild: SpeciesDef;
-  /** The wild species' id, kept by the bond if it is captured. */
-  readonly wildId: string;
+  readonly opponent: Opponent;
   readonly attacks: Readonly<Record<string, AttackDef>>;
   readonly chart: TypeChart;
   readonly rules: CombatRules;
@@ -42,15 +53,17 @@ export interface Fighter {
   hp: number;
 }
 
-export type Side = 'player' | 'wild';
+/** The player's shiki, or the creature across: wild, or the one of a team now fighting. */
+export type Side = 'player' | 'foe';
 
 /**
  * `choose` an attack → `attack` (the player's gesture) → `defend` (the parry)
  * → back to `choose`, until one side is down: `won` or `lost`.
  * From `choose`, a capture spell skips the gesture: straight to `defend`,
- * or to `captured` if it worked.
+ * or to `captured` if it worked. In a duel, a foe down with others behind it
+ * leads to `next`: `nextFoe` sends the next one in, back to `choose`.
  */
-export type Phase = 'choose' | 'attack' | 'defend' | 'won' | 'lost' | 'captured';
+export type Phase = 'choose' | 'attack' | 'defend' | 'next' | 'won' | 'lost' | 'captured';
 
 /** What one attack did. */
 export interface Hit {
@@ -65,11 +78,16 @@ export interface Hit {
   readonly parried: boolean;
 }
 
-/** The shiki against one wild creature, turn by turn. Pure: the scene times the gestures. */
+/**
+ * The shiki against a wild creature or a team, turn by turn. Pure: the scene
+ * times the gestures.
+ */
 export class Battle {
   readonly player: Fighter;
-  readonly wild: Fighter;
   private current: Phase = 'choose';
+  private fighting: Fighter;
+  /** The rest of a duel's team, in order: empty against a wild creature. */
+  private readonly waiting: SpeciesDef[];
   private chosen: AttackDef | null = null;
   private incoming: AttackDef | null = null;
   private trusted = 0;
@@ -77,11 +95,40 @@ export class Battle {
 
   constructor(private readonly setup: BattleSetup) {
     this.player = fighter(setup.player);
-    this.wild = fighter(setup.wild);
+    const { opponent } = setup;
+    const [first, ...rest] = opponent.kind === 'wild' ? [opponent.species] : opponent.team;
+    if (first === undefined) throw new Error('A duel needs a team');
+    this.fighting = fighter(first);
+    this.waiting = rest;
   }
 
   get phase(): Phase {
     return this.current;
+  }
+
+  /** The creature across: the wild one, or the one of the team now fighting. */
+  get foe(): Fighter {
+    return this.fighting;
+  }
+
+  /** True against a team: no capture, and the next foe steps in when one falls. */
+  get isDuel(): boolean {
+    return this.setup.opponent.kind === 'duel';
+  }
+
+  /** How many of the team are still to come, after the foe now fighting. */
+  get foesLeft(): number {
+    return this.waiting.length;
+  }
+
+  /** The foe is down and another waits: it steps in at full HP, and the player chooses. */
+  nextFoe(): Fighter {
+    this.expect('next');
+    const next = this.waiting.shift();
+    if (next === undefined) throw new Error('No foe left');
+    this.fighting = fighter(next);
+    this.current = 'choose';
+    return this.fighting;
   }
 
   /** The player's attacks, in menu order. */
@@ -95,9 +142,9 @@ export class Battle {
     return this.chosen;
   }
 
-  /** The attack the wild creature throws, during `defend`. */
-  get wildAttack(): AttackDef {
-    if (this.incoming === null) throw new Error('No wild attack coming');
+  /** The attack the foe throws, during `defend`. */
+  get foeAttack(): AttackDef {
+    if (this.incoming === null) throw new Error('No foe attack coming');
     return this.incoming;
   }
 
@@ -111,13 +158,16 @@ export class Battle {
     return this.chosen;
   }
 
-  /** The player's gesture is over: the attack lands, then the wild creature strikes back. */
+  /**
+   * The player's gesture is over: the attack lands, then the foe strikes back.
+   * A foe down ends the fight, unless another of its team waits.
+   */
   resolveAttack(gesture: GestureResult): Hit {
     this.expect('attack');
     const hit = this.strike('player', this.playerAttack, gesture === 'success', false);
     this.chosen = null;
-    if (this.wild.hp === 0) this.current = 'won';
-    else this.strikeBack();
+    if (this.fighting.hp > 0) this.strikeBack();
+    else this.current = this.waiting.length > 0 ? 'next' : 'won';
     return hit;
   }
 
@@ -140,11 +190,13 @@ export class Battle {
    * The player spends the turn on a capture spell (GAME_DESIGN.md §6). Taming
    * adds trust, more on a healthy creature, and captures at the goal. Binding
    * captures at once, but only a weakened creature. Otherwise the wild one strikes back.
+   * A duel's team is never captured.
    */
   cast(method: CaptureMethod): Cast {
     this.expect('choose');
-    const { capture } = this.setup;
-    const { hp, maxHp } = this.wild;
+    const { capture, opponent } = this.setup;
+    if (opponent.kind === 'duel') throw new Error('No capture in a duel');
+    const { hp, maxHp } = this.fighting;
     let held: boolean;
     if (method === 'tame') {
       held = true;
@@ -154,7 +206,7 @@ export class Battle {
     }
     const done = method === 'tame' ? this.trusted >= this.trustGoal : held;
     if (done) {
-      this.captured = bondOf(this.setup.wildId, method, capture);
+      this.captured = bondOf(opponent.id, method, capture);
       this.current = 'captured';
     } else {
       this.strikeBack();
@@ -162,27 +214,27 @@ export class Battle {
     return { method, held, trust: this.trusted };
   }
 
-  /** The wild creature picks its attack; the player's parry comes next. */
+  /** The foe picks its attack; the player's parry comes next. */
   private strikeBack(): void {
-    const ids = this.setup.wild.attacks;
-    const id = ids[Math.floor(this.setup.random() * ids.length)];
-    if (id === undefined) throw new Error(`${this.setup.wild.name} has no attack`);
+    const { species } = this.fighting;
+    const id = species.attacks[Math.floor(this.setup.random() * species.attacks.length)];
+    if (id === undefined) throw new Error(`${species.name} has no attack`);
     this.incoming = this.attackDef(id);
     this.current = 'defend';
   }
 
-  /** The player's parry is over: the wild attack lands. */
+  /** The player's parry is over: the foe's attack lands. */
   resolveDefense(parry: GestureResult): Hit {
     this.expect('defend');
-    const hit = this.strike('wild', this.wildAttack, false, parry === 'success');
+    const hit = this.strike('foe', this.foeAttack, false, parry === 'success');
     this.incoming = null;
     this.current = this.player.hp === 0 ? 'lost' : 'choose';
     return hit;
   }
 
   private strike(attacker: Side, attack: AttackDef, amplified: boolean, parried: boolean): Hit {
-    const from = attacker === 'player' ? this.player : this.wild;
-    const to = attacker === 'player' ? this.wild : this.player;
+    const from = attacker === 'player' ? this.player : this.fighting;
+    const to = attacker === 'player' ? this.fighting : this.player;
     const { chart, rules, random } = this.setup;
     const factor = effectiveness(attack.type, to.species.type, chart, rules);
     const dealt = damage(
@@ -200,7 +252,7 @@ export class Battle {
     to.hp = Math.max(0, to.hp - dealt);
     return {
       attacker,
-      target: attacker === 'player' ? 'wild' : 'player',
+      target: attacker === 'player' ? 'foe' : 'player',
       attack,
       damage: dealt,
       effectiveness: factor,

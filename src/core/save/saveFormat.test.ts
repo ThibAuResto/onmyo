@@ -15,19 +15,25 @@ import {
 type Zone = 'field' | 'hut';
 type Species = 'fox' | 'owl';
 type House = 'den' | 'nest';
+type Duel = 'elder' | 'twin';
 
 /** A tiny world, apart from the game's data. */
 const SPAWNS: Record<Zone, readonly string[]> = { field: ['start'], hut: ['door'] };
 const SHIKI: Record<House, Species> = { den: 'fox', nest: 'owl' };
-const CATALOG: SaveCatalog<Zone, Species, House> = {
+const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
   moraleLimit: 100,
   isZone: (value): value is Zone => value === 'field' || value === 'hut',
   hasSpawn: (zone, spawn) => SPAWNS[zone].includes(spawn),
   isSpecies: (value): value is Species => value === 'fox' || value === 'owl',
   isHouse: (value): value is House => value === 'den' || value === 'nest',
   shikiOf: (house) => SHIKI[house],
-  // Version 1 had no house: those games joined the den.
-  migrations: { 1: (old) => ({ ...old, version: 2, house: 'den', shiki: 'fox' }) },
+  isDuel: (value): value is Duel => value === 'elder' || value === 'twin',
+  migrations: {
+    // Version 1 had no house: those games joined the den.
+    1: (old) => ({ ...old, version: 2, house: 'den', shiki: 'fox' }),
+    // Version 2 had no duels: none was won.
+    2: (old) => ({ ...old, version: 3, duels: [] }),
+  },
 };
 
 const TAMED: SavedBond<Species> = {
@@ -50,9 +56,10 @@ const STATE = {
   bonds: [TAMED, BOUND, TAMED],
   house: 'nest',
   shiki: 'owl',
+  duels: ['twin'],
 } as const;
 
-const VALID: SaveData<Zone, Species, House> = {
+const VALID: SaveData<Zone, Species, House, Duel> = {
   version: SAVE_VERSION,
   savedAt: NOW.toISOString(),
   place: { zone: 'hut', spawn: 'door' },
@@ -60,16 +67,17 @@ const VALID: SaveData<Zone, Species, House> = {
   bonds: [TAMED, BOUND, TAMED],
   house: 'nest',
   shiki: 'owl',
+  duels: ['twin'],
 };
 
 describe('snapshot', () => {
-  it('records where the player is, the morale, every bond, the house and the shiki', () => {
+  it('records where the player is, the morale, every bond, the house, the shiki and the duels', () => {
     expect(snapshot(STATE, { zone: 'hut', spawn: 'door' }, NOW)).toEqual(VALID);
   });
 
   it('copies the bonds: changing them later does not change a taken snapshot', () => {
     const bonds = [{ ...TAMED }];
-    const state = { morale: 0, bonds, house: null, shiki: null };
+    const state = { morale: 0, bonds, house: null, shiki: null, duels: [] };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
     expect(save.bonds).toHaveLength(1);
@@ -102,6 +110,9 @@ describe('parseSave', () => {
     ['a house without its shiki', { ...VALID, shiki: null }],
     ['a shiki of another house', { ...VALID, shiki: 'fox' }],
     ['a shiki before the ceremony', { ...VALID, house: null }],
+    ['duels that are not a list', { ...VALID, duels: undefined }],
+    ['an unknown duel', { ...VALID, duels: ['ghost'] }],
+    ['a duel won twice', { ...VALID, duels: ['twin', 'twin'] }],
   ])('refuses %s', (_label, raw) => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
@@ -119,7 +130,14 @@ describe('parseSave', () => {
       ...VALID,
       house: 'den',
       shiki: 'fox',
+      duels: [],
     });
+  });
+
+  it('brings a version 2 save up: no duel won yet', () => {
+    const v2: Record<string, unknown> = { ...VALID, version: 2 };
+    delete v2['duels'];
+    expect(parseSave(v2, CATALOG)).toEqual({ ...VALID, duels: [] });
   });
 
   it('refuses a file that is not JSON', () => {

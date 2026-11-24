@@ -10,6 +10,9 @@
       "ardemont": "Gardien d'Ardemont",
       "sagemer": "Gardien de Sagemer",
       "sylvegarde": "Gardien de Sylvegarde"
+    },
+    "rival": {
+      "name": "Ren"
     }
   },
   "dialogue": {
@@ -76,6 +79,23 @@
     },
     "handoverSylvegarde": {
       "1": "Le gardien s'avance. Takoro sort de derrière lui et vient se placer à tes côtés."
+    },
+    "rivalChallenge": {
+      "1": "Tu progresses vite. Trop vite à mon goût.",
+      "2": "Avant d'aller plus loin, voyons qui de nous deux tient le mieux."
+    },
+    "rivalDeclined": {
+      "1": "Comme tu veux. Je reste ici, prépare ton shiki."
+    },
+    "rivalWon": {
+      "1": "... Bien joué. Ton shiki et toi, vous êtes en phase.",
+      "2": "La prochaine fois, ce sera moi."
+    },
+    "rivalLost": {
+      "1": "Reviens quand ton shiki sera prêt. Je t'attends ici."
+    },
+    "rivalDone": {
+      "1": "Le prochain duel sera pour moi. Entraîne-toi bien."
     }
   },
   "ceremony": {
@@ -188,7 +208,12 @@
       "tap": "Appuyer",
       "hold": "Maintenir"
     },
-    "spells": "Sorts"
+    "spells": "Sorts",
+    "duel": {
+      "sends": "{{rival}} fait avancer {{name}}.",
+      "down": "{{name}} est K.O.",
+      "won": "{{name}} est K.O. Tu as battu {{rival}} !"
+    }
   },
   "save": {
     "title": "Sauvegarde : emplacement {{n}}",
@@ -205,5 +230,9 @@
     "failed": "Échec de la sauvegarde.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore."
+  },
+  "duel": {
+    "accept": "J'accepte.",
+    "decline": "Pas maintenant."
   }
 }

@@ -63,6 +63,14 @@ _À éviter_ : critique, boostée
 L'appui bien timé pendant l'attaque adverse, qui réduit les dégâts reçus.
 _À éviter_ : blocage, esquive, garde
 
+**Adversaire** (`foe`) :
+La créature d'en face en combat : une créature sauvage, ou celle de l'équipe d'un duel qui combat en ce moment.
+_À éviter_ : ennemi, cible (pour la créature elle-même)
+
+**Duel** (`duel`) :
+Un combat contre une personne, le rival d'abord, qui défie le joueur puis engage son équipe, une créature après l'autre. Rien ne s'y capture. Gagné une fois, il est gardé par la sauvegarde.
+_À éviter_ : match, combat de dresseur, « X veut se battre »
+
 **Efficacité** (`effectiveness`) :
 Le multiplicateur d'un type d'attaque contre le type d'une créature : efficace ou peu efficace, sinon sans effet sur les dégâts.
 _À éviter_ : très efficace, super efficace, faiblesse, résistance (pour le multiplicateur lui-même)

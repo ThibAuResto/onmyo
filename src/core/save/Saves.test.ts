@@ -13,6 +13,7 @@ const CATALOG: SaveCatalog<Zone, 'fox'> = {
   isSpecies: (value): value is 'fox' => value === 'fox',
   isHouse: (value): value is string => value === 'den',
   shikiOf: () => 'fox',
+  isDuel: (value): value is string => value === 'elder',
   migrations: {},
 };
 const parse = (raw: unknown) => parseSave(raw, CATALOG);
@@ -26,6 +27,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     bonds: [],
     house: 'den',
     shiki: 'fox',
+    duels: [],
   };
 }
 

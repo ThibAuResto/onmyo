@@ -9,6 +9,7 @@ import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
 import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
 import { CEREMONY } from '../../../data/ceremony';
+import { DUEL_IDS, DUELS } from '../../../data/duels';
 import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import {
   doorAt,
@@ -212,6 +213,21 @@ describe('code-drawn ground on the outdoor map', () => {
     for (const cell of placePatch(OUTDOOR_PATCH)) {
       const wall = COLLIDING.includes(cell.ground);
       expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
+    }
+  });
+});
+
+describe('the duels on the maps', () => {
+  it('place each challenger in their zone once, with their sheet, on a walkable tile', () => {
+    for (const id of DUEL_IDS) {
+      const { zone, npc, sheet } = DUELS[id];
+      const { npcs, isBlocked } = load(zone);
+      const found = npcs.filter((n) => n.name === npc);
+      expect(found, id).toHaveLength(1);
+      const [challenger] = found;
+      if (challenger === undefined) return;
+      expect(challenger.sheet).toBe(sheet);
+      expect(isBlocked(challenger.tile.x, challenger.tile.y)).toBe(false);
     }
   });
 });

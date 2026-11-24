@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
+import { DUELS, duelTeam, type DuelId } from '../../data/duels';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import {
@@ -72,10 +73,13 @@ export const BATTLE_SCENE = 'Battle';
 
 const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 
-/** What the world passes to `scene.launch(BATTLE_SCENE, …)`. */
-export interface BattleStart {
-  readonly wild: SpeciesId;
-}
+/**
+ * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
+ * or a duel of the data (data/duels.ts), whose team the scene puts together.
+ */
+export type BattleStart =
+  | { readonly kind: 'wild'; readonly wild: SpeciesId }
+  | { readonly kind: 'duel'; readonly duel: DuelId };
 
 /** What the world gets back on `RESUME` once the fight is over. */
 export interface BattleEnd {
@@ -141,16 +145,20 @@ interface CellTexts {
 }
 
 /**
- * The shiki against one wild creature (GAME_DESIGN.md §7), drawn in washi
- * (§9.1, layout A of #134). The rules live in the pure `Battle`; this scene
- * shows it, and times each gesture on the key events' clock. The world is
- * paused underneath and resumed with the outcome.
+ * The shiki against a wild creature or a duel's team (GAME_DESIGN.md §7),
+ * drawn in washi (§9.1, layout A of #134). The rules live in the pure
+ * `Battle`; this scene shows it, and times each gesture on the key events'
+ * clock. The world is paused underneath and resumed with the outcome.
  */
 export class BattleScene extends Phaser.Scene {
   private actions!: ActionReader;
   private texts!: Translator;
   private battle!: Battle;
-  private wildId!: SpeciesId;
+  private start!: BattleStart;
+  /** Who stands across, in fighting order: the wild creature, or the duel's team. */
+  private foes: SpeciesId[] = [];
+  /** The capture spells the menu offers: none in a duel. */
+  private methods: readonly CaptureMethod[] = METHODS;
   /** The player's shiki: the young of their house's guardian. */
   private shikiId!: SpeciesId;
   private accent!: Accent;
@@ -166,18 +174,18 @@ export class BattleScene extends Phaser.Scene {
   /** The band's height right now, sliding between its message and menu heights. */
   private bandHeight: number = BATTLE_BAND.messageHeight;
   /** HP the red trails show, catching up with the real HP. */
-  private shownHp = { player: 0, wild: 0 };
+  private shownHp = { player: 0, foe: 0 };
 
   private screen!: ScreenLayout;
   private layout!: BattleLayout;
   /** Where each creature stands, in world pixels: the middle of its sprite. */
-  private homes = { wild: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
+  private homes = { foe: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
 
   private arena!: Phaser.GameObjects.Graphics;
   private paper!: Phaser.GameObjects.Graphics;
-  private wildSprite!: Phaser.GameObjects.Sprite;
+  private foeSprite!: Phaser.GameObjects.Sprite;
   private playerSprite!: Phaser.GameObjects.Sprite;
-  private wildCard!: CardTexts;
+  private foeCard!: CardTexts;
   private playerCard!: CardTexts;
   /** One text per line of the band's message: the line pitch is ours, not the font's. */
   private rows: Phaser.GameObjects.Text[] = [];
@@ -196,11 +204,15 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleStart): void {
-    this.wildId = data.wild;
-    const shiki = progressOf(this.game).shiki;
+    const { house, shiki } = progressOf(this.game);
     // Fights only happen after the ceremony, which hands the shiki over.
-    if (shiki === null) throw new Error('A fight needs a shiki: no house joined yet');
+    if (house === null || shiki === null) {
+      throw new Error('A fight needs a shiki: no house joined yet');
+    }
+    this.start = data;
     this.shikiId = shiki;
+    this.foes = data.kind === 'wild' ? [data.wild] : duelTeam(data.duel, house);
+    this.methods = data.kind === 'wild' ? METHODS : [];
     this.fading = true;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
@@ -213,7 +225,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    for (const id of [this.shikiId, this.wildId]) {
+    for (const id of [this.shikiId, ...this.foes]) {
       const sheet = SPECIES[id].sheet;
       if (!this.textures.exists(sheet)) {
         this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: TILE, frameHeight: TILE });
@@ -225,31 +237,34 @@ export class BattleScene extends Phaser.Scene {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
+    const { start } = this;
     this.battle = new Battle({
       player: SPECIES[this.shikiId],
-      wild: SPECIES[this.wildId],
-      wildId: this.wildId,
+      opponent:
+        start.kind === 'wild'
+          ? { kind: 'wild', species: SPECIES[start.wild], id: start.wild }
+          : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
       random: Math.random,
     });
-    this.shownHp = { player: this.battle.player.hp, wild: this.battle.wild.hp };
+    this.shownHp = { player: this.battle.player.hp, foe: this.battle.foe.hp };
 
     // The arena, in world pixels, under the world camera; placed by `place`.
     this.arena = this.add.graphics();
-    this.wildSprite = this.creature(this.battle.wild, FRAME_FRONT);
+    this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
     this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
-    const arena: Phaser.GameObjects.GameObject[] = [this.arena, this.wildSprite, this.playerSprite];
+    const arena: Phaser.GameObjects.GameObject[] = [this.arena, this.foeSprite, this.playerSprite];
 
     // The rest, in interface pixels, under the interface camera.
     this.paper = this.add.graphics();
-    this.wildCard = this.cardTexts(false);
+    this.foeCard = this.cardTexts(false);
     this.playerCard = this.cardTexts(true);
     const attacks = this.battle.playerAttacks;
     // The data test keeps every species within the grid: more is a data error, not a silent cut.
-    menuColumnSizes(attacks.length, METHODS.length);
+    menuColumnSizes(attacks.length, this.methods.length);
     this.entries = [
       ...attacks.map((def, index): MenuEntry => ({
         kind: 'attack',
@@ -257,7 +272,11 @@ export class BattleScene extends Phaser.Scene {
         def,
         cell: attackCell(index),
       })),
-      ...METHODS.map((method, i): MenuEntry => ({ kind: 'spell', method, cell: spellCell(i) })),
+      ...this.methods.map((method, i): MenuEntry => ({
+        kind: 'spell',
+        method,
+        cell: spellCell(i),
+      })),
     ];
     const { attack, badge, gestureTag, spells } = BATTLE_BAND;
     this.cells = Array.from({ length: ATTACK_SLOTS }, () => ({
@@ -266,7 +285,7 @@ export class BattleScene extends Phaser.Scene {
       tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
     this.spellsTitle = this.text(spells.title.font, spells.title.size).setColor(STONE);
-    this.spellNames = METHODS.map(() => this.text(spells.row.font, spells.row.size));
+    this.spellNames = this.methods.map(() => this.text(spells.row.font, spells.row.size));
     this.rows = Array.from({ length: BATTLE_BAND.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
     );
@@ -286,10 +305,14 @@ export class BattleScene extends Phaser.Scene {
       this.place();
     });
 
-    const wildName = this.battle.wild.species.name;
+    const foeName = this.battle.foe.species.name;
     this.stage = {
       kind: 'message',
-      lines: [(t) => t.t('battle.appears', { name: wildName })],
+      lines: [
+        start.kind === 'wild'
+          ? (t) => t.t('battle.appears', { name: foeName })
+          : this.sendsLine(start.duel, foeName),
+      ],
       next: () => this.toMenu(),
     };
     this.draw();
@@ -311,8 +334,8 @@ export class BattleScene extends Phaser.Scene {
       x: Math.round(at.x / perWorld),
       y: Math.round(at.feet / perWorld - CREATURE_SIZE / 2),
     });
-    this.homes = { wild: home(wild), player: home(player), lunge: home(lunge) };
-    this.wildSprite.setPosition(this.homes.wild.x, this.homes.wild.y);
+    this.homes = { foe: home(wild), player: home(player), lunge: home(lunge) };
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
 
     const g = this.arena.clear();
@@ -320,7 +343,7 @@ export class BattleScene extends Phaser.Scene {
     g.fillStyle(ARENA.sky).fillRect(0, 0, BASE.width, ground);
     g.fillStyle(ARENA.ground).fillRect(0, ground, BASE.width, BASE.height - ground);
     g.fillStyle(ARENA.shadow);
-    for (const at of [this.homes.wild, this.homes.player]) {
+    for (const at of [this.homes.foe, this.homes.player]) {
       g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 2, ARENA.shadowSize.w, ARENA.shadowSize.h);
     }
     this.wrapped = { text: '', width: 0 };
@@ -332,7 +355,7 @@ export class BattleScene extends Phaser.Scene {
     this.layout = battleLayout(ui, {
       trust: this.battle.trust > 0,
       creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
-      spells: METHODS.length,
+      spells: this.methods.length,
       bandHeight: this.bandHeight,
     });
   }
@@ -419,7 +442,7 @@ export class BattleScene extends Phaser.Scene {
     const current = this.entries[this.cursor];
     if (current === undefined) return;
     const attacks = this.entries.filter((e) => e.kind === 'attack').length;
-    const sizes = menuColumnSizes(attacks, METHODS.length);
+    const sizes = menuColumnSizes(attacks, this.methods.length);
     let cell = current.cell;
     for (const move of MOVES) {
       if (this.actions.justPressed(move)) cell = moveInGrid(cell, move, sizes);
@@ -434,19 +457,14 @@ export class BattleScene extends Phaser.Scene {
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
   private afterCast(cast: Cast): void {
     const bond = this.battle.bond;
-    const lines = castLines(
-      cast,
-      bond !== null,
-      SPELLS[cast.method],
-      this.battle.wild.species.name,
-    );
+    const lines = castLines(cast, bond !== null, SPELLS[cast.method], this.battle.foe.species.name);
     // The trust row shows from the first taming on: the card grows.
     this.place();
     if (bond !== null) {
       playSfx(this, 'capture');
       progressOf(this).record(bond);
-      if (bond.method === 'bind') this.wildSprite.setTint(BOUND_TINT);
-      this.tweens.add({ targets: this.wildSprite, alpha: 0, duration: 600 });
+      if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
+      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
       this.stage = { kind: 'message', lines, next: () => this.finish('captured') };
       return;
     }
@@ -465,30 +483,41 @@ export class BattleScene extends Phaser.Scene {
 
   /** Shows what a hit did, then moves on to the next phase of the fight. */
   private afterHit(hit: Hit): void {
-    const target = hit.target === 'wild' ? this.battle.wild : this.battle.player;
-    const sprite = hit.target === 'wild' ? this.wildSprite : this.playerSprite;
-    this.wildSprite.setPosition(this.homes.wild.x, this.homes.wild.y);
+    const target = hit.target === 'foe' ? this.battle.foe : this.battle.player;
+    const sprite = hit.target === 'foe' ? this.foeSprite : this.playerSprite;
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.shake(sprite);
     // The player's attack lands: full when the gesture landed too, softer when it missed.
     if (hit.attacker === 'player') {
       playSfx(this, 'hit', hit.amplified ? 1 : SFX_RULES.missedHitVolume);
     }
-    const attacker = hit.attacker === 'wild' ? this.battle.wild : this.battle.player;
+    const attacker = hit.attacker === 'foe' ? this.battle.foe : this.battle.player;
     const lines = hitLines(hit, attacker.species.name, target.species.name);
     this.stage = { kind: 'message', lines, next: () => this.afterMessage(target) };
   }
 
-  /** After a hit's message: the next gesture, or the end of the fight. */
+  /** After a hit's message: the next gesture, the next of a team, or the end of the fight. */
   private afterMessage(target: Fighter): void {
     const phase = this.battle.phase;
+    const { start } = this;
+    const name = target.species.name;
     if (phase === 'won' || phase === 'lost') {
-      const name = target.species.name;
-      const down = phase === 'won' ? this.wildSprite : this.playerSprite;
+      const down = phase === 'won' ? this.foeSprite : this.playerSprite;
       this.tweens.add({ targets: down, alpha: 0, duration: 300 });
+      let line: Line = (t) => t.t(phase === 'won' ? 'battle.won' : 'battle.lost', { name });
+      if (phase === 'won' && start.kind === 'duel') {
+        // Kept before the world hears of it: the auto-save on the fight's end records it.
+        progressOf(this).winDuel(start.duel);
+        const rival = DUELS[start.duel].name;
+        line = (t) => t.t('battle.duel.won', { name, rival: t.t(rival) });
+      }
+      this.stage = { kind: 'message', lines: [line], next: () => this.finish(phase) };
+    } else if (phase === 'next' && start.kind === 'duel') {
+      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 300 });
       this.stage = {
         kind: 'message',
-        lines: [(t) => t.t(phase === 'won' ? 'battle.won' : 'battle.lost', { name })],
-        next: () => this.finish(phase),
+        lines: [(t) => t.t('battle.duel.down', { name })],
+        next: () => this.sendNext(start.duel),
       };
     } else if (phase === 'defend') {
       this.stage = {
@@ -499,6 +528,26 @@ export class BattleScene extends Phaser.Scene {
     } else {
       this.toMenu();
     }
+  }
+
+  /** The next of the duel's team steps in, at full HP; then the player chooses. */
+  private sendNext(duel: DuelId): void {
+    const next = this.battle.nextFoe();
+    this.shownHp.foe = next.hp;
+    this.foeSprite.setTexture(next.species.sheet, FRAME_FRONT);
+    this.tweens.killTweensOf(this.foeSprite);
+    this.tweens.add({ targets: this.foeSprite, alpha: { from: 0, to: 1 }, duration: 300 });
+    this.stage = {
+      kind: 'message',
+      lines: [this.sendsLine(duel, next.species.name)],
+      next: () => this.toMenu(),
+    };
+  }
+
+  /** « The rival sends out his creature »: the duel's challenger in the current language. */
+  private sendsLine(duel: DuelId, name: string): Line {
+    const rival = DUELS[duel].name;
+    return (t) => t.t('battle.duel.sends', { rival: t.t(rival), name });
   }
 
   /** Fades to black, then hands the world its outcome. */
@@ -521,10 +570,10 @@ export class BattleScene extends Phaser.Scene {
     const def = run.def;
     if (def.kind !== 'tap') return;
     const k = Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
-    const { wild, lunge } = this.homes;
-    this.wildSprite.setPosition(
-      Math.round(wild.x + (lunge.x - wild.x) * k),
-      Math.round(wild.y + (lunge.y - wild.y) * k),
+    const { foe, lunge } = this.homes;
+    this.foeSprite.setPosition(
+      Math.round(foe.x + (lunge.x - foe.x) * k),
+      Math.round(foe.y + (lunge.y - foe.y) * k),
     );
   }
 
@@ -534,7 +583,7 @@ export class BattleScene extends Phaser.Scene {
 
   private drainHp(delta: number): void {
     const step = (HP_PER_SECOND * delta) / 1000;
-    for (const side of ['player', 'wild'] as const) {
+    for (const side of ['player', 'foe'] as const) {
       const hp = this.battle[side].hp;
       this.shownHp[side] = Math.max(hp, this.shownHp[side] - step);
     }
@@ -545,7 +594,7 @@ export class BattleScene extends Phaser.Scene {
     const g = this.paper.clear();
     const t = this.texts;
     const { battle, layout } = this;
-    this.drawCard(g, layout.wildCard, this.wildCard, battle.wild, this.shownHp.wild, false);
+    this.drawCard(g, layout.wildCard, this.foeCard, battle.foe, this.shownHp.foe, false);
     this.drawCard(g, layout.playerCard, this.playerCard, battle.player, this.shownHp.player, true);
 
     drawPaper(g, layout.band, this.accent);
@@ -556,7 +605,7 @@ export class BattleScene extends Phaser.Scene {
     const settled = this.bandHeight === this.bandTarget();
     const inMenu = settled && stage.kind === 'menu';
     for (const cell of this.cells) setVisible(cell, inMenu);
-    this.spellsTitle.setVisible(inMenu);
+    this.spellsTitle.setVisible(inMenu && this.methods.length > 0);
     for (const name of this.spellNames) name.setVisible(inMenu);
     for (const row of this.rows) row.setVisible(settled);
     if (!settled) return;
@@ -575,7 +624,7 @@ export class BattleScene extends Phaser.Scene {
         const instruction =
           stage.kind === 'attack'
             ? t.t(landed ? 'battle.amplified' : `battle.gesture.${stage.run.def.kind}`)
-            : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.wild.species.name });
+            : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.foe.species.name });
         this.showMessage(instruction, layout.gesture.text);
         this.drawGesture(g, stage.run, stage.lingerMs);
       }
@@ -586,7 +635,7 @@ export class BattleScene extends Phaser.Scene {
   private menuLine(): string {
     const t = this.texts;
     const entry = this.entries[this.cursor];
-    const wild = this.battle.wild.species;
+    const wild = this.battle.foe.species;
     if (entry?.kind === 'attack') {
       const line = matchupLine(entry.def.name, this.matchup(entry.def), wild.name);
       if (line !== null) return line(t);
@@ -595,7 +644,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private matchup(attack: AttackDef): Matchup {
-    return matchupOf(attack.type, this.battle.wild.species.type, TYPE_CHART);
+    return matchupOf(attack.type, this.battle.foe.species.type, TYPE_CHART);
   }
 
   /** Wraps `text` in `area` and shows it, one line per row. */
@@ -656,13 +705,15 @@ export class BattleScene extends Phaser.Scene {
       if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
     });
 
+    // A duel offers no capture spell: no column at all.
+    if (this.methods.length === 0) return;
     const { divider, title, rows } = spells;
     dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
     showText(this.spellsTitle, t.t('battle.spells'));
     this.spellsTitle.setPosition(title.x, centred(title.y, title.height, this.spellsTitle));
     rows.forEach((row, i) => {
       const name = this.spellNames[i];
-      const method = METHODS[i];
+      const method = this.methods[i];
       if (name === undefined || method === undefined) return;
       const chosen =
         this.entries[this.cursor]?.cell.row === i && this.entries[this.cursor]?.kind === 'spell';

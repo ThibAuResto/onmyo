@@ -1,7 +1,7 @@
 import type { Answer } from '../src/core/ceremony/ceremony';
 import type { DialogueDef, DialogueId } from './dialogues';
 import type { HouseId } from './houses';
-import type { SheetKey } from './characters';
+import { RIVAL, type SheetKey } from './characters';
 import type { ZoneKey } from './maps/zones';
 
 /** One act on the path (docs/ceremony.md): its dialogue, and the house of each of its answers. */
@@ -86,8 +86,8 @@ export const CEREMONY = {
    * paper, then to his guardian. Points of the `ceremony` layer; a provisional look.
    */
   rival: {
-    sheet: 'boy',
-    tint: 0xb7c4ff,
+    sheet: RIVAL.sheet,
+    tint: RIVAL.tint,
     start: 'rival-start',
     paper: 'rival-paper',
     /** Tiles per second: fast, the whole walk in 3 or 4 s. */
