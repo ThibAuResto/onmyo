@@ -42,6 +42,12 @@ export class DayClock {
     return this.current;
   }
 
+  /** Jumps to an hour: a scene cut to the next morning. */
+  set(hour: number): void {
+    if (!(hour >= 0 && hour < HOURS)) throw new Error(`Hour ${hour} is not within 0–24`);
+    this.current = hour;
+  }
+
   update(seconds: number): void {
     this.current = mod(this.current + seconds * this.hoursPerSecond * this.speed, HOURS);
   }

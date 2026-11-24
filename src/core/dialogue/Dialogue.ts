@@ -1,4 +1,4 @@
-/** What a `confirm` did to the dialogue. */
+/** What a `confirm` did to the dialogue: on a choice, `end` means the answer under the cursor is picked. */
 export type ConfirmResult = 'revealed' | 'next' | 'end';
 
 /**
@@ -13,14 +13,35 @@ export class Dialogue {
   private index = 0;
   /** Share of the current line shown, from 0 to 1. */
   private progress = 0;
+  private cursor = 0;
 
   constructor(
     private readonly lines: readonly string[],
     /** Typing speed, in characters per second. */
     private readonly charsPerSecond: number,
+    /** How many answers follow the last line: 0 for none. */
+    private readonly choices = 0,
   ) {
     if (lines.length === 0) throw new Error('A dialogue needs at least one line');
     if (!(charsPerSecond > 0)) throw new Error('Typing speed must be positive');
+    if (!Number.isInteger(choices) || choices < 0) throw new Error('Choices must be a count');
+  }
+
+  /** True while the answers are offered: the last line is whole and the dialogue has some. */
+  get choosing(): boolean {
+    return this.choices > 0 && this.index === this.lines.length - 1 && this.complete;
+  }
+
+  /** Index of the answer under the cursor. */
+  get choice(): number {
+    return this.cursor;
+  }
+
+  /** Moves the cursor one answer up or down, round the list. Does nothing unless choosing. */
+  move(direction: 'up' | 'down'): void {
+    if (!this.choosing) return;
+    const step = direction === 'down' ? 1 : -1;
+    this.cursor = (this.cursor + step + this.choices) % this.choices;
   }
 
   /** Text key of the line on screen, or null once the dialogue has ended. */

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
+import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
 import type { GameSave } from '../save/gameSave';
@@ -20,15 +21,33 @@ export class Progress {
   readonly year = 1;
   /** Every captured creature, oldest first. */
   readonly bonds: SpeciesBond[];
+  private joined: HouseId | null;
 
-  constructor(morale = 0, bonds: readonly SpeciesBond[] = []) {
+  constructor(morale = 0, bonds: readonly SpeciesBond[] = [], house: HouseId | null = null) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
+    this.joined = house;
   }
 
-  /** The progress a save holds: its morale and its bonds. */
-  static restore(save: Pick<GameSave, 'morale' | 'bonds'>): Progress {
-    return new Progress(save.morale, save.bonds);
+  /** The progress a save holds: its morale, its bonds and its house. */
+  static restore(save: Pick<GameSave, 'morale' | 'bonds' | 'house'>): Progress {
+    return new Progress(save.morale, save.bonds, save.house);
+  }
+
+  /** The house joined at the ceremony, or null before it. */
+  get house(): HouseId | null {
+    return this.joined;
+  }
+
+  /** The shiki its guardian handed over, or null before the ceremony. */
+  get shiki(): SpeciesId | null {
+    return this.joined === null ? null : shikiOf(this.joined);
+  }
+
+  /** The player walked to a guardian: once, at the ceremony. */
+  join(house: HouseId): void {
+    if (this.joined !== null) throw new Error(`Already of house "${this.joined}"`);
+    this.joined = house;
   }
 
   /** Keeps a captured creature and moves the morale its way. */

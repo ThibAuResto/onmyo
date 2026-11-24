@@ -38,9 +38,10 @@ describe('auto-save', () => {
     expect(await auto.save()).toBe(true);
   });
 
-  it('starts a new game at the start point', async () => {
+  it('starts a new game at the start point: the ceremony, with no house yet', async () => {
     const { game } = await boot(new MemoryStore());
-    expect(autoSaveOf(game).place).toEqual({ zone: 'outdoor', spawn: 'player' });
+    expect(autoSaveOf(game).place).toEqual({ zone: 'shrine', spawn: 'player' });
+    expect(autoSaveOf(game).current()).toMatchObject({ house: null, shiki: null });
   });
 
   it('saves on a zone change: a reload comes back to that door', async () => {

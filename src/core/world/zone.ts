@@ -189,11 +189,32 @@ export function arrival(spawn: Spawn, isBlocked: (x: number, y: number) => boole
 
 /** The door on a tile, or null. */
 export function doorAt(doors: readonly Door[], tile: TilePoint): Door | null {
+  return doors.find((door) => inArea(door.area, tile)) ?? null;
+}
+
+/**
+ * Named places of a Tiled object layer (the ceremony's acts, the rival's
+ * path): a point covers its tile, a rectangle every tile under it.
+ */
+export function parseMarks(objects: readonly unknown[], tileSize: number): Map<string, TileArea> {
+  const marks = new Map<string, TileArea>();
+  for (const raw of objects) {
+    const object = raw as TiledObject;
+    const name = typeof object.name === 'string' ? object.name : '';
+    if (name === '') throw new Error('A mark has no name');
+    if (marks.has(name)) throw new Error(`Two marks are named "${name}"`);
+    marks.set(name, areaOf(object, tileSize));
+  }
+  return marks;
+}
+
+/** True if the tile lies inside the area. */
+export function inArea(area: TileArea, tile: TilePoint): boolean {
   return (
-    doors.find(
-      ({ area: a }) =>
-        tile.x >= a.x && tile.x < a.x + a.width && tile.y >= a.y && tile.y < a.y + a.height,
-    ) ?? null
+    tile.x >= area.x &&
+    tile.x < area.x + area.width &&
+    tile.y >= area.y &&
+    tile.y < area.y + area.height
   );
 }
 

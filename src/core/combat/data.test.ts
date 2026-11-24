@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isSheetKey } from '../../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../../data/combat/capture';
-import { ATTACKS, COMBAT_RULES, SHIKI, SPECIES } from '../../../data/combat/creatures';
+import { ATTACKS, COMBAT_RULES, SPECIES } from '../../../data/combat/creatures';
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
@@ -105,7 +105,6 @@ describe('combat data', () => {
       const kinds = species.attacks.map((id) => ATTACKS[id].gesture.kind);
       expect(new Set(kinds).size, species.name).toBe(2);
     }
-    expect(SPECIES[SHIKI].origin.kind).toBe('house');
   });
 
   it('keeps the house species fair to each other', () => {
@@ -152,10 +151,11 @@ describe('combat data', () => {
   });
 
   it('makes the wild creatures of rank 1 weaker than a shiki, and the lost yokai stronger', () => {
-    const shiki = SPECIES[SHIKI];
-    for (const wild of [SPECIES.hayute, SPECIES.iwabe]) expect(wild.hp).toBeLessThan(shiki.hp);
-    expect(SPECIES.kuromoya.hp).toBeGreaterThan(shiki.hp);
-    expect(SPECIES.kuromoya.attack).toBeGreaterThan(shiki.attack);
+    for (const shiki of houseSpecies()) {
+      for (const wild of [SPECIES.hayute, SPECIES.iwabe]) expect(wild.hp).toBeLessThan(shiki.hp);
+      expect(SPECIES.kuromoya.hp).toBeGreaterThan(shiki.hp);
+      expect(SPECIES.kuromoya.attack).toBeGreaterThan(shiki.attack);
+    }
   });
 
   it('puts every timing target inside its gesture', () => {

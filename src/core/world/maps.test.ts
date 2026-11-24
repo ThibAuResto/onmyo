@@ -7,8 +7,20 @@ import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
-import { COLLIDING, placePatch, TILE_COUNT } from '../art/tiles';
-import { doorAt, npcAt, parseDoors, parseNpcs, parseSpawns, parseWilds, tilesOf } from './zone';
+import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
+import { CEREMONY } from '../../../data/ceremony';
+import { HOUSE_IDS, shikiOf } from '../../../data/houses';
+import {
+  doorAt,
+  inArea,
+  npcAt,
+  parseDoors,
+  parseMarks,
+  parseNpcs,
+  parseSpawns,
+  parseWilds,
+  tilesOf,
+} from './zone';
 
 const TILE = 16;
 /** Tiled stores flip flags in the top bits of a gid. */
@@ -162,6 +174,20 @@ describe('zone maps', () => {
   });
 });
 
+describe('the code-drawn tileset in every map that draws with it', () => {
+  const users = zones.filter((zone) =>
+    (ZONES[zone].tilesets as readonly string[]).includes(CODE_TILESET),
+  );
+
+  it.each(users)('%s has the tileset as it is drawn (run `bun run tiles:gen` if not)', (zone) => {
+    const map = JSON.parse(files[`../../../data/maps/${zone}.tmj`] ?? '{}') as TiledMap;
+    const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
+    expect(tileset?.tilecount).toBe(TILE_COUNT);
+    const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
+    expect(colliding).toEqual([...COLLIDING].sort((a, b) => a - b));
+  });
+});
+
 describe('code-drawn ground on the outdoor map', () => {
   const map = JSON.parse(files['../../../data/maps/outdoor.tmj'] ?? '{}') as TiledMap;
   const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
@@ -171,7 +197,7 @@ describe('code-drawn ground on the outdoor map', () => {
     expect(tileset?.tilecount).toBe(TILE_COUNT);
     const first = tileset?.firstgid ?? 0;
     const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
-    expect(colliding).toEqual([...COLLIDING]);
+    expect(colliding).toEqual([...COLLIDING].sort((a, b) => a - b));
     for (const cell of placePatch(OUTDOOR_PATCH)) {
       const i = cell.y * map.width + cell.x;
       expect(layer('ground')[i], `ground at ${cell.x},${cell.y}`).toBe(first + cell.ground);
@@ -186,6 +212,94 @@ describe('code-drawn ground on the outdoor map', () => {
     for (const cell of placePatch(OUTDOOR_PATCH)) {
       const wall = COLLIDING.includes(cell.ground);
       expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
+    }
+  });
+});
+
+describe('the shrine, where the ceremony takes place', () => {
+  const map = JSON.parse(files[`../../../data/maps/${CEREMONY.zone}.tmj`] ?? '{}') as TiledMap;
+  const marks = parseMarks(
+    map.layers.find((l) => l.type === 'objectgroup' && l.name === 'ceremony')?.objects ?? [],
+    TILE,
+  );
+  const { npcs, isBlocked } = load(CEREMONY.zone);
+  const npcNames = npcs.map((npc) => npc.name);
+
+  it('keeps a fixed night', () => {
+    expect(ZONES[CEREMONY.zone]).toMatchObject({ outdoors: true });
+    expect(ZONES[CEREMONY.zone].fixedHour).toBeDefined();
+  });
+
+  it('marks every act, the omikuji and the rival’s path, on walkable tiles', () => {
+    const names = [
+      ...CEREMONY.acts.map((act) => act.area),
+      CEREMONY.omikuji,
+      CEREMONY.rival.start,
+      CEREMONY.rival.paper,
+    ];
+    for (const name of names) {
+      const area = marks.get(name);
+      expect(area, name).toBeDefined();
+      for (const t of area === undefined ? [] : tilesOf(area)) {
+        expect(isBlocked(t.x, t.y), `${name} at ${t.x},${t.y}`).toBe(false);
+      }
+    }
+  });
+
+  it('cannot be walked around: each act and the paper cover every walkable tile of their row', () => {
+    for (const name of [...CEREMONY.acts.map((act) => act.area), CEREMONY.omikuji]) {
+      const area = marks.get(name);
+      if (area === undefined) continue;
+      for (let x = 0; x < map.width; x++) {
+        if (isBlocked(x, area.y)) continue;
+        expect(inArea(area, { x, y: area.y }), `${name}: ${x},${area.y} walkable, outside`).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it('meets the acts in order on the way up, then the paper', () => {
+    const rows = [...CEREMONY.acts.map((act) => act.area), CEREMONY.omikuji].map(
+      (name) => marks.get(name)?.y ?? Number.NaN,
+    );
+    expect(rows).toEqual([...rows].sort((a, b) => b - a));
+  });
+
+  it('has the priest, a guardian for every house, and whoever an act clears', () => {
+    expect(npcNames).toContain(CEREMONY.priest.npc);
+    for (const house of HOUSE_IDS) expect(npcNames).toContain(CEREMONY.guardians[house].npc);
+    for (const act of CEREMONY.acts) {
+      if ('clears' in act) expect(npcNames).toContain(act.clears);
+    }
+  });
+
+  it('lights each lantern at its window, and only lanterns', () => {
+    const first = map.tilesets.find((t) => t.name === CODE_TILESET)?.firstgid ?? Number.NaN;
+    const deco = map.layers.find((l) => l.name === 'deco')?.data ?? [];
+    const { lanterns, glows } = load(CEREMONY.zone);
+    expect(lanterns.length).toBeGreaterThan(0);
+    for (const { x, y } of lanterns) {
+      const tile = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
+      expect(deco[tile.y * map.width + tile.x], `light at ${x},${y}`).toBe(first + LAYOUT.lantern);
+      const window = {
+        x: tile.x * TILE + LANTERN_WINDOW.x,
+        y: tile.y * TILE + LANTERN_WINDOW.y,
+        width: LANTERN_WINDOW.width,
+        height: LANTERN_WINDOW.height,
+      };
+      expect(glows, `window of the lantern at ${x},${y}`).toContainEqual(window);
+    }
+  });
+
+  it('draws each guardian with its own species, the young it hands over', () => {
+    for (const house of HOUSE_IDS) {
+      const guardian = npcs.find((npc) => npc.name === CEREMONY.guardians[house].npc);
+      expect(guardian?.sheet, house).toBe(SPECIES[shikiOf(house)].sheet);
+      // Its young comes out one tile below it, where the player stands to talk.
+      if (guardian !== undefined) {
+        expect(isBlocked(guardian.tile.x, guardian.tile.y + 1), house).toBe(false);
+      }
     }
   });
 });

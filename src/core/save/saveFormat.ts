@@ -1,16 +1,28 @@
 import type { Bond, CaptureMethod } from '../combat/model';
 
-/** Bump it when the format changes, and add the step from the old one to MIGRATIONS. */
-export const SAVE_VERSION = 1;
+/**
+ * Bump it when the format changes, and give the catalog the step from the old
+ * one. Version 2 adds the house and the shiki (#110).
+ */
+export const SAVE_VERSION = 2;
 
 /** What the format checks a save against: the game's own data, passed in. */
-export interface SaveCatalog<Zone extends string, Species extends string> {
+export interface SaveCatalog<
+  Zone extends string,
+  Species extends string,
+  House extends string = string,
+> {
   /** The morale gauge runs from -moraleLimit to +moraleLimit. */
   readonly moraleLimit: number;
   isZone(value: string): value is Zone;
   /** True if the zone's map has a spawn point by that name. */
   hasSpawn(zone: Zone, spawn: string): boolean;
   isSpecies(value: string): value is Species;
+  isHouse(value: string): value is House;
+  /** The shiki a house's guardian hands over: a save's shiki must match its house. */
+  shikiOf(house: House): Species;
+  /** How each older version comes up to this one: the game knows what an old save lacks. */
+  readonly migrations: Migrations;
 }
 
 /** Where the player comes back: a zone and the spawn point they entered it by. */
@@ -25,13 +37,29 @@ export type SavedBond<Species extends string = string> = Omit<Bond, 'species'> &
 };
 
 /** One saved game, as stored in a slot or in an exported file (GAME_DESIGN.md §10.5). */
-export interface SaveData<Zone extends string = string, Species extends string = string> {
+export interface SaveData<
+  Zone extends string = string,
+  Species extends string = string,
+  House extends string = string,
+> {
   readonly version: typeof SAVE_VERSION;
   /** ISO date of the save. */
   readonly savedAt: string;
   readonly place: Place<Zone>;
   readonly morale: number;
   readonly bonds: readonly SavedBond<Species>[];
+  /** The house the player joined at the ceremony, or null before it. */
+  readonly house: House | null;
+  /** The shiki its guardian handed over; null exactly when the house is. */
+  readonly shiki: Species | null;
+}
+
+/** What the player has done, as a save keeps it (the place apart). */
+export interface SavedState<Species extends string, House extends string> {
+  readonly morale: number;
+  readonly bonds: readonly SavedBond<Species>[];
+  readonly house: House | null;
+  readonly shiki: Species | null;
 }
 
 /** A save that cannot be read: corrupt, tampered with, or from a newer game. */
@@ -44,23 +72,22 @@ type Raw = Record<string, unknown>;
 /** Turns a save of version n into version n + 1, by n. */
 export type Migrations = Readonly<Record<number, (old: Raw) => Raw>>;
 
-/** No older format yet. Version 2 will add `1: (old) => ({ ...old, version: 2, … })`. */
-const MIGRATIONS: Migrations = {};
-
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
 
 /** What to save right now: a copy, so later play does not change it. */
-export function snapshot<Zone extends string, Species extends string>(
-  state: { readonly morale: number; readonly bonds: readonly SavedBond<Species>[] },
+export function snapshot<Zone extends string, Species extends string, House extends string>(
+  state: SavedState<Species, House>,
   place: Place<Zone>,
   now: Date,
-): SaveData<Zone, Species> {
+): SaveData<Zone, Species, House> {
   return {
     version: SAVE_VERSION,
     savedAt: now.toISOString(),
     place: { zone: place.zone, spawn: place.spawn },
     morale: state.morale,
     bonds: state.bonds.map((bond) => ({ ...bond })),
+    house: state.house,
+    shiki: state.shiki,
   };
 }
 
@@ -87,19 +114,19 @@ export function migrate(raw: Raw, version: number, steps: Migrations): Raw {
  * then checks every field against the catalog. Throws SaveError rather than
  * letting bad data in.
  */
-export function parseSave<Zone extends string, Species extends string>(
+export function parseSave<Zone extends string, Species extends string, House extends string>(
   raw: unknown,
-  catalog: SaveCatalog<Zone, Species>,
-): SaveData<Zone, Species> {
+  catalog: SaveCatalog<Zone, Species, House>,
+): SaveData<Zone, Species, House> {
   if (!isRecord(raw)) throw new SaveError('A save is an object');
   const version = raw['version'];
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new SaveError('A save has a version');
   }
   if (version > SAVE_VERSION) throw new SaveError(`Save version ${version} is from a newer game`);
-  const save = migrate(raw, SAVE_VERSION, MIGRATIONS);
+  const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
-  const { savedAt, place, morale, bonds } = save;
+  const { savedAt, place, morale, bonds, house, shiki } = save;
   if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) {
     throw new SaveError('A save has a date');
   }
@@ -117,6 +144,7 @@ export function parseSave<Zone extends string, Species extends string>(
     place: parsePlace(place, catalog),
     morale,
     bonds: bonds.map((bond) => parseBond(bond, catalog)),
+    ...parseHouse(house, shiki, catalog),
   };
 }
 
@@ -124,10 +152,10 @@ export function toFileText(save: SaveData): string {
   return JSON.stringify(save, null, 2);
 }
 
-export function fromFileText<Zone extends string, Species extends string>(
+export function fromFileText<Zone extends string, Species extends string, House extends string>(
   text: string,
-  catalog: SaveCatalog<Zone, Species>,
-): SaveData<Zone, Species> {
+  catalog: SaveCatalog<Zone, Species, House>,
+): SaveData<Zone, Species, House> {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -135,6 +163,22 @@ export function fromFileText<Zone extends string, Species extends string>(
     throw new SaveError('A save file is JSON');
   }
   return parseSave(raw, catalog);
+}
+
+/** The house and its shiki: both null before the ceremony, else the house's own shiki. */
+function parseHouse<Species extends string, House extends string>(
+  house: unknown,
+  shiki: unknown,
+  catalog: SaveCatalog<string, Species, House>,
+): { house: House | null; shiki: Species | null } {
+  if (house === null && shiki === null) return { house: null, shiki: null };
+  if (typeof house !== 'string' || !catalog.isHouse(house)) {
+    throw new SaveError('A save has a known house, or none with no shiki');
+  }
+  if (typeof shiki !== 'string' || shiki !== catalog.shikiOf(house)) {
+    throw new SaveError(`A save of house "${house}" has its shiki`);
+  }
+  return { house, shiki: catalog.shikiOf(house) };
 }
 
 function parsePlace<Zone extends string>(

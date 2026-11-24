@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BATTLE_ONLY_SHEETS, isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
-import { SHIKI, isSpeciesId, SPECIES } from '../../data/combat/creatures';
+import { CEREMONY } from '../../data/ceremony';
+import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { isDialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
@@ -8,7 +9,14 @@ import {
   WINDOW_GLOW,
   WINDOW_HALO_ALPHAS,
 } from '../../data/lighting';
-import { isZoneKey, START, tilesetUrl, ZONES, type ZoneKey } from '../../data/maps/zones';
+import {
+  isZoneKey,
+  START,
+  tilesetUrl,
+  ZONES,
+  type ZoneDef,
+  type ZoneKey,
+} from '../../data/maps/zones';
 import type { ActionReader } from '../core/input/actions';
 import { lightAt, type DayClock } from '../core/lighting/dayCycle';
 import { haloAround, parseGlows } from '../core/lighting/glows';
@@ -26,6 +34,7 @@ import {
   type WildSpot,
   opposite,
   parseDoors,
+  parseMarks,
   parseNpcs,
   parseSpawns,
   tileInFront,
@@ -36,7 +45,9 @@ import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
-import { DIALOGUE_SCENE, type DialogueStart } from './DialogueScene';
+import { DIALOGUE_SCENE, type DialogueScene, type DialogueStart } from './DialogueScene';
+import { progressOf } from '../progress/installProgress';
+import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { WORLD_SCENE } from './keys';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { fitWorldCamera, onScreenResize } from './screen';
@@ -59,7 +70,6 @@ const GLOW_DEPTH = 1;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
-const SHIKI_SHEET: SheetKey = SPECIES[SHIKI].sheet;
 
 /** Ninja Adventure character sheets: one column per direction, walk cycle down rows 0–3. */
 const SHEET_COLUMNS = 4;
@@ -107,6 +117,13 @@ export class WorldScene extends Phaser.Scene {
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
   /** Lit window panes: not lit by the scene, they shine by themselves at night. */
   private glows: Phaser.GameObjects.Graphics | null = null;
+  /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
+  private shikiSheet: SheetKey | null = null;
+  /** On the shrine, before the player has a house: the ceremony that plays there. */
+  private ceremony: ShrineCeremony | null = null;
+  /** The lanterns' brightness on top of the hour's: the ceremony's gust blows them out. */
+  private lanternLevel = 1;
+  private isBlocked: (x: number, y: number) => boolean = () => false;
 
   constructor() {
     super(WORLD_SCENE);
@@ -124,6 +141,8 @@ export class WorldScene extends Phaser.Scene {
     this.clock = null;
     this.lanterns = [];
     this.glows = null;
+    this.ceremony = null;
+    this.lanternLevel = 1;
   }
 
   preload(): void {
@@ -170,6 +189,7 @@ export class WorldScene extends Phaser.Scene {
       layers.some((layer) => collides(layer.getTileAt(x, y))) ||
       npcAt(this.npcs, { x, y }) !== null ||
       wildAt(this.wilds, { x, y }) !== null;
+    this.isBlocked = isBlocked;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
@@ -201,12 +221,21 @@ export class WorldScene extends Phaser.Scene {
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
         const door = doorAt(doors, tile);
-        if (door !== null) this.leaveThrough(door);
-        return door !== null;
+        if (door !== null) {
+          this.leaveThrough(door);
+          return true;
+        }
+        // An act of the ceremony stops the player where it starts.
+        return this.ceremony?.stepOn(tile) ?? false;
       },
     });
 
-    for (const key of [PLAYER_SHEET, SHIKI_SHEET]) this.createWalkAnimations(key);
+    // Every sheet on the map may walk: the player, any shiki, the ceremony's rival.
+    for (const key of Object.keys(SHEETS) as SheetKey[]) {
+      if (!BATTLE_ONLY_SHEETS.has(key)) this.createWalkAnimations(key);
+    }
+    const progress = progressOf(this);
+    this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
@@ -221,9 +250,10 @@ export class WorldScene extends Phaser.Scene {
       sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
       this.wildSprites.set(wild, sprite);
     }
-    this.shiki = this.add.sprite(0, 0, SHIKI_SHEET, SHEET_COLUMN.down);
+    this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? PLAYER_SHEET, SHEET_COLUMN.down);
+    this.shiki.setVisible(this.shikiSheet !== null);
     this.player = this.add.sprite(0, 0, PLAYER_SHEET, SHEET_COLUMN.down);
-    this.show(this.shiki, SHIKI_SHEET, this.follower);
+    if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
 
     const lit = [
@@ -245,6 +275,12 @@ export class WorldScene extends Phaser.Scene {
       camera.fadeIn(FADE_MS);
       emitZoneChange(this.game, { zone, spawn: spawnName });
     }
+
+    if (zone === CEREMONY.zone && progress.house === null) {
+      const marks = parseMarks(objectsOf(map, 'ceremony'), TILE);
+      this.ceremony = new ShrineCeremony(this.ceremonyStage(), marks, progress, dayClockOf(this));
+      this.ceremony.start();
+    }
   }
 
   override update(_time: number, delta: number): void {
@@ -254,7 +290,7 @@ export class WorldScene extends Phaser.Scene {
     this.follower.update(seconds);
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
-    this.show(this.shiki, SHIKI_SHEET, this.follower);
+    if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
   }
@@ -300,12 +336,15 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    const { ambient, lanterns } = lightAt(this.clock.hour, DAY_KEYFRAMES);
+    // A zone with a fixed hour (the ceremony's night) keeps it whatever the clock says.
+    const def: ZoneDef = ZONES[this.entry.zone];
+    const { ambient, lanterns } = lightAt(def.fixedHour ?? this.clock.hour, DAY_KEYFRAMES);
     this.lights.setAmbientColor(ambient);
     for (const { lantern, light } of this.lanterns) {
-      light.intensity = lantern.intensity * lanterns;
+      light.intensity = lantern.intensity * lanterns * this.lanternLevel;
     }
-    this.glows?.setAlpha(lanterns);
+    // The windows burn with the lanterns: the ceremony's gust puts both out.
+    this.glows?.setAlpha(lanterns * this.lanternLevel);
   }
 
   /** Opens at most one window this frame: dialogue, fight or menu (#123). */
@@ -336,6 +375,7 @@ export class WorldScene extends Phaser.Scene {
     if (!isDialogueId(npc.dialogue)) return;
 
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    if (this.ceremony?.talk(npc) === true) return;
     this.hold = 'talking';
     this.scene
       .get(DIALOGUE_SCENE)
@@ -359,7 +399,8 @@ export class WorldScene extends Phaser.Scene {
    * a beaten or captured creature has left it, after a loss it stays.
    */
   private fight(wild: WildSpot, facing: Direction): void {
-    if (!isSpeciesId(wild.species)) return;
+    // No shiki yet (a game from before the ceremony): no fight, rather than a paused world.
+    if (!isSpeciesId(wild.species) || progressOf(this).shiki === null) return;
     const species = wild.species;
     this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     this.hold = 'fighting';
@@ -388,6 +429,11 @@ export class WorldScene extends Phaser.Scene {
   private leaveThrough(door: Door): void {
     const { to, spawn } = door;
     if (!isZoneKey(to)) throw new Error(`Door leads to unknown zone "${to}"`);
+    this.goTo(to, spawn, FADE_MS);
+  }
+
+  /** Fades out over `ms`, then restarts the scene on `zone`, as through a door. */
+  private goTo(to: ZoneKey, spawn: string, ms: number): void {
     this.hold = 'leaving';
     const camera = this.cameras.main;
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
@@ -396,7 +442,112 @@ export class WorldScene extends Phaser.Scene {
     });
     // Forced: fadeIn and fadeOut share one effect, and an unforced fade-out is
     // ignored while the fade-in still runs, which would leave the player stuck.
-    camera.fade(FADE_MS, 0, 0, 0, true);
+    camera.fade(ms, 0, 0, 0, true);
+  }
+
+  /** Plays a dialogue over the world; resolves once it closes, with the answer picked if any. */
+  private say(start: DialogueStart): Promise<number | null> {
+    const dialogue = this.scene.get(DIALOGUE_SCENE) as DialogueScene;
+    return new Promise((resolve) => {
+      dialogue.events.once(Phaser.Scenes.Events.SHUTDOWN, () => resolve(dialogue.chosen));
+      this.scene.launch(DIALOGUE_SCENE, start);
+    });
+  }
+
+  /** What the ceremony plays its steps with: this scene's dialogues, sprites and camera. */
+  private ceremonyStage(): CeremonyStage {
+    const centre = (tile: TilePoint) => ({
+      x: tile.x * TILE + TILE / 2,
+      y: tile.y * TILE + TILE / 2,
+    });
+    const npcNamed = (name: string): Npc | undefined => this.npcs.find((npc) => npc.name === name);
+    // Moves a sprite to a point: the tween runs on exact values, the sprite
+    // stands on whole world pixels, like every walker (no half pixels).
+    const tween = (
+      sprite: Phaser.GameObjects.Sprite,
+      to: { x: number; y: number },
+      duration: number,
+      ease = 'Linear',
+    ): Promise<void> =>
+      new Promise((resolve) => {
+        const at = { x: sprite.x, y: sprite.y };
+        this.tweens.add({
+          targets: at,
+          x: to.x,
+          y: to.y,
+          duration,
+          ease,
+          onUpdate: () => {
+            sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+          },
+          onComplete: () => resolve(),
+        });
+      });
+    return {
+      hold: (held) => {
+        if (held) this.hold = 'ceremony';
+        else this.release('ceremony');
+      },
+      say: (start) => this.say(start),
+      dimLanterns: (level) => {
+        this.lanternLevel = level;
+        this.applyDaylight();
+      },
+      npc: (name) => {
+        const npc = npcNamed(name);
+        const sprite = npc === undefined ? undefined : this.npcSprites.get(npc);
+        return npc === undefined || sprite === undefined ? null : { npc, sprite };
+      },
+      removeNpc: (name) => {
+        const npc = npcNamed(name);
+        if (npc === undefined) return;
+        this.npcSprites.get(npc)?.destroy();
+        this.npcSprites.delete(npc);
+        // Its tile is free: the blocking test reads this list.
+        this.npcs = this.npcs.filter((other) => other !== npc);
+      },
+      behindPlayer: () =>
+        arrival({ tile: this.mover.tile, facing: this.mover.facing }, this.isBlocked).shiki,
+      addActor: (sheet, tile) => {
+        const { x, y } = centre(tile);
+        const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
+        if (ZONES[this.entry.zone].outdoors) sprite.setLighting(true);
+        return { sprite, sheet };
+      },
+      walk: async (actor, path, tilesPerSecond) => {
+        const { sprite, sheet } = actor;
+        let facing: Direction = 'down';
+        for (const tile of path) {
+          const to = centre(tile);
+          const dx = to.x - sprite.x;
+          const dy = to.y - sprite.y;
+          const tiles = (Math.abs(dx) + Math.abs(dy)) / TILE;
+          if (tiles === 0) continue;
+          facing =
+            Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+          sprite.anims.play(walkKey(sheet, facing), true);
+          await tween(sprite, to, (tiles / tilesPerSecond) * 1000);
+        }
+        sprite.anims.stop();
+        sprite.setFrame(SHEET_COLUMN[facing]);
+      },
+      glide: (actor, to, ms) => tween(actor.sprite, centre(to), ms, 'Sine.easeOut'),
+      bindShiki: (species: SpeciesId, from) => {
+        const sheet = SPECIES[species].sheet;
+        this.shikiSheet = sheet;
+        this.shiki.setTexture(sheet, SHEET_COLUMN.down).setVisible(true);
+        this.follower = new Follower({
+          tileX: from.x,
+          tileY: from.y,
+          tilesPerSecond: WALK_TILES_PER_SECOND,
+          facing: this.mover.facing,
+        });
+        this.show(this.shiki, sheet, this.follower);
+      },
+      watch: (actor: Actor) => this.cameras.main.startFollow(actor.sprite, true),
+      wait: (ms) => new Promise((resolve) => this.time.delayedCall(ms, resolve)),
+      cutTo: (zone, spawn) => this.goTo(zone, spawn, CEREMONY.fadeMs),
+    };
   }
 
   /** The most recently pressed direction still held, so a new key wins over an old one. */

@@ -1,8 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUE_BAND, READABILITY } from '../../../data/ui/washi';
-import { breath, dialogueBand } from './dialogueBand';
+import { breath, choicePanel, dialogueBand } from './dialogueBand';
 
 const UI = { width: 640, height: 360 };
+
+describe('choicePanel', () => {
+  const band = dialogueBand(UI, 60);
+  const { rowHeight, padX, padY, cursor, cursorGap } = DIALOGUE_BAND.choices;
+  const { panel, rows } = choicePanel(band, [100, 180, 140]);
+
+  it('is as wide as the widest answer, one row per answer', () => {
+    expect(panel.width).toBe(180 + 2 * padX + cursor + cursorGap);
+    expect(panel.height).toBe(3 * rowHeight + 2 * padY);
+    expect(rows).toHaveLength(3);
+  });
+
+  it('sits flush with the band’s right edge, above the name tab', () => {
+    expect(panel.x + panel.width).toBe(band.band.x + band.band.width);
+    expect(panel.y + panel.height).toBeLessThan(band.name.y);
+  });
+
+  it('puts each answer right of its cursor, inside the panel', () => {
+    for (const row of rows) {
+      expect(row.cursorX + cursor / 2).toBeLessThan(row.x);
+      expect(row.y).toBeGreaterThanOrEqual(panel.y);
+      expect(row.y + rowHeight).toBeLessThanOrEqual(panel.y + panel.height);
+    }
+  });
+});
 
 describe('dialogueBand', () => {
   it('spans the screen 20 px from the sides and 16 px from the bottom, 84 px high', () => {

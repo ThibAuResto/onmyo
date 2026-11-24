@@ -8,20 +8,27 @@ import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
-import { breath, dialogueBand, type DialogueBandLayout } from '../core/ui/dialogueBand';
+import {
+  breath,
+  choicePanel,
+  dialogueBand,
+  type ChoicePanelLayout,
+  type DialogueBandLayout,
+} from '../core/ui/dialogueBand';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { fitUiCamera, onScreenResize } from './screen';
-import { drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
+import { drawCursor, drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
 import { showText } from './pixelText';
 
 export const DIALOGUE_SCENE = 'Dialogue';
 
-/** What a scene passes to `scene.launch(DIALOGUE_SCENE, …)`. */
-export interface DialogueStart {
-  readonly id: DialogueId;
-}
+/**
+ * What a scene passes to `scene.launch(DIALOGUE_SCENE, …)`: a dialogue of the
+ * data by id, or one put together from it (the ceremony's omikuji).
+ */
+export type DialogueStart = { readonly id: DialogueId } | { readonly def: DialogueDef };
 
 /** Typing speed of a line, in characters per second. */
 const CHARS_PER_SECOND = 30;
@@ -54,14 +61,25 @@ export class DialogueScene extends Phaser.Scene {
   private wholeFor = 0;
   /** The confirm that opened the dialogue must not also skip its first line. */
   private opening = true;
+  /** The answers' paper, cursor and texts; drawn only while they are offered. */
+  private choiceArt!: Phaser.GameObjects.Graphics;
+  private choiceRows: Phaser.GameObjects.Text[] = [];
+  private panel: ChoicePanelLayout | null = null;
+  /**
+   * The answer picked, once the dialogue has ended on one; null for a dialogue
+   * without answers. Read it on the scene's SHUTDOWN.
+   */
+  chosen: number | null = null;
 
   constructor() {
     super(DIALOGUE_SCENE);
   }
 
   init(data: DialogueStart): void {
-    this.def = DIALOGUES[data.id];
+    this.def = 'def' in data ? data.def : DIALOGUES[data.id];
     this.opening = true;
+    this.chosen = null;
+    this.panel = null;
   }
 
   preload(): void {
@@ -72,8 +90,8 @@ export class DialogueScene extends Phaser.Scene {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
-    this.dialogue = new Dialogue(this.def.lines, CHARS_PER_SECOND);
-    const { text, name } = DIALOGUE_BAND;
+    this.dialogue = new Dialogue(this.def.lines, CHARS_PER_SECOND, this.choiceKeys().length);
+    const { text, name, choices } = DIALOGUE_BAND;
 
     this.paper = this.add.graphics();
     this.more = this.add.graphics();
@@ -81,11 +99,17 @@ export class DialogueScene extends Phaser.Scene {
     this.rows = Array.from({ length: text.maxLines }, () =>
       washiText(this, text.font, text.size, 1),
     );
+    this.choiceArt = this.add.graphics().setVisible(false);
+    this.choiceRows = this.choiceKeys().map(() =>
+      washiText(this, choices.font, choices.size, 1).setVisible(false),
+    );
 
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
-      for (const object of [this.speaker, ...this.rows]) object.setResolution(layout.uiZoom);
+      for (const object of [this.speaker, ...this.rows, ...this.choiceRows]) {
+        object.setResolution(layout.uiZoom);
+      }
       this.layout();
     });
     const unsubscribe = this.texts.onChange(() => this.layout());
@@ -96,19 +120,42 @@ export class DialogueScene extends Phaser.Scene {
     if (this.opening) {
       this.opening = false;
     } else if (this.actions.justPressed('confirm')) {
+      const choosing = this.dialogue.choosing;
       const result = this.dialogue.confirm();
       if (result === 'end') {
+        this.chosen = choosing ? this.dialogue.choice : null;
         this.scene.stop();
         return;
       }
       if (result === 'next') this.layout();
+    } else if (this.dialogue.choosing) {
+      const before = this.dialogue.choice;
+      if (this.actions.justPressed('up')) this.dialogue.move('up');
+      if (this.actions.justPressed('down')) this.dialogue.move('down');
+      if (this.dialogue.choice !== before) this.drawChoices();
     }
     this.dialogue.update(delta / 1000, this.typed.length);
     this.showTyped();
     this.wholeFor = this.dialogue.complete ? this.wholeFor + delta / 1000 : 0;
     const { periodSeconds, faint, sink } = DIALOGUE_BAND.more;
     const now = breath(this.wholeFor, periodSeconds, faint, sink);
-    this.more.setVisible(this.dialogue.complete).setAlpha(now.alpha).setY(now.sink);
+    // While the answers are offered, the cursor shows what confirm does: no triangle.
+    this.more
+      .setVisible(this.dialogue.complete && !this.dialogue.choosing)
+      .setAlpha(now.alpha)
+      .setY(now.sink);
+    this.showChoices(this.dialogue.choosing);
+  }
+
+  private choiceKeys(): readonly string[] {
+    return this.def.choices ?? [];
+  }
+
+  /** Shows or hides the answers' panel; drawn again when it first shows. */
+  private showChoices(visible: boolean): void {
+    if (visible && !this.choiceArt.visible) this.drawChoices();
+    this.choiceArt.setVisible(visible);
+    for (const row of this.choiceRows) row.setVisible(visible);
   }
 
   /** Places the band for the screen, looks name and line up, and wraps the line. */
@@ -133,6 +180,35 @@ export class DialogueScene extends Phaser.Scene {
     }
     this.draw();
     this.showTyped();
+    this.layoutChoices();
+  }
+
+  /** Looks the answers up in the current language and sizes their panel to the widest. */
+  private layoutChoices(): void {
+    const keys = this.choiceKeys();
+    if (keys.length === 0) return;
+    const { font, size } = DIALOGUE_BAND.choices;
+    const widths = keys.map((key, i) => {
+      const label = this.texts.t(key);
+      const row = this.choiceRows[i];
+      if (row !== undefined) showText(row, label);
+      return measureText(label, metricsOf(font), size);
+    });
+    this.panel = choicePanel(this.band, widths);
+    this.drawChoices();
+  }
+
+  private drawChoices(): void {
+    const panel = this.panel;
+    if (panel === null) return;
+    const { rowHeight, cursor } = DIALOGUE_BAND.choices;
+    const g = this.choiceArt.clear();
+    drawPaper(g, panel.panel, this.accent, { innerLine: false });
+    panel.rows.forEach((row, i) => {
+      const text = this.choiceRows[i];
+      text?.setPosition(row.x, row.y + Math.round((rowHeight - text.height) / 2));
+      if (i === this.dialogue.choice) drawCursor(g, row.cursorX, row.cursorY, cursor, this.accent);
+    });
   }
 
   private draw(): void {
