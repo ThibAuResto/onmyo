@@ -30,7 +30,7 @@ export const ZONES = {
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
     map: shrineUrl,
-    tilesets: ['tileset-floor', 'tileset-nature'],
+    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-code'],
     outdoors: true,
     spawns: ['player'],
     // The night of the arrival, under a rising moon.

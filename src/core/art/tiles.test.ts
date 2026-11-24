@@ -3,12 +3,16 @@ import { SPIKE_PALETTE } from '../../../data/palette';
 import { type Bitmap, parseHex } from './pixels';
 import {
   buildTileset,
+  COLLIDING,
+  COLORS,
   COURSE,
   courseWidths,
   dice,
   edgeMask,
   fringeTile,
   grassTexture,
+  LANTERN_WINDOW,
+  lanternTile,
   LAYOUT,
   pathTexture,
   periodIndex,
@@ -136,7 +140,7 @@ describe('buildTileset', () => {
       return false;
     };
     for (let i = 0; i < TILE_COUNT; i++) expect(slotOpaque(i), `slot ${i}`).toBe(true);
-    expect(LAYOUT.wallCap).toBe(TILE_COUNT - 1);
+    expect(LAYOUT.lantern).toBe(TILE_COUNT - 1);
   });
 });
 
@@ -175,5 +179,34 @@ describe('placePatch', () => {
 
   it('rejects an unknown letter', () => {
     expect(() => placePatch({ ...patch, rows: ['gx'] })).toThrow(/unknown ground/);
+  });
+});
+
+describe('lanternTile', () => {
+  const lantern = lanternTile();
+  const rgbAt = (x: number, y: number): number[] => [
+    ...lantern.data.slice((y * TILE + x) * 4, (y * TILE + x) * 4 + 3),
+  ];
+
+  it('is one tile, transparent around the stone so it stands on any ground', () => {
+    expect([lantern.width, lantern.height]).toEqual([TILE, TILE]);
+    expect(alphaAt(lantern, 0, 0)).toBe(0);
+    expect(alphaAt(lantern, 8, 15)).toBe(255);
+  });
+
+  it('has its lit paper inside LANTERN_WINDOW, the area that glows at night', () => {
+    const { x, y, width, height } = LANTERN_WINDOW;
+    for (let dy = 0; dy < height; dy++) {
+      for (let dx = 0; dx < width; dx++) {
+        const lit = rgbAt(x + dx, y + dy);
+        expect([[...COLORS.lanternLight], [...COLORS.flame]], `${x + dx},${y + dy}`).toContainEqual(
+          lit,
+        );
+      }
+    }
+  });
+
+  it('blocks the way, like the wall', () => {
+    expect(COLLIDING).toContain(LAYOUT.lantern);
   });
 });

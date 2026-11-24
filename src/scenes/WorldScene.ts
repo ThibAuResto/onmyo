@@ -343,7 +343,8 @@ export class WorldScene extends Phaser.Scene {
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
     }
-    this.glows?.setAlpha(lanterns);
+    // The windows burn with the lanterns: the ceremony's gust puts both out.
+    this.glows?.setAlpha(lanterns * this.lanternLevel);
   }
 
   /** Opens at most one window this frame: dialogue, fight or menu (#123). */

@@ -35,6 +35,8 @@ export const COLORS = {
   stoneLight: color('#c0cbdc'),
   stoneShadow: color('#3a4466'),
   mortar: color('#181425'),
+  lanternLight: color('#fee761'),
+  flame: color('#feae34'),
 } as const;
 
 /** Small seeded generator (mulberry32): returns integers in [0, n). */
@@ -223,6 +225,56 @@ export function wallCapTile(): Bitmap {
   return image;
 }
 
+/**
+ * A stone lantern (tōrō) of the shrine, for the ceremony (#110): a knob, a wide
+ * roof, the fire box with its lit window, a post and a base. Provisional until
+ * the artist's (#75). One letter a pixel: o ink, l light stone, s stone,
+ * d shadow, y lit paper, f flame, . nothing.
+ */
+const LANTERN = [
+  '......oooo......',
+  '.....ollsso.....',
+  '...oooooooooo...',
+  '..ollllllllsso..',
+  '.ossssssssssddo.',
+  '.oddddddddddddo.',
+  '....osssssso....',
+  '....osyyyydo....',
+  '....osyffydo....',
+  '....osyyyydo....',
+  '....oddddddo....',
+  '...ollllllsso...',
+  '......osdo......',
+  '......osdo......',
+  '....oollssdoo...',
+  '....ooooooooo...',
+] as const;
+
+/** Where the lantern's window is in its tile: it glows by itself at night. */
+export const LANTERN_WINDOW = { x: 6, y: 7, width: 4, height: 3 } as const;
+
+const LANTERN_INK: Readonly<Record<string, Rgb>> = {
+  o: COLORS.mortar,
+  l: COLORS.stoneLight,
+  s: COLORS.stone,
+  d: COLORS.stoneShadow,
+  y: COLORS.lanternLight,
+  f: COLORS.flame,
+};
+
+/** The stone lantern, on a transparent tile: it stands on any ground. */
+export function lanternTile(): Bitmap {
+  const image = createBitmap(TILE, TILE);
+  LANTERN.forEach((row, y) => {
+    if (row.length !== TILE) throw new Error(`Lantern row ${y} is ${row.length} px, not ${TILE}`);
+    [...row].forEach((letter, x) => {
+      const ink = LANTERN_INK[letter];
+      if (ink !== undefined) plot(image, x, y, ink);
+    });
+  });
+  return image;
+}
+
 const PERIOD_TILES = PERIOD * PERIOD;
 /** Where each kind of tile starts in the tileset (tile index, 0-based, 4 tiles a row). */
 export const LAYOUT = {
@@ -232,15 +284,16 @@ export const LAYOUT = {
   /** Fringe for mask m (1–15), variant v: fringe + (m - 1) × FRINGE_VARIANTS + v. */
   fringe: 3 * PERIOD_TILES,
   wallCap: 3 * PERIOD_TILES + 15 * FRINGE_VARIANTS,
+  lantern: 3 * PERIOD_TILES + 15 * FRINGE_VARIANTS + 1,
 } as const;
 export const TILESET_COLUMNS = PERIOD;
-export const TILE_COUNT = LAYOUT.wallCap + 1;
+export const TILE_COUNT = LAYOUT.lantern + 1;
 export const TILESET_ROWS = Math.ceil(TILE_COUNT / TILESET_COLUMNS);
-/** Tiles that block the way: the wall. */
-export const COLLIDING: readonly number[] = Array.from(
-  { length: PERIOD_TILES },
-  (_, i) => LAYOUT.wall + i,
-);
+/** Tiles that block the way: the wall, and the lantern. */
+export const COLLIDING: readonly number[] = [
+  ...Array.from({ length: PERIOD_TILES }, (_, i) => LAYOUT.wall + i),
+  LAYOUT.lantern,
+];
 
 /** Copies a 16×16 tile from (sx, sy) in `image` to slot `index` of the tileset. */
 function paste(sheet: Bitmap, image: Bitmap, sx: number, sy: number, index: number): void {
@@ -268,6 +321,7 @@ export function buildTileset(): Bitmap {
     }
   }
   paste(sheet, wallCapTile(), 0, 0, LAYOUT.wallCap);
+  paste(sheet, lanternTile(), 0, 0, LAYOUT.lantern);
   return sheet;
 }
 

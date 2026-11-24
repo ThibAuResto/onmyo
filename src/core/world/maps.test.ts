@@ -7,7 +7,7 @@ import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
-import { COLLIDING, placePatch, TILE_COUNT } from '../art/tiles';
+import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
 import { CEREMONY } from '../../../data/ceremony';
 import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import {
@@ -174,6 +174,20 @@ describe('zone maps', () => {
   });
 });
 
+describe('the code-drawn tileset in every map that draws with it', () => {
+  const users = zones.filter((zone) =>
+    (ZONES[zone].tilesets as readonly string[]).includes(CODE_TILESET),
+  );
+
+  it.each(users)('%s has the tileset as it is drawn (run `bun run tiles:gen` if not)', (zone) => {
+    const map = JSON.parse(files[`../../../data/maps/${zone}.tmj`] ?? '{}') as TiledMap;
+    const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
+    expect(tileset?.tilecount).toBe(TILE_COUNT);
+    const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
+    expect(colliding).toEqual([...COLLIDING].sort((a, b) => a - b));
+  });
+});
+
 describe('code-drawn ground on the outdoor map', () => {
   const map = JSON.parse(files['../../../data/maps/outdoor.tmj'] ?? '{}') as TiledMap;
   const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
@@ -183,7 +197,7 @@ describe('code-drawn ground on the outdoor map', () => {
     expect(tileset?.tilecount).toBe(TILE_COUNT);
     const first = tileset?.firstgid ?? 0;
     const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
-    expect(colliding).toEqual([...COLLIDING]);
+    expect(colliding).toEqual([...COLLIDING].sort((a, b) => a - b));
     for (const cell of placePatch(OUTDOOR_PATCH)) {
       const i = cell.y * map.width + cell.x;
       expect(layer('ground')[i], `ground at ${cell.x},${cell.y}`).toBe(first + cell.ground);
@@ -257,6 +271,24 @@ describe('the shrine, where the ceremony takes place', () => {
     for (const house of HOUSE_IDS) expect(npcNames).toContain(CEREMONY.guardians[house].npc);
     for (const act of CEREMONY.acts) {
       if ('clears' in act) expect(npcNames).toContain(act.clears);
+    }
+  });
+
+  it('lights each lantern at its window, and only lanterns', () => {
+    const first = map.tilesets.find((t) => t.name === CODE_TILESET)?.firstgid ?? Number.NaN;
+    const deco = map.layers.find((l) => l.name === 'deco')?.data ?? [];
+    const { lanterns, glows } = load(CEREMONY.zone);
+    expect(lanterns.length).toBeGreaterThan(0);
+    for (const { x, y } of lanterns) {
+      const tile = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
+      expect(deco[tile.y * map.width + tile.x], `light at ${x},${y}`).toBe(first + LAYOUT.lantern);
+      const window = {
+        x: tile.x * TILE + LANTERN_WINDOW.x,
+        y: tile.y * TILE + LANTERN_WINDOW.y,
+        width: LANTERN_WINDOW.width,
+        height: LANTERN_WINDOW.height,
+      };
+      expect(glows, `window of the lantern at ${x},${y}`).toContainEqual(window);
     }
   });
 
