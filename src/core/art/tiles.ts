@@ -227,8 +227,8 @@ export function wallCapTile(): Bitmap {
 
 /**
  * A stone lantern (tōrō) of the shrine, for the ceremony (#110): a knob, a wide
- * roof, the fire box with its lit window, a post and a base. Provisional until
- * the artist's (#75). One letter a pixel: o ink, l light stone, s stone,
+ * roof, the fire box with its lit window, a post and a base. A POC on the old
+ * 16 px grid: replaced by a 32×32 lantern with the final art (#75). One letter a pixel: o ink, l light stone, s stone,
  * d shadow, y lit paper, f flame, . nothing.
  */
 const LANTERN = [
