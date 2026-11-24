@@ -81,7 +81,7 @@ export class SaveMenuScene extends Phaser.Scene {
   private busy = false;
   /** The button whose question is asked: its next confirm acts. Null when none is. */
   private armed: Risky | null = null;
-  /** Set once the slot is erased and the page reloads: input stays off. */
+  /** Set once the page reloads on another game: input stays off. */
   private leaving = false;
   /** The `menu` press that opened the panel must not also close it. */
   private opening = true;
@@ -252,6 +252,7 @@ export class SaveMenuScene extends Phaser.Scene {
     // Never leave a slot whose latest play could not be written.
     if (!(await this.auto.save())) throw new Error('Save failed: slot not switched');
     await this.auto.saves.choose(slot);
+    this.leaving = true;
     window.location.reload();
   }
 
@@ -268,6 +269,7 @@ export class SaveMenuScene extends Phaser.Scene {
     const text = await pickTextFile();
     if (text === null) return;
     await this.auto.saves.write(gameSaveFromFile(text));
+    this.leaving = true;
     window.location.reload();
   }
 
