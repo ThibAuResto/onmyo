@@ -37,6 +37,7 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
    (tu valides)
    code + tests     → toute idée hors périmètre → /idea (parquée, pas faite)
 /task-ship         → tests, typecheck, build, vérif navigateur, commit, PR vers intg « Closes #n »
+/ship              → relit la PR, corrige, surveille CI et commentaires jusqu'au merge (ne merge pas)
    (tu relis la PR, tu merges en squash)
 /clear             → session suivante, contexte propre
 ```
