@@ -243,6 +243,8 @@
     "exported": "Fichier exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
+    "failing": "La dernière sauvegarde a échoué.",
+    "volatile": "Sauvegarde bloquée : perdue au rechargement.",
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",

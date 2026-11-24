@@ -4,11 +4,14 @@ import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from './locale';
 import type { Texts } from './Translator';
 
-/**
- * Glyphs the dialogue font (Ninja Adventure NormalFont) can draw: printable
- * ASCII plus the French accents it has. It lacks œ « » … Î Ï ÿ.
- */
-const DRAWABLE = /^[\x20-\x7e\n àâäçéèêëîïôöùûüÀÂÄÇÉÈÊËÔÖÙÛÜ’]*$/;
+// Which glyphs a text may use is checked against the real font subsets, in
+// src/core/text/fontMetrics.test.ts.
+
+/** The `{{name}}` values a text expects, sorted. */
+function params(text: string): string[] {
+  // `{{count, number}}` too: the name is what comes before any format.
+  return [...text.matchAll(/\{\{\s*-?\s*(\w+)[^}]*\}\}/g)].map((m) => m[1] ?? '').sort();
+}
 
 /** Every leaf of a texts tree, as `dotted.key → text`. */
 function flatten(texts: Texts, prefix = ''): Map<string, string> {
@@ -38,14 +41,20 @@ describe('texts', () => {
     for (const [key, text] of flat[locale]) expect(text.trim(), key).not.toBe('');
   });
 
-  it.each(LOCALES)('%s uses only glyphs the font can draw', (locale) => {
-    for (const [key, text] of flat[locale]) expect(text, key).toMatch(DRAWABLE);
+  it('expect the same values in every language', () => {
+    const [first, ...others] = LOCALES;
+    for (const locale of others) {
+      for (const [key, text] of flat[first]) {
+        expect(params(flat[locale].get(key) ?? ''), `${locale}: ${key}`).toEqual(params(text));
+      }
+    }
   });
 
-  it('cover every key a dialogue uses', () => {
-    for (const [id, { speaker, lines }] of Object.entries(DIALOGUES)) {
-      for (const key of [speaker, ...lines]) {
-        expect(flat.fr.has(key), `${id}: ${key}`).toBe(true);
+  it.each(LOCALES)('%s covers every key a dialogue uses, answers included', (locale) => {
+    for (const [id, def] of Object.entries(DIALOGUES)) {
+      const choices: readonly string[] = 'choices' in def ? def.choices : [];
+      for (const key of [def.speaker, ...def.lines, ...choices]) {
+        expect(flat[locale].has(key), `${id}: ${key}`).toBe(true);
       }
     }
   });

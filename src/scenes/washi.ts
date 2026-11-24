@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { DIALOGUE_BAND, FONTS, PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
 import type { UiRect } from '../core/ui/dialogueBand';
 import type { Accent } from '../core/ui/accent';
+import { reportLoadErrors } from './loadErrors';
 
 /** Loads the washi fonts once for the whole game (ADR 0009). */
 export function preloadWashi(scene: Phaser.Scene): void {
+  reportLoadErrors(scene);
   const loaded = new Set([...document.fonts].map((face) => face.family));
   for (const { key, url } of Object.values(FONTS)) {
     if (!loaded.has(key)) scene.load.font(key, url, 'woff2');

@@ -185,6 +185,11 @@ export class BattleScene extends Phaser.Scene {
   private arena!: Phaser.GameObjects.Graphics;
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
+  /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
+  private readonly shakes = new Map<
+    Phaser.GameObjects.Sprite,
+    { tween: Phaser.Tweens.Tween; rest: number }
+  >();
   private playerSprite!: Phaser.GameObjects.Sprite;
   private foeCard!: CardTexts;
   private playerCard!: CardTexts;
@@ -205,6 +210,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleStart): void {
+    this.shakes.clear();
     const progress = progressOf(this.game);
     const { house, shiki } = progress;
     // Fights only happen after the ceremony, which hands the shiki over.
@@ -596,7 +602,27 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private shake(sprite: Phaser.GameObjects.Sprite): void {
-    this.tweens.add({ targets: sprite, x: sprite.x + 3, duration: 40, yoyo: true, repeat: 2 });
+    // A shake still running is cut short: the new one shakes around the same rest x.
+    const running = this.shakes.get(sprite);
+    if (running !== undefined) {
+      running.tween.stop();
+      sprite.setX(running.rest);
+    }
+    // On whole world pixels: a scaled sprite is not rounded by the renderer.
+    const rest = sprite.x;
+    const tween = this.tweens.addCounter({
+      from: 0,
+      to: 3,
+      duration: 40,
+      yoyo: true,
+      repeat: 2,
+      onUpdate: (counter) => sprite.setX(rest + Math.round(counter.getValue() ?? 0)),
+      onComplete: () => {
+        sprite.setX(rest);
+        this.shakes.delete(sprite);
+      },
+    });
+    this.shakes.set(sprite, { tween, rest });
   }
 
   private drainHp(delta: number): void {

@@ -47,13 +47,20 @@ import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
-import { DIALOGUE_SCENE, type DialogueScene, type DialogueStart } from './DialogueScene';
+import {
+  DIALOGUE_END,
+  DIALOGUE_SCENE,
+  type DialogueScene,
+  type DialogueStart,
+} from './DialogueScene';
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { WORLD_SCENE } from './keys';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { fitWorldCamera, onScreenResize } from './screen';
 import { emitZoneChange } from './gameEvents';
+import { preloadWashi } from './washi';
+import { pathLength, pointAlong, type Point } from '../core/movement/path';
 
 const TILE = 16;
 const WALK_TILES_PER_SECOND = 4;
@@ -148,6 +155,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The interface fonts come with the first zone, not on the first dialogue or fight.
+    // Also reports any file that fails to load.
+    preloadWashi(this);
     const { zone } = this.entry;
     // On a restart, keep what is already loaded; load only what the new zone adds.
     if (!this.cache.tilemap.exists(mapKey(zone))) {
@@ -169,7 +179,12 @@ export class WorldScene extends Phaser.Scene {
     const map = this.make.tilemap({ key: mapKey(zone) });
 
     // Tileset names in Tiled match the texture keys loaded above.
-    const tilesets = map.tilesets.flatMap((t) => map.addTilesetImage(t.name) ?? []);
+    const tilesets = map.tilesets.map((t) => {
+      const tileset = map.addTilesetImage(t.name);
+      // A layer without its tileset would lose its tiles and their collisions without a word.
+      if (tileset === null) throw new Error(`${zone}: tileset ${t.name} is not loaded`);
+      return tileset;
+    });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE);
@@ -396,11 +411,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.hold = 'talking';
-    this.scene
-      .get(DIALOGUE_SCENE)
-      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release('talking'));
-    const start: DialogueStart = { id: npc.dialogue };
-    this.scene.launch(DIALOGUE_SCENE, start);
+    void this.say({ id: npc.dialogue }).then(() => this.release('talking'));
   }
 
   /** Opens the save menu over the world; the player waits until it closes. */
@@ -526,7 +537,24 @@ export class WorldScene extends Phaser.Scene {
   private say(start: DialogueStart): Promise<number | null> {
     const dialogue = this.scene.get(DIALOGUE_SCENE) as DialogueScene;
     return new Promise((resolve) => {
-      dialogue.events.once(Phaser.Scenes.Events.SHUTDOWN, () => resolve(dialogue.chosen));
+      // Resolved as the last line is confirmed, before the band's stop is even
+      // processed: a dialogue said next is launched in the same frame as that
+      // stop, so the band never vanishes for a frame between the two.
+      // Fallback if the band stops another way: only once this launch has
+      // started, since the previous dialogue's stop, still queued, would
+      // otherwise end this one at once.
+      const started = (): void => {
+        dialogue.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+          dialogue.events.off(DIALOGUE_END, ended);
+          resolve(dialogue.chosen);
+        });
+      };
+      const ended = (chosen: number | null): void => {
+        dialogue.events.off(Phaser.Scenes.Events.START, started);
+        resolve(chosen);
+      };
+      dialogue.events.once(DIALOGUE_END, ended);
+      dialogue.events.once(Phaser.Scenes.Events.START, started);
       this.scene.launch(DIALOGUE_SCENE, start);
     });
   }
@@ -591,19 +619,35 @@ export class WorldScene extends Phaser.Scene {
         if (ZONES[this.entry.zone].outdoors) sprite.setLighting(true);
         return { sprite, sheet };
       },
+      // One tween over the whole path, not one per leg: a leg chained on the
+      // previous one's end would start a frame late, so the walk would last
+      // longer at a low frame rate.
       walk: async (actor, path, tilesPerSecond) => {
         const { sprite, sheet } = actor;
+        const points = [{ x: sprite.x, y: sprite.y }, ...path.map(centre)];
+        const length = pathLength(points);
         let facing: Direction = 'down';
-        for (const tile of path) {
-          const to = centre(tile);
-          const dx = to.x - sprite.x;
-          const dy = to.y - sprite.y;
-          const tiles = (Math.abs(dx) + Math.abs(dy)) / TILE;
-          if (tiles === 0) continue;
-          facing =
-            Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-          sprite.anims.play(walkKey(sheet, facing), true);
-          await tween(sprite, to, (tiles / tilesPerSecond) * 1000);
+        if (length > 0) {
+          await new Promise<void>((resolve) => {
+            let leg = -1;
+            this.tweens.addCounter({
+              from: 0,
+              to: length,
+              duration: (length / TILE / tilesPerSecond) * 1000,
+              onUpdate: (counter) => {
+                const at = pointAlong(points, counter.getValue() ?? 0);
+                if (at.leg !== leg) {
+                  leg = at.leg;
+                  const a = points[leg];
+                  const b = points[leg + 1];
+                  if (a !== undefined && b !== undefined) facing = facingTo(a, b);
+                  sprite.anims.play(walkKey(sheet, facing), true);
+                }
+                sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+              },
+              onComplete: () => resolve(),
+            });
+          });
         }
         sprite.anims.stop();
         sprite.setFrame(SHEET_COLUMN[facing]);
@@ -674,6 +718,14 @@ export class WorldScene extends Phaser.Scene {
       });
     }
   }
+}
+
+/** Which way a walker faces going from `a` to `b`: the larger move wins. */
+function facingTo(a: Point, b: Point): Direction {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+  return dy > 0 ? 'down' : 'up';
 }
 
 function walkKey(sheet: SheetKey, dir: Direction): string {

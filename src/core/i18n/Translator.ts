@@ -15,6 +15,8 @@ export type TextParams = Readonly<Record<string, string | number>>;
  */
 export class Translator {
   private readonly i18n: i18n;
+  /** Keys already warned about: one warning each, not one a frame. */
+  private readonly missing = new Set<string>();
 
   constructor(texts: Readonly<Record<Locale, Texts>>, locale: Locale) {
     this.i18n = i18next.createInstance();
@@ -29,6 +31,12 @@ export class Translator {
       interpolation: { escapeValue: false },
       // Inline resources: ready as soon as init returns.
       initAsync: false,
+      // A key naming a group of texts, not one text: the player would read
+      // i18next's debug sentence. Warn, and show the key like a missing one.
+      returnedObjectHandler: (key: string) => {
+        this.warnOnce(key, 'names a group of texts, not a text');
+        return key;
+      },
     });
   }
 
@@ -37,9 +45,24 @@ export class Translator {
     return isLocale(lng) ? lng : FALLBACK_LOCALE;
   }
 
-  /** The text for `key` in the current language; the key itself if it has none. */
+  /**
+   * The text for `key` in the current language; the key itself if no language
+   * has it, with a warning, since the player would read the raw key.
+   */
   t(key: string, params?: TextParams): string {
-    return this.i18n.t(key, params ?? {});
+    const text = this.i18n.t(key, params ?? {});
+    // Checked only when i18next gave the key back: one lookup per call otherwise.
+    if (text === key && !this.missing.has(key) && !this.i18n.exists(key, params ?? {})) {
+      this.warnOnce(key, 'is missing');
+    }
+    return text;
+  }
+
+  /** One warning per key, not one a frame. */
+  private warnOnce(key: string, problem: string): void {
+    if (this.missing.has(key)) return;
+    this.missing.add(key);
+    console.warn(`Text ${key} ${problem}`);
   }
 
   /** Switches language now; listeners run before this returns. */

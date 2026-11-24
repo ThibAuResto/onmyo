@@ -18,7 +18,7 @@ const currentCanvas = (): Size =>
 const cssZoom = (): number => 1 / window.devicePixelRatio;
 
 // The saved game is read before the world starts, so it starts where the player left.
-const saves = await openSaves();
+const { saves, volatile } = await openSaves();
 const progress = saves.loaded === null ? new Progress() : Progress.restore(saves.loaded);
 
 const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
@@ -30,7 +30,7 @@ installI18n(game);
 installDayClock(game);
 installSfx(game);
 installProgress(game, progress);
-installSave(game, saves, progress);
+installSave(game, saves, progress, { volatile });
 // Added last, so drawn over every other scene.
 if (isDebug(window.location.search)) game.scene.add(DEBUG_SCENE, DebugScene, true);
 

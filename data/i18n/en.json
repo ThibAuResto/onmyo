@@ -243,6 +243,8 @@
     "exported": "File exported.",
     "invalid": "Unreadable file: nothing changed.",
     "failed": "Saving failed.",
+    "failing": "The last save failed.",
+    "volatile": "Saving is blocked: lost on reload.",
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",

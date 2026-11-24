@@ -20,6 +20,7 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun install` : dépendances
   - `bun run dev` : serveur Vite sur http://localhost:5173 (`.claude/launch.json`, nom `dev`)
   - `bun run test` : Vitest (pas `bun test`, qui lance le runner de bun)
+  - `bun run test:coverage` : les mêmes tests, avec la couverture de `src/` (v8, rapport dans `coverage/`, hors git). Sans seuil bloquant
   - `bun run typecheck` : `tsc --noEmit` sur le jeu, puis sur `scripts/` (`tsconfig.scripts.json`, types Node)
   - `bun run lint` : ESLint + Prettier en vérification (`bun run format` pour corriger)
   - `bun run build` : typecheck + build Vite dans `dist/`

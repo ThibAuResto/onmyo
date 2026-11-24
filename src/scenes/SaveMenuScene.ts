@@ -83,8 +83,6 @@ export class SaveMenuScene extends Phaser.Scene {
   private armed: Risky | null = null;
   /** Set once the page reloads on another game: input stays off. */
   private leaving = false;
-  /** The `menu` press that opened the panel must not also close it. */
-  private opening = true;
   private paper!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
   private slotTexts: SlotTexts[] = [];
@@ -98,7 +96,8 @@ export class SaveMenuScene extends Phaser.Scene {
   init(): void {
     this.cursor = { column: 0, row: 0 };
     this.status = null;
-    this.opening = true;
+    // Input is off until the slots are read. The `menu` press that opened the
+    // panel cannot close it anyway: the launch comes a frame after it (#69).
     this.busy = true;
     this.armed = null;
     this.leaving = false;
@@ -162,10 +161,6 @@ export class SaveMenuScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.opening) {
-      this.opening = false;
-      return;
-    }
     if (this.busy) return;
     // Cancel takes back a question first; with none asked, it closes the panel.
     if (this.actions.justPressed('cancel') && this.armed !== null) {
@@ -267,7 +262,11 @@ export class SaveMenuScene extends Phaser.Scene {
   /** Replaces the current slot's game with the file's, then reloads on it. */
   private async importFile(): Promise<void> {
     const text = await pickTextFile();
-    if (text === null) return;
+    // No file picked: take the question back, as Cancel would.
+    if (text === null) {
+      this.disarm();
+      return;
+    }
     await this.auto.saves.write(gameSaveFromFile(text));
     this.leaving = true;
     window.location.reload();
@@ -318,8 +317,11 @@ export class SaveMenuScene extends Phaser.Scene {
       showText(label, t.t(`save.${key}`));
       place(label, box.label);
     });
-    showText(this.message, this.status === null ? '' : t.t(this.status));
-    tint(this.message, this.status === 'save.here' ? STONE : INK);
+    // With nothing else to say, the line warns if the game may not be kept.
+    const warning = this.status === null ? this.auto.warning() : null;
+    const key = this.status ?? warning;
+    showText(this.message, key === null ? '' : t.t(key));
+    tint(this.message, warning !== null ? DAMAGED : this.status === 'save.here' ? STONE : INK);
     place(this.message, confirm ? at.marked : at.message);
 
     const g = this.paper.clear();

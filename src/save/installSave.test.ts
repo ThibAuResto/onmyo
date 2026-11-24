@@ -5,7 +5,7 @@ import { emitBattleEnd, emitZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
 import { Saves } from '../core/save/Saves';
 import { parseGameSave } from './gameSave';
-import { autoSaveOf, installSave, withTimeout } from './installSave';
+import { autoSaveOf, installSave, openSaves, withTimeout } from './installSave';
 
 /** Boots a game on `store` the way main.ts does. */
 async function boot(store: MemoryStore) {
@@ -26,6 +26,16 @@ describe('withTimeout', () => {
   });
 });
 
+describe('openSaves', () => {
+  it('falls back on saves for this page only, and says so, without IndexedDB', async () => {
+    // Node has no IndexedDB: the same path as a browser that refuses it.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const opened = await openSaves(50);
+    expect(opened.volatile).toBe(true);
+    expect(opened.saves.loaded).toBeNull();
+  });
+});
+
 describe('auto-save', () => {
   it('tells the caller when a write fails, and keeps saving afterwards', async () => {
     const store = new MemoryStore();
@@ -36,6 +46,30 @@ describe('auto-save', () => {
     expect(await auto.save()).toBe(false);
     store.put = put;
     expect(await auto.save()).toBe(true);
+  });
+
+  it('warns the player while the last write failed, until one lands again', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    expect(auto.warning()).toBeNull();
+    const put = store.put.bind(store);
+    store.put = () => Promise.reject(new Error('quota'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await auto.save();
+    expect(auto.warning()).toBe('save.failing');
+    store.put = put;
+    await auto.save();
+    expect(auto.warning()).toBeNull();
+  });
+
+  it('always warns the player when the saves only live in this page', async () => {
+    const game = fakeGame();
+    const saves = await Saves.open(new MemoryStore(), parseGameSave);
+    const progress = new Progress();
+    installProgress(game, progress);
+    const auto = installSave(game, saves, progress, { volatile: true });
+    await auto.save();
+    expect(auto.warning()).toBe('save.volatile');
   });
 
   it('erases the slot after a write still pending: a reload starts a new game', async () => {

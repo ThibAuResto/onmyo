@@ -69,7 +69,15 @@ describe('the save menu holds every text', () => {
 
     it(`${locale}: every message, each question after its diamond`, () => {
       const { font, size } = P.footer.text;
-      for (const key of ['exported', 'invalid', 'failed', 'eraseFailed', 'here']) {
+      for (const key of [
+        'exported',
+        'invalid',
+        'failed',
+        'eraseFailed',
+        'here',
+        'failing',
+        'volatile',
+      ]) {
         expectOneLine(t.t(`save.${key}`), font, size, message.width);
       }
       for (const key of ['importConfirm', 'eraseConfirm']) {
