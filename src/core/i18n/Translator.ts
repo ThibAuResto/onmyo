@@ -31,6 +31,12 @@ export class Translator {
       interpolation: { escapeValue: false },
       // Inline resources: ready as soon as init returns.
       initAsync: false,
+      // A key naming a group of texts, not one text: the player would read
+      // i18next's debug sentence. Warn, and show the key like a missing one.
+      returnedObjectHandler: (key: string) => {
+        this.warnOnce(key, 'names a group of texts, not a text');
+        return key;
+      },
     });
   }
 
@@ -47,10 +53,16 @@ export class Translator {
     const text = this.i18n.t(key, params ?? {});
     // Checked only when i18next gave the key back: one lookup per call otherwise.
     if (text === key && !this.missing.has(key) && !this.i18n.exists(key, params ?? {})) {
-      this.missing.add(key);
-      console.warn(`Missing text: ${key}`);
+      this.warnOnce(key, 'is missing');
     }
     return text;
+  }
+
+  /** One warning per key, not one a frame. */
+  private warnOnce(key: string, problem: string): void {
+    if (this.missing.has(key)) return;
+    this.missing.add(key);
+    console.warn(`Text ${key} ${problem}`);
   }
 
   /** Switches language now; listeners run before this returns. */

@@ -10,7 +10,7 @@ import type { Texts } from './Translator';
 /** The `{{name}}` values a text expects, sorted. */
 function params(text: string): string[] {
   // `{{count, number}}` too: the name is what comes before any format.
-  return [...text.matchAll(/\{\{\s*(\w+)[^}]*\}\}/g)].map((m) => m[1] ?? '').sort();
+  return [...text.matchAll(/\{\{\s*-?\s*(\w+)[^}]*\}\}/g)].map((m) => m[1] ?? '').sort();
 }
 
 /** Every leaf of a texts tree, as `dotted.key → text`. */

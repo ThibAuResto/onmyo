@@ -540,17 +540,21 @@ export class WorldScene extends Phaser.Scene {
       // Resolved as the last line is confirmed, before the band's stop is even
       // processed: a dialogue said next is launched in the same frame as that
       // stop, so the band never vanishes for a frame between the two.
-      const ended = (chosen: number | null): void => resolve(chosen);
-      dialogue.events.once(DIALOGUE_END, ended);
       // Fallback if the band stops another way: only once this launch has
       // started, since the previous dialogue's stop, still queued, would
       // otherwise end this one at once.
-      dialogue.events.once(Phaser.Scenes.Events.START, () => {
+      const started = (): void => {
         dialogue.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
           dialogue.events.off(DIALOGUE_END, ended);
           resolve(dialogue.chosen);
         });
-      });
+      };
+      const ended = (chosen: number | null): void => {
+        dialogue.events.off(Phaser.Scenes.Events.START, started);
+        resolve(chosen);
+      };
+      dialogue.events.once(DIALOGUE_END, ended);
+      dialogue.events.once(Phaser.Scenes.Events.START, started);
       this.scene.launch(DIALOGUE_SCENE, start);
     });
   }

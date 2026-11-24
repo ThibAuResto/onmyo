@@ -64,4 +64,13 @@ describe('Translator', () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.join(' ')).toContain('nowhere');
   });
+
+  it('shows the key, with a warning, for a key naming a group of texts', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const translator = new Translator(texts, 'en');
+    expect(translator.t('npc')).toBe('npc');
+    translator.t('npc');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.join(' ')).toContain('npc');
+  });
 });
