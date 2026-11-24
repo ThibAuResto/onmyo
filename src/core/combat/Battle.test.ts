@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Battle, type BattleSetup } from './Battle';
 import type { AttackDef, CaptureRules, CombatRules, SpeciesDef } from './model';
 
@@ -94,6 +94,28 @@ describe('Battle', () => {
     battle.choose(1);
     battle.resolveAttack('miss');
     expect(battle.resolveDefense('success')).toMatchObject({ damage: 5, parried: true });
+  });
+
+  it('draws the damage roll, then the foe attack, then its roll, in that order', () => {
+    // spread 0.5: a roll of 0.5 takes a quarter off. The draws are pinned one by one,
+    // so swapping two of them in Battle breaks this test.
+    const random = vi
+      .fn<() => number>()
+      .mockReturnValueOnce(0.5) // the player's damage roll
+      .mockReturnValueOnce(0) // the foe picks its first attack, lash
+      .mockReturnValueOnce(0); // the foe's damage roll: full
+    const battle = new Battle({ ...setup(random), rules: { ...RULES, spread: 0.5 } });
+    battle.choose(1);
+    expect(battle.resolveAttack('miss')).toMatchObject({ damage: 8, matchup: 'neutral' });
+    expect(battle.foeAttack.name).toBe('a.lash');
+    expect(battle.resolveDefense('miss')).toMatchObject({ damage: 10, matchup: 'strong' });
+    expect(random).toHaveBeenCalledTimes(3);
+  });
+
+  it('tells a weak matchup apart', () => {
+    const battle = new Battle(setup());
+    battle.choose(0);
+    expect(battle.resolveAttack('miss')).toMatchObject({ matchup: 'weak', effectiveness: 0.5 });
   });
 
   it('picks the foe attack with the injected random', () => {

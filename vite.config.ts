@@ -15,5 +15,13 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     environment: 'node',
+    // `bun run test:coverage`: what the tests reach, src/core first. Listing
+    // every file shows the pure modules no test loads. No threshold yet.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts', 'src/testing/**', 'src/types/**'],
+      reporter: ['text-summary', 'html'],
+    },
   },
 });
