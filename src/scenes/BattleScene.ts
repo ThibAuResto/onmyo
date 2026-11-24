@@ -455,11 +455,17 @@ export class BattleScene extends Phaser.Scene {
     const sizes = menuColumnSizes(attacks, this.methods.length);
     let cell = current.cell;
     // One step per press: a slow frame may hold several (#107).
-    for (const move of gridMoves(this.actions)) cell = moveInGrid(cell, move, sizes);
-    if (sameCell(cell, current.cell)) return;
+    let stepped = false;
+    for (const move of gridMoves(this.actions)) {
+      const next = moveInGrid(cell, move, sizes);
+      if (!sameCell(next, cell)) stepped = true;
+      cell = next;
+    }
+    if (!stepped) return;
     const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
     if (index === -1) return;
     this.cursor = index;
+    // Even when the steps cancel out (right then left), the player hears them.
     playSfx(this, 'menuMove');
   }
 

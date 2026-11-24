@@ -45,7 +45,11 @@ export interface ActionReader {
   edges(action: Action): readonly ActionEdge[];
 }
 
-/** The action went down (`press`) or up (`release`) at `atMs`, on the events' clock. */
+/**
+ * The action went down (`press`) or up (`release`) at `atMs`, on the events' clock.
+ * Every source stamps on that one clock (DOM event time, `performance.now` base),
+ * so edges of different actions can be ordered (`gridMoves`).
+ */
 export interface ActionEdge {
   readonly kind: 'press' | 'release';
   readonly atMs: number;
