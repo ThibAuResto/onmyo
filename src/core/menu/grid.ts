@@ -14,7 +14,8 @@ export function sameCell(a: GridCell, b: GridCell): boolean {
 /**
  * Moves the cursor of a menu whose columns may have different lengths
  * (`columnSizes[c]` rows in column c), wrapping around at each edge.
- * Across columns, the row is kept, or clamped to the last row of a shorter one.
+ * Across columns, the row is kept, or clamped to the last row of a shorter one;
+ * an empty column is stepped over.
  */
 export function moveInGrid(
   cell: GridCell,
@@ -24,9 +25,15 @@ export function moveInGrid(
   const wrap = (value: number, size: number): number => (value + size) % size;
   const rows = columnSizes[cell.column] ?? 0;
   if (rows === 0) return cell;
-  const across = (column: number): GridCell => {
-    const size = columnSizes[column] ?? 0;
-    return size === 0 ? cell : { column, row: Math.min(cell.row, size - 1) };
+  // Empty columns are stepped over: a press never lands on nothing (#107).
+  const across = (step: 1 | -1): GridCell => {
+    let column = cell.column;
+    for (let tries = 1; tries < columnSizes.length; tries++) {
+      column = wrap(column + step, columnSizes.length);
+      const size = columnSizes[column] ?? 0;
+      if (size > 0) return { column, row: Math.min(cell.row, size - 1) };
+    }
+    return cell;
   };
   switch (move) {
     case 'up':
@@ -34,8 +41,8 @@ export function moveInGrid(
     case 'down':
       return { column: cell.column, row: wrap(cell.row + 1, rows) };
     case 'left':
-      return across(wrap(cell.column - 1, columnSizes.length));
+      return across(-1);
     case 'right':
-      return across(wrap(cell.column + 1, columnSizes.length));
+      return across(1);
   }
 }

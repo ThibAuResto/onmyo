@@ -49,7 +49,14 @@ describe('the battle menu grid', () => {
 
   it('skips the empty second column with a single attack', () => {
     const sizes = menuColumnSizes(1, 2);
-    expect(moveInGrid(attackCell(0), 'right', sizes)).toEqual(attackCell(0));
+    expect(moveInGrid(attackCell(0), 'right', sizes)).toEqual(spellCell(0));
+    expect(moveInGrid(spellCell(0), 'left', sizes)).toEqual(attackCell(0));
+  });
+
+  it('wraps a duel menu, with no spell column, from the last attack to the first (#107)', () => {
+    const sizes = menuColumnSizes(2, 0);
+    expect(moveInGrid(attackCell(1), 'right', sizes)).toEqual(attackCell(0));
+    expect(moveInGrid(attackCell(0), 'left', sizes)).toEqual(attackCell(1));
   });
 });
 

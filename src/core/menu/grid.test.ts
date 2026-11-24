@@ -29,6 +29,13 @@ describe('moveInGrid', () => {
   it('stays put rather than enter an empty column', () => {
     expect(moveInGrid({ column: 0, row: 1 }, 'right', [3, 0])).toEqual({ column: 0, row: 1 });
   });
+
+  it('steps over an empty column, so every press moves (#107)', () => {
+    // A duel's menu: two attacks, no spell column.
+    expect(moveInGrid({ column: 1, row: 0 }, 'right', [1, 1, 0])).toEqual({ column: 0, row: 0 });
+    expect(moveInGrid({ column: 0, row: 0 }, 'left', [1, 1, 0])).toEqual({ column: 1, row: 0 });
+    expect(moveInGrid({ column: 0, row: 1 }, 'right', [2, 0, 2])).toEqual({ column: 2, row: 1 });
+  });
 });
 
 describe('sameCell', () => {
