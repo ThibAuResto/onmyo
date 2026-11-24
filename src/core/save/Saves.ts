@@ -56,6 +56,11 @@ export class Saves<Save extends SaveData = SaveData> {
     return this.store.put(slotKey(this.current), save);
   }
 
+  /** Empties the current slot, damaged or not: the next page load starts a new game there. */
+  erase(): Promise<void> {
+    return this.store.delete(slotKey(this.current));
+  }
+
   /** Plays `slot` from the next page load on. */
   async choose(slot: Slot): Promise<void> {
     await this.store.put(CURRENT_KEY, slot);

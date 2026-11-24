@@ -287,8 +287,8 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
-- À droite, Exporter, Importer et Fermer, séparés par un trait pointillé.
-- En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent.
+- À droite, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
+- En bas, une ligne de message. Les demandes de confirmation d'import et de suppression sont marquées d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
 
 **Badges de type (§5.2)** : teintes prises dans la palette maîtresse, texte lisible (contraste ≥ 4,5:1).
 
@@ -375,6 +375,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Sauvegarde auto** à chaque changement de zone et après chaque combat.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil).
+- **Suppression** de l'emplacement en cours, après confirmation : il redevient vide et une nouvelle partie y démarre, par la cérémonie.
 - Pas de compte ni de cloud.
 
 ---

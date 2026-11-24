@@ -38,6 +38,37 @@ describe('auto-save', () => {
     expect(await auto.save()).toBe(true);
   });
 
+  it('erases the slot after a write still pending: a reload starts a new game', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    void auto.save();
+    expect(await auto.erase()).toBe(true);
+
+    const reloaded = await boot(store);
+    expect(reloaded.auto.saves.loaded).toBeNull();
+  });
+
+  it('writes nothing once the slot is erased, not even on a zone change', async () => {
+    const store = new MemoryStore();
+    const { game, auto } = await boot(store);
+    await auto.save();
+    await auto.erase();
+    emitZoneChange(game, { zone: 'house', spawn: 'entrance' });
+    expect(await auto.save()).toBe(false);
+
+    const reloaded = await boot(store);
+    expect(reloaded.auto.saves.loaded).toBeNull();
+  });
+
+  it('tells the caller when the erase fails, and keeps the game saving', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    store.delete = () => Promise.reject(new Error('blocked'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await auto.erase()).toBe(false);
+    expect(await auto.save()).toBe(true);
+  });
+
   it('starts a new game at the start point: the ceremony, with no house yet', async () => {
     const { game } = await boot(new MemoryStore());
     expect(autoSaveOf(game).place).toEqual({ zone: 'shrine', spawn: 'player' });

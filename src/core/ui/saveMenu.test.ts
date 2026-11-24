@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PANEL, READABILITY, SAVE_PANEL } from '../../../data/ui/washi';
 import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
 import type { UiRect } from './dialogueBand';
-import { saveMenuLayout } from './saveMenu';
+import { SAVE_BUTTONS, saveMenuLayout } from './saveMenu';
 
 const P = SAVE_PANEL;
 
@@ -59,9 +59,10 @@ describe('saveMenuLayout', () => {
     expect(bottom(slots[2]?.rect ?? panel)).toBeLessThanOrEqual(footerLine.y);
   });
 
-  it('puts export, import and close right of a dotted line, level with the slots', () => {
+  it('puts export, import, erase and close right of a dotted line, level with the slots', () => {
     const { slots, buttons, divider, panel } = layout;
-    expect(buttons).toHaveLength(3);
+    expect(buttons).toHaveLength(SAVE_BUTTONS.length);
+    expect(bottom(buttons.at(-1)?.rect ?? panel)).toBeLessThanOrEqual(bottom(divider));
     const firstSlot = slots[0]?.rect ?? panel;
     expect(divider.x).toBe(right(firstSlot) + P.columnGap);
     expect(divider.width).toBe(1);

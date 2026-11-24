@@ -7,7 +7,7 @@ import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
 import { SLOTS } from '../save/Saves';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText } from '../text/textLayout';
-import { saveMenuLayout } from './saveMenu';
+import { SAVE_BUTTONS, saveMenuLayout } from './saveMenu';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every text of the save menu, in
 // both languages, on one line of its box, on the narrowest interface.
@@ -62,17 +62,19 @@ describe('the save menu holds every text', () => {
 
     it(`${locale}: the buttons`, () => {
       const { font, size } = P.buttons.label;
-      ['export', 'import', 'close'].forEach((key, i) => {
+      SAVE_BUTTONS.forEach((key, i) => {
         expectOneLine(t.t(`save.${key}`), font, size, buttons[i]?.label.width);
       });
     });
 
-    it(`${locale}: every message, the import's question after its diamond`, () => {
+    it(`${locale}: every message, each question after its diamond`, () => {
       const { font, size } = P.footer.text;
-      for (const key of ['exported', 'invalid', 'failed', 'here']) {
+      for (const key of ['exported', 'invalid', 'failed', 'eraseFailed', 'here']) {
         expectOneLine(t.t(`save.${key}`), font, size, message.width);
       }
-      expectOneLine(t.t('save.importConfirm'), font, size, marked.width);
+      for (const key of ['importConfirm', 'eraseConfirm']) {
+        expectOneLine(t.t(`save.${key}`), font, size, marked.width);
+      }
     });
   }
 });
