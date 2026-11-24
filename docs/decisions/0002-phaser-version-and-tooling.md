@@ -21,6 +21,6 @@ Besoins du Jalon 0 qui pèsent : pixel art net, cartes Tiled, **lumières dynami
 - Résolution de base **320×180**, affichée en **zoom entier** (le plus grand qui tient dans la fenêtre, au moins 1), recalculé au redimensionnement.
 
 ## Conséquences
-- Toute API Phaser se vérifie dans Context7 sur la doc **v4**, pas dans les exemples v3 du web.
+- Toute API Phaser se vérifie dans Context7 sur la doc **v4**, pas dans les exemples v3 du web. *Amendé (#169)* : les skills Phaser officiels de `.claude/skills/` passent avant Context7.
 - Monter en TypeScript 7 attendra un typescript-eslint compatible.
 - Arborescence : `src/` = moteur (scènes, logique pure dans `src/core/`), `data/` = données du jeu, `public/assets/` = assets traités.

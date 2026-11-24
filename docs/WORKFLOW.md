@@ -97,7 +97,9 @@ Elles sont en issues `design` dans le milestone `Jalon 1`. Pour en trancher une 
 
 | Outil | Usage |
 |---|---|
-| **Context7** (MCP, déjà installé) | doc à jour de Phaser, Vite, Vitest, Tiled. Phaser a changé de version majeure récemment : ne pas coder de mémoire. |
+| **Skills Phaser officiels** (`.claude/skills/`, Phaser 4.2.1) | à lire **avant Context7** pour l'API Phaser : `scenes`, `tilemaps`, `input-keyboard-mouse-touch`, `cameras`, `loading-assets`, `sprites-and-images`, `animations`, `tweens`, `text-and-bitmaptext`, `audio-and-sound`, `v4-new-features`. |
+| **Skills de métier** (`.claude/skills/`) | `game-feel`, `save-systems`, `dialogue-systems`, `game-ui-ux`, `level-design` : des conseils, GAME_DESIGN.md reste la référence. `vitest` pour les tests. Sources, licences et écarts au projet : [`.claude/skills/SOURCES.md`](../.claude/skills/SOURCES.md). |
+| **Context7** (MCP, déjà installé) | doc à jour de Vite, Tiled, et des sujets Phaser qu'aucun skill ne couvre. Ne pas coder de mémoire. |
 | **Navigateur intégré** / **Playwright** (déjà installés) | lancer le jeu, capture d'écran, lire la console, mesurer les fps. |
 | **Skills du projet** (`.claude/skills/`) | `/task-start`, `/task-ship`, `/idea`. |
 | **mattpocock-skills** (déjà installés) | `/grilling` pour les questions de design, `/tdd` pour la logique pure (dégâts, morale, sauvegarde). |
