@@ -43,6 +43,7 @@ import {
 } from '../core/world/zone';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
+import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
 import { DIALOGUE_SCENE, type DialogueScene, type DialogueStart } from './DialogueScene';
@@ -236,10 +237,16 @@ export class WorldScene extends Phaser.Scene {
     }
     const progress = progressOf(this);
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
+    // A challenger needs a shiki to face: before the ceremony, they are not there yet.
+    if (progress.shiki === null) {
+      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name) === null);
+    }
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
+      const duel = duelOf(zone, npc.name);
+      if (duel !== null) sprite.setTint(DUELS[duel].tint);
       this.npcSprites.set(npc, sprite);
     }
     for (const wild of this.wilds) {
@@ -376,6 +383,11 @@ export class WorldScene extends Phaser.Scene {
 
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     if (this.ceremony?.talk(npc) === true) return;
+    const duel = duelOf(this.entry.zone, npc.name);
+    if (duel !== null) {
+      void this.challenge(duel);
+      return;
+    }
     this.hold = 'talking';
     this.scene
       .get(DIALOGUE_SCENE)
@@ -394,35 +406,69 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Starts a fight with the wild creature: a white flash, a fade to black,
-   * then the fight over the paused world. On resume, the map fades back in;
-   * a beaten or captured creature has left it, after a loss it stays.
+   * Starts a fight with the wild creature. A beaten or captured creature has
+   * left the map once it fades back in; after a loss it stays.
    */
   private fight(wild: WildSpot, facing: Direction): void {
     // No shiki yet (a game from before the ceremony): no fight, rather than a paused world.
     if (!isSpeciesId(wild.species) || progressOf(this).shiki === null) return;
-    const species = wild.species;
     this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
-    this.hold = 'fighting';
-    const camera = this.cameras.main;
-
-    this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
-      this.release('fighting');
-      camera.fadeIn(FADE_MS);
+    void this.battle({ kind: 'wild', wild: wild.species }).then((end) => {
       if (end === undefined || end.outcome === 'lost') return;
       this.wilds = this.wilds.filter((w) => w !== wild);
       this.wildSprites.get(wild)?.destroy();
       this.wildSprites.delete(wild);
     });
+  }
+
+  /**
+   * The challenger's duel (data/duels.ts): the challenge, and on « yes » the
+   * fight, then what they say of it. Once won, they only talk.
+   */
+  private async challenge(duel: DuelId): Promise<void> {
+    const def = DUELS[duel];
+    const progress = progressOf(this);
+    this.hold = 'talking';
+    try {
+      if (progress.hasWon(duel)) {
+        await this.say({ id: def.done });
+      } else if ((await this.say({ id: def.challenge })) !== def.accept) {
+        await this.say({ id: def.declined });
+      } else {
+        const end = await this.battle({ kind: 'duel', duel });
+        if (end === undefined) return;
+        this.hold = 'talking';
+        await this.say({ id: end.outcome === 'won' ? def.won : def.lost });
+      }
+    } finally {
+      // Whatever happened, the player walks again.
+      this.release('talking');
+    }
+  }
+
+  /**
+   * A white flash, a fade to black, then the fight over the paused world.
+   * Resolves on resume, with the outcome, as the map fades back in.
+   */
+  private battle(start: BattleStart): Promise<BattleEnd | undefined> {
+    this.hold = 'fighting';
+    const camera = this.cameras.main;
+    const over = new Promise<BattleEnd | undefined>((resolve) => {
+      this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
+        this.release('fighting');
+        camera.fadeIn(FADE_MS);
+        resolve(end);
+      });
+    });
     camera.once(Phaser.Cameras.Scene2D.Events.FLASH_COMPLETE, () => {
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-        const start: BattleStart = { wild: species };
         this.scene.launch(BATTLE_SCENE, start);
         this.scene.pause();
       });
       camera.fade(FADE_MS, 0, 0, 0, true);
     });
     camera.flash(FIGHT_FLASH_MS, 255, 255, 255, true);
+    return over;
   }
 
   /** Fades out, then restarts the scene on the zone the door leads to. */

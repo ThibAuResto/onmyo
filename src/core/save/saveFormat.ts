@@ -2,15 +2,16 @@ import type { Bond, CaptureMethod } from '../combat/model';
 
 /**
  * Bump it when the format changes, and give the catalog the step from the old
- * one. Version 2 adds the house and the shiki (#110).
+ * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117).
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** What the format checks a save against: the game's own data, passed in. */
 export interface SaveCatalog<
   Zone extends string,
   Species extends string,
   House extends string = string,
+  Duel extends string = string,
 > {
   /** The morale gauge runs from -moraleLimit to +moraleLimit. */
   readonly moraleLimit: number;
@@ -21,6 +22,7 @@ export interface SaveCatalog<
   isHouse(value: string): value is House;
   /** The shiki a house's guardian hands over: a save's shiki must match its house. */
   shikiOf(house: House): Species;
+  isDuel(value: string): value is Duel;
   /** How each older version comes up to this one: the game knows what an old save lacks. */
   readonly migrations: Migrations;
 }
@@ -41,6 +43,7 @@ export interface SaveData<
   Zone extends string = string,
   Species extends string = string,
   House extends string = string,
+  Duel extends string = string,
 > {
   readonly version: typeof SAVE_VERSION;
   /** ISO date of the save. */
@@ -52,14 +55,17 @@ export interface SaveData<
   readonly house: House | null;
   /** The shiki its guardian handed over; null exactly when the house is. */
   readonly shiki: Species | null;
+  /** The duels won, each once, in the order they were won. */
+  readonly duels: readonly Duel[];
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
-export interface SavedState<Species extends string, House extends string> {
+export interface SavedState<Species extends string, House extends string, Duel extends string> {
   readonly morale: number;
   readonly bonds: readonly SavedBond<Species>[];
   readonly house: House | null;
   readonly shiki: Species | null;
+  readonly duels: readonly Duel[];
 }
 
 /** A save that cannot be read: corrupt, tampered with, or from a newer game. */
@@ -75,11 +81,16 @@ export type Migrations = Readonly<Record<number, (old: Raw) => Raw>>;
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
 
 /** What to save right now: a copy, so later play does not change it. */
-export function snapshot<Zone extends string, Species extends string, House extends string>(
-  state: SavedState<Species, House>,
+export function snapshot<
+  Zone extends string,
+  Species extends string,
+  House extends string,
+  Duel extends string,
+>(
+  state: SavedState<Species, House, Duel>,
   place: Place<Zone>,
   now: Date,
-): SaveData<Zone, Species, House> {
+): SaveData<Zone, Species, House, Duel> {
   return {
     version: SAVE_VERSION,
     savedAt: now.toISOString(),
@@ -88,6 +99,7 @@ export function snapshot<Zone extends string, Species extends string, House exte
     bonds: state.bonds.map((bond) => ({ ...bond })),
     house: state.house,
     shiki: state.shiki,
+    duels: [...state.duels],
   };
 }
 
@@ -114,10 +126,15 @@ export function migrate(raw: Raw, version: number, steps: Migrations): Raw {
  * then checks every field against the catalog. Throws SaveError rather than
  * letting bad data in.
  */
-export function parseSave<Zone extends string, Species extends string, House extends string>(
+export function parseSave<
+  Zone extends string,
+  Species extends string,
+  House extends string,
+  Duel extends string,
+>(
   raw: unknown,
-  catalog: SaveCatalog<Zone, Species, House>,
-): SaveData<Zone, Species, House> {
+  catalog: SaveCatalog<Zone, Species, House, Duel>,
+): SaveData<Zone, Species, House, Duel> {
   if (!isRecord(raw)) throw new SaveError('A save is an object');
   const version = raw['version'];
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
@@ -126,7 +143,7 @@ export function parseSave<Zone extends string, Species extends string, House ext
   if (version > SAVE_VERSION) throw new SaveError(`Save version ${version} is from a newer game`);
   const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
-  const { savedAt, place, morale, bonds, house, shiki } = save;
+  const { savedAt, place, morale, bonds, house, shiki, duels } = save;
   if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) {
     throw new SaveError('A save has a date');
   }
@@ -145,17 +162,39 @@ export function parseSave<Zone extends string, Species extends string, House ext
     morale,
     bonds: bonds.map((bond) => parseBond(bond, catalog)),
     ...parseHouse(house, shiki, catalog),
+    duels: parseDuels(duels, catalog),
   };
+}
+
+/** The duels won: known ones, each once. */
+function parseDuels<Duel extends string>(
+  raw: unknown,
+  catalog: SaveCatalog<string, string, string, Duel>,
+): Duel[] {
+  if (!Array.isArray(raw)) throw new SaveError('A save has a list of duels won');
+  const duels = raw.map((duel: unknown) => {
+    if (typeof duel !== 'string' || !catalog.isDuel(duel)) {
+      throw new SaveError('A save names known duels');
+    }
+    return duel;
+  });
+  if (new Set(duels).size !== duels.length) throw new SaveError('A duel is won only once');
+  return duels;
 }
 
 export function toFileText(save: SaveData): string {
   return JSON.stringify(save, null, 2);
 }
 
-export function fromFileText<Zone extends string, Species extends string, House extends string>(
+export function fromFileText<
+  Zone extends string,
+  Species extends string,
+  House extends string,
+  Duel extends string,
+>(
   text: string,
-  catalog: SaveCatalog<Zone, Species, House>,
-): SaveData<Zone, Species, House> {
+  catalog: SaveCatalog<Zone, Species, House, Duel>,
+): SaveData<Zone, Species, House, Duel> {
   let raw: unknown;
   try {
     raw = JSON.parse(text);

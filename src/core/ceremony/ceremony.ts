@@ -68,6 +68,21 @@ export function rivalHouse<House extends string>(
   return houses[0] as House;
 }
 
+/**
+ * A duel's whole team, in fighting order (docs/rival.md): first the rival's
+ * shiki, the young of his house (`rivalHouse`), then those `team` fields
+ * against the player's house.
+ */
+export function duelTeam<House extends string, Species extends string>(
+  player: House,
+  team: Readonly<Record<House, readonly Species[]>>,
+  typeOf: Readonly<Record<House, string>>,
+  chart: TypeChart,
+  shikiOf: (house: House) => Species,
+): Species[] {
+  return [shikiOf(rivalHouse(player, typeOf, chart)), ...team[player]];
+}
+
 /** The steps of the ceremony, in order (docs/ceremony.md, « Déroulé »). */
 export type Phase = 'welcome' | 'acts' | 'paper' | 'choosing' | 'handover' | 'rival' | 'done';
 

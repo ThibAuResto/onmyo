@@ -10,6 +10,9 @@
       "ardemont": "Guardian of Ardemont",
       "sagemer": "Guardian of Sagemer",
       "sylvegarde": "Guardian of Sylvegarde"
+    },
+    "rival": {
+      "name": "Ren"
     }
   },
   "dialogue": {
@@ -76,6 +79,23 @@
     },
     "handoverSylvegarde": {
       "1": "The guardian steps forward. Takoro comes out from behind it and takes its place at your side."
+    },
+    "rivalChallenge": {
+      "1": "You're getting better fast. Too fast for my taste.",
+      "2": "Before you go any further, let's see which of us holds up best."
+    },
+    "rivalDeclined": {
+      "1": "Suit yourself. I'll be here. Get your shiki ready."
+    },
+    "rivalWon": {
+      "1": "... Well fought. You and your shiki are in step.",
+      "2": "Next time, it's mine."
+    },
+    "rivalLost": {
+      "1": "Come back when your shiki is ready. I'll wait here."
+    },
+    "rivalDone": {
+      "1": "The next duel is mine. Train well."
     }
   },
   "ceremony": {
@@ -188,7 +208,12 @@
       "tap": "Tap",
       "hold": "Hold"
     },
-    "spells": "Spells"
+    "spells": "Spells",
+    "duel": {
+      "sends": "{{rival}} sends {{name}} forward.",
+      "down": "{{name}} is down.",
+      "won": "{{name}} is down. You beat {{rival}}!"
+    }
   },
   "save": {
     "title": "Save: slot {{n}}",
@@ -205,5 +230,9 @@
     "failed": "Saving failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again."
+  },
+  "duel": {
+    "accept": "I accept.",
+    "decline": "Not now."
   }
 }

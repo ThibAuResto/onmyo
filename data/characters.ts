@@ -20,6 +20,16 @@ export type SheetKey = keyof typeof SHEETS;
 /** Sheets never drawn on a map, only in battle: the world scene skips them (the map test checks it). */
 export const BATTLE_ONLY_SHEETS: ReadonlySet<SheetKey> = new Set(['beast']);
 
+/**
+ * The rival (docs/rival.md): a provisional look, the player's sheet tinted
+ * apart, the same at the ceremony and on the map. His name is a text key.
+ */
+export const RIVAL = {
+  name: 'npc.rival.name',
+  sheet: 'boy',
+  tint: 0xb7c4ff,
+} as const satisfies { name: string; sheet: SheetKey; tint: number };
+
 export function isSheetKey(value: string): value is SheetKey {
   return Object.hasOwn(SHEETS, value);
 }

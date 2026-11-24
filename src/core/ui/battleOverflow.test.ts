@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SPELLS } from '../../../data/combat/capture';
 import { ATTACKS, SPECIES } from '../../../data/combat/creatures';
 import { TYPES, type TypeId } from '../../../data/combat/types';
+import { DUELS } from '../../../data/duels';
 import { TEXTS } from '../../../data/i18n/texts';
 import { BATTLE_BAND, BATTLE_CARD } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
@@ -63,7 +64,7 @@ function hitMessages(): Line[][] {
           ],
         ],
         [
-          'wild',
+          'foe',
           [
             { amplified: false, parried: true },
             { amplified: false, parried: false },
@@ -73,7 +74,7 @@ function hitMessages(): Line[][] {
         for (const flag of flags) {
           const hit: Hit = {
             attacker,
-            target: attacker === 'player' ? 'wild' : 'player',
+            target: attacker === 'player' ? 'foe' : 'player',
             attack,
             damage: MAX_HP,
             effectiveness,
@@ -117,6 +118,15 @@ describe('the battle screen holds every text', () => {
       for (const name of names) {
         for (const key of ['battle.appears', 'battle.won', 'battle.lost']) {
           fits(t.t(key, { name }), short.message);
+        }
+      }
+      // A duel's messages, with every challenger and every creature of the bestiary.
+      for (const duel of Object.values(DUELS)) {
+        const rival = t.t(duel.name);
+        for (const name of names) {
+          for (const key of ['battle.duel.sends', 'battle.duel.down', 'battle.duel.won']) {
+            fits(t.t(key, { name, rival }), short.message);
+          }
         }
       }
     });

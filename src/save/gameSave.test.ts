@@ -51,8 +51,28 @@ describe('game save', () => {
     const v1: Record<string, unknown> = { ...save, version: 1 };
     delete v1['house'];
     delete v1['shiki'];
+    delete v1['duels'];
     const restored = parseGameSave(v1);
-    expect(restored).toMatchObject({ version: 2, house: 'sagemer', shiki: 'kawaro' });
+    expect(restored).toMatchObject({ version: 3, house: 'sagemer', shiki: 'kawaro', duels: [] });
+  });
+
+  it('keeps the duels won across a reload, and a save from before them (version 2) has none', () => {
+    const progress = played();
+    progress.join('sagemer');
+    progress.winDuel('rivalYear1');
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    expect(save.duels).toEqual(['rivalYear1']);
+    expect(Progress.restore(gameSaveFromFile(toFileText(save))).hasWon('rivalYear1')).toBe(true);
+
+    const v2: Record<string, unknown> = { ...save, version: 2 };
+    delete v2['duels'];
+    expect(Progress.restore(parseGameSave(v2)).hasWon('rivalYear1')).toBe(false);
+  });
+
+  it('wins a duel only once', () => {
+    const progress = played();
+    progress.winDuel('rivalYear1');
+    expect(() => progress.winDuel('rivalYear1')).toThrow(/already/);
   });
 
   it('copies the bonds: a later capture does not change a taken snapshot', () => {

@@ -83,6 +83,16 @@ export const DIALOGUES = {
     speaker: 'npc.guardian.sylvegarde',
     lines: lines('handoverSylvegarde', 1),
   },
+  // The rival's duel of year 1 (data/duels.ts): his challenge, then his word after it.
+  rivalChallenge: {
+    speaker: 'npc.rival.name',
+    lines: lines('rivalChallenge', 2),
+    choices: ['duel.accept', 'duel.decline'],
+  },
+  rivalDeclined: { speaker: 'npc.rival.name', lines: lines('rivalDeclined', 1) },
+  rivalWon: { speaker: 'npc.rival.name', lines: lines('rivalWon', 2) },
+  rivalLost: { speaker: 'npc.rival.name', lines: lines('rivalLost', 1) },
+  rivalDone: { speaker: 'npc.rival.name', lines: lines('rivalDone', 1) },
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

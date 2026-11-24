@@ -114,7 +114,8 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
 
   const { grid, spells } = B;
   const gridTop = menuLineTop + line + B.promptGap;
-  const gridWidth = width - spells.gap - spells.width;
+  // No spells (a duel): the grid takes the whole width, no empty column beside it.
+  const gridWidth = options.spells > 0 ? width - spells.gap - spells.width : width;
   const cellWidth = Math.floor((gridWidth - grid.columnGap) / 2);
   const cells = Array.from({ length: ATTACK_SLOTS }, (_, i) => {
     const { column, row } = attackCell(i);
