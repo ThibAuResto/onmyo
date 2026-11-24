@@ -54,6 +54,7 @@ import { WORLD_SCENE } from './keys';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { fitWorldCamera, onScreenResize } from './screen';
 import { emitZoneChange } from './gameEvents';
+import { preloadWashi } from './washi';
 
 const TILE = 16;
 const WALK_TILES_PER_SECOND = 4;
@@ -148,6 +149,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The interface fonts come with the first zone, not on the first dialogue or fight.
+    // Also reports any file that fails to load.
+    preloadWashi(this);
     const { zone } = this.entry;
     // On a restart, keep what is already loaded; load only what the new zone adds.
     if (!this.cache.tilemap.exists(mapKey(zone))) {
@@ -169,7 +173,12 @@ export class WorldScene extends Phaser.Scene {
     const map = this.make.tilemap({ key: mapKey(zone) });
 
     // Tileset names in Tiled match the texture keys loaded above.
-    const tilesets = map.tilesets.flatMap((t) => map.addTilesetImage(t.name) ?? []);
+    const tilesets = map.tilesets.map((t) => {
+      const tileset = map.addTilesetImage(t.name);
+      // A layer without its tileset would lose its tiles and their collisions without a word.
+      if (tileset === null) throw new Error(`${zone}: tileset ${t.name} is not loaded`);
+      return tileset;
+    });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE);

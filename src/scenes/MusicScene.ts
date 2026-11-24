@@ -8,6 +8,7 @@ import {
   shouldCrossfade,
 } from '../core/audio/musicLoop';
 import { WORLD_SCENE } from './keys';
+import { reportLoadErrors } from './loadErrors';
 
 export const MUSIC_SCENE = 'Music';
 
@@ -57,6 +58,7 @@ export class MusicScene extends Phaser.Scene {
   }
 
   private loadTheme(): void {
+    reportLoadErrors(this);
     this.load.audio(THEME_MUSIC.key, THEME_MUSIC.url);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       // Fail at load, not on the first key press, if the data does not match the file.
