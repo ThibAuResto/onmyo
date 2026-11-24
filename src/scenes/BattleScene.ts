@@ -596,7 +596,17 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private shake(sprite: Phaser.GameObjects.Sprite): void {
-    this.tweens.add({ targets: sprite, x: sprite.x + 3, duration: 40, yoyo: true, repeat: 2 });
+    // On whole world pixels: a scaled sprite is not rounded by the renderer.
+    const from = sprite.x;
+    this.tweens.addCounter({
+      from: 0,
+      to: 3,
+      duration: 40,
+      yoyo: true,
+      repeat: 2,
+      onUpdate: (counter) => sprite.setX(from + Math.round(counter.getValue() ?? 0)),
+      onComplete: () => sprite.setX(from),
+    });
   }
 
   private drainHp(delta: number): void {

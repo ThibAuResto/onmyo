@@ -23,6 +23,8 @@ import { drawCursor, drawOfudaColumn, drawPaper, preloadWashi, washiText } from 
 import { showText } from './pixelText';
 
 export const DIALOGUE_SCENE = 'Dialogue';
+/** Emitted on the dialogue's scene events as its last line is confirmed, with the answer picked or null. */
+export const DIALOGUE_END = 'dialogue-end';
 
 /**
  * What a scene passes to `scene.launch(DIALOGUE_SCENE, …)`: a dialogue of the
@@ -59,8 +61,6 @@ export class DialogueScene extends Phaser.Scene {
   private typed = '';
   /** Seconds since the current line became whole, for the triangle. */
   private wholeFor = 0;
-  /** The confirm that opened the dialogue must not also skip its first line. */
-  private opening = true;
   /** The answers' paper, cursor and texts; drawn only while they are offered. */
   private choiceArt!: Phaser.GameObjects.Graphics;
   private choiceRows: Phaser.GameObjects.Text[] = [];
@@ -77,7 +77,6 @@ export class DialogueScene extends Phaser.Scene {
 
   init(data: DialogueStart): void {
     this.def = 'def' in data ? data.def : DIALOGUES[data.id];
-    this.opening = true;
     this.chosen = null;
     this.panel = null;
   }
@@ -117,13 +116,14 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    if (this.opening) {
-      this.opening = false;
-    } else if (this.actions.justPressed('confirm')) {
+    // No guard on the first frame: the launch is processed a frame after the
+    // confirm that asked for it, which is gone by then (#69).
+    if (this.actions.justPressed('confirm')) {
       const choosing = this.dialogue.choosing;
       const result = this.dialogue.confirm();
       if (result === 'end') {
         this.chosen = choosing ? this.dialogue.choice : null;
+        this.events.emit(DIALOGUE_END, this.chosen);
         this.scene.stop();
         return;
       }

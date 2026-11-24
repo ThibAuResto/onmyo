@@ -83,8 +83,6 @@ export class SaveMenuScene extends Phaser.Scene {
   private armed: Risky | null = null;
   /** Set once the page reloads on another game: input stays off. */
   private leaving = false;
-  /** The `menu` press that opened the panel must not also close it. */
-  private opening = true;
   private paper!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
   private slotTexts: SlotTexts[] = [];
@@ -98,7 +96,8 @@ export class SaveMenuScene extends Phaser.Scene {
   init(): void {
     this.cursor = { column: 0, row: 0 };
     this.status = null;
-    this.opening = true;
+    // Input is off until the slots are read. The `menu` press that opened the
+    // panel cannot close it anyway: the launch comes a frame after it (#69).
     this.busy = true;
     this.armed = null;
     this.leaving = false;
@@ -162,10 +161,6 @@ export class SaveMenuScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.opening) {
-      this.opening = false;
-      return;
-    }
     if (this.busy) return;
     // Cancel takes back a question first; with none asked, it closes the panel.
     if (this.actions.justPressed('cancel') && this.armed !== null) {
