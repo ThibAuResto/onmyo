@@ -46,10 +46,10 @@ const CAPTURE: CaptureRules = {
   },
 };
 
-function setup(random: () => number = () => 0): BattleSetup {
+function setup(random: () => number = () => 0, hp?: number): BattleSetup {
   return {
     player: SHIKI,
-    opponent: { kind: 'wild', species: WILD, id: 'wild' },
+    opponent: { kind: 'wild', species: WILD, id: 'wild', ...(hp === undefined ? {} : { hp }) },
     attacks: ATTACKS,
     chart: { forest: ['water'] },
     rules: RULES,
@@ -125,7 +125,7 @@ describe('Battle', () => {
     expect(battle.foeAttack.name).toBe('a.bite');
   });
 
-  it('is won when the wild creature drops to 0 HP, never below', () => {
+  it('ends as the wild creature flees at 0 HP, never below: it is never beaten (GAME_DESIGN.md §6)', () => {
     const battle = new Battle(setup());
     battle.choose(1);
     battle.resolveAttack('success');
@@ -133,7 +133,17 @@ describe('Battle', () => {
     battle.choose(1);
     battle.resolveAttack('success');
     expect(battle.foe.hp).toBe(0);
-    expect(battle.phase).toBe('won');
+    expect(battle.phase).toBe('fled');
+  });
+
+  it('starts the wild creature at the HP it kept from an earlier fight', () => {
+    const battle = new Battle(setup(() => 0, 7));
+    expect(battle.foe).toMatchObject({ hp: 7, maxHp: 25 });
+  });
+
+  it('rejects a starting HP outside 1 to the maximum', () => {
+    expect(() => new Battle(setup(() => 0, 0))).toThrow(/HP/);
+    expect(() => new Battle(setup(() => 0, 26))).toThrow(/HP/);
   });
 
   it('is lost when the shiki drops to 0 HP', () => {

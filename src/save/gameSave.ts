@@ -33,6 +33,8 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId> = {
     2: (old) => ({ ...old, version: 3, duels: [] }),
     // Version 3 came before the first lesson: those games had both capture spells from the start.
     3: (old) => ({ ...old, version: 4, spells: [...LESSONS.captureYear1.teaches] }),
+    // Version 4 came before wild creatures fled (#115): none was hurt.
+    4: (old) => ({ ...old, version: 5, wilds: [] }),
   },
 };
 
@@ -46,12 +48,20 @@ export function gameSaveFromFile(text: string): GameSave {
 
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
- * house and the shiki, the duels won, the spells known.
+ * house and the shiki, the duels won, the spells known, the hurt wild creatures.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
   const { bonds, house, shiki, duels, spells } = progress;
   return snapshot(
-    { morale: progress.morale.value, bonds, house, shiki, duels, spells },
+    {
+      morale: progress.morale.value,
+      bonds,
+      house,
+      shiki,
+      duels,
+      spells,
+      wilds: progress.hurtWilds,
+    },
     place,
     now,
   );

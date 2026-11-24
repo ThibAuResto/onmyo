@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseWilds, wildAt } from './zone';
+import { parseHideouts, parseWilds, wildAt } from './zone';
 
 /** A wild creature point as Tiled exports it, on tile (tx, ty). */
 function tiledWild(
@@ -45,5 +45,26 @@ describe('parseWilds', () => {
     const wilds = parseWilds([tiledWild(3, 4, 'a')], 16);
     expect(wildAt(wilds, { x: 3, y: 4 })?.name).toBe('a');
     expect(wildAt(wilds, { x: 4, y: 4 })).toBeNull();
+  });
+});
+
+/** A hideout point as Tiled exports it, on tile (tx, ty), for the wild creature `wild`. */
+function tiledHideout(tx: number, ty: number, name: string, wild = 'a'): unknown {
+  return tiledWild(tx, ty, name, wild === '' ? {} : { wild });
+}
+
+describe('parseHideouts', () => {
+  it('reads where a wild creature may hide once it has fled, and whose hideout it is', () => {
+    expect(parseHideouts([tiledHideout(5, 6, 'a-reeds')], 16)).toEqual([
+      { name: 'a-reeds', tile: { x: 5, y: 6 }, wild: 'a' },
+    ]);
+  });
+
+  it('rejects a hideout without a name or a wild creature, or named twice', () => {
+    expect(() => parseHideouts([tiledHideout(1, 1, '')], 16)).toThrow(/no name/);
+    expect(() => parseHideouts([tiledHideout(1, 1, 'h', '')], 16)).toThrow(/wild/);
+    expect(() => parseHideouts([tiledHideout(1, 1, 'h'), tiledHideout(2, 2, 'h')], 16)).toThrow(
+      /Two/,
+    );
   });
 });

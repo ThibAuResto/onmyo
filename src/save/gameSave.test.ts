@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Bond } from '../core/combat/model';
-import { SaveError, toFileText } from '../core/save/saveFormat';
+import { SAVE_VERSION, SaveError, toFileText } from '../core/save/saveFormat';
 import { Progress } from '../progress/installProgress';
 import { gameSaveFromFile, parseGameSave, snapshotGame } from './gameSave';
 
@@ -53,8 +53,15 @@ describe('game save', () => {
     delete v1['shiki'];
     delete v1['duels'];
     delete v1['spells'];
+    delete v1['wilds'];
     const restored = parseGameSave(v1);
-    expect(restored).toMatchObject({ version: 4, house: 'sagemer', shiki: 'kawaro', duels: [] });
+    expect(restored).toMatchObject({
+      version: SAVE_VERSION,
+      house: 'sagemer',
+      shiki: 'kawaro',
+      duels: [],
+      wilds: [],
+    });
     expect(restored.spells).toEqual(['tame', 'bind']);
   });
 
@@ -85,6 +92,29 @@ describe('game save', () => {
     };
     delete v3['spells'];
     expect(Progress.restore(parseGameSave(v3)).spells).toEqual(['tame', 'bind']);
+  });
+
+  it('keeps a hurt wild creature across a reload: its HP and its hideout (#115)', () => {
+    const progress = played();
+    progress.wilds.set('outdoor', 'hayute', {
+      species: 'hayute',
+      hp: 2.5,
+      hideout: 'hayute-reeds',
+    });
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    expect(save.wilds).toEqual([
+      { zone: 'outdoor', name: 'hayute', species: 'hayute', hp: 2.5, hideout: 'hayute-reeds' },
+    ]);
+    const restored = Progress.restore(gameSaveFromFile(toFileText(save)));
+    expect(restored.wilds.of('outdoor', 'hayute')).toEqual({
+      species: 'hayute',
+      hp: 2.5,
+      hideout: 'hayute-reeds',
+    });
+
+    const v4: Record<string, unknown> = { ...save, version: 4 };
+    delete v4['wilds'];
+    expect(Progress.restore(parseGameSave(v4)).wilds.entries).toEqual([]);
   });
 
   it('wins a duel only once', () => {

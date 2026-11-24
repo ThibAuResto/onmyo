@@ -212,7 +212,7 @@
     "strong": "A telling blow!",
     "weak": "A glancing blow.",
     "damage": "{{name}} loses {{damage}} HP.",
-    "won": "{{name}} is down. Victory!",
+    "fled": "{{name}} flees into the brush!",
     "lost": "{{name}} is down. You retreat...",
     "matchup": {
       "strong": "{{attack}}: strong against {{name}}.",

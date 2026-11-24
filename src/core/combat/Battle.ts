@@ -12,7 +12,7 @@ import type {
 } from './model';
 
 /**
- * Who stands across from the shiki: a wild creature, to capture or to beat,
+ * Who stands across from the shiki: a wild creature, to capture (it flees at 0 HP),
  * or a duel against a team (the rival's), fought one after the other and never captured.
  */
 export type Opponent =
@@ -21,6 +21,8 @@ export type Opponent =
       readonly species: SpeciesDef;
       /** The wild species' id, kept by the bond if it is captured. */
       readonly id: string;
+      /** The HP it kept from an earlier fight (#115); full when left out. */
+      readonly hp?: number;
     }
   | { readonly kind: 'duel'; readonly team: readonly SpeciesDef[] };
 
@@ -58,12 +60,13 @@ export type Side = 'player' | 'foe';
 
 /**
  * `choose` an attack → `attack` (the player's gesture) → `defend` (the parry)
- * → back to `choose`, until one side is down: `won` or `lost`.
+ * → back to `choose`, until one side is down: `lost`, or for the foe `won` in a duel
+ * and `fled` against a wild creature, which is never beaten (GAME_DESIGN.md §6).
  * From `choose`, a capture spell skips the gesture: straight to `defend`,
  * or to `captured` if it worked. In a duel, a foe down with others behind it
  * leads to `next`: `nextFoe` sends the next one in, back to `choose`.
  */
-export type Phase = 'choose' | 'attack' | 'defend' | 'next' | 'won' | 'lost' | 'captured';
+export type Phase = 'choose' | 'attack' | 'defend' | 'next' | 'won' | 'lost' | 'fled' | 'captured';
 
 /** What one attack did. */
 export interface Hit {
@@ -98,7 +101,7 @@ export class Battle {
     const { opponent } = setup;
     const [first, ...rest] = opponent.kind === 'wild' ? [opponent.species] : opponent.team;
     if (first === undefined) throw new Error('A duel needs a team');
-    this.fighting = fighter(first);
+    this.fighting = fighter(first, opponent.kind === 'wild' ? opponent.hp : undefined);
     this.waiting = rest;
   }
 
@@ -167,7 +170,8 @@ export class Battle {
     const hit = this.strike('player', this.playerAttack, gesture === 'success', false);
     this.chosen = null;
     if (this.fighting.hp > 0) this.strikeBack();
-    else this.current = this.waiting.length > 0 ? 'next' : 'won';
+    else if (this.waiting.length > 0) this.current = 'next';
+    else this.current = this.isDuel ? 'won' : 'fled';
     return hit;
   }
 
@@ -273,6 +277,9 @@ export class Battle {
   }
 }
 
-function fighter(species: SpeciesDef): Fighter {
-  return { species, maxHp: species.hp, hp: species.hp };
+function fighter(species: SpeciesDef, hp = species.hp): Fighter {
+  if (!(hp >= 1 && hp <= species.hp)) {
+    throw new Error(`${species.name} cannot start at ${hp} HP, out of 1–${species.hp}`);
+  }
+  return { species, maxHp: species.hp, hp };
 }

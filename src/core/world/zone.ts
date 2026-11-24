@@ -145,6 +145,29 @@ export function wildAt(wilds: readonly WildSpot[], tile: TilePoint): WildSpot | 
   return wilds.find((w) => w.tile.x === tile.x && w.tile.y === tile.y) ?? null;
 }
 
+/** Where a wild creature may go once it has fled (#115): a point of the zone's `hideouts` layer. */
+export interface Hideout {
+  readonly name: string;
+  readonly tile: TilePoint;
+  /** Name of the wild creature, in the `wilds` layer, that hides there. */
+  readonly wild: string;
+}
+
+/** Hideouts from a Tiled object layer: named points with a `wild` string property. */
+export function parseHideouts(objects: readonly unknown[], tileSize: number): Hideout[] {
+  const names = new Set<string>();
+  return objects.map((raw) => {
+    const object = raw as TiledObject;
+    const name = typeof object.name === 'string' ? object.name : '';
+    if (name === '') throw new Error('A hideout has no name');
+    if (names.has(name)) throw new Error(`Two hideouts are named "${name}"`);
+    names.add(name);
+    const wild = stringProperty(object, 'wild');
+    if (wild === null) throw new Error(`Hideout "${name}" needs a "wild" property`);
+    return { name, tile: tileOf(object, tileSize), wild };
+  });
+}
+
 /** The tile right in front of someone on `tile` looking `facing`. */
 export function tileInFront(tile: TilePoint, facing: Direction): TilePoint {
   const step = STEP[facing];

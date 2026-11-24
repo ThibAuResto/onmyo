@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BATTLE_ONLY_SHEETS, isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
 import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
@@ -25,12 +26,15 @@ import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
 import type { Direction, TilePoint } from '../core/movement/Walker';
 import { chooseOpening, type Hold } from '../core/world/opening';
+import { pickHideout } from '../core/world/wildState';
 import {
   arrival,
   doorAt,
   npcAt,
+  parseHideouts,
   parseWilds,
   wildAt,
+  type Hideout,
   type WildSpot,
   opposite,
   parseDoors,
@@ -118,9 +122,21 @@ export class WorldScene extends Phaser.Scene {
   private hold: Hold = 'free';
   private npcs: Npc[] = [];
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
-  /** Wild creatures still standing in this zone; a beaten one leaves the map. */
+  /**
+   * Wild creatures still standing in this zone, where they stand now: a hurt
+   * one where it fled to (#115). A captured one leaves the map.
+   */
   private wilds: WildSpot[] = [];
-  private wildSprites = new Map<WildSpot, Phaser.GameObjects.Sprite>();
+  /** Each wild creature's sprite, by name. */
+  private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
+  /** Where wild creatures may hide once fled, and each one's usual tile, by name. */
+  private hideouts: Hideout[] = [];
+  private homes = new Map<string, TilePoint>();
+  /** The hint of each hurt wild creature, by name: it rustles, and tracks lie around it. */
+  private hints = new Map<
+    string,
+    { rustle: Phaser.Time.TimerEvent; tracks: Phaser.GameObjects.Graphics; baseX: number }
+  >();
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
@@ -147,6 +163,9 @@ export class WorldScene extends Phaser.Scene {
     this.npcSprites = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
+    this.hideouts = [];
+    this.homes = new Map();
+    this.hints = new Map();
     this.clock = null;
     this.lanterns = [];
     this.glows = null;
@@ -196,6 +215,20 @@ export class WorldScene extends Phaser.Scene {
     for (const wild of this.wilds) {
       if (!isSpeciesId(wild.species)) throw new Error(`Wild "${wild.name}" has unknown species`);
     }
+    this.hideouts = parseHideouts(objectsOf(map, 'hideouts'), TILE);
+    for (const hideout of this.hideouts) {
+      if (!this.wilds.some((w) => w.name === hideout.wild)) {
+        throw new Error(`Hideout "${hideout.name}" is for unknown wild "${hideout.wild}"`);
+      }
+    }
+    this.homes = new Map(this.wilds.map((w) => [w.name, w.tile]));
+    // A hurt creature stands where it fled to; one whose hideout is gone, at its usual place.
+    const hurt = progressOf(this).wilds;
+    this.wilds = this.wilds.map((wild) => {
+      const hideout = hurt.of(zone, wild.name)?.hideout;
+      const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
+      return at === undefined ? wild : { ...wild, tile: at.tile };
+    });
 
     // An NPC or a wild creature stands on its tile: nobody walks through.
     const isBlocked = (x: number, y: number): boolean =>
@@ -271,7 +304,7 @@ export class WorldScene extends Phaser.Scene {
       const sheet = SPECIES[wild.species].sheet;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, sheet);
       sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
-      this.wildSprites.set(wild, sprite);
+      this.wildSprites.set(wild.name, sprite);
     }
     this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? PLAYER_SHEET, SHEET_COLUMN.down);
     this.shiki.setVisible(this.shikiSheet !== null);
@@ -287,6 +320,9 @@ export class WorldScene extends Phaser.Scene {
       this.player,
     ];
     this.setUpLighting(map, lit);
+    for (const wild of this.wilds) {
+      if (progressOf(this).wilds.of(zone, wild.name) !== null) this.showHint(wild);
+    }
 
     const camera = this.cameras.main;
     onScreenResize(this, (layout) => fitWorldCamera(camera, layout));
@@ -316,6 +352,11 @@ export class WorldScene extends Phaser.Scene {
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
+    // A creature back to full HP gives no more hint.
+    const hurt = progressOf(this).wilds;
+    for (const name of this.hints.keys()) {
+      if (hurt.of(this.entry.zone, name) === null) this.clearHint(name);
+    }
   }
 
   /**
@@ -424,19 +465,102 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Starts a fight with the wild creature. A beaten or captured creature has
-   * left the map once it fades back in; after a loss it stays.
+   * Starts a fight with the wild creature, with the HP it kept. Once the map
+   * fades back in, a captured creature has left it; a fled one hides elsewhere
+   * in the zone (GAME_DESIGN.md §6); after a loss it stays. A hurt one gives a hint.
    */
   private fight(wild: WildSpot, facing: Direction): void {
+    const { species, name } = wild;
     // No shiki yet (a game from before the ceremony): no fight, rather than a paused world.
-    if (!isSpeciesId(wild.species) || progressOf(this).shiki === null) return;
-    this.wildSprites.get(wild)?.setFrame(SHEET_COLUMN[opposite(facing)]);
-    void this.battle({ kind: 'wild', wild: wild.species }).then((end) => {
-      if (end === undefined || end.outcome === 'lost') return;
-      this.wilds = this.wilds.filter((w) => w !== wild);
-      this.wildSprites.get(wild)?.destroy();
-      this.wildSprites.delete(wild);
+    if (!isSpeciesId(species) || progressOf(this).shiki === null) return;
+    const { zone } = this.entry;
+    const hurt = progressOf(this).wilds;
+    const own = this.hideouts.filter((h) => h.wild === name);
+    const here = own.find((h) => sameTile(h.tile, wild.tile))?.name ?? null;
+    // Chosen now, while the player and the shiki stand still: nobody is in the way.
+    const isFree = (tile: TilePoint): boolean =>
+      !this.isBlocked(tile.x, tile.y) &&
+      !sameTile(tile, this.mover.tile) &&
+      !(this.shikiSheet !== null && sameTile(tile, this.follower.tile));
+    const home = this.homes.get(name) ?? wild.tile;
+    const place = pickHideout(home, own, wild.tile, isFree, Math.random);
+    const start: BattleStart = {
+      kind: 'wild',
+      wild: {
+        species,
+        zone,
+        name,
+        hp: hurt.of(zone, name)?.hp ?? SPECIES[species].hp,
+        hideout: here,
+        fleeTo: place === null ? here : place.hideout,
+      },
+    };
+    this.wildSprites.get(name)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    void this.battle(start).then((end) => {
+      if (end === undefined) return;
+      if (end.outcome === 'captured') {
+        this.wilds = this.wilds.filter((w) => w.name !== name);
+        this.wildSprites.get(name)?.destroy();
+        this.wildSprites.delete(name);
+        this.clearHint(name);
+        return;
+      }
+      if (end.outcome === 'fled' && place !== null) this.moveWild(name, place.tile);
+      const now = this.wilds.find((w) => w.name === name);
+      if (now !== undefined && hurt.of(zone, name) !== null) this.showHint(now);
     });
+  }
+
+  /** A fled wild creature now stands on `tile`. */
+  private moveWild(name: string, tile: TilePoint): void {
+    this.wilds = this.wilds.map((w) => (w.name === name ? { ...w, tile } : w));
+    this.clearHint(name);
+    this.wildSprites
+      .get(name)
+      ?.setPosition(tile.x * TILE + TILE / 2, tile.y * TILE + TILE / 2)
+      .setDepth(tile.y * TILE + TILE / 2);
+  }
+
+  /**
+   * Shows where a hurt wild creature hides (#115): it rustles now and then,
+   * like a shaking bush, and tracks lie on the tiles around it.
+   */
+  private showHint(wild: WildSpot): void {
+    const sprite = this.wildSprites.get(wild.name);
+    if (sprite === undefined || this.hints.has(wild.name)) return;
+    const { tile } = wild;
+    const tracks = this.add.graphics().fillStyle(WILD_HINT.trackColor, WILD_HINT.trackAlpha);
+    for (const offset of WILD_HINT.tracks) {
+      const x = (tile.x + offset.x) * TILE;
+      const y = (tile.y + offset.y) * TILE;
+      // Two small paw prints, one step apart, on whole pixels.
+      for (const paw of WILD_HINT.paws) tracks.fillRect(x + paw.x, y + paw.y, 2, 2);
+    }
+    if (ZONES[this.entry.zone].outdoors) tracks.setLighting(true);
+    const baseX = sprite.x;
+    // One tick per shake step: a few steps aside and back, then still until the next rustle.
+    // Whole pixels only: the shake jumps, it does not slide.
+    const { shakeMs, shakes, shakePx, rustleEveryMs } = WILD_HINT;
+    const period = Math.round(rustleEveryMs / shakeMs);
+    let tick = 0;
+    const rustle = this.time.addEvent({
+      delay: shakeMs,
+      loop: true,
+      callback: () => {
+        const step = tick++ % period;
+        sprite.setX(baseX + (step < shakes * 2 && step % 2 === 0 ? shakePx : 0));
+      },
+    });
+    this.hints.set(wild.name, { rustle, tracks, baseX });
+  }
+
+  private clearHint(name: string): void {
+    const hint = this.hints.get(name);
+    if (hint === undefined) return;
+    this.wildSprites.get(name)?.setX(hint.baseX);
+    hint.rustle.remove();
+    hint.tracks.destroy();
+    this.hints.delete(name);
   }
 
   /**
@@ -737,6 +861,10 @@ function mapKey(zone: ZoneKey): string {
 }
 
 /** The objects of a Tiled object layer, or none if the map has no such layer. */
+function sameTile(a: TilePoint, b: TilePoint): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
 function objectsOf(map: Phaser.Tilemaps.Tilemap, layer: string): unknown[] {
   return map.getObjectLayer(layer)?.objects ?? [];
 }

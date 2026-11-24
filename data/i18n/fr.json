@@ -212,7 +212,7 @@
     "strong": "L'attaque porte bien !",
     "weak": "L'attaque porte mal.",
     "damage": "{{name}} perd {{damage}} PV.",
-    "won": "{{name}} est K.O. Victoire !",
+    "fled": "{{name}} s'enfuit dans les fourrés !",
     "lost": "{{name}} est K.O. Tu bats en retraite...",
     "matchup": {
       "strong": "{{attack}} : efficace contre {{name}}.",

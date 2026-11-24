@@ -5,6 +5,9 @@ import { DUELS, type DuelId } from '../../data/duels';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
 import { duelTeam } from '../core/ceremony/ceremony';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { WILD_RULES } from '../../data/combat/wild';
+import type { ZoneKey } from '../../data/maps/zones';
+import { fledHp } from '../core/world/wildState';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import {
   ACCENTS,
@@ -75,16 +78,36 @@ import {
 export const BATTLE_SCENE = 'Battle';
 
 /**
+ * A wild creature of the map, as the fight needs it (#115): who it is, the HP
+ * it kept from an earlier fight, where it hides now, and where it will flee.
+ */
+export interface WildFoe {
+  readonly species: SpeciesId;
+  readonly zone: ZoneKey;
+  /** Its name in the map's `wilds` layer. */
+  readonly name: string;
+  /** Its HP now, with fractions; full HP when unhurt. */
+  readonly hp: number;
+  /** Its hideout now, or null at its usual place. */
+  readonly hideout: string | null;
+  /** Where it goes if it flees at 0 HP: a hideout, or null for its usual place. */
+  readonly fleeTo: string | null;
+}
+
+/**
  * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
  * or a duel of the data (data/duels.ts), whose team the scene puts together.
  */
 export type BattleStart =
-  | { readonly kind: 'wild'; readonly wild: SpeciesId }
+  | { readonly kind: 'wild'; readonly wild: WildFoe }
   | { readonly kind: 'duel'; readonly duel: DuelId };
 
-/** What the world gets back on `RESUME` once the fight is over. */
+/**
+ * What the world gets back on `RESUME` once the fight is over. A wild creature
+ * is never beaten: at 0 HP it flees (GAME_DESIGN.md §6).
+ */
 export interface BattleEnd {
-  readonly outcome: 'won' | 'lost' | 'captured';
+  readonly outcome: 'won' | 'lost' | 'fled' | 'captured';
 }
 
 const TILE = 16;
@@ -221,7 +244,7 @@ export class BattleScene extends Phaser.Scene {
     this.shikiId = shiki;
     this.foes =
       data.kind === 'wild'
-        ? [data.wild]
+        ? [data.wild.species]
         : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
     // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
     this.methods = data.kind === 'wild' ? METHODS.filter((m) => progress.knows(m)) : [];
@@ -254,7 +277,13 @@ export class BattleScene extends Phaser.Scene {
       player: SPECIES[this.shikiId],
       opponent:
         start.kind === 'wild'
-          ? { kind: 'wild', species: SPECIES[start.wild], id: start.wild }
+          ? {
+              kind: 'wild',
+              species: SPECIES[start.wild.species],
+              id: start.wild.species,
+              // A creature heals with fractions: the fight counts whole HP.
+              hp: Math.max(1, Math.floor(start.wild.hp)),
+            }
           : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
       attacks: ATTACKS,
       chart: TYPE_CHART,
@@ -522,10 +551,20 @@ export class BattleScene extends Phaser.Scene {
     const phase = this.battle.phase;
     const { start } = this;
     const name = target.species.name;
-    if (phase === 'won' || phase === 'lost') {
+    if (phase === 'fled') {
+      // The wild creature runs off the screen: it hides somewhere else in the zone.
+      this.tweens.add({
+        targets: this.foeSprite,
+        x: this.foeSprite.x + CREATURE_SIZE * 2,
+        alpha: 0,
+        duration: 400,
+      });
+      const line: Line = (t) => t.t('battle.fled', { name });
+      this.stage = { kind: 'message', lines: [line], next: () => this.finish('fled') };
+    } else if (phase === 'won' || phase === 'lost') {
       const down = phase === 'won' ? this.foeSprite : this.playerSprite;
       this.tweens.add({ targets: down, alpha: 0, duration: 300 });
-      let line: Line = (t) => t.t(phase === 'won' ? 'battle.won' : 'battle.lost', { name });
+      let line: Line = (t) => t.t('battle.lost', { name });
       if (phase === 'won' && start.kind === 'duel') {
         // Kept before the world hears of it: the auto-save on the fight's end records it.
         const progress = progressOf(this);
@@ -574,8 +613,29 @@ export class BattleScene extends Phaser.Scene {
     return (t) => t.t('battle.duel.sends', { rival: t.t(rival), name });
   }
 
+  /**
+   * What a wild creature keeps of the fight (#115), before the world hears of
+   * it: the auto-save on the fight's end records it. A captured one is
+   * forgotten; a fled one hides elsewhere, low on HP; after a loss it keeps its HP.
+   */
+  private keepWild(outcome: BattleEnd['outcome']): void {
+    const { start } = this;
+    if (start.kind !== 'wild') return;
+    const { zone, name, species, hideout, fleeTo } = start.wild;
+    const wilds = progressOf(this).wilds;
+    if (outcome === 'captured') {
+      wilds.forget(zone, name);
+    } else if (outcome === 'fled') {
+      const hp = fledHp(SPECIES[species].hp, WILD_RULES);
+      wilds.set(zone, name, { species, hp, hideout: fleeTo });
+    } else {
+      wilds.set(zone, name, { species, hp: this.battle.foe.hp, hideout });
+    }
+  }
+
   /** Fades to black, then hands the world its outcome. */
   private finish(outcome: BattleEnd['outcome']): void {
+    this.keepWild(outcome);
     this.fading = true;
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       const end: BattleEnd = { outcome };

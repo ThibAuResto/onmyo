@@ -3,9 +3,9 @@ import type { Bond, CaptureMethod } from '../combat/model';
 /**
  * Bump it when the format changes, and give the catalog the step from the old
  * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117),
- * version 4 the capture spells known (#60).
+ * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115).
  */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** What the format checks a save against: the game's own data, passed in. */
 export interface SaveCatalog<
@@ -39,6 +39,19 @@ export type SavedBond<Species extends string = string> = Omit<Bond, 'species'> &
   readonly species: Species;
 };
 
+/**
+ * A wild creature still hurt from a fight (#115): its zone, its name in the
+ * map, its species (its full HP), its HP now and its hideout, or null at its
+ * usual place. HP may have fractions: it heals a little every frame.
+ */
+export interface SavedWild<Zone extends string = string, Species extends string = string> {
+  readonly zone: Zone;
+  readonly name: string;
+  readonly species: Species;
+  readonly hp: number;
+  readonly hideout: string | null;
+}
+
 /** One saved game, as stored in a slot or in an exported file (GAME_DESIGN.md §10.5). */
 export interface SaveData<
   Zone extends string = string,
@@ -60,16 +73,24 @@ export interface SaveData<
   readonly duels: readonly Duel[];
   /** The capture spells learned in class, each once, in the order they were learned. */
   readonly spells: readonly CaptureMethod[];
+  /** The wild creatures still hurt, in no particular order. */
+  readonly wilds: readonly SavedWild<Zone, Species>[];
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
-export interface SavedState<Species extends string, House extends string, Duel extends string> {
+export interface SavedState<
+  Species extends string,
+  House extends string,
+  Duel extends string,
+  Zone extends string = string,
+> {
   readonly morale: number;
   readonly bonds: readonly SavedBond<Species>[];
   readonly house: House | null;
   readonly shiki: Species | null;
   readonly duels: readonly Duel[];
   readonly spells: readonly CaptureMethod[];
+  readonly wilds: readonly SavedWild<Zone, Species>[];
 }
 
 /** A save that cannot be read: corrupt, tampered with, or from a newer game. */
@@ -91,7 +112,7 @@ export function snapshot<
   House extends string,
   Duel extends string,
 >(
-  state: SavedState<Species, House, Duel>,
+  state: SavedState<Species, House, Duel, Zone>,
   place: Place<Zone>,
   now: Date,
 ): SaveData<Zone, Species, House, Duel> {
@@ -105,6 +126,7 @@ export function snapshot<
     shiki: state.shiki,
     duels: [...state.duels],
     spells: [...state.spells],
+    wilds: state.wilds.map((wild) => ({ ...wild })),
   };
 }
 
@@ -148,7 +170,7 @@ export function parseSave<
   if (version > SAVE_VERSION) throw new SaveError(`Save version ${version} is from a newer game`);
   const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
-  const { savedAt, place, morale, bonds, house, shiki, duels, spells } = save;
+  const { savedAt, place, morale, bonds, house, shiki, duels, spells, wilds } = save;
   if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) {
     throw new SaveError('A save has a date');
   }
@@ -169,7 +191,40 @@ export function parseSave<
     ...parseHouse(house, shiki, catalog),
     duels: parseDuels(duels, catalog),
     spells: parseSpells(spells),
+    wilds: parseWilds(wilds, catalog),
   };
+}
+
+/**
+ * The hurt wild creatures: each once. One of a zone the game no longer has is
+ * dropped, not the whole save: it would only be back at full HP.
+ */
+function parseWilds<Zone extends string, Species extends string>(
+  raw: unknown,
+  catalog: SaveCatalog<Zone, Species>,
+): SavedWild<Zone, Species>[] {
+  if (!Array.isArray(raw)) throw new SaveError('A save has a list of hurt wild creatures');
+  const seen = new Set<string>();
+  return raw.flatMap((item: unknown): SavedWild<Zone, Species>[] => {
+    if (!isRecord(item)) throw new SaveError('A hurt wild creature is an object');
+    const { zone, name, species, hp, hideout } = item;
+    if (typeof name !== 'string' || name === '') throw new SaveError('A wild creature has a name');
+    if (typeof species !== 'string' || !catalog.isSpecies(species)) {
+      throw new SaveError('A wild creature has a known species');
+    }
+    if (typeof hp !== 'number' || !Number.isFinite(hp) || hp <= 0) {
+      throw new SaveError('A hurt wild creature has HP above 0');
+    }
+    if (hideout !== null && typeof hideout !== 'string') {
+      throw new SaveError('A wild creature hides somewhere, or at its usual place');
+    }
+    if (typeof zone !== 'string') throw new SaveError('A wild creature has a zone');
+    const key = JSON.stringify([zone, name]);
+    if (seen.has(key)) throw new SaveError(`Wild creature "${name}" is saved twice`);
+    seen.add(key);
+    if (!catalog.isZone(zone)) return [];
+    return [{ zone, name, species, hp, hideout }];
+  });
 }
 
 /** The capture spells known: known ones, each once. */

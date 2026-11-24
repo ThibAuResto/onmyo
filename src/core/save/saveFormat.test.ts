@@ -9,6 +9,7 @@ import {
   toFileText,
   type SaveCatalog,
   type SavedBond,
+  type SavedWild,
   type SaveData,
 } from './saveFormat';
 
@@ -35,6 +36,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
     2: (old) => ({ ...old, version: 3, duels: [] }),
     // Version 3 had no lessons: those games knew both spells.
     3: (old) => ({ ...old, version: 4, spells: ['tame', 'bind'] }),
+    // Version 4 had no hurt wild creatures.
+    4: (old) => ({ ...old, version: 5, wilds: [] }),
   },
 };
 
@@ -52,6 +55,13 @@ const BOUND: SavedBond<Species> = {
   loyalty: 0.5,
   mayTurnDark: true,
 };
+const HURT: SavedWild<Zone, Species> = {
+  zone: 'field',
+  name: 'reed-fox',
+  species: 'fox',
+  hp: 2.5,
+  hideout: 'reeds',
+};
 const NOW = new Date('2026-11-17T10:00:00.000Z');
 const STATE = {
   morale: 10,
@@ -60,6 +70,7 @@ const STATE = {
   shiki: 'owl',
   duels: ['twin'],
   spells: ['bind'],
+  wilds: [HURT],
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel> = {
@@ -72,6 +83,7 @@ const VALID: SaveData<Zone, Species, House, Duel> = {
   shiki: 'owl',
   duels: ['twin'],
   spells: ['bind'],
+  wilds: [HURT],
 };
 
 describe('snapshot', () => {
@@ -81,7 +93,7 @@ describe('snapshot', () => {
 
   it('copies the bonds: changing them later does not change a taken snapshot', () => {
     const bonds = [{ ...TAMED }];
-    const state = { morale: 0, bonds, house: null, shiki: null, duels: [], spells: [] };
+    const state = { morale: 0, bonds, house: null, shiki: null, duels: [], spells: [], wilds: [] };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
     expect(save.bonds).toHaveLength(1);
@@ -120,6 +132,16 @@ describe('parseSave', () => {
     ['spells that are not a list', { ...VALID, spells: undefined }],
     ['an unknown spell', { ...VALID, spells: ['curse'] }],
     ['a spell learned twice', { ...VALID, spells: ['bind', 'bind'] }],
+    ['wild creatures that are not a list', { ...VALID, wilds: undefined }],
+    ['a wild creature without a name', { ...VALID, wilds: [{ ...HURT, name: '' }] }],
+    ['a wild creature of an unknown species', { ...VALID, wilds: [{ ...HURT, species: 'cat' }] }],
+    ['a wild creature at 0 HP', { ...VALID, wilds: [{ ...HURT, hp: 0 }] }],
+    [
+      'a wild creature with HP that are not a number',
+      { ...VALID, wilds: [{ ...HURT, hp: 'low' }] },
+    ],
+    ['a wild creature with a bad hideout', { ...VALID, wilds: [{ ...HURT, hideout: 3 }] }],
+    ['a wild creature twice', { ...VALID, wilds: [HURT, HURT] }],
   ])('refuses %s', (_label, raw) => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
@@ -139,19 +161,42 @@ describe('parseSave', () => {
       shiki: 'fox',
       duels: [],
       spells: ['tame', 'bind'],
+      wilds: [],
     });
   });
 
   it('brings a version 2 save up: no duel won yet', () => {
     const v2: Record<string, unknown> = { ...VALID, version: 2 };
     delete v2['duels'];
-    expect(parseSave(v2, CATALOG)).toEqual({ ...VALID, duels: [], spells: ['tame', 'bind'] });
+    expect(parseSave(v2, CATALOG)).toEqual({
+      ...VALID,
+      duels: [],
+      spells: ['tame', 'bind'],
+      wilds: [],
+    });
   });
 
   it('brings a version 3 save up: it knew both spells, from before the first lesson', () => {
     const v3: Record<string, unknown> = { ...VALID, version: 3 };
     delete v3['spells'];
-    expect(parseSave(v3, CATALOG)).toEqual({ ...VALID, spells: ['tame', 'bind'] });
+    expect(parseSave(v3, CATALOG)).toEqual({ ...VALID, spells: ['tame', 'bind'], wilds: [] });
+  });
+
+  it('brings a version 4 save up: no wild creature was hurt yet', () => {
+    const v4: Record<string, unknown> = { ...VALID, version: 4 };
+    delete v4['wilds'];
+    expect(parseSave(v4, CATALOG)).toEqual({ ...VALID, wilds: [] });
+  });
+
+  it('drops a hurt wild creature of a zone the game no longer has, rather than the save', () => {
+    const gone = {
+      ...VALID,
+      wilds: [
+        { ...HURT, zone: 'moon' },
+        { ...HURT, hideout: null },
+      ],
+    };
+    expect(parseSave(gone, CATALOG).wilds).toEqual([{ ...HURT, hideout: null }]);
   });
 
   it('refuses a file that is not JSON', () => {
