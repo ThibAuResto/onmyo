@@ -1,9 +1,7 @@
-import { rivalHouse } from '../src/core/ceremony/ceremony';
 import { RIVAL, type SheetKey } from './characters';
 import type { SpeciesId } from './combat/creatures';
-import { TYPE_CHART } from './combat/types';
 import type { DialogueId } from './dialogues';
-import { HOUSE_TYPES, shikiOf, type HouseId } from './houses';
+import type { HouseId } from './houses';
 import type { ZoneKey } from './maps/zones';
 
 /**
@@ -66,13 +64,4 @@ export function isDuelId(value: string): value is DuelId {
 /** The duel whose challenger stands in `zone` under that name, if any. */
 export function duelOf(zone: ZoneKey, npc: string): DuelId | null {
   return DUEL_IDS.find((id) => DUELS[id].zone === zone && DUELS[id].npc === npc) ?? null;
-}
-
-/**
- * The challenger's whole team, in fighting order: first the rival's shiki,
- * the young of the house whose type the player's shiki beats (docs/rival.md).
- */
-export function duelTeam(duel: DuelId, playerHouse: HouseId): SpeciesId[] {
-  const rival = rivalHouse(playerHouse, HOUSE_TYPES, TYPE_CHART);
-  return [shikiOf(rival), ...DUELS[duel].team[playerHouse]];
 }

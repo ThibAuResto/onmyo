@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
-import { DUELS, duelTeam, type DuelId } from '../../data/duels';
+import { DUELS, type DuelId } from '../../data/duels';
+import { HOUSE_TYPES, shikiOf } from '../../data/houses';
+import { duelTeam } from '../core/ceremony/ceremony';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import {
@@ -211,7 +213,10 @@ export class BattleScene extends Phaser.Scene {
     }
     this.start = data;
     this.shikiId = shiki;
-    this.foes = data.kind === 'wild' ? [data.wild] : duelTeam(data.duel, house);
+    this.foes =
+      data.kind === 'wild'
+        ? [data.wild]
+        : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
     this.methods = data.kind === 'wild' ? METHODS : [];
     this.fading = true;
     this.cursor = 0;
@@ -536,7 +541,9 @@ export class BattleScene extends Phaser.Scene {
     const next = this.battle.nextFoe();
     this.shownHp.foe = next.hp;
     this.foeSprite.setTexture(next.species.sheet, FRAME_FRONT);
+    // Stops a hit's shake too, wherever it is: the newcomer stands on its own spot.
     this.tweens.killTweensOf(this.foeSprite);
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.tweens.add({ targets: this.foeSprite, alpha: { from: 0, to: 1 }, duration: 300 });
     this.stage = {
       kind: 'message',
@@ -636,9 +643,9 @@ export class BattleScene extends Phaser.Scene {
   private menuLine(): string {
     const t = this.texts;
     const entry = this.entries[this.cursor];
-    const wild = this.battle.foe.species;
+    const foe = this.battle.foe.species;
     if (entry?.kind === 'attack') {
-      const line = matchupLine(entry.def.name, this.matchup(entry.def), wild.name);
+      const line = matchupLine(entry.def.name, this.matchup(entry.def), foe.name);
       if (line !== null) return line(t);
     }
     return t.t('battle.choose', { name: this.battle.player.species.name });

@@ -2,18 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { ATTACKS, COMBAT_RULES, SPECIES, type AttackId } from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
 import { DIALOGUES } from '../../../data/dialogues';
-import { DUEL_IDS, DUELS, duelOf, duelTeam } from '../../../data/duels';
-import { HOUSE_IDS, shikiOf } from '../../../data/houses';
+import { DUEL_IDS, DUELS, duelOf, type DuelId } from '../../../data/duels';
+import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from '../../../data/houses';
+import { duelTeam } from '../ceremony/ceremony';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
 import { damage, effectiveness } from './damage';
 import type { SpeciesDef } from './model';
 
+/** The duel's team against the player's house, as the battle puts it together. */
+const teamOf = (duel: DuelId, house: HouseId) =>
+  duelTeam(house, DUELS[duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+
 describe('the duels', () => {
   it('open on the rival’s shiki: never the player’s, always one the player’s type beats', () => {
     for (const house of HOUSE_IDS) {
-      const [first] = duelTeam('rivalYear1', house);
+      const [first] = teamOf('rivalYear1', house);
       const player = SPECIES[shikiOf(house)];
       expect(first).toBeDefined();
       if (first === undefined) return;
@@ -36,7 +41,7 @@ describe('the duels', () => {
     for (const id of DUEL_IDS) {
       for (const house of HOUSE_IDS) {
         const player = SPECIES[shikiOf(house)].type;
-        for (const foe of duelTeam(id, house)) {
+        for (const foe of teamOf(id, house)) {
           expect(TYPE_CHART[SPECIES[foe].type] ?? [], `${id}: ${foe} vs ${house}`).not.toContain(
             player,
           );
@@ -68,7 +73,7 @@ describe('the duels', () => {
       for (const house of HOUSE_IDS) {
         const shiki = SPECIES[shikiOf(house)];
         let taken = 0;
-        for (const foeId of duelTeam(id, house)) {
+        for (const foeId of teamOf(id, house)) {
           const foe = SPECIES[foeId];
           const turns = Math.ceil(foe.hp / hit(shiki, foe, Math.min));
           // The foe strikes back after every hit but the last.
