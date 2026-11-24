@@ -26,7 +26,8 @@ import { GestureRun } from '../core/combat/GestureRun';
 import type { AttackDef, CaptureMethod } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
-import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
+import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
+import { gridMoves } from '../core/menu/gridMoves';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
@@ -72,8 +73,6 @@ import {
 } from './washi';
 
 export const BATTLE_SCENE = 'Battle';
-
-const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 
 /**
  * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
@@ -400,9 +399,13 @@ export class BattleScene extends Phaser.Scene {
 
   /** Advances the current stage by one frame of input and time. */
   private step(delta: number): void {
-    // While the band slides, its content is hidden: no input reaches it.
-    if (this.bandHeight !== this.bandTarget()) return;
     const stage = this.stage;
+    // While the band slides, its content is hidden: nothing is chosen, but the
+    // menu's cursor still follows the arrows, so no press is lost (#107).
+    if (this.bandHeight !== this.bandTarget()) {
+      if (stage.kind === 'menu') this.moveCursor();
+      return;
+    }
     const confirm = this.actions.justPressed('confirm');
     switch (stage.kind) {
       case 'message':
@@ -451,9 +454,8 @@ export class BattleScene extends Phaser.Scene {
     const attacks = this.entries.filter((e) => e.kind === 'attack').length;
     const sizes = menuColumnSizes(attacks, this.methods.length);
     let cell = current.cell;
-    for (const move of MOVES) {
-      if (this.actions.justPressed(move)) cell = moveInGrid(cell, move, sizes);
-    }
+    // One step per press: a slow frame may hold several (#107).
+    for (const move of gridMoves(this.actions)) cell = moveInGrid(cell, move, sizes);
     if (sameCell(cell, current.cell)) return;
     const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
     if (index === -1) return;
