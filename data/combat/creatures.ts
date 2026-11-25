@@ -5,7 +5,9 @@ import type { TypeId } from './types';
 type Attack = AttackDef & { readonly type: TypeId };
 
 /** A sweep with the target near its end: the common tap. */
-const TAP = { kind: 'tap', durationMs: 1200, targetMs: 800, toleranceMs: 90 } as const;
+const TAP = { kind: 'tap', durationMs: 1200, targetMs: 900, toleranceMs: 90 } as const;
+/** The same sweep, its target earlier: room for a quick creature's faster bar. */
+const QUICK_TAP = { ...TAP, targetMs: 800 } as const;
 /** A hold of about 0.8 s: the common hold. */
 const HOLD = { kind: 'hold', minMs: 700, maxMs: 950, timeoutMs: 3000 } as const;
 
@@ -51,7 +53,13 @@ export const ATTACKS = {
   },
   rootGrip: { name: 'attack.rootGrip', type: 'forest', power: 9, gesture: HOLD, variance: STEADY },
   // Hayute, wind: quick, so a tap.
-  galeDash: { name: 'attack.galeDash', type: 'wind', power: 8, gesture: TAP, variance: LIVELY },
+  galeDash: {
+    name: 'attack.galeDash',
+    type: 'wind',
+    power: 8,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
   // Iwabe, rock: slow and stubborn, so a hold.
   rockShove: { name: 'attack.rockShove', type: 'rock', power: 8, gesture: HOLD, variance: STEADY },
   // The lost yokai, darkness.

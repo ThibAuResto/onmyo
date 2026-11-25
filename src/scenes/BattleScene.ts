@@ -1015,6 +1015,7 @@ export class BattleScene extends Phaser.Scene {
     frame(g, bar, WASHI_COLORS.ink, 1);
 
     const def = run.def;
+    // A rolled hold always has its bar; the fallback only guards an unrolled one.
     const span =
       def.kind === 'tap' ? def.durationMs : (def.barMs ?? def.maxMs * COMBAT_RULES.holdBarSpan);
     const from = def.kind === 'tap' ? def.targetMs - def.toleranceMs : def.minMs;

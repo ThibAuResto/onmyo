@@ -171,6 +171,20 @@ describe('combat data', () => {
     for (const g of taps) expect(g.targetMs + g.toleranceMs).toBeLessThan(g.durationMs);
   });
 
+  it('keeps every bar running forwards: tempo above 0, variance below 1', () => {
+    for (const species of Object.values(SPECIES)) {
+      const tempo = 'tempo' in species ? species.tempo : 1;
+      expect(tempo, species.name).toBeGreaterThan(0);
+    }
+    for (const [id, attack] of Object.entries(ATTACKS)) {
+      const variance = (attack as AttackDef).variance ?? { position: 0, speed: 0 };
+      for (const share of [variance.position, variance.speed]) {
+        expect(share, id).toBeGreaterThanOrEqual(0);
+        expect(share, id).toBeLessThan(1);
+      }
+    }
+  });
+
   it('leaves time to react to every gesture, however it is rolled', () => {
     // The draws at their extremes, in every order: speed first, then place.
     const ends = [0, 0.9999];
