@@ -7,7 +7,7 @@ import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
+import { pickSlot, SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -200,13 +200,18 @@ export class SaveMenuScene extends Phaser.Scene {
       case 'close':
         this.scene.stop();
         return;
-      case 'slot':
-        if (entry.slot === this.auto.saves.slot) this.show('save.here');
+      case 'slot': {
         // Any move takes the question back: the second confirm is on the same slot.
-        else if (this.auto.saves.locked === null || this.ask('leave')) {
+        const { slot, locked } = this.auto.saves;
+        const picked = pickSlot(entry.slot, slot, locked !== null, this.armed === 'leave');
+        if (picked === 'here') this.show('save.here');
+        else if (picked === 'ask') this.ask('leave');
+        else {
+          this.armed = null;
           this.run(() => this.switchTo(entry.slot));
         }
         return;
+      }
       case 'export':
         this.run(() => this.exportFile());
         return;
@@ -244,7 +249,7 @@ export class SaveMenuScene extends Phaser.Scene {
         // A refused file is the player's, not a bug: a warning is enough.
         if (error instanceof SaveError) {
           console.warn('Import refused:', error.message);
-          this.show('save.invalid');
+          this.show(error.fault === 'newer' ? 'save.invalidNewer' : 'save.invalid');
         } else {
           console.error(error);
           this.show('save.failed');

@@ -96,23 +96,30 @@ export class Saves<Save extends SaveData = SaveData> {
     this.lock = fault;
   }
 
+  /** What each slot holds, for the menu: quiet, the unreadable ones were logged when opened. */
   async slots(): Promise<SlotView<Save>[]> {
-    return Promise.all(SLOTS.map((slot) => readSlot(this.store, this.parse, slot)));
+    return Promise.all(SLOTS.map((slot) => readSlot(this.store, this.parse, slot, false)));
   }
 }
 
+/**
+ * Reads one slot. Any error of the parse marks the slot unreadable, a bug in a
+ * migration included: only the store's own failure rejects. Logs an
+ * unreadable slot when `warn` is set.
+ */
 async function readSlot<Save extends SaveData>(
   store: SaveStore,
   parse: SaveParser<Save>,
   slot: Slot,
+  warn = true,
 ): Promise<SlotView<Save>> {
   const raw = await store.get(slotKey(slot));
   if (raw === undefined) return { slot, save: null, fault: null };
   try {
     return { slot, save: parse(raw), fault: null };
   } catch (error) {
-    if (!(error instanceof SaveError)) throw error;
-    console.warn(`Save slot ${slot} cannot be read (${error.fault}):`, error.message);
-    return { slot, save: null, fault: error.fault };
+    const fault = error instanceof SaveError ? error.fault : 'damaged';
+    if (warn) console.warn(`Save slot ${slot} cannot be read (${fault}):`, error);
+    return { slot, save: null, fault };
   }
 }

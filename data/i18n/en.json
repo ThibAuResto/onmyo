@@ -244,6 +244,7 @@
     "close": "Close",
     "exported": "File exported.",
     "invalid": "Unreadable file: nothing changed.",
+    "invalidNewer": "File from a newer game: nothing changed.",
     "failed": "Saving failed.",
     "failing": "The last save failed.",
     "volatile": "Saving is blocked: lost on reload.",

@@ -73,6 +73,7 @@ describe('the save menu holds every text', () => {
       for (const key of [
         'exported',
         'invalid',
+        'invalidNewer',
         'failed',
         'eraseFailed',
         'here',

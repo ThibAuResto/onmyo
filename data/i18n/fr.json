@@ -244,6 +244,7 @@
     "close": "Fermer",
     "exported": "Fichier exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
+    "invalidNewer": "Fichier d'un jeu plus récent : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
     "failing": "La dernière sauvegarde a échoué.",
     "volatile": "Sauvegarde bloquée : perdue au rechargement.",

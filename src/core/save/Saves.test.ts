@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseSave, SAVE_VERSION, type SaveCatalog, type SaveData } from './saveFormat';
 import { MemoryStore } from './SaveStore';
 import { Saves, SlotLockedError } from './Saves';
@@ -88,6 +88,28 @@ describe('Saves', () => {
 
     await expect(saves.write(saveAt('outdoor'))).rejects.toThrow(SlotLockedError);
     expect(await store.get('slot-1')).toEqual(raw);
+  });
+
+  it('locks a slot whose parse fails on a bug, not only on a SaveError', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', saveAt('house'));
+    const broken = () => {
+      throw new TypeError('migration bug');
+    };
+    const saves = await Saves.open(store, broken);
+    expect(saves.locked).toBe('damaged');
+    expect((await saves.slots())[0]?.fault).toBe('damaged');
+  });
+
+  it('logs an unreadable slot when opened, not each time the menu lists it', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: 1, garbage: true });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const saves = await Saves.open(store, parse);
+    await saves.slots();
+    await saves.slots();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 
   it('leaves an empty or readable current slot open to writes', async () => {
