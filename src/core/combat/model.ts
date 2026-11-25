@@ -112,9 +112,14 @@ export interface CaptureRules {
     /** Trust per cast while the creature keeps more than `healthyShare` of its HP. */
     readonly healthyGain: number;
     readonly healthyShare: number;
+    /** A landed gesture multiplies the trust a cast earns (#58). */
+    readonly gestureFactor: number;
   };
-  /** Binding: holds at once, but only on a creature down to `maxHpShare` of its HP. */
-  readonly bind: { readonly maxHpShare: number };
+  /**
+   * Binding: holds at once, but only on a creature down to `maxHpShare` of its
+   * HP, or to `gestureHpShare` when the gesture landed (#58).
+   */
+  readonly bind: { readonly maxHpShare: number; readonly gestureHpShare: number };
   readonly outcome: Readonly<Record<CaptureMethod, CaptureOutcome>>;
 }
 

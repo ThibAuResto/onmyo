@@ -145,7 +145,11 @@ type Stage =
   | { kind: 'message'; lines: readonly Line[]; next: () => void }
   | { kind: 'menu' }
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
+  | { kind: 'cast'; method: CaptureMethod; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
+
+/** A stage that plays a gesture on the timing bar. */
+type GestureStage = Extract<Stage, { run: GestureRun }>;
 
 /** A type badge's texts: its kanji, in Shippori Mincho, and its name. */
 interface BadgeTexts {
@@ -426,7 +430,7 @@ export class BattleScene extends Phaser.Scene {
     this.relayout();
     // A gesture's clock starts once its bar shows: the slide hid it until now.
     const stage = this.stage;
-    if (next === target && (stage.kind === 'attack' || stage.kind === 'parry')) {
+    if (next === target && 'run' in stage) {
       stage.run = new GestureRun(stage.run.def, {
         startMs: this.now,
         heldAtStart: this.actions.isDown('confirm'),
@@ -453,7 +457,7 @@ export class BattleScene extends Phaser.Scene {
         const entry = this.entries[this.cursor];
         if (!confirm || entry === undefined) return;
         if (entry.kind === 'spell') {
-          if (this.battle.mayCapture) this.afterCast(this.battle.cast(entry.method));
+          if (this.battle.mayCapture) this.stage = this.castStage(entry.method);
           else this.forbidCast();
           return;
         }
@@ -478,6 +482,7 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
       case 'attack':
+      case 'cast':
       case 'parry': {
         const result = stage.run.update(this.now, this.actions.edges('confirm'));
         if (result !== null) stage.lingerMs += delta;
@@ -485,6 +490,7 @@ export class BattleScene extends Phaser.Scene {
         if (result === null) return;
         if (stage.lingerMs < LINGER_MS) return;
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
+        else if (stage.kind === 'cast') this.afterCast(this.battle.cast(stage.method, result));
         else this.afterHit(this.battle.resolveDefense(result));
       }
     }
@@ -525,6 +531,25 @@ export class BattleScene extends Phaser.Scene {
     if (foeRank === null) throw new Error('No capture spell in a duel');
     const line = forbiddenLine(this.battle.foe.species.name, foeRank, year);
     this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
+  }
+
+  /**
+   * A capture spell's gesture, before it takes effect (#58): it varies with
+   * the spell, its speed with the creature aimed at.
+   */
+  private castStage(method: CaptureMethod): GestureStage {
+    const { gesture, variance } = SPELLS[method];
+    const tune = { variance, tempo: this.battle.foe.species.tempo };
+    return {
+      kind: 'cast',
+      method,
+      // Drawn once here; the slide that shows the bar keeps it (#116).
+      run: new GestureRun(rollGesture(gesture, tune, Math.random, COMBAT_RULES.holdBarSpan), {
+        startMs: this.now,
+        heldAtStart: this.actions.isDown('confirm'),
+      }),
+      lingerMs: 0,
+    };
   }
 
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
@@ -762,13 +787,17 @@ export class BattleScene extends Phaser.Scene {
         this.drawMenu(g);
         break;
       case 'attack':
+      case 'cast':
       case 'parry': {
         // A landed gesture says so while its zone bursts (GAME_DESIGN.md §9.1).
         const landed = stage.run.result === 'success';
+        const gesture = `battle.gesture.${stage.run.def.kind}`;
         const instruction =
           stage.kind === 'attack'
-            ? t.t(landed ? 'battle.amplified' : `battle.gesture.${stage.run.def.kind}`)
-            : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.foe.species.name });
+            ? t.t(landed ? 'battle.amplified' : gesture)
+            : stage.kind === 'cast'
+              ? t.t(landed ? 'battle.strengthened' : gesture)
+              : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.foe.species.name });
         this.showMessage(instruction, layout.gesture.text);
         this.drawGesture(g, stage.run, stage.lingerMs);
       }

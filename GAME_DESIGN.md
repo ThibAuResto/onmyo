@@ -171,9 +171,10 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
 - **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'avait pas de cours, les deux sorts étaient disponibles d'office : les parties sauvegardées avant #60 les gardent. Le cours (#60, `data/lessons.ts`) est donné pour l'instant par Sensei Hoshi, sur la carte extérieure, une fois le shiki reçu ; la sauvegarde retient les sorts connus.
 
-**En combat (Jalon 0, réglages provisoires dans `data/combat/capture.ts`)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
-- *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours.
-- *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu.
+**En combat (réglages provisoires dans `data/combat/capture.ts`, #10 puis #58)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
+- *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours. Son geste est **maintenir puis relâcher**, le calme du lien : réussi, la confiance gagnée monte de moitié (×1,5) ; raté, le gain reste normal.
+- *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu. Son geste est un **appui au bon moment**, le sceau qui claque : réussi, le lien tient jusqu'à **40 % des PV** ; raté, la limite reste au tiers.
+- Le geste se joue avant l'effet du sort (#58). Il varie comme celui des attaques (§7) : chaque sort règle sa part d'aléa, et la vitesse suit l'espèce visée.
 - Une créature de **rang supérieur à l'année en cours** ne peut pas être capturée (§3.2, #153) : le sort est refusé avec un message du règlement, et on revient au menu sans perdre le tour.
 - La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
 
@@ -211,7 +212,7 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 | **CT** | **Parchemins** | Pas un sort : apprendre une attaque à une créature |
 | Objets de combat | **Sorts de soutien** | En combat, à la place d'une attaque : capture, soin, protection, sorts tactiques (§7) |
 
-- **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (détail dans #58).
+- **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (capture : §6).
 - **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
 - **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
 - **Pistes** : Révéler et Soin en année 2, Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).

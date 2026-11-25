@@ -219,13 +219,14 @@ export class Battle {
   }
 
   /**
-   * The player spends the turn on a capture spell (GAME_DESIGN.md §6). Taming
-   * adds trust, more on a healthy creature, and captures at the goal. Binding
-   * captures at once, but only a weakened creature. Otherwise the wild one strikes back.
+   * The player spends the turn on a capture spell (GAME_DESIGN.md §6), once its
+   * gesture is played: a landed one strengthens it (#58). Taming adds trust,
+   * more on a healthy creature, and captures at the goal. Binding captures at
+   * once, but only a weakened creature. Otherwise the wild one strikes back.
    * A duel's team is never captured, nor a creature ranked above the school
    * year: the scene checks `mayCapture` first.
    */
-  cast(method: CaptureMethod): Cast {
+  cast(method: CaptureMethod, gesture: GestureResult): Cast {
     this.expect('choose');
     const { capture, opponent, year } = this.setup;
     if (opponent.kind === 'duel') throw new Error('No capture in a duel');
@@ -236,9 +237,9 @@ export class Battle {
     let held: boolean;
     if (method === 'tame') {
       held = true;
-      this.trusted = Math.min(this.trustGoal, this.trusted + tameGain(hp, maxHp, capture));
+      this.trusted = Math.min(this.trustGoal, this.trusted + tameGain(hp, maxHp, capture, gesture));
     } else {
-      held = bindHolds(hp, maxHp, capture);
+      held = bindHolds(hp, maxHp, capture, gesture);
     }
     const done = method === 'tame' ? this.trusted >= this.trustGoal : held;
     if (done) {
