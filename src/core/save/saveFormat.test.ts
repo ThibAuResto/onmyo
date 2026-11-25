@@ -146,6 +146,20 @@ describe('parseSave', () => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
 
+  it('tells a save from a newer game apart from a damaged one', () => {
+    const faultOf = (raw: unknown): unknown => {
+      try {
+        parseSave(raw, CATALOG);
+      } catch (error) {
+        return error instanceof SaveError ? error.fault : error;
+      }
+      return null;
+    };
+    expect(faultOf({ ...VALID, version: SAVE_VERSION + 1 })).toBe('newer');
+    expect(faultOf({ ...VALID, morale: 'high' })).toBe('damaged');
+    expect(faultOf('{ oops')).toBe('damaged');
+  });
+
   it('reads a save from before the ceremony: no house, no shiki', () => {
     const before = { ...VALID, house: null, shiki: null };
     expect(parseSave(before, CATALOG)).toEqual(before);

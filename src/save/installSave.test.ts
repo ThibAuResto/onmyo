@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { installProgress, Progress, progressOf } from '../progress/installProgress';
 import { emitBattleEnd, emitZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
+import { SAVE_VERSION } from '../core/save/saveFormat';
 import { Saves } from '../core/save/Saves';
 import { parseGameSave } from './gameSave';
 import { autoSaveOf, installSave, openSaves, withTimeout } from './installSave';
@@ -43,9 +44,9 @@ describe('auto-save', () => {
     const put = store.put.bind(store);
     store.put = () => Promise.reject(new Error('quota'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(await auto.save()).toBe(false);
+    expect(await auto.save()).toBe('failed');
     store.put = put;
-    expect(await auto.save()).toBe(true);
+    expect(await auto.save()).toBe('saved');
   });
 
   it('warns the player while the last write failed, until one lands again', async () => {
@@ -88,7 +89,7 @@ describe('auto-save', () => {
     await auto.save();
     await auto.erase();
     emitZoneChange(game, { zone: 'house', spawn: 'entrance' });
-    expect(await auto.save()).toBe(false);
+    expect(await auto.save()).toBe('refused');
 
     const reloaded = await boot(store);
     expect(reloaded.auto.saves.loaded).toBeNull();
@@ -100,7 +101,7 @@ describe('auto-save', () => {
     store.delete = () => Promise.reject(new Error('blocked'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await auto.erase()).toBe(false);
-    expect(await auto.save()).toBe(true);
+    expect(await auto.save()).toBe('saved');
   });
 
   it('keeps a write asked while a failing erase was pending', async () => {
@@ -111,7 +112,45 @@ describe('auto-save', () => {
     const erased = auto.erase();
     const saved = auto.save();
     expect(await erased).toBe(false);
-    expect(await saved).toBe(true);
+    expect(await saved).toBe('saved');
+  });
+
+  it.each([
+    ['damaged', { version: 1, garbage: true }, 'save.lockedDamaged'],
+    ['newer', { version: SAVE_VERSION + 1 }, 'save.lockedNewer'],
+  ] as const)('never writes over a %s slot, and warns the player', async (_fault, raw, warning) => {
+    const store = new MemoryStore();
+    await store.put('slot-1', raw);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { game, auto } = await boot(store);
+    expect(auto.saves.loaded).toBeNull();
+    emitZoneChange(game, { zone: 'house', spawn: 'entrance' });
+    emitBattleEnd(game, { outcome: 'captured' });
+    expect(await auto.save()).toBe('refused');
+    expect(await store.get('slot-1')).toEqual(raw);
+    expect(auto.warning()).toBe(warning);
+  });
+
+  it('tells the world once, at boot, that the slot is locked', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: SAVE_VERSION + 1 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { auto } = await boot(store);
+    expect(auto.bootNotice()).toBe('save.lockedNewer');
+    expect(auto.bootNotice()).toBeNull();
+    expect((await boot(new MemoryStore())).auto.bootNotice()).toBeNull();
+  });
+
+  it('saves again once the locked slot is erased', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: 1, garbage: true });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { auto } = await boot(store);
+    expect(await auto.erase()).toBe(true);
+    expect(auto.saves.locked).toBeNull();
+    const reloaded = await boot(store);
+    expect(reloaded.auto.warning()).toBeNull();
+    expect(await reloaded.auto.save()).toBe('saved');
   });
 
   it('starts a new game at the start point: the ceremony, with no house yet', async () => {

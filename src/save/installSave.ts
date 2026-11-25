@@ -4,6 +4,7 @@ import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
 import { Saves } from '../core/save/Saves';
+import type { SaveFault } from '../core/save/saveFormat';
 import { parseGameSave, snapshotGame, type GamePlace, type GameSave } from './gameSave';
 import { IndexedDbStore } from './IndexedDbStore';
 
@@ -12,7 +13,20 @@ type GameSaves = Saves<GameSave>;
 const REGISTRY_KEY = 'save';
 
 /** Why the player's game may not be kept: a text key for the save menu's message line. */
-export type SaveWarning = 'save.volatile' | 'save.failing';
+export type SaveWarning =
+  'save.lockedDamaged' | 'save.lockedNewer' | 'save.volatile' | 'save.failing';
+
+/**
+ * What became of a write: written; failed (logged: the slot holds an older
+ * game); or refused on purpose, the slot being erased or locked on a save
+ * this game cannot read (#63), so nothing it held is lost.
+ */
+export type SaveOutcome = 'saved' | 'failed' | 'refused';
+
+const LOCK_WARNINGS: Readonly<Record<SaveFault, SaveWarning>> = {
+  damaged: 'save.lockedDamaged',
+  newer: 'save.lockedNewer',
+};
 
 export interface SaveOptions {
   /** True when the slots only live in this page (IndexedDB refused): a reload loses them. */
@@ -25,11 +39,13 @@ export interface SaveOptions {
  */
 export class AutoSave {
   /** Writes run one after the other, so the last one always lands last. */
-  private queue: Promise<boolean> = Promise.resolve(true);
+  private queue: Promise<unknown> = Promise.resolve();
   /** Set once the slot is erased: no write may fill it again before the reload. */
   private erased = false;
   /** Set while the last write failed: the slot holds an older game than the one played. */
   private failing = false;
+  /** Set once the world was told the slot is locked: the player hears it at boot only. */
+  private noticed = false;
 
   constructor(
     readonly saves: GameSaves,
@@ -42,8 +58,21 @@ export class AutoSave {
 
   /** What the player must be told about their saves, or null when all is well. */
   warning(): SaveWarning | null {
+    const lock = this.saves.locked;
+    if (lock !== null) return LOCK_WARNINGS[lock];
     if (this.volatile) return 'save.volatile';
     return this.failing ? 'save.failing' : null;
+  }
+
+  /**
+   * The warning the world shows at boot, by opening the save menu: the slot
+   * is locked, so nothing of this game is kept. Given once, then null.
+   */
+  bootNotice(): SaveWarning | null {
+    const lock = this.saves.locked;
+    if (this.noticed || lock === null) return null;
+    this.noticed = true;
+    return LOCK_WARNINGS[lock];
   }
 
   /** The game as it is now, ready to write or export. */
@@ -52,29 +81,30 @@ export class AutoSave {
   }
 
   /**
-   * Writes the game now. Resolves to true once written, false if the write
-   * failed: logged, not thrown, so play goes on; callers that must not lose
-   * the game (slot switch, export) check it.
+   * Writes the game now. A failed write is logged, not thrown, so play goes
+   * on; callers that must not lose the game (slot switch, export) check for
+   * 'failed'. A locked slot refuses the write and keeps what it holds.
    */
-  save(): Promise<boolean> {
+  save(): Promise<SaveOutcome> {
     const save = this.current();
     // Checked once the writes before have landed: an erase that failed lets it through.
-    this.queue = this.queue.then(() =>
-      this.erased
-        ? false
+    const outcome = this.queue.then((): SaveOutcome | Promise<SaveOutcome> =>
+      this.erased || this.saves.locked !== null
+        ? 'refused'
         : this.saves.write(save).then(
-            () => {
+            (): SaveOutcome => {
               this.failing = false;
-              return true;
+              return 'saved';
             },
-            (error: unknown) => {
+            (error: unknown): SaveOutcome => {
               console.error('Auto-save failed:', error);
               this.failing = true;
-              return false;
+              return 'failed';
             },
           ),
     );
-    return this.queue;
+    this.queue = outcome;
+    return outcome;
   }
 
   /**
@@ -84,7 +114,7 @@ export class AutoSave {
    */
   erase(): Promise<boolean> {
     this.erased = true;
-    this.queue = this.queue.then(() =>
+    const erased = this.queue.then(() =>
       this.saves.erase().then(
         () => true,
         (error: unknown) => {
@@ -94,7 +124,8 @@ export class AutoSave {
         },
       ),
     );
-    return this.queue;
+    this.queue = erased;
+    return erased;
   }
 }
 

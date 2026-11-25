@@ -13,7 +13,7 @@ import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { downloadText, pickTextFile } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
-import { SaveError, toFileText } from '../core/save/saveFormat';
+import { SaveError, toFileText, type SaveFault } from '../core/save/saveFormat';
 import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
 import { showText, tint } from './pixelText';
@@ -46,6 +46,11 @@ const QUESTIONS: Readonly<Record<Risky, string>> = {
   erase: 'save.eraseConfirm',
 };
 const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
+/** A slot that cannot be read says why: damaged, or from a newer game (#63). */
+const FAULT_DETAILS: Readonly<Record<SaveFault, string>> = {
+  damaged: 'save.damaged',
+  newer: 'save.newer',
+};
 
 type Entry = { kind: 'slot'; slot: Slot } | { kind: SaveButton };
 
@@ -245,14 +250,14 @@ export class SaveMenuScene extends Phaser.Scene {
   /** Saves the current game, then plays the other slot from a fresh page. */
   private async switchTo(slot: Slot): Promise<void> {
     // Never leave a slot whose latest play could not be written.
-    if (!(await this.auto.save())) throw new Error('Save failed: slot not switched');
+    if ((await this.auto.save()) === 'failed') throw new Error('Save failed: slot not switched');
     await this.auto.saves.choose(slot);
     this.leaving = true;
     window.location.reload();
   }
 
   private async exportFile(): Promise<void> {
-    if (!(await this.auto.save())) throw new Error('Save failed: nothing exported');
+    if ((await this.auto.save()) === 'failed') throw new Error('Save failed: nothing exported');
     const save = this.auto.current();
     const day = save.savedAt.slice(0, 10);
     downloadText(`onmyo-slot${this.auto.saves.slot}-${day}.json`, toFileText(save));
@@ -267,7 +272,7 @@ export class SaveMenuScene extends Phaser.Scene {
       this.disarm();
       return;
     }
-    await this.auto.saves.write(gameSaveFromFile(text));
+    await this.auto.saves.replace(gameSaveFromFile(text));
     this.leaving = true;
     window.location.reload();
   }
@@ -362,7 +367,7 @@ export class SaveMenuScene extends Phaser.Scene {
     const t = this.texts;
     const view = this.slots.find((s) => s.slot === slot);
     if (view === undefined) return { text: '', color: INK };
-    if (view.damaged) return { text: t.t('save.damaged'), color: DAMAGED };
+    if (view.fault !== null) return { text: t.t(FAULT_DETAILS[view.fault]), color: DAMAGED };
     if (view.save === null) return { text: t.t('save.empty'), color: STONE };
     return { text: t.t('save.creatures', { count: view.save.bonds.length }), color: INK };
   }

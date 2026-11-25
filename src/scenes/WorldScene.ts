@@ -338,8 +338,11 @@ export class WorldScene extends Phaser.Scene {
     if (zone === CEREMONY.zone && progress.house === null) {
       const marks = parseMarks(objectsOf(map, 'ceremony'), TILE);
       this.ceremony = new ShrineCeremony(this.ceremonyStage(), marks, progress, dayClockOf(this));
-      this.ceremony.start();
     }
+    // A slot this game cannot read is never written over (#63): the player
+    // hears it first, on the save menu, then the ceremony starts once it closes.
+    if (autoSaveOf(this).bootNotice() !== null) this.openSaveMenu(() => this.ceremony?.start());
+    else this.ceremony?.start();
   }
 
   override update(_time: number, delta: number): void {
@@ -455,12 +458,13 @@ export class WorldScene extends Phaser.Scene {
     void this.say({ id: npc.dialogue }).then(() => this.release('talking'));
   }
 
-  /** Opens the save menu over the world; the player waits until it closes. */
-  private openSaveMenu(): void {
+  /** Opens the save menu over the world; the player waits until it closes, then `after` runs. */
+  private openSaveMenu(after?: () => void): void {
     this.hold = 'menu';
-    this.scene
-      .get(SAVE_MENU_SCENE)
-      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release('menu'));
+    this.scene.get(SAVE_MENU_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.release('menu');
+      after?.();
+    });
     this.scene.launch(SAVE_MENU_SCENE);
   }
 

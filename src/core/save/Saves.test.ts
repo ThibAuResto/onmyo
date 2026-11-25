@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseSave, SAVE_VERSION, type SaveCatalog, type SaveData } from './saveFormat';
 import { MemoryStore } from './SaveStore';
-import { Saves } from './Saves';
+import { Saves, SlotLockedError } from './Saves';
 
 type Zone = 'outdoor' | 'house';
 
@@ -71,7 +71,64 @@ describe('Saves', () => {
     const saves = await Saves.open(store, parse);
     expect(saves.slot).toBe(2);
     expect(saves.loaded).toBeNull();
-    expect((await saves.slots())[1]).toEqual({ slot: 2, save: null, damaged: true });
+    expect((await saves.slots())[1]).toEqual({ slot: 2, save: null, fault: 'damaged' });
+  });
+
+  it.each([
+    ['damaged', { version: 1, garbage: true }],
+    ['damaged', '{ oops'],
+    ['damaged', null],
+    ['newer', { ...saveAt('house'), version: SAVE_VERSION + 1 }],
+  ] as const)('locks a %s current slot: no write replaces it (%j)', async (fault, raw) => {
+    const store = new MemoryStore();
+    await store.put('slot-1', raw);
+    const saves = await Saves.open(store, parse);
+    expect(saves.locked).toBe(fault);
+    expect((await saves.slots())[0]?.fault).toBe(fault);
+
+    await expect(saves.write(saveAt('outdoor'))).rejects.toThrow(SlotLockedError);
+    expect(await store.get('slot-1')).toEqual(raw);
+  });
+
+  it('leaves an empty or readable current slot open to writes', async () => {
+    const store = new MemoryStore();
+    expect((await Saves.open(store, parse)).locked).toBeNull();
+    await store.put('slot-1', saveAt('house'));
+    const saves = await Saves.open(store, parse);
+    expect(saves.locked).toBeNull();
+    await saves.write(saveAt('outdoor'));
+    expect((await Saves.open(store, parse)).loaded?.place.zone).toBe('outdoor');
+  });
+
+  it('replaces a locked slot with a game the player chose, and unlocks it', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: SAVE_VERSION + 1 });
+    const saves = await Saves.open(store, parse);
+    await saves.replace(saveAt('house'));
+    expect(saves.locked).toBeNull();
+    await saves.write(saveAt('outdoor'));
+    expect((await Saves.open(store, parse)).loaded?.place.zone).toBe('outdoor');
+  });
+
+  it('unlocks a damaged slot once it is emptied', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: 1, garbage: true });
+    const saves = await Saves.open(store, parse);
+    await saves.erase();
+    expect(saves.locked).toBeNull();
+    await saves.write(saveAt('house'));
+    expect((await Saves.open(store, parse)).loaded?.place.zone).toBe('house');
+  });
+
+  it('locks or unlocks as the chosen slot reads', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: 1, garbage: true });
+    await store.put('slot-3', { version: SAVE_VERSION + 1 });
+    const saves = await Saves.open(store, parse);
+    await saves.choose(2);
+    expect(saves.locked).toBeNull();
+    await saves.choose(3);
+    expect(saves.locked).toBe('newer');
   });
 
   it('empties the current slot: a reload starts a new game there', async () => {
@@ -84,7 +141,7 @@ describe('Saves', () => {
     const reloaded = await Saves.open(store, parse);
     expect(reloaded.slot).toBe(2);
     expect(reloaded.loaded).toBeNull();
-    expect((await reloaded.slots())[1]).toEqual({ slot: 2, save: null, damaged: false });
+    expect((await reloaded.slots())[1]).toEqual({ slot: 2, save: null, fault: null });
   });
 
   it('empties a damaged slot, leaving the others alone', async () => {
@@ -96,10 +153,10 @@ describe('Saves', () => {
     await saves.erase();
 
     const slots = await saves.slots();
-    expect(slots.map((s) => [s.save?.place.zone ?? null, s.damaged])).toEqual([
-      ['outdoor', false],
-      [null, false],
-      [null, false],
+    expect(slots.map((s) => [s.save?.place.zone ?? null, s.fault])).toEqual([
+      ['outdoor', null],
+      [null, null],
+      [null, null],
     ]);
   });
 
