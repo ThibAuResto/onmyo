@@ -76,9 +76,21 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
 
 Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
 
+### Le climax (décidé le 2026-11-25, #176)
+- **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes sorts et les mêmes gestes. La règle des rangs (§3.2) ne vise que la capture : elle reste entière.
+- **Apaiser** (Nagomi) : une jauge de calme monte, plus vite s'il est en forme. Pleine, il repart de lui-même.
+- **Refouler** (Fuin) : le sort ne tient que sous un seuil de PV, sinon le tour est perdu. Il est renvoyé sous le sceau.
+- **Réglages** à part, en données, plus durs qu'au rang 1, provisoires.
+- **Plancher à 1 PV** : les attaques l'affaiblissent sans le faire fuir. Seul un sort conclut le combat, donc un choix.
+- **Seul le sort qui conclut compte.** Le choix pèse plus qu'une capture sur la morale (chiffre en données, provisoire).
+- **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
+- **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Il ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
+- **L'examen** : le climax en devient une condition. Tant qu'il manque, l'examinateur dit qu'une chose rôde encore.
+- **La mise en scène** (lieu, pleine lune, dialogues) se décide avec l'issue de code du climax.
+
 ### L'examen et la mini-conclusion (décidés le 2026-11-25, #118)
 - **L'examinateur** : le prof de capture. Pour l'instant, c'est Sensei Hoshi.
-- **La condition** : tous les cours de l'année suivis, et toutes les espèces sauvages de l'année capturées (en année 1 : Hayute et Iwabe). Elle se lit dans les données : chaque cours ou espèce ajouté à l'année l'allonge. Le duel n'y entre pas. Le climax s'y ajoutera quand il existera (#176).
+- **La condition** : tous les cours de l'année suivis, et toutes les espèces sauvages de l'année capturées (en année 1 : Hayute et Iwabe). Elle se lit dans les données : chaque cours ou espèce ajouté à l'année l'allonge. Le duel n'y entre pas. Le climax en fera partie dès qu'il existera (#176, ci-dessus).
 - **Pas prêt** : l'examinateur dit ce qui manque, une phrase par manque.
 - **Prêt** : il prévient qu'après l'examen, on quitte l'année. Le joueur répond « oui » ou « pas maintenant ».
 - **L'épreuve** : il lâche une créature de rang 1, prévue en données. Le joueur doit l'apprivoiser ou la lier : les deux sorts réussissent l'examen. C'est un exercice : la capture ne fait pas bouger la morale (§6). La créature lui revient, elle n'entre pas dans l'équipe.
