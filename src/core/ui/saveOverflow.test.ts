@@ -54,6 +54,7 @@ describe('the save menu holds every text', () => {
       const details = [
         t.t('save.empty'),
         t.t('save.damaged'),
+        t.t('save.newer'),
         ...CREATURE_COUNTS.map((count) => t.t('save.creatures', { count })),
       ];
       for (const text of details)
@@ -72,15 +73,18 @@ describe('the save menu holds every text', () => {
       for (const key of [
         'exported',
         'invalid',
+        'invalidNewer',
         'failed',
         'eraseFailed',
         'here',
         'failing',
         'volatile',
+        'lockedDamaged',
+        'lockedNewer',
       ]) {
         expectOneLine(t.t(`save.${key}`), font, size, message.width);
       }
-      for (const key of ['importConfirm', 'eraseConfirm']) {
+      for (const key of ['importConfirm', 'eraseConfirm', 'leaveConfirm']) {
         expectOneLine(t.t(`save.${key}`), font, size, marked.width);
       }
     });

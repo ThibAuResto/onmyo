@@ -93,9 +93,19 @@ export interface SavedState<
   readonly wilds: readonly SavedWild<Zone, Species>[];
 }
 
+/** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
+export type SaveFault = 'damaged' | 'newer';
+
 /** A save that cannot be read: corrupt, tampered with, or from a newer game. */
 export class SaveError extends Error {
   override readonly name = 'SaveError';
+
+  constructor(
+    message: string,
+    readonly fault: SaveFault = 'damaged',
+  ) {
+    super(message);
+  }
 }
 
 type Raw = Record<string, unknown>;
@@ -167,7 +177,9 @@ export function parseSave<
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new SaveError('A save has a version');
   }
-  if (version > SAVE_VERSION) throw new SaveError(`Save version ${version} is from a newer game`);
+  if (version > SAVE_VERSION) {
+    throw new SaveError(`Save version ${version} is from a newer game`, 'newer');
+  }
   const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
   const { savedAt, place, morale, bonds, house, shiki, duels, spells, wilds } = save;

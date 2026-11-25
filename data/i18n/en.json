@@ -235,6 +235,7 @@
     "slot": "Slot {{n}}",
     "empty": "empty",
     "damaged": "unreadable",
+    "newer": "newer game",
     "creatures_one": "{{count}} creature",
     "creatures_other": "{{count}} creatures",
     "export": "Export",
@@ -243,13 +244,17 @@
     "close": "Close",
     "exported": "File exported.",
     "invalid": "Unreadable file: nothing changed.",
+    "invalidNewer": "File from a newer game: nothing changed.",
     "failed": "Saving failed.",
     "failing": "The last save failed.",
     "volatile": "Saving is blocked: lost on reload.",
+    "lockedDamaged": "Unreadable slot: nothing is saved.",
+    "lockedNewer": "Game from a newer version: nothing is saved.",
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
-    "eraseConfirm": "Delete this game? Confirm again."
+    "eraseConfirm": "Delete this game? Confirm again.",
+    "leaveConfirm": "This game is not saved. Leave it?"
   },
   "duel": {
     "accept": "I accept.",

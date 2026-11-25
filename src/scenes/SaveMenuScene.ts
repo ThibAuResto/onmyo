@@ -7,13 +7,13 @@ import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
+import { pickSlot, SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { downloadText, pickTextFile } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
-import { SaveError, toFileText } from '../core/save/saveFormat';
+import { SaveError, toFileText, type SaveFault } from '../core/save/saveFormat';
 import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
 import { showText, tint } from './pixelText';
@@ -38,14 +38,23 @@ const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 const STONE = cssColor(WASHI_COLORS.stone);
 const DAMAGED = cssColor(WASHI_COLORS.damaged);
 
-/** The buttons that ask first: a first confirm asks, a second one acts. */
-type Risky = 'import' | 'erase';
+/**
+ * The actions that ask first: a first confirm asks, a second one acts.
+ * `leave` is another slot picked from a locked one: this game was never saved (#63).
+ */
+type Risky = 'import' | 'erase' | 'leave';
 /** Each one's question: the message line marks it with a diamond. */
 const QUESTIONS: Readonly<Record<Risky, string>> = {
   import: 'save.importConfirm',
   erase: 'save.eraseConfirm',
+  leave: 'save.leaveConfirm',
 };
 const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
+/** A slot that cannot be read says why: damaged, or from a newer game (#63). */
+const FAULT_DETAILS: Readonly<Record<SaveFault, string>> = {
+  damaged: 'save.damaged',
+  newer: 'save.newer',
+};
 
 type Entry = { kind: 'slot'; slot: Slot } | { kind: SaveButton };
 
@@ -191,10 +200,18 @@ export class SaveMenuScene extends Phaser.Scene {
       case 'close':
         this.scene.stop();
         return;
-      case 'slot':
-        if (entry.slot === this.auto.saves.slot) this.show('save.here');
-        else this.run(() => this.switchTo(entry.slot));
+      case 'slot': {
+        // Any move takes the question back: the second confirm is on the same slot.
+        const { slot, locked } = this.auto.saves;
+        const picked = pickSlot(entry.slot, slot, locked !== null, this.armed === 'leave');
+        if (picked === 'here') this.show('save.here');
+        else if (picked === 'ask') this.ask('leave');
+        else {
+          this.armed = null;
+          this.run(() => this.switchTo(entry.slot));
+        }
         return;
+      }
       case 'export':
         this.run(() => this.exportFile());
         return;
@@ -232,7 +249,7 @@ export class SaveMenuScene extends Phaser.Scene {
         // A refused file is the player's, not a bug: a warning is enough.
         if (error instanceof SaveError) {
           console.warn('Import refused:', error.message);
-          this.show('save.invalid');
+          this.show(error.fault === 'newer' ? 'save.invalidNewer' : 'save.invalid');
         } else {
           console.error(error);
           this.show('save.failed');
@@ -245,17 +262,19 @@ export class SaveMenuScene extends Phaser.Scene {
   /** Saves the current game, then plays the other slot from a fresh page. */
   private async switchTo(slot: Slot): Promise<void> {
     // Never leave a slot whose latest play could not be written.
-    if (!(await this.auto.save())) throw new Error('Save failed: slot not switched');
+    if ((await this.auto.save()) === 'failed') throw new Error('Save failed: slot not switched');
     await this.auto.saves.choose(slot);
     this.leaving = true;
     window.location.reload();
   }
 
   private async exportFile(): Promise<void> {
-    if (!(await this.auto.save())) throw new Error('Save failed: nothing exported');
+    if ((await this.auto.save()) === 'failed') throw new Error('Save failed: nothing exported');
     const save = this.auto.current();
     const day = save.savedAt.slice(0, 10);
-    downloadText(`onmyo-slot${this.auto.saves.slot}-${day}.json`, toFileText(save));
+    // From a locked slot, the file holds the game played, not the unreadable one kept there.
+    const from = this.auto.saves.locked === null ? `slot${this.auto.saves.slot}` : 'new-game';
+    downloadText(`onmyo-${from}-${day}.json`, toFileText(save));
     this.show('save.exported');
   }
 
@@ -267,7 +286,7 @@ export class SaveMenuScene extends Phaser.Scene {
       this.disarm();
       return;
     }
-    await this.auto.saves.write(gameSaveFromFile(text));
+    await this.auto.replace(gameSaveFromFile(text));
     this.leaving = true;
     window.location.reload();
   }
@@ -362,7 +381,7 @@ export class SaveMenuScene extends Phaser.Scene {
     const t = this.texts;
     const view = this.slots.find((s) => s.slot === slot);
     if (view === undefined) return { text: '', color: INK };
-    if (view.damaged) return { text: t.t('save.damaged'), color: DAMAGED };
+    if (view.fault !== null) return { text: t.t(FAULT_DETAILS[view.fault]), color: DAMAGED };
     if (view.save === null) return { text: t.t('save.empty'), color: STONE };
     return { text: t.t('save.creatures', { count: view.save.bonds.length }), color: INK };
   }

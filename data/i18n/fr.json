@@ -235,6 +235,7 @@
     "slot": "Emplacement {{n}}",
     "empty": "vide",
     "damaged": "illisible",
+    "newer": "jeu plus récent",
     "creatures_one": "{{count}} créature",
     "creatures_other": "{{count}} créatures",
     "export": "Exporter",
@@ -243,13 +244,17 @@
     "close": "Fermer",
     "exported": "Fichier exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
+    "invalidNewer": "Fichier d'un jeu plus récent : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
     "failing": "La dernière sauvegarde a échoué.",
     "volatile": "Sauvegarde bloquée : perdue au rechargement.",
+    "lockedDamaged": "Emplacement illisible : rien n'est sauvegardé.",
+    "lockedNewer": "Partie d'un jeu plus récent : rien n'est sauvegardé.",
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
-    "eraseConfirm": "Supprimer cette partie ? Valide encore."
+    "eraseConfirm": "Supprimer cette partie ? Valide encore.",
+    "leaveConfirm": "Partie non sauvegardée. La quitter ?"
   },
   "duel": {
     "accept": "J'accepte.",

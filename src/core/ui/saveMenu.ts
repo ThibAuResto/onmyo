@@ -1,5 +1,5 @@
 import { PANEL, SAVE_PANEL } from '../../../data/ui/washi';
-import { SLOTS } from '../save/Saves';
+import { SLOTS, type Slot } from '../save/Saves';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
@@ -143,4 +143,16 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
 /** A 1 px line across the panel, inside its border, at `y`. */
 function line(panel: UiRect, y: number): UiRect {
   return { x: panel.x + PANEL.border, y, width: panel.width - 2 * PANEL.border, height: 1 };
+}
+
+/** What a confirm on a slot does: says it is the one played, asks first, or switches. */
+export type SlotPick = 'here' | 'ask' | 'switch';
+
+/**
+ * A confirm on `slot`. Leaving a locked slot drops a game that was never
+ * saved (#63): the first confirm asks, the second one (`asked`) switches.
+ */
+export function pickSlot(slot: Slot, current: Slot, locked: boolean, asked: boolean): SlotPick {
+  if (slot === current) return 'here';
+  return locked && !asked ? 'ask' : 'switch';
 }
