@@ -285,7 +285,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - Après un coup, le message dit « L'attaque porte bien ! » ou « L'attaque porte mal. » (EN « A telling blow! », « A glancing blow. »), des formules à nous (§2).
   - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
-  - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » ou « Paré ! ». Un geste raté ne clignote pas.
+  - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
 
 **Sauvegarde**
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
