@@ -186,6 +186,8 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - **Les créatures combattent.** Leurs attaques sont leurs capacités naturelles.
 - **En attaque**, chaque capacité a un **mini-geste au clavier** une fois choisie : appui au bon moment, courte séquence de touches, ou maintenir puis relâcher. Réussi, il **amplifie** l'attaque.
 - **Les gestes varient** : la position de la zone à viser et la vitesse de la barre changent selon la créature et l'attaque, avec une part d'aléa (bilan du Jalon 0, #116). Au Jalon 0, elles sont fixes.
+  - Chaque attaque règle sa part d'aléa, et chaque espèce sa vitesse. La parade varie aussi, selon l'attaque et l'espèce d'en face.
+  - Une barre plus rapide ne rend pas le geste plus dur : la marge reste la même en millisecondes, seule la sensation change.
 - **En défense**, un appui bien timé **réduit les dégâts**.
 - **Contre une créature sauvage, le but est la capture, pas le KO** : à 0 PV, elle fuit (§6).
 - **Le sorcier** peut utiliser son tour pour lancer un **sort de soutien** au lieu d'une attaque, comme un objet dans Pokémon :

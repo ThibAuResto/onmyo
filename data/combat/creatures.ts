@@ -6,8 +6,19 @@ type Attack = AttackDef & { readonly type: TypeId };
 
 /** A sweep with the target near its end: the common tap. */
 const TAP = { kind: 'tap', durationMs: 1200, targetMs: 900, toleranceMs: 90 } as const;
+/** The same sweep, its target earlier: room for a quick creature's faster bar. */
+const QUICK_TAP = { ...TAP, targetMs: 800 } as const;
 /** A hold of about 0.8 s: the common hold. */
 const HOLD = { kind: 'hold', minMs: 700, maxMs: 950, timeoutMs: 3000 } as const;
+
+/**
+ * How much each gesture changes from one play to the next (#116): the zone
+ * moves by up to this share of the bar, the bar runs this much faster or slower.
+ */
+const STEADY = { position: 0.1, speed: 0.1 } as const;
+const LIVELY = { position: 0.15, speed: 0.15 } as const;
+/** The lost yokai: its bar runs wilder. */
+const WILD = { position: 0.15, speed: 0.2 } as const;
 
 /**
  * Every attack, by id (#114). Each species strikes with its own type. Tuning is
@@ -15,26 +26,51 @@ const HOLD = { kind: 'hold', minMs: 700, maxMs: 950, timeoutMs: 3000 } as const;
  */
 export const ATTACKS = {
   // Aobi, fire.
-  wispDance: { name: 'attack.wispDance', type: 'fire', power: 10, gesture: TAP },
-  cinderLeap: { name: 'attack.cinderLeap', type: 'fire', power: 9, gesture: HOLD },
+  wispDance: { name: 'attack.wispDance', type: 'fire', power: 10, gesture: TAP, variance: LIVELY },
+  cinderLeap: {
+    name: 'attack.cinderLeap',
+    type: 'fire',
+    power: 9,
+    gesture: HOLD,
+    variance: STEADY,
+  },
   // Kawaro, water.
-  waterJet: { name: 'attack.waterJet', type: 'water', power: 10, gesture: TAP },
-  flashFlood: { name: 'attack.flashFlood', type: 'water', power: 9, gesture: HOLD },
+  waterJet: { name: 'attack.waterJet', type: 'water', power: 10, gesture: TAP, variance: LIVELY },
+  flashFlood: {
+    name: 'attack.flashFlood',
+    type: 'water',
+    power: 9,
+    gesture: HOLD,
+    variance: STEADY,
+  },
   // Takoro, forest.
   bambooLash: {
     name: 'attack.bambooLash',
     type: 'forest',
     power: 10,
     gesture: { kind: 'tap', durationMs: 1000, targetMs: 700, toleranceMs: 90 },
+    variance: LIVELY,
   },
-  rootGrip: { name: 'attack.rootGrip', type: 'forest', power: 9, gesture: HOLD },
+  rootGrip: { name: 'attack.rootGrip', type: 'forest', power: 9, gesture: HOLD, variance: STEADY },
   // Hayute, wind: quick, so a tap.
-  galeDash: { name: 'attack.galeDash', type: 'wind', power: 8, gesture: TAP },
+  galeDash: {
+    name: 'attack.galeDash',
+    type: 'wind',
+    power: 8,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
   // Iwabe, rock: slow and stubborn, so a hold.
-  rockShove: { name: 'attack.rockShove', type: 'rock', power: 8, gesture: HOLD },
+  rockShove: { name: 'attack.rockShove', type: 'rock', power: 8, gesture: HOLD, variance: STEADY },
   // The lost yokai, darkness.
-  nightCry: { name: 'attack.nightCry', type: 'darkness', power: 12, gesture: TAP },
-  blackCloud: { name: 'attack.blackCloud', type: 'darkness', power: 14, gesture: HOLD },
+  nightCry: { name: 'attack.nightCry', type: 'darkness', power: 12, gesture: TAP, variance: WILD },
+  blackCloud: {
+    name: 'attack.blackCloud',
+    type: 'darkness',
+    power: 14,
+    gesture: HOLD,
+    variance: WILD,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -96,6 +132,7 @@ export const SPECIES = {
     attack: 7,
     defense: 7,
     attacks: ['galeDash'],
+    tempo: 1.2,
   },
   /** Rock, rank 1: the wall on the road, after the nurikabe. Slow, sturdy. */
   iwabe: {
@@ -107,6 +144,7 @@ export const SPECIES = {
     attack: 6,
     defense: 10,
     attacks: ['rockShove'],
+    tempo: 0.85,
   },
   /**
    * The lost yokai, the climax of year 1: a nue. Rank 5, far above year 1, so it
@@ -121,6 +159,7 @@ export const SPECIES = {
     attack: 16,
     defense: 14,
     attacks: ['nightCry', 'blackCloud'],
+    tempo: 1.1,
   },
 } as const satisfies Record<string, Species>;
 
@@ -137,5 +176,6 @@ export const COMBAT_RULES: CombatRules = {
   strong: 1.5,
   weak: 2 / 3,
   spread: 0.15,
-  parryGesture: { kind: 'tap', durationMs: 1400, targetMs: 1000, toleranceMs: 110 },
+  parryGesture: { kind: 'tap', durationMs: 1400, targetMs: 900, toleranceMs: 110 },
+  holdBarSpan: 1.3,
 };

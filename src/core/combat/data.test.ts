@@ -7,6 +7,11 @@ import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
 import { ATTACK_SLOTS } from '../ui/battleMenu';
 import { damage, effectiveness } from './damage';
+import { rollGesture } from './gestureRoll';
+import type { AttackDef } from './model';
+
+/** The least time between a gesture's start and its zone, so a player can react. */
+const REACTION_MS = 300;
 
 const isType = (id: string): boolean => Object.hasOwn(TYPES, id);
 const houseSpecies = () => Object.values(SPECIES).filter((s) => s.origin.kind === 'house');
@@ -164,5 +169,48 @@ describe('combat data', () => {
       ...Object.values(ATTACKS).map((a) => a.gesture),
     ].flatMap((g) => (g.kind === 'tap' ? [g] : []));
     for (const g of taps) expect(g.targetMs + g.toleranceMs).toBeLessThan(g.durationMs);
+  });
+
+  it('keeps every bar running forwards: tempo above 0, variance below 1', () => {
+    for (const species of Object.values(SPECIES)) {
+      const tempo = 'tempo' in species ? species.tempo : 1;
+      expect(tempo, species.name).toBeGreaterThan(0);
+    }
+    for (const [id, attack] of Object.entries(ATTACKS)) {
+      const variance = (attack as AttackDef).variance ?? { position: 0, speed: 0 };
+      for (const share of [variance.position, variance.speed]) {
+        expect(share, id).toBeGreaterThanOrEqual(0);
+        expect(share, id).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('leaves time to react to every gesture, however it is rolled', () => {
+    // The draws at their extremes, in every order: speed first, then place.
+    const ends = [0, 0.9999];
+    const draws = ends.flatMap((speed) => ends.map((place) => [speed, place]));
+    for (const species of Object.values(SPECIES)) {
+      for (const id of species.attacks) {
+        const attack: AttackDef = ATTACKS[id];
+        const tune = { variance: attack.variance, tempo: 'tempo' in species ? species.tempo : 1 };
+        // Its own attack, and the parry against it.
+        for (const base of [attack.gesture, COMBAT_RULES.parryGesture]) {
+          for (const [speed = 0, place = 0] of draws) {
+            const values = [speed, place];
+            const random = () => values.shift() ?? 0;
+            const g = rollGesture(base, tune, random, COMBAT_RULES.holdBarSpan);
+            if (g.kind === 'tap') {
+              expect(g.targetMs - g.toleranceMs, `${id}`).toBeGreaterThanOrEqual(REACTION_MS);
+              // Strictly inside: a zone flush with the end was cut short by the clamp.
+              expect(g.targetMs + g.toleranceMs, `${id}`).toBeLessThan(g.durationMs);
+            } else {
+              expect(g.minMs, `${id}`).toBeGreaterThanOrEqual(REACTION_MS);
+              expect(g.maxMs, `${id}`).toBeLessThan(g.timeoutMs);
+              expect(g.maxMs, `${id}`).toBeLessThan(g.barMs ?? 0);
+            }
+          }
+        }
+      }
+    }
   });
 });
