@@ -21,6 +21,10 @@ describe('the exams', () => {
     expect(examRequired(1)).toEqual({ lessons: ['captureYear1'], species: ['hayute', 'iwabe'] });
   });
 
+  it('never ask to catch the lost yokai, a story creature of rank 5', () => {
+    expect(examRequired(5).species).not.toContain('kuromoya');
+  });
+
   it('set loose a wild creature the school lets the player capture that year', () => {
     for (const id of EXAM_IDS) {
       const { creature, year } = EXAMS[id];

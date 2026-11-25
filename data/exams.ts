@@ -76,11 +76,17 @@ export function examOf(zone: ZoneKey, npc: string): ExamId | null {
   return EXAM_IDS.find((id) => EXAMS[id].zone === zone && EXAMS[id].npc === npc) ?? null;
 }
 
+/**
+ * Wild species no exam asks to catch: story creatures met to soothe or push
+ * back, not to capture. Kuromoya, the lost yokai of year 1's climax (docs/story.md).
+ */
+const STORY_ONLY: ReadonlySet<SpeciesId> = new Set(['kuromoya']);
+
 /** What a year's exam asks for: every lesson of that year, every wild species of its rank. */
 export function examRequired(year: number): ExamRequired<LessonId, SpeciesId> {
   return {
     lessons: LESSON_IDS.filter((id) => LESSONS[id].year === year),
-    species: wildOfRank(SPECIES, year),
+    species: wildOfRank(SPECIES, year).filter((id) => !STORY_ONLY.has(id)),
   };
 }
 

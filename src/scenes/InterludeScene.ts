@@ -27,6 +27,8 @@ export class InterludeScene extends Phaser.Scene {
   private words!: Phaser.GameObjects.Text;
   private fade: Phaser.Tweens.Tween | null = null;
   private next = 0;
+  /** The game frame the last words were shown on: a confirm that same frame skips nothing. */
+  private shownOn = -1;
 
   constructor() {
     super(INTERLUDE_SCENE);
@@ -65,7 +67,10 @@ export class InterludeScene extends Phaser.Scene {
 
   override update(): void {
     // Confirm skips the words on screen: the player is not left waiting on black.
-    if (this.actions.justPressed('confirm')) this.showNext();
+    // Not on the frame a fade just moved on by itself: that line would never show.
+    if (this.actions.justPressed('confirm') && this.shownOn !== this.game.loop.frame) {
+      this.showNext();
+    }
   }
 
   /** Fades the next words in, holds them, then fades them out; after the last, stops. */
@@ -79,6 +84,7 @@ export class InterludeScene extends Phaser.Scene {
       return;
     }
     this.next += 1;
+    this.shownOn = this.game.loop.frame;
     this.words.setText(textsOf(this).t(key));
     this.fade = this.tweens.add({
       targets: this.words,
