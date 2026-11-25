@@ -176,6 +176,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu. Son geste est un **appui au bon moment**, le sceau qui claque : réussi, le lien tient jusqu'à **40 % des PV** ; raté, la limite reste au tiers.
 - Le geste se joue avant l'effet du sort (#58). Il varie comme celui des attaques (§7) : chaque sort règle sa part d'aléa, et la vitesse suit l'espèce visée.
 - Une créature de **rang supérieur à l'année en cours** ne peut pas être capturée (§3.2, #153) : le sort est refusé avec un message du règlement, et on revient au menu sans perdre le tour.
+- **Le yōkai égaré ne se capture pas, il s'affronte** (décidé le 2026-11-25, #176, détail : [`docs/story.md`](docs/story.md)). Au climax de l'année 1, c'est une **rencontre scénarisée** : un vrai combat, hors de la capture, donc hors de la règle des rangs. Nagomi l'**apaise**, Fuin le **refoule**. Aucun lien : il n'entre pas dans l'équipe. Le choix est une **décision clé** : il pèse plus qu'une capture sur la morale.
 - La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
 
 ---
