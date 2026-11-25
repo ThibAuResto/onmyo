@@ -26,6 +26,7 @@ import {
   type Line,
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
+import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun } from '../core/combat/GestureRun';
 import type { AttackDef, CaptureMethod, Rank } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
@@ -126,8 +127,6 @@ const LINGER_MS = 450;
 const HP_PER_SECOND = 30;
 /** A bound creature darkens as it gives in. */
 const BOUND_TINT = 0x5a4a7a;
-/** The hold bar spans this share past the end of its window. */
-const HOLD_BAR_SPAN = 1.3;
 
 /** The arena, in world pixels: sky over grass, a shadow under each creature. */
 const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 56, h: 12 } };
@@ -461,10 +460,19 @@ export class BattleScene extends Phaser.Scene {
         const attack = this.battle.choose(entry.index);
         this.stage = {
           kind: 'attack',
-          run: new GestureRun(attack.gesture, {
-            startMs: this.now,
-            heldAtStart: this.actions.isDown('confirm'),
-          }),
+          // Drawn once here; the slide that shows the bar keeps it (#116).
+          run: new GestureRun(
+            rollGesture(
+              attack.gesture,
+              this.tune(attack, 'player'),
+              Math.random,
+              COMBAT_RULES.holdBarSpan,
+            ),
+            {
+              startMs: this.now,
+              heldAtStart: this.actions.isDown('confirm'),
+            },
+          ),
           lingerMs: 0,
         };
         return;
@@ -539,11 +547,28 @@ export class BattleScene extends Phaser.Scene {
       next: () => {
         this.stage = {
           kind: 'parry',
-          run: new GestureRun(COMBAT_RULES.parryGesture, { startMs: this.now }),
+          run: this.parryRun(),
           lingerMs: 0,
         };
       },
     };
+  }
+
+  /** The parry against the foe's attack: it varies with that attack and the foe (#116). */
+  private parryRun(): GestureRun {
+    const tune = this.tune(this.battle.foeAttack, 'foe');
+    return new GestureRun(
+      rollGesture(COMBAT_RULES.parryGesture, tune, Math.random, COMBAT_RULES.holdBarSpan),
+      {
+        startMs: this.now,
+      },
+    );
+  }
+
+  /** What makes a gesture vary: the attack, and the tempo of the creature throwing it. */
+  private tune(attack: AttackDef, side: 'player' | 'foe'): GestureTune {
+    const { species } = side === 'player' ? this.battle.player : this.battle.foe;
+    return { variance: attack.variance, tempo: species.tempo };
   }
 
   /** Shows what a hit did, then moves on to the next phase of the fight. */
@@ -598,7 +623,7 @@ export class BattleScene extends Phaser.Scene {
     } else if (phase === 'defend') {
       this.stage = {
         kind: 'parry',
-        run: new GestureRun(COMBAT_RULES.parryGesture, { startMs: this.now }),
+        run: this.parryRun(),
         lingerMs: 0,
       };
     } else {
@@ -990,7 +1015,8 @@ export class BattleScene extends Phaser.Scene {
     frame(g, bar, WASHI_COLORS.ink, 1);
 
     const def = run.def;
-    const span = def.kind === 'tap' ? def.durationMs : def.maxMs * HOLD_BAR_SPAN;
+    const span =
+      def.kind === 'tap' ? def.durationMs : (def.barMs ?? def.maxMs * COMBAT_RULES.holdBarSpan);
     const from = def.kind === 'tap' ? def.targetMs - def.toleranceMs : def.minMs;
     const to = def.kind === 'tap' ? def.targetMs + def.toleranceMs : def.maxMs;
     const inner = { x: bar.x + 1, width: bar.width - 2 };

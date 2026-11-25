@@ -9,6 +9,7 @@ const RULES: CombatRules = {
   weak: 0.5,
   spread: 0,
   parryGesture: { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 },
+  holdBarSpan: 1.3,
 };
 
 const TAP = { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 } as const;

@@ -21,9 +21,19 @@ export interface HoldGesture {
   readonly maxMs: number;
   /** No hold started by then is a miss. */
   readonly timeoutMs: number;
+  /** Length of the bar drawn under the hold; set when the gesture is rolled. */
+  readonly barMs?: number;
 }
 
 export type GestureDef = TapGesture | HoldGesture;
+
+/** How much a gesture changes each time it is played (#116): shares, either way. */
+export interface GestureVariance {
+  /** Where the zone sits: moves up to this share of the bar, earlier or later. */
+  readonly position: number;
+  /** How fast the bar runs: up to this share faster or slower. */
+  readonly speed: number;
+}
 
 export interface AttackDef {
   /** Text key of its name. */
@@ -31,6 +41,8 @@ export interface AttackDef {
   readonly type: string;
   readonly power: number;
   readonly gesture: GestureDef;
+  /** None: the gesture plays the same each time. */
+  readonly variance?: GestureVariance;
 }
 
 export interface SpeciesDef {
@@ -44,6 +56,8 @@ export interface SpeciesDef {
   readonly defense: number;
   /** Attack ids, in menu order. */
   readonly attacks: readonly string[];
+  /** How fast its gestures run, the parry against it included: 1 (the default) is normal. */
+  readonly tempo?: number;
 }
 
 /** Danger rank (GAME_DESIGN.md §3.2): in year N, the player may approach rank N or less. */
@@ -71,6 +85,8 @@ export interface CombatRules {
   readonly spread: number;
   /** The timing the defender must hit to parry. */
   readonly parryGesture: TapGesture;
+  /** A hold's bar runs this many times its longest hold. */
+  readonly holdBarSpan: number;
 }
 
 /** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
