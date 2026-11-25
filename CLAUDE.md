@@ -61,8 +61,12 @@ Concrètement :
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
 7. **Doc de librairie** : jamais de mémoire. **Skills Phaser d'abord** (`.claude/skills/`, Phaser 4.2.1), **Context7 pour le reste** (autres libs, sujets Phaser hors des skills). Quand un skill diverge du projet, le projet prime : voir [.claude/skills/SOURCES.md](.claude/skills/SOURCES.md) (input par actions, i18n, bun, GAME_DESIGN.md avant les conseils de métier).
 8. **Lib avant code maison** : avant de coder une fonctionnalité, cherche si une lib populaire (maintenue, bien téléchargée) la fait déjà, et si elle vaut la dépendance. Dis ce que tu as trouvé dans le plan ; recode seulement si rien ne convient.
-9. **Dépôt de référence** : [sofianedjerbi/megastructure-demo](https://github.com/sofianedjerbi/megastructure-demo), un jeu 2D vu de dessus jouable dans le navigateur (moteur maison en JS, pas Phaser), pour s'inspirer des idées (boucle d'images, overlay de perf, éclairage de nuit…). On réécrit en **TypeScript** à notre façon. Le dépôt n'a **pas de licence** : on ne copie ni son code ni ses assets (Sprout Lands, non redistribuable).
-   **Avant de coder une fonctionnalité**, regarde comment ce dépôt la fait (`gh api repos/sofianedjerbi/megastructure-demo/contents/<chemin>`), et dis dans le plan ce que tu en retiens ou pourquoi tu fais autrement.
+9. **Dépôts de référence** : les deux dépôts de Nexel Worlds, un bac à sable 2D en tuiles, pour s'inspirer des idées. Ils remplacent megastructure-demo (plus accessible), encore cité dans d'anciens ADR et spikes.
+   - [sofianedjerbi/nexel-worlds](https://github.com/sofianedjerbi/nexel-worlds) : serveur de jeu, simulation (Python) et client web.
+   - [sofianedjerbi/nexel-website](https://github.com/sofianedjerbi/nexel-website) : site, démo jouable dans le navigateur et devlog.
+
+   On réécrit en **TypeScript** à notre façon. Aucun des deux n'a de licence claire (`nexel-worlds` : NOASSERTION, art non inclus ; `nexel-website` : aucune) : on ne copie ni leur code ni leurs assets.
+   **Avant de coder une fonctionnalité**, regarde comment ces dépôts la font (`gh api repos/sofianedjerbi/<dépôt>/contents/<chemin>`), et dis dans le plan ce que tu en retiens ou pourquoi tu fais autrement.
 
 ## Skills : lequel, quand
 `/task-start` et `/task-ship` ne se déclenchent que si l'utilisateur les tape : **propose-les** au bon moment. Pour les autres, utilise-les toi-même ou propose-les quand la situation se présente :
