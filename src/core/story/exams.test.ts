@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { SPECIES } from '../../../data/combat/creatures';
+import { DIALOGUES } from '../../../data/dialogues';
+import {
+  EXAM_IDS,
+  EXAMS,
+  examOf,
+  examRequired,
+  gapKey,
+  notReadyDialogue,
+} from '../../../data/exams';
+import { TEXTS } from '../../../data/i18n/texts';
+import { hasSpawn, ZONES } from '../../../data/maps/zones';
+import { mayCapture } from '../combat/capture';
+import { LOCALES } from '../i18n/locale';
+import { Translator } from '../i18n/Translator';
+import { LAST_YEAR } from '../save/saveFormat';
+
+describe('the exams', () => {
+  it('ask year 1 for its capture lesson and its two wild species (docs/story.md)', () => {
+    expect(examRequired(1)).toEqual({ lessons: ['captureYear1'], species: ['hayute', 'iwabe'] });
+  });
+
+  it('never ask to catch the lost yokai, a story creature of rank 5', () => {
+    expect(examRequired(5).species).not.toContain('kuromoya');
+  });
+
+  it('set loose a wild creature the school lets the player capture that year', () => {
+    for (const id of EXAM_IDS) {
+      const { creature, year } = EXAMS[id];
+      const { origin } = SPECIES[creature];
+      expect(origin.kind, id).toBe('wild');
+      if (origin.kind === 'wild') expect(mayCapture(origin.rank, year), id).toBe(true);
+    }
+  });
+
+  it('close a year that has a next one, each year once', () => {
+    const years = EXAM_IDS.map((id) => EXAMS[id].year);
+    expect(new Set(years).size).toBe(years.length);
+    for (const year of years) expect(year).toBeLessThan(LAST_YEAR);
+  });
+
+  it('end the warning on answers, the accepted one among them, and talk after it with none', () => {
+    for (const id of EXAM_IDS) {
+      const exam = EXAMS[id];
+      const choices = DIALOGUES[exam.ready].choices ?? [];
+      expect(exam.accept, id).toBeLessThan(choices.length);
+      for (const after of [exam.declined, exam.failed, exam.passed, exam.done, exam.party]) {
+        expect('choices' in DIALOGUES[after], after).toBe(false);
+      }
+    }
+  });
+
+  it('stand outdoors: the party is shown at night, and only the day cycle has a night', () => {
+    for (const id of EXAM_IDS) expect(ZONES[EXAMS[id].zone].outdoors, id).toBe(true);
+  });
+
+  it('lead to a real spawn point for the next year', () => {
+    for (const id of EXAM_IDS) {
+      const { zone, spawn } = EXAMS[id].arrival;
+      expect(hasSpawn(zone, spawn), `${zone}/${spawn}`).toBe(true);
+    }
+  });
+
+  it('are found by their examiner’s zone and name, and only there', () => {
+    for (const id of EXAM_IDS) {
+      const { zone, npc } = EXAMS[id];
+      expect(examOf(zone, npc)).toBe(id);
+      expect(examOf(zone, `${npc}-not`)).toBeNull();
+    }
+  });
+
+  it.each(LOCALES)('%s says what is missing, the year’s end and the time going by', (locale) => {
+    const t = new Translator(TEXTS, locale);
+    for (const id of EXAM_IDS) {
+      const exam = EXAMS[id];
+      const { lessons, species } = examRequired(exam.year);
+      const gaps = [
+        ...lessons.map((lesson) => ({ kind: 'lesson' as const, lesson })),
+        ...species.map((s) => ({ kind: 'species' as const, species: s })),
+      ];
+      const def = notReadyDialogue(id, gaps);
+      expect(def.lines).toHaveLength(gaps.length + 1);
+      expect(new Set(gaps.map(gapKey)).size).toBe(gaps.length);
+      for (const key of [def.speaker, ...def.lines, ...exam.interlude]) {
+        expect(t.t(key), key).not.toBe(key);
+      }
+    }
+  });
+});

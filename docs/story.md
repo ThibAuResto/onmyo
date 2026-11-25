@@ -71,10 +71,21 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
    - l'**apaiser** (lumière) : il repart de lui-même ;
    - le **refouler par sortilège** (ténèbres) : il est renvoyé de force sous le sceau.
    Il pourra revenir plus tard dans l'arc.
-8. **Examen** de fin d'année (#118) et **premier fragment** du secret, trouvé sur les traces du yōkai.
+8. **Examen** de fin d'année (#118, détail ci-dessous) et **premier fragment** du secret, trouvé sur les traces du yōkai.
 9. **Dernière scène** : à la fête de fin d'année, la lune se voile. Le shiki entend un **appel venu de sous la porte scellée**. Saut dans le temps.
 
 Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
+
+### L'examen et la mini-conclusion (décidés le 2026-11-25, #118)
+- **L'examinateur** : le prof de capture. Pour l'instant, c'est Sensei Hoshi.
+- **La condition** : tous les cours de l'année suivis, et toutes les espèces sauvages de l'année capturées (en année 1 : Hayute et Iwabe). Elle se lit dans les données : chaque cours ou espèce ajouté à l'année l'allonge. Le duel n'y entre pas. Le climax s'y ajoutera quand il existera (#176).
+- **Pas prêt** : l'examinateur dit ce qui manque, une phrase par manque.
+- **Prêt** : il prévient qu'après l'examen, on quitte l'année. Le joueur répond « oui » ou « pas maintenant ».
+- **L'épreuve** : il lâche une créature de rang 1, prévue en données. Le joueur doit l'apprivoiser ou la lier : les deux sorts réussissent l'examen. C'est un exercice : la capture ne fait pas bouger la morale (§6). La créature lui revient, elle n'entre pas dans l'équipe.
+- **Échec** : la créature fuit, ou le shiki tombe. On retente quand on veut, sans limite.
+- **Réussite** : la fête, l'appel et le saut s'enchaînent sans autre question. Le fragment du secret attend le climax.
+- **Le saut dans le temps** : fondu au noir, « Fin de l'année 1 », « Un an passe… », puis fondu. La sauvegarde passe en année 2 : le combat lit l'année pour la règle des rangs (§3.2).
+- **L'arrivée, provisoire** : une petite carte fermée, sans sortie ni créature, qui permet de publier l'année 1 seule. Un seul PNJ y dit que ce sont les vacances d'été et qu'il faut revenir plus tard. La réussite est sauvegardée tout de suite, avec l'année 2 et cette arrivée : une partie fermée pendant la fête ou rechargée plus tard revient là, sans repasser l'examen. Le vrai départ de l'année 2 la remplacera.
 
 ## Années 2 à 7 (pistes)
 

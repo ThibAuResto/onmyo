@@ -8,6 +8,8 @@ import type { ZoneKey } from './maps/zones';
  * spells, and the teacher only talks afterwards.
  */
 export interface LessonDef {
+  /** The school year it is part of: the year's exam asks for it (docs/story.md). */
+  readonly year: number;
   /** Where the teacher stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
@@ -27,6 +29,7 @@ export interface LessonDef {
  */
 export const LESSONS = {
   captureYear1: {
+    year: 1,
     zone: 'outdoor',
     npc: 'sensei',
     lesson: 'firstLesson',

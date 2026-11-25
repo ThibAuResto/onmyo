@@ -102,6 +102,20 @@ export const DIALOGUES = {
   },
   firstLessonAfter: { speaker: 'npc.sensei.name', lines: lines('firstLessonAfter', 2) },
   firstLessonDone: { speaker: 'npc.sensei.name', lines: lines('firstLessonDone', 1) },
+  // The exam of year 1 (data/exams.ts): the warning before it, then the examiner's word after it.
+  examReady: {
+    speaker: 'npc.sensei.name',
+    lines: lines('examReady', 2),
+    choices: ['exam.accept', 'exam.decline'],
+  },
+  examDeclined: { speaker: 'npc.sensei.name', lines: lines('examDeclined', 1) },
+  examFailed: { speaker: 'npc.sensei.name', lines: lines('examFailed', 1) },
+  examPassed: { speaker: 'npc.sensei.name', lines: lines('examPassed', 2) },
+  examDone: { speaker: 'npc.sensei.name', lines: lines('examDone', 1) },
+  /** The end of year 1 (docs/story.md): the party, the veiled moon, the call. */
+  yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 4) },
+  /** The provisional start of year 2: the school is closed for the summer. */
+  summerBreak: { speaker: 'npc.caretaker.name', lines: lines('summerBreak', 2) },
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

@@ -49,6 +49,9 @@ import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
+import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
+import { examGaps } from '../core/story/exam';
+import { INTERLUDE_END, INTERLUDE_SCENE, type InterludeStart } from './InterludeScene';
 import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
 import {
@@ -72,6 +75,8 @@ const WALK_TILES_PER_SECOND = 4;
 const FADE_MS = 250;
 /** White flash on the map when a fight starts, before its fade to black, in ms. */
 const FIGHT_FLASH_MS = 200;
+/** The slow fade to black after the year's last scene, before the time skip, in ms. */
+const YEAR_END_FADE_MS = 1500;
 const WALK_FPS = 8;
 /**
  * Lantern height over the ground, as a share of its radius. Our art has no
@@ -148,6 +153,8 @@ export class WorldScene extends Phaser.Scene {
   private ceremony: ShrineCeremony | null = null;
   /** The lanterns' brightness on top of the hour's: the ceremony's gust blows them out. */
   private lanternLevel = 1;
+  /** The hour the year's end party is shown at, whatever the clock says; null otherwise. */
+  private partyHour: number | null = null;
   private isBlocked: (x: number, y: number) => boolean = () => false;
 
   constructor() {
@@ -171,6 +178,7 @@ export class WorldScene extends Phaser.Scene {
     this.glows = null;
     this.ceremony = null;
     this.lanternLevel = 1;
+    this.partyHour = null;
   }
 
   preload(): void {
@@ -403,9 +411,11 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    // A zone with a fixed hour (the ceremony's night) keeps it whatever the clock says.
+    // A zone with a fixed hour (the ceremony's night) keeps it whatever the clock says;
+    // so does the year's end party, at its own hour.
     const def: ZoneDef = ZONES[this.entry.zone];
-    const { ambient, lanterns } = lightAt(def.fixedHour ?? this.clock.hour, DAY_KEYFRAMES);
+    const hour = def.fixedHour ?? this.partyHour ?? this.clock.hour;
+    const { ambient, lanterns } = lightAt(hour, DAY_KEYFRAMES);
     this.lights.setAmbientColor(ambient);
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
@@ -449,10 +459,18 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
+    // Their lesson comes first; once taught, the examiner among them gives the year's exam.
     const lesson = lessonOf(this.entry.zone, npc.name);
-    if (lesson !== null && progressOf(this).shiki !== null) {
-      void this.teach(lesson);
-      return;
+    const exam = examOf(this.entry.zone, npc.name);
+    if (progressOf(this).shiki !== null) {
+      if (exam !== null && (lesson === null || this.isTaught(lesson))) {
+        void this.examine(exam);
+        return;
+      }
+      if (lesson !== null) {
+        void this.teach(lesson);
+        return;
+      }
     }
     this.hold = 'talking';
     void this.say({ id: npc.dialogue }).then(() => this.release('talking'));
@@ -583,9 +601,8 @@ export class WorldScene extends Phaser.Scene {
       } else if ((await this.say({ id: def.challenge })) !== def.accept) {
         await this.say({ id: def.declined });
       } else {
-        const end = await this.battle({ kind: 'duel', duel });
+        const end = await this.battle({ kind: 'duel', duel }, 'talking');
         if (end === undefined) return;
-        this.hold = 'talking';
         await this.say({ id: end.outcome === 'won' ? def.won : def.lost });
       }
     } finally {
@@ -604,7 +621,7 @@ export class WorldScene extends Phaser.Scene {
     const progress = progressOf(this);
     this.hold = 'talking';
     try {
-      if (lesson.teaches.every((spell) => progress.knows(spell))) {
+      if (this.isTaught(id)) {
         await this.say({ id: lesson.done });
         return;
       }
@@ -618,16 +635,115 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** A lesson is taught once the player knows every spell it teaches. */
+  private isTaught(id: LessonId): boolean {
+    const progress = progressOf(this);
+    return LESSONS[id].teaches.every((spell) => progress.knows(spell));
+  }
+
+  /**
+   * The year's exam (data/exams.ts, docs/story.md): what is still missing, or
+   * the warning and, on « yes », the fight. Passed, the year ends.
+   */
+  private async examine(id: ExamId): Promise<void> {
+    const exam = EXAMS[id];
+    const progress = progressOf(this);
+    this.hold = 'talking';
+    try {
+      if (progress.year > exam.year) {
+        await this.say({ id: exam.done });
+        return;
+      }
+      const gaps = examGaps(examRequired(exam.year), {
+        taught: (lesson) => this.isTaught(lesson),
+        caught: progress.bonds.map((bond) => bond.species),
+      });
+      if (gaps.length > 0) {
+        await this.say({ def: notReadyDialogue(id, gaps) });
+        return;
+      }
+      if ((await this.say({ id: exam.ready })) !== exam.accept) {
+        await this.say({ id: exam.declined });
+        return;
+      }
+      const end = await this.battle({ kind: 'exam', exam: id }, 'talking');
+      if (end === undefined) return;
+      if (end.outcome !== 'captured') {
+        await this.say({ id: exam.failed });
+        return;
+      }
+      // Passed: the next year and its start are saved at once, so a closed tab
+      // during the party or the time skip does not ask for the exam again.
+      progress.nextYear();
+      const save = autoSaveOf(this);
+      save.place = { ...exam.arrival };
+      void save.save();
+      await this.say({ id: exam.passed });
+      await this.endYear(id);
+    } finally {
+      // Whatever happened, the player walks again; after the year's end, the next zone takes over.
+      this.release('talking');
+    }
+  }
+
+  /**
+   * The year's end (docs/story.md): the party at night, the veiled moon and
+   * the call, then the time skip on black, and the next year's start. The
+   * year has already moved on, and been saved, as the exam was passed.
+   */
+  private async endYear(id: ExamId): Promise<void> {
+    const exam = EXAMS[id];
+    await this.fadeOut(FADE_MS);
+    this.partyHour = exam.partyHour;
+    this.applyDaylight();
+    await this.fadeIn(FADE_MS);
+    await this.say({ id: exam.party });
+    await this.fadeOut(YEAR_END_FADE_MS);
+    await this.interlude(exam.interlude);
+    // Already black: the next zone fades in, and its arrival saves the new year.
+    const { zone, spawn } = exam.arrival;
+    this.goTo(zone, spawn, 0);
+  }
+
+  /** Fades the world camera to black; resolves once it is. */
+  private fadeOut(ms: number): Promise<void> {
+    const camera = this.cameras.main;
+    return new Promise((resolve) => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
+      camera.fade(ms, 0, 0, 0, true);
+    });
+  }
+
+  /** Fades the world camera back in from black; resolves once it shows. */
+  private fadeIn(ms: number): Promise<void> {
+    const camera = this.cameras.main;
+    return new Promise((resolve) => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => resolve());
+      camera.fadeIn(ms);
+    });
+  }
+
+  /** Shows a few words on black over the world, one after the other; resolves once done. */
+  private interlude(lines: readonly string[]): Promise<void> {
+    return new Promise((resolve) => {
+      this.scene.get(INTERLUDE_SCENE).events.once(INTERLUDE_END, () => resolve());
+      const start: InterludeStart = { lines };
+      this.scene.launch(INTERLUDE_SCENE, start);
+    });
+  }
+
   /**
    * A white flash, a fade to black, then the fight over the paused world.
-   * Resolves on resume, with the outcome, as the map fades back in.
+   * Resolves on resume, with the outcome, as the map fades back in. `then`
+   * holds the player from the resume on: 'talking' when the caller says more,
+   * so no frame lets them reopen the talk before it does.
    */
-  private battle(start: BattleStart): Promise<BattleEnd | undefined> {
+  private battle(start: BattleStart, then: Hold = 'free'): Promise<BattleEnd | undefined> {
     this.hold = 'fighting';
     const camera = this.cameras.main;
     const over = new Promise<BattleEnd | undefined>((resolve) => {
       this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
-        this.release('fighting');
+        if (this.hold === 'fighting') this.hold = then;
         camera.fadeIn(FADE_MS);
         resolve(end);
       });

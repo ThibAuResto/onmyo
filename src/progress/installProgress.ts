@@ -7,7 +7,7 @@ import type { DuelId } from '../../data/duels';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, CaptureMethod } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
-import type { SavedWild } from '../core/save/saveFormat';
+import { LAST_YEAR, type SavedWild } from '../core/save/saveFormat';
 import { WildRoster } from '../core/world/wildState';
 import type { GameSave } from '../save/gameSave';
 
@@ -19,11 +19,6 @@ export type SpeciesBond = Bond & { readonly species: SpeciesId };
 /** What the player has done so far: what the save keeps, with the place. */
 export class Progress {
   readonly morale: Morale;
-  /**
-   * The school year (1 to 7), which sets the interface's accent. Always 1 for
-   * now: the save keeps it once the story moves on to year 2.
-   */
-  readonly year = 1;
   /** Every captured creature, oldest first. */
   readonly bonds: SpeciesBond[];
   /** The wild creatures still hurt from a fight, in every zone (#115). */
@@ -31,6 +26,7 @@ export class Progress {
   private joined: HouseId | null;
   private readonly won: DuelId[];
   private readonly learned: CaptureMethod[];
+  private schoolYear: number;
 
   constructor(
     morale = 0,
@@ -39,6 +35,7 @@ export class Progress {
     duels: readonly DuelId[] = [],
     spells: readonly CaptureMethod[] = [],
     wilds: readonly SavedWild<ZoneKey, SpeciesId>[] = [],
+    year = 1,
   ) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
@@ -46,16 +43,39 @@ export class Progress {
     this.won = [...duels];
     this.learned = [...spells];
     this.wilds = new WildRoster(WILD_RULES, maxHpOf, wilds);
+    this.schoolYear = year;
   }
 
   /**
    * The progress a save holds: its morale, its bonds, its house, the duels won,
-   * the spells known, the hurt wild creatures.
+   * the spells known, the hurt wild creatures, the school year.
    */
   static restore(
-    save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds'>,
+    save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds' | 'year'>,
   ): Progress {
-    return new Progress(save.morale, save.bonds, save.house, save.duels, save.spells, save.wilds);
+    return new Progress(
+      save.morale,
+      save.bonds,
+      save.house,
+      save.duels,
+      save.spells,
+      save.wilds,
+      save.year,
+    );
+  }
+
+  /**
+   * The school year (1 to 7): it sets which ranks may be captured (§3.2) and
+   * the interface's accent. It moves on after each year's exam (docs/story.md).
+   */
+  get year(): number {
+    return this.schoolYear;
+  }
+
+  /** The year's exam is passed: the time skip leads to the next year. */
+  nextYear(): void {
+    if (this.schoolYear >= LAST_YEAR) throw new Error(`No year after year ${LAST_YEAR}`);
+    this.schoolYear += 1;
   }
 
   /** The hurt wild creatures as a save keeps them. */

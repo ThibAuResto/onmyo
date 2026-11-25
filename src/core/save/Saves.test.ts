@@ -30,6 +30,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     duels: [],
     spells: [],
     wilds: [],
+    year: 1,
   };
 }
 

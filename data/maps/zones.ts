@@ -2,6 +2,7 @@ import { CODE_TILESET } from './codePatch';
 import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import shrineUrl from './shrine.tmj?url';
+import summerUrl from './summer.tmj?url';
 
 /** A zone of the world: one Tiled map and the tilesets it draws with. */
 export interface ZoneDef {
@@ -41,6 +42,16 @@ export const ZONES = {
     tilesets: ['interior-floor', 'interior-wall', 'tileset-house'],
     outdoors: false,
     spawns: ['entrance'],
+  },
+  /**
+   * Provisional start of year 2, after year 1's exam (docs/story.md, #118): a
+   * closed room, no way out, so year 1 can ship on its own.
+   */
+  summer: {
+    map: summerUrl,
+    tilesets: ['interior-floor', 'interior-wall', 'tileset-house'],
+    outdoors: false,
+    spawns: ['arrival'],
   },
 } as const satisfies Record<string, ZoneDef>;
 

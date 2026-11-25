@@ -11,6 +11,7 @@ import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../ar
 import { CEREMONY } from '../../../data/ceremony';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
+import { EXAM_IDS, EXAMS } from '../../../data/exams';
 import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import {
   doorAt,
@@ -278,6 +279,31 @@ describe('the lessons on the maps', () => {
       const [teacher] = found;
       if (teacher === undefined) return;
       expect(isBlocked(teacher.tile.x, teacher.tile.y)).toBe(false);
+    }
+  });
+});
+
+describe('the exams on the maps', () => {
+  it('place each examiner in their zone once, as a teacher of the year', () => {
+    for (const id of EXAM_IDS) {
+      const { zone, npc, year } = EXAMS[id];
+      expect(
+        load(zone).npcs.filter((n) => n.name === npc),
+        id,
+      ).toHaveLength(1);
+      // The examiner teaches first: talking to them gives the lesson, then the exam.
+      const teaches = LESSON_IDS.some(
+        (l) => LESSONS[l].zone === zone && LESSONS[l].npc === npc && LESSONS[l].year === year,
+      );
+      expect(teaches, id).toBe(true);
+    }
+  });
+
+  it('lead the next year into a closed room until it exists', () => {
+    for (const id of EXAM_IDS) {
+      const { zone } = EXAMS[id].arrival;
+      expect(load(zone).doors, zone).toEqual([]);
+      expect(load(zone).wilds, zone).toEqual([]);
     }
   });
 });

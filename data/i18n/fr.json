@@ -13,6 +13,9 @@
     },
     "rival": {
       "name": "Ren"
+    },
+    "caretaker": {
+      "name": "Concierge de l'académie"
     }
   },
   "dialogue": {
@@ -110,6 +113,33 @@
     },
     "firstLessonDone": {
       "1": "Exerce-toi. Et n'oublie pas : Fuin, c'est l'outil sûr."
+    },
+    "examReady": {
+      "1": "Tu as suivi les cours et capturé les créatures de l'île. C'est l'heure de l'examen de fin d'année.",
+      "2": "Je lâche une créature, et tu l'apprivoises ou tu la lies. Une fois l'examen réussi, l'année sera finie. Prêt ?"
+    },
+    "examDeclined": {
+      "1": "Prends ton temps. Je reste ici."
+    },
+    "examFailed": {
+      "1": "Ce n'est pas encore ça. Reprends ton souffle, et reviens quand tu veux."
+    },
+    "examPassed": {
+      "1": "Bien joué ! Elle a assez travaillé pour aujourd'hui, je la reprends.",
+      "2": "Examen réussi. Ce soir, c'est la fête de fin d'année !"
+    },
+    "examDone": {
+      "1": "Ton examen est réussi. Profite des vacances !"
+    },
+    "yearOneParty": {
+      "1": "Le soir venu, toute l'académie se retrouve sous les lanternes.",
+      "2": "Ren lève son verre vers toi. Les rires montent vers la pleine lune.",
+      "3": "Soudain, un voile passe sur la lune. Les lanternes vacillent.",
+      "4": "Ton shiki se fige. Sous la porte scellée, quelque chose l'appelle."
+    },
+    "summerBreak": {
+      "1": "Ce sont les vacances d'été ! L'académie est fermée.",
+      "2": "Reviens plus tard : l'année 2 se prépare."
     }
   },
   "ceremony": {
@@ -229,6 +259,10 @@
       "sends": "{{rival}} fait avancer {{name}}.",
       "down": "{{name}} est K.O.",
       "won": "{{name}} est K.O. Tu as battu {{rival}} !"
+    },
+    "exam": {
+      "sends": "{{examiner}} lâche un {{name}}. Apprivoise-le ou lie-le !",
+      "passed": "Réussi ! {{examiner}} reprend {{name}}."
     }
   },
   "save": {
@@ -270,6 +304,27 @@
     "learned": {
       "tame": "Tu sais lancer Apprivoiser : Nagomi.",
       "bind": "Tu sais lancer Lier : Fuin."
+    }
+  },
+  "exam": {
+    "accept": "Je suis prêt.",
+    "decline": "Pas maintenant.",
+    "notReady": "Pas si vite. Avant l'examen, il te reste encore à faire :",
+    "missing": {
+      "lesson": {
+        "captureYear1": "suivre mon cours sur la capture."
+      },
+      "species": {
+        "hayute": "capturer un Hayute.",
+        "iwabe": "capturer un Iwabe."
+      }
+    },
+    "party": "Fête de fin d'année",
+    "interlude": {
+      "year1": {
+        "end": "Fin de l'année 1",
+        "passing": "Un an passe..."
+      }
     }
   }
 }
