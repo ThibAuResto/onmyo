@@ -131,6 +131,20 @@ describe('Saves', () => {
     expect(saves.locked).toBe('newer');
   });
 
+  it('stays on its slot when the chosen one cannot be read at all', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-3', { version: SAVE_VERSION + 1 });
+    const saves = await Saves.open(store, parse);
+    const get = store.get.bind(store);
+    store.get = () => Promise.reject(new Error('IndexedDB lost'));
+    await expect(saves.choose(3)).rejects.toThrow('IndexedDB lost');
+    store.get = get;
+    expect(saves.slot).toBe(1);
+    expect((await Saves.open(store, parse)).slot).toBe(1);
+    await saves.write(saveAt('house'));
+    expect(await store.get('slot-3')).toEqual({ version: SAVE_VERSION + 1 });
+  });
+
   it('empties the current slot: a reload starts a new game there', async () => {
     const store = new MemoryStore();
     const saves = await Saves.open(store, parse);

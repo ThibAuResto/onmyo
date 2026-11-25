@@ -89,9 +89,11 @@ export class Saves<Save extends SaveData = SaveData> {
 
   /** Plays `slot` from the next page load on; locked if that slot cannot be read. */
   async choose(slot: Slot): Promise<void> {
+    // Read first: if it fails, nothing moves, and no write can reach an unread slot.
+    const { fault } = await readSlot(this.store, this.parse, slot);
     await this.store.put(CURRENT_KEY, slot);
     this.current = slot;
-    this.lock = (await readSlot(this.store, this.parse, slot)).fault;
+    this.lock = fault;
   }
 
   async slots(): Promise<SlotView<Save>[]> {
