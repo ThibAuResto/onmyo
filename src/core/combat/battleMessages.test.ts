@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TextParams, Translator } from '../i18n/Translator';
 import type { Cast, Hit } from './Battle';
-import { castLines, hitLines, joinLines, matchupLine } from './battleMessages';
+import { castLines, forbiddenLine, hitLines, joinLines, matchupLine } from './battleMessages';
 import type { AttackDef } from './model';
 
 /** Writes each line as its key, values after it: the test reads what would be looked up. */
@@ -86,6 +86,12 @@ describe('castLines', () => {
     expect(castLines(cast({ ...bind, held: false }), false, spell, 'Iwabe')[1]?.(keys)).toBe(
       'capture.resists(Iwabe)',
     );
+  });
+});
+
+describe('forbiddenLine', () => {
+  it('names the creature, its rank and the school year', () => {
+    expect(forbiddenLine('Kuromoya', 5, 1)(keys)).toBe('capture.forbidden(Kuromoya,5,1)');
   });
 });
 

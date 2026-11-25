@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindHolds, bondOf, tameGain } from './capture';
+import { bindHolds, bondOf, mayCapture, tameGain } from './capture';
 import type { CaptureRules } from './model';
 
 const RULES: CaptureRules = {
@@ -51,5 +51,19 @@ describe('bondOf', () => {
       loyalty: 0.5,
       mayTurnDark: true,
     });
+  });
+});
+
+describe('mayCapture', () => {
+  it('allows a creature of a rank up to the school year (GAME_DESIGN.md §3.2)', () => {
+    expect(mayCapture(1, 1)).toBe(true);
+    expect(mayCapture(3, 5)).toBe(true);
+    expect(mayCapture(5, 5)).toBe(true);
+  });
+
+  it('forbids a creature ranked above the school year', () => {
+    expect(mayCapture(2, 1)).toBe(false);
+    expect(mayCapture(5, 1)).toBe(false);
+    expect(mayCapture(7, 6)).toBe(false);
   });
 });

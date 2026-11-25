@@ -6,7 +6,14 @@ import { DUELS } from '../../../data/duels';
 import { TEXTS } from '../../../data/i18n/texts';
 import { BATTLE_BAND, BATTLE_CARD } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
-import { castLines, hitLines, joinLines, matchupLine, type Line } from '../combat/battleMessages';
+import {
+  castLines,
+  forbiddenLine,
+  hitLines,
+  joinLines,
+  matchupLine,
+  type Line,
+} from '../combat/battleMessages';
 import type { AttackDef, CaptureMethod } from '../combat/model';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
@@ -115,6 +122,8 @@ describe('the battle screen holds every text', () => {
     it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
       for (const lines of [...hitMessages(), ...castMessages()])
         fits(joinLines(lines, t), short.message);
+      // The school rule, at its widest: rank 7 against year 6.
+      for (const name of names) fits(forbiddenLine(name, 7, 6)(t), short.message);
       for (const name of names) {
         for (const key of ['battle.appears', 'battle.fled', 'battle.lost']) {
           fits(t.t(key, { name }), short.message);

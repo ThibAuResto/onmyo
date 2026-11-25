@@ -174,6 +174,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 **En combat (Jalon 0, réglages provisoires dans `data/combat/capture.ts`)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
 - *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours.
 - *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu.
+- Une créature de **rang supérieur à l'année en cours** ne peut pas être capturée (§3.2, #153) : le sort est refusé avec un message du règlement, et on revient au menu sans perdre le tour.
 - La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
 
 ---

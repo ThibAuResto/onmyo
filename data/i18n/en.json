@@ -194,6 +194,7 @@
     "tamed": "{{name}} trusts you and joins your team!",
     "resists": "The binding breaks: {{name}} still has too much strength.",
     "bound": "The binding holds. {{name}} follows you, reluctantly.",
+    "forbidden": "School rules forbid it: {{name}} is rank {{rank}}, and you are only in year {{year}}.",
     "trustLabel": "Trust"
   },
   "battle": {

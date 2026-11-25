@@ -1,4 +1,12 @@
-import type { Bond, CaptureMethod, CaptureRules } from './model';
+import type { Bond, CaptureMethod, CaptureRules, Rank } from './model';
+
+/**
+ * The school rule (GAME_DESIGN.md §3.2): in year N, a student may approach,
+ * and so capture, a creature of rank N or less.
+ */
+export function mayCapture(rank: Rank, year: number): boolean {
+  return rank <= year;
+}
 
 /** Trust one taming cast earns: more while the creature is still in good health. */
 export function tameGain(hp: number, maxHp: number, rules: CaptureRules): number {

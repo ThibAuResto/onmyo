@@ -194,6 +194,7 @@
     "tamed": "{{name}} te fait confiance et rejoint ton équipe !",
     "resists": "Le lien cède : {{name}} a encore trop de forces.",
     "bound": "Le lien tient. {{name}} te suit, mais à regret.",
+    "forbidden": "Le règlement de l'école l'interdit : {{name}} est de rang {{rank}}, et tu n'es qu'en année {{year}}.",
     "trustLabel": "Confiance"
   },
   "battle": {
