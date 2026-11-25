@@ -77,14 +77,15 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
 Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
 
 ### Le climax (décidé le 2026-11-25, #176)
-- **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes sorts et les mêmes gestes. La règle des rangs (§3.2) ne vise que la capture : elle reste entière.
+- **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes sorts et les mêmes gestes. Une rencontre scénarisée n'est pas une approche au sens de la règle des rangs (§3.2) : la règle reste entière pour la capture.
+- **Après le premier cours** : la rencontre ne se déclenche qu'une fois Apprivoiser et Lier appris. Sans eux, le combat n'aurait pas de fin.
 - **Apaiser** (Nagomi) : une jauge de calme monte, plus vite s'il est en forme. Pleine, il repart de lui-même.
 - **Refouler** (Fuin) : le sort ne tient que sous un seuil de PV, sinon le tour est perdu. Il est renvoyé sous le sceau.
 - **Réglages** à part, en données, plus durs qu'au rang 1, provisoires.
 - **Plancher à 1 PV** : les attaques l'affaiblissent sans le faire fuir. Seul un sort conclut le combat, donc un choix.
 - **Seul le sort qui conclut compte.** Le choix pèse plus qu'une capture sur la morale (chiffre en données, provisoire).
 - **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
-- **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Il ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
+- **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Le climax terminé, quel que soit le choix, ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
 - **L'examen** : le climax en devient une condition. Tant qu'il manque, l'examinateur dit qu'une chose rôde encore.
 - **La mise en scène** (lieu, pleine lune, dialogues) se décide avec l'issue de code du climax.
 
