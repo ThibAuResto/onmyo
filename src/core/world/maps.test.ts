@@ -17,6 +17,7 @@ import {
   inArea,
   npcAt,
   parseDoors,
+  parseHideouts,
   parseMarks,
   parseNpcs,
   parseSpawns,
@@ -73,6 +74,7 @@ function load(zone: ZoneKey) {
     spawns: parseSpawns(objects('spawns'), TILE),
     npcs: parseNpcs(objects('npcs'), TILE),
     wilds: parseWilds(objects('wilds'), TILE),
+    hideouts: parseHideouts(objects('hideouts'), TILE),
     lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
     glows: parseGlows(objects('windows')),
     size: { width: map.width * TILE, height: map.height * TILE },
@@ -160,6 +162,37 @@ describe('zone maps', () => {
       expect(spawnTiles, `wild "${name}" on a spawn`).not.toContain(`${tile.x},${tile.y}`);
     }
   });
+
+  it.each(zones)(
+    '%s gives every wild creature somewhere else to flee, out of the way (#115)',
+    (zone) => {
+      const { doors, spawns, npcs, wilds, hideouts, isBlocked } = load(zone);
+      const taken = [
+        ...[...spawns.values()].map(({ tile }) => tile),
+        ...npcs.map(({ tile }) => tile),
+        ...wilds.map(({ tile }) => tile),
+      ].map(({ x, y }) => `${x},${y}`);
+      for (const { name, tile, wild } of hideouts) {
+        expect(
+          wilds.map((w) => w.name),
+          `hideout "${name}" for a wild of the map`,
+        ).toContain(wild);
+        expect(isBlocked(tile.x, tile.y), `hideout "${name}" on a blocked tile`).toBe(false);
+        expect(doorAt(doors, tile), `hideout "${name}" on a door`).toBeNull();
+        expect(taken, `hideout "${name}" on a spawn, an NPC or a wild`).not.toContain(
+          `${tile.x},${tile.y}`,
+        );
+      }
+      const places = hideouts.map(({ tile }) => `${tile.x},${tile.y}`);
+      expect(new Set(places).size, 'two hideouts on one tile').toBe(places.length);
+      for (const { name } of wilds) {
+        expect(
+          hideouts.some((h) => h.wild === name),
+          `wild "${name}" has a hideout`,
+        ).toBe(true);
+      }
+    },
+  );
 
   it.each(zones)('%s has its lanterns on the map, within the light budget', (zone) => {
     const { lanterns, glows, size } = load(zone);

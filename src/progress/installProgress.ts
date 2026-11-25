@@ -1,10 +1,14 @@
 import type Phaser from 'phaser';
 import { MORALE_LIMIT } from '../../data/combat/capture';
-import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
+import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { WILD_RULES } from '../../data/combat/wild';
+import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { DuelId } from '../../data/duels';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, CaptureMethod } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
+import type { SavedWild } from '../core/save/saveFormat';
+import { WildRoster } from '../core/world/wildState';
 import type { GameSave } from '../save/gameSave';
 
 const REGISTRY_KEY = 'progress';
@@ -22,6 +26,8 @@ export class Progress {
   readonly year = 1;
   /** Every captured creature, oldest first. */
   readonly bonds: SpeciesBond[];
+  /** The wild creatures still hurt from a fight, in every zone (#115). */
+  readonly wilds: WildRoster;
   private joined: HouseId | null;
   private readonly won: DuelId[];
   private readonly learned: CaptureMethod[];
@@ -32,19 +38,31 @@ export class Progress {
     house: HouseId | null = null,
     duels: readonly DuelId[] = [],
     spells: readonly CaptureMethod[] = [],
+    wilds: readonly SavedWild<ZoneKey, SpeciesId>[] = [],
   ) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
     this.joined = house;
     this.won = [...duels];
     this.learned = [...spells];
+    this.wilds = new WildRoster(WILD_RULES, maxHpOf, wilds);
   }
 
-  /** The progress a save holds: its morale, its bonds, its house, the duels won, the spells known. */
+  /**
+   * The progress a save holds: its morale, its bonds, its house, the duels won,
+   * the spells known, the hurt wild creatures.
+   */
   static restore(
-    save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels' | 'spells'>,
+    save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds'>,
   ): Progress {
-    return new Progress(save.morale, save.bonds, save.house, save.duels, save.spells);
+    return new Progress(save.morale, save.bonds, save.house, save.duels, save.spells, save.wilds);
+  }
+
+  /** The hurt wild creatures as a save keeps them. */
+  get hurtWilds(): SavedWild<ZoneKey, SpeciesId>[] {
+    return this.wilds.entries.flatMap(({ zone, name, species, hp, hideout }) =>
+      isZoneKey(zone) && isSpeciesId(species) ? [{ zone, name, species, hp, hideout }] : [],
+    );
   }
 
   /** The duels won, in the order they were won. */
@@ -105,6 +123,11 @@ export class Progress {
  * One progress for the whole game, shared by the world, the fight, the save
  * and the debug overlay: the loaded one, or a new game.
  */
+/** Full HP of a species; 1 for an unknown one, which the save never lets in. */
+function maxHpOf(species: string): number {
+  return isSpeciesId(species) ? SPECIES[species].hp : 1;
+}
+
 export function installProgress(game: Phaser.Game, progress = new Progress()): void {
   game.registry.set(REGISTRY_KEY, progress);
 }

@@ -116,7 +116,7 @@ describe('the battle screen holds every text', () => {
       for (const lines of [...hitMessages(), ...castMessages()])
         fits(joinLines(lines, t), short.message);
       for (const name of names) {
-        for (const key of ['battle.appears', 'battle.won', 'battle.lost']) {
+        for (const key of ['battle.appears', 'battle.fled', 'battle.lost']) {
           fits(t.t(key, { name }), short.message);
         }
       }

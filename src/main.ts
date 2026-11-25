@@ -30,6 +30,10 @@ installI18n(game);
 installDayClock(game);
 installSfx(game);
 installProgress(game, progress);
+// Hurt wild creatures heal with play time, in every zone (#115), at any frame rate.
+game.events.on(Phaser.Core.Events.PRE_STEP, (_time: number, delta: number) => {
+  progress.wilds.update(delta / 1000);
+});
 installSave(game, saves, progress, { volatile });
 // Added last, so drawn over every other scene.
 if (isDebug(window.location.search)) game.scene.add(DEBUG_SCENE, DebugScene, true);
