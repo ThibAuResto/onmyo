@@ -87,6 +87,19 @@ describe('castLines', () => {
       'capture.resists(Iwabe)',
     );
   });
+
+  it('in an exam, says the examiner takes the captured creature back, not that it joins', () => {
+    const examiner = 'npc.sensei.name';
+    expect(castLines(cast({}), true, spell, 'Hayute', examiner)[1]?.(keys)).toBe(
+      'battle.exam.passed(npc.sensei.name,Hayute)',
+    );
+    expect(
+      castLines(cast({ method: 'bind', held: true }), true, spell, 'Hayute', examiner)[1]?.(keys),
+    ).toBe('battle.exam.passed(npc.sensei.name,Hayute)');
+    expect(castLines(cast({}), false, spell, 'Hayute', examiner)[1]?.(keys)).toBe(
+      'capture.trust(Hayute)',
+    );
+  });
 });
 
 describe('forbiddenLine', () => {

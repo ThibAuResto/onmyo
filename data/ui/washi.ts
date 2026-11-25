@@ -274,3 +274,13 @@ export const SAVE_PANEL = {
   /** Dashes of the right column's dotted line. */
   dash: { length: 3, gap: 2, alpha: 0.35 },
 } as const;
+
+/**
+ * The time skip at the end of a year (docs/story.md, #118): a few words on
+ * black, one after the other, each faded in, held, then faded out.
+ */
+export const INTERLUDE = {
+  text: { font: 'title', size: 20 },
+  fadeMs: 700,
+  holdMs: 1600,
+} as const;

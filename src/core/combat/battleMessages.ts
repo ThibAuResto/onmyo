@@ -39,12 +39,16 @@ export function castLines(
   captured: boolean,
   spell: SpellName,
   wildName: string,
+  /** In an exam, the examiner's name key: they take a captured creature back (docs/story.md). */
+  examiner?: string,
 ): Line[] {
   const name = wildName;
   const lines: Line[] = [
     (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
   ];
-  if (cast.method === 'tame') {
+  if (captured && examiner !== undefined) {
+    lines.push((t) => t.t('battle.exam.passed', { examiner: t.t(examiner), name }));
+  } else if (cast.method === 'tame') {
     lines.push((t) => t.t(captured ? 'capture.tamed' : 'capture.trust', { name }));
   } else {
     lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));

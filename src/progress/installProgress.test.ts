@@ -65,3 +65,18 @@ describe('Progress spells', () => {
     expect(progress.knows('tame')).toBe(true);
   });
 });
+
+describe('Progress year', () => {
+  it('starts a new game in year 1, and moves on one year at a time', () => {
+    const progress = new Progress();
+    expect(progress.year).toBe(1);
+    progress.nextYear();
+    expect(progress.year).toBe(2);
+  });
+
+  it('has no year after the seventh', () => {
+    const progress = new Progress(0, [], null, [], [], [], 7);
+    expect(() => progress.nextYear()).toThrow(/year 7/);
+    expect(progress.year).toBe(7);
+  });
+});

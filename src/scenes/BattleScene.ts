@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
 import { DUELS, type DuelId } from '../../data/duels';
+import { EXAMS, type ExamId } from '../../data/exams';
+import { keepsBond } from '../core/story/exam';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
 import { duelTeam } from '../core/ceremony/ceremony';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
@@ -98,11 +100,13 @@ export interface WildFoe {
 
 /**
  * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
- * or a duel of the data (data/duels.ts), whose team the scene puts together.
+ * a duel of the data (data/duels.ts), whose team the scene puts together, or
+ * a year's exam (data/exams.ts): the examiner's creature, to tame or bind.
  */
 export type BattleStart =
   | { readonly kind: 'wild'; readonly wild: WildFoe }
-  | { readonly kind: 'duel'; readonly duel: DuelId };
+  | { readonly kind: 'duel'; readonly duel: DuelId }
+  | { readonly kind: 'exam'; readonly exam: ExamId };
 
 /**
  * What the world gets back on `RESUME` once the fight is over. A wild creature
@@ -249,9 +253,11 @@ export class BattleScene extends Phaser.Scene {
     this.foes =
       data.kind === 'wild'
         ? [data.wild.species]
-        : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+        : data.kind === 'exam'
+          ? [EXAMS[data.exam].creature]
+          : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
     // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
-    this.methods = data.kind === 'wild' ? METHODS.filter((m) => progress.knows(m)) : [];
+    this.methods = data.kind === 'duel' ? [] : METHODS.filter((m) => progress.knows(m));
     this.fading = true;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
@@ -277,17 +283,24 @@ export class BattleScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
     const { start } = this;
+    // The exam's creature is fought like a wild one, at full HP: it may be tamed or bound.
+    const wild =
+      start.kind === 'wild'
+        ? start.wild
+        : start.kind === 'exam'
+          ? { species: EXAMS[start.exam].creature, hp: SPECIES[EXAMS[start.exam].creature].hp }
+          : null;
     this.battle = new Battle({
       player: SPECIES[this.shikiId],
       opponent:
-        start.kind === 'wild'
+        wild !== null
           ? {
               kind: 'wild',
-              species: SPECIES[start.wild.species],
-              id: start.wild.species,
-              rank: rankOf(start.wild.species),
+              species: SPECIES[wild.species],
+              id: wild.species,
+              rank: rankOf(wild.species),
               // A creature heals with fractions: the fight counts whole HP.
-              hp: Math.max(1, Math.floor(start.wild.hp)),
+              hp: Math.max(1, Math.floor(wild.hp)),
             }
           : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
       attacks: ATTACKS,
@@ -358,7 +371,13 @@ export class BattleScene extends Phaser.Scene {
       lines: [
         start.kind === 'wild'
           ? (t) => t.t('battle.appears', { name: foeName })
-          : this.sendsLine(start.duel, foeName),
+          : start.kind === 'exam'
+            ? (t) =>
+                t.t('battle.exam.sends', {
+                  examiner: t.t(EXAMS[start.exam].examiner),
+                  name: foeName,
+                })
+            : this.sendsLine(start.duel, foeName),
       ],
       next: () => this.toMenu(),
     };
@@ -555,12 +574,16 @@ export class BattleScene extends Phaser.Scene {
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
   private afterCast(cast: Cast): void {
     const bond = this.battle.bond;
-    const lines = castLines(cast, bond !== null, SPELLS[cast.method], this.battle.foe.species.name);
+    const { start } = this;
+    const examiner = start.kind === 'exam' ? EXAMS[start.exam].examiner : undefined;
+    const foeName = this.battle.foe.species.name;
+    const lines = castLines(cast, bond !== null, SPELLS[cast.method], foeName, examiner);
     // The trust row shows from the first taming on: the card grows.
     this.place();
     if (bond !== null) {
       playSfx(this, 'capture');
-      progressOf(this).record(bond);
+      // An exam is an exercise: the examiner takes the creature back, the morale stays (docs/story.md).
+      if (keepsBond(start.kind)) progressOf(this).record(bond);
       if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
       this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
       this.stage = { kind: 'message', lines, next: () => this.finish('captured') };

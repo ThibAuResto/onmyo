@@ -1,0 +1,92 @@
+import Phaser from 'phaser';
+import { INTERLUDE, WASHI_COLORS } from '../../data/ui/washi';
+import type { ActionReader } from '../core/input/actions';
+import { textsOf } from '../i18n/installI18n';
+import { actionsOf } from '../input/installInput';
+import { fitUiCamera, onScreenResize } from './screen';
+import { cssColor, preloadWashi, washiText } from './washi';
+
+export const INTERLUDE_SCENE = 'Interlude';
+
+/** Emitted by the interlude scene once its last words have faded out. */
+export const INTERLUDE_END = 'interlude-end';
+
+/** What the world passes to `scene.launch(INTERLUDE_SCENE, …)`: text keys, shown in order. */
+export interface InterludeStart {
+  readonly lines: readonly string[];
+}
+
+/**
+ * The time skip at the end of a year (docs/story.md, #118): a few words on
+ * black, over the world, one after the other. Then it stops.
+ */
+export class InterludeScene extends Phaser.Scene {
+  private lines: readonly string[] = [];
+  private actions!: ActionReader;
+  /** The words on screen and their fade, and the next line to show. */
+  private words!: Phaser.GameObjects.Text;
+  private fade: Phaser.Tweens.Tween | null = null;
+  private next = 0;
+
+  constructor() {
+    super(INTERLUDE_SCENE);
+  }
+
+  init(data: InterludeStart): void {
+    this.lines = data.lines;
+  }
+
+  preload(): void {
+    preloadWashi(this);
+  }
+
+  create(): void {
+    this.actions = actionsOf(this);
+    this.next = 0;
+    this.fade = null;
+    const camera = this.cameras.main;
+    const black = this.add.rectangle(0, 0, 1, 1, 0x000000).setOrigin(0, 0);
+    const { font, size } = INTERLUDE.text;
+    const words = washiText(this, font, size, 1)
+      .setColor(cssColor(WASHI_COLORS.paper))
+      .setOrigin(0.5)
+      .setAlpha(0);
+    onScreenResize(this, (layout) => {
+      fitUiCamera(camera, layout);
+      black.setSize(layout.ui.width, layout.ui.height);
+      // Whole interface pixels: the text stays sharp.
+      words
+        .setPosition(Math.round(layout.ui.width / 2), Math.round(layout.ui.height / 2))
+        .setResolution(layout.uiZoom);
+    });
+    this.words = words;
+    this.showNext();
+  }
+
+  override update(): void {
+    // Confirm skips the words on screen: the player is not left waiting on black.
+    if (this.actions.justPressed('confirm')) this.showNext();
+  }
+
+  /** Fades the next words in, holds them, then fades them out; after the last, stops. */
+  private showNext(): void {
+    this.fade?.remove();
+    const key = this.lines[this.next];
+    if (key === undefined) {
+      this.fade = null;
+      this.events.emit(INTERLUDE_END);
+      this.scene.stop();
+      return;
+    }
+    this.next += 1;
+    this.words.setText(textsOf(this).t(key));
+    this.fade = this.tweens.add({
+      targets: this.words,
+      alpha: { from: 0, to: 1 },
+      duration: INTERLUDE.fadeMs,
+      hold: INTERLUDE.holdMs,
+      yoyo: true,
+      onComplete: () => this.showNext(),
+    });
+  }
+}

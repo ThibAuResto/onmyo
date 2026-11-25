@@ -117,6 +117,18 @@ describe('game save', () => {
     expect(Progress.restore(parseGameSave(v4)).wilds.entries).toEqual([]);
   });
 
+  it('keeps the school year across a reload, and a save from before the exam (version 5) is in year 1', () => {
+    const progress = played();
+    progress.nextYear();
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    expect(save.year).toBe(2);
+    expect(Progress.restore(gameSaveFromFile(toFileText(save))).year).toBe(2);
+
+    const v5: Record<string, unknown> = { ...save, version: 5 };
+    delete v5['year'];
+    expect(Progress.restore(parseGameSave(v5)).year).toBe(1);
+  });
+
   it('wins a duel only once', () => {
     const progress = played();
     progress.winDuel('rivalYear1');

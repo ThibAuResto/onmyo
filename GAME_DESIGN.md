@@ -418,7 +418,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Au moins un cours, qui débloque une mécanique. Le premier enseigne la capture (§6).
 - Pas de sort d'exploration : il arrive en année 2 (§8, #22).
 - Le duel contre le rival.
-- L'examen de fin d'année et la mini-conclusion.
+- L'examen de fin d'année et la mini-conclusion, puis le saut vers une arrivée provisoire de l'année 2 (décidés le 2026-11-25, #118, [`docs/story.md`](docs/story.md)).
 
 ---
 

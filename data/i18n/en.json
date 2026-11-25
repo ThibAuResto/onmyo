@@ -13,6 +13,9 @@
     },
     "rival": {
       "name": "Ren"
+    },
+    "caretaker": {
+      "name": "School caretaker"
     }
   },
   "dialogue": {
@@ -110,6 +113,33 @@
     },
     "firstLessonDone": {
       "1": "Keep practising. And remember: Fuin is the safe tool."
+    },
+    "examReady": {
+      "1": "You took the lessons and caught the creatures of the island. Time for the end-of-year exam.",
+      "2": "I set a creature loose, and you tame it or bind it. Once you pass, the year is over. Ready?"
+    },
+    "examDeclined": {
+      "1": "Take your time. I'll be here."
+    },
+    "examFailed": {
+      "1": "Not quite yet. Catch your breath, and come back whenever you like."
+    },
+    "examPassed": {
+      "1": "Well done! She has worked hard enough for today, I'll take her back.",
+      "2": "You passed. Tonight, it's the end-of-year party!"
+    },
+    "examDone": {
+      "1": "You passed your exam. Enjoy the holidays!"
+    },
+    "yearOneParty": {
+      "1": "At nightfall, the whole school gathers under the lanterns.",
+      "2": "Ren raises his cup to you. Laughter rises towards the full moon.",
+      "3": "Suddenly, a veil crosses the moon. The lanterns flicker.",
+      "4": "Your shiki freezes. Beneath the sealed door, something is calling it."
+    },
+    "summerBreak": {
+      "1": "It's the summer holidays! The school is closed.",
+      "2": "Come back later: year 2 is on its way."
     }
   },
   "ceremony": {
@@ -229,6 +259,10 @@
       "sends": "{{rival}} sends {{name}} forward.",
       "down": "{{name}} is down.",
       "won": "{{name}} is down. You beat {{rival}}!"
+    },
+    "exam": {
+      "sends": "{{examiner}} sets a {{name}} loose. Tame it or bind it!",
+      "passed": "Passed! {{examiner}} takes {{name}} back."
     }
   },
   "save": {
@@ -270,6 +304,27 @@
     "learned": {
       "tame": "You can cast Tame: Nagomi.",
       "bind": "You can cast Bind: Fuin."
+    }
+  },
+  "exam": {
+    "accept": "I'm ready.",
+    "decline": "Not now.",
+    "notReady": "Not so fast. Before the exam, you still have to:",
+    "missing": {
+      "lesson": {
+        "captureYear1": "take my lesson on capture."
+      },
+      "species": {
+        "hayute": "catch a Hayute.",
+        "iwabe": "catch an Iwabe."
+      }
+    },
+    "party": "End-of-year party",
+    "interlude": {
+      "year1": {
+        "end": "End of year 1",
+        "passing": "A year goes by..."
+      }
     }
   }
 }

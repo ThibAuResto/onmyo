@@ -3,9 +3,13 @@ import type { Bond, CaptureMethod } from '../combat/model';
 /**
  * Bump it when the format changes, and give the catalog the step from the old
  * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117),
- * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115).
+ * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115),
+ * version 6 the school year (#118).
  */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
+
+/** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
+export const LAST_YEAR = 7;
 
 /** What the format checks a save against: the game's own data, passed in. */
 export interface SaveCatalog<
@@ -75,6 +79,8 @@ export interface SaveData<
   readonly spells: readonly CaptureMethod[];
   /** The wild creatures still hurt, in no particular order. */
   readonly wilds: readonly SavedWild<Zone, Species>[];
+  /** The school year, 1 to 7: it moves on after each year's exam (docs/story.md). */
+  readonly year: number;
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -91,6 +97,7 @@ export interface SavedState<
   readonly duels: readonly Duel[];
   readonly spells: readonly CaptureMethod[];
   readonly wilds: readonly SavedWild<Zone, Species>[];
+  readonly year: number;
 }
 
 /** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
@@ -137,6 +144,7 @@ export function snapshot<
     duels: [...state.duels],
     spells: [...state.spells],
     wilds: state.wilds.map((wild) => ({ ...wild })),
+    year: state.year,
   };
 }
 
@@ -182,7 +190,10 @@ export function parseSave<
   }
   const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
-  const { savedAt, place, morale, bonds, house, shiki, duels, spells, wilds } = save;
+  const { savedAt, place, morale, bonds, house, shiki, duels, spells, wilds, year } = save;
+  if (typeof year !== 'number' || !Number.isInteger(year) || year < 1 || year > LAST_YEAR) {
+    throw new SaveError(`A save has a school year, 1 to ${LAST_YEAR}`);
+  }
   if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) {
     throw new SaveError('A save has a date');
   }
@@ -204,6 +215,7 @@ export function parseSave<
     duels: parseDuels(duels, catalog),
     spells: parseSpells(spells),
     wilds: parseWilds(wilds, catalog),
+    year,
   };
 }
 

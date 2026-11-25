@@ -38,6 +38,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
     3: (old) => ({ ...old, version: 4, spells: ['tame', 'bind'] }),
     // Version 4 had no hurt wild creatures.
     4: (old) => ({ ...old, version: 5, wilds: [] }),
+    // Version 5 had no school year: those games were in year 1.
+    5: (old) => ({ ...old, version: 6, year: 1 }),
   },
 };
 
@@ -71,6 +73,7 @@ const STATE = {
   duels: ['twin'],
   spells: ['bind'],
   wilds: [HURT],
+  year: 2,
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel> = {
@@ -84,6 +87,7 @@ const VALID: SaveData<Zone, Species, House, Duel> = {
   duels: ['twin'],
   spells: ['bind'],
   wilds: [HURT],
+  year: 2,
 };
 
 describe('snapshot', () => {
@@ -93,7 +97,16 @@ describe('snapshot', () => {
 
   it('copies the bonds: changing them later does not change a taken snapshot', () => {
     const bonds = [{ ...TAMED }];
-    const state = { morale: 0, bonds, house: null, shiki: null, duels: [], spells: [], wilds: [] };
+    const state = {
+      morale: 0,
+      bonds,
+      house: null,
+      shiki: null,
+      duels: [],
+      spells: [],
+      wilds: [],
+      year: 1,
+    };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
     expect(save.bonds).toHaveLength(1);
@@ -142,6 +155,10 @@ describe('parseSave', () => {
     ],
     ['a wild creature with a bad hideout', { ...VALID, wilds: [{ ...HURT, hideout: 3 }] }],
     ['a wild creature twice', { ...VALID, wilds: [HURT, HURT] }],
+    ['no school year', { ...VALID, year: undefined }],
+    ['a school year before the first', { ...VALID, year: 0 }],
+    ['a school year past the seventh', { ...VALID, year: 8 }],
+    ['a school year that is not whole', { ...VALID, year: 1.5 }],
   ])('refuses %s', (_label, raw) => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
@@ -176,6 +193,7 @@ describe('parseSave', () => {
       duels: [],
       spells: ['tame', 'bind'],
       wilds: [],
+      year: 1,
     });
   });
 
@@ -187,19 +205,31 @@ describe('parseSave', () => {
       duels: [],
       spells: ['tame', 'bind'],
       wilds: [],
+      year: 1,
     });
   });
 
   it('brings a version 3 save up: it knew both spells, from before the first lesson', () => {
     const v3: Record<string, unknown> = { ...VALID, version: 3 };
     delete v3['spells'];
-    expect(parseSave(v3, CATALOG)).toEqual({ ...VALID, spells: ['tame', 'bind'], wilds: [] });
+    expect(parseSave(v3, CATALOG)).toEqual({
+      ...VALID,
+      spells: ['tame', 'bind'],
+      wilds: [],
+      year: 1,
+    });
   });
 
   it('brings a version 4 save up: no wild creature was hurt yet', () => {
     const v4: Record<string, unknown> = { ...VALID, version: 4 };
     delete v4['wilds'];
-    expect(parseSave(v4, CATALOG)).toEqual({ ...VALID, wilds: [] });
+    expect(parseSave(v4, CATALOG)).toEqual({ ...VALID, wilds: [], year: 1 });
+  });
+
+  it('brings a version 5 save up: it was in year 1', () => {
+    const v5: Record<string, unknown> = { ...VALID, version: 5 };
+    delete v5['year'];
+    expect(parseSave(v5, CATALOG)).toEqual({ ...VALID, year: 1 });
   });
 
   it('drops a hurt wild creature of a zone the game no longer has, rather than the save', () => {
