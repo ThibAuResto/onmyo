@@ -140,6 +140,25 @@
     "summerBreak": {
       "1": "Ce sont les vacances d'été ! L'académie est fermée.",
       "2": "Reviens plus tard : l'année 2 se prépare."
+    },
+    "climaxMeet": {
+      "1": "La pleine lune éclaire le sanctuaire. Entre les lanternes, une ombre immense attend.",
+      "2": "Kuromoya, un yokai égaré. Son rang dépasse de loin le tien : personne ne pourrait le capturer.",
+      "3": "Ton shiki gronde. Il faut l'apaiser, ou le renvoyer sous le sceau. Tu l'affrontes ?"
+    },
+    "climaxDeclined": {
+      "1": "L'ombre ne bouge pas. Elle attendra sous la lune."
+    },
+    "climaxLost": {
+      "1": "Ton shiki recule, épuisé. Kuromoya reste là, sous la lune. Reviens quand tu seras prêt."
+    },
+    "climaxSoothed": {
+      "1": "Le cri de Kuromoya s'éteint. Il te regarde longtemps, puis s'éloigne dans la nuit.",
+      "2": "Le calme revient. Sur les dalles, il ne reste que ses traces."
+    },
+    "climaxRepelled": {
+      "1": "Le sceau claque. Kuromoya hurle, puis s'enfonce sous la terre, renvoyé de force.",
+      "2": "Le silence retombe. Sur les dalles, il ne reste que ses traces."
     }
   },
   "ceremony": {
@@ -225,7 +244,11 @@
     "resists": "Le lien cède : {{name}} a encore trop de forces.",
     "bound": "Le lien tient. {{name}} te suit, mais à regret.",
     "forbidden": "Le règlement de l'école l'interdit : {{name}} est de rang {{rank}}, et tu n'es qu'en année {{year}}.",
-    "trustLabel": "Confiance"
+    "trustLabel": "Confiance",
+    "calm": "{{name}} se calme un peu.",
+    "soothed": "{{name}} est apaisé. Il repart de lui-même.",
+    "repelled": "{{name}} est renvoyé sous le sceau.",
+    "calmLabel": "Calme"
   },
   "battle": {
     "appears": "Un {{name}} sauvage apparaît !",
@@ -263,6 +286,10 @@
     "exam": {
       "sends": "{{examiner}} lâche un {{name}}. Apprivoise-le ou lie-le !",
       "passed": "Réussi ! {{examiner}} reprend {{name}}."
+    },
+    "climax": {
+      "appears": "{{name}} surgit sous la pleine lune !",
+      "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout."
     }
   },
   "save": {
@@ -317,6 +344,9 @@
       "species": {
         "hayute": "capturer un Hayute.",
         "iwabe": "capturer un Iwabe."
+      },
+      "climax": {
+        "year1": "régler ce qui rôde encore au sanctuaire, la nuit."
       }
     },
     "party": "Fête de fin d'année",
@@ -326,5 +356,10 @@
         "passing": "Un an passe..."
       }
     }
+  },
+  "climax": {
+    "place": "Sanctuaire, pleine lune",
+    "accept": "Je l'affronte.",
+    "decline": "Pas maintenant."
   }
 }

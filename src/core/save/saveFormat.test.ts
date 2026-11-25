@@ -17,11 +17,12 @@ type Zone = 'field' | 'hut';
 type Species = 'fox' | 'owl';
 type House = 'den' | 'nest';
 type Duel = 'elder' | 'twin';
+type Climax = 'moonlit';
 
 /** A tiny world, apart from the game's data. */
 const SPAWNS: Record<Zone, readonly string[]> = { field: ['start'], hut: ['door'] };
 const SHIKI: Record<House, Species> = { den: 'fox', nest: 'owl' };
-const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
+const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax> = {
   moraleLimit: 100,
   isZone: (value): value is Zone => value === 'field' || value === 'hut',
   hasSpawn: (zone, spawn) => SPAWNS[zone].includes(spawn),
@@ -29,6 +30,7 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
   isHouse: (value): value is House => value === 'den' || value === 'nest',
   shikiOf: (house) => SHIKI[house],
   isDuel: (value): value is Duel => value === 'elder' || value === 'twin',
+  isClimax: (value): value is Climax => value === 'moonlit',
   migrations: {
     // Version 1 had no house: those games joined the den.
     1: (old) => ({ ...old, version: 2, house: 'den', shiki: 'fox' }),
@@ -40,6 +42,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel> = {
     4: (old) => ({ ...old, version: 5, wilds: [] }),
     // Version 5 had no school year: those games were in year 1.
     5: (old) => ({ ...old, version: 6, year: 1 }),
+    // Version 6 had no story encounters: none was ended.
+    6: (old) => ({ ...old, version: 7, climaxes: [] }),
   },
 };
 
@@ -64,6 +68,7 @@ const HURT: SavedWild<Zone, Species> = {
   hp: 2.5,
   hideout: 'reeds',
 };
+const MOONLIT = { id: 'moonlit', ending: 'repelled' } as const;
 const NOW = new Date('2026-11-17T10:00:00.000Z');
 const STATE = {
   morale: 10,
@@ -74,9 +79,10 @@ const STATE = {
   spells: ['bind'],
   wilds: [HURT],
   year: 2,
+  climaxes: [MOONLIT],
 } as const;
 
-const VALID: SaveData<Zone, Species, House, Duel> = {
+const VALID: SaveData<Zone, Species, House, Duel, Climax> = {
   version: SAVE_VERSION,
   savedAt: NOW.toISOString(),
   place: { zone: 'hut', spawn: 'door' },
@@ -88,6 +94,7 @@ const VALID: SaveData<Zone, Species, House, Duel> = {
   spells: ['bind'],
   wilds: [HURT],
   year: 2,
+  climaxes: [MOONLIT],
 };
 
 describe('snapshot', () => {
@@ -106,6 +113,7 @@ describe('snapshot', () => {
       spells: [],
       wilds: [],
       year: 1,
+      climaxes: [],
     };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
@@ -159,6 +167,10 @@ describe('parseSave', () => {
     ['a school year before the first', { ...VALID, year: 0 }],
     ['a school year past the seventh', { ...VALID, year: 8 }],
     ['a school year that is not whole', { ...VALID, year: 1.5 }],
+    ['story encounters that are not a list', { ...VALID, climaxes: undefined }],
+    ['an unknown story encounter', { ...VALID, climaxes: [{ ...MOONLIT, id: 'storm' }] }],
+    ['a story encounter with no ending', { ...VALID, climaxes: [{ id: 'moonlit' }] }],
+    ['a story encounter ended twice', { ...VALID, climaxes: [MOONLIT, MOONLIT] }],
   ])('refuses %s', (_label, raw) => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
@@ -194,6 +206,7 @@ describe('parseSave', () => {
       spells: ['tame', 'bind'],
       wilds: [],
       year: 1,
+      climaxes: [],
     });
   });
 
@@ -206,6 +219,7 @@ describe('parseSave', () => {
       spells: ['tame', 'bind'],
       wilds: [],
       year: 1,
+      climaxes: [],
     });
   });
 
@@ -217,19 +231,26 @@ describe('parseSave', () => {
       spells: ['tame', 'bind'],
       wilds: [],
       year: 1,
+      climaxes: [],
     });
   });
 
   it('brings a version 4 save up: no wild creature was hurt yet', () => {
     const v4: Record<string, unknown> = { ...VALID, version: 4 };
     delete v4['wilds'];
-    expect(parseSave(v4, CATALOG)).toEqual({ ...VALID, wilds: [], year: 1 });
+    expect(parseSave(v4, CATALOG)).toEqual({ ...VALID, wilds: [], year: 1, climaxes: [] });
   });
 
   it('brings a version 5 save up: it was in year 1', () => {
     const v5: Record<string, unknown> = { ...VALID, version: 5 };
     delete v5['year'];
-    expect(parseSave(v5, CATALOG)).toEqual({ ...VALID, year: 1 });
+    expect(parseSave(v5, CATALOG)).toEqual({ ...VALID, year: 1, climaxes: [] });
+  });
+
+  it('brings a version 6 save up: no story encounter was ended yet', () => {
+    const v6: Record<string, unknown> = { ...VALID, version: 6 };
+    delete v6['climaxes'];
+    expect(parseSave(v6, CATALOG)).toEqual({ ...VALID, climaxes: [] });
   });
 
   it('drops a hurt wild creature of a zone the game no longer has, rather than the save', () => {

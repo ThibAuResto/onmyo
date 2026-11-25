@@ -1,3 +1,4 @@
+import { isClimaxId, type ClimaxId } from '../../data/climax';
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
 import { isDuelId, type DuelId } from '../../data/duels';
@@ -14,11 +15,11 @@ import {
 } from '../core/save/saveFormat';
 import type { Progress } from '../progress/installProgress';
 
-/** The save format (core/save) bound to this game's zones, species, houses and duels. */
-export type GameSave = SaveData<ZoneKey, SpeciesId, HouseId, DuelId>;
+/** The save format (core/save) bound to this game's zones, species, houses, duels and climaxes. */
+export type GameSave = SaveData<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId>;
 export type GamePlace = Place<ZoneKey>;
 
-export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId> = {
+export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId> = {
   moraleLimit: MORALE_LIMIT,
   isZone: isZoneKey,
   hasSpawn,
@@ -26,6 +27,7 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId> = {
   isHouse: isHouseId,
   shikiOf,
   isDuel: isDuelId,
+  isClimax: isClimaxId,
   migrations: {
     // Version 1 came before the ceremony: those games were played with Kawaro, of Sagemer.
     1: (old) => ({ ...old, version: 2, house: LEGACY_HOUSE, shiki: shikiOf(LEGACY_HOUSE) }),
@@ -37,6 +39,8 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId> = {
     4: (old) => ({ ...old, version: 5, wilds: [] }),
     // Version 5 came before the year's exam (#118): those games were all in year 1.
     5: (old) => ({ ...old, version: 6, year: 1 }),
+    // Version 6 came before the climax of year 1 (#188): none was over yet.
+    6: (old) => ({ ...old, version: 7, climaxes: [] }),
   },
 };
 
@@ -51,10 +55,10 @@ export function gameSaveFromFile(text: string): GameSave {
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
  * house and the shiki, the duels won, the spells known, the hurt wild creatures,
- * the school year.
+ * the school year, the climaxes ended.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
-  const { bonds, house, shiki, duels, spells, year } = progress;
+  const { bonds, house, shiki, duels, spells, year, climaxes } = progress;
   return snapshot(
     {
       morale: progress.morale.value,
@@ -65,6 +69,7 @@ export function snapshotGame(progress: Progress, place: GamePlace, now: Date): G
       spells,
       wilds: progress.hurtWilds,
       year,
+      climaxes,
     },
     place,
     now,

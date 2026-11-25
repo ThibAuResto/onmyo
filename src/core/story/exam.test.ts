@@ -2,23 +2,35 @@ import { describe, expect, it } from 'vitest';
 import { examGaps, keepsBond, wildOfRank } from './exam';
 
 describe('examGaps', () => {
-  const required = { lessons: ['capture', 'potions'], species: ['hayute', 'iwabe'] };
+  const required = {
+    lessons: ['capture', 'potions'],
+    species: ['hayute', 'iwabe'],
+    climaxes: ['moonlit'],
+  };
+  const over = (): boolean => true;
 
   it('finds nothing missing once every lesson is taught and every species caught', () => {
     expect(
-      examGaps(required, { taught: () => true, caught: ['iwabe', 'hayute', 'hayute'] }),
+      examGaps(required, {
+        taught: () => true,
+        caught: ['iwabe', 'hayute', 'hayute'],
+        ended: over,
+      }),
     ).toEqual([]);
   });
 
-  it('lists the lessons not taught, then the species not caught, in the data order', () => {
-    expect(examGaps(required, { taught: (l) => l === 'potions', caught: ['iwabe'] })).toEqual([
+  it('lists the lessons not taught, the species not caught, then the climaxes, in the data order', () => {
+    const done = { taught: (l: string) => l === 'potions', caught: ['iwabe'], ended: () => false };
+    expect(examGaps(required, done)).toEqual([
       { kind: 'lesson', lesson: 'capture' },
       { kind: 'species', species: 'hayute' },
+      { kind: 'climax', climax: 'moonlit' },
     ]);
   });
 
   it('asks for nothing when the year has no lesson nor species', () => {
-    expect(examGaps({ lessons: [], species: [] }, { taught: () => false, caught: [] })).toEqual([]);
+    const none = { lessons: [], species: [], climaxes: [] };
+    expect(examGaps(none, { taught: () => false, caught: [], ended: () => false })).toEqual([]);
   });
 });
 

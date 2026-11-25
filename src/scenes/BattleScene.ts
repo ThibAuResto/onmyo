@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
+import { CLIMAXES, type ClimaxId } from '../../data/climax';
 import { DUELS, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
@@ -21,6 +22,8 @@ import {
 import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
 import {
   castLines,
+  holdsLine,
+  storyCastLines,
   forbiddenLine,
   hitLines,
   joinLines,
@@ -30,7 +33,7 @@ import {
 import { matchupOf, type Matchup } from '../core/combat/damage';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun } from '../core/combat/GestureRun';
-import type { AttackDef, CaptureMethod, Rank } from '../core/combat/model';
+import type { AttackDef, CaptureMethod, Rank, StoryEnding } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -101,19 +104,21 @@ export interface WildFoe {
 /**
  * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
  * a duel of the data (data/duels.ts), whose team the scene puts together, or
- * a year's exam (data/exams.ts): the examiner's creature, to tame or bind.
+ * a year's exam (data/exams.ts): the examiner's creature, to tame or bind,
+ * or a year's climax (data/climax.ts): its creature, to soothe or repel.
  */
 export type BattleStart =
   | { readonly kind: 'wild'; readonly wild: WildFoe }
   | { readonly kind: 'duel'; readonly duel: DuelId }
-  | { readonly kind: 'exam'; readonly exam: ExamId };
+  | { readonly kind: 'exam'; readonly exam: ExamId }
+  | { readonly kind: 'climax'; readonly climax: ClimaxId };
 
 /**
  * What the world gets back on `RESUME` once the fight is over. A wild creature
  * is never beaten: at 0 HP it flees (GAME_DESIGN.md §6).
  */
 export interface BattleEnd {
-  readonly outcome: 'won' | 'lost' | 'fled' | 'captured';
+  readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | StoryEnding;
 }
 
 const TILE = 16;
@@ -255,7 +260,9 @@ export class BattleScene extends Phaser.Scene {
         ? [data.wild.species]
         : data.kind === 'exam'
           ? [EXAMS[data.exam].creature]
-          : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+          : data.kind === 'climax'
+            ? [CLIMAXES[data.climax].species]
+            : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
     // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
     this.methods = data.kind === 'duel' ? [] : METHODS.filter((m) => progress.knows(m));
     this.fading = true;
@@ -290,6 +297,8 @@ export class BattleScene extends Phaser.Scene {
         : start.kind === 'exam'
           ? { species: EXAMS[start.exam].creature, hp: SPECIES[EXAMS[start.exam].creature].hp }
           : null;
+    // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
+    const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
     this.battle = new Battle({
       player: SPECIES[this.shikiId],
       opponent:
@@ -302,7 +311,14 @@ export class BattleScene extends Phaser.Scene {
               // A creature heals with fractions: the fight counts whole HP.
               hp: Math.max(1, Math.floor(wild.hp)),
             }
-          : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
+          : climax !== null
+            ? {
+                kind: 'story',
+                species: SPECIES[climax.species],
+                id: climax.species,
+                rules: climax.rules,
+              }
+            : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -377,7 +393,9 @@ export class BattleScene extends Phaser.Scene {
                   examiner: t.t(EXAMS[start.exam].examiner),
                   name: foeName,
                 })
-            : this.sendsLine(start.duel, foeName),
+            : start.kind === 'climax'
+              ? (t) => t.t('battle.climax.appears', { name: foeName })
+              : this.sendsLine(start.duel, foeName),
       ],
       next: () => this.toMenu(),
     };
@@ -476,7 +494,7 @@ export class BattleScene extends Phaser.Scene {
         const entry = this.entries[this.cursor];
         if (!confirm || entry === undefined) return;
         if (entry.kind === 'spell') {
-          if (this.battle.mayCapture) this.stage = this.castStage(entry.method);
+          if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
           return;
         }
@@ -573,8 +591,12 @@ export class BattleScene extends Phaser.Scene {
 
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
   private afterCast(cast: Cast): void {
-    const bond = this.battle.bond;
     const { start } = this;
+    if (start.kind === 'climax') {
+      this.afterStoryCast(cast, start.climax);
+      return;
+    }
+    const bond = this.battle.bond;
     const examiner = start.kind === 'exam' ? EXAMS[start.exam].examiner : undefined;
     const foeName = this.battle.foe.species.name;
     const lines = castLines(cast, bond !== null, SPELLS[cast.method], foeName, examiner);
@@ -600,6 +622,34 @@ export class BattleScene extends Phaser.Scene {
         };
       },
     };
+  }
+
+  /**
+   * What a spell did in the climax (docs/story.md): the calm grows, or the seal
+   * gives way, and the creature strikes back; or the spell ends the fight,
+   * soothed or repelled, kept at once for the auto-save on the fight's end.
+   */
+  private afterStoryCast(cast: Cast, climax: ClimaxId): void {
+    const { phase } = this.battle;
+    const ending: StoryEnding | null = phase === 'soothed' || phase === 'repelled' ? phase : null;
+    const lines = storyCastLines(cast, ending, SPELLS[cast.method], this.battle.foe.species.name);
+    // The calm row shows from the first taming on: the card grows.
+    this.place();
+    if (ending === null) {
+      this.stage = {
+        kind: 'message',
+        lines,
+        next: () => {
+          this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+        },
+      };
+      return;
+    }
+    playSfx(this, 'capture');
+    progressOf(this).endClimax(climax, ending);
+    if (ending === 'repelled') this.foeSprite.setTint(BOUND_TINT);
+    this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
+    this.stage = { kind: 'message', lines, next: () => this.finish(ending) };
   }
 
   /** The parry against the foe's attack: it varies with that attack and the foe (#116). */
@@ -631,6 +681,10 @@ export class BattleScene extends Phaser.Scene {
     }
     const attacker = hit.attacker === 'foe' ? this.battle.foe : this.battle.player;
     const lines = hitLines(hit, attacker.species.name, target.species.name);
+    // The climax's creature never falls: down to its last HP, only a spell ends the fight.
+    if (hit.target === 'foe' && this.battle.isStory && target.hp === 1) {
+      lines.push(holdsLine(target.species.name));
+    }
     this.stage = { kind: 'message', lines, next: () => this.afterMessage(target) };
   }
 
@@ -1002,7 +1056,10 @@ export class BattleScene extends Phaser.Scene {
     const { trust } = BATTLE_CARD;
     const { trust: value, trustGoal } = this.battle;
     const filled = trustBoxes(value, trustGoal, trust.boxes);
-    showText(texts.label, this.texts.t('capture.trustLabel'));
+    showText(
+      texts.label,
+      this.texts.t(this.battle.isStory ? 'capture.calmLabel' : 'capture.trustLabel'),
+    );
     texts.label.setPosition(row.x, centred(row.y, row.height, texts.label));
     let x = row.x + Math.ceil(texts.label.width) + trust.textGap;
     const y = row.y + Math.round((row.height - trust.box.height) / 2);

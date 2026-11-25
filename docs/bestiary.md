@@ -102,7 +102,7 @@ Fixées dans #114, réglage provisoire. Chaque espèce frappe avec son propre ty
 | Takoro | confrérie | 40 | 10 | 10 | Fouet de bambou, Prise des racines |
 | Hayute | 1 | 26 | 7 | 7 | Rafale filante |
 | Iwabe | 1 | 30 | 6 | 10 | Poussée de roche |
-| Kuromoya (provisoire) | 5 | 90 | 16 | 14 | Cri nocturne, Nuage noir |
+| Kuromoya (provisoire) | 5 | 45 | 12 | 9 | Cri nocturne, Nuage noir |
 
 Sprites provisoires tirés du pack Ninja Adventure (renard du spike IA pour Aobi), jusqu'au graphiste.
 

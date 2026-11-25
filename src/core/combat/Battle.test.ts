@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Battle, type BattleSetup } from './Battle';
-import type { AttackDef, CaptureRules, CombatRules, Rank, SpeciesDef } from './model';
+import type { AttackDef, CaptureRules, CombatRules, Rank, SpeciesDef, StoryRules } from './model';
 
 const RULES: CombatRules = {
   amplify: 1.5,
@@ -347,5 +347,83 @@ describe('Battle duel', () => {
 
   it('is no duel against a wild creature', () => {
     expect(new Battle(setup()).isDuel).toBe(false);
+  });
+});
+
+describe('Battle story encounter', () => {
+  // Harder than a capture: a longer calm, a lower binding threshold.
+  const STORY: StoryRules = {
+    tame: { goal: 150, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+    bind: { maxHpShare: 0.2, gestureHpShare: 0.3 },
+  };
+
+  function encounter(random: () => number = () => 0): Battle {
+    return new Battle({
+      ...setup(random),
+      opponent: { kind: 'story', species: WILD, id: 'lost', rules: STORY },
+    });
+  }
+
+  it('is no capture: the rank rule stays out, yet both spells may be cast', () => {
+    const battle = encounter();
+    expect(battle.isStory).toBe(true);
+    expect(battle.isDuel).toBe(false);
+    expect(battle.mayCapture).toBe(false);
+    expect(battle.mayCast).toBe(true);
+    expect(battle.foeRank).toBeNull();
+  });
+
+  it('never drops under 1 HP: attacks weaken it, only a spell ends the fight', () => {
+    const battle = encounter();
+    for (let round = 0; round < 3; round++) {
+      battle.choose(1);
+      battle.resolveAttack('success');
+      if (battle.phase === 'defend') battle.resolveDefense('success');
+    }
+    expect(battle.foe.hp).toBe(1);
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('soothes it once the calm is full, with its own goal; nothing is captured', () => {
+    const battle = encounter();
+    expect(battle.trustGoal).toBe(150);
+    expect(battle.cast('tame', 'miss')).toEqual({ method: 'tame', held: true, trust: 50 });
+    expect(battle.phase).toBe('defend');
+    battle.resolveDefense('success');
+    battle.cast('tame', 'miss');
+    battle.resolveDefense('success');
+    expect(battle.cast('tame', 'miss').trust).toBe(150);
+    expect(battle.phase).toBe('soothed');
+    expect(battle.bond).toBeNull();
+  });
+
+  it('repels it only under its own HP threshold, else the turn is lost', () => {
+    const battle = encounter();
+    battle.choose(1);
+    battle.resolveAttack('success'); // 25 → 10 HP: 40 %, above 20 %
+    battle.resolveDefense('success');
+    expect(battle.cast('bind', 'miss').held).toBe(false);
+    expect(battle.phase).toBe('defend');
+    battle.resolveDefense('success');
+    battle.choose(0);
+    battle.resolveAttack('success'); // water on forest: halved, 10 → 2 HP, under 20 %
+    battle.resolveDefense('success');
+    expect(battle.foe.hp).toBe(2);
+    expect(battle.cast('bind', 'miss').held).toBe(true);
+    expect(battle.phase).toBe('repelled');
+    expect(battle.bond).toBeNull();
+  });
+
+  it('is lost when the shiki drops: nothing is kept', () => {
+    const battle = new Battle({
+      ...setup(),
+      opponent: { kind: 'story', species: { ...WILD, hp: 99 }, id: 'lost', rules: STORY },
+    });
+    for (let round = 0; round < 3; round++) {
+      battle.choose(0);
+      battle.resolveAttack('miss');
+      battle.resolveDefense('miss');
+    }
+    expect(battle.phase).toBe('lost');
   });
 });

@@ -1,13 +1,14 @@
 import type Phaser from 'phaser';
 import { MORALE_LIMIT } from '../../data/combat/capture';
+import { CLIMAXES, type ClimaxId } from '../../data/climax';
 import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_RULES } from '../../data/combat/wild';
 import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { DuelId } from '../../data/duels';
 import { shikiOf, type HouseId } from '../../data/houses';
-import type { Bond, CaptureMethod } from '../core/combat/model';
+import type { Bond, CaptureMethod, StoryEnding } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
-import { LAST_YEAR, type SavedWild } from '../core/save/saveFormat';
+import { LAST_YEAR, type SavedClimax, type SavedWild } from '../core/save/saveFormat';
 import { WildRoster } from '../core/world/wildState';
 import type { GameSave } from '../save/gameSave';
 
@@ -27,6 +28,7 @@ export class Progress {
   private readonly won: DuelId[];
   private readonly learned: CaptureMethod[];
   private schoolYear: number;
+  private readonly climaxesEnded: SavedClimax<ClimaxId>[];
 
   constructor(
     morale = 0,
@@ -36,6 +38,7 @@ export class Progress {
     spells: readonly CaptureMethod[] = [],
     wilds: readonly SavedWild<ZoneKey, SpeciesId>[] = [],
     year = 1,
+    climaxes: readonly SavedClimax<ClimaxId>[] = [],
   ) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
@@ -44,14 +47,18 @@ export class Progress {
     this.learned = [...spells];
     this.wilds = new WildRoster(WILD_RULES, maxHpOf, wilds);
     this.schoolYear = year;
+    this.climaxesEnded = climaxes.map((climax) => ({ ...climax }));
   }
 
   /**
    * The progress a save holds: its morale, its bonds, its house, the duels won,
-   * the spells known, the hurt wild creatures, the school year.
+   * the spells known, the hurt wild creatures, the school year, the climaxes ended.
    */
   static restore(
-    save: Pick<GameSave, 'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds' | 'year'>,
+    save: Pick<
+      GameSave,
+      'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds' | 'year' | 'climaxes'
+    >,
   ): Progress {
     return new Progress(
       save.morale,
@@ -61,6 +68,7 @@ export class Progress {
       save.spells,
       save.wilds,
       save.year,
+      save.climaxes,
     );
   }
 
@@ -98,6 +106,26 @@ export class Progress {
   winDuel(duel: DuelId): void {
     if (this.hasWon(duel)) throw new Error(`Duel "${duel}" is already won`);
     this.won.push(duel);
+  }
+
+  /** The climaxes ended, in the order they were ended (#188). */
+  get climaxes(): readonly SavedClimax<ClimaxId>[] {
+    return this.climaxesEnded;
+  }
+
+  /** How the climax ended, or null while it waits. */
+  endingOf(climax: ClimaxId): StoryEnding | null {
+    return this.climaxesEnded.find((c) => c.id === climax)?.ending ?? null;
+  }
+
+  /**
+   * The climax is over, once and for all: its ending moves the morale, more
+   * than a capture does (docs/story.md). A loss ends nothing.
+   */
+  endClimax(climax: ClimaxId, ending: StoryEnding): void {
+    if (this.endingOf(climax) !== null) throw new Error(`Climax "${climax}" is already over`);
+    this.climaxesEnded.push({ id: climax, ending });
+    this.morale.shift(CLIMAXES[climax].morale[ending]);
   }
 
   /** The capture spells learned in class, in the order they were learned. */

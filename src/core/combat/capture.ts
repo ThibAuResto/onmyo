@@ -16,7 +16,7 @@ export function mayCapture(rank: Rank, year: number): boolean {
 export function tameGain(
   hp: number,
   maxHp: number,
-  rules: CaptureRules,
+  rules: Pick<CaptureRules, 'tame'>,
   gesture: GestureResult,
 ): number {
   const { gain, healthyGain, healthyShare, gestureFactor } = rules.tame;
@@ -31,7 +31,7 @@ export function tameGain(
 export function bindHolds(
   hp: number,
   maxHp: number,
-  rules: CaptureRules,
+  rules: Pick<CaptureRules, 'bind'>,
   gesture: GestureResult,
 ): boolean {
   const { maxHpShare, gestureHpShare } = rules.bind;

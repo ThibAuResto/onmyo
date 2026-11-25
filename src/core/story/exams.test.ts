@@ -17,8 +17,12 @@ import { Translator } from '../i18n/Translator';
 import { LAST_YEAR } from '../save/saveFormat';
 
 describe('the exams', () => {
-  it('ask year 1 for its capture lesson and its two wild species (docs/story.md)', () => {
-    expect(examRequired(1)).toEqual({ lessons: ['captureYear1'], species: ['hayute', 'iwabe'] });
+  it('ask year 1 for its capture lesson, its two wild species and its climax (docs/story.md)', () => {
+    expect(examRequired(1)).toEqual({
+      lessons: ['captureYear1'],
+      species: ['hayute', 'iwabe'],
+      climaxes: ['year1'],
+    });
   });
 
   it('never ask to catch the lost yokai, a story creature of rank 5', () => {
@@ -74,10 +78,11 @@ describe('the exams', () => {
     const t = new Translator(TEXTS, locale);
     for (const id of EXAM_IDS) {
       const exam = EXAMS[id];
-      const { lessons, species } = examRequired(exam.year);
+      const { lessons, species, climaxes } = examRequired(exam.year);
       const gaps = [
         ...lessons.map((lesson) => ({ kind: 'lesson' as const, lesson })),
         ...species.map((s) => ({ kind: 'species' as const, species: s })),
+        ...climaxes.map((climax) => ({ kind: 'climax' as const, climax })),
       ];
       const def = notReadyDialogue(id, gaps);
       expect(def.lines).toHaveLength(gaps.length + 1);

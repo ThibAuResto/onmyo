@@ -80,3 +80,41 @@ describe('Progress year', () => {
     expect(progress.year).toBe(7);
   });
 });
+
+describe('Progress climaxes (#188)', () => {
+  it('waits for every climax in a new game', () => {
+    const progress = new Progress();
+    expect(progress.climaxes).toEqual([]);
+    expect(progress.endingOf('year1')).toBeNull();
+  });
+
+  it('ends a climax once: its ending sticks and moves the morale more than a capture', () => {
+    const progress = new Progress();
+    progress.endClimax('year1', 'repelled');
+    expect(progress.endingOf('year1')).toBe('repelled');
+    expect(progress.climaxes).toEqual([{ id: 'year1', ending: 'repelled' }]);
+    expect(progress.morale.value).toBe(-25);
+    expect(() => progress.endClimax('year1', 'soothed')).toThrow(/already over/);
+    expect(progress.morale.value).toBe(-25);
+  });
+
+  it('soothing leans to light', () => {
+    const progress = new Progress();
+    progress.endClimax('year1', 'soothed');
+    expect(progress.morale.value).toBe(25);
+  });
+
+  it('keeps the climaxes a save holds', () => {
+    const progress = Progress.restore({
+      morale: 0,
+      bonds: [],
+      house: null,
+      duels: [],
+      spells: [],
+      wilds: [],
+      year: 1,
+      climaxes: [{ id: 'year1', ending: 'soothed' }],
+    });
+    expect(progress.endingOf('year1')).toBe('soothed');
+  });
+});

@@ -140,6 +140,25 @@
     "summerBreak": {
       "1": "It's the summer holidays! The school is closed.",
       "2": "Come back later: year 2 is on its way."
+    },
+    "climaxMeet": {
+      "1": "The full moon lights the shrine. Between the lanterns, a huge shadow waits.",
+      "2": "Kuromoya, a lost yokai. Its rank is far above yours: nobody could capture it.",
+      "3": "Your shiki growls. It must be soothed, or sent back under the seal. Will you face it?"
+    },
+    "climaxDeclined": {
+      "1": "The shadow does not move. It will wait under the moon."
+    },
+    "climaxLost": {
+      "1": "Your shiki falls back, worn out. Kuromoya stays there, under the moon. Come back when you are ready."
+    },
+    "climaxSoothed": {
+      "1": "Kuromoya's cry dies away. It looks at you for a long time, then walks off into the night.",
+      "2": "Calm comes back. On the flagstones, only its tracks are left."
+    },
+    "climaxRepelled": {
+      "1": "The seal snaps shut. Kuromoya howls, then sinks under the ground, sent back by force.",
+      "2": "Silence falls again. On the flagstones, only its tracks are left."
     }
   },
   "ceremony": {
@@ -225,7 +244,11 @@
     "resists": "The binding breaks: {{name}} still has too much strength.",
     "bound": "The binding holds. {{name}} follows you, reluctantly.",
     "forbidden": "School rules forbid it: {{name}} is rank {{rank}}, and you are only in year {{year}}.",
-    "trustLabel": "Trust"
+    "trustLabel": "Trust",
+    "calm": "{{name}} calms down a little.",
+    "soothed": "{{name}} is soothed. It leaves of its own accord.",
+    "repelled": "{{name}} is sent back under the seal.",
+    "calmLabel": "Calm"
   },
   "battle": {
     "appears": "A wild {{name}} appears!",
@@ -263,6 +286,10 @@
     "exam": {
       "sends": "{{examiner}} sets a {{name}} loose. Tame it or bind it!",
       "passed": "Passed! {{examiner}} takes {{name}} back."
+    },
+    "climax": {
+      "appears": "{{name}} looms under the full moon!",
+      "holds": "{{name}} staggers, but holds on. Only a spell will end this."
     }
   },
   "save": {
@@ -317,6 +344,9 @@
       "species": {
         "hayute": "catch a Hayute.",
         "iwabe": "catch an Iwabe."
+      },
+      "climax": {
+        "year1": "deal with what still prowls the shrine at night."
       }
     },
     "party": "End-of-year party",
@@ -326,5 +356,10 @@
         "passing": "A year goes by..."
       }
     }
+  },
+  "climax": {
+    "place": "Shrine, full moon",
+    "accept": "I will face it.",
+    "decline": "Not now."
   }
 }

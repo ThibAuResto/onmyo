@@ -47,6 +47,7 @@ import {
 } from '../core/world/zone';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
+import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
@@ -279,7 +280,8 @@ export class WorldScene extends Phaser.Scene {
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
         const door = doorAt(doors, tile);
-        if (door !== null) {
+        // No way out during the ceremony: it leads the player out itself.
+        if (door !== null && this.ceremony === null) {
           this.leaveThrough(door);
           return true;
         }
@@ -298,6 +300,11 @@ export class WorldScene extends Phaser.Scene {
     if (progress.shiki === null) {
       this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name) === null);
     }
+    // The climax's creature waits for both spells, learned at the first lesson, and only once.
+    this.npcs = this.npcs.filter((npc) => {
+      const climax = climaxOf(zone, npc.name);
+      return climax === null || this.climaxWaits(climax);
+    });
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
@@ -458,6 +465,11 @@ export class WorldScene extends Phaser.Scene {
       void this.challenge(duel);
       return;
     }
+    const climax = climaxOf(this.entry.zone, npc.name);
+    if (climax !== null) {
+      void this.meet(climax, npc);
+      return;
+    }
     // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
     // Their lesson comes first; once taught, the examiner among them gives the year's exam.
     const lesson = lessonOf(this.entry.zone, npc.name);
@@ -612,6 +624,49 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
+   * True while the climax waits for the player: both spells learned at the
+   * first lesson, which alone can end it, in its own year, and not over yet (docs/story.md).
+   */
+  private climaxWaits(id: ClimaxId): boolean {
+    const progress = progressOf(this);
+    return (
+      progress.year === CLIMAXES[id].year &&
+      progress.shiki !== null &&
+      progress.knows('tame') &&
+      progress.knows('bind') &&
+      progress.endingOf(id) === null
+    );
+  }
+
+  /**
+   * The climax (data/climax.ts, docs/story.md): the meeting, and on « yes »
+   * the fight. A loss keeps nothing: it waits, at full HP. Once soothed or
+   * repelled, it leaves the map for good; the fight has already kept the ending.
+   */
+  private async meet(id: ClimaxId, npc: Npc): Promise<void> {
+    const climax = CLIMAXES[id];
+    this.hold = 'talking';
+    try {
+      if ((await this.say({ id: climax.meet })) !== climax.accept) {
+        await this.say({ id: climax.declined });
+        return;
+      }
+      const end = await this.battle({ kind: 'climax', climax: id }, 'talking');
+      if (end === undefined) return;
+      if (end.outcome !== 'soothed' && end.outcome !== 'repelled') {
+        await this.say({ id: climax.lost });
+        return;
+      }
+      this.npcs = this.npcs.filter((n) => n !== npc);
+      this.npcSprites.get(npc)?.destroy();
+      this.npcSprites.delete(npc);
+      await this.say({ id: climax.ended[end.outcome] });
+    } finally {
+      this.release('talking');
+    }
+  }
+
+  /**
    * The teacher's lesson (data/lessons.ts): the lesson, the same follow-up
    * whatever the answer, then the spells learned, saved at once. Once taught,
    * the teacher only talks.
@@ -657,6 +712,7 @@ export class WorldScene extends Phaser.Scene {
       const gaps = examGaps(examRequired(exam.year), {
         taught: (lesson) => this.isTaught(lesson),
         caught: progress.bonds.map((bond) => bond.species),
+        ended: (climax) => progress.endingOf(climax) !== null,
       });
       if (gaps.length > 0) {
         await this.say({ def: notReadyDialogue(id, gaps) });

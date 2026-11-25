@@ -87,7 +87,7 @@ Les pleines lunes sont des **événements scénarisés**, déclenchés par l'his
 - **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
 - **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Le climax terminé, quel que soit le choix, ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
 - **L'examen** : le climax en devient une condition. Tant qu'il manque, l'examinateur dit qu'une chose rôde encore.
-- **La mise en scène** (lieu, pleine lune, dialogues) se décide avec l'issue de code du climax.
+- **La mise en scène** (décidée le 2026-11-25, #188) : au **sanctuaire**, toujours de nuit sous la lune. Un chemin y mène depuis la carte extérieure, au bout du couloir nord-est. Kuromoya attend dans la cour une fois les deux sorts appris. Lui parler ouvre la rencontre (« Je l'affronte » ou « Pas maintenant »). Une fois apaisé ou refoulé, il quitte la carte et laisse ses traces. Textes provisoires, réglages dans `data/climax.ts`.
 
 ### L'examen et la mini-conclusion (décidés le 2026-11-25, #118)
 - **L'examinateur** : le prof de capture. Pour l'instant, c'est Sensei Hoshi.

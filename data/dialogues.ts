@@ -114,6 +114,16 @@ export const DIALOGUES = {
   examDone: { speaker: 'npc.sensei.name', lines: lines('examDone', 1) },
   /** The end of year 1 (docs/story.md): the party, the veiled moon, the call. */
   yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 4) },
+  /** Year 1's climax (data/climax.ts, docs/story.md): the lost yokai at the shrine. */
+  climaxMeet: {
+    speaker: 'climax.place',
+    lines: lines('climaxMeet', 3),
+    choices: ['climax.accept', 'climax.decline'],
+  },
+  climaxDeclined: { speaker: 'climax.place', lines: lines('climaxDeclined', 1) },
+  climaxLost: { speaker: 'climax.place', lines: lines('climaxLost', 1) },
+  climaxSoothed: { speaker: 'climax.place', lines: lines('climaxSoothed', 2) },
+  climaxRepelled: { speaker: 'climax.place', lines: lines('climaxRepelled', 2) },
   /** The provisional start of year 2: the school is closed for the summer. */
   summerBreak: { speaker: 'npc.caretaker.name', lines: lines('summerBreak', 2) },
 } as const satisfies Record<string, DialogueDef>;
