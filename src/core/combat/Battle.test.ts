@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Battle, type BattleSetup } from './Battle';
-import type { AttackDef, CaptureRules, CombatRules, SpeciesDef } from './model';
+import type { AttackDef, CaptureRules, CombatRules, Rank, SpeciesDef } from './model';
 
 const RULES: CombatRules = {
   amplify: 1.5,
@@ -46,10 +46,17 @@ const CAPTURE: CaptureRules = {
   },
 };
 
-function setup(random: () => number = () => 0, hp?: number): BattleSetup {
+function setup(random: () => number = () => 0, hp?: number, rank: Rank = 1): BattleSetup {
   return {
     player: SHIKI,
-    opponent: { kind: 'wild', species: WILD, id: 'wild', ...(hp === undefined ? {} : { hp }) },
+    opponent: {
+      kind: 'wild',
+      species: WILD,
+      id: 'wild',
+      rank,
+      ...(hp === undefined ? {} : { hp }),
+    },
+    year: 1,
     attacks: ATTACKS,
     chart: { forest: ['water'] },
     rules: RULES,
@@ -229,6 +236,22 @@ describe('Battle capture', () => {
     battle.choose(0);
     expect(() => battle.cast('tame')).toThrow();
   });
+
+  it('allows capture of a creature ranked up to the school year', () => {
+    expect(new Battle(setup()).mayCapture).toBe(true);
+    expect(new Battle({ ...setup(() => 0, undefined, 3), year: 3 }).mayCapture).toBe(true);
+  });
+
+  it('forbids capture of a creature ranked above the school year (GAME_DESIGN.md §3.2)', () => {
+    const battle = new Battle(setup(() => 0, 1, 5));
+    expect(battle.mayCapture).toBe(false);
+    expect(() => battle.cast('tame')).toThrow(/rank 5/);
+    expect(() => battle.cast('bind')).toThrow(/rank 5/);
+    // Nothing happened: no trust, no bond, the player still chooses.
+    expect(battle.trust).toBe(0);
+    expect(battle.bond).toBeNull();
+    expect(battle.phase).toBe('choose');
+  });
 });
 
 describe('Battle duel', () => {
@@ -286,6 +309,7 @@ describe('Battle duel', () => {
     const battle = duel();
     expect(() => battle.cast('tame')).toThrow(/duel/);
     expect(() => battle.cast('bind')).toThrow(/duel/);
+    expect(battle.mayCapture).toBe(false);
     expect(battle.phase).toBe('choose');
   });
 

@@ -19,6 +19,7 @@ import {
 import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
 import {
   castLines,
+  forbiddenLine,
   hitLines,
   joinLines,
   matchupLine,
@@ -26,7 +27,7 @@ import {
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
 import { GestureRun } from '../core/combat/GestureRun';
-import type { AttackDef, CaptureMethod } from '../core/combat/model';
+import type { AttackDef, CaptureMethod, Rank } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -281,6 +282,7 @@ export class BattleScene extends Phaser.Scene {
               kind: 'wild',
               species: SPECIES[start.wild.species],
               id: start.wild.species,
+              rank: rankOf(start.wild.species),
               // A creature heals with fractions: the fight counts whole HP.
               hp: Math.max(1, Math.floor(start.wild.hp)),
             }
@@ -289,6 +291,7 @@ export class BattleScene extends Phaser.Scene {
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
+      year: progressOf(this.game).year,
       random: Math.random,
     });
     this.shownHp = { player: this.battle.player.hp, foe: this.battle.foe.hp };
@@ -451,7 +454,8 @@ export class BattleScene extends Phaser.Scene {
         const entry = this.entries[this.cursor];
         if (!confirm || entry === undefined) return;
         if (entry.kind === 'spell') {
-          this.afterCast(this.battle.cast(entry.method));
+          if (this.battle.mayCapture) this.afterCast(this.battle.cast(entry.method));
+          else this.forbidCast();
           return;
         }
         const attack = this.battle.choose(entry.index);
@@ -502,6 +506,21 @@ export class BattleScene extends Phaser.Scene {
     this.cursor = index;
     // Even when the steps cancel out (right then left), the player hears them.
     playSfx(this, 'menuMove');
+  }
+
+  /**
+   * The school forbids this capture (GAME_DESIGN.md §3.2): the message says why,
+   * then back to the menu. No spell is cast, the turn is not lost.
+   */
+  private forbidCast(): void {
+    const { start } = this;
+    if (start.kind !== 'wild') throw new Error('No capture spell in a duel');
+    const line = forbiddenLine(
+      this.battle.foe.species.name,
+      rankOf(start.wild.species),
+      progressOf(this).year,
+    );
+    this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
   }
 
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
@@ -1044,4 +1063,11 @@ function setVisible(texts: CellTexts, visible: boolean): void {
   texts.badge.kanji.setVisible(visible);
   texts.badge.name.setVisible(visible);
   texts.tag.setVisible(visible);
+}
+
+/** A wild species' danger rank. A house species is never met wild: a data error. */
+function rankOf(id: SpeciesId): Rank {
+  const { origin } = SPECIES[id];
+  if (origin.kind !== 'wild') throw new Error(`${id} is a house species, never met wild`);
+  return origin.rank;
 }

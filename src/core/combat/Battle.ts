@@ -1,4 +1,4 @@
-import { bindHolds, bondOf, tameGain } from './capture';
+import { bindHolds, bondOf, mayCapture, tameGain } from './capture';
 import { damage, effectiveness, matchupOf, type Matchup } from './damage';
 import type { GestureResult } from './GestureRun';
 import type {
@@ -7,6 +7,7 @@ import type {
   CaptureMethod,
   CaptureRules,
   CombatRules,
+  Rank,
   SpeciesDef,
   TypeChart,
 } from './model';
@@ -21,6 +22,8 @@ export type Opponent =
       readonly species: SpeciesDef;
       /** The wild species' id, kept by the bond if it is captured. */
       readonly id: string;
+      /** Its danger rank: above the school year, the school forbids its capture (§3.2). */
+      readonly rank: Rank;
       /** The HP it kept from an earlier fight (#115); full when left out. */
       readonly hp?: number;
     }
@@ -34,6 +37,8 @@ export interface BattleSetup {
   readonly chart: TypeChart;
   readonly rules: CombatRules;
   readonly capture: CaptureRules;
+  /** The school year (1 to 7): it sets which ranks may be captured. */
+  readonly year: number;
   readonly random: () => number;
 }
 
@@ -191,15 +196,28 @@ export class Battle {
   }
 
   /**
+   * True if the player may cast a capture spell: against a wild creature whose
+   * rank is up to the school year (GAME_DESIGN.md §3.2). Never in a duel.
+   */
+  get mayCapture(): boolean {
+    const { opponent, year } = this.setup;
+    return opponent.kind === 'wild' && mayCapture(opponent.rank, year);
+  }
+
+  /**
    * The player spends the turn on a capture spell (GAME_DESIGN.md §6). Taming
    * adds trust, more on a healthy creature, and captures at the goal. Binding
    * captures at once, but only a weakened creature. Otherwise the wild one strikes back.
-   * A duel's team is never captured.
+   * A duel's team is never captured, nor a creature ranked above the school
+   * year: the scene checks `mayCapture` first.
    */
   cast(method: CaptureMethod): Cast {
     this.expect('choose');
-    const { capture, opponent } = this.setup;
+    const { capture, opponent, year } = this.setup;
     if (opponent.kind === 'duel') throw new Error('No capture in a duel');
+    if (!this.mayCapture) {
+      throw new Error(`No capture of rank ${opponent.rank} in year ${year}`);
+    }
     const { hp, maxHp } = this.fighting;
     let held: boolean;
     if (method === 'tame') {

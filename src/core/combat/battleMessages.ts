@@ -52,6 +52,14 @@ export function castLines(
 }
 
 /**
+ * Why a capture spell is refused: the creature's rank is above the school
+ * year (GAME_DESIGN.md §3.2). The spell is not cast, the turn is not lost.
+ */
+export function forbiddenLine(wildName: string, rank: number, year: number): Line {
+  return (t) => t.t('capture.forbidden', { name: wildName, rank, year });
+}
+
+/**
  * The menu's line for the attack under the cursor: its effectiveness against
  * the wild creature, or null when neutral (the question stays).
  */
