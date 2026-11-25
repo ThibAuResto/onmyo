@@ -53,6 +53,19 @@ describe('combat data', () => {
     expect(outcome.tame.loyalty).toBeGreaterThan(outcome.bind.loyalty);
   });
 
+  it('makes a landed gesture strengthen each spell, never past its nature (#58)', () => {
+    const { tame, bind } = CAPTURE_RULES;
+    expect(tame.gestureFactor).toBeGreaterThan(1);
+    // Taming stays several casts, even with every gesture landed.
+    const fastest = Math.round(tame.healthyGain * tame.gestureFactor);
+    expect(Math.ceil(tame.goal / fastest)).toBeGreaterThan(1);
+    // A landed binding holds a little higher, still on a creature no longer healthy.
+    expect(bind.gestureHpShare).toBeGreaterThan(bind.maxHpShare);
+    expect(bind.gestureHpShare).toBeLessThanOrEqual(tame.healthyShare);
+    expect(SPELLS.tame.gesture.kind).toBe('hold');
+    expect(SPELLS.bind.gesture.kind).toBe('tap');
+  });
+
   it('only names known types in the chart', () => {
     for (const [type, beats] of Object.entries(TYPE_CHART)) {
       expect(isType(type)).toBe(true);

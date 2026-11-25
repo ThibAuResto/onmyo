@@ -15,7 +15,7 @@ Le sorcier **écrit le sort au pinceau sur un ofuda**, puis le lance. Pas de bag
 | **Parchemin** | Hors combat | Pas un sort : il apprend une attaque à une créature | CT |
 
 - **Coût** : aucun. Le prix d'un sort de soutien, c'est le tour perdu : il remplace une attaque. Le soin pourra être limité (une fois par combat, par exemple), réglage à fixer quand il arrive.
-- **Geste** : chaque sort de soutien a un geste, comme une attaque, pris parmi les gestes qui existent (appui, maintenir-relâcher, séquence). Réussi, il **renforce** le sort. La forme et les chiffres se décident dans #58.
+- **Geste** : chaque sort de soutien a un geste, comme une attaque, pris parmi les gestes qui existent (appui, maintenir-relâcher, séquence). Réussi, il **renforce** le sort. Apprivoiser maintient puis relâche, Lier se joue en un appui : effets dans GAME_DESIGN.md §6 (#58).
 - **Apprentissage** : un cours par an, qui apporte ses sorts (§3.3). La capture s'apprend au premier cours de l'année 1 (§6, #60).
 
 ## Les incantations

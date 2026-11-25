@@ -208,6 +208,7 @@
     "parry": "{{name}} attaque ! Pare quand le curseur est dans la zone !",
     "uses": "{{name}} utilise {{attack}} !",
     "amplified": "Amplifié !",
+    "strengthened": "Renforcé !",
     "missed": "Geste raté.",
     "parried": "Paré !",
     "strong": "L'attaque porte bien !",

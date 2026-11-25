@@ -208,6 +208,7 @@
     "parry": "{{name}} attacks! Parry when the cursor is in the zone!",
     "uses": "{{name}} uses {{attack}}!",
     "amplified": "Amplified!",
+    "strengthened": "Strengthened!",
     "missed": "Gesture missed.",
     "parried": "Parried!",
     "strong": "A telling blow!",

@@ -154,6 +154,10 @@ describe('the battle screen holds every text', () => {
     it(`${locale}: each gesture's instruction fits above its bar`, () => {
       fits(t.t('battle.gesture.tap'), short.gesture.text);
       fits(t.t('battle.gesture.hold'), short.gesture.text);
+      // What a landed gesture says while its zone bursts.
+      for (const key of ['battle.amplified', 'battle.strengthened', 'battle.parried']) {
+        fits(t.t(key), short.gesture.text);
+      }
       for (const name of names) fits(t.t('battle.parry', { name }), short.gesture.text);
     });
 

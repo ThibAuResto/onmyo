@@ -39,8 +39,8 @@ const WILD: SpeciesDef = {
 };
 
 const CAPTURE: CaptureRules = {
-  tame: { goal: 100, gain: 30, healthyGain: 50, healthyShare: 0.5 },
-  bind: { maxHpShare: 0.5 },
+  tame: { goal: 100, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+  bind: { maxHpShare: 0.5, gestureHpShare: 0.6 },
   outcome: {
     tame: { morale: 10, loyalty: 1, mayTurnDark: false },
     bind: { morale: -10, loyalty: 0.5, mayTurnDark: true },
@@ -181,14 +181,14 @@ describe('Battle', () => {
 describe('Battle capture', () => {
   it('tames over several turns: trust grows, the wild creature strikes back meanwhile', () => {
     const battle = new Battle(setup());
-    const first = battle.cast('tame');
+    const first = battle.cast('tame', 'miss');
     expect(first).toEqual({ method: 'tame', held: true, trust: 50 });
     expect(battle.trust).toBe(50);
     expect(battle.phase).toBe('defend');
     expect(battle.bond).toBeNull();
     battle.resolveDefense('success');
 
-    expect(battle.cast('tame').trust).toBe(100);
+    expect(battle.cast('tame', 'miss').trust).toBe(100);
     expect(battle.phase).toBe('captured');
     expect(battle.bond).toMatchObject({ species: 'wild', method: 'tame', morale: 10 });
   });
@@ -198,7 +198,7 @@ describe('Battle capture', () => {
     battle.choose(1);
     battle.resolveAttack('success'); // 25 → 10 HP
     battle.resolveDefense('success');
-    expect(battle.cast('tame').trust).toBe(30);
+    expect(battle.cast('tame', 'miss').trust).toBe(30);
   });
 
   it('never counts trust past its goal', () => {
@@ -207,17 +207,17 @@ describe('Battle capture', () => {
     battle.resolveAttack('success');
     battle.resolveDefense('success');
     for (let i = 0; i < 3; i++) {
-      battle.cast('tame');
+      battle.cast('tame', 'miss');
       battle.resolveDefense('success');
     }
-    expect(battle.cast('tame').trust).toBe(100);
+    expect(battle.cast('tame', 'miss').trust).toBe(100);
     expect(battle.trust).toBe(100);
     expect(battle.phase).toBe('captured');
   });
 
   it('fails to bind a creature still strong, and loses the turn', () => {
     const battle = new Battle(setup());
-    expect(battle.cast('bind')).toEqual({ method: 'bind', held: false, trust: 0 });
+    expect(battle.cast('bind', 'miss')).toEqual({ method: 'bind', held: false, trust: 0 });
     expect(battle.phase).toBe('defend');
     expect(battle.bond).toBeNull();
   });
@@ -227,15 +227,29 @@ describe('Battle capture', () => {
     battle.choose(1);
     battle.resolveAttack('success'); // 25 → 10 HP, under half
     battle.resolveDefense('success');
-    expect(battle.cast('bind').held).toBe(true);
+    expect(battle.cast('bind', 'miss').held).toBe(true);
     expect(battle.phase).toBe('captured');
     expect(battle.bond).toMatchObject({ method: 'bind', morale: -10, mayTurnDark: true });
+  });
+
+  it('earns more trust when the taming gesture landed (#58)', () => {
+    const battle = new Battle(setup());
+    expect(battle.cast('tame', 'success').trust).toBe(75);
+    expect(battle.phase).toBe('defend');
+  });
+
+  it('binds a little higher when the binding gesture landed (#58)', () => {
+    // 14 of 25 HP: above half, under the landed gesture's 60 %.
+    expect(new Battle(setup(undefined, 14)).cast('bind', 'miss').held).toBe(false);
+    const battle = new Battle(setup(undefined, 14));
+    expect(battle.cast('bind', 'success').held).toBe(true);
+    expect(battle.phase).toBe('captured');
   });
 
   it('casts only when the player chooses', () => {
     const battle = new Battle(setup());
     battle.choose(0);
-    expect(() => battle.cast('tame')).toThrow();
+    expect(() => battle.cast('tame', 'miss')).toThrow();
   });
 
   it('allows capture of a creature ranked up to the school year', () => {
@@ -246,8 +260,8 @@ describe('Battle capture', () => {
   it('forbids capture of a creature ranked above the school year (GAME_DESIGN.md §3.2)', () => {
     const battle = new Battle(setup(() => 0, 1, 5));
     expect(battle.mayCapture).toBe(false);
-    expect(() => battle.cast('tame')).toThrow(/rank 5/);
-    expect(() => battle.cast('bind')).toThrow(/rank 5/);
+    expect(() => battle.cast('tame', 'miss')).toThrow(/rank 5/);
+    expect(() => battle.cast('bind', 'miss')).toThrow(/rank 5/);
     // Nothing happened: no trust, no bond, the player still chooses.
     expect(battle.trust).toBe(0);
     expect(battle.bond).toBeNull();
@@ -321,8 +335,8 @@ describe('Battle duel', () => {
 
   it('refuses any capture: a duel is fought, never captured', () => {
     const battle = duel();
-    expect(() => battle.cast('tame')).toThrow(/duel/);
-    expect(() => battle.cast('bind')).toThrow(/duel/);
+    expect(() => battle.cast('tame', 'miss')).toThrow(/duel/);
+    expect(() => battle.cast('bind', 'miss')).toThrow(/duel/);
     expect(battle.mayCapture).toBe(false);
     expect(battle.phase).toBe('choose');
   });
