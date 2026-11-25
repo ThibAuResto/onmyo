@@ -252,7 +252,8 @@
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
-    "eraseConfirm": "Delete this game? Confirm again."
+    "eraseConfirm": "Delete this game? Confirm again.",
+    "leaveConfirm": "This game is not saved. Leave it?"
   },
   "duel": {
     "accept": "I accept.",

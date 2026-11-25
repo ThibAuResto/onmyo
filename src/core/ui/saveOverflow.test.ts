@@ -83,7 +83,7 @@ describe('the save menu holds every text', () => {
       ]) {
         expectOneLine(t.t(`save.${key}`), font, size, message.width);
       }
-      for (const key of ['importConfirm', 'eraseConfirm']) {
+      for (const key of ['importConfirm', 'eraseConfirm', 'leaveConfirm']) {
         expectOneLine(t.t(`save.${key}`), font, size, marked.width);
       }
     });

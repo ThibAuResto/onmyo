@@ -252,7 +252,8 @@
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
-    "eraseConfirm": "Supprimer cette partie ? Valide encore."
+    "eraseConfirm": "Supprimer cette partie ? Valide encore.",
+    "leaveConfirm": "Partie non sauvegardée. La quitter ?"
   },
   "duel": {
     "accept": "J'accepte.",

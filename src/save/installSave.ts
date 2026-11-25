@@ -108,6 +108,17 @@ export class AutoSave {
   }
 
   /**
+   * Writes a game the player chose (an imported file) over the current slot,
+   * locked or not, once every pending write has landed: none of them can put
+   * the old game back over it. Rejects if the write fails.
+   */
+  replace(save: GameSave): Promise<void> {
+    const replaced = this.queue.then(() => this.saves.replace(save));
+    this.queue = replaced.catch(() => undefined);
+    return replaced;
+  }
+
+  /**
    * Empties the current slot once every pending write has landed, then
    * writes nothing more: the caller reloads the page on a new game.
    * Resolves to false if the erase failed: the game then keeps saving.

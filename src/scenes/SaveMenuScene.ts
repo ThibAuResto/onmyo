@@ -38,12 +38,16 @@ const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 const STONE = cssColor(WASHI_COLORS.stone);
 const DAMAGED = cssColor(WASHI_COLORS.damaged);
 
-/** The buttons that ask first: a first confirm asks, a second one acts. */
-type Risky = 'import' | 'erase';
+/**
+ * The actions that ask first: a first confirm asks, a second one acts.
+ * `leave` is another slot picked from a locked one: this game was never saved (#63).
+ */
+type Risky = 'import' | 'erase' | 'leave';
 /** Each one's question: the message line marks it with a diamond. */
 const QUESTIONS: Readonly<Record<Risky, string>> = {
   import: 'save.importConfirm',
   erase: 'save.eraseConfirm',
+  leave: 'save.leaveConfirm',
 };
 const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
 /** A slot that cannot be read says why: damaged, or from a newer game (#63). */
@@ -198,7 +202,10 @@ export class SaveMenuScene extends Phaser.Scene {
         return;
       case 'slot':
         if (entry.slot === this.auto.saves.slot) this.show('save.here');
-        else this.run(() => this.switchTo(entry.slot));
+        // Any move takes the question back: the second confirm is on the same slot.
+        else if (this.auto.saves.locked === null || this.ask('leave')) {
+          this.run(() => this.switchTo(entry.slot));
+        }
         return;
       case 'export':
         this.run(() => this.exportFile());
@@ -260,7 +267,9 @@ export class SaveMenuScene extends Phaser.Scene {
     if ((await this.auto.save()) === 'failed') throw new Error('Save failed: nothing exported');
     const save = this.auto.current();
     const day = save.savedAt.slice(0, 10);
-    downloadText(`onmyo-slot${this.auto.saves.slot}-${day}.json`, toFileText(save));
+    // From a locked slot, the file holds the game played, not the unreadable one kept there.
+    const from = this.auto.saves.locked === null ? `slot${this.auto.saves.slot}` : 'new-game';
+    downloadText(`onmyo-${from}-${day}.json`, toFileText(save));
     this.show('save.exported');
   }
 
@@ -272,7 +281,7 @@ export class SaveMenuScene extends Phaser.Scene {
       this.disarm();
       return;
     }
-    await this.auto.saves.replace(gameSaveFromFile(text));
+    await this.auto.replace(gameSaveFromFile(text));
     this.leaving = true;
     window.location.reload();
   }

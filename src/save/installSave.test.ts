@@ -141,6 +141,27 @@ describe('auto-save', () => {
     expect((await boot(new MemoryStore())).auto.bootNotice()).toBeNull();
   });
 
+  it('imports after the writes still pending: none puts the old game back', async () => {
+    const store = new MemoryStore();
+    await store.put('slot-1', { version: SAVE_VERSION + 1 });
+    const { auto } = await boot(store);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const imported = { ...auto.current(), morale: 7 };
+    const before = auto.save();
+    await auto.replace(imported);
+    expect(await before).toBe('refused');
+    expect((await boot(store)).auto.saves.loaded).toEqual(imported);
+  });
+
+  it('writes an import last, after a write asked just before it', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    const imported = { ...auto.current(), morale: 9 };
+    void auto.save();
+    await auto.replace(imported);
+    expect((await boot(store)).auto.saves.loaded?.morale).toBe(9);
+  });
+
   it('saves again once the locked slot is erased', async () => {
     const store = new MemoryStore();
     await store.put('slot-1', { version: 1, garbage: true });
