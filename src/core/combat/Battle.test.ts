@@ -252,6 +252,19 @@ describe('Battle capture', () => {
     expect(battle.bond).toBeNull();
     expect(battle.phase).toBe('choose');
   });
+
+  it('tells the rank and the year the rule checked', () => {
+    const battle = new Battle(setup(() => 0, undefined, 5));
+    expect(battle.foeRank).toBe(5);
+    expect(battle.year).toBe(1);
+  });
+
+  it('needs a school year from 1 to 7', () => {
+    for (const year of [0, 8, 1.5, NaN]) {
+      expect(() => new Battle({ ...setup(), year }), String(year)).toThrow(/school year/);
+    }
+    expect(new Battle({ ...setup(), year: 7 }).year).toBe(7);
+  });
 });
 
 describe('Battle duel', () => {

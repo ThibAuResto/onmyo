@@ -513,13 +513,9 @@ export class BattleScene extends Phaser.Scene {
    * then back to the menu. No spell is cast, the turn is not lost.
    */
   private forbidCast(): void {
-    const { start } = this;
-    if (start.kind !== 'wild') throw new Error('No capture spell in a duel');
-    const line = forbiddenLine(
-      this.battle.foe.species.name,
-      rankOf(start.wild.species),
-      progressOf(this).year,
-    );
+    const { foeRank, year } = this.battle;
+    if (foeRank === null) throw new Error('No capture spell in a duel');
+    const line = forbiddenLine(this.battle.foe.species.name, foeRank, year);
     this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
   }
 

@@ -1,6 +1,7 @@
 import type { Translator } from '../i18n/Translator';
 import type { Cast, Hit } from './Battle';
 import type { Matchup } from './damage';
+import type { Rank } from './model';
 
 /**
  * A line of the battle's message, looked up in the current language each
@@ -55,7 +56,7 @@ export function castLines(
  * Why a capture spell is refused: the creature's rank is above the school
  * year (GAME_DESIGN.md §3.2). The spell is not cast, the turn is not lost.
  */
-export function forbiddenLine(wildName: string, rank: number, year: number): Line {
+export function forbiddenLine(wildName: string, rank: Rank, year: number): Line {
   return (t) => t.t('capture.forbidden', { name: wildName, rank, year });
 }
 

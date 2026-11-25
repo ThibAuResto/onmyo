@@ -102,6 +102,9 @@ export class Battle {
   private captured: Bond | null = null;
 
   constructor(private readonly setup: BattleSetup) {
+    if (!Number.isInteger(setup.year) || setup.year < 1 || setup.year > 7) {
+      throw new RangeError(`No school year ${setup.year}`);
+    }
     this.player = fighter(setup.player);
     const { opponent } = setup;
     const [first, ...rest] = opponent.kind === 'wild' ? [opponent.species] : opponent.team;
@@ -202,6 +205,17 @@ export class Battle {
   get mayCapture(): boolean {
     const { opponent, year } = this.setup;
     return opponent.kind === 'wild' && mayCapture(opponent.rank, year);
+  }
+
+  /** The school year the fight was set in: the one `mayCapture` checks. */
+  get year(): number {
+    return this.setup.year;
+  }
+
+  /** The wild creature's danger rank, or null in a duel. */
+  get foeRank(): Rank | null {
+    const { opponent } = this.setup;
+    return opponent.kind === 'wild' ? opponent.rank : null;
   }
 
   /**
