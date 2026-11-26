@@ -130,7 +130,7 @@ export class WorldScene extends Phaser.Scene {
   private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
   /**
    * Wild creatures still standing in this zone, where they stand now: a hurt
-   * one where it fled to (#115). A captured one leaves the map.
+   * one where it fled to (#115). A captured one leaves the map for good (#174).
    */
   private wilds: WildSpot[] = [];
   /** Each wild creature's sprite, by name. */
@@ -231,12 +231,14 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.homes = new Map(this.wilds.map((w) => [w.name, w.tile]));
-    // A hurt creature stands where it fled to; one whose hideout is gone, at its usual place.
-    const hurt = progressOf(this).wilds;
-    this.wilds = this.wilds.map((wild) => {
-      const hideout = hurt.of(zone, wild.name)?.hideout;
+    // A captured creature is gone for good (#174). A hurt one stands where it
+    // fled to; one whose hideout is gone, at its usual place.
+    const roster = progressOf(this).wilds;
+    this.wilds = this.wilds.flatMap((wild) => {
+      if (roster.isCaptured(zone, wild.name)) return [];
+      const hideout = roster.of(zone, wild.name)?.hideout;
       const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
-      return at === undefined ? wild : { ...wild, tile: at.tile };
+      return [at === undefined ? wild : { ...wild, tile: at.tile }];
     });
 
     // An NPC or a wild creature stands on its tile: nobody walks through.

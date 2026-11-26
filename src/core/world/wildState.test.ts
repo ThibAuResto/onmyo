@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { fledHp, pickHideout, recovered, WildRoster, type WildRules } from './wildState';
+import {
+  fledHp,
+  keepAfterFight,
+  pickHideout,
+  recovered,
+  WildRoster,
+  type WildRules,
+} from './wildState';
 
 const RULES: WildRules = { fledHpShare: 0.1, recoverHpPerMinute: 2 };
 /** Full HP by species. */
@@ -57,6 +64,37 @@ describe('pickHideout', () => {
   });
 });
 
+describe('keepAfterFight', () => {
+  const FOUGHT = {
+    zone: 'outdoor',
+    name: 'a',
+    species: 'fox',
+    maxHp: 25,
+    hp: 7,
+    hideout: null,
+    fleeTo: 'reeds',
+  };
+
+  it('keeps a captured creature off the map for good (#174)', () => {
+    const roster = new WildRoster(RULES, MAX_HP);
+    keepAfterFight(roster, 'captured', FOUGHT, RULES);
+    expect(roster.isCaptured('outdoor', 'a')).toBe(true);
+    expect(roster.of('outdoor', 'a')).toBeNull();
+  });
+
+  it('hides a fled creature at its new place, low on HP', () => {
+    const roster = new WildRoster(RULES, MAX_HP);
+    keepAfterFight(roster, 'fled', FOUGHT, RULES);
+    expect(roster.of('outdoor', 'a')).toEqual({ species: 'fox', hp: 3, hideout: 'reeds' });
+  });
+
+  it('leaves a creature where it was with its HP after a loss', () => {
+    const roster = new WildRoster(RULES, MAX_HP);
+    keepAfterFight(roster, 'lost', FOUGHT, RULES);
+    expect(roster.of('outdoor', 'a')).toEqual({ species: 'fox', hp: 7, hideout: null });
+  });
+});
+
 describe('WildRoster', () => {
   it('remembers a hurt creature by zone and name', () => {
     const roster = new WildRoster(RULES, MAX_HP);
@@ -81,13 +119,6 @@ describe('WildRoster', () => {
     expect(roster.of('outdoor', 'b')).toBeNull();
   });
 
-  it('forgets a creature on demand', () => {
-    const roster = new WildRoster(RULES, MAX_HP);
-    roster.set('outdoor', 'a', { species: 'fox', hp: 3, hideout: null });
-    roster.forget('outdoor', 'a');
-    expect(roster.entries).toEqual([]);
-  });
-
   it('lists what a save keeps, and starts again from it', () => {
     const roster = new WildRoster(RULES, MAX_HP);
     roster.set('outdoor', 'a', { species: 'fox', hp: 3, hideout: 'reeds' });
@@ -96,6 +127,29 @@ describe('WildRoster', () => {
       { zone: 'outdoor', name: 'a', species: 'fox', hp: 3, hideout: 'reeds' },
     ]);
     expect(new WildRoster(RULES, MAX_HP, entries).of('outdoor', 'a')?.hp).toBe(3);
+  });
+
+  it('keeps a captured creature gone for good, by zone and name (#174)', () => {
+    const roster = new WildRoster(RULES, MAX_HP);
+    roster.set('outdoor', 'a', { species: 'fox', hp: 3, hideout: 'reeds' });
+    roster.capture('outdoor', 'a');
+    expect(roster.isCaptured('outdoor', 'a')).toBe(true);
+    expect(roster.isCaptured('outdoor', 'b')).toBe(false);
+    expect(roster.isCaptured('house', 'a')).toBe(false);
+    // No longer hurt either: it heals nowhere, the save keeps it once.
+    expect(roster.of('outdoor', 'a')).toBeNull();
+    expect(roster.entries).toEqual([]);
+    roster.set('outdoor', 'a', { species: 'fox', hp: 3, hideout: null });
+    expect(roster.of('outdoor', 'a')).toBeNull();
+  });
+
+  it('lists the captured creatures a save keeps, and starts again from them', () => {
+    const roster = new WildRoster(RULES, MAX_HP);
+    roster.capture('outdoor', 'a');
+    roster.capture('outdoor', 'a');
+    expect(roster.captured).toEqual([{ zone: 'outdoor', name: 'a' }]);
+    const again = new WildRoster(RULES, MAX_HP, [], roster.captured);
+    expect(again.isCaptured('outdoor', 'a')).toBe(true);
   });
 
   it('hands out copies: the roster changes only through its methods', () => {

@@ -33,6 +33,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     wilds: [],
     year: 1,
     climaxes: [],
+    captured: [],
   };
 }
 

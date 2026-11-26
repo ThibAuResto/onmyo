@@ -10,7 +10,7 @@ import { duelTeam } from '../core/ceremony/ceremony';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_RULES } from '../../data/combat/wild';
 import type { ZoneKey } from '../../data/maps/zones';
-import { fledHp } from '../core/world/wildState';
+import { keepAfterFight } from '../core/world/wildState';
 import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
 import {
   ACCENTS,
@@ -761,22 +761,15 @@ export class BattleScene extends Phaser.Scene {
 
   /**
    * What a wild creature keeps of the fight (#115), before the world hears of
-   * it: the auto-save on the fight's end records it. A captured one is
-   * forgotten; a fled one hides elsewhere, low on HP; after a loss it keeps its HP.
+   * it: the auto-save on the fight's end records it. A captured one leaves the
+   * map for good (#174); a fled one hides elsewhere, low on HP; after a loss it keeps its HP.
    */
   private keepWild(outcome: BattleEnd['outcome']): void {
     const { start } = this;
     if (start.kind !== 'wild') return;
-    const { zone, name, species, hideout, fleeTo } = start.wild;
-    const wilds = progressOf(this).wilds;
-    if (outcome === 'captured') {
-      wilds.forget(zone, name);
-    } else if (outcome === 'fled') {
-      const hp = fledHp(SPECIES[species].hp, WILD_RULES);
-      wilds.set(zone, name, { species, hp, hideout: fleeTo });
-    } else {
-      wilds.set(zone, name, { species, hp: this.battle.foe.hp, hideout });
-    }
+    const { wild } = start;
+    const fought = { ...wild, maxHp: SPECIES[wild.species].hp, hp: this.battle.foe.hp };
+    keepAfterFight(progressOf(this).wilds, outcome, fought, WILD_RULES);
   }
 
   /** Fades to black, then hands the world its outcome. */
