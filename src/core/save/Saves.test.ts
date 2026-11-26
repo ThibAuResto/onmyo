@@ -14,6 +14,7 @@ const CATALOG: SaveCatalog<Zone, 'fox'> = {
   isHouse: (value): value is string => value === 'den',
   shikiOf: () => 'fox',
   isDuel: (value): value is string => value === 'elder',
+  isClimax: (value): value is string => value === 'moonlit',
   migrations: {},
 };
 const parse = (raw: unknown) => parseSave(raw, CATALOG);
@@ -31,6 +32,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     spells: [],
     wilds: [],
     year: 1,
+    climaxes: [],
   };
 }
 

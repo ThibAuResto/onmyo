@@ -155,9 +155,11 @@ export const SPECIES = {
     type: 'darkness',
     origin: { kind: 'wild', rank: 5 },
     sheet: 'beast',
-    hp: 90,
-    attack: 16,
-    defense: 14,
+    // Tuned for the climax (#188): two unparried hits leave the shiki standing, a third
+    // downs it. Soothing takes 3 casts, repelling 2 attacks then the seal: 2 hits either way.
+    hp: 45,
+    attack: 12,
+    defense: 9,
     attacks: ['nightCry', 'blackCloud'],
     tempo: 1.1,
   },

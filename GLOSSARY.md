@@ -71,6 +71,10 @@ _À éviter_ : ennemi, cible (pour la créature elle-même)
 Un combat contre une personne, le rival d'abord, qui défie le joueur puis engage son équipe, une créature après l'autre. Rien ne s'y capture. Gagné une fois, il est gardé par la sauvegarde.
 _À éviter_ : match, combat de dresseur, « X veut se battre »
 
+**Climax** (`climax`) :
+La rencontre scénarisée qui clôt l'histoire d'une année : un vrai combat contre une créature d'un rang trop haut, hors capture et hors règle des rangs. Elle ne descend pas sous 1 PV ; seul un sort conclut, Apprivoiser l'**apaise** (`soothed`), Lier la **refoule** (`repelled`). Une fois par an, la sauvegarde garde la fin. Dans le code, le combat lui-même est une rencontre d'histoire (`story`).
+_À éviter_ : boss, combat de boss, capture (pour le climax)
+
 **Efficacité** (`effectiveness`) :
 Le multiplicateur d'un type d'attaque contre le type d'une créature : efficace ou peu efficace, sinon sans effet sur les dégâts.
 _À éviter_ : très efficace, super efficace, faiblesse, résistance (pour le multiplicateur lui-même)

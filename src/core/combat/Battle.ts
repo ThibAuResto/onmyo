@@ -9,12 +9,15 @@ import type {
   CombatRules,
   Rank,
   SpeciesDef,
+  StoryRules,
   TypeChart,
 } from './model';
 
 /**
  * Who stands across from the shiki: a wild creature, to capture (it flees at 0 HP),
- * or a duel against a team (the rival's), fought one after the other and never captured.
+ * a duel against a team (the rival's), fought one after the other and never captured,
+ * or a story encounter (docs/story.md): never captured, it never drops under 1 HP,
+ * and only a spell ends it, soothed or repelled. It stays out of the rank rule (§3.2).
  */
 export type Opponent =
   | {
@@ -27,7 +30,14 @@ export type Opponent =
       /** The HP it kept from an earlier fight (#115); full when left out. */
       readonly hp?: number;
     }
-  | { readonly kind: 'duel'; readonly team: readonly SpeciesDef[] };
+  | { readonly kind: 'duel'; readonly team: readonly SpeciesDef[] }
+  | {
+      readonly kind: 'story';
+      readonly species: SpeciesDef;
+      readonly id: string;
+      /** Its own tuning of both spells, harder than a capture's. */
+      readonly rules: StoryRules;
+    };
 
 /** Everything a fight needs. `random` returns [0, 1), injected so tests are exact. */
 export interface BattleSetup {
@@ -70,8 +80,19 @@ export type Side = 'player' | 'foe';
  * From `choose`, a capture spell skips the gesture: straight to `defend`,
  * or to `captured` if it worked. In a duel, a foe down with others behind it
  * leads to `next`: `nextFoe` sends the next one in, back to `choose`.
+ * A story encounter ends only on a spell: `soothed` or `repelled`, or `lost`.
  */
-export type Phase = 'choose' | 'attack' | 'defend' | 'next' | 'won' | 'lost' | 'fled' | 'captured';
+export type Phase =
+  | 'choose'
+  | 'attack'
+  | 'defend'
+  | 'next'
+  | 'won'
+  | 'lost'
+  | 'fled'
+  | 'captured'
+  | 'soothed'
+  | 'repelled';
 
 /** What one attack did. */
 export interface Hit {
@@ -107,7 +128,7 @@ export class Battle {
     }
     this.player = fighter(setup.player);
     const { opponent } = setup;
-    const [first, ...rest] = opponent.kind === 'wild' ? [opponent.species] : opponent.team;
+    const [first, ...rest] = opponent.kind === 'duel' ? opponent.team : [opponent.species];
     if (first === undefined) throw new Error('A duel needs a team');
     this.fighting = fighter(first, opponent.kind === 'wild' ? opponent.hp : undefined);
     this.waiting = rest;
@@ -125,6 +146,11 @@ export class Battle {
   /** True against a team: no capture, and the next foe steps in when one falls. */
   get isDuel(): boolean {
     return this.setup.opponent.kind === 'duel';
+  }
+
+  /** True in a story encounter: no capture, no flight, a spell ends it. */
+  get isStory(): boolean {
+    return this.setup.opponent.kind === 'story';
   }
 
   /** How many of the team are still to come, after the foe now fighting. */
@@ -188,9 +214,18 @@ export class Battle {
     return this.trusted;
   }
 
-  /** The taming goal: trust captures the creature once it gets there. */
+  /**
+   * The taming goal: trust captures the creature once it gets there. In a
+   * story encounter, it is the calm that sends the creature away.
+   */
   get trustGoal(): number {
-    return this.setup.capture.tame.goal;
+    return this.spellRules.tame.goal;
+  }
+
+  /** The spells' tuning: the story encounter's own, or the capture's. */
+  private get spellRules(): StoryRules {
+    const { opponent, capture } = this.setup;
+    return opponent.kind === 'story' ? opponent.rules : capture;
   }
 
   /** The captured creature, once `captured`. */
@@ -205,6 +240,14 @@ export class Battle {
   get mayCapture(): boolean {
     const { opponent, year } = this.setup;
     return opponent.kind === 'wild' && mayCapture(opponent.rank, year);
+  }
+
+  /**
+   * True if the player may cast a spell at all: a capture allowed, or a story
+   * encounter, which is no capture and so no approach under the rank rule.
+   */
+  get mayCast(): boolean {
+    return this.isStory || this.mayCapture;
   }
 
   /** The school year the fight was set in: the one `mayCapture` checks. */
@@ -224,25 +267,29 @@ export class Battle {
    * more on a healthy creature, and captures at the goal. Binding captures at
    * once, but only a weakened creature. Otherwise the wild one strikes back.
    * A duel's team is never captured, nor a creature ranked above the school
-   * year: the scene checks `mayCapture` first.
+   * year: the scene checks `mayCast` first. In a story encounter, the same
+   * spells soothe or repel the creature, with its own tuning: nothing is captured.
    */
   cast(method: CaptureMethod, gesture: GestureResult): Cast {
     this.expect('choose');
     const { capture, opponent, year } = this.setup;
     if (opponent.kind === 'duel') throw new Error('No capture in a duel');
-    if (!this.mayCapture) {
+    if (opponent.kind === 'wild' && !this.mayCapture) {
       throw new Error(`No capture of rank ${opponent.rank} in year ${year}`);
     }
+    const rules = this.spellRules;
     const { hp, maxHp } = this.fighting;
     let held: boolean;
     if (method === 'tame') {
       held = true;
-      this.trusted = Math.min(this.trustGoal, this.trusted + tameGain(hp, maxHp, capture, gesture));
+      this.trusted = Math.min(this.trustGoal, this.trusted + tameGain(hp, maxHp, rules, gesture));
     } else {
-      held = bindHolds(hp, maxHp, capture, gesture);
+      held = bindHolds(hp, maxHp, rules, gesture);
     }
     const done = method === 'tame' ? this.trusted >= this.trustGoal : held;
-    if (done) {
+    if (done && opponent.kind === 'story') {
+      this.current = method === 'tame' ? 'soothed' : 'repelled';
+    } else if (done) {
       this.captured = bondOf(opponent.id, method, capture);
       this.current = 'captured';
     } else {
@@ -286,7 +333,9 @@ export class Battle {
       },
       rules,
     );
-    to.hp = Math.max(0, to.hp - dealt);
+    // A story creature is weakened, never driven off: only a spell ends the fight.
+    const floor = to === this.fighting && this.isStory ? 1 : 0;
+    to.hp = Math.max(floor, to.hp - dealt);
     return {
       attacker,
       target: attacker === 'player' ? 'foe' : 'player',

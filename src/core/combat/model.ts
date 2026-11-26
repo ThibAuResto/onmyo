@@ -123,6 +123,16 @@ export interface CaptureRules {
   readonly outcome: Readonly<Record<CaptureMethod, CaptureOutcome>>;
 }
 
+/**
+ * Tuning of a story encounter (docs/story.md): the same two spells, with no
+ * capture. Taming fills a calm gauge up to `tame.goal`, and the creature leaves;
+ * binding holds only under `bind`'s HP share, and pushes it back.
+ */
+export type StoryRules = Pick<CaptureRules, 'tame' | 'bind'>;
+
+/** How a story encounter ended: soothed by taming, or repelled by binding. */
+export type StoryEnding = 'soothed' | 'repelled';
+
 /** A captured creature and how it was won. */
 export interface Bond extends CaptureOutcome {
   readonly species: string;

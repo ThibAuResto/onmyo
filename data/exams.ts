@@ -1,3 +1,4 @@
+import { CLIMAX_IDS, CLIMAXES, climaxesOf, type ClimaxId } from './climax';
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
@@ -77,30 +78,39 @@ export function examOf(zone: ZoneKey, npc: string): ExamId | null {
 }
 
 /**
- * Wild species no exam asks to catch: story creatures met to soothe or push
- * back, not to capture. Kuromoya, the lost yokai of year 1's climax (docs/story.md).
+ * Wild species no exam asks to catch: the climaxes' creatures, met to soothe
+ * or push back, not to capture. Kuromoya, the lost yokai of year 1 (docs/story.md).
  */
-const STORY_ONLY: ReadonlySet<SpeciesId> = new Set(['kuromoya']);
+const STORY_ONLY: ReadonlySet<SpeciesId> = new Set(CLIMAX_IDS.map((id) => CLIMAXES[id].species));
 
-/** What a year's exam asks for: every lesson of that year, every wild species of its rank. */
-export function examRequired(year: number): ExamRequired<LessonId, SpeciesId> {
+/**
+ * What a year's exam asks for: every lesson of that year, every wild species
+ * of its rank, and its climax.
+ */
+export function examRequired(year: number): ExamRequired<LessonId, SpeciesId, ClimaxId> {
   return {
     lessons: LESSON_IDS.filter((id) => LESSONS[id].year === year),
     species: wildOfRank(SPECIES, year).filter((id) => !STORY_ONLY.has(id)),
+    climaxes: climaxesOf(year),
   };
 }
 
 /** Text key of the line saying what is missing. */
-export function gapKey(gap: ExamGap<LessonId, SpeciesId>): string {
-  return gap.kind === 'lesson'
-    ? `exam.missing.lesson.${gap.lesson}`
-    : `exam.missing.species.${gap.species}`;
+export function gapKey(gap: ExamGap<LessonId, SpeciesId, ClimaxId>): string {
+  switch (gap.kind) {
+    case 'lesson':
+      return `exam.missing.lesson.${gap.lesson}`;
+    case 'species':
+      return `exam.missing.species.${gap.species}`;
+    case 'climax':
+      return `exam.missing.climax.${gap.climax}`;
+  }
 }
 
 /** What the examiner says when the player is not ready: one line per thing missing. */
 export function notReadyDialogue(
   exam: ExamId,
-  gaps: readonly ExamGap<LessonId, SpeciesId>[],
+  gaps: readonly ExamGap<LessonId, SpeciesId, ClimaxId>[],
 ): DialogueDef {
   const def = EXAMS[exam];
   return { speaker: def.examiner, lines: [def.notReady, ...gaps.map(gapKey)] };

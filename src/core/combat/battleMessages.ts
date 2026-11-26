@@ -1,7 +1,7 @@
 import type { Translator } from '../i18n/Translator';
 import type { Cast, Hit } from './Battle';
 import type { Matchup } from './damage';
-import type { Rank } from './model';
+import type { Rank, StoryEnding } from './model';
 
 /**
  * A line of the battle's message, looked up in the current language each
@@ -54,6 +54,34 @@ export function castLines(
     lines.push((t) => t.t(cast.held ? 'capture.bound' : 'capture.resists', { name }));
   }
   return lines;
+}
+
+/**
+ * What a spell did in a story encounter (#188): no capture. Taming calms the
+ * creature, and soothes it once the calm is full; binding repels it once it holds.
+ */
+export function storyCastLines(
+  cast: Cast,
+  ending: StoryEnding | null,
+  spell: SpellName,
+  name: string,
+): Line[] {
+  const lines: Line[] = [
+    (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+  ];
+  if (cast.method === 'tame') {
+    lines.push((t) => t.t(ending === 'soothed' ? 'capture.soothed' : 'capture.calm', { name }));
+  } else {
+    lines.push((t) =>
+      t.t(ending === 'repelled' ? 'capture.repelled' : 'capture.resists', { name }),
+    );
+  }
+  return lines;
+}
+
+/** The story creature down to its last HP holds on: only a spell ends the fight. */
+export function holdsLine(name: string): Line {
+  return (t) => t.t('battle.climax.holds', { name });
 }
 
 /**

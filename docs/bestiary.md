@@ -1,3 +1,5 @@
+
+Kuromoya a été réglé à nouveau dans #188 (90 / 16 / 14 avant) : contre ces chiffres, le climax de l'année 1 ne se gagnait pas.
 # Bestiaire
 
 > Décidé le 2026-11-20 (#19). Le résumé fait foi dans [GAME_DESIGN.md §5.5](../GAME_DESIGN.md#55-bestiaire). Ce document donne le détail.
@@ -102,7 +104,9 @@ Fixées dans #114, réglage provisoire. Chaque espèce frappe avec son propre ty
 | Takoro | confrérie | 40 | 10 | 10 | Fouet de bambou, Prise des racines |
 | Hayute | 1 | 26 | 7 | 7 | Rafale filante |
 | Iwabe | 1 | 30 | 6 | 10 | Poussée de roche |
-| Kuromoya (provisoire) | 5 | 90 | 16 | 14 | Cri nocturne, Nuage noir |
+| Kuromoya (provisoire) | 5 | 45 | 12 | 9 | Cri nocturne, Nuage noir |
+
+Kuromoya a été réglé à nouveau dans #188 (90 / 16 / 14 avant) : avec ces chiffres, le climax de l'année 1 ne se gagnait pas.
 
 Sprites provisoires tirés du pack Ninja Adventure (renard du spike IA pour Aobi), jusqu'au graphiste.
 

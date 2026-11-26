@@ -9,6 +9,7 @@ import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
 import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
 import { CEREMONY } from '../../../data/ceremony';
+import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS } from '../../../data/exams';
@@ -265,6 +266,29 @@ describe('the duels on the maps', () => {
       // The scene plays the duel's challenge, not the NPC's own dialogue: keep them the same.
       expect(challenger.dialogue).toBe(DUELS[id].challenge);
       expect(isBlocked(challenger.tile.x, challenger.tile.y)).toBe(false);
+    }
+  });
+});
+
+describe('the climaxes on the maps', () => {
+  it('place each creature in its zone once, with its species’ sheet and its meeting', () => {
+    for (const id of CLIMAX_IDS) {
+      const { zone, npc, species, meet } = CLIMAXES[id];
+      const found = load(zone).npcs.filter((n) => n.name === npc);
+      expect(found, id).toHaveLength(1);
+      const [creature] = found;
+      if (creature === undefined) return;
+      expect(creature.sheet).toBe(SPECIES[species].sheet);
+      // The scene plays the climax's meeting, not the NPC's own dialogue: keep them the same.
+      expect(creature.dialogue).toBe(meet);
+    }
+  });
+
+  it('can be reached from the start: a door leads to each climax zone', () => {
+    for (const id of CLIMAX_IDS) {
+      const { zone } = CLIMAXES[id];
+      const leading = zones.filter((z) => z !== zone && load(z).doors.some((d) => d.to === zone));
+      expect(leading, id).not.toEqual([]);
     }
   });
 });

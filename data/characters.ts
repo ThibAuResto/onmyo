@@ -7,7 +7,7 @@ export const SHEETS = {
   kappa: 'assets/ninja/kappa.png',
   master: 'assets/ninja/master.png',
   bamboo: 'assets/ninja/bamboo.png',
-  /** Stand-ins for Hayute, Iwabe and the lost yokai, until the artist's (#114). */
+  /** Stand-ins for Hayute, Iwabe and the lost yokai (on the shrine since #188), until the artist's (#114). */
   racoon: 'assets/ninja/racoon.png',
   mole: 'assets/ninja/mole.png',
   beast: 'assets/ninja/beast.png',
@@ -18,7 +18,7 @@ export const SHEETS = {
 export type SheetKey = keyof typeof SHEETS;
 
 /** Sheets never drawn on a map, only in battle: the world scene skips them (the map test checks it). */
-export const BATTLE_ONLY_SHEETS: ReadonlySet<SheetKey> = new Set(['beast']);
+export const BATTLE_ONLY_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>();
 
 /**
  * The rival (docs/rival.md): a provisional look, the player's sheet tinted
