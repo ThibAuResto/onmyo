@@ -212,6 +212,8 @@ export class BattleScene extends Phaser.Scene {
   private bandHeight: number = BATTLE_BAND.messageHeight;
   /** HP the red trails show, catching up with the real HP. */
   private shownHp = { player: 0, foe: 0 };
+  /** The climax's creature already said it holds on at 1 HP: said once per fight. */
+  private heldOn = false;
 
   private screen!: ScreenLayout;
   private layout!: BattleLayout;
@@ -247,6 +249,7 @@ export class BattleScene extends Phaser.Scene {
 
   init(data: BattleStart): void {
     this.shakes.clear();
+    this.heldOn = false;
     const progress = progressOf(this.game);
     const { house, shiki } = progress;
     // Fights only happen after the ceremony, which hands the shiki over.
@@ -682,7 +685,8 @@ export class BattleScene extends Phaser.Scene {
     const attacker = hit.attacker === 'foe' ? this.battle.foe : this.battle.player;
     const lines = hitLines(hit, attacker.species.name, target.species.name);
     // The climax's creature never falls: down to its last HP, only a spell ends the fight.
-    if (hit.target === 'foe' && this.battle.isStory && target.hp === 1) {
+    if (hit.target === 'foe' && this.battle.isStory && target.hp === 1 && !this.heldOn) {
+      this.heldOn = true;
       lines.push(holdsLine(target.species.name));
     }
     this.stage = { kind: 'message', lines, next: () => this.afterMessage(target) };
