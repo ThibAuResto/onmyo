@@ -44,6 +44,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax> = {
     5: (old) => ({ ...old, version: 6, year: 1 }),
     // Version 6 had no story encounters: none was ended.
     6: (old) => ({ ...old, version: 7, climaxes: [] }),
+    // Version 7 kept no captured wild creature.
+    7: (old) => ({ ...old, version: 8, captured: [] }),
   },
 };
 
@@ -68,6 +70,7 @@ const HURT: SavedWild<Zone, Species> = {
   hp: 2.5,
   hideout: 'reeds',
 };
+const CAUGHT = { zone: 'field', name: 'reed-owl' } as const;
 const MOONLIT = { id: 'moonlit', ending: 'repelled' } as const;
 const NOW = new Date('2026-11-17T10:00:00.000Z');
 const STATE = {
@@ -80,6 +83,7 @@ const STATE = {
   wilds: [HURT],
   year: 2,
   climaxes: [MOONLIT],
+  captured: [CAUGHT],
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel, Climax> = {
@@ -95,6 +99,7 @@ const VALID: SaveData<Zone, Species, House, Duel, Climax> = {
   wilds: [HURT],
   year: 2,
   climaxes: [MOONLIT],
+  captured: [CAUGHT],
 };
 
 describe('snapshot', () => {
@@ -114,6 +119,7 @@ describe('snapshot', () => {
       wilds: [],
       year: 1,
       climaxes: [],
+      captured: [],
     };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
@@ -171,6 +177,11 @@ describe('parseSave', () => {
     ['an unknown story encounter', { ...VALID, climaxes: [{ ...MOONLIT, id: 'storm' }] }],
     ['a story encounter with no ending', { ...VALID, climaxes: [{ id: 'moonlit' }] }],
     ['a story encounter ended twice', { ...VALID, climaxes: [MOONLIT, MOONLIT] }],
+    ['captured creatures that are not a list', { ...VALID, captured: undefined }],
+    ['a captured creature that is not an object', { ...VALID, captured: ['reed-owl'] }],
+    ['a captured creature without a name', { ...VALID, captured: [{ ...CAUGHT, name: '' }] }],
+    ['a captured creature without a zone', { ...VALID, captured: [{ name: 'reed-owl' }] }],
+    ['a creature captured twice', { ...VALID, captured: [CAUGHT, CAUGHT] }],
   ])('refuses %s', (_label, raw) => {
     expect(() => parseSave(raw, CATALOG)).toThrow(SaveError);
   });
@@ -207,6 +218,7 @@ describe('parseSave', () => {
       wilds: [],
       year: 1,
       climaxes: [],
+      captured: [],
     });
   });
 
@@ -220,6 +232,7 @@ describe('parseSave', () => {
       wilds: [],
       year: 1,
       climaxes: [],
+      captured: [],
     });
   });
 
@@ -232,25 +245,43 @@ describe('parseSave', () => {
       wilds: [],
       year: 1,
       climaxes: [],
+      captured: [],
     });
   });
 
   it('brings a version 4 save up: no wild creature was hurt yet', () => {
     const v4: Record<string, unknown> = { ...VALID, version: 4 };
     delete v4['wilds'];
-    expect(parseSave(v4, CATALOG)).toEqual({ ...VALID, wilds: [], year: 1, climaxes: [] });
+    expect(parseSave(v4, CATALOG)).toEqual({
+      ...VALID,
+      wilds: [],
+      year: 1,
+      climaxes: [],
+      captured: [],
+    });
   });
 
   it('brings a version 5 save up: it was in year 1', () => {
     const v5: Record<string, unknown> = { ...VALID, version: 5 };
     delete v5['year'];
-    expect(parseSave(v5, CATALOG)).toEqual({ ...VALID, year: 1, climaxes: [] });
+    expect(parseSave(v5, CATALOG)).toEqual({ ...VALID, year: 1, climaxes: [], captured: [] });
   });
 
   it('brings a version 6 save up: no story encounter was ended yet', () => {
     const v6: Record<string, unknown> = { ...VALID, version: 6 };
     delete v6['climaxes'];
-    expect(parseSave(v6, CATALOG)).toEqual({ ...VALID, climaxes: [] });
+    expect(parseSave(v6, CATALOG)).toEqual({ ...VALID, climaxes: [], captured: [] });
+  });
+
+  it('brings a version 7 save up: it kept no captured wild creature (#174)', () => {
+    const v7: Record<string, unknown> = { ...VALID, version: 7 };
+    delete v7['captured'];
+    expect(parseSave(v7, CATALOG)).toEqual({ ...VALID, captured: [] });
+  });
+
+  it('drops a captured wild creature of a zone the game no longer has, rather than the save', () => {
+    const gone = { ...VALID, captured: [{ ...CAUGHT, zone: 'moon' }, CAUGHT] };
+    expect(parseSave(gone, CATALOG).captured).toEqual([CAUGHT]);
   });
 
   it('drops a hurt wild creature of a zone the game no longer has, rather than the save', () => {

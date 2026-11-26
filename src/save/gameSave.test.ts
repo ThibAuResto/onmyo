@@ -117,6 +117,19 @@ describe('game save', () => {
     expect(Progress.restore(parseGameSave(v4)).wilds.entries).toEqual([]);
   });
 
+  it('keeps a captured wild creature gone across a reload, and a save from before (version 7) has none (#174)', () => {
+    const progress = played();
+    progress.wilds.capture('outdoor', 'hayute');
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    expect(save.captured).toEqual([{ zone: 'outdoor', name: 'hayute' }]);
+    const restored = Progress.restore(gameSaveFromFile(toFileText(save)));
+    expect(restored.wilds.isCaptured('outdoor', 'hayute')).toBe(true);
+
+    const v7: Record<string, unknown> = { ...save, version: 7 };
+    delete v7['captured'];
+    expect(Progress.restore(parseGameSave(v7)).wilds.captured).toEqual([]);
+  });
+
   it('keeps the school year across a reload, and a save from before the exam (version 5) is in year 1', () => {
     const progress = played();
     progress.nextYear();

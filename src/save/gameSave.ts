@@ -41,6 +41,8 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId>
     5: (old) => ({ ...old, version: 6, year: 1 }),
     // Version 6 came before the climax of year 1 (#188): none was over yet.
     6: (old) => ({ ...old, version: 7, climaxes: [] }),
+    // Version 7 forgot the captures (#174): those creatures stood again, and stand once more.
+    7: (old) => ({ ...old, version: 8, captured: [] }),
   },
 };
 
@@ -55,7 +57,7 @@ export function gameSaveFromFile(text: string): GameSave {
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
  * house and the shiki, the duels won, the spells known, the hurt wild creatures,
- * the school year, the climaxes ended.
+ * the school year, the climaxes ended, the wild creatures captured.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
   const { bonds, house, shiki, duels, spells, year, climaxes } = progress;
@@ -70,6 +72,7 @@ export function snapshotGame(progress: Progress, place: GamePlace, now: Date): G
       wilds: progress.hurtWilds,
       year,
       climaxes,
+      captured: progress.capturedWilds,
     },
     place,
     now,

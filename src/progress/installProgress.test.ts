@@ -114,6 +114,7 @@ describe('Progress climaxes (#188)', () => {
       wilds: [],
       year: 1,
       climaxes: [{ id: 'year1', ending: 'soothed' }],
+      captured: [],
     });
     expect(progress.endingOf('year1')).toBe('soothed');
   });

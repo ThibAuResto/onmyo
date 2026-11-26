@@ -4,9 +4,10 @@ import type { Bond, CaptureMethod, StoryEnding } from '../combat/model';
  * Bump it when the format changes, and give the catalog the step from the old
  * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117),
  * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115),
- * version 6 the school year (#118), version 7 the story encounters ended (#188).
+ * version 6 the school year (#118), version 7 the story encounters ended (#188),
+ * version 8 the captured wild creatures (#174).
  */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
 export const LAST_YEAR = 7;
@@ -58,6 +59,12 @@ export interface SavedWild<Zone extends string = string, Species extends string 
   readonly hideout: string | null;
 }
 
+/** A captured wild creature (#174): its zone and its name in the map. It never stands there again. */
+export interface SavedCapture<Zone extends string = string> {
+  readonly zone: Zone;
+  readonly name: string;
+}
+
 /** A story encounter ended (#188): which one, and how, soothed or repelled. */
 export interface SavedClimax<Climax extends string = string> {
   readonly id: Climax;
@@ -92,6 +99,8 @@ export interface SaveData<
   readonly year: number;
   /** The story encounters ended, each once, in the order they were ended. */
   readonly climaxes: readonly SavedClimax<Climax>[];
+  /** The wild creatures captured, each once, in the order they were captured. */
+  readonly captured: readonly SavedCapture<Zone>[];
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -111,6 +120,7 @@ export interface SavedState<
   readonly wilds: readonly SavedWild<Zone, Species>[];
   readonly year: number;
   readonly climaxes: readonly SavedClimax<Climax>[];
+  readonly captured: readonly SavedCapture<Zone>[];
 }
 
 /** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
@@ -161,6 +171,7 @@ export function snapshot<
     wilds: state.wilds.map((wild) => ({ ...wild })),
     year: state.year,
     climaxes: state.climaxes.map((climax) => ({ ...climax })),
+    captured: state.captured.map((wild) => ({ ...wild })),
   };
 }
 
@@ -207,8 +218,20 @@ export function parseSave<
   }
   const save = migrate(raw, SAVE_VERSION, catalog.migrations);
 
-  const { savedAt, place, morale, bonds, house, shiki, duels, spells, wilds, year, climaxes } =
-    save;
+  const {
+    savedAt,
+    place,
+    morale,
+    bonds,
+    house,
+    shiki,
+    duels,
+    spells,
+    wilds,
+    year,
+    climaxes,
+    captured,
+  } = save;
   if (typeof year !== 'number' || !Number.isInteger(year) || year < 1 || year > LAST_YEAR) {
     throw new SaveError(`A save has a school year, 1 to ${LAST_YEAR}`);
   }
@@ -235,7 +258,30 @@ export function parseSave<
     wilds: parseWilds(wilds, catalog),
     year,
     climaxes: parseClimaxes(climaxes, catalog),
+    captured: parseCaptured(captured, catalog),
   };
+}
+
+/**
+ * The captured wild creatures: each once. One of a zone the game no longer
+ * has is dropped, not the whole save: there is nowhere for it to stand anyway.
+ */
+function parseCaptured<Zone extends string>(
+  raw: unknown,
+  catalog: SaveCatalog<Zone, string>,
+): SavedCapture<Zone>[] {
+  if (!Array.isArray(raw)) throw new SaveError('A save has a list of captured wild creatures');
+  const seen = new Set<string>();
+  return raw.flatMap((item: unknown): SavedCapture<Zone>[] => {
+    if (!isRecord(item)) throw new SaveError('A captured wild creature is an object');
+    const { zone, name } = item;
+    if (typeof name !== 'string' || name === '') throw new SaveError('A wild creature has a name');
+    if (typeof zone !== 'string') throw new SaveError('A wild creature has a zone');
+    const key = JSON.stringify([zone, name]);
+    if (seen.has(key)) throw new SaveError(`Wild creature "${name}" is captured twice`);
+    seen.add(key);
+    return catalog.isZone(zone) ? [{ zone, name }] : [];
+  });
 }
 
 /**

@@ -8,7 +8,12 @@ import type { DuelId } from '../../data/duels';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, CaptureMethod, StoryEnding } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
-import { LAST_YEAR, type SavedClimax, type SavedWild } from '../core/save/saveFormat';
+import {
+  LAST_YEAR,
+  type SavedCapture,
+  type SavedClimax,
+  type SavedWild,
+} from '../core/save/saveFormat';
 import { WildRoster } from '../core/world/wildState';
 import type { GameSave } from '../save/gameSave';
 
@@ -39,25 +44,27 @@ export class Progress {
     wilds: readonly SavedWild<ZoneKey, SpeciesId>[] = [],
     year = 1,
     climaxes: readonly SavedClimax<ClimaxId>[] = [],
+    captured: readonly SavedCapture<ZoneKey>[] = [],
   ) {
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
     this.joined = house;
     this.won = [...duels];
     this.learned = [...spells];
-    this.wilds = new WildRoster(WILD_RULES, maxHpOf, wilds);
+    this.wilds = new WildRoster(WILD_RULES, maxHpOf, wilds, captured);
     this.schoolYear = year;
     this.climaxesEnded = climaxes.map((climax) => ({ ...climax }));
   }
 
   /**
    * The progress a save holds: its morale, its bonds, its house, the duels won,
-   * the spells known, the hurt wild creatures, the school year, the climaxes ended.
+   * the spells known, the hurt wild creatures, the school year, the climaxes
+   * ended, the wild creatures captured.
    */
   static restore(
     save: Pick<
       GameSave,
-      'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds' | 'year' | 'climaxes'
+      'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds' | 'year' | 'climaxes' | 'captured'
     >,
   ): Progress {
     return new Progress(
@@ -69,6 +76,7 @@ export class Progress {
       save.wilds,
       save.year,
       save.climaxes,
+      save.captured,
     );
   }
 
@@ -90,6 +98,13 @@ export class Progress {
   get hurtWilds(): SavedWild<ZoneKey, SpeciesId>[] {
     return this.wilds.entries.flatMap(({ zone, name, species, hp, hideout }) =>
       isZoneKey(zone) && isSpeciesId(species) ? [{ zone, name, species, hp, hideout }] : [],
+    );
+  }
+
+  /** The captured wild creatures as a save keeps them (#174). */
+  get capturedWilds(): SavedCapture<ZoneKey>[] {
+    return this.wilds.captured.flatMap(({ zone, name }) =>
+      isZoneKey(zone) ? [{ zone, name }] : [],
     );
   }
 
