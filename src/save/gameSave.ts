@@ -41,10 +41,30 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId>
     5: (old) => ({ ...old, version: 6, year: 1 }),
     // Version 6 came before the climax of year 1 (#188): none was over yet.
     6: (old) => ({ ...old, version: 7, climaxes: [] }),
-    // Version 7 forgot the captures (#174): those creatures stood again, and stand once more.
-    7: (old) => ({ ...old, version: 8, captured: [] }),
+    // Version 7 forgot the captures (#174). Its only wild creatures stood
+    // outdoors, one per species, named after it: a bond of that species marks it captured.
+    7: (old) => ({ ...old, version: 8, captured: capturedBefore174(old['bonds']) }),
   },
 };
+
+/** The wild creatures of the maps up to save version 7: zone outdoor, named after their species. */
+const WILDS_BEFORE_174: readonly string[] = ['hayute', 'iwabe'];
+
+/** The captures a version 7 save implies: each wild species it holds a bond of, once. */
+function capturedBefore174(bonds: unknown): { zone: 'outdoor'; name: string }[] {
+  if (!Array.isArray(bonds)) return [];
+  const species = new Set(
+    bonds.map((bond: unknown) =>
+      typeof bond === 'object' && bond !== null
+        ? (bond as Record<string, unknown>)['species']
+        : null,
+    ),
+  );
+  return WILDS_BEFORE_174.filter((name) => species.has(name)).map((name) => ({
+    zone: 'outdoor',
+    name,
+  }));
+}
 
 export function parseGameSave(raw: unknown): GameSave {
   return parseSave(raw, CATALOG);

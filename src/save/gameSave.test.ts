@@ -130,6 +130,19 @@ describe('game save', () => {
     expect(Progress.restore(parseGameSave(v7)).wilds.captured).toEqual([]);
   });
 
+  it('marks captured the wild creatures a version 7 save holds a bond of (#174)', () => {
+    const progress = played();
+    progress.record({ ...TAMED, species: 'iwabe' });
+    const v7: Record<string, unknown> = {
+      ...snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW),
+      version: 7,
+    };
+    delete v7['captured'];
+    const restored = Progress.restore(parseGameSave(v7));
+    expect(restored.wilds.isCaptured('outdoor', 'iwabe')).toBe(true);
+    expect(restored.wilds.isCaptured('outdoor', 'hayute')).toBe(false);
+  });
+
   it('keeps the school year across a reload, and a save from before the exam (version 5) is in year 1', () => {
     const progress = played();
     progress.nextYear();

@@ -1,3 +1,4 @@
+import type { StoryEnding } from '../combat/model';
 import type { TilePoint } from '../movement/Walker';
 import type { Hideout } from './zone';
 
@@ -53,7 +54,7 @@ export interface FoughtWild extends WildKey {
  */
 export function keepAfterFight(
   roster: WildRoster,
-  outcome: string,
+  outcome: 'won' | 'lost' | 'fled' | 'captured' | StoryEnding,
   wild: FoughtWild,
   rules: WildRules,
 ): void {
