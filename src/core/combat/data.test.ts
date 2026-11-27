@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isSheetKey } from '../../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../../data/combat/capture';
-import { ATTACKS, COMBAT_RULES, SPECIES } from '../../../data/combat/creatures';
+import { ATTACKS, COMBAT_RULES, SPECIES, TEAM_SIZE } from '../../../data/combat/creatures';
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
@@ -81,6 +81,12 @@ describe('combat data', () => {
       // The battle menu's grid holds 4 (GAME_DESIGN.md §9.1).
       expect(species.attacks.length).toBeLessThanOrEqual(ATTACK_SLOTS);
     }
+  });
+
+  it('fits the team in the battle grid, where the player picks who comes out (#159)', () => {
+    // GAME_DESIGN.md §5.4: 4 creatures, the shiki included.
+    expect(TEAM_SIZE).toBe(4);
+    expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
   });
 
   it('has the 6 species of year 1 (docs/bestiary.md)', () => {

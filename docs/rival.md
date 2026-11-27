@@ -66,7 +66,7 @@ Elle suit [`story.md`](story.md), année 1.
 5. Le reste de l'année : un rival respecté, pas un ennemi.
 
 ### Le duel de l'année 1 (décidé le 2026-11-24, #117)
-- **Son équipe** : son shiki, puis une créature de rang 1, jamais d'un type fort contre le shiki du joueur : un Iwabe (Roche) contre Ardemont, un Hayute (Vent) contre Sagemer et Sylvegarde. Ils entrent l'un après l'autre. Le joueur combat avec son shiki seul : faire combattre les créatures capturées viendra plus tard.
+- **Son équipe** : son shiki, puis une créature de rang 1, jamais d'un type fort contre le shiki du joueur : un Iwabe (Roche) contre Ardemont, un Hayute (Vent) contre Sagemer et Sylvegarde. Ils entrent l'un après l'autre. Le joueur lui oppose son équipe (GAME_DESIGN.md §5.4, #159).
 - **Le défi** : il attend sur la carte extérieure dès la fin de la cérémonie, tant que le cours et l'enquête n'existent pas. Il propose le duel et le joueur peut répondre « pas maintenant ».
 - **Rien ne se capture** : pas de sorts de capture, pas de morale.
 - **Défaite** : il propose de réessayer plus tard. **Victoire** : la sauvegarde la garde, et il ne défie plus, il parle.

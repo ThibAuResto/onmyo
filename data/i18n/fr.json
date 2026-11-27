@@ -278,6 +278,19 @@
       "hold": "Maintenir"
     },
     "spells": "Sorts",
+    "team": {
+      "title": "Équipe",
+      "switchTo": "Changer",
+      "choose": "Qui prend la place de {{name}} ?",
+      "chooseDown": "Qui envoies-tu au combat ?",
+      "switch": "{{back}}, reviens ! À toi, {{name}} !",
+      "sendIn": "À toi, {{name}} !",
+      "down": "{{name}} est K.O.",
+      "out": "Au combat",
+      "nobody": "Personne d'autre ne peut combattre.",
+      "alreadyOut": "{{name}} est déjà au combat.",
+      "ko": "K.O."
+    },
     "duel": {
       "sends": "{{rival}} fait avancer {{name}}.",
       "down": "{{name}} est K.O.",

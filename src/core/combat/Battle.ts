@@ -14,7 +14,7 @@ import type {
 } from './model';
 
 /**
- * Who stands across from the shiki: a wild creature, to capture (it flees at 0 HP),
+ * Who stands across from the player's team: a wild creature, to capture (it flees at 0 HP),
  * a duel against a team (the rival's), fought one after the other and never captured,
  * or a story encounter (docs/story.md): never captured, it never drops under 1 HP,
  * and only a spell ends it, soothed or repelled. It stays out of the rank rule (§3.2).
@@ -41,7 +41,8 @@ export type Opponent =
 
 /** Everything a fight needs. `random` returns [0, 1), injected so tests are exact. */
 export interface BattleSetup {
-  readonly player: SpeciesDef;
+  /** The player's team (GAME_DESIGN.md §5.4), the first one out first: the shiki. */
+  readonly team: readonly SpeciesDef[];
   readonly opponent: Opponent;
   readonly attacks: Readonly<Record<string, AttackDef>>;
   readonly chart: TypeChart;
@@ -70,7 +71,7 @@ export interface Fighter {
   hp: number;
 }
 
-/** The player's shiki, or the creature across: wild, or the one of a team now fighting. */
+/** The player's creature out, or the one across: wild, or the one of a team now fighting. */
 export type Side = 'player' | 'foe';
 
 /**
@@ -80,6 +81,9 @@ export type Side = 'player' | 'foe';
  * From `choose`, a capture spell skips the gesture: straight to `defend`,
  * or to `captured` if it worked. In a duel, a foe down with others behind it
  * leads to `next`: `nextFoe` sends the next one in, back to `choose`.
+ * The player's side mirrors it (#159): from `choose`, `switchTo` costs the turn,
+ * straight to `defend`; a creature down with others standing leads to `down`,
+ * and `sendIn` brings the chosen one out, back to `choose`. `lost` is the whole team down.
  * A story encounter ends only on a spell: `soothed` or `repelled`, or `lost`.
  */
 export type Phase =
@@ -87,6 +91,7 @@ export type Phase =
   | 'attack'
   | 'defend'
   | 'next'
+  | 'down'
   | 'won'
   | 'lost'
   | 'fled'
@@ -108,11 +113,13 @@ export interface Hit {
 }
 
 /**
- * The shiki against a wild creature or a team, turn by turn. Pure: the scene
- * times the gestures.
+ * The player's team against a wild creature or a team, turn by turn, one
+ * creature out on each side. Pure: the scene times the gestures.
  */
 export class Battle {
-  readonly player: Fighter;
+  /** The player's team, in its order: each keeps its HP through the fight. */
+  readonly team: readonly Fighter[];
+  private out = 0;
   private current: Phase = 'choose';
   private fighting: Fighter;
   /** The rest of a duel's team, in order: empty against a wild creature. */
@@ -126,7 +133,8 @@ export class Battle {
     if (!Number.isInteger(setup.year) || setup.year < 1 || setup.year > 7) {
       throw new RangeError(`No school year ${setup.year}`);
     }
-    this.player = fighter(setup.player);
+    if (setup.team.length === 0) throw new Error('The player needs a team');
+    this.team = setup.team.map((species) => fighter(species));
     const { opponent } = setup;
     const [first, ...rest] = opponent.kind === 'duel' ? opponent.team : [opponent.species];
     if (first === undefined) throw new Error('A duel needs a team');
@@ -136,6 +144,48 @@ export class Battle {
 
   get phase(): Phase {
     return this.current;
+  }
+
+  /** The player's creature out: the one that attacks, and takes the foe's hits. */
+  get player(): Fighter {
+    const out = this.team[this.out];
+    if (out === undefined) throw new Error(`No team member #${this.out}`);
+    return out;
+  }
+
+  /** Where the creature out stands in the team. */
+  get active(): number {
+    return this.out;
+  }
+
+  /** True if another of the team, still standing, may come out in place of the one out. */
+  maySwitchTo(index: number): boolean {
+    const mate = this.team[index];
+    return mate !== undefined && index !== this.out && mate.hp > 0;
+  }
+
+  /**
+   * The player calls the creature out back for another, still standing: it
+   * costs the turn, so the foe strikes the newcomer (#159).
+   */
+  switchTo(index: number): Fighter {
+    this.expect('choose');
+    this.bringOut(index);
+    this.strikeBack();
+    return this.player;
+  }
+
+  /** The creature out is down and others stand: the chosen one comes out, and the player chooses. */
+  sendIn(index: number): Fighter {
+    this.expect('down');
+    this.bringOut(index);
+    this.current = 'choose';
+    return this.player;
+  }
+
+  private bringOut(index: number): void {
+    if (!this.maySwitchTo(index)) throw new Error(`Team member #${index} cannot come out`);
+    this.out = index;
   }
 
   /** The creature across: the wild one, or the one of the team now fighting. */
@@ -170,7 +220,7 @@ export class Battle {
 
   /** The player's attacks, in menu order. */
   get playerAttacks(): AttackDef[] {
-    return this.setup.player.attacks.map((id) => this.attackDef(id));
+    return this.player.species.attacks.map((id) => this.attackDef(id));
   }
 
   /** The attack the player picked, during `attack`. */
@@ -188,7 +238,7 @@ export class Battle {
   /** Picks the player's attack by menu index; its gesture comes next. */
   choose(index: number): AttackDef {
     this.expect('choose');
-    const id = this.setup.player.attacks[index];
+    const id = this.player.species.attacks[index];
     if (id === undefined) throw new Error(`No attack #${index}`);
     this.chosen = this.attackDef(id);
     this.current = 'attack';
@@ -307,12 +357,16 @@ export class Battle {
     this.current = 'defend';
   }
 
-  /** The player's parry is over: the foe's attack lands. */
+  /**
+   * The player's parry is over: the foe's attack lands. The creature out
+   * down, another must come out: the fight is lost only with the whole team down.
+   */
   resolveDefense(parry: GestureResult): Hit {
     this.expect('defend');
     const hit = this.strike('foe', this.foeAttack, false, parry === 'success');
     this.incoming = null;
-    this.current = this.player.hp === 0 ? 'lost' : 'choose';
+    if (this.player.hp > 0) this.current = 'choose';
+    else this.current = this.team.some((mate) => mate.hp > 0) ? 'down' : 'lost';
     return hit;
   }
 

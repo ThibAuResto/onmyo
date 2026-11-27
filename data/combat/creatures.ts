@@ -171,6 +171,9 @@ export function isSpeciesId(value: string): value is SpeciesId {
   return Object.hasOwn(SPECIES, value);
 }
 
+/** Creatures in the player's team, the shiki included (GAME_DESIGN.md §5.4). */
+export const TEAM_SIZE = 4;
+
 export const COMBAT_RULES: CombatRules = {
   amplify: 1.5,
   parry: 0.5,

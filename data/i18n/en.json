@@ -278,6 +278,19 @@
       "hold": "Hold"
     },
     "spells": "Spells",
+    "team": {
+      "title": "Team",
+      "switchTo": "Switch",
+      "choose": "Who takes {{name}}'s place?",
+      "chooseDown": "Who do you send in?",
+      "switch": "{{back}}, come back! Go, {{name}}!",
+      "sendIn": "Go, {{name}}!",
+      "down": "{{name}} is down.",
+      "out": "Fighting",
+      "nobody": "Nobody else can fight.",
+      "alreadyOut": "{{name}} is already fighting.",
+      "ko": "Down"
+    },
     "duel": {
       "sends": "{{rival}} sends {{name}} forward.",
       "down": "{{name}} is down.",
