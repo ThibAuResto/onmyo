@@ -186,7 +186,7 @@ interface BadgeTexts {
 interface CardTexts {
   name: Phaser.GameObjects.Text;
   badge: BadgeTexts;
-  /** The shiki's HP, or the wild creature's trust count. */
+  /** The HP of the creature out, or the wild creature's trust count. */
   numbers: Phaser.GameObjects.Text;
   /** « Confiance », on the wild creature's card. */
   label: Phaser.GameObjects.Text;
@@ -199,7 +199,7 @@ interface CellTexts {
 }
 
 /**
- * The shiki against a wild creature or a duel's team (GAME_DESIGN.md §7),
+ * The player's team against a wild creature or a duel's team (GAME_DESIGN.md §7),
  * drawn in washi (§9.1, layout A of #134). The rules live in the pure
  * `Battle`; this scene shows it, and times each gesture on the key events'
  * clock. The world is paused underneath and resumed with the outcome.
@@ -510,7 +510,12 @@ export class BattleScene extends Phaser.Scene {
         const entry = this.entries[this.cursor];
         if (!confirm || entry === undefined) return;
         if (entry.kind === 'switch') {
-          this.openTeam(false);
+          // The rest of the team down: nobody to call, and the turn is not lost.
+          if (this.anyReady()) this.openTeam(false);
+          else {
+            const line: Line = (t) => t.t('battle.team.nobody');
+            this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
+          }
           return;
         }
         if (entry.kind === 'spell') {
@@ -588,6 +593,8 @@ export class BattleScene extends Phaser.Scene {
     const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
     if (index === -1) return;
     this.cursor = index;
+    // Even when the steps cancel out (right then left), the player hears them.
+    playSfx(this, 'menuMove');
   }
 
   /** This frame's arrows from `cell` in a grid of `sizes`: null if they did not move it. */
@@ -600,10 +607,12 @@ export class BattleScene extends Phaser.Scene {
       if (!sameCell(next, at)) stepped = true;
       at = next;
     }
-    if (!stepped) return null;
-    // Even when the steps cancel out (right then left), the player hears them.
-    playSfx(this, 'menuMove');
-    return at;
+    return stepped ? at : null;
+  }
+
+  /** True if another of the team may come out now. */
+  private anyReady(): boolean {
+    return this.battle.team.some((_, i) => this.battle.maySwitchTo(i));
   }
 
   /**
@@ -626,7 +635,9 @@ export class BattleScene extends Phaser.Scene {
   private moveTeamCursor(stage: Extract<Stage, { kind: 'team' }>): void {
     const sizes = menuColumnSizes(this.battle.team.length, 0);
     const cell = this.stepCell(attackCell(stage.cursor), sizes);
-    if (cell !== null) stage.cursor = cell.row * ATTACK_COLUMNS + cell.column;
+    if (cell === null) return;
+    stage.cursor = cell.row * ATTACK_COLUMNS + cell.column;
+    playSfx(this, 'menuMove');
   }
 
   /** The team grid: back to the menu, unless one is down; or the chosen one comes out. */
@@ -636,7 +647,23 @@ export class BattleScene extends Phaser.Scene {
       this.toMenu();
       return;
     }
-    if (!confirm || !this.battle.maySwitchTo(stage.cursor)) return;
+    if (!confirm) return;
+    const mate = this.battle.team[stage.cursor];
+    if (mate === undefined) return;
+    if (!this.battle.maySwitchTo(stage.cursor)) {
+      // Said, then back to the same grid: the press was heard.
+      const name = mate.species.name;
+      const key = mate.hp === 0 ? 'battle.team.down' : 'battle.team.alreadyOut';
+      this.stage = {
+        kind: 'message',
+        lines: [(t) => t.t(key, { name })],
+        next: () => {
+          this.stage = { ...stage };
+          this.relayout();
+        },
+      };
+      return;
+    }
     if (stage.forced) {
       this.sendIn(stage.cursor);
       return;
@@ -1356,7 +1383,7 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
-  /** The shiki's card shows its HP numbers; the wild one's, its trust count. */
+  /** The card of the creature out shows its HP numbers; the wild one's, its trust count. */
   private cardTexts(player: boolean): CardTexts {
     const C = BATTLE_CARD;
     const numbers = player ? C.hp.text : C.trust.text;

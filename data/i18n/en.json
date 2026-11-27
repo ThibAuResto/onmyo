@@ -287,6 +287,8 @@
       "sendIn": "Go, {{name}}!",
       "down": "{{name}} is down.",
       "out": "Fighting",
+      "nobody": "Nobody else can fight.",
+      "alreadyOut": "{{name}} is already fighting.",
       "ko": "Down"
     },
     "duel": {

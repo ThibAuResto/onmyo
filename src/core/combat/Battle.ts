@@ -14,7 +14,7 @@ import type {
 } from './model';
 
 /**
- * Who stands across from the shiki: a wild creature, to capture (it flees at 0 HP),
+ * Who stands across from the player's team: a wild creature, to capture (it flees at 0 HP),
  * a duel against a team (the rival's), fought one after the other and never captured,
  * or a story encounter (docs/story.md): never captured, it never drops under 1 HP,
  * and only a spell ends it, soothed or repelled. It stays out of the rank rule (§3.2).

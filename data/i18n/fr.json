@@ -287,6 +287,8 @@
       "sendIn": "À toi, {{name}} !",
       "down": "{{name}} est K.O.",
       "out": "Au combat",
+      "nobody": "Personne d'autre ne peut combattre.",
+      "alreadyOut": "{{name}} est déjà au combat.",
       "ko": "K.O."
     },
     "duel": {

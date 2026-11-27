@@ -323,7 +323,7 @@ describe('Battle duel', () => {
     expect(() => battle.nextFoe()).toThrow();
   });
 
-  it('is lost when the shiki drops, whatever is left of the team', () => {
+  it("is lost when the player's last creature drops, whatever is left of the rival's team", () => {
     const battle = duel([{ ...FIRST, hp: 99 }]);
     for (let round = 0; round < 3; round++) {
       battle.choose(0);
