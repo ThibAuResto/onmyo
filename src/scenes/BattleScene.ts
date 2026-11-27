@@ -7,7 +7,14 @@ import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
 import { duelTeam } from '../core/ceremony/ceremony';
-import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import {
+  ATTACKS,
+  COMBAT_RULES,
+  SPECIES,
+  TEAM_SIZE,
+  type SpeciesId,
+} from '../../data/combat/creatures';
+import { teamOf } from '../core/combat/team';
 import { WILD_RULES } from '../../data/combat/wild';
 import type { ZoneKey } from '../../data/maps/zones';
 import { keepAfterFight } from '../core/world/wildState';
@@ -43,6 +50,7 @@ import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import {
+  ATTACK_COLUMNS,
   ATTACK_SLOTS,
   attackCell,
   menuColumnSizes,
@@ -145,14 +153,23 @@ const STONE = cssColor(WASHI_COLORS.stone);
 /** The type badge each capture spell stands for: its alignment (GAME_DESIGN.md §6). */
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
 
-/** One item of the menu: an attack in the grid, or a capture spell in its column. */
+/** One row of the column right of the grid: a capture spell, or calling another of the team. */
+type SideItem = { kind: 'spell'; method: CaptureMethod } | { kind: 'switch' };
+
+/** One item of the menu: an attack in the grid, or an item of the side column. */
 type MenuEntry =
   | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
-  | { kind: 'spell'; method: CaptureMethod; cell: GridCell };
+  | { kind: 'spell'; method: CaptureMethod; cell: GridCell }
+  | { kind: 'switch'; cell: GridCell };
 
 type Stage =
   | { kind: 'message'; lines: readonly Line[]; next: () => void }
   | { kind: 'menu' }
+  /**
+   * Picking who comes out (#159), in the grid: by choice, at the cost of the
+   * turn, or `forced` once the creature out is down, with no way back.
+   */
+  | { kind: 'team'; forced: boolean; cursor: number }
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
   | { kind: 'cast'; method: CaptureMethod; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
@@ -196,8 +213,10 @@ export class BattleScene extends Phaser.Scene {
   private foes: SpeciesId[] = [];
   /** The capture spells the menu offers: none in a duel. */
   private methods: readonly CaptureMethod[] = METHODS;
-  /** The player's shiki: the young of their house's guardian. */
-  private shikiId!: SpeciesId;
+  /** The player's team: the shiki, the young of their house's guardian, then the bonds. */
+  private teamIds: SpeciesId[] = [];
+  /** The column right of the grid: the spells, then calling another of the team. */
+  private side: readonly SideItem[] = [];
   private accent!: Accent;
   private stage: Stage = { kind: 'menu' };
   private cursor = 0;
@@ -240,7 +259,7 @@ export class BattleScene extends Phaser.Scene {
   private spellNames: Phaser.GameObjects.Text[] = [];
   /** Every interface text, made sharp again on each resize. */
   private uiTexts: Phaser.GameObjects.Text[] = [];
-  /** The shiki's attacks then the capture spells, in menu order: fixed for the whole fight. */
+  /** The attacks of the creature out, then the side column, in menu order. */
   private entries: readonly MenuEntry[] = [];
 
   constructor() {
@@ -257,7 +276,7 @@ export class BattleScene extends Phaser.Scene {
       throw new Error('A fight needs a shiki: no house joined yet');
     }
     this.start = data;
-    this.shikiId = shiki;
+    this.teamIds = teamOf(shiki, progress.bonds, TEAM_SIZE);
     this.foes =
       data.kind === 'wild'
         ? [data.wild.species]
@@ -268,6 +287,10 @@ export class BattleScene extends Phaser.Scene {
             : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
     // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
     this.methods = data.kind === 'duel' ? [] : METHODS.filter((m) => progress.knows(m));
+    this.side = [
+      ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
+      ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
+    ];
     this.fading = true;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
@@ -280,7 +303,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    for (const id of [this.shikiId, ...this.foes]) {
+    for (const id of [...this.teamIds, ...this.foes]) {
       const sheet = SPECIES[id].sheet;
       if (!this.textures.exists(sheet)) {
         this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: TILE, frameHeight: TILE });
@@ -303,7 +326,7 @@ export class BattleScene extends Phaser.Scene {
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
     const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
     this.battle = new Battle({
-      player: SPECIES[this.shikiId],
+      team: this.teamIds.map((id) => SPECIES[id]),
       opponent:
         wild !== null
           ? {
@@ -341,22 +364,7 @@ export class BattleScene extends Phaser.Scene {
     this.paper = this.add.graphics();
     this.foeCard = this.cardTexts(false);
     this.playerCard = this.cardTexts(true);
-    const attacks = this.battle.playerAttacks;
-    // The data test keeps every species within the grid: more is a data error, not a silent cut.
-    menuColumnSizes(attacks.length, this.methods.length);
-    this.entries = [
-      ...attacks.map((def, index): MenuEntry => ({
-        kind: 'attack',
-        index,
-        def,
-        cell: attackCell(index),
-      })),
-      ...this.methods.map((method, i): MenuEntry => ({
-        kind: 'spell',
-        method,
-        cell: spellCell(i),
-      })),
-    ];
+    this.buildEntries();
     const { attack, badge, gestureTag, spells } = BATTLE_BAND;
     this.cells = Array.from({ length: ATTACK_SLOTS }, () => ({
       name: this.text(attack.font, attack.size),
@@ -364,7 +372,7 @@ export class BattleScene extends Phaser.Scene {
       tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
     this.spellsTitle = this.text(spells.title.font, spells.title.size).setColor(STONE);
-    this.spellNames = this.methods.map(() => this.text(spells.row.font, spells.row.size));
+    this.spellNames = this.side.map(() => this.text(spells.row.font, spells.row.size));
     this.rows = Array.from({ length: BATTLE_BAND.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
     );
@@ -442,7 +450,8 @@ export class BattleScene extends Phaser.Scene {
     this.layout = battleLayout(ui, {
       trust: this.battle.trust > 0,
       creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
-      spells: this.methods.length,
+      // Picking who comes out, the grid takes the whole width.
+      spells: this.stage.kind === 'team' ? 0 : this.side.length,
       bandHeight: this.bandHeight,
     });
   }
@@ -455,10 +464,10 @@ export class BattleScene extends Phaser.Scene {
     this.draw();
   }
 
-  /** The band's height for the stage: tall for the menu, as the dialogue's for the rest. */
+  /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
   private bandTarget(): number {
     const { height, messageHeight } = BATTLE_BAND;
-    return this.stage.kind === 'menu' ? height : messageHeight;
+    return this.stage.kind === 'menu' || this.stage.kind === 'team' ? height : messageHeight;
   }
 
   /** Slides the band towards its height for the stage; only the band moves. */
@@ -485,6 +494,7 @@ export class BattleScene extends Phaser.Scene {
     // menu's cursor still follows the arrows, so no press is lost (#107).
     if (this.bandHeight !== this.bandTarget()) {
       if (stage.kind === 'menu') this.moveCursor();
+      if (stage.kind === 'team') this.moveTeamCursor(stage);
       return;
     }
     const confirm = this.actions.justPressed('confirm');
@@ -492,10 +502,17 @@ export class BattleScene extends Phaser.Scene {
       case 'message':
         if (confirm) stage.next();
         return;
+      case 'team':
+        this.stepTeam(stage, confirm);
+        return;
       case 'menu': {
         this.moveCursor();
         const entry = this.entries[this.cursor];
         if (!confirm || entry === undefined) return;
+        if (entry.kind === 'switch') {
+          this.openTeam(false);
+          return;
+        }
         if (entry.kind === 'spell') {
           if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
@@ -538,28 +555,127 @@ export class BattleScene extends Phaser.Scene {
 
   private toMenu(): void {
     this.stage = { kind: 'menu' };
+    this.relayout();
   }
 
-  /** Through the grid and the spells' column, wrapping around; empty cells are skipped. */
+  /**
+   * The menu for the creature out: its attacks in the grid, then the side
+   * column. Built again whenever another comes out, its attacks with it.
+   */
+  private buildEntries(): void {
+    const attacks = this.battle.playerAttacks;
+    // The data test keeps every species within the grid: more is a data error, not a silent cut.
+    menuColumnSizes(attacks.length, this.side.length);
+    this.entries = [
+      ...attacks.map((def, index): MenuEntry => ({
+        kind: 'attack',
+        index,
+        def,
+        cell: attackCell(index),
+      })),
+      ...this.side.map((item, i): MenuEntry => ({ ...item, cell: spellCell(i) })),
+    ];
+    this.cursor = 0;
+  }
+
+  /** Through the grid and the side column, wrapping around; empty cells are skipped. */
   private moveCursor(): void {
     const current = this.entries[this.cursor];
     if (current === undefined) return;
     const attacks = this.entries.filter((e) => e.kind === 'attack').length;
-    const sizes = menuColumnSizes(attacks, this.methods.length);
-    let cell = current.cell;
-    // One step per press: a slow frame may hold several (#107).
-    let stepped = false;
-    for (const move of gridMoves(this.actions)) {
-      const next = moveInGrid(cell, move, sizes);
-      if (!sameCell(next, cell)) stepped = true;
-      cell = next;
-    }
-    if (!stepped) return;
+    const cell = this.stepCell(current.cell, menuColumnSizes(attacks, this.side.length));
+    if (cell === null) return;
     const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
     if (index === -1) return;
     this.cursor = index;
+  }
+
+  /** This frame's arrows from `cell` in a grid of `sizes`: null if they did not move it. */
+  private stepCell(cell: GridCell, sizes: readonly number[]): GridCell | null {
+    // One step per press: a slow frame may hold several (#107).
+    let stepped = false;
+    let at = cell;
+    for (const move of gridMoves(this.actions)) {
+      const next = moveInGrid(at, move, sizes);
+      if (!sameCell(next, at)) stepped = true;
+      at = next;
+    }
+    if (!stepped) return null;
     // Even when the steps cancel out (right then left), the player hears them.
     playSfx(this, 'menuMove');
+    return at;
+  }
+
+  /**
+   * Who comes out next (#159), the team in the grid. By choice, the cursor
+   * starts on the first that may come out; once one is down, too, unless a
+   * single one still stands: it comes out at once.
+   */
+  private openTeam(forced: boolean): void {
+    const ready = this.battle.team.flatMap((_, i) => (this.battle.maySwitchTo(i) ? [i] : []));
+    const [first] = ready;
+    if (first === undefined) throw new Error('Nobody of the team may come out');
+    if (forced && ready.length === 1) {
+      this.sendIn(first);
+      return;
+    }
+    this.stage = { kind: 'team', forced, cursor: first };
+    this.relayout();
+  }
+
+  private moveTeamCursor(stage: Extract<Stage, { kind: 'team' }>): void {
+    const sizes = menuColumnSizes(this.battle.team.length, 0);
+    const cell = this.stepCell(attackCell(stage.cursor), sizes);
+    if (cell !== null) stage.cursor = cell.row * ATTACK_COLUMNS + cell.column;
+  }
+
+  /** The team grid: back to the menu, unless one is down; or the chosen one comes out. */
+  private stepTeam(stage: Extract<Stage, { kind: 'team' }>, confirm: boolean): void {
+    this.moveTeamCursor(stage);
+    if (!stage.forced && this.actions.justPressed('cancel')) {
+      this.toMenu();
+      return;
+    }
+    if (!confirm || !this.battle.maySwitchTo(stage.cursor)) return;
+    if (stage.forced) {
+      this.sendIn(stage.cursor);
+      return;
+    }
+    const back = this.battle.player.species.name;
+    const out = this.showOut(this.battle.switchTo(stage.cursor));
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t('battle.team.switch', { back, name: out })],
+      // Calling another in costs the turn: the foe strikes the newcomer.
+      next: () => {
+        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      },
+    };
+  }
+
+  /** The creature out is down: the chosen one comes out, and the player chooses. */
+  private sendIn(index: number): void {
+    const name = this.showOut(this.battle.sendIn(index));
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t('battle.team.sendIn', { name })],
+      next: () => this.toMenu(),
+    };
+  }
+
+  /** Shows the creature now out: its sprite, its card, its attacks. Returns its name. */
+  private showOut(out: Fighter): string {
+    this.shownHp.player = out.hp;
+    // Stops a hit's fade and shake too, wherever they are: the newcomer stands on its own spot.
+    this.tweens.killTweensOf(this.playerSprite);
+    this.shakes.get(this.playerSprite)?.tween.stop();
+    this.shakes.delete(this.playerSprite);
+    this.playerSprite
+      .setTexture(out.species.sheet, FRAME_BACK)
+      .setPosition(this.homes.player.x, this.homes.player.y);
+    this.tweens.add({ targets: this.playerSprite, alpha: { from: 0, to: 1 }, duration: 300 });
+    this.buildEntries();
+    return out.species.name;
   }
 
   /**
@@ -726,6 +842,14 @@ export class BattleScene extends Phaser.Scene {
         lines: [(t) => t.t('battle.duel.down', { name })],
         next: () => this.sendNext(start.duel),
       };
+    } else if (phase === 'down') {
+      // Another of the team must come out: no turn is lost for it.
+      this.tweens.add({ targets: this.playerSprite, alpha: 0, duration: 300 });
+      this.stage = {
+        kind: 'message',
+        lines: [(t) => t.t('battle.team.down', { name })],
+        next: () => this.openTeam(true),
+      };
     } else if (phase === 'defend') {
       this.stage = {
         kind: 'parry',
@@ -847,8 +971,9 @@ export class BattleScene extends Phaser.Scene {
     // While the band slides, it is empty paper: its content shows once it is in place.
     const settled = this.bandHeight === this.bandTarget();
     const inMenu = settled && stage.kind === 'menu';
-    for (const cell of this.cells) setVisible(cell, inMenu);
-    this.spellsTitle.setVisible(inMenu && this.methods.length > 0);
+    const inGrid = inMenu || (settled && stage.kind === 'team');
+    for (const cell of this.cells) setVisible(cell, inGrid);
+    this.spellsTitle.setVisible(inMenu && this.side.length > 0);
     for (const name of this.spellNames) name.setVisible(inMenu);
     for (const row of this.rows) row.setVisible(settled);
     if (!settled) return;
@@ -860,6 +985,13 @@ export class BattleScene extends Phaser.Scene {
         this.showMessage(this.menuLine(), layout.prompt);
         this.drawMenu(g);
         break;
+      case 'team': {
+        const name = this.battle.player.species.name;
+        const prompt = stage.forced ? 'battle.team.chooseDown' : 'battle.team.choose';
+        this.showMessage(t.t(prompt, { name }), layout.prompt);
+        this.drawTeam(g, stage.cursor);
+        break;
+      }
       case 'attack':
       case 'cast':
       case 'parry': {
@@ -939,6 +1071,7 @@ export class BattleScene extends Phaser.Scene {
       else frame(g, rect, WASHI_COLORS.ink, 1);
       const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
       showText(texts.name, t.t(entry.def.name));
+      inkOf(texts.name, INK);
       texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
       this.drawMatchupIcon(g, this.matchup(entry.def), rect, inner.y);
 
@@ -952,22 +1085,71 @@ export class BattleScene extends Phaser.Scene {
       if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
     });
 
-    // A duel offers no capture spell: no column at all.
-    if (this.methods.length === 0) return;
+    // A duel fought alone offers nothing beside the grid: no column at all.
+    if (this.side.length === 0) return;
     const { divider, title, rows } = spells;
     dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
-    showText(this.spellsTitle, t.t('battle.spells'));
+    // With no spell (a duel), the column only calls the team.
+    showText(
+      this.spellsTitle,
+      t.t(this.methods.length > 0 ? 'battle.spells' : 'battle.team.title'),
+    );
     this.spellsTitle.setPosition(title.x, centred(title.y, title.height, this.spellsTitle));
     rows.forEach((row, i) => {
       const name = this.spellNames[i];
-      const method = this.methods[i];
-      if (name === undefined || method === undefined) return;
-      const chosen =
-        this.entries[this.cursor]?.cell.row === i && this.entries[this.cursor]?.kind === 'spell';
+      const item = this.side[i];
+      if (name === undefined || item === undefined) return;
+      const current = this.entries[this.cursor];
+      const chosen = current !== undefined && current.kind !== 'attack' && current.cell.row === i;
       if (chosen) drawChosen(g, row);
-      showText(name, t.t(SPELLS[method].name));
+      showText(
+        name,
+        t.t(item.kind === 'spell' ? SPELLS[item.method].name : 'battle.team.switchTo'),
+      );
       name.setPosition(row.x + B.spells.row.padX, centred(row.y, row.height, name));
       if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
+    });
+  }
+
+  /**
+   * The team in the grid (#159): each one's name, type and HP. The one out
+   * and those down are greyed: they cannot come out.
+   */
+  private drawTeam(g: Phaser.GameObjects.Graphics, cursor: number): void {
+    const t = this.texts;
+    const B = BATTLE_BAND;
+    this.layout.cells.forEach((rect, i) => {
+      const texts = this.cells[i];
+      if (texts === undefined) return;
+      const mate = this.battle.team[i];
+      if (mate === undefined) {
+        dottedFrame(g, rect, B.dash);
+        setVisible(texts, false);
+        return;
+      }
+      const chosen = i === cursor;
+      const ready = this.battle.maySwitchTo(i);
+      if (chosen) drawChosen(g, rect);
+      else frame(g, rect, ready ? WASHI_COLORS.ink : WASHI_COLORS.stone, 1);
+      const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
+      showText(texts.name, mate.species.name);
+      inkOf(texts.name, ready ? INK : STONE);
+      texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
+      const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
+      const badgeEnd = this.drawBadge(g, texts.badge, B.badge, mate.species.type, inner.x, badgeY);
+      // The one out may be down: it is K.O. first, whoever it is.
+      const state =
+        mate.hp === 0
+          ? t.t('battle.team.ko')
+          : i === this.battle.active
+            ? t.t('battle.team.out')
+            : t.t('battle.hp', { hp: mate.hp, max: mate.maxHp });
+      showText(texts.tag, state);
+      texts.tag.setPosition(
+        badgeEnd + B.gestureTag.gap,
+        centred(badgeY, B.badge.height, texts.tag),
+      );
+      if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
     });
   }
 
@@ -1185,6 +1367,11 @@ export class BattleScene extends Phaser.Scene {
       label: this.text(C.trust.text.font, C.trust.text.size),
     };
   }
+}
+
+/** Sets a text's colour; `setColor` redraws the text, so only when it changes. */
+function inkOf(text: Phaser.GameObjects.Text, color: string): void {
+  if (text.style.color !== color) text.setColor(color);
 }
 
 function setVisible(texts: CellTexts, visible: boolean): void {

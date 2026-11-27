@@ -49,7 +49,7 @@ const CAPTURE: CaptureRules = {
 
 function setup(random: () => number = () => 0, hp?: number, rank: Rank = 1): BattleSetup {
   return {
-    player: SHIKI,
+    team: [SHIKI],
     opponent: {
       kind: 'wild',
       species: WILD,
@@ -425,5 +425,117 @@ describe('Battle story encounter', () => {
       battle.resolveDefense('miss');
     }
     expect(battle.phase).toBe('lost');
+  });
+});
+
+describe('Battle team', () => {
+  const MATE: SpeciesDef = { ...SHIKI, name: 'Mate', type: 'rock', hp: 20, attacks: ['bite'] };
+  const THIRD: SpeciesDef = { ...SHIKI, name: 'Third', hp: 5 };
+
+  function teamBattle(team: readonly SpeciesDef[] = [SHIKI, MATE, THIRD], foeHp = 99): Battle {
+    return new Battle({
+      ...setup(),
+      team,
+      opponent: { kind: 'wild', species: { ...WILD, hp: foeHp }, id: 'wild', rank: 1 },
+    });
+  }
+
+  /** The player misses, the foe's lash lands unparried: 10 on water, 5 on rock. */
+  function round(battle: Battle): void {
+    battle.choose(0);
+    battle.resolveAttack('miss');
+    battle.resolveDefense('miss');
+  }
+
+  it('starts with the first of the team out, every one at full HP', () => {
+    const battle = teamBattle();
+    expect(battle.team.map((f) => [f.species.name, f.hp])).toEqual([
+      ['Fam', 30],
+      ['Mate', 20],
+      ['Third', 5],
+    ]);
+    expect(battle.active).toBe(0);
+    expect(battle.player).toBe(battle.team[0]);
+  });
+
+  it('needs a team', () => {
+    expect(() => teamBattle([])).toThrow(/team/);
+  });
+
+  it('switches at the cost of the turn: the foe strikes the newcomer', () => {
+    const battle = teamBattle();
+    expect(battle.maySwitchTo(1)).toBe(true);
+    expect(battle.switchTo(1)).toBe(battle.team[1]);
+    expect(battle.active).toBe(1);
+    expect(battle.phase).toBe('defend');
+    expect(battle.resolveDefense('miss')).toMatchObject({ target: 'player', damage: 5 });
+    expect(battle.team[1]?.hp).toBe(15);
+    expect(battle.team[0]?.hp).toBe(30);
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('fights with the attacks of the creature out', () => {
+    const battle = teamBattle();
+    battle.switchTo(1);
+    battle.resolveDefense('miss');
+    expect(battle.playerAttacks.map((a) => a.name)).toEqual(['a.bite']);
+    expect(battle.choose(0).name).toBe('a.bite');
+    expect(() => battle.choose(1)).toThrow();
+  });
+
+  it('refuses to switch to the creature out, one down, or one not in the team', () => {
+    const battle = teamBattle([SHIKI, MATE, { ...THIRD, hp: 10 }]);
+    battle.switchTo(2);
+    battle.resolveDefense('miss'); // Third: 10 → 0
+    expect(battle.phase).toBe('down');
+    battle.sendIn(0);
+    for (const index of [0, 2, 3, -1]) {
+      expect(battle.maySwitchTo(index), String(index)).toBe(false);
+      expect(() => battle.switchTo(index), String(index)).toThrow();
+    }
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('switches only when the player chooses', () => {
+    const battle = teamBattle();
+    battle.choose(0);
+    expect(() => battle.switchTo(1)).toThrow();
+  });
+
+  it('waits for the player to send another in when one is down, with no turn lost', () => {
+    const battle = teamBattle();
+    for (let i = 0; i < 3; i++) round(battle);
+    expect(battle.player.hp).toBe(0);
+    expect(battle.phase).toBe('down');
+    expect(() => battle.choose(0)).toThrow();
+    expect(battle.sendIn(2)).toBe(battle.team[2]);
+    expect(battle.active).toBe(2);
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('sends in only one still standing', () => {
+    const battle = teamBattle();
+    for (let i = 0; i < 3; i++) round(battle);
+    expect(() => battle.sendIn(0)).toThrow();
+    expect(() => battle.sendIn(5)).toThrow();
+    expect(battle.phase).toBe('down');
+  });
+
+  it('is lost only once the whole team is down', () => {
+    const battle = teamBattle([SHIKI, THIRD]);
+    for (let i = 0; i < 3; i++) round(battle);
+    battle.sendIn(1);
+    round(battle);
+    expect(battle.phase).toBe('lost');
+  });
+
+  it('keeps the wild creature and its trust across a switch', () => {
+    const battle = teamBattle();
+    battle.cast('tame', 'miss');
+    battle.resolveDefense('miss');
+    battle.switchTo(1);
+    battle.resolveDefense('miss');
+    expect(battle.trust).toBe(50);
+    expect(battle.foe.hp).toBe(99);
   });
 });

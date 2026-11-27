@@ -144,6 +144,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 
 ### 5.4 Équipe
 - **4 créatures actives** maximum, shiki compris.
+- **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent le rangement (#24). Une créature capturée pendant un combat n'y entre pas.
 - Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
 
 ### 5.5 Bestiaire
@@ -193,6 +194,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
   - Chaque attaque règle sa part d'aléa, et chaque espèce sa vitesse. La parade varie aussi, selon l'attaque et l'espèce d'en face.
   - Une barre plus rapide ne rend pas le geste plus dur : la marge reste la même en millisecondes, seule la sensation change.
 - **En défense**, un appui bien timé **réduit les dégâts**.
+- **L'équipe combat** (décidé le 2026-11-27, #159), une créature à la fois, dans tous les combats. Changer de créature **coûte le tour** : l'adversaire frappe celle qui entre. Une créature à **0 PV** est K.O. : le joueur choisit la suivante sans perdre de tour, ou elle entre seule s'il n'en reste qu'une. Le combat est perdu quand toute l'équipe est K.O. Chaque combat repart à PV pleins.
 - **Contre une créature sauvage, le but est la capture, pas le KO** : à 0 PV, elle fuit (§6).
 - **Le sorcier** peut utiliser son tour pour lancer un **sort de soutien** au lieu d'une attaque, comme un objet dans Pokémon :
   - apprivoiser ou lier (la capture) ;
