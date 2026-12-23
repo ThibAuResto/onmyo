@@ -5,6 +5,7 @@ import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creature
 import { WILD_RULES } from '../../data/combat/wild';
 import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { DuelId } from '../../data/duels';
+import type { BeatId } from '../../data/story';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, CaptureMethod, StoryEnding } from '../core/combat/model';
 import { Morale } from '../core/morale/Morale';
@@ -34,6 +35,7 @@ export class Progress {
   private readonly learned: CaptureMethod[];
   private schoolYear: number;
   private readonly climaxesEnded: SavedClimax<ClimaxId>[];
+  private readonly lived: BeatId[];
 
   constructor(
     morale = 0,
@@ -45,7 +47,9 @@ export class Progress {
     year = 1,
     climaxes: readonly SavedClimax<ClimaxId>[] = [],
     captured: readonly SavedCapture<ZoneKey>[] = [],
+    beats: readonly BeatId[] = [],
   ) {
+    this.lived = [...beats];
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
     this.joined = house;
@@ -59,12 +63,21 @@ export class Progress {
   /**
    * The progress a save holds: its morale, its bonds, its house, the duels won,
    * the spells known, the hurt wild creatures, the school year, the climaxes
-   * ended, the wild creatures captured.
+   * ended, the wild creatures captured, the beats of the story.
    */
   static restore(
     save: Pick<
       GameSave,
-      'morale' | 'bonds' | 'house' | 'duels' | 'spells' | 'wilds' | 'year' | 'climaxes' | 'captured'
+      | 'morale'
+      | 'bonds'
+      | 'house'
+      | 'duels'
+      | 'spells'
+      | 'wilds'
+      | 'year'
+      | 'climaxes'
+      | 'captured'
+      | 'beats'
     >,
   ): Progress {
     return new Progress(
@@ -77,6 +90,7 @@ export class Progress {
       save.year,
       save.climaxes,
       save.captured,
+      save.beats,
     );
   }
 
@@ -106,6 +120,20 @@ export class Progress {
     return this.wilds.captured.flatMap(({ zone, name }) =>
       isZoneKey(zone) ? [{ zone, name }] : [],
     );
+  }
+
+  /** The moments of the story lived, in order (data/story.ts). */
+  get beats(): readonly BeatId[] {
+    return this.lived;
+  }
+
+  has(beat: BeatId): boolean {
+    return this.lived.includes(beat);
+  }
+
+  /** A moment of the story is past: living it again changes nothing. */
+  live(beat: BeatId): void {
+    if (!this.has(beat)) this.lived.push(beat);
   }
 
   /** The duels won, in the order they were won. */

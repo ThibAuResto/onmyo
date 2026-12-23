@@ -13,13 +13,14 @@ import {
   type SaveCatalog,
   type SaveData,
 } from '../core/save/saveFormat';
+import { isBeatId, type BeatId } from '../../data/story';
 import type { Progress } from '../progress/installProgress';
 
 /** The save format (core/save) bound to this game's zones, species, houses, duels and climaxes. */
-export type GameSave = SaveData<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId>;
+export type GameSave = SaveData<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId>;
 export type GamePlace = Place<ZoneKey>;
 
-export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId> = {
+export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId> = {
   moraleLimit: MORALE_LIMIT,
   isZone: isZoneKey,
   hasSpawn,
@@ -28,6 +29,7 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId>
   shikiOf,
   isDuel: isDuelId,
   isClimax: isClimaxId,
+  isBeat: isBeatId,
   migrations: {
     // Version 1 came before the ceremony: those games were played with Kawaro, of Sagemer.
     1: (old) => ({ ...old, version: 2, house: LEGACY_HOUSE, shiki: shikiOf(LEGACY_HOUSE) }),
@@ -44,6 +46,8 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId>
     // Version 7 forgot the captures (#174). Its only wild creatures stood
     // outdoors, one per species, named after it: a bond of that species marks it captured.
     7: (old) => ({ ...old, version: 8, captured: capturedBefore174(old['bonds']) }),
+    // Version 8 came before the nights of year 1 (#220): the steps skip them once the climax is over.
+    8: (old) => ({ ...old, version: 9, beats: [] }),
   },
 };
 
@@ -77,7 +81,7 @@ export function gameSaveFromFile(text: string): GameSave {
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
  * house and the shiki, the duels won, the spells known, the hurt wild creatures,
- * the school year, the climaxes ended, the wild creatures captured.
+ * the school year, the climaxes ended, the wild creatures captured, the beats of the story.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
   const { bonds, house, shiki, duels, spells, year, climaxes } = progress;
@@ -93,6 +97,7 @@ export function snapshotGame(progress: Progress, place: GamePlace, now: Date): G
       year,
       climaxes,
       captured: progress.capturedWilds,
+      beats: progress.beats,
     },
     place,
     now,

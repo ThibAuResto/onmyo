@@ -76,6 +76,19 @@ Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouab
 
 Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
 
+### La trame en jeu (2026-12-23, #220)
+L'ordre de l'année est en données, dans [`data/story.ts`](../data/story.ts). L'étape en cours se déduit de ce que le joueur a fait. Un petit papier, en haut à gauche, dit quoi faire ensuite.
+
+1. Cérémonie, premier cours, puis une première capture en forêt.
+2. **Première pleine lune** : le joueur dort au dortoir, Nao le réveille et lui prête sa lanterne. Dehors, Ren et Yuki l'attendent.
+3. **L'enquête** : trois indices dans la forêt (un ofuda brûlé, des empreintes qui s'arrêtent, un mur bâti par les Iwabe). La lanterne est un objet, pas un sort.
+4. **Le duel** : Ren barre le torii du sanctuaire. Gagné ou perdu, la lune se couche et l'année continue.
+5. **Nouvelle pleine lune** : le joueur choisit quand dormir. Kuromoya attend au sanctuaire, Ren couvre ses arrières.
+6. **Le fragment** se ramasse sur les traces du yōkai, avant de retrouver le jour. Il parle d'une chose qui « ne dort pas » et d'une promesse à la lune : ni les fondateurs (année 2), ni la créature (année 4).
+7. Les espèces manquantes, puis l'examen.
+
+Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au climax déjà terminé, ne refait pas l'enquête : il lui reste le fragment.
+
 ### Le climax (décidé le 2026-11-25, #176)
 - **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes sorts et les mêmes gestes. Une rencontre scénarisée n'est pas une approche au sens de la règle des rangs (§3.2) : la règle reste entière pour la capture.
 - **Après le premier cours** : la rencontre ne se déclenche qu'une fois Apprivoiser et Lier appris. Sans eux, le combat n'aurait pas de fin.
@@ -87,7 +100,7 @@ Les pleines lunes sont des **événements scénarisés**, déclenchés par l'his
 - **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
 - **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Le climax terminé, quel que soit le choix, ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
 - **L'examen** : le climax en devient une condition. Tant qu'il manque, l'examinateur dit qu'une chose rôde encore.
-- **La mise en scène** (décidée le 2026-11-25, #188) : au **sanctuaire**, toujours de nuit sous la lune. Un chemin y mène depuis la carte extérieure, au bout du couloir nord-est. Kuromoya attend dans la cour une fois les deux sorts appris. Lui parler ouvre la rencontre (« Je l'affronte » ou « Pas maintenant »). Une fois apaisé ou refoulé, il quitte la carte et laisse ses traces. Textes provisoires, réglages dans `data/climax.ts`.
+- **La mise en scène** (décidée le 2026-11-25, #188) : au **sanctuaire**, toujours de nuit sous la lune. Un chemin y mène depuis la carte extérieure, au bout du couloir nord-est. Kuromoya attend dans la cour à la seconde pleine lune, après l'enquête et le duel (#220, avant : dès les deux sorts appris). Lui parler ouvre la rencontre (« Je l'affronte » ou « Pas maintenant »). Une fois apaisé ou refoulé, il quitte la carte et laisse ses traces. Textes provisoires, réglages dans `data/climax.ts`.
 
 ### L'examen et la mini-conclusion (décidés le 2026-11-25, #118)
 - **L'examinateur** : le prof de capture. Pour l'instant, c'est Sensei Hoshi.

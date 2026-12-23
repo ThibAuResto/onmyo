@@ -61,7 +61,7 @@ export const ZONES = {
     map: houseUrl,
     tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
     outdoors: false,
-    spawns: ['entrance'],
+    spawns: ['entrance', 'bed'],
   },
   /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
   hall: {

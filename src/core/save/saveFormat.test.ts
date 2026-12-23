@@ -18,11 +18,12 @@ type Species = 'fox' | 'owl';
 type House = 'den' | 'nest';
 type Duel = 'elder' | 'twin';
 type Climax = 'moonlit';
+type Beat = 'dusk' | 'dawn';
 
 /** A tiny world, apart from the game's data. */
 const SPAWNS: Record<Zone, readonly string[]> = { field: ['start'], hut: ['door'] };
 const SHIKI: Record<House, Species> = { den: 'fox', nest: 'owl' };
-const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax> = {
+const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
   moraleLimit: 100,
   isZone: (value): value is Zone => value === 'field' || value === 'hut',
   hasSpawn: (zone, spawn) => SPAWNS[zone].includes(spawn),
@@ -31,6 +32,7 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax> = {
   shikiOf: (house) => SHIKI[house],
   isDuel: (value): value is Duel => value === 'elder' || value === 'twin',
   isClimax: (value): value is Climax => value === 'moonlit',
+  isBeat: (value): value is Beat => value === 'dusk' || value === 'dawn',
   migrations: {
     // Version 1 had no house: those games joined the den.
     1: (old) => ({ ...old, version: 2, house: 'den', shiki: 'fox' }),
@@ -46,6 +48,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax> = {
     6: (old) => ({ ...old, version: 7, climaxes: [] }),
     // Version 7 kept no captured wild creature.
     7: (old) => ({ ...old, version: 8, captured: [] }),
+    // Version 8 had no story beats.
+    8: (old) => ({ ...old, version: 9, beats: [] }),
   },
 };
 
@@ -84,9 +88,10 @@ const STATE = {
   year: 2,
   climaxes: [MOONLIT],
   captured: [CAUGHT],
+  beats: ['dusk'],
 } as const;
 
-const VALID: SaveData<Zone, Species, House, Duel, Climax> = {
+const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
   version: SAVE_VERSION,
   savedAt: NOW.toISOString(),
   place: { zone: 'hut', spawn: 'door' },
@@ -100,6 +105,7 @@ const VALID: SaveData<Zone, Species, House, Duel, Climax> = {
   year: 2,
   climaxes: [MOONLIT],
   captured: [CAUGHT],
+  beats: ['dusk'],
 };
 
 describe('snapshot', () => {
@@ -120,6 +126,7 @@ describe('snapshot', () => {
       year: 1,
       climaxes: [],
       captured: [],
+      beats: [],
     };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
@@ -219,6 +226,7 @@ describe('parseSave', () => {
       year: 1,
       climaxes: [],
       captured: [],
+      beats: [],
     });
   });
 
@@ -233,6 +241,7 @@ describe('parseSave', () => {
       year: 1,
       climaxes: [],
       captured: [],
+      beats: [],
     });
   });
 
@@ -246,6 +255,7 @@ describe('parseSave', () => {
       year: 1,
       climaxes: [],
       captured: [],
+      beats: [],
     });
   });
 
@@ -258,25 +268,32 @@ describe('parseSave', () => {
       year: 1,
       climaxes: [],
       captured: [],
+      beats: [],
     });
   });
 
   it('brings a version 5 save up: it was in year 1', () => {
     const v5: Record<string, unknown> = { ...VALID, version: 5 };
     delete v5['year'];
-    expect(parseSave(v5, CATALOG)).toEqual({ ...VALID, year: 1, climaxes: [], captured: [] });
+    expect(parseSave(v5, CATALOG)).toEqual({
+      ...VALID,
+      year: 1,
+      climaxes: [],
+      captured: [],
+      beats: [],
+    });
   });
 
   it('brings a version 6 save up: no story encounter was ended yet', () => {
     const v6: Record<string, unknown> = { ...VALID, version: 6 };
     delete v6['climaxes'];
-    expect(parseSave(v6, CATALOG)).toEqual({ ...VALID, climaxes: [], captured: [] });
+    expect(parseSave(v6, CATALOG)).toEqual({ ...VALID, climaxes: [], captured: [], beats: [] });
   });
 
   it('brings a version 7 save up: it kept no captured wild creature (#174)', () => {
     const v7: Record<string, unknown> = { ...VALID, version: 7 };
     delete v7['captured'];
-    expect(parseSave(v7, CATALOG)).toEqual({ ...VALID, captured: [] });
+    expect(parseSave(v7, CATALOG)).toEqual({ ...VALID, captured: [], beats: [] });
   });
 
   it('drops a captured wild creature of a zone the game no longer has, rather than the save', () => {

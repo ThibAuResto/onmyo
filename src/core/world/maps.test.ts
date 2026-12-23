@@ -12,6 +12,7 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
+import { BED, CAST, SPOTS } from '../../../data/story';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS } from '../../../data/exams';
 import { HOUSE_IDS, shikiOf } from '../../../data/houses';
@@ -79,6 +80,7 @@ function load(zone: ZoneKey) {
     hideouts: parseHideouts(objects('hideouts'), TILE),
     lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
     glows: parseGlows(objects('windows')),
+    story: parseMarks(objects('story'), TILE),
     size: { width: map.width * TILE, height: map.height * TILE },
     isBlocked,
   };
@@ -335,6 +337,61 @@ describe('the climaxes on the maps', () => {
       const leading = zones.filter((z) => z !== zone && load(z).doors.some((d) => d.to === zone));
       expect(leading, id).not.toEqual([]);
     }
+  });
+});
+
+describe('the story on the maps (data/story.ts)', () => {
+  it('stands its cast on free tiles, apart from the others', () => {
+    for (const { zone, point, npc } of CAST) {
+      const { story, npcs, wilds, isBlocked } = load(zone);
+      const place = story.get(point);
+      if (place === undefined) throw new Error(`${zone} has no story point ${point}`);
+      expect(isBlocked(place.x, place.y), point).toBe(false);
+      const others = [...npcs, ...wilds].filter((other) => other.name !== npc);
+      // Kuromoya and the cast of its night stand there together.
+      expect(
+        others.some((o) => o.tile.x === place.x && o.tile.y === place.y),
+        point,
+      ).toBe(false);
+    }
+  });
+
+  it('lets the player reach every spot from every way in', () => {
+    for (const { zone, area } of SPOTS) {
+      const { story, spawns, isBlocked, size } = load(zone);
+      const place = story.get(area);
+      if (place === undefined) throw new Error(`${zone} has no story area ${area}`);
+      for (const [name, spawn] of spawns) {
+        const seen = new Set<string>();
+        const queue = [spawn.tile];
+        let reached = false;
+        for (let at = queue.pop(); at !== undefined && !reached; at = queue.pop()) {
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ] as const) {
+            const next = { x: at.x + dx, y: at.y + dy };
+            if (inArea(place, next)) reached = true;
+            const key = `${next.x},${next.y}`;
+            const inside =
+              next.x >= 0 &&
+              next.y >= 0 &&
+              next.x < size.width / TILE &&
+              next.y < size.height / TILE;
+            if (!inside || seen.has(key) || isBlocked(next.x, next.y)) continue;
+            seen.add(key);
+            queue.push(next);
+          }
+        }
+        expect(reached, `${zone}: ${area} from ${name}`).toBe(true);
+      }
+    }
+  });
+
+  it('wakes the player on a real spawn point', () => {
+    expect(ZONES[BED.zone].spawns).toContain(BED.spawn);
   });
 });
 

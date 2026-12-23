@@ -30,6 +30,15 @@ describe('chooseOpening', () => {
     expect(chooseOpening({ ...base, confirm: true, npc, wild })).toEqual({ kind: 'talk', npc });
   });
 
+  it('looks at a spot on confirm, once nobody stands in front', () => {
+    const spot = { name: 'door' };
+    const at: OpeningInput<typeof npc, typeof wild, typeof spot> = { ...base, spot };
+    expect(chooseOpening(at)).toBeNull();
+    expect(chooseOpening({ ...at, confirm: true })).toEqual({ kind: 'look', spot });
+    expect(chooseOpening({ ...at, confirm: true, wild })).toEqual({ kind: 'fight', wild });
+    expect(chooseOpening({ ...at, confirm: true, npc })).toEqual({ kind: 'talk', npc });
+  });
+
   it('opens the menu on its own press', () => {
     expect(chooseOpening({ ...base, menu: true })).toEqual({ kind: 'menu' });
   });
