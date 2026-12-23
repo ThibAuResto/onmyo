@@ -31,6 +31,9 @@
     "priest": {
       "1": "The path leads to the guardians. Go on."
     },
+    "priestLater": {
+      "1": "The guardians keep watch elsewhere tonight. Come back whenever you like."
+    },
     "priestAdvice": {
       "1": "The paper advises, the step decides.",
       "2": "Walk to the guardian of your choice."

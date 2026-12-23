@@ -390,6 +390,12 @@ describe('the shrine, where the ceremony takes place', () => {
     }
   });
 
+  it('names only its own NPCs for after the ceremony, and never the climax’s creature (#191)', () => {
+    const { gone, says } = CEREMONY.afterwards;
+    for (const name of [...gone, ...Object.keys(says)]) expect(npcNames).toContain(name);
+    for (const id of CLIMAX_IDS) expect(gone).not.toContain(CLIMAXES[id].npc);
+  });
+
   it('lights each lantern at its window, and only lanterns', () => {
     const first = map.tilesets.find((t) => t.name === CODE_TILESET)?.firstgid ?? Number.NaN;
     const deco = map.layers.find((l) => l.name === 'deco')?.data ?? [];
