@@ -3,7 +3,7 @@ import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
 /** The rows, top to bottom: each one's label is the text `settings.<key>`. */
-export const SETTINGS_ROWS = ['language', 'close'] as const;
+export const SETTINGS_ROWS = ['language', 'music', 'close'] as const;
 export type SettingsRow = (typeof SETTINGS_ROWS)[number];
 
 /** A row: its box, its label's, and for a setting, its value's between two arrows. */

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SETTINGS_PANEL, WASHI_COLORS } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
+import { stepVolume, VOLUME } from '../core/audio/volume';
 import { LOCALES } from '../core/i18n/locale';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
@@ -11,6 +12,7 @@ import type { UiRect } from '../core/ui/dialogueBand';
 import { SETTINGS_ROWS, settingsLayout, type SettingsRow } from '../core/ui/settingsMenu';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
@@ -32,6 +34,8 @@ interface Setting {
   text(): string;
   /** One step to the next value (1) or the one before (-1). */
   step(by: 1 | -1): void;
+  /** What a confirm does; a step to the next value when left out. */
+  press?(): void;
 }
 
 /**
@@ -68,10 +72,27 @@ export class SettingsScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
     const { texts } = this;
+    const preferences = preferencesOf(this);
+    // What a mute gives back, as long as the panel is open.
+    let heard = preferences.values.musicVolume || VOLUME.max;
+    const setMusic = (musicVolume: number): void => {
+      if (musicVolume > 0) heard = musicVolume;
+      preferences.set({ musicVolume });
+    };
     this.settings = {
       language: {
         text: () => texts.t(`settings.locale.${texts.locale}`),
         step: (by) => texts.setLocale(stepIn(LOCALES, texts.locale, by)),
+      },
+      music: {
+        text: () => {
+          const percent = preferences.values.musicVolume;
+          return percent === 0
+            ? texts.t('settings.muted')
+            : texts.t('settings.volume', { percent });
+        },
+        step: (by) => setMusic(stepVolume(preferences.values.musicVolume, by)),
+        press: () => setMusic(preferences.values.musicVolume === 0 ? heard : 0),
       },
     };
 
@@ -115,7 +136,8 @@ export class SettingsScene extends Phaser.Scene {
     const setting = this.setting();
     if (setting === null) this.scene.stop();
     else {
-      setting.step(1);
+      if (setting.press === undefined) setting.step(1);
+      else setting.press();
       this.layout();
     }
   }

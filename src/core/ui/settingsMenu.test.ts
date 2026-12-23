@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../../data/i18n/texts';
 import { PANEL, READABILITY, SETTINGS_PANEL, type WashiFont } from '../../../data/ui/washi';
+import { VOLUME } from '../audio/volume';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
 import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
@@ -72,7 +73,7 @@ describe('the settings hold every text', () => {
     expect(fit, text).toMatchObject({ fits: true });
   };
 
-  it.each(LOCALES)('%s: the title, the labels and the languages', (locale) => {
+  it.each(LOCALES)('%s: the title, the labels and every value', (locale) => {
     const t = new Translator(TEXTS, locale);
     expectOneLine(t.t('settings.title'), P.header.title.font, P.header.title.size, title.width);
     SETTINGS_ROWS.forEach((key, i) => {
@@ -81,6 +82,9 @@ describe('the settings hold every text', () => {
     for (const name of LOCALES) {
       const text = t.t(`settings.locale.${name}`);
       expectOneLine(text, P.value.font, P.value.size, rows[0]?.value.width ?? 0);
+    }
+    for (const text of [t.t('settings.volume', { percent: VOLUME.max }), t.t('settings.muted')]) {
+      expectOneLine(text, P.value.font, P.value.size, rows[1]?.value.width ?? 0);
     }
   });
 });

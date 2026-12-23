@@ -335,6 +335,9 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
+    "music": "Music",
+    "muted": "Off",
+    "volume": "{{percent}}%",
     "close": "Close",
     "locale": {
       "fr": "Français",
