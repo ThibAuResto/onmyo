@@ -3,6 +3,7 @@ import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogu
 import { DIALOGUE_BAND, WASHI_COLORS } from '../../data/ui/washi';
 import { Dialogue } from '../core/dialogue/Dialogue';
 import type { ActionReader } from '../core/input/actions';
+import { gridMoves } from '../core/menu/gridMoves';
 import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
@@ -116,6 +117,14 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
+    // One step per press, before confirm: a slow frame may hold several (#164).
+    if (this.dialogue.choosing) {
+      const before = this.dialogue.choice;
+      for (const move of gridMoves(this.actions)) {
+        if (move === 'up' || move === 'down') this.dialogue.move(move);
+      }
+      if (this.dialogue.choice !== before) this.drawChoices();
+    }
     // No guard on the first frame: the launch is processed a frame after the
     // confirm that asked for it, which is gone by then (#69).
     if (this.actions.justPressed('confirm')) {
@@ -128,11 +137,6 @@ export class DialogueScene extends Phaser.Scene {
         return;
       }
       if (result === 'next') this.layout();
-    } else if (this.dialogue.choosing) {
-      const before = this.dialogue.choice;
-      if (this.actions.justPressed('up')) this.dialogue.move('up');
-      if (this.actions.justPressed('down')) this.dialogue.move('down');
-      if (this.dialogue.choice !== before) this.drawChoices();
     }
     this.dialogue.update(delta / 1000, this.typed.length);
     this.showTyped();

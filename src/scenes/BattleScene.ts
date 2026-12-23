@@ -229,6 +229,8 @@ export class BattleScene extends Phaser.Scene {
   private now = 0;
   /** The band's height right now, sliding between its message and menu heights. */
   private bandHeight: number = BATTLE_BAND.messageHeight;
+  /** A confirm pressed while the band slid to a menu: it acts once the menu shows (#164). */
+  private earlyConfirm = false;
   /** HP the red trails show, catching up with the real HP. */
   private shownHp = { player: 0, foe: 0 };
   /** The climax's creature already said it holds on at 1 HP: said once per fight. */
@@ -292,6 +294,7 @@ export class BattleScene extends Phaser.Scene {
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
     ];
     this.fading = true;
+    this.earlyConfirm = false;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
     this.rows = [];
@@ -492,12 +495,18 @@ export class BattleScene extends Phaser.Scene {
     const stage = this.stage;
     // While the band slides, its content is hidden: nothing is chosen, but the
     // menu's cursor still follows the arrows, so no press is lost (#107).
+    // A confirm waits for the end of the slide (#164): from then on, the cursor stays put.
     if (this.bandHeight !== this.bandTarget()) {
-      if (stage.kind === 'menu') this.moveCursor();
-      if (stage.kind === 'team') this.moveTeamCursor(stage);
+      if (stage.kind !== 'menu' && stage.kind !== 'team') return;
+      if (!this.earlyConfirm) {
+        if (stage.kind === 'menu') this.moveCursor();
+        else this.moveTeamCursor(stage);
+        this.earlyConfirm = this.actions.justPressed('confirm');
+      }
       return;
     }
-    const confirm = this.actions.justPressed('confirm');
+    const confirm = this.earlyConfirm || this.actions.justPressed('confirm');
+    this.earlyConfirm = false;
     switch (stage.kind) {
       case 'message':
         if (confirm) stage.next();
