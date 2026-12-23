@@ -27,7 +27,7 @@ const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
 installFrameLimiter(game);
 installInput(game);
 installPreferences(game);
-// After the input, whose actions switch the language, and the preferences, which keep it.
+// After the preferences, which keep the language chosen.
 installI18n(game);
 installDayClock(game);
 installSfx(game);

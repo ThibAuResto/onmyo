@@ -313,6 +313,7 @@
     "newer": "newer game",
     "creatures_one": "{{count}} creature",
     "creatures_other": "{{count}} creatures",
+    "settings": "Settings",
     "export": "Export",
     "import": "Import",
     "erase": "Delete",
@@ -330,6 +331,15 @@
     "importConfirm": "Replace this game? Confirm again.",
     "eraseConfirm": "Delete this game? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "close": "Close",
+    "locale": {
+      "fr": "Français",
+      "en": "English"
+    }
   },
   "duel": {
     "accept": "I accept.",

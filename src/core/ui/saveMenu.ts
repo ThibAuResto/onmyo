@@ -38,7 +38,7 @@ export interface SaveMenuLayout {
 }
 
 /** The right column, top to bottom: each one's label is the text `save.<key>`. */
-export const SAVE_BUTTONS = ['export', 'import', 'erase', 'close'] as const;
+export const SAVE_BUTTONS = ['settings', 'export', 'import', 'erase', 'close'] as const;
 export type SaveButton = (typeof SAVE_BUTTONS)[number];
 
 const SLOT_COUNT = SLOTS.length;

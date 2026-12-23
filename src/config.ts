@@ -7,6 +7,7 @@ import { DialogueScene } from './scenes/DialogueScene';
 import { InterludeScene } from './scenes/InterludeScene';
 import { MusicScene } from './scenes/MusicScene';
 import { SaveMenuScene } from './scenes/SaveMenuScene';
+import { SettingsScene } from './scenes/SettingsScene';
 import { WorldScene } from './scenes/WorldScene';
 
 /**
@@ -35,9 +36,17 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
     },
     // Scenes read actions from our input layer (src/input), never Phaser keys.
     input: { keyboard: false },
-    // Later in the list draws on top: the dialogue box, the fight, the save menu
+    // Later in the list draws on top: the dialogue box, the fight, the save menu, the settings
     // and the year's time skip over the world.
     // MusicScene draws nothing; it starts on its own and plays through every zone.
-    scene: [WorldScene, DialogueScene, BattleScene, SaveMenuScene, InterludeScene, MusicScene],
+    scene: [
+      WorldScene,
+      DialogueScene,
+      BattleScene,
+      SaveMenuScene,
+      SettingsScene,
+      InterludeScene,
+      MusicScene,
+    ],
   };
 }
