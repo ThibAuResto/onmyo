@@ -144,8 +144,14 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 
 ### 5.4 Équipe
 - **4 créatures actives** maximum, shiki compris.
-- **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent le rangement (#24). Une créature capturée pendant un combat n'y entre pas.
-- Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
+- **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent au jardin clos (#24). Une créature capturée pendant un combat n'y entre pas.
+- **Le jardin clos** garde les autres créatures (proposé le 2026-12-23, #24). C'est le jardin muré de l'académie, au sud de la route.
+  - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur, une créature liée reste à l'écart. Le choix de capture reste visible, sans chiffre.
+  - **Changer d'équipe** se fait là, auprès du gardien du jardin : un écran avec l'équipe d'un côté et le jardin de l'autre, on échange deux créatures. Pas à distance : on prépare son équipe avant de partir.
+  - **Le shiki ne quitte jamais l'équipe.** Les 3 autres places sont libres et peuvent rester vides.
+  - **Pas de limite de place, pas de perte, pas de relâche.** Une créature ne revient pas sur la carte (#174) : relâcher serait une perte sans retour.
+  - **Une nouvelle capture** entre dans l'équipe s'il reste une place, sinon elle va au jardin, et un message le dit.
+  - **Sauvegarde** : les liens gardent leur ordre, et on ajoute qui est dans l'équipe. Pour une ancienne partie, l'équipe est celle d'aujourd'hui : le shiki et les 3 premières.
 
 ### 5.5 Bestiaire
 Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques de l'année 1 : table du bestiaire (#114).
@@ -460,4 +466,3 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
-- **Rangement des créatures hors équipe.**
