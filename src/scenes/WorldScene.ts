@@ -1060,9 +1060,13 @@ export class WorldScene extends Phaser.Scene {
     this.partyHour = exam.partyHour;
     this.applyDaylight();
     const stage = this.ceremonyStage();
+    // No wild creature comes near so many people.
+    for (const sprite of this.wildSprites.values()) sprite.setVisible(false);
     for (const guest of exam.guests) {
       const place = this.storyPlaces.get(guest.point);
       if (place === undefined) continue;
+      // One who stood elsewhere by day has come over.
+      if (guest.npc !== undefined) stage.removeNpc(guest.npc);
       const { sprite } = stage.addActor(guest.sheet, place);
       sprite.setFrame(SHEET_COLUMN[guest.facing]);
       if (guest.tint !== undefined) sprite.setTint(guest.tint);

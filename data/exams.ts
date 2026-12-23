@@ -39,6 +39,8 @@ export interface ExamDef {
   /** Who comes to the party: at a point of the zone's `story` layer. */
   readonly guests: readonly {
     readonly point: string;
+    /** Their name in the zone's `npcs` layer, if they stand there by day. */
+    readonly npc?: string;
     readonly sheet: SheetKey;
     readonly facing: Direction;
     readonly tint?: number;
@@ -70,7 +72,7 @@ export const EXAMS = {
     party: 'yearOneParty',
     call: 'yearOneCall',
     guests: [
-      { point: 'party-rival', sheet: RIVAL.sheet, facing: 'down', tint: RIVAL.tint },
+      { point: 'party-rival', npc: 'rival', sheet: RIVAL.sheet, facing: 'down', tint: RIVAL.tint },
       { point: 'party-yuki', sheet: 'princess', facing: 'down' },
       { point: 'party-nao', sheet: 'villager4', facing: 'right' },
       { point: 'party-sora', sheet: 'villager3', facing: 'left' },
