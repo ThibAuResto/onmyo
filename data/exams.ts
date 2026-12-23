@@ -72,7 +72,7 @@ export const EXAMS = {
     party: 'yearOneParty',
     call: 'yearOneCall',
     guests: [
-      { point: 'party-rival', npc: 'rival', sheet: RIVAL.sheet, facing: 'down', tint: RIVAL.tint },
+      { point: 'party-rival', npc: 'rival', sheet: RIVAL.sheet, facing: 'down' },
       { point: 'party-yuki', sheet: 'princess', facing: 'down' },
       { point: 'party-nao', sheet: 'villager4', facing: 'right' },
       { point: 'party-sora', sheet: 'villager3', facing: 'left' },

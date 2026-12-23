@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHEETS } from '../../data/characters';
+import { isSheetKey, SHEETS, sheetSize } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
 import { CLIMAXES, type ClimaxId } from '../../data/climax';
 import { DUELS, type DuelId } from '../../data/duels';
@@ -72,9 +72,14 @@ import { actionsOf, controlNameOf } from '../input/installInput';
 import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
+import { ARENAS, arenaOf, type ArenaId } from '../../data/combat/arenas';
+import { NIGHT_STEPS } from '../../data/story';
+import { dayClockOf } from '../lighting/installDayClock';
+import { stepOf } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
+import { drawArena } from './arena';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import {
@@ -133,6 +138,7 @@ export interface BattleEnd {
 
 /** Creatures drawn 3× their sheet size: a whole number keeps pixels square. */
 const CREATURE_SCALE = 3;
+const LARGE_SCALE = 2;
 const CREATURE_SIZE = TILE * CREATURE_SCALE;
 /** Down (facing us) and up (its back to us) columns of a Ninja Adventure sheet. */
 const FRAME_FRONT = 0;
@@ -146,8 +152,8 @@ const HP_PER_SECOND = 30;
 /** A bound creature darkens as it gives in. */
 const BOUND_TINT = 0x5a4a7a;
 
-/** The arena, in world pixels: sky over grass, a shadow under each creature. */
-const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 112, h: 24 } };
+/** Under each creature, in world pixels. */
+const SHADOW_SIZE = { w: 112, h: 24 };
 /** Text colours. */
 const STONE = cssColor(WASHI_COLORS.stone);
 
@@ -243,6 +249,7 @@ export class BattleScene extends Phaser.Scene {
   private homes = { foe: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
 
   private arena!: Phaser.GameObjects.Graphics;
+  private arenaId: ArenaId = 'day';
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
   /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
@@ -294,6 +301,9 @@ export class BattleScene extends Phaser.Scene {
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
     ];
+    const step = stepOf(progress);
+    const night = step !== null && NIGHT_STEPS.has(step);
+    this.arenaId = arenaOf(data.kind, night, dayClockOf(this).hour);
     this.fading = true;
     this.earlyConfirm = false;
     this.cursor = 0;
@@ -310,7 +320,8 @@ export class BattleScene extends Phaser.Scene {
     for (const id of [...this.teamIds, ...this.foes]) {
       const sheet = SPECIES[id].sheet;
       if (!this.textures.exists(sheet)) {
-        this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: TILE, frameHeight: TILE });
+        const size = sheetSize(sheet);
+        this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: size, frameHeight: size });
       }
     }
   }
@@ -439,11 +450,11 @@ export class BattleScene extends Phaser.Scene {
 
     const g = this.arena.clear();
     const ground = snapToArt(groundTop / perWorld);
-    g.fillStyle(ARENA.sky).fillRect(0, 0, BASE.width, ground);
-    g.fillStyle(ARENA.ground).fillRect(0, ground, BASE.width, BASE.height - ground);
-    g.fillStyle(ARENA.shadow);
+    const arena = ARENAS[this.arenaId];
+    drawArena(g, arena, { width: BASE.width, height: BASE.height, ground });
+    g.fillStyle(arena.shadow);
     for (const at of [this.homes.foe, this.homes.player]) {
-      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, ARENA.shadowSize.w, ARENA.shadowSize.h);
+      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, SHADOW_SIZE.w, SHADOW_SIZE.h);
     }
     this.wrapped = { text: '', width: 0 };
   }
@@ -1430,7 +1441,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private creature(fighter: Fighter, frameIndex: number): Phaser.GameObjects.Sprite {
-    return this.add.sprite(0, 0, fighter.species.sheet, frameIndex).setScale(CREATURE_SCALE);
+    const { sheet } = fighter.species;
+    const sprite = this.add.sprite(0, 0, sheet, frameIndex);
+    const size = isSheetKey(sheet) ? sheetSize(sheet) : TILE;
+    if (size === TILE) return sprite.setScale(CREATURE_SCALE);
+    // A large one is drawn 2×, with its feet where the others have theirs.
+    const height = size * LARGE_SCALE;
+    return sprite.setScale(LARGE_SCALE).setOrigin(0.5, 1 - CREATURE_SIZE / 2 / height);
   }
 
   /** An interface text, kept sharp on resize. */

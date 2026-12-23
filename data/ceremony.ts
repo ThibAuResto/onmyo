@@ -87,7 +87,6 @@ export const CEREMONY = {
    */
   rival: {
     sheet: RIVAL.sheet,
-    tint: RIVAL.tint,
     start: 'rival-start',
     paper: 'rival-paper',
     /** Tiles per second: fast, the whole walk in 3 or 4 s. */
@@ -119,7 +118,6 @@ export const CEREMONY = {
   joinChoice: number;
   rival: {
     sheet: SheetKey;
-    tint: number;
     start: string;
     paper: string;
     tilesPerSecond: number;

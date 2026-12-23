@@ -1,5 +1,11 @@
 import Phaser from 'phaser';
-import { BATTLE_ONLY_SHEETS, isSheetKey, SHEETS, type SheetKey } from '../../data/characters';
+import {
+  BATTLE_ONLY_SHEETS,
+  isSheetKey,
+  SHEETS,
+  sheetSize,
+  type SheetKey,
+} from '../../data/characters';
 import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
@@ -269,7 +275,8 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const [key, url] of Object.entries(SHEETS)) {
       if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
-        this.load.spritesheet(key, url, { frameWidth: TILE, frameHeight: TILE });
+        const size = sheetSize(key as SheetKey);
+        this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
     }
   }
@@ -399,6 +406,8 @@ export class WorldScene extends Phaser.Scene {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
+      // A large creature stands on its tile, twice as wide and tall.
+      if (sheetSize(npc.sheet) > TILE) sprite.setOrigin(0.5, 0.75);
       const tint = tintOf(npc.name);
       if (tint !== null) sprite.setTint(tint);
       this.npcSprites.set(npc, sprite);

@@ -15,9 +15,8 @@ export interface DuelDef {
   readonly npc: string;
   /** Text key of the challenger's name, as the fight says it. */
   readonly name: string;
-  /** The challenger's look on the map: the NPC's sheet (checked by the tests), tinted. */
+  /** The challenger's look on the map: the NPC's sheet (checked by the tests). */
   readonly sheet: SheetKey;
-  readonly tint: number;
   /** The challenge: it ends on the answers, `accept` among them starts the fight. */
   readonly challenge: DialogueId;
   readonly accept: number;
@@ -40,7 +39,6 @@ export const DUELS = {
     npc: 'rival',
     name: RIVAL.name,
     sheet: RIVAL.sheet,
-    tint: RIVAL.tint,
     challenge: 'rivalChallenge',
     accept: 0,
     declined: 'rivalDeclined',

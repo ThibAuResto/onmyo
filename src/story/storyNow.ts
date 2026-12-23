@@ -1,5 +1,4 @@
 import type { DialogueId } from '../../data/dialogues';
-import { DUELS } from '../../data/duels';
 import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
@@ -75,13 +74,9 @@ export function castIn(
   return [...usual, ...cast];
 }
 
-/** The tint of someone's sheet, if the story or a duel gives them one. */
+/** The tint of someone's sheet, if the story gives them one. */
 export function tintOf(name: string): number | null {
-  return (
-    CAST.find((c) => c.npc === name)?.tint ??
-    Object.values(DUELS).find((duel) => duel.npc === name)?.tint ??
-    null
-  );
+  return CAST.find((c) => c.npc === name)?.tint ?? null;
 }
 
 /** What someone says during the step whatever else they do, or null. */
