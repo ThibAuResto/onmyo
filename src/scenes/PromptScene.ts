@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
-import { KEY_PROMPT, WASHI_COLORS } from '../../data/ui/washi';
+import { KEY_PROMPT, OBJECTIVE_NOTE, WASHI_COLORS } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
-import type { Translator } from '../core/i18n/Translator';
+import type { TextParams, Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
-import { measureText } from '../core/text/textLayout';
+import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf } from '../core/ui/accent';
 import { keyPrompt } from '../core/ui/keyPrompt';
+import { objectiveNote } from '../core/ui/objectiveNote';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -21,6 +22,12 @@ export interface PromptItem {
   readonly action: Action | 'move';
   /** Text key of what it does. */
   readonly label: string;
+}
+
+/** What to do next: a text key and its values. */
+export interface Objective {
+  readonly key: string;
+  readonly params: TextParams;
 }
 
 /** What the map tells the player to press, over a point of the world view or low on the screen. */
@@ -40,6 +47,11 @@ export class PromptScene extends Phaser.Scene {
   private paper!: Phaser.GameObjects.Graphics;
   private rows: { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text }[] = [];
   private prompt: Prompt | null = null;
+  /** What the story asks for, in the top left corner (#220); null hides it. */
+  private objective: Objective | null = null;
+  private notePaper!: Phaser.GameObjects.Graphics;
+  private noteLines: Phaser.GameObjects.Text[] = [];
+  private noteDrawn = '';
   /** The prompt as last drawn, to draw again only when it changes. */
   private drawn = '';
 
@@ -51,6 +63,9 @@ export class PromptScene extends Phaser.Scene {
     this.rows = [];
     this.prompt = null;
     this.drawn = '';
+    this.objective = null;
+    this.noteLines = [];
+    this.noteDrawn = '';
   }
 
   preload(): void {
@@ -60,6 +75,7 @@ export class PromptScene extends Phaser.Scene {
   create(): void {
     this.texts = textsOf(this);
     this.paper = this.add.graphics();
+    this.notePaper = this.add.graphics();
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
@@ -67,11 +83,16 @@ export class PromptScene extends Phaser.Scene {
         key.setResolution(layout.uiZoom);
         label.setResolution(layout.uiZoom);
       }
+      for (const line of this.noteLines) line.setResolution(layout.uiZoom);
       this.drawn = '';
+      this.noteDrawn = '';
     });
     this.events.once(
       Phaser.Scenes.Events.SHUTDOWN,
-      this.texts.onChange(() => (this.drawn = '')),
+      this.texts.onChange(() => {
+        this.drawn = '';
+        this.noteDrawn = '';
+      }),
     );
   }
 
@@ -80,7 +101,17 @@ export class PromptScene extends Phaser.Scene {
     this.prompt = prompt;
   }
 
+  /** The objective to show from now on; null hides it. */
+  note(objective: Objective | null): void {
+    this.objective = objective;
+  }
+
   override update(): void {
+    const objective = JSON.stringify(this.objective);
+    if (objective !== this.noteDrawn) {
+      this.noteDrawn = objective;
+      this.drawNote(this.objective);
+    }
     const wanted = JSON.stringify(this.prompt);
     if (wanted === this.drawn) return;
     this.drawn = wanted;
@@ -127,6 +158,25 @@ export class PromptScene extends Phaser.Scene {
       );
       showText(row.label, item.label);
       row.label.setPosition(box.labelX, centred(layout.panel.y, layout.panel.height, row.label));
+    });
+  }
+
+  private drawNote(objective: Objective | null): void {
+    const g = this.notePaper.clear();
+    const { font, size, maxWidth, lineHeight } = OBJECTIVE_NOTE;
+    const metrics = metricsOf(font);
+    const lines =
+      objective === null
+        ? []
+        : wrapText(this.texts.t(objective.key, objective.params), metrics, size, maxWidth);
+    this.noteLines.forEach((line, i) => line.setVisible(i < lines.length));
+    if (lines.length === 0) return;
+    const layout = objectiveNote(lines.map((line) => measureText(line, metrics, size)));
+    drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
+    lines.forEach((text, i) => {
+      const line = (this.noteLines[i] ??= washiText(this, font, size, this.screen.uiZoom));
+      showText(line, text);
+      line.setPosition(layout.textX, centred(layout.lineYs[i] ?? 0, lineHeight, line));
     });
   }
 

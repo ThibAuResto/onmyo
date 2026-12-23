@@ -202,6 +202,124 @@
     "yuki": {
       "1": "I mixed up Tame and Bind on the board again…",
       "2": "Taming is earning its trust. Binding is safer. Well, that's what Sensei Hoshi says."
+    },
+    "rivalEarly": {
+      "1": "Sensei Hoshi's lesson first, then the woods. In that order.",
+      "2": "I was born on this island. Believe me, the creatures are strange this year."
+    },
+    "rivalGate": {
+      "1": "Three places to search: the west, the rocks to the east, the clearing to the south.",
+      "2": "Keep your lantern high. And if something moves, don't play the hero."
+    },
+    "yukiGate": {
+      "1": "I'll stay outside the dormitory and watch for the teachers.",
+      "2": "The creatures are afraid. But afraid of what?"
+    },
+    "gathering": {
+      "1": "There you are. Nao's still asleep? Never mind, we'll manage.",
+      "2": "Listen to them. All crying out at once. I've never heard that before.",
+      "3": "Something came through the woods, to the south. Search there. I'll head up to the shrine."
+    },
+    "rivalNight": {
+      "1": "The tracks go up to the shrine. I'm going, and I'm going alone.",
+      "2": "It's my island. I don't want to have to protect you. You want through? Beat me."
+    },
+    "rivalNightDeclined": {
+      "1": "Then leave it to me. I'm not moving from here."
+    },
+    "rivalNightWon": {
+      "1": "... All right. I was wrong. We go together.",
+      "2": "Too late. The moon is setting, and the tracks are fading. It will be back at the next full moon."
+    },
+    "rivalNightLost": {
+      "1": "See? You're not ready yet. But you didn't back down.",
+      "2": "Anyway, the moon is setting. The tracks are fading. It will be back at the next full moon."
+    },
+    "rivalShrine": {
+      "1": "I was waiting for you. Two of us stand a chance.",
+      "2": "But it's your shiki it's looking at. Go on. I've got your back."
+    },
+    "rivalTraces": {
+      "1": "It's over... Look at the ground. It left something behind."
+    },
+    "senseiNight": {
+      "1": "Still up? The teachers are taking care of everything. Go back to bed.",
+      "2": "And if a creature comes close, don't hesitate: Fuin. It's the safe tool."
+    },
+    "naoWakes": {
+      "1": "Wake up! Do you hear that? All the creatures are howling out there!",
+      "2": "It's the full moon... Ren has already gone to the woods, with Yuki.",
+      "3": "Take my lantern. I'll guard the room. Someone has to guard it."
+    },
+    "naoNight": {
+      "1": "The room is well guarded. I'm not scared at all."
+    },
+    "naoBetween": {
+      "1": "Ren talks about nothing but the next full moon.",
+      "2": "Get some rest when you're ready. I'll wake you if anything happens."
+    },
+    "naoWakesAgain": {
+      "1": "Up! The moon is full, and there's not a sound. Nothing at all.",
+      "2": "It's worse than the howling. Your shiki has been staring at the shrine for an hour."
+    },
+    "naoSecondNight": {
+      "1": "Be careful up there. And bring back my lantern."
+    },
+    "naoAfter": {
+      "1": "The whole school is talking about it! Well, whispering. Hoshi said not to talk about it."
+    },
+    "caretakerNight": {
+      "1": "Nobody goes out at night. Those are the rules.",
+      "2": "... I didn't see a thing. Come back in one piece."
+    },
+    "soraNight": {
+      "1": "Shh! Put your hand on the door. It's warm.",
+      "2": "I take back what I said. I believe it."
+    },
+    "soraAfter": {
+      "1": "The door is cold again. Everyone acts as if nothing happened."
+    },
+    "yukiBetween": {
+      "1": "I searched the library. A beast that cries at night and wears a black cloud...",
+      "2": "They call it a lost yokai. The book says it never comes down this far. Never."
+    },
+    "bed": {
+      "1": "Your futon. Now is not the time to sleep."
+    },
+    "bedFirstMoon": {
+      "1": "It has been a long day. You lie down, and your shiki curls up at your feet."
+    },
+    "bedSecondMoon": {
+      "1": "The days go by, between lessons and the woods. You fall asleep counting the nights."
+    },
+    "door": {
+      "1": "A door sealed with old ofuda. A sign says: \"Forbidden until rank 7\"."
+    },
+    "doorNight": {
+      "1": "The sealed door. One of the ofuda has come loose at a corner.",
+      "2": "Your shiki takes a step back. The wood is warm under your hand."
+    },
+    "clueOfuda": {
+      "1": "A torn ofuda, stuck under a root. The ink burned from the inside.",
+      "2": "This isn't a student's paper. It is very old."
+    },
+    "clueTracks": {
+      "1": "Huge prints, like a tiger's.",
+      "2": "They stop all at once, in the middle of the grass. As if the beast had turned to mist."
+    },
+    "clueStones": {
+      "1": "Stones standing in a half circle. The Iwabe built a wall tonight.",
+      "2": "It doesn't guard against the woods. It faces the academy."
+    },
+    "cluesDone": {
+      "1": "Your shiki raises its head and stares north-east, towards the shrine.",
+      "2": "That is where the tracks lead."
+    },
+    "fragment": {
+      "1": "Among the traces, a scrap of parchment. The writing is older than the school.",
+      "2": "\"... let no one open it. What lies beneath does not sleep.\"",
+      "3": "\"We promised it to the moon, and the moon does not forget.\"",
+      "4": "The rest is torn away. You slip it into your sleeve."
     }
   },
   "ceremony": {
@@ -453,6 +571,37 @@
     "talk": "Talk",
     "fight": "Fight",
     "walk": "Walk",
-    "menu": "Menu"
+    "menu": "Menu",
+    "look": "Look",
+    "sleep": "Sleep"
+  },
+  "story": {
+    "place": {
+      "gate": "Edge of the woods",
+      "woods": "Woods, full moon",
+      "shrine": "Shrine",
+      "door": "Sealed door",
+      "bed": "Dormitory"
+    },
+    "skip": {
+      "night": "That night...",
+      "firstMoon": "The first full moon",
+      "dawn": "In the morning",
+      "month": "A month goes by",
+      "secondMoon": "The moon is full, once more"
+    }
+  },
+  "objective": {
+    "ceremony": "Follow the path to the guardians.",
+    "lesson": "Go to Sensei Hoshi's lesson, outside.",
+    "firstCapture": "Capture a wild creature. The woods are to the south.",
+    "firstMoon": "Go back to the dormitory and sleep.",
+    "investigate": "Look for clues in the woods, to the south ({{found}}/{{total}}).",
+    "rival": "Follow the tracks to the shrine, to the north-east.",
+    "secondMoon": "Get your team ready, then sleep in the dormitory until the full moon.",
+    "climax": "Go to the shrine, under the full moon.",
+    "fragment": "Look at the yokai's traces.",
+    "species": "Before the exam, still to capture: {{names}}.",
+    "exam": "Take Sensei Hoshi's exam."
   }
 }

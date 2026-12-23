@@ -300,6 +300,19 @@ export const KEY_PROMPT = {
   margin: 4,
 } as const;
 
+/** What the story asks for next (#220): a small paper in the top left corner of the map. */
+export const OBJECTIVE_NOTE = {
+  margin: 8,
+  padX: 8,
+  padY: 4,
+  font: 'strong',
+  size: 10.5,
+  lineHeight: 14,
+  /** Longer texts wrap; the tests keep them to `maxLines`. */
+  maxWidth: 210,
+  maxLines: 3,
+} as const;
+
 /**
  * The settings (#40), in the save menu's style: a panel centred on the world,
  * one row per setting with its value between two arrows, then « close ».

@@ -5,9 +5,9 @@ import type { Bond, CaptureMethod, StoryEnding } from '../combat/model';
  * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117),
  * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115),
  * version 6 the school year (#118), version 7 the story encounters ended (#188),
- * version 8 the captured wild creatures (#174).
+ * version 8 the captured wild creatures (#174), version 9 the beats of the story (#220).
  */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
 export const LAST_YEAR = 7;
@@ -19,6 +19,7 @@ export interface SaveCatalog<
   House extends string = string,
   Duel extends string = string,
   Climax extends string = string,
+  Beat extends string = string,
 > {
   /** The morale gauge runs from -moraleLimit to +moraleLimit. */
   readonly moraleLimit: number;
@@ -31,6 +32,7 @@ export interface SaveCatalog<
   shikiOf(house: House): Species;
   isDuel(value: string): value is Duel;
   isClimax(value: string): value is Climax;
+  isBeat(value: string): value is Beat;
   /** How each older version comes up to this one: the game knows what an old save lacks. */
   readonly migrations: Migrations;
 }
@@ -78,6 +80,7 @@ export interface SaveData<
   House extends string = string,
   Duel extends string = string,
   Climax extends string = string,
+  Beat extends string = string,
 > {
   readonly version: typeof SAVE_VERSION;
   /** ISO date of the save. */
@@ -101,6 +104,8 @@ export interface SaveData<
   readonly climaxes: readonly SavedClimax<Climax>[];
   /** The wild creatures captured, each once, in the order they were captured. */
   readonly captured: readonly SavedCapture<Zone>[];
+  /** The moments of the story lived that nothing else tells, each once, in order (#220). */
+  readonly beats: readonly Beat[];
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -110,6 +115,7 @@ export interface SavedState<
   Duel extends string,
   Zone extends string = string,
   Climax extends string = string,
+  Beat extends string = string,
 > {
   readonly morale: number;
   readonly bonds: readonly SavedBond<Species>[];
@@ -121,6 +127,8 @@ export interface SavedState<
   readonly year: number;
   readonly climaxes: readonly SavedClimax<Climax>[];
   readonly captured: readonly SavedCapture<Zone>[];
+  /** The moments of the story lived that nothing else tells, each once, in order (#220). */
+  readonly beats: readonly Beat[];
 }
 
 /** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
@@ -153,11 +161,12 @@ export function snapshot<
   House extends string,
   Duel extends string,
   Climax extends string,
+  Beat extends string,
 >(
-  state: SavedState<Species, House, Duel, Zone, Climax>,
+  state: SavedState<Species, House, Duel, Zone, Climax, Beat>,
   place: Place<Zone>,
   now: Date,
-): SaveData<Zone, Species, House, Duel, Climax> {
+): SaveData<Zone, Species, House, Duel, Climax, Beat> {
   return {
     version: SAVE_VERSION,
     savedAt: now.toISOString(),
@@ -172,6 +181,7 @@ export function snapshot<
     year: state.year,
     climaxes: state.climaxes.map((climax) => ({ ...climax })),
     captured: state.captured.map((wild) => ({ ...wild })),
+    beats: [...state.beats],
   };
 }
 
@@ -204,10 +214,11 @@ export function parseSave<
   House extends string,
   Duel extends string,
   Climax extends string,
+  Beat extends string,
 >(
   raw: unknown,
-  catalog: SaveCatalog<Zone, Species, House, Duel, Climax>,
-): SaveData<Zone, Species, House, Duel, Climax> {
+  catalog: SaveCatalog<Zone, Species, House, Duel, Climax, Beat>,
+): SaveData<Zone, Species, House, Duel, Climax, Beat> {
   if (!isRecord(raw)) throw new SaveError('A save is an object');
   const version = raw['version'];
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
@@ -231,6 +242,7 @@ export function parseSave<
     year,
     climaxes,
     captured,
+    beats,
   } = save;
   if (typeof year !== 'number' || !Number.isInteger(year) || year < 1 || year > LAST_YEAR) {
     throw new SaveError(`A save has a school year, 1 to ${LAST_YEAR}`);
@@ -259,6 +271,7 @@ export function parseSave<
     year,
     climaxes: parseClimaxes(climaxes, catalog),
     captured: parseCaptured(captured, catalog),
+    beats: parseBeats(beats, catalog),
   };
 }
 
@@ -344,6 +357,22 @@ function parseDuels<Duel extends string>(
   return duels;
 }
 
+/** The beats of the story lived: known ones, each once. An unknown one refuses the save, as for the duels. */
+function parseBeats<Beat extends string>(
+  raw: unknown,
+  catalog: Pick<SaveCatalog<string, string, string, string, string, Beat>, 'isBeat'>,
+): Beat[] {
+  if (!Array.isArray(raw)) throw new SaveError('A save has a list of story beats');
+  const beats = raw.map((beat: unknown) => {
+    if (typeof beat !== 'string' || !catalog.isBeat(beat)) {
+      throw new SaveError('A save names known story beats');
+    }
+    return beat;
+  });
+  if (new Set(beats).size !== beats.length) throw new SaveError('A story beat is lived only once');
+  return beats;
+}
+
 /** The story encounters ended: known ones, each once, soothed or repelled.
  * An unknown id refuses the save, as for the duels: dropping it would bring
  * the climax back. Renaming one needs a migration.
@@ -379,10 +408,11 @@ export function fromFileText<
   House extends string,
   Duel extends string,
   Climax extends string,
+  Beat extends string,
 >(
   text: string,
-  catalog: SaveCatalog<Zone, Species, House, Duel, Climax>,
-): SaveData<Zone, Species, House, Duel, Climax> {
+  catalog: SaveCatalog<Zone, Species, House, Duel, Climax, Beat>,
+): SaveData<Zone, Species, House, Duel, Climax, Beat> {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
