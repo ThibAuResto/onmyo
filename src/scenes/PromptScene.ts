@@ -171,11 +171,15 @@ export class PromptScene extends Phaser.Scene {
         : wrapText(this.texts.t(objective.key, objective.params), metrics, size, maxWidth);
     this.noteLines.forEach((line, i) => line.setVisible(i < lines.length));
     if (lines.length === 0) return;
-    const layout = objectiveNote(lines.map((line) => measureText(line, metrics, size)));
-    drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
-    lines.forEach((text, i) => {
+    const shown = lines.map((text, i) => {
       const line = (this.noteLines[i] ??= washiText(this, font, size, this.screen.uiZoom));
       showText(line, text);
+      return line;
+    });
+    // As drawn, not as computed: on a small screen the browser rounds each glyph up.
+    const layout = objectiveNote(shown.map((line) => line.width));
+    drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
+    shown.forEach((line, i) => {
       line.setPosition(layout.textX, centred(layout.lineYs[i] ?? 0, lineHeight, line));
     });
   }
