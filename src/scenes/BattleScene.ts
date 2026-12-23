@@ -67,7 +67,9 @@ import {
 } from '../core/ui/battleLayout';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { textsOf } from '../i18n/installI18n';
-import { actionsOf } from '../input/installInput';
+import { tipBefore, type TipMoment } from '../core/help/tips';
+import { actionsOf, controlNameOf } from '../input/installInput';
+import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
 import { playSfx } from '../audio/playSfx';
@@ -459,9 +461,48 @@ export class BattleScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     this.now = time;
     if (!this.fading) this.step(delta);
+    this.offerTip();
     this.drainHp(delta);
     this.slideBand(delta);
     this.draw();
+  }
+
+  /** Before the first menu, gesture of a kind or parry, a message says how it works (#50). */
+  private offerTip(): void {
+    const { stage } = this;
+    if (stage.kind === 'message' || stage.kind === 'team') return;
+    const moment: TipMoment =
+      stage.kind === 'attack' || stage.kind === 'cast'
+        ? { kind: 'gesture', gesture: stage.run.def.kind }
+        : { kind: stage.kind };
+    const preferences = preferencesOf(this);
+    const { tipsRead } = preferences.values;
+    const tip = tipBefore(moment, tipsRead);
+    if (tip === null) return;
+    preferences.set({ tipsRead: [...tipsRead, tip] });
+    this.stage = {
+      kind: 'message',
+      lines: [
+        (t) =>
+          t.t(`battle.tip.${tip}`, {
+            key: controlNameOf(this, t, 'confirm'),
+            move: controlNameOf(this, t, 'move'),
+          }),
+      ],
+      next: () => {
+        // The gesture's clock starts now that its bar shows.
+        if ('run' in stage) stage.run = this.freshRun(stage.run);
+        this.stage = stage;
+      },
+    };
+  }
+
+  /** The same gesture, its clock starting now. */
+  private freshRun(run: GestureRun): GestureRun {
+    return new GestureRun(run.def, {
+      startMs: this.now,
+      heldAtStart: this.actions.isDown('confirm'),
+    });
   }
 
   /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
@@ -480,10 +521,7 @@ export class BattleScene extends Phaser.Scene {
     // A gesture's clock starts once its bar shows: the slide hid it until now.
     const stage = this.stage;
     if (next === target && 'run' in stage) {
-      stage.run = new GestureRun(stage.run.def, {
-        startMs: this.now,
-        heldAtStart: this.actions.isDown('confirm'),
-      });
+      stage.run = this.freshRun(stage.run);
     }
   }
 
@@ -1025,12 +1063,16 @@ export class BattleScene extends Phaser.Scene {
         // A landed gesture says so while its zone bursts (GAME_DESIGN.md §9.1).
         const landed = stage.run.result === 'success';
         const gesture = `battle.gesture.${stage.run.def.kind}`;
+        const key = controlNameOf(this, t, 'confirm');
         const instruction =
           stage.kind === 'attack'
-            ? t.t(landed ? 'battle.amplified' : gesture)
+            ? t.t(landed ? 'battle.amplified' : gesture, { key })
             : stage.kind === 'cast'
-              ? t.t(landed ? 'battle.strengthened' : gesture)
-              : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.foe.species.name });
+              ? t.t(landed ? 'battle.strengthened' : gesture, { key })
+              : t.t(landed ? 'battle.parried' : 'battle.parry', {
+                  name: battle.foe.species.name,
+                  key,
+                });
         this.showMessage(instruction, layout.gesture.text);
         this.drawGesture(g, stage.run, stage.lingerMs);
       }

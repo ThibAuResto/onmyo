@@ -29,6 +29,16 @@ describe('parsePreferences', () => {
   );
 });
 
+describe('the tips read', () => {
+  it('keep the names they know', () => {
+    expect(parsePreferences('{"tipsRead":["tap","sword",3]}').tipsRead).toEqual(['tap']);
+    expect(parsePreferences('{"locale":"en","tipsRead":"tap"}')).toEqual({
+      locale: 'en',
+      tipsRead: [],
+    });
+  });
+});
+
 describe('Preferences', () => {
   it('keeps the language after a reload (#41)', () => {
     const storage = memoryStorage();

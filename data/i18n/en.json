@@ -255,10 +255,16 @@
     "choose": "What will {{name}} do?",
     "hp": "HP {{hp}}/{{max}}",
     "gesture": {
-      "tap": "Press when the cursor is in the zone!",
-      "hold": "Hold, then release in the zone!"
+      "tap": "Press {{key}} when the cursor is in the zone!",
+      "hold": "Hold {{key}}, then release in the zone!"
     },
-    "parry": "{{name}} attacks! Parry when the cursor is in the zone!",
+    "parry": "{{name}} attacks! Parry with {{key}} when the cursor is in the zone!",
+    "tip": {
+      "menu": "Your move. {{move}}: pick an attack. {{key}}: use it.",
+      "tap": "A cursor crosses the bar. Press {{key}} while it is in the zone for a stronger gesture. Miss, and it still goes off.",
+      "hold": "This gesture is held. Keep {{key}} down, then let go while the cursor is in the zone.",
+      "parry": "Its turn! Press {{key}} in the zone to parry: you only take half the damage."
+    },
     "uses": "{{name}} uses {{attack}}!",
     "amplified": "Amplified!",
     "strengthened": "Strengthened!",
@@ -374,5 +380,17 @@
     "place": "Shrine, full moon",
     "accept": "I will face it.",
     "decline": "Not now."
+  },
+  "key": {
+    "arrows": "Arrows",
+    "Enter": "Enter",
+    "Escape": "Esc",
+    "Tab": "Tab"
+  },
+  "prompt": {
+    "talk": "Talk",
+    "fight": "Fight",
+    "walk": "Walk",
+    "menu": "Menu"
   }
 }

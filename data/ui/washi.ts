@@ -276,6 +276,25 @@ export const SAVE_PANEL = {
 } as const;
 
 /**
+ * The key help on the map (#50): on a small sheet of paper, a keycap with the
+ * key's name, then what it does.
+ */
+export const KEY_PROMPT = {
+  height: 21,
+  padX: 6,
+  cap: { height: 13, padX: 4, font: 'strong', size: 8.5 },
+  /** Between a keycap and its label, then between two items. */
+  capGap: 5,
+  itemGap: 12,
+  label: { font: 'strong', size: 10.5 },
+  /** Over the head of who the player faces; or from the bottom of the screen. */
+  above: 3,
+  bottom: 14,
+  /** The least room to the screen's edges. */
+  margin: 4,
+} as const;
+
+/**
  * The time skip at the end of a year (docs/story.md, #118): a few words on
  * black, one after the other, each faded in, held, then faded out.
  */

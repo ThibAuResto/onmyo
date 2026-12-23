@@ -292,6 +292,11 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
 
+**Aide aux touches** (#50)
+- Sur la carte, une étiquette de papier au-dessus de qui l'on regarde : la touche, puis ce qu'elle fait (`[Entrée] Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas.
+- En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
+- On nomme la première touche de chaque action, toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
+
 **Sauvegarde**
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).

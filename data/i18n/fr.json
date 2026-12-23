@@ -255,10 +255,16 @@
     "choose": "Que doit faire {{name}} ?",
     "hp": "PV {{hp}}/{{max}}",
     "gesture": {
-      "tap": "Appuie quand le curseur est dans la zone !",
-      "hold": "Maintiens, puis relâche dans la zone !"
+      "tap": "Appuie sur {{key}} quand le curseur est dans la zone !",
+      "hold": "Maintiens {{key}}, puis relâche dans la zone !"
     },
-    "parry": "{{name}} attaque ! Pare quand le curseur est dans la zone !",
+    "parry": "{{name}} attaque ! Pare avec {{key}} quand le curseur est dans la zone !",
+    "tip": {
+      "menu": "À toi de jouer. {{move}} : choisir une attaque. {{key}} : la lancer.",
+      "tap": "Un curseur traverse la barre. Appuie sur {{key}} quand il est dans la zone : ton geste est plus fort. Raté, il part quand même.",
+      "hold": "Ce geste se tient. Garde {{key}} enfoncée, puis relâche quand le curseur est dans la zone.",
+      "parry": "À son tour ! Appuie sur {{key}} dans la zone pour parer : tu ne prends que la moitié des dégâts."
+    },
     "uses": "{{name}} utilise {{attack}} !",
     "amplified": "Amplifié !",
     "strengthened": "Renforcé !",
@@ -374,5 +380,17 @@
     "place": "Sanctuaire, pleine lune",
     "accept": "Je l'affronte.",
     "decline": "Pas maintenant."
+  },
+  "key": {
+    "arrows": "Flèches",
+    "Enter": "Entrée",
+    "Escape": "Échap",
+    "Tab": "Tab"
+  },
+  "prompt": {
+    "talk": "Parler",
+    "fight": "Combattre",
+    "walk": "Marcher",
+    "menu": "Menu"
   }
 }
