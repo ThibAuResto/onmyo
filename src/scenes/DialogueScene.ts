@@ -60,6 +60,8 @@ export class DialogueScene extends Phaser.Scene {
   private lines: string[] = [];
   /** …and joined back with its line breaks: the text that types out. */
   private typed = '';
+  /** How much of it the rows show; -1 once they must be written again. */
+  private shownChars = -1;
   /** Seconds since the current line became whole, for the triangle. */
   private wholeFor = 0;
   /** The answers' paper, cursor and texts; drawn only while they are offered. */
@@ -173,6 +175,7 @@ export class DialogueScene extends Phaser.Scene {
     // Wrapping the whole line first keeps each word on its line while it types.
     this.lines = wrapText(this.texts.t(key), metricsOf(text.font), text.size, this.band.text.width);
     this.typed = this.lines.join('\n');
+    this.shownChars = -1;
     if (this.lines.length > text.maxLines) {
       // The overflow test guards the data; a text it does not know is shown whole, not cut.
       console.warn(
@@ -244,7 +247,10 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   private showTyped(): void {
-    const shown = this.typed.slice(0, this.dialogue.visibleChars(this.typed.length)).split('\n');
+    const chars = this.dialogue.visibleChars(this.typed.length);
+    if (chars === this.shownChars) return;
+    this.shownChars = chars;
+    const shown = this.typed.slice(0, chars).split('\n');
     this.rows.forEach((row, i) => showText(row, shown[i] ?? ''));
   }
 }
