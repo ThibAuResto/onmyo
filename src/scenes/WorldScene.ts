@@ -836,18 +836,16 @@ export class WorldScene extends Phaser.Scene {
     this.hold = 'talking';
     try {
       await this.say({ id: spot.dialogue });
+      if (spot.beat === undefined) return;
       if (spot.skip !== undefined) {
         await this.timeSkip(spot.skip, spot.beat);
         return;
       }
-      if (spot.beat === undefined) return;
       this.live(spot.beat);
       const progress = progressOf(this);
       if (!CLUES.some((clue) => clue === spot.beat)) return;
       if (!CLUES.every((clue) => progress.has(clue))) return;
       await this.say({ id: CLUES_DONE });
-      // A game from before the investigation may have won the duel already: the night ends here.
-      if (stepOf(progress) !== STORY_DUEL.step) await this.timeSkip(STORY_DUEL.skip);
     } finally {
       this.release('talking');
     }
@@ -878,10 +876,10 @@ export class WorldScene extends Phaser.Scene {
    * Time goes by on black, then the player is by their bed. The beat is kept
    * once all is black, with the place: a tab closed meanwhile comes back there.
    */
-  private async timeSkip(id: keyof typeof SKIPS, beat?: BeatId): Promise<void> {
+  private async timeSkip(id: keyof typeof SKIPS, beat: BeatId): Promise<void> {
     const { lines, hour } = SKIPS[id];
     await this.fadeOut(YEAR_END_FADE_MS / 2);
-    if (beat !== undefined) progressOf(this).live(beat);
+    progressOf(this).live(beat);
     const save = autoSaveOf(this);
     save.place = { ...BED };
     void save.save();

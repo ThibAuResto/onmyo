@@ -49,14 +49,14 @@ export interface StoryState {
   readonly caught: readonly string[];
   /** Species the year's exam asks for. */
   readonly wanted: readonly string[];
-  readonly duelWon: boolean;
   readonly climaxOver: boolean;
   has(beat: BeatId): boolean;
 }
 
 /**
  * A climax already over means the nights before it are past, for games saved
- * before they existed: nobody is sent back to look for clues.
+ * before they existed: nobody is sent back to look for clues. The duel won is
+ * not enough: the night lasts until Ren has had his say.
  */
 export const STEPS = [
   { id: 'ceremony', done: (s) => s.joined },
@@ -64,7 +64,7 @@ export const STEPS = [
   { id: 'firstCapture', done: (s) => s.caught.length > 0 || s.climaxOver },
   { id: 'firstMoon', done: (s) => s.has('firstMoon') || s.climaxOver },
   { id: 'investigate', done: (s) => CLUES.every((clue) => s.has(clue)) || s.climaxOver },
-  { id: 'rival', done: (s) => s.has('rivalFaced') || s.duelWon || s.climaxOver },
+  { id: 'rival', done: (s) => s.has('rivalFaced') || s.climaxOver },
   { id: 'secondMoon', done: (s) => s.has('secondMoon') || s.climaxOver },
   { id: 'climax', done: (s) => s.climaxOver },
   { id: 'fragment', done: (s) => s.has('fragment') },

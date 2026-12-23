@@ -44,6 +44,8 @@ describe('year 1, from the ceremony to the exam (docs/story.md)', () => {
           then(() => CLUES.forEach((clue) => progress.live(clue)));
           then(() => {
             if (won) progress.winDuel(STORY_DUEL.duel);
+            // The night goes on until Ren has had his say.
+            expect(stepOf(progress)).toBe('rival');
             progress.live(STORY_DUEL.beat);
           });
           then(() => progress.live('secondMoon'));

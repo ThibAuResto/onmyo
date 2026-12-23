@@ -13,7 +13,6 @@ import {
   SCENES,
   SPOTS,
   STEPS,
-  STORY_DUEL,
   type CastDef,
   type SpotDef,
   type StepId,
@@ -37,7 +36,6 @@ function storyState(progress: Progress): StoryState {
     taught: lessons.every((id) => LESSONS[id].teaches.every((spell) => progress.knows(spell))),
     caught: progress.bonds.map((bond) => bond.species),
     wanted: species,
-    duelWon: progress.hasWon(STORY_DUEL.duel),
     climaxOver: climaxesOf(YEAR).every((id) => progress.endingOf(id) !== null),
     has: (beat) => progress.has(beat),
   };
