@@ -92,6 +92,12 @@ export const DIALOGUE_BAND = {
   text: { font: 'text', size: 12, lineHeight: 18, maxLines: 3 },
   /** The speaker's paper tab, above the band, in Shippori Mincho 700, `left` px right of the column. */
   name: { font: 'title', size: 11, left: 8, padX: 9, height: 20, overlap: 8, maxWidth: 220 },
+  /**
+   * The speaker's portrait (#42), in a paper frame standing on the band's left
+   * end, over the column: `pad` px of paper round it, the name tab `gap` px on
+   * its right.
+   */
+  portrait: { pad: 2, gap: 4 },
   /** The triangle at the bottom right once the line is whole: it fades and sinks a little, then back. */
   more: { width: 11, height: 8, right: 15, bottom: 11, periodSeconds: 1.2, faint: 0.55, sink: 2 },
   /**
@@ -253,12 +259,12 @@ export const SAVE_PANEL = {
   },
   /** Between the slots and the right column's dotted line. */
   columnGap: 14,
-  /** Export, import, close: right of a dotted line, their border faint until chosen. */
+  /** Settings, export, import, erase, close: right of a dotted line, their border faint until chosen. */
   buttons: {
     width: 100,
     padLeft: 12,
-    height: 26,
-    gap: 7,
+    height: 24,
+    gap: 5,
     padX: 8,
     label: { font: 'strong', size: 10.5 },
     borderAlpha: 0.35,
@@ -273,6 +279,47 @@ export const SAVE_PANEL = {
   cursor: 7,
   /** Dashes of the right column's dotted line. */
   dash: { length: 3, gap: 2, alpha: 0.35 },
+} as const;
+
+/**
+ * The key help on the map (#50): on a small sheet of paper, a keycap with the
+ * key's name, then what it does.
+ */
+export const KEY_PROMPT = {
+  height: 21,
+  padX: 6,
+  cap: { height: 13, padX: 4, font: 'strong', size: 8.5 },
+  /** Between a keycap and its label, then between two items. */
+  capGap: 5,
+  itemGap: 12,
+  label: { font: 'strong', size: 10.5 },
+  /** Over the head of who the player faces; or from the bottom of the screen. */
+  above: 3,
+  bottom: 14,
+  /** The least room to the screen's edges. */
+  margin: 4,
+} as const;
+
+/**
+ * The settings (#40), in the save menu's style: a panel centred on the world,
+ * one row per setting with its value between two arrows, then « close ».
+ */
+export const SETTINGS_PANEL = {
+  width: 320,
+  padX: 20,
+  header: {
+    height: 48,
+    title: { font: 'title', size: 16, height: 22, sealGap: 6 },
+    lineAlpha: 0.3,
+  },
+  /** Between the header's line and the rows, and under the last row. */
+  bodyTop: 13,
+  bodyBottom: 16,
+  row: { height: 26, gap: 7, padX: 10, borderAlpha: 0.35 },
+  label: { font: 'strong', size: 10.5 },
+  /** The value, centred between its arrows, at the right of its row. */
+  value: { font: 'text', size: 10.5, width: 110, arrow: { width: 5, height: 8 } },
+  cursor: 7,
 } as const;
 
 /**

@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
 import keyboardMapping from '../../data/input/keyboard.json';
-import type { ActionReader } from '../core/input/actions';
+import type { Translator } from '../core/i18n/Translator';
+import type { Action, ActionReader } from '../core/input/actions';
 import { ActionState } from '../core/input/ActionState';
-import { parseMapping } from '../core/input/mapping';
+import { controlNameKey } from '../core/input/controls';
+import { parseMapping, type ControlMapping } from '../core/input/mapping';
 import { KeyboardSource } from './KeyboardSource';
 
 const REGISTRY_KEY = 'actions';
+const MAPPING_KEY = 'controls';
 
 /**
  * Builds the input layer once for the whole game: plugs the keyboard in,
@@ -14,12 +17,14 @@ const REGISTRY_KEY = 'actions';
  */
 export function installInput(game: Phaser.Game): void {
   const state = new ActionState();
-  const keyboard = new KeyboardSource(window, parseMapping(keyboardMapping));
+  const mapping = parseMapping(keyboardMapping);
+  const keyboard = new KeyboardSource(window, mapping);
   keyboard.attach(state);
 
   game.events.on(Phaser.Core.Events.PRE_STEP, () => state.update());
   game.events.once(Phaser.Core.Events.DESTROY, () => keyboard.detach());
   game.registry.set(REGISTRY_KEY, state);
+  game.registry.set(MAPPING_KEY, mapping);
 }
 
 /** The only door from a scene (or the game) to the input: actions, never keys. */
@@ -29,4 +34,18 @@ export function actionsOf(owner: { readonly registry: Phaser.Data.DataManager })
     throw new Error('Input layer missing: call installInput(game) first');
   }
   return actions;
+}
+
+/**
+ * The name of the control to press for an action, in the player's language
+ * (« Entrée »): for the help texts (#50), which never name a key themselves.
+ */
+export function controlNameOf(
+  owner: { readonly registry: Phaser.Data.DataManager },
+  texts: Translator,
+  action: Action | 'move',
+): string {
+  const mapping = owner.registry.get(MAPPING_KEY) as ControlMapping | undefined;
+  if (mapping === undefined) throw new Error('Input layer missing: call installInput(game) first');
+  return texts.t(controlNameKey(mapping, action));
 }

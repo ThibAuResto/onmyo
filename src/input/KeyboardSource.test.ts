@@ -11,7 +11,6 @@ const mapping = parseMapping({
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
   menu: ['Tab'],
-  language: ['KeyL'],
   debugTime: ['KeyT'],
   debugFps: ['KeyF'],
 });

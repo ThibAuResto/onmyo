@@ -67,14 +67,16 @@ import {
 } from '../core/ui/battleLayout';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { textsOf } from '../i18n/installI18n';
-import { actionsOf } from '../input/installInput';
+import { tipBefore, type TipMoment } from '../core/help/tips';
+import { actionsOf, controlNameOf } from '../input/installInput';
+import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
-import { BASE, fitUiCamera, fitWorldCamera, onScreenResize } from './screen';
+import { BASE, fitUiCamera, fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import {
   centred,
   cssColor,
@@ -129,7 +131,6 @@ export interface BattleEnd {
   readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | StoryEnding;
 }
 
-const TILE = 16;
 /** Creatures drawn 3× their sheet size: a whole number keeps pixels square. */
 const CREATURE_SCALE = 3;
 const CREATURE_SIZE = TILE * CREATURE_SCALE;
@@ -146,7 +147,7 @@ const HP_PER_SECOND = 30;
 const BOUND_TINT = 0x5a4a7a;
 
 /** The arena, in world pixels: sky over grass, a shadow under each creature. */
-const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 56, h: 12 } };
+const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 112, h: 24 } };
 /** Text colours. */
 const STONE = cssColor(WASHI_COLORS.stone);
 
@@ -229,6 +230,8 @@ export class BattleScene extends Phaser.Scene {
   private now = 0;
   /** The band's height right now, sliding between its message and menu heights. */
   private bandHeight: number = BATTLE_BAND.messageHeight;
+  /** A confirm pressed while the band slid to a menu: it acts once the menu shows (#164). */
+  private earlyConfirm = false;
   /** HP the red trails show, catching up with the real HP. */
   private shownHp = { player: 0, foe: 0 };
   /** The climax's creature already said it holds on at 1 HP: said once per fight. */
@@ -292,6 +295,7 @@ export class BattleScene extends Phaser.Scene {
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
     ];
     this.fading = true;
+    this.earlyConfirm = false;
     this.cursor = 0;
     this.bandHeight = BATTLE_BAND.messageHeight;
     this.rows = [];
@@ -426,20 +430,20 @@ export class BattleScene extends Phaser.Scene {
     this.relayout();
     const { wild, player, lunge, groundTop } = this.layout;
     const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
-      x: Math.round(at.x / perWorld),
-      y: Math.round(at.feet / perWorld - CREATURE_SIZE / 2),
+      x: snapToArt(at.x / perWorld),
+      y: snapToArt(at.feet / perWorld - CREATURE_SIZE / 2),
     });
     this.homes = { foe: home(wild), player: home(player), lunge: home(lunge) };
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
 
     const g = this.arena.clear();
-    const ground = Math.round(groundTop / perWorld);
+    const ground = snapToArt(groundTop / perWorld);
     g.fillStyle(ARENA.sky).fillRect(0, 0, BASE.width, ground);
     g.fillStyle(ARENA.ground).fillRect(0, ground, BASE.width, BASE.height - ground);
     g.fillStyle(ARENA.shadow);
     for (const at of [this.homes.foe, this.homes.player]) {
-      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 2, ARENA.shadowSize.w, ARENA.shadowSize.h);
+      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, ARENA.shadowSize.w, ARENA.shadowSize.h);
     }
     this.wrapped = { text: '', width: 0 };
   }
@@ -459,9 +463,48 @@ export class BattleScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     this.now = time;
     if (!this.fading) this.step(delta);
+    this.offerTip();
     this.drainHp(delta);
     this.slideBand(delta);
     this.draw();
+  }
+
+  /** Before the first menu, gesture of a kind or parry, a message says how it works (#50). */
+  private offerTip(): void {
+    const { stage } = this;
+    if (stage.kind === 'message' || stage.kind === 'team') return;
+    const moment: TipMoment =
+      stage.kind === 'attack' || stage.kind === 'cast'
+        ? { kind: 'gesture', gesture: stage.run.def.kind }
+        : { kind: stage.kind };
+    const preferences = preferencesOf(this);
+    const { tipsRead } = preferences.values;
+    const tip = tipBefore(moment, tipsRead);
+    if (tip === null) return;
+    preferences.set({ tipsRead: [...tipsRead, tip] });
+    this.stage = {
+      kind: 'message',
+      lines: [
+        (t) =>
+          t.t(`battle.tip.${tip}`, {
+            key: controlNameOf(this, t, 'confirm'),
+            move: controlNameOf(this, t, 'move'),
+          }),
+      ],
+      next: () => {
+        // The gesture's clock starts now that its bar shows.
+        if ('run' in stage) stage.run = this.freshRun(stage.run);
+        this.stage = stage;
+      },
+    };
+  }
+
+  /** The same gesture, its clock starting now. */
+  private freshRun(run: GestureRun): GestureRun {
+    return new GestureRun(run.def, {
+      startMs: this.now,
+      heldAtStart: this.actions.isDown('confirm'),
+    });
   }
 
   /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
@@ -480,10 +523,7 @@ export class BattleScene extends Phaser.Scene {
     // A gesture's clock starts once its bar shows: the slide hid it until now.
     const stage = this.stage;
     if (next === target && 'run' in stage) {
-      stage.run = new GestureRun(stage.run.def, {
-        startMs: this.now,
-        heldAtStart: this.actions.isDown('confirm'),
-      });
+      stage.run = this.freshRun(stage.run);
     }
   }
 
@@ -492,12 +532,18 @@ export class BattleScene extends Phaser.Scene {
     const stage = this.stage;
     // While the band slides, its content is hidden: nothing is chosen, but the
     // menu's cursor still follows the arrows, so no press is lost (#107).
+    // A confirm waits for the end of the slide (#164): from then on, the cursor stays put.
     if (this.bandHeight !== this.bandTarget()) {
-      if (stage.kind === 'menu') this.moveCursor();
-      if (stage.kind === 'team') this.moveTeamCursor(stage);
+      if (stage.kind !== 'menu' && stage.kind !== 'team') return;
+      if (!this.earlyConfirm) {
+        if (stage.kind === 'menu') this.moveCursor();
+        else this.moveTeamCursor(stage);
+        this.earlyConfirm = this.actions.justPressed('confirm');
+      }
       return;
     }
-    const confirm = this.actions.justPressed('confirm');
+    const confirm = this.earlyConfirm || this.actions.justPressed('confirm');
+    this.earlyConfirm = false;
     switch (stage.kind) {
       case 'message':
         if (confirm) stage.next();
@@ -946,8 +992,8 @@ export class BattleScene extends Phaser.Scene {
     const k = Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
     const { foe, lunge } = this.homes;
     this.foeSprite.setPosition(
-      Math.round(foe.x + (lunge.x - foe.x) * k),
-      Math.round(foe.y + (lunge.y - foe.y) * k),
+      snapToArt(foe.x + (lunge.x - foe.x) * k),
+      snapToArt(foe.y + (lunge.y - foe.y) * k),
     );
   }
 
@@ -962,11 +1008,11 @@ export class BattleScene extends Phaser.Scene {
     const rest = sprite.x;
     const tween = this.tweens.addCounter({
       from: 0,
-      to: 3,
+      to: 6,
       duration: 40,
       yoyo: true,
       repeat: 2,
-      onUpdate: (counter) => sprite.setX(rest + Math.round(counter.getValue() ?? 0)),
+      onUpdate: (counter) => sprite.setX(rest + snapToArt(counter.getValue() ?? 0)),
       onComplete: () => {
         sprite.setX(rest);
         this.shakes.delete(sprite);
@@ -1025,12 +1071,16 @@ export class BattleScene extends Phaser.Scene {
         // A landed gesture says so while its zone bursts (GAME_DESIGN.md §9.1).
         const landed = stage.run.result === 'success';
         const gesture = `battle.gesture.${stage.run.def.kind}`;
+        const key = controlNameOf(this, t, 'confirm');
         const instruction =
           stage.kind === 'attack'
-            ? t.t(landed ? 'battle.amplified' : gesture)
+            ? t.t(landed ? 'battle.amplified' : gesture, { key })
             : stage.kind === 'cast'
-              ? t.t(landed ? 'battle.strengthened' : gesture)
-              : t.t(landed ? 'battle.parried' : 'battle.parry', { name: battle.foe.species.name });
+              ? t.t(landed ? 'battle.strengthened' : gesture, { key })
+              : t.t(landed ? 'battle.parried' : 'battle.parry', {
+                  name: battle.foe.species.name,
+                  key,
+                });
         this.showMessage(instruction, layout.gesture.text);
         this.drawGesture(g, stage.run, stage.lingerMs);
       }

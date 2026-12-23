@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { SAVE_PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
-import { moveInGrid, sameCell, type GridCell, type GridMove } from '../core/menu/grid';
+import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
+import { gridMoves } from '../core/menu/gridMoves';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
@@ -18,6 +19,7 @@ import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
 import { showText, tint } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
+import { SETTINGS_SCENE } from './SettingsScene';
 import {
   centred,
   cssColor,
@@ -34,7 +36,6 @@ import {
 export const SAVE_MENU_SCENE = 'SaveMenu';
 
 const COLUMN_SIZES = [SLOTS.length, SAVE_BUTTONS.length];
-const MOVES: readonly GridMove[] = ['up', 'down', 'left', 'right'];
 const STONE = cssColor(WASHI_COLORS.stone);
 const DAMAGED = cssColor(WASHI_COLORS.damaged);
 
@@ -72,7 +73,8 @@ interface SlotTexts {
 
 /**
  * The save panel, opened from the world with `menu` (GAME_DESIGN.md §10.5):
- * pick one of the 3 slots, export the game to a file, import one, or delete it.
+ * pick one of the 3 slots, open the settings (#40), export the game to a file,
+ * import one, or delete it.
  * Picking another slot, importing or deleting reloads the page on that game.
  * Drawn as a sheet of washi centred on the world (§9.1, « Sauvegarde »).
  */
@@ -181,16 +183,12 @@ export class SaveMenuScene extends Phaser.Scene {
       return;
     }
     const from = this.cursor;
-    let moved = false;
-    for (const move of MOVES) {
-      if (this.actions.justPressed(move)) {
-        this.cursor = moveInGrid(this.cursor, move, COLUMN_SIZES);
-        moved = true;
-      }
-    }
+    // One step per press: a slow frame may hold several (#164).
+    const moves = gridMoves(this.actions);
+    for (const move of moves) this.cursor = moveInGrid(this.cursor, move, COLUMN_SIZES);
     // One sound and one redraw per frame, however many moves were pressed in it.
     // Any move, even against an edge, clears the message and takes back the question.
-    if (moved) this.disarm();
+    if (moves.length > 0) this.disarm();
     if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
     if (this.actions.justPressed('confirm')) this.pick(entryAt(this.cursor));
   }
@@ -212,6 +210,14 @@ export class SaveMenuScene extends Phaser.Scene {
         }
         return;
       }
+      case 'settings':
+        // Asleep, not stopped: the world waits for this menu's end, and it comes back as it was.
+        this.scene
+          .get(SETTINGS_SCENE)
+          .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.wake());
+        this.scene.launch(SETTINGS_SCENE);
+        this.scene.sleep();
+        return;
       case 'export':
         this.run(() => this.exportFile());
         return;

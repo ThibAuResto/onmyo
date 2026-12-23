@@ -120,7 +120,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - Chaque créature a **un seul nom inventé**, identique en FR et en EN, sans traduction.
 
 ### 5.2 Types
-**8 types.** En jeu, chacun s'affiche comme un **badge « sceau + nom »** (décidé le 2026-11-19, #130) : un carré à la teinte du type avec le kanji en Shippori Mincho, collé à une étiquette blanc washi avec le nom. Liseré d'encre, coins droits. **Cotes exactes** (#23) : §9.1, « Badges de type : rendu exact ». Teintes et règles d'affichage : §9.1, « Interface : les écrans ».
+**8 types.** En jeu, chacun s'affiche comme un **badge « sceau + nom »** (décidé le 2026-11-19, #130) : un carré à la teinte du type avec le kanji en Shippori Mincho, collé à une étiquette blanc washi avec le nom. Liseré d'encre, coins droits. Teintes et règles d'affichage : §9.1, « Interface : les écrans ».
 
 | Kanji | FR | EN | Rôle |
 |---|---|---|---|
@@ -145,7 +145,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 ### 5.4 Équipe
 - **4 créatures actives** maximum, shiki compris.
 - **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent au jardin clos (#24). Une créature capturée pendant un combat n'y entre pas.
-- **Le jardin clos** garde les autres créatures (proposé le 2026-12-23, #24). C'est le jardin muré de l'académie, au sud de la route.
+- **Le jardin clos** garde les autres créatures (décidé le 2026-12-23, #24). C'est le jardin muré de l'académie, au sud de la route.
   - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur, une créature liée reste à l'écart. Le choix de capture reste visible, sans chiffre.
   - **Changer d'équipe** se fait là, auprès du gardien du jardin : un écran avec l'équipe d'un côté et le jardin de l'autre, on échange deux créatures. Pas à distance : on prépare son équipe avant de partir.
   - **Le shiki ne quitte jamais l'équipe.** Les 3 autres places sont libres et peuvent rester vides.
@@ -233,7 +233,7 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Les assets actuels (cartes Tiled, `tiles:gen`, sprites) sont encore en 16 px, en provisoire jusqu'au Jalon 1 (§9.2).
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les assets actuels (pack, `tiles:gen`, sprites) restent provisoires : du 16 px agrandi ×2, à remplacer un par un (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
@@ -281,6 +281,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 **Dialogue : bande d'ofuda**
 - Une bande en bas de l'écran, sur toute la largeur : à 20 px des côtés et 16 px du bas, haute de 84 px.
 - À gauche, une colonne de 28 px à l'accent, avec la lune en haut.
+- Le **portrait** de l'orateur (#42), carré de 38 px dans un cadre de papier, est posé sur le coin gauche de la bande ; l'onglet du nom se place à sa droite. Un personnage sans portrait garde l'onglet seul. Ceux du pack sont provisoires.
 - Le nom de l'orateur est dans un onglet de papier qui déborde au-dessus de la bande, en Shippori Mincho.
 - Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
 
@@ -298,40 +299,24 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
 
-**Badges de type : rendu exact** (proposé le 2026-12-23, #23 ; c'est le rendu déjà en jeu)
-
-| En pixels d'interface | Fiche de combat | Case d'attaque |
-|---|---|---|
-| Hauteur, liseré compris | 15 | 12 |
-| Carré du kanji, liseré compris | 15 × 15 | 12 × 12 |
-| Kanji, Shippori Mincho 700 | 9,5 | 8 |
-| Nom, Zen Maru Gothic 700, à l'encre | 8 | 8 |
-| Blanc de chaque côté du nom | 5 | 4 |
-
-- **Couleurs** : carré à la teinte du type, étiquette blanc washi `#fbf8f0`, liseré d'encre de 1 px autour du badge.
-
-| Type | Teinte | Kanji | Contraste |
-|---|---|---|---|
-| 火 Feu | `#c23b22` | blanc washi | 5,0 |
-| 水 Eau | `#2d6f8e` | blanc washi | 5,2 |
-| 森 Forêt | `#2f5a3a` | blanc washi | 7,5 |
-| 風 Vent | `#5fa8c8` | encre | 7,1 |
-| 岩 Roche | `#6b4226` | blanc washi | 8,1 |
-| 霊 Esprit | `#3d4a8a` | blanc washi | 7,8 |
-| 光 Lumière | `#e0b04a` | encre | 9,4 |
-| 闇 Ténèbres | `#1b1f3b` | blanc washi | 15,2 |
-
-- Un test garde le contraste du kanji à 4,5 au moins. Une nouvelle teinte doit le passer.
-- **Jamais la couleur seule** : le kanji et le nom sont toujours là, pour les joueurs daltoniens. Pas de version sans nom.
-- **Deux tailles, pas plus.** Un nouvel écran prend celle de la fiche s'il montre une créature, celle de la case s'il montre une attaque.
-- La largeur suit le nom, dans la langue affichée. Les teintes ne changent pas avec les années.
+**Aide aux touches** (#50)
+- Sur la carte, une étiquette de papier au-dessus de qui l'on regarde : la touche, puis ce qu'elle fait (`[Entrée] Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas.
+- En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
+- On nomme la première touche de chaque action, toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
 
 **Sauvegarde**
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
-- À droite, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
+- À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
 - En bas, une ligne de message. Les demandes de confirmation d'import et de suppression sont marquées d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
+
+**Réglages** (#40)
+- Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
+- Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
+- **Taille du texte** (#137) : « Grande » agrandit toute l'interface au plus grand zoom entier que les écrans supportent, soit 133 % en 1080p et en 4K plein écran. Dans une fenêtre où aucun zoom plus grand ne tient, la ligne indique « Déjà au maximum ». Aller jusqu'à 200 % demande de refaire la mise en page du combat et de la sauvegarde.
+- **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
+- Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
 
 **Badges de type (§5.2)** : teintes prises dans la palette maîtresse, texte lisible (contraste ≥ 4,5:1).
 
@@ -411,7 +396,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - **120 fps en bonus** là où le navigateur le permet (Chrome sur Android), sans promesse. Sur iPhone, Safari plafonne les pages à 60 fps par défaut (réglage « Prefer Page Rendering Updates near 60fps ») et à 30 en mode économie d'énergie : le jeu n'y peut rien, la cible iPhone est donc 60.
 
 ### 10.4 Langues
-- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie.
+- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie. La langue choisie est retenue sur l'appareil (`localStorage`), à part des sauvegardes (#41).
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde
@@ -466,3 +451,4 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 À traiter lors de la préparation du Jalon 1 :
 - **Titre du jeu.**
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
+- **Rendu exact des badges de type.**

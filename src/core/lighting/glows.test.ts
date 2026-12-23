@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { haloAround, parseGlows } from './glows';
+import { haloAround, parseGlows, tileLayersUnder } from './glows';
 
 describe('haloAround', () => {
   const pane = [{ x: 10, y: 10, width: 2, height: 1 }];
@@ -46,5 +46,24 @@ describe('parseGlows', () => {
 
   it('rejects an object without a position', () => {
     expect(() => parseGlows([{ width: 2, height: 2 }])).toThrow(/#0/);
+  });
+});
+
+describe('tileLayersUnder', () => {
+  const tiles = (name: string) => ({ type: 'tilelayer', name });
+  const objects = (name: string) => ({ type: 'objectgroup', name });
+
+  it('counts the tile layers below the glows, not the ones above them (#68)', () => {
+    const layers = [tiles('ground'), tiles('deco'), objects('windows'), tiles('canopy')];
+    expect(tileLayersUnder(layers, 'windows')).toBe(2);
+  });
+
+  it('skips the other object layers', () => {
+    const layers = [tiles('ground'), objects('doors'), tiles('deco'), objects('windows')];
+    expect(tileLayersUnder(layers, 'windows')).toBe(2);
+  });
+
+  it('counts every tile layer when the map has no glows', () => {
+    expect(tileLayersUnder([tiles('ground'), objects('doors'), tiles('deco')], 'windows')).toBe(2);
   });
 });

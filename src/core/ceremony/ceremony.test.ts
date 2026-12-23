@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ceremony, readPaper, rivalHouse, type Answer } from './ceremony';
+import { Ceremony, readPaper, rivalHouse, type Answer, attendantsAfter } from './ceremony';
 
 type House = 'red' | 'blue' | 'green';
 const HOUSES: readonly House[] = ['red', 'blue', 'green'];
@@ -129,5 +129,22 @@ describe('Ceremony', () => {
   it('needs at least one act, each with an answer', () => {
     expect(() => new Ceremony([])).toThrow();
     expect(() => new Ceremony([[]])).toThrow();
+  });
+});
+
+describe('attendantsAfter', () => {
+  const npcs = [
+    { name: 'priest', dialogue: 'priest' },
+    { name: 'spirit', dialogue: 'spirit' },
+    { name: 'yokai', dialogue: 'meet' },
+  ];
+  const after = attendantsAfter(npcs, { gone: ['spirit'], says: { priest: 'priestLater' } });
+
+  it('takes those who left off the map, and keeps the others in order (#191)', () => {
+    expect(after.map((npc) => npc.name)).toEqual(['priest', 'yokai']);
+  });
+
+  it('changes only the dialogue of those who have a new one', () => {
+    expect(after.map((npc) => npc.dialogue)).toEqual(['priestLater', 'meet']);
   });
 });

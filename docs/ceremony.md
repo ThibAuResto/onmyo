@@ -28,6 +28,8 @@ La nuit de l'arrivée, le joueur traverse le sanctuaire de l'école. Trois petit
 7. **Le rival, en accéléré.** Il passe **après** le joueur : un montage de 3 ou 4 secondes vu depuis les marches. Il traverse vite, tire son papier et va droit vers un gardien. C'est la confrérie du **type que le shiki du joueur bat** ([rival.md](rival.md), #18), donc forcément une autre. Son gardien lui confie son shiki. Pas de réplique ici : elles viennent avec ses dialogues.
 8. **Coupe** au dortoir, au matin. Pas de banquet au Jalon 1.
 
+**Après la cérémonie** (#191), le petit esprit, l'élève et les gardiens ne sont plus au sanctuaire. Le prêtre y reste et a une réplique pour le reste de l'année (`afterwards` dans `data/ceremony.ts`).
+
 ## Les trois actes (squelette)
 
 Chaque acte : une situation, 3 réponses, la confrérie de chaque réponse. Les réponses sont des **actes**, pas des traits (« es-tu courageux ? » est interdit). L'ordre d'affichage change d'un acte à l'autre, pour qu'aucune place ne trahisse une confrérie.

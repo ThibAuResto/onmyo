@@ -3,7 +3,7 @@ import { BATTLE_ONLY_SHEETS, isSheetKey, SHEETS, type SheetKey } from '../../dat
 import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
-import { isDialogueId } from '../../data/dialogues';
+import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
   LANTERN_DEFAULTS,
@@ -18,9 +18,10 @@ import {
   type ZoneDef,
   type ZoneKey,
 } from '../../data/maps/zones';
+import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
 import { lightAt, type DayClock } from '../core/lighting/dayCycle';
-import { haloAround, parseGlows } from '../core/lighting/glows';
+import { haloAround, parseGlows, tileLayersUnder } from '../core/lighting/glows';
 import { parseLanterns, type Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
@@ -45,6 +46,7 @@ import {
   type Door,
   type Npc,
 } from '../core/world/zone';
+import { playSfx } from '../audio/playSfx';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
@@ -64,13 +66,13 @@ import {
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { WORLD_SCENE } from './keys';
+import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
-import { fitWorldCamera, onScreenResize } from './screen';
+import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import { emitZoneChange } from './gameEvents';
 import { preloadWashi } from './washi';
 import { pathLength, pointAlong, type Point } from '../core/movement/path';
 
-const TILE = 16;
 const WALK_TILES_PER_SECOND = 4;
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
 const FADE_MS = 250;
@@ -84,8 +86,10 @@ const WALK_FPS = 8;
  * normal maps (flat ground): a higher light spreads a wider, softer pool.
  */
 const LANTERN_HEIGHT = 0.5;
-/** Lit windows draw over the tile layers (depth 0), under every walker (depth = y). */
-const GLOW_DEPTH = 1;
+/** The tile layer drawn over everyone: a torii's lintel, a tree's crown (optional in a map). */
+const ABOVE_LAYER = 'above';
+/** In front of every sprite: theirs is their y, so below any map's height. */
+const ABOVE_DEPTH = 1_000_000;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
@@ -101,6 +105,9 @@ interface Walker {
   readonly facing: Direction;
   readonly moving: boolean;
 }
+
+/** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
+type ZoneNpc = Npc<SheetKey, DialogueId>;
 
 /** Which zone the scene shows, and where the player appears in it. */
 interface ZoneEntry {
@@ -126,8 +133,8 @@ export class WorldScene extends Phaser.Scene {
    * a fight (until the world is back) or the save menu. One at a time.
    */
   private hold: Hold = 'free';
-  private npcs: Npc[] = [];
-  private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
+  private npcs: ZoneNpc[] = [];
+  private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
   /**
    * Wild creatures still standing in this zone, where they stand now: a hurt
    * one where it fled to (#115). A captured one leaves the map for good (#174).
@@ -156,6 +163,8 @@ export class WorldScene extends Phaser.Scene {
   private lanternLevel = 1;
   /** The hour the year's end party is shown at, whatever the clock says; null otherwise. */
   private partyHour: number | null = null;
+  /** True once the player has walked: the walking keys need no reminder any more. */
+  private walked = false;
   private isBlocked: (x: number, y: number) => boolean = () => false;
 
   constructor() {
@@ -214,12 +223,12 @@ export class WorldScene extends Phaser.Scene {
       return tileset;
     });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
+    for (const layer of layers) if (layer.layer.name === ABOVE_LAYER) layer.setDepth(ABOVE_DEPTH);
 
-    this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE);
-    for (const npc of this.npcs) {
-      if (!isSheetKey(npc.sheet)) throw new Error(`NPC "${npc.name}" has unknown sheet`);
-      if (!isDialogueId(npc.dialogue)) throw new Error(`NPC "${npc.name}" has unknown dialogue`);
-    }
+    this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
+      isSheet: isSheetKey,
+      isDialogue: isDialogueId,
+    });
     this.wilds = parseWilds(objectsOf(map, 'wilds'), TILE);
     for (const wild of this.wilds) {
       if (!isSpeciesId(wild.species)) throw new Error(`Wild "${wild.name}" has unknown species`);
@@ -281,6 +290,7 @@ export class WorldScene extends Phaser.Scene {
       // The shiki walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
+        playSfx(this, 'step');
         const door = doorAt(doors, tile);
         // No way out during the ceremony: it leads the player out itself.
         if (door !== null && this.ceremony === null) {
@@ -301,6 +311,10 @@ export class WorldScene extends Phaser.Scene {
     // A challenger needs a shiki to face: before the ceremony, they are not there yet.
     if (progress.shiki === null) {
       this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name) === null);
+    }
+    // The ceremony over, its attendants leave the shrine or say something else (#191).
+    if (zone === CEREMONY.zone && progress.house !== null) {
+      this.npcs = attendantsAfter(this.npcs, CEREMONY.afterwards);
     }
     // The climax's creature waits for both spells, learned at the first lesson, and only once.
     this.npcs = this.npcs.filter((npc) => {
@@ -336,7 +350,7 @@ export class WorldScene extends Phaser.Scene {
       this.shiki,
       this.player,
     ];
-    this.setUpLighting(map, lit);
+    this.setUpLighting(map, layers, lit);
     for (const wild of this.wilds) {
       if (progressOf(this).wilds.of(zone, wild.name) !== null) this.showHint(wild);
     }
@@ -346,6 +360,9 @@ export class WorldScene extends Phaser.Scene {
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     // The player stands on whole world pixels: the camera scrolls by whole ones too.
     camera.startFollow(this.player, true);
+
+    // One for the whole game: it stays up from zone to zone.
+    if (!this.scene.isActive(PROMPT_SCENE)) this.scene.launch(PROMPT_SCENE);
 
     if (viaDoor) {
       camera.fadeIn(FADE_MS);
@@ -369,6 +386,8 @@ export class WorldScene extends Phaser.Scene {
     this.follower.update(seconds);
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
+    if (this.mover.moving) this.walked = true;
+    this.scene.get<PromptScene>(PROMPT_SCENE).show(this.promptNow());
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
@@ -385,6 +404,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private setUpLighting(
     map: Phaser.Tilemaps.Tilemap,
+    layers: readonly Phaser.GameObjects.GameObject[],
     lit: readonly { setLighting(enable: boolean): unknown }[],
   ): void {
     if (!ZONES[this.entry.zone].outdoors) {
@@ -407,7 +427,11 @@ export class WorldScene extends Phaser.Scene {
       ),
     }));
     // No setLighting: the panes keep their own colour whatever the ambient.
-    this.glows = this.add.graphics().setDepth(GLOW_DEPTH);
+    this.glows = this.add.graphics();
+    // Among the tile layers (all at depth 0), where Tiled has the `windows` layer:
+    // whatever a map draws above it hides the panes (#68). Walkers (depth = y) stay above.
+    const under = layers[tileLayersUnder(this.tiledLayers(), 'windows') - 1];
+    if (under !== undefined) this.children.moveAbove(this.glows, under);
     const panes = parseGlows(objectsOf(map, 'windows'));
     for (const { x, y, ring } of haloAround(panes, WINDOW_HALO_ALPHAS.length)) {
       this.glows.fillStyle(WINDOW_GLOW, WINDOW_HALO_ALPHAS[ring - 1]).fillRect(x, y, 1, 1);
@@ -415,6 +439,14 @@ export class WorldScene extends Phaser.Scene {
     this.glows.fillStyle(WINDOW_GLOW);
     for (const { x, y, width, height } of panes) this.glows.fillRect(x, y, width, height);
     this.applyDaylight();
+  }
+
+  /** The zone's layers as Tiled wrote them: Phaser sorts them by kind and loses their order. */
+  private tiledLayers(): readonly unknown[] {
+    const file = this.cache.tilemap.get(mapKey(this.entry.zone)) as {
+      data?: { layers?: unknown[] };
+    } | null;
+    return file?.data?.layers ?? [];
   }
 
   /** Ambient colour and lantern brightness for the clock's hour. */
@@ -451,15 +483,40 @@ export class WorldScene extends Phaser.Scene {
     else if (opening?.kind === 'menu') this.openSaveMenu();
   }
 
+  /**
+   * The keys that do something here and now (#50): confirm, over who stands in
+   * front of the player; else, until they first walk, how to walk and the menu.
+   */
+  private promptNow(): Prompt | null {
+    if (this.hold !== 'free' || this.mover.moving) return null;
+    const front = tileInFront(this.mover.tile, this.mover.facing);
+    const talk = npcAt(this.npcs, front) !== null;
+    // No fight without a shiki: nothing to offer.
+    const fight = progressOf(this).shiki !== null && wildAt(this.wilds, front) !== null;
+    if (talk || fight) {
+      const { x, y } = this.cameras.main.worldView;
+      return {
+        items: [{ action: 'confirm', label: talk ? 'prompt.talk' : 'prompt.fight' }],
+        at: { x: front.x * TILE + TILE / 2 - x, y: front.y * TILE - y },
+      };
+    }
+    if (this.walked) return null;
+    return {
+      items: [
+        { action: 'move', label: 'prompt.walk' },
+        { action: 'menu', label: 'prompt.menu' },
+      ],
+      at: 'bottom',
+    };
+  }
+
   /** Back to free once the window `held` closes, unless something else holds the player. */
   private release(held: Hold): void {
     if (this.hold === held) this.hold = 'free';
   }
 
   /** Opens the NPC's dialogue; they turn to face the player. */
-  private talkTo(npc: Npc, facing: Direction): void {
-    if (!isDialogueId(npc.dialogue)) return;
-
+  private talkTo(npc: ZoneNpc, facing: Direction): void {
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     if (this.ceremony?.talk(npc) === true) return;
     const duel = duelOf(this.entry.zone, npc.name);
@@ -572,7 +629,8 @@ export class WorldScene extends Phaser.Scene {
       const x = (tile.x + offset.x) * TILE;
       const y = (tile.y + offset.y) * TILE;
       // Two small paw prints, one step apart, on whole pixels.
-      for (const paw of WILD_HINT.paws) tracks.fillRect(x + paw.x, y + paw.y, 2, 2);
+      for (const paw of WILD_HINT.paws)
+        tracks.fillRect(x + paw.x, y + paw.y, WILD_HINT.pawSize, WILD_HINT.pawSize);
     }
     if (ZONES[this.entry.zone].outdoors) tracks.setLighting(true);
     const baseX = sprite.x;
@@ -645,7 +703,7 @@ export class WorldScene extends Phaser.Scene {
    * the fight. A loss keeps nothing: it waits, at full HP. Once soothed or
    * repelled, it leaves the map for good; the fight has already kept the ending.
    */
-  private async meet(id: ClimaxId, npc: Npc): Promise<void> {
+  private async meet(id: ClimaxId, npc: ZoneNpc): Promise<void> {
     const climax = CLIMAXES[id];
     this.hold = 'talking';
     try {
@@ -869,7 +927,8 @@ export class WorldScene extends Phaser.Scene {
       x: tile.x * TILE + TILE / 2,
       y: tile.y * TILE + TILE / 2,
     });
-    const npcNamed = (name: string): Npc | undefined => this.npcs.find((npc) => npc.name === name);
+    const npcNamed = (name: string): ZoneNpc | undefined =>
+      this.npcs.find((npc) => npc.name === name);
     // Moves a sprite to a point: the tween runs on exact values, the sprite
     // stands on whole world pixels, like every walker (no half pixels).
     const tween = (
@@ -887,7 +946,7 @@ export class WorldScene extends Phaser.Scene {
           duration,
           ease,
           onUpdate: () => {
-            sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+            sprite.setPosition(snapToArt(at.x), snapToArt(at.y)).setDepth(sprite.y);
           },
           onComplete: () => resolve(),
         });
@@ -947,7 +1006,7 @@ export class WorldScene extends Phaser.Scene {
                   if (a !== undefined && b !== undefined) facing = facingTo(a, b);
                   sprite.anims.play(walkKey(sheet, facing), true);
                 }
-                sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+                sprite.setPosition(snapToArt(at.x), snapToArt(at.y)).setDepth(sprite.y);
               },
               onComplete: () => resolve(),
             });
@@ -992,9 +1051,9 @@ export class WorldScene extends Phaser.Scene {
   /** Places a sprite on its walker and plays the matching walk or idle frame. */
   private show(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey, walker: Walker): void {
     const { x, y } = walker.position;
-    // Exact position for the logic, whole world pixels on screen: at zoom ×12,
-    // device-pixel rounding alone would slide sprites by twelfths of an art pixel.
-    sprite.setPosition(Math.round(x * TILE + TILE / 2), Math.round(y * TILE + TILE / 2));
+    // Exact position for the logic, whole pixels of the art on screen: device-pixel
+    // rounding alone would slide sprites by fractions of an art pixel.
+    sprite.setPosition(snapToArt(x * TILE + TILE / 2), snapToArt(y * TILE + TILE / 2));
     // Lower on screen draws in front; tile layers stay at depth 0, below.
     sprite.setDepth(sprite.y);
 

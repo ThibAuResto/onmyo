@@ -15,11 +15,15 @@ import {
   type Line,
 } from '../combat/battleMessages';
 import type { AttackDef, CaptureMethod } from '../combat/model';
+import { TIPS } from '../help/tips';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
 import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
+import keyboard from '../../../data/input/keyboard.json';
+import { controlNameKey } from '../input/controls';
+import { parseMapping } from '../input/mapping';
 import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
@@ -27,13 +31,13 @@ import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
 const ui = narrowestUi(BASE, UI_REFERENCE);
 const layout = battleLayout(ui, {
   trust: true,
-  creatureSize: (48 * ui.width) / BASE.width,
+  creatureSize: (96 * ui.width) / BASE.width,
   spells: 2,
 });
 /** Messages and gestures show in the shorter band. */
 const short = battleLayout(ui, {
   trust: true,
-  creatureSize: (48 * ui.width) / BASE.width,
+  creatureSize: (96 * ui.width) / BASE.width,
   spells: 2,
   bandHeight: BATTLE_BAND.messageHeight,
 });
@@ -52,6 +56,13 @@ const C = BATTLE_CARD;
 const textMetrics = metricsOf(B.text.font);
 const width = (text: string, font: Parameters<typeof metricsOf>[0], size: number): number =>
   measureText(text, metricsOf(font), size);
+
+/** The keys named in the help texts. */
+const mapping = parseMapping(keyboard);
+const keys = (t: Translator): { key: string; move: string } => ({
+  key: t.t(controlNameKey(mapping, 'confirm')),
+  move: t.t(controlNameKey(mapping, 'move')),
+});
 
 /** Every message a hit can make, for every pair of creatures and every attack. */
 function hitMessages(): Line[][] {
@@ -152,13 +163,21 @@ describe('the battle screen holds every text', () => {
     });
 
     it(`${locale}: each gesture's instruction fits above its bar`, () => {
-      fits(t.t('battle.gesture.tap'), short.gesture.text);
-      fits(t.t('battle.gesture.hold'), short.gesture.text);
+      fits(t.t('battle.gesture.tap', keys(t)), short.gesture.text);
+      fits(t.t('battle.gesture.hold', keys(t)), short.gesture.text);
       // What a landed gesture says while its zone bursts.
       for (const key of ['battle.amplified', 'battle.strengthened', 'battle.parried']) {
         fits(t.t(key), short.gesture.text);
       }
-      for (const name of names) fits(t.t('battle.parry', { name }), short.gesture.text);
+      for (const name of names) fits(t.t('battle.parry', { ...keys(t), name }), short.gesture.text);
+    });
+
+    it(`${locale}: each explanation fits the message, its keys named`, () => {
+      for (const tip of TIPS) {
+        const text = t.t(`battle.tip.${tip}`, keys(t));
+        expect(text).not.toMatch(/^battle\.|\{\{/);
+        fits(text, short.message);
+      }
     });
 
     it(`${locale}: each attack fits any cell, its icon, badge and gesture included`, () => {

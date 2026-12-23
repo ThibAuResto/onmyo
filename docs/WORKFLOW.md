@@ -63,7 +63,7 @@ feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ─�
 ### CI et déploiement (ADR 0003)
 
 Workflow `.github/workflows/ci.yml` :
-- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build, puis poids de `dist/` dans le résumé du run (échec au-delà de 10 Mo). Check obligatoire pour fusionner vers `qlt` et `main`.
+- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build, puis poids de `dist/` dans le résumé du run (échec au-delà de 10 Mo). C'est le build entier, donc un majorant du premier chargement (§10.3) : quand il approchera de 10 Mo, on mesurera ce que charge la première zone (#126). Check obligatoire pour fusionner vers `qlt` et `main`.
 - **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` sur Cloudflare Pages, projet `onmyo`.
 
 | Environnement | Branche | URL |

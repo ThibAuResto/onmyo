@@ -169,3 +169,19 @@ export class Ceremony<House extends string> {
     if (this.current !== phase) throw new Error(`Ceremony at "${this.current}", not "${phase}"`);
   }
 }
+
+/** Someone at the ceremony, by name, with the dialogue they say. */
+interface Attendant {
+  readonly name: string;
+  readonly dialogue: string;
+}
+
+/** Who stays once the ceremony is over, with their new dialogue if they have one (#191). */
+export function attendantsAfter<T extends Attendant>(
+  npcs: readonly T[],
+  afterwards: { readonly gone: readonly string[]; readonly says: Readonly<Record<string, string>> },
+): T[] {
+  return npcs
+    .filter((npc) => !afterwards.gone.includes(npc.name))
+    .map((npc) => ({ ...npc, dialogue: afterwards.says[npc.name] ?? npc.dialogue }));
+}

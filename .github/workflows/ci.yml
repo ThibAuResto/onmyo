@@ -17,7 +17,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # First-load budget, GAME_DESIGN §10.3.
+  # First-load budget, GAME_DESIGN §10.3. Checked on the whole build, which can only
+  # weigh more: once dist/ nears it, measure what the first zone loads instead (#126).
   BUILD_BUDGET_BYTES: 10485760
 
 jobs:
@@ -33,7 +34,8 @@ jobs:
       - run: bun run typecheck
       - run: bun run lint
       - run: bun run test
-      - run: bun run build
+      # Not `bun run build`: it would run the typecheck above a second time.
+      - run: bunx vite build
       - name: Build size
         run: |
           size=$(du -sb dist | cut -f1)

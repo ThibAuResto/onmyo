@@ -4,12 +4,29 @@ export interface Size {
   readonly height: number;
 }
 
-/** The world's frame in world pixels (16:9, 20×11.25 tiles of 16 px), at a whole zoom. */
-export const BASE: Size = { width: 320, height: 180 };
+/** A tile of the world, and a frame of a character sheet, in world pixels (GAME_DESIGN.md §9.1). */
+export const TILE = 32;
+
+/** The world's frame in world pixels (16:9, 20×11.25 tiles), at a multiple of WORLD_ZOOM_STEP. */
+export const BASE: Size = { width: 640, height: 360 };
+
+/**
+ * The world zooms by halves while its art is the old 16 px one drawn twice as
+ * large (ADR 0010): at ×2.5, each of its real pixels still covers 5 device
+ * pixels. Back to 1, whole zooms only, once the last asset is true 32 px art.
+ */
+export const WORLD_ZOOM_STEP = 0.5;
+
+/**
+ * A world coordinate moved to where a sprite may stand: on a whole device
+ * pixel at every zoom, so on the grid of the art's real pixels.
+ */
+export function snapToArt(value: number): number {
+  return Math.round(value * WORLD_ZOOM_STEP) / WORLD_ZOOM_STEP;
+}
 
 /**
  * The interface's reference frame in interface pixels: 1920×1080 at ×3.
- * Twice as fine as the world, so its 9 px font is half the size of a world tile.
  */
 export const UI_REFERENCE: Size = { width: 640, height: 360 };
 
@@ -20,20 +37,21 @@ export interface Rect extends Size {
 }
 
 /**
- * Largest whole-number zoom at which a base resolution fits a viewport.
- * Never below 1: on a tiny viewport the game overflows instead of blurring.
+ * Largest multiple of `step` at which a base resolution fits a viewport.
+ * Never below one step: on a tiny viewport the game overflows instead of blurring.
  */
-export function integerZoom(
+export function steppedZoom(
   viewportWidth: number,
   viewportHeight: number,
   baseWidth: number,
   baseHeight: number,
+  step = 1,
 ): number {
   if (baseWidth <= 0 || baseHeight <= 0) {
     throw new RangeError('Base resolution must be positive');
   }
   const fit = Math.min(viewportWidth / baseWidth, viewportHeight / baseHeight);
-  return Math.max(1, Math.floor(fit));
+  return Math.max(step, Math.floor(fit / step) * step);
 }
 
 /**
@@ -47,9 +65,17 @@ export function canvasSize(cssWidth: number, cssHeight: number, pixelRatio: numb
   };
 }
 
+/** How large the interface draws (#137): its texts, and the paper round them. */
+export const TEXT_SIZES = ['normal', 'large'] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+export function isTextSize(value: unknown): value is TextSize {
+  return TEXT_SIZES.some((size) => size === value);
+}
+
 /** Where the world and the interface sit on the canvas (ADR 0005). */
 export interface ScreenLayout {
-  /** Device pixels per world pixel: a whole number, so the pixel art stays sharp. */
+  /** Device pixels per world pixel: a multiple of WORLD_ZOOM_STEP, so the pixel art stays sharp. */
   readonly worldZoom: number;
   /** Device pixels per interface pixel: a whole number too, so the pixel font stays sharp. */
   readonly uiZoom: number;
@@ -60,17 +86,28 @@ export interface ScreenLayout {
 }
 
 /**
- * The world keeps its frame (`base`, at the largest whole zoom). The interface
+ * The world keeps its frame (`base`, at the largest zoom that fits). The interface
  * gets the whole zoom nearest to fitting its reference size in that frame, so
- * it stays finer than the world on large screens.
+ * its size on screen does not depend on the world's.
+ *
+ * `large` takes the largest whole zoom that leaves every screen its room: the
+ * narrowest interface they are all laid out and tested for (`narrowestUi`).
+ * ×4 instead of ×3 in 1080p; on a canvas with no whole zoom left, no change.
  */
 export function screenLayout(
   canvasWidth: number,
   canvasHeight: number,
   base: Size,
   uiReference: Size,
+  textSize: TextSize = 'normal',
 ): ScreenLayout {
-  const worldZoom = integerZoom(canvasWidth, canvasHeight, base.width, base.height);
+  const worldZoom = steppedZoom(
+    canvasWidth,
+    canvasHeight,
+    base.width,
+    base.height,
+    WORLD_ZOOM_STEP,
+  );
   const width = base.width * worldZoom;
   const height = base.height * worldZoom;
   if (uiReference.width <= 0 || uiReference.height <= 0) {
@@ -79,7 +116,12 @@ export function screenLayout(
   // Nearest, not floor: a 960×540 frame gets ×2 (480×270 left, room enough
   // for the 316 px box) rather than ×1 and a font a third of a world pixel.
   const fit = Math.min(width / uiReference.width, height / uiReference.height);
-  const uiZoom = Math.max(1, Math.round(fit));
+  const normal = Math.max(1, Math.round(fit));
+  let uiZoom = normal;
+  if (textSize === 'large') {
+    const least = narrowestUi(base, uiReference);
+    uiZoom = Math.max(normal, Math.floor(Math.min(width / least.width, height / least.height)));
+  }
   return {
     worldZoom,
     uiZoom,
@@ -93,9 +135,16 @@ export function screenLayout(
   };
 }
 
+/** False where the `large` text size changes nothing: no larger whole zoom fits this canvas. */
+export function canEnlarge(canvas: Size, base: Size, uiReference: Size): boolean {
+  const zoomAt = (size: TextSize): number =>
+    screenLayout(canvas.width, canvas.height, base, uiReference, size).uiZoom;
+  return zoomAt('large') > zoomAt('normal');
+}
+
 /**
  * The narrowest interface the game can get: every text must fit in it.
- * From a world zoom of ×2 (a 640×360 canvas and up); below that the game
+ * From a 640×360 canvas, two zoom steps, and up; below that the game
  * overflows anyway.
  *
  * At world zoom k the interface zoom is round(r·k), with r = base / reference
@@ -106,8 +155,13 @@ export function screenLayout(
 export function narrowestUi(base: Size, uiReference: Size): Size {
   const ratio = base.width / uiReference.width;
   const floorAt = (zoom: number): number => uiReference.width / (1 + 0.5 / (ratio * zoom));
-  let narrowest = screenLayout(base.width * 2, base.height * 2, base, uiReference).ui;
-  for (let zoom = 3; floorAt(zoom) < narrowest.width; zoom++) {
+  const first = 2 * WORLD_ZOOM_STEP;
+  let narrowest = screenLayout(base.width * first, base.height * first, base, uiReference).ui;
+  for (
+    let zoom = first + WORLD_ZOOM_STEP;
+    floorAt(zoom) < narrowest.width;
+    zoom += WORLD_ZOOM_STEP
+  ) {
     const { ui } = screenLayout(base.width * zoom, base.height * zoom, base, uiReference);
     if (ui.width < narrowest.width) narrowest = ui;
   }
