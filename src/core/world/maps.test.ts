@@ -74,7 +74,7 @@ function load(zone: ZoneKey) {
     tilesets: map.tilesets.map((t) => t.name),
     doors: parseDoors(objects('doors'), TILE),
     spawns: parseSpawns(objects('spawns'), TILE),
-    npcs: parseNpcs(objects('npcs'), TILE),
+    npcs: parseNpcs(objects('npcs'), TILE, { isSheet: isSheetKey, isDialogue: isDialogueId }),
     wilds: parseWilds(objects('wilds'), TILE),
     hideouts: parseHideouts(objects('hideouts'), TILE),
     lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
@@ -133,10 +133,9 @@ describe('zone maps', () => {
   it.each(zones)('%s has NPCs that look and talk, out of the way', (zone) => {
     const { doors, spawns, npcs, isBlocked } = load(zone);
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
-    for (const { name, tile, sheet, dialogue } of npcs) {
-      expect(isSheetKey(sheet), `NPC "${name}" sheet "${sheet}"`).toBe(true);
-      if (isSheetKey(sheet)) expect(BATTLE_ONLY_SHEETS.has(sheet), `NPC "${name}"`).toBe(false);
-      expect(isDialogueId(dialogue), `NPC "${name}" dialogue "${dialogue}"`).toBe(true);
+    // Their sheets and dialogues exist: `parseNpcs` throws otherwise.
+    for (const { name, tile, sheet } of npcs) {
+      expect(BATTLE_ONLY_SHEETS.has(sheet), `NPC "${name}"`).toBe(false);
       // An NPC blocks its tile: on a door or a spawn, it would wall the player in.
       expect(isBlocked(tile.x, tile.y), `NPC "${name}" on a blocked tile`).toBe(false);
       expect(doorAt(doors, tile), `NPC "${name}" on a door`).toBeNull();

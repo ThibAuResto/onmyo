@@ -3,7 +3,7 @@ import { BATTLE_ONLY_SHEETS, isSheetKey, SHEETS, type SheetKey } from '../../dat
 import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
-import { isDialogueId } from '../../data/dialogues';
+import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
   LANTERN_DEFAULTS,
@@ -102,6 +102,9 @@ interface Walker {
   readonly moving: boolean;
 }
 
+/** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
+type ZoneNpc = Npc<SheetKey, DialogueId>;
+
 /** Which zone the scene shows, and where the player appears in it. */
 interface ZoneEntry {
   zone: ZoneKey;
@@ -126,8 +129,8 @@ export class WorldScene extends Phaser.Scene {
    * a fight (until the world is back) or the save menu. One at a time.
    */
   private hold: Hold = 'free';
-  private npcs: Npc[] = [];
-  private npcSprites = new Map<Npc, Phaser.GameObjects.Sprite>();
+  private npcs: ZoneNpc[] = [];
+  private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
   /**
    * Wild creatures still standing in this zone, where they stand now: a hurt
    * one where it fled to (#115). A captured one leaves the map for good (#174).
@@ -215,11 +218,10 @@ export class WorldScene extends Phaser.Scene {
     });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
 
-    this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE);
-    for (const npc of this.npcs) {
-      if (!isSheetKey(npc.sheet)) throw new Error(`NPC "${npc.name}" has unknown sheet`);
-      if (!isDialogueId(npc.dialogue)) throw new Error(`NPC "${npc.name}" has unknown dialogue`);
-    }
+    this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
+      isSheet: isSheetKey,
+      isDialogue: isDialogueId,
+    });
     this.wilds = parseWilds(objectsOf(map, 'wilds'), TILE);
     for (const wild of this.wilds) {
       if (!isSpeciesId(wild.species)) throw new Error(`Wild "${wild.name}" has unknown species`);
@@ -457,9 +459,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Opens the NPC's dialogue; they turn to face the player. */
-  private talkTo(npc: Npc, facing: Direction): void {
-    if (!isDialogueId(npc.dialogue)) return;
-
+  private talkTo(npc: ZoneNpc, facing: Direction): void {
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     if (this.ceremony?.talk(npc) === true) return;
     const duel = duelOf(this.entry.zone, npc.name);
@@ -645,7 +645,7 @@ export class WorldScene extends Phaser.Scene {
    * the fight. A loss keeps nothing: it waits, at full HP. Once soothed or
    * repelled, it leaves the map for good; the fight has already kept the ending.
    */
-  private async meet(id: ClimaxId, npc: Npc): Promise<void> {
+  private async meet(id: ClimaxId, npc: ZoneNpc): Promise<void> {
     const climax = CLIMAXES[id];
     this.hold = 'talking';
     try {
@@ -869,7 +869,8 @@ export class WorldScene extends Phaser.Scene {
       x: tile.x * TILE + TILE / 2,
       y: tile.y * TILE + TILE / 2,
     });
-    const npcNamed = (name: string): Npc | undefined => this.npcs.find((npc) => npc.name === name);
+    const npcNamed = (name: string): ZoneNpc | undefined =>
+      this.npcs.find((npc) => npc.name === name);
     // Moves a sprite to a point: the tween runs on exact values, the sprite
     // stands on whole world pixels, like every walker (no half pixels).
     const tween = (

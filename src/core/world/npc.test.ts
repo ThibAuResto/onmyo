@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { npcAt, opposite, parseNpcs, tileInFront } from './zone';
+import { npcAt, opposite, parseNpcs as parse, tileInFront } from './zone';
+
+/** The only sheets and dialogues these maps may name. */
+const catalog = {
+  isSheet: (value: string): value is 'master' => value === 'master',
+  isDialogue: (value: string): value is 'sensei' => value === 'sensei',
+};
+const parseNpcs = (objects: readonly unknown[], tileSize: number) =>
+  parse(objects, tileSize, catalog);
 
 /** An NPC point as Tiled exports it, on tile (tx, ty). */
 function tiledNpc(
@@ -47,10 +55,22 @@ describe('parseNpcs', () => {
     expect(() => parseNpcs([tiledNpc(1, 1, 'a', { dialogue: 'x' })], 16)).toThrow(/sheet/);
   });
 
+  it('rejects a sheet or a dialogue the game does not have', () => {
+    expect(() =>
+      parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'ghost', dialogue: 'sensei' })], 16),
+    ).toThrow(/unknown sheet "ghost"/);
+    expect(() =>
+      parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'master', dialogue: 'nothing' })], 16),
+    ).toThrow(/unknown dialogue "nothing"/);
+  });
+
   it('rejects two NPCs with one name, or a facing that is not a direction', () => {
     expect(() => parseNpcs([tiledNpc(1, 1, 'a'), tiledNpc(2, 2, 'a')], 16)).toThrow(/Two/);
     expect(() =>
-      parseNpcs([tiledNpc(1, 1, 'a', { sheet: 's', dialogue: 'd', facing: 'north' })], 16),
+      parseNpcs(
+        [tiledNpc(1, 1, 'a', { sheet: 'master', dialogue: 'sensei', facing: 'north' })],
+        16,
+      ),
     ).toThrow(/facing/);
   });
 });
