@@ -85,6 +85,10 @@ const WALK_FPS = 8;
 const LANTERN_HEIGHT = 0.5;
 /** Lit windows draw over the tile layers (depth 0), under every walker (depth = y). */
 const GLOW_DEPTH = 1;
+/** The tile layer drawn over everyone: a torii's lintel, a tree's crown (optional in a map). */
+const ABOVE_LAYER = 'above';
+/** In front of every sprite: theirs is their y, so below any map's height. */
+const ABOVE_DEPTH = 1_000_000;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
@@ -213,6 +217,7 @@ export class WorldScene extends Phaser.Scene {
       return tileset;
     });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
+    for (const layer of layers) if (layer.layer.name === ABOVE_LAYER) layer.setDepth(ABOVE_DEPTH);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE);
     for (const npc of this.npcs) {

@@ -196,6 +196,49 @@ describe('zone maps', () => {
     },
   );
 
+  it.each(zones)('%s lets the player reach every door, creature and hideout', (zone) => {
+    const { doors, spawns, npcs, wilds, hideouts, isBlocked, size } = load(zone);
+    const key = ({ x, y }: { x: number; y: number }) => `${x},${y}`;
+    // Those an act sends away do not stay in the way.
+    const leaving = new Set<string>(
+      CEREMONY.acts.flatMap((act) => ('clears' in act ? [act.clears] : [])),
+    );
+    const standing = [...npcs.filter((n) => !leaving.has(n.name)), ...wilds];
+    const taken = new Set(standing.map(({ tile }) => key(tile)));
+    const around = ({ x, y }: { x: number; y: number }) => [
+      { x: x + 1, y },
+      { x: x - 1, y },
+      { x, y: y + 1 },
+      { x, y: y - 1 },
+    ];
+    for (const [name, { tile: start }] of spawns) {
+      const seen = new Set([key(start)]);
+      const queue = [start];
+      for (let tile = queue.pop(); tile !== undefined; tile = queue.pop()) {
+        for (const next of around(tile)) {
+          const outside =
+            next.x < 0 || next.y < 0 || next.x * TILE >= size.width || next.y * TILE >= size.height;
+          if (outside || seen.has(key(next)) || taken.has(key(next))) continue;
+          if (isBlocked(next.x, next.y)) continue;
+          seen.add(key(next));
+          queue.push(next);
+        }
+      }
+      for (const door of doors) {
+        expect(
+          tilesOf(door.area).some((t) => seen.has(key(t))),
+          `door to "${door.to}" from "${name}"`,
+        ).toBe(true);
+      }
+      for (const { name: who, tile } of [...npcs, ...wilds, ...hideouts]) {
+        expect(
+          around(tile).some((t) => seen.has(key(t))),
+          `"${who}" from "${name}"`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it.each(zones)('%s has its lanterns on the map, within the light budget', (zone) => {
     const { lanterns, glows, size } = load(zone);
     // Indoors stays lit: lanterns and lit windows there would never show.
@@ -244,9 +287,12 @@ describe('code-drawn ground on the outdoor map', () => {
     }
   });
 
-  it('blocks the walls and nothing else', () => {
+  it('blocks the walls, and no bare ground', () => {
     const { isBlocked } = load('outdoor');
+    const above = layer('above');
     for (const cell of placePatch(OUTDOOR_PATCH)) {
+      // The garden's statue and tree, drawn over the patch, block on their own.
+      if (above[cell.y * map.width + cell.x]) continue;
       const wall = COLLIDING.includes(cell.ground);
       expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
     }
