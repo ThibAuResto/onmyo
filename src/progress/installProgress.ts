@@ -1,13 +1,14 @@
 import type Phaser from 'phaser';
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { CLIMAXES, type ClimaxId } from '../../data/climax';
-import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { isSpeciesId, SPECIES, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_RULES } from '../../data/combat/wild';
 import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { DuelId } from '../../data/duels';
 import type { BeatId } from '../../data/story';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, CaptureMethod, StoryEnding } from '../core/combat/model';
+import { firstOf, toggled } from '../core/combat/team';
 import { Morale } from '../core/morale/Morale';
 import {
   LAST_YEAR,
@@ -30,6 +31,8 @@ export class Progress {
   readonly bonds: SpeciesBond[];
   /** The wild creatures still hurt from a fight, in every zone (#115). */
   readonly wilds: WildRoster;
+  /** The bonds in the team, by their place in `bonds`, in the order they fight. */
+  private party: number[];
   private joined: HouseId | null;
   private readonly won: DuelId[];
   private readonly learned: CaptureMethod[];
@@ -48,7 +51,9 @@ export class Progress {
     climaxes: readonly SavedClimax<ClimaxId>[] = [],
     captured: readonly SavedCapture<ZoneKey>[] = [],
     beats: readonly BeatId[] = [],
+    team: readonly number[] = firstOf(bonds.length, TEAM_SIZE),
   ) {
+    this.party = [...team];
     this.lived = [...beats];
     this.morale = new Morale(MORALE_LIMIT, morale);
     this.bonds = bonds.map((bond) => ({ ...bond }));
@@ -78,6 +83,7 @@ export class Progress {
       | 'climaxes'
       | 'captured'
       | 'beats'
+      | 'team'
     >,
   ): Progress {
     return new Progress(
@@ -91,6 +97,7 @@ export class Progress {
       save.climaxes,
       save.captured,
       save.beats,
+      save.team,
     );
   }
 
@@ -201,12 +208,36 @@ export class Progress {
     this.joined = house;
   }
 
-  /** Keeps a captured creature and moves the morale its way. */
-  record(bond: Bond): void {
+  /** Who of the bonds is in the team; the shiki, always there, is not listed. */
+  get team(): readonly number[] {
+    return this.party;
+  }
+
+  /** The bonds of the team, in the order they fight. */
+  get teamBonds(): SpeciesBond[] {
+    return this.party.flatMap((i) => this.bonds[i] ?? []);
+  }
+
+  /** Sends a bond from the team to the walled garden or back, if there is room (§5.4). */
+  toggleTeam(bond: number): 'joins' | 'leaves' | 'full' {
+    if (this.bonds[bond] === undefined) throw new RangeError(`No bond ${bond}`);
+    const next = toggled(this.party, bond, TEAM_SIZE);
+    if (next === null) return 'full';
+    const joins = next.length > this.party.length;
+    this.party = next;
+    return joins ? 'joins' : 'leaves';
+  }
+
+  /**
+   * Keeps a captured creature and moves the morale its way. True if it joins
+   * the team, false if the team is full: it waits in the walled garden.
+   */
+  record(bond: Bond): boolean {
     const { species } = bond;
     if (!isSpeciesId(species)) throw new Error(`Bond with unknown species "${species}"`);
     this.bonds.push({ ...bond, species });
     this.morale.shift(bond.morale);
+    return this.toggleTeam(this.bonds.length - 1) === 'joins';
   }
 }
 

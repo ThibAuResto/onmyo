@@ -5,9 +5,10 @@ import type { Bond, CaptureMethod, StoryEnding } from '../combat/model';
  * one. Version 2 adds the house and the shiki (#110), version 3 the duels won (#117),
  * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115),
  * version 6 the school year (#118), version 7 the story encounters ended (#188),
- * version 8 the captured wild creatures (#174), version 9 the beats of the story (#220).
+ * version 8 the captured wild creatures (#174), version 9 the beats of the story (#220),
+ * version 10 the team picked among the bonds (#219).
  */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
 export const LAST_YEAR = 7;
@@ -33,6 +34,8 @@ export interface SaveCatalog<
   isDuel(value: string): value is Duel;
   isClimax(value: string): value is Climax;
   isBeat(value: string): value is Beat;
+  /** How many bonds a team holds, beside the shiki. */
+  readonly teamBonds: number;
   /** How each older version comes up to this one: the game knows what an old save lacks. */
   readonly migrations: Migrations;
 }
@@ -106,6 +109,8 @@ export interface SaveData<
   readonly captured: readonly SavedCapture<Zone>[];
   /** The moments of the story lived that nothing else tells, each once, in order (#220). */
   readonly beats: readonly Beat[];
+  /** The bonds in the team, by their place in `bonds`; the shiki is always there, and not listed. */
+  readonly team: readonly number[];
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -129,6 +134,7 @@ export interface SavedState<
   readonly captured: readonly SavedCapture<Zone>[];
   /** The moments of the story lived that nothing else tells, each once, in order (#220). */
   readonly beats: readonly Beat[];
+  readonly team: readonly number[];
 }
 
 /** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
@@ -182,6 +188,7 @@ export function snapshot<
     climaxes: state.climaxes.map((climax) => ({ ...climax })),
     captured: state.captured.map((wild) => ({ ...wild })),
     beats: [...state.beats],
+    team: [...state.team],
   };
 }
 
@@ -243,6 +250,7 @@ export function parseSave<
     climaxes,
     captured,
     beats,
+    team,
   } = save;
   if (typeof year !== 'number' || !Number.isInteger(year) || year < 1 || year > LAST_YEAR) {
     throw new SaveError(`A save has a school year, 1 to ${LAST_YEAR}`);
@@ -272,6 +280,7 @@ export function parseSave<
     climaxes: parseClimaxes(climaxes, catalog),
     captured: parseCaptured(captured, catalog),
     beats: parseBeats(beats, catalog),
+    team: parseTeam(team, bonds.length, catalog.teamBonds),
   };
 }
 
@@ -355,6 +364,19 @@ function parseDuels<Duel extends string>(
   });
   if (new Set(duels).size !== duels.length) throw new SaveError('A duel is won only once');
   return duels;
+}
+
+/** The bonds in the team: each once, among those the save holds, no more than fit. */
+function parseTeam(raw: unknown, bonds: number, most: number): number[] {
+  if (!Array.isArray(raw) || raw.length > most) throw new SaveError('A save has a team that fits');
+  const team = raw.map((bond: unknown) => {
+    if (typeof bond !== 'number' || !Number.isInteger(bond) || bond < 0 || bond >= bonds) {
+      throw new SaveError('A team is made of the bonds of the save');
+    }
+    return bond;
+  });
+  if (new Set(team).size !== team.length) throw new SaveError('A bond is in the team once');
+  return team;
 }
 
 /** The beats of the story lived: known ones, each once. An unknown one refuses the save, as for the duels. */

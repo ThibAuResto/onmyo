@@ -15,8 +15,9 @@ import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import { castIn, lineOf, objectiveOf, sceneIn, spotAt, spotsIn, stepOf } from './storyNow';
 
-const catchOne = (progress: Progress, species: SpeciesId): void =>
+const catchOne = (progress: Progress, species: SpeciesId): void => {
   progress.record({ species, method: 'tame', morale: 10, loyalty: 1, mayTurnDark: false });
+};
 
 /** Every story point, wherever: these tests look at who is there, the map tests at where. */
 const PLACES = new Map(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { teamOf } from './team';
+import { firstOf, teamOf, toggled } from './team';
 
 const bond = (species: string) => ({ species });
 
@@ -19,5 +19,18 @@ describe('teamOf', () => {
 
   it('refuses a team with no room for the shiki', () => {
     expect(() => teamOf('aobi', [], 0)).toThrow(RangeError);
+  });
+});
+
+describe('the team the player picks (#219)', () => {
+  it('starts with the first three bonds', () => {
+    expect(firstOf(2, 4)).toEqual([0, 1]);
+    expect(firstOf(9, 4)).toEqual([0, 1, 2]);
+  });
+
+  it('lets one leave, one join at the end, and none past the size', () => {
+    expect(toggled([0, 1, 2], 1, 4)).toEqual([0, 2]);
+    expect(toggled([0, 2], 4, 4)).toEqual([0, 2, 4]);
+    expect(toggled([0, 1, 2], 4, 4)).toBeNull();
   });
 });

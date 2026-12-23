@@ -1,6 +1,6 @@
 import { isClimaxId, type ClimaxId } from '../../data/climax';
 import { MORALE_LIMIT } from '../../data/combat/capture';
-import { isSpeciesId, type SpeciesId } from '../../data/combat/creatures';
+import { isSpeciesId, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
 import { isDuelId, type DuelId } from '../../data/duels';
 import { LESSONS } from '../../data/lessons';
 import { isHouseId, LEGACY_HOUSE, shikiOf, type HouseId } from '../../data/houses';
@@ -14,6 +14,7 @@ import {
   type SaveData,
 } from '../core/save/saveFormat';
 import { isBeatId, type BeatId } from '../../data/story';
+import { firstOf } from '../core/combat/team';
 import type { Progress } from '../progress/installProgress';
 
 /** The save format (core/save) bound to this game's zones, species, houses, duels and climaxes. */
@@ -30,6 +31,7 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId,
   isDuel: isDuelId,
   isClimax: isClimaxId,
   isBeat: isBeatId,
+  teamBonds: TEAM_SIZE - 1,
   migrations: {
     // Version 1 came before the ceremony: those games were played with Kawaro, of Sagemer.
     1: (old) => ({ ...old, version: 2, house: LEGACY_HOUSE, shiki: shikiOf(LEGACY_HOUSE) }),
@@ -52,6 +54,12 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId,
       ...old,
       version: 9,
       beats: old['house'] === null ? ['landed', 'metRen'] : [],
+    }),
+    // Version 9 came before the walled garden (#219): the shiki and the first bonds fought.
+    9: (old) => ({
+      ...old,
+      version: 10,
+      team: firstOf(Array.isArray(old['bonds']) ? old['bonds'].length : 0, TEAM_SIZE),
     }),
   },
 };
@@ -86,7 +94,7 @@ export function gameSaveFromFile(text: string): GameSave {
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
  * house and the shiki, the duels won, the spells known, the hurt wild creatures,
- * the school year, the climaxes ended, the wild creatures captured, the beats of the story.
+ * the school year, the climaxes ended, the wild creatures captured, the beats of the story, the team.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
   const { bonds, house, shiki, duels, spells, year, climaxes } = progress;
@@ -103,6 +111,7 @@ export function snapshotGame(progress: Progress, place: GamePlace, now: Date): G
       climaxes,
       captured: progress.capturedWilds,
       beats: progress.beats,
+      team: progress.team,
     },
     place,
     now,

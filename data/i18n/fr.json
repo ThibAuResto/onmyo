@@ -31,6 +31,9 @@
     },
     "yuki": {
       "name": "Yuki"
+    },
+    "keeper": {
+      "name": "Tomo, au jardin"
     }
   },
   "dialogue": {
@@ -331,6 +334,10 @@
     "yearOneCall": {
       "1": "Soudain, un voile passe sur la lune. Les lanternes vacillent.",
       "2": "Ton shiki se fige. Sous la porte scellée, quelque chose l'appelle."
+    },
+    "keeper": {
+      "1": "Bienvenue au jardin clos. Tes créatures s'y reposent quand elles ne marchent pas avec toi.",
+      "2": "Qui prends-tu, et qui reste ?"
     }
   },
   "ceremony": {
@@ -481,7 +488,9 @@
     "climax": {
       "appears": "{{name}} surgit sous la pleine lune !",
       "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout."
-    }
+    },
+    "joinsTeam": "{{name}} rejoint ton équipe.",
+    "goesToGarden": "Ton équipe est complète. {{name}} t'attend au jardin clos."
   },
   "save": {
     "title": "Sauvegarde : emplacement {{n}}",
@@ -616,5 +625,21 @@
     "species": "Avant l'examen, capture encore : {{names}}.",
     "exam": "Passe l'examen de Sensei Hoshi.",
     "arrival": "Descends du ponton."
+  },
+  "team": {
+    "title": "Le jardin clos",
+    "team": "Ton équipe",
+    "garden": "Au jardin ({{count}})",
+    "empty": "Personne pour l'instant.",
+    "help": "Confirmer : l'envoyer de l'autre côté. Annuler : partir.",
+    "joins": "Te voilà en bonne compagnie : elle vient avec toi.",
+    "leaves": "Elle reste au jardin, Tomo veille sur elle.",
+    "full": "Ton équipe est complète : laisse d'abord quelqu'un au jardin.",
+    "shikiStays": "Ton shiki ne te quitte jamais.",
+    "how": {
+      "shiki": "Ton shiki",
+      "tame": "Apprivoisée",
+      "bind": "Liée"
+    }
   }
 }

@@ -15,6 +15,7 @@ const CATALOG: SaveCatalog<Zone, 'fox'> = {
   shikiOf: () => 'fox',
   isDuel: (value): value is string => value === 'elder',
   isClimax: (value): value is string => value === 'moonlit',
+  teamBonds: 3,
   isBeat: (value): value is string => value === 'moonlit',
   migrations: {},
 };
@@ -36,6 +37,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     climaxes: [],
     captured: [],
     beats: [],
+    team: [],
   };
 }
 

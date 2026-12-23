@@ -31,6 +31,9 @@
     },
     "yuki": {
       "name": "Yuki"
+    },
+    "keeper": {
+      "name": "Tomo, in the garden"
     }
   },
   "dialogue": {
@@ -331,6 +334,10 @@
     "yearOneCall": {
       "1": "Suddenly, a veil crosses the moon. The lanterns flicker.",
       "2": "Your shiki freezes. Beneath the sealed door, something is calling it."
+    },
+    "keeper": {
+      "1": "Welcome to the walled garden. Your creatures rest here when they are not walking with you.",
+      "2": "Who comes with you, and who stays?"
     }
   },
   "ceremony": {
@@ -481,7 +488,9 @@
     "climax": {
       "appears": "{{name}} looms under the full moon!",
       "holds": "{{name}} staggers, but holds on. Only a spell will end this."
-    }
+    },
+    "joinsTeam": "{{name}} joins your team.",
+    "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden."
   },
   "save": {
     "title": "Save: slot {{n}}",
@@ -616,5 +625,21 @@
     "species": "Before the exam, still to capture: {{names}}.",
     "exam": "Take Sensei Hoshi's exam.",
     "arrival": "Walk off the pier."
+  },
+  "team": {
+    "title": "The walled garden",
+    "team": "Your team",
+    "garden": "In the garden ({{count}})",
+    "empty": "Nobody for now.",
+    "help": "Confirm: send it to the other side. Cancel: leave.",
+    "joins": "Good company: it comes with you.",
+    "leaves": "It stays in the garden, in Tomo's care.",
+    "full": "Your team is full: leave someone in the garden first.",
+    "shikiStays": "Your shiki never leaves you.",
+    "how": {
+      "shiki": "Your shiki",
+      "tame": "Tamed",
+      "bind": "Bound"
+    }
   }
 }

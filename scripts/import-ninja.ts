@@ -37,6 +37,7 @@ const FILES: Record<string, string> = {
   'sorcerer.png': 'Actor/Character/SorcererBlack/SpriteSheet.png',
   'villager3.png': 'Actor/Character/Villager3/SpriteSheet.png',
   'villager4.png': 'Actor/Character/Villager4/SpriteSheet.png',
+  'monk.png': 'Actor/Character/Monk/SpriteSheet.png',
   'bamboo.png': 'Actor/Monster/Bamboo/SpriteSheet.png',
   'racoon.png': 'Actor/Monster/GoldRacoon/SpriteSheet.png',
   'mole.png': 'Actor/Monster/Mole2/Mole2.png',
@@ -49,6 +50,7 @@ const FILES: Record<string, string> = {
   'portraits/villager3.png': 'Actor/Character/Villager3/Faceset.png',
   'portraits/villager4.png': 'Actor/Character/Villager4/Faceset.png',
   'portraits/sorcerer.png': 'Actor/Character/SorcererBlack/Faceset.png',
+  'portraits/monk.png': 'Actor/Character/Monk/Faceset.png',
   'portraits/princess.png': 'Actor/Character/Princess/Faceset.png',
 };
 

@@ -101,6 +101,10 @@ import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { drawHandLantern, drawSpot, HAND } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { TEAM_SCENE } from './TeamScene';
+import { GARDEN } from '../../data/garden';
+import { roam } from '../core/garden/roam';
+import type { CaptureMethod } from '../core/combat/model';
 import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import { emitZoneChange } from './gameEvents';
 import { preloadWashi } from './washi';
@@ -154,6 +158,13 @@ interface ZoneEntry {
  * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
  * the shiki follows, the camera too. A door restarts the scene on another zone.
  */
+/** A creature of the walled garden: its sprite, and the tile it is on or going to. */
+interface Resident {
+  readonly sprite: Phaser.GameObjects.Sprite;
+  readonly method: CaptureMethod;
+  tile: TilePoint;
+}
+
 export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
@@ -175,6 +186,10 @@ export class WorldScene extends Phaser.Scene {
   private wilds: WildSpot[] = [];
   /** Each wild creature's sprite, by name. */
   private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
+  /** The creatures out of the team, in the walled garden (#219). */
+  private residents: Resident[] = [];
+  /** Something is drawn over that tile, such as a tree's leaves. */
+  private isCovered: (x: number, y: number) => boolean = () => false;
   /** Where wild creatures may hide once fled, and each one's usual tile, by name. */
   private hideouts: Hideout[] = [];
   private homes = new Map<string, TilePoint>();
@@ -223,6 +238,7 @@ export class WorldScene extends Phaser.Scene {
     this.npcSprites = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
+    this.residents = [];
     this.hideouts = [];
     this.homes = new Map();
     this.hints = new Map();
@@ -308,6 +324,7 @@ export class WorldScene extends Phaser.Scene {
       npcAt(this.npcs, { x, y }) !== null ||
       wildAt(this.wilds, { x, y }) !== null;
     this.isBlocked = isBlocked;
+    this.isCovered = (x, y) => map.getTileAt(x, y, false, 'above') !== null;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
@@ -421,6 +438,10 @@ export class WorldScene extends Phaser.Scene {
       repeat: -1,
     });
     this.showSpots();
+    if (zone === GARDEN.zone) {
+      this.fillGarden();
+      this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
+    }
     for (const wild of this.wilds) {
       if (progressOf(this).wilds.of(zone, wild.name) !== null) this.showHint(wild);
     }
@@ -670,7 +691,86 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.hold = 'talking';
-    void this.say({ id: npc.dialogue }).then(() => this.release('talking'));
+    void this.say({ id: npc.dialogue }).then(() => {
+      if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) this.openTeam();
+      else this.release('talking');
+    });
+  }
+
+  /** The garden's keeper opens the team's screen; the garden then shows who stayed. */
+  private openTeam(): void {
+    this.hold = 'menu';
+    this.scene.get(TEAM_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.fillGarden();
+      void autoSaveOf(this).save();
+      this.release('menu');
+    });
+    this.scene.launch(TEAM_SCENE);
+  }
+
+  /** A tile of the walled garden nobody stands on. */
+  private readonly gardenFree = (tile: TilePoint): boolean => {
+    const area = this.storyPlaces.get(GARDEN.area);
+    const taken = [this.mover.tile, this.follower.tile, ...this.residents.map((r) => r.tile)];
+    // Whoever comes to the keeper finds room beside them.
+    const keeper = this.npcs.find((npc) => npc.name === GARDEN.keeper)?.tile;
+    const beside =
+      keeper !== undefined && Math.abs(keeper.x - tile.x) + Math.abs(keeper.y - tile.y) <= 1;
+    return (
+      !beside &&
+      area !== undefined &&
+      inArea(area, tile) &&
+      !this.isBlocked(tile.x, tile.y) &&
+      !this.isCovered(tile.x, tile.y) &&
+      !taken.some((t) => t.x === tile.x && t.y === tile.y)
+    );
+  };
+
+  /** Puts the creatures out of the team in the garden, the latest captured first. */
+  private fillGarden(): void {
+    for (const { sprite } of this.residents) sprite.destroy();
+    this.residents = [];
+    const area = this.storyPlaces.get(GARDEN.area);
+    if (area === undefined) return;
+    const { bonds, team } = progressOf(this);
+    const out = bonds.filter((_, i) => !team.includes(i)).slice(-GARDEN.shown);
+    const tiles = Array.from({ length: area.width * area.height }, (_, i) => ({
+      x: area.x + (i % area.width),
+      y: area.y + Math.floor(i / area.width),
+    }));
+    for (const { species, method } of out) {
+      const free = tiles.filter(this.gardenFree);
+      const tile = free[Math.floor(Math.random() * free.length)];
+      if (tile === undefined) return;
+      const x = tile.x * TILE + TILE / 2;
+      const y = tile.y * TILE + TILE / 2;
+      const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
+      sprite.setLighting(true);
+      this.residents.push({ sprite, tile, method });
+    }
+  }
+
+  /** Each creature of the garden takes a step: towards the player, or away (GAME_DESIGN.md §5.4). */
+  private stirGarden(): void {
+    const area = this.storyPlaces.get(GARDEN.area);
+    const inside = area !== undefined && inArea(area, this.mover.tile);
+    for (const resident of this.residents) {
+      const { sprite, tile, method } = resident;
+      const player = inside ? this.mover.tile : null;
+      const to = roam(tile, method, player, this.gardenFree, Math.random);
+      if (to === null) continue;
+      resident.tile = to;
+      const facing: Direction =
+        to.x === tile.x ? (to.y > tile.y ? 'down' : 'up') : to.x > tile.x ? 'right' : 'left';
+      sprite.setFrame(SHEET_COLUMN[facing]);
+      this.tweens.add({
+        targets: sprite,
+        x: to.x * TILE + TILE / 2,
+        y: to.y * TILE + TILE / 2,
+        duration: GARDEN.stepMs,
+        onUpdate: () => sprite.setDepth(sprite.y),
+      });
+    }
   }
 
   /** Opens the save menu over the world; the player waits until it closes, then `after` runs. */
