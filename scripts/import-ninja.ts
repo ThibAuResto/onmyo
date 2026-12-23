@@ -2,7 +2,7 @@
  * Copies the few Ninja Adventure files the game uses from the raw pack
  * (assets-src/, not in git) into public/assets/ninja/.
  * PNG heights are trimmed down to a multiple of 16 so every tileset is whole tiles
- * (UI images excepted).
+ * (portraits excepted: 38×38 images, copied as they are).
  *
  * Usage: bun run assets:ninja
  * The pack is CC0 (Pixel-boy & AAA); its license travels with the files.
@@ -32,6 +32,10 @@ const FILES: Record<string, string> = {
   'racoon.png': 'Actor/Monster/GoldRacoon/SpriteSheet.png',
   'mole.png': 'Actor/Monster/Mole2/Mole2.png',
   'beast.png': 'Actor/Monster/Beast2/Beast2.png',
+  'portraits/boy.png': 'Actor/Character/Boy/Faceset.png',
+  'portraits/master.png': 'Actor/Character/Master/Faceset.png',
+  'portraits/kappa.png': 'Actor/Monster/KappaGreen/Faceset.png',
+  'portraits/bamboo.png': 'Actor/Monster/Bamboo/Faceset.png',
 };
 
 if (!existsSync(PACK)) {
@@ -45,7 +49,7 @@ for (const [dest, src] of Object.entries(FILES)) {
   const from = join(PACK, src);
   const to = join(OUT, dest);
   mkdirSync(dirname(to), { recursive: true });
-  if (to.endsWith('.png')) {
+  if (to.endsWith('.png') && !dest.startsWith('portraits/')) {
     const { png, trimmed } = trimPngHeight(readFileSync(from), TILE);
     writeFileSync(to, png);
     console.log(`${src} → ${to}${trimmed ? ` (trimmed ${trimmed} px)` : ''}`);

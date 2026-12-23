@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PORTRAIT_SIZE, PORTRAITS } from '../../../data/characters';
 import { DIALOGUES } from '../../../data/dialogues';
 import { TEXTS } from '../../../data/i18n/texts';
 import { DIALOGUE_BAND } from '../../../data/ui/washi';
@@ -21,6 +22,15 @@ const PAPERS = HOUSE_IDS.flatMap((house) => [
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every line and every name, in both
 // languages, on the narrowest interface the game can get, as the game looks them up.
+describe('portraits', () => {
+  it('has a say on every character who speaks: a portrait, or none yet', () => {
+    const speakers = new Set(Object.values(DIALOGUES).map((def) => def.speaker));
+    for (const speaker of speakers) {
+      expect(speaker in PORTRAITS, speaker).toBe(speaker.startsWith('npc.'));
+    }
+  });
+});
+
 describe('the dialogue band holds every text', () => {
   const ui = narrowestUi(BASE, UI_REFERENCE);
   const { text, name } = DIALOGUE_BAND;
@@ -46,11 +56,16 @@ describe('the dialogue band holds every text', () => {
       it(`${id}, ${locale}: the answers fit their panel, above the band`, () => {
         const { font, size } = DIALOGUE_BAND.choices;
         const nameWidth = measureText(texts.t(def.speaker), metricsOf(name.font), name.size);
-        const band = dialogueBand(ui, nameWidth);
+        const face = PORTRAITS[def.speaker] ?? null;
+        const band = dialogueBand(ui, nameWidth, face === null ? null : PORTRAIT_SIZE);
         const widths = choices.map((key) => measureText(texts.t(key), metricsOf(font), size));
         const { panel } = choicePanel(band, widths);
         expect(panel.x, 'panel wider than the band').toBeGreaterThanOrEqual(band.band.x);
         expect(panel.y, 'panel above the screen').toBeGreaterThanOrEqual(0);
+        const frame = band.portrait?.frame;
+        if (frame !== undefined) {
+          expect(panel.x, 'panel over the portrait').toBeGreaterThan(frame.x + frame.width);
+        }
       });
     }
 

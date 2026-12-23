@@ -92,6 +92,12 @@ export const DIALOGUE_BAND = {
   text: { font: 'text', size: 12, lineHeight: 18, maxLines: 3 },
   /** The speaker's paper tab, above the band, in Shippori Mincho 700, `left` px right of the column. */
   name: { font: 'title', size: 11, left: 8, padX: 9, height: 20, overlap: 8, maxWidth: 220 },
+  /**
+   * The speaker's portrait (#42), in a paper frame standing on the band's left
+   * end, over the column: `pad` px of paper round it, the name tab `gap` px on
+   * its right.
+   */
+  portrait: { pad: 2, gap: 4 },
   /** The triangle at the bottom right once the line is whole: it fades and sinks a little, then back. */
   more: { width: 11, height: 8, right: 15, bottom: 11, periodSeconds: 1.2, faint: 0.55, sink: 2 },
   /**
