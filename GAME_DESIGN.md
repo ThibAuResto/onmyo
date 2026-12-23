@@ -377,7 +377,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - **120 fps en bonus** là où le navigateur le permet (Chrome sur Android), sans promesse. Sur iPhone, Safari plafonne les pages à 60 fps par défaut (réglage « Prefer Page Rendering Updates near 60fps ») et à 30 en mode économie d'énergie : le jeu n'y peut rien, la cible iPhone est donc 60.
 
 ### 10.4 Langues
-- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie.
+- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie. La langue choisie est retenue sur l'appareil (`localStorage`), à part des sauvegardes (#41).
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde

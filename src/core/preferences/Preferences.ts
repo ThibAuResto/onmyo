@@ -1,0 +1,66 @@
+import { isLocale, type Locale } from '../i18n/locale';
+
+/** What the player set for this device, whatever the game played. */
+export interface PreferenceValues {
+  /** The language chosen, or null while the player never chose one. */
+  readonly locale: Locale | null;
+}
+
+/** The part of the browser's `localStorage` the preferences use. */
+export type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
+
+export const PREFERENCES_KEY = 'onmyo-preferences';
+
+const DEFAULTS: PreferenceValues = { locale: null };
+
+/** Reads stored preferences, field by field: a missing or broken one takes its default. */
+export function parsePreferences(text: string | null): PreferenceValues {
+  const raw = parseObject(text);
+  return { locale: isLocale(raw['locale']) ? raw['locale'] : DEFAULTS.locale };
+}
+
+/**
+ * The player's preferences (#41): kept on the device, apart from the save
+ * slots, so they hold from one game to another. Without storage (private
+ * modes), they last as long as the page.
+ */
+export class Preferences {
+  private current: PreferenceValues;
+
+  constructor(private readonly storage: PreferenceStorage | null) {
+    this.current = parsePreferences(this.read());
+  }
+
+  get values(): PreferenceValues {
+    return this.current;
+  }
+
+  /** Changes some preferences and stores them all. */
+  set(changes: Partial<PreferenceValues>): void {
+    this.current = { ...this.current, ...changes };
+    try {
+      this.storage?.setItem(PREFERENCES_KEY, JSON.stringify(this.current));
+    } catch (error) {
+      console.warn('Preferences not stored, kept for this page only:', error);
+    }
+  }
+
+  private read(): string | null {
+    try {
+      return this.storage?.getItem(PREFERENCES_KEY) ?? null;
+    } catch (error) {
+      console.warn('Preferences cannot be read:', error);
+      return null;
+    }
+  }
+}
+
+function parseObject(text: string | null): Readonly<Record<string, unknown>> {
+  if (text === null) return {};
+  try {
+    const raw: unknown = JSON.parse(text);
+    return typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}

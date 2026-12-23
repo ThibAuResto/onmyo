@@ -8,6 +8,7 @@ import { installInput } from './input/installInput';
 import { installFrameLimiter } from './perf/installFrameLimiter';
 import { installDayClock } from './lighting/installDayClock';
 import { installSfx } from './audio/playSfx';
+import { installPreferences } from './preferences/installPreferences';
 import { installProgress, Progress } from './progress/installProgress';
 import { installSave, openSaves } from './save/installSave';
 import { DEBUG_SCENE, DebugScene } from './scenes/DebugScene';
@@ -25,7 +26,8 @@ const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
 // Before the loop starts: it binds its fps-limited step then.
 installFrameLimiter(game);
 installInput(game);
-// After the input: the language toggle reads this frame's actions.
+installPreferences(game);
+// After the input, whose actions switch the language, and the preferences, which keep it.
 installI18n(game);
 installDayClock(game);
 installSfx(game);
