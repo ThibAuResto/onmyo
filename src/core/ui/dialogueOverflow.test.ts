@@ -9,6 +9,7 @@ import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
 import { CEREMONY, paperDialogue } from '../../../data/ceremony';
+import { NAME_MAX } from '../../../data/player';
 import { HOUSE_IDS } from '../../../data/houses';
 import { choicePanel, dialogueBand } from './dialogueBand';
 
@@ -37,6 +38,8 @@ describe('the dialogue band holds every text', () => {
 
   for (const locale of LOCALES) {
     const texts = new Translator(TEXTS, locale);
+    // The widest name a player can write.
+    texts.setPlayer('M'.repeat(NAME_MAX));
     for (const [id, def] of Object.entries(DIALOGUES)) {
       it(`${id}, ${locale}: each line fits in ${text.maxLines} lines`, () => {
         const box = dialogueBand(ui, 0).text;

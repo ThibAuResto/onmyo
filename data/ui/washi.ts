@@ -340,21 +340,21 @@ export const TEAM_PANEL = {
   width: 460,
   padX: 20,
   columnGap: 28,
-  headerHeight: 40,
+  headerHeight: 34,
   title: { font: 'title', size: 16 },
   headerAlpha: 0.3,
   /** Above each column, its name. */
-  headHeight: 26,
+  headHeight: 22,
   head: { font: 'strong', size: 10.5 },
   teamRows: 4,
   /** What the garden shows at once: the list scrolls past them. */
   gardenRows: 5,
-  row: { height: 38, gap: 5, iconX: 6, icon: 32, textX: 46, padRight: 6 },
+  row: { height: 32, gap: 2, iconX: 6, icon: 32, textX: 46, padRight: 6 },
   rowAlpha: 0.35,
   name: { font: 'strong', size: 10.5 },
   how: { font: 'text', size: 9.5 },
-  bodyBottom: 14,
-  footHeight: 34,
+  bodyBottom: 6,
+  footHeight: 28,
   foot: { font: 'text', size: 10.5 },
   cursor: 7,
 } as const;
@@ -367,4 +367,46 @@ export const INTERLUDE = {
   text: { font: 'title', size: 20 },
   fadeMs: 700,
   holdMs: 1600,
+} as const;
+
+/** The title screen (#220): the game's name in the sky, its entries under the gate. */
+export const TITLE = {
+  /** Where the ground starts, as a share of the screen's height. */
+  horizon: 0.62,
+  /** Its top is a share of the screen's height too. */
+  name: { font: 'title', size: 52, top: 0.05, height: 64 },
+  saved: { font: 'strong', size: 10.5 },
+  entry: { font: 'strong', size: 12, width: 190, height: 30, gap: 10, bottom: 34 },
+  cursor: 7,
+  fadeMs: 350,
+} as const;
+
+/** The panel where the player names and dresses their character (GAME_DESIGN.md §4). */
+export const AVATAR_PANEL = {
+  width: 470,
+  padX: 20,
+  padY: 10,
+  columnGap: 20,
+  headerHeight: 34,
+  bodyHeight: 192,
+  footHeight: 30,
+  title: { font: 'title', size: 16 },
+  headerAlpha: 0.3,
+  rowAlpha: 0.35,
+  /** The character walks on the spot, drawn this many times its size. */
+  figure: { width: 130, height: 174 },
+  zoom: 3,
+  stepMs: 180,
+  row: {
+    height: 36,
+    gap: 10,
+    padX: 14,
+    valueX: 104,
+    arrow: 14,
+    label: { font: 'strong', size: 11 },
+  },
+  written: { font: 'strong', size: 16, height: 24 },
+  letter: { font: 'strong', size: 12, pitch: 27, gap: 3 },
+  foot: { font: 'text', size: 10.5 },
+  cursor: 7,
 } as const;

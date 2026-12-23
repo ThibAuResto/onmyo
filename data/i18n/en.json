@@ -38,7 +38,7 @@
   },
   "dialogue": {
     "sensei": {
-      "1": "Ah, there you are at last. Welcome to the island, kid.",
+      "1": "Ah, there you are at last. Welcome to the island, {{player}}.",
       "2": "Your shiki already follows you everywhere. A good sign: it trusts you.",
       "3": "Take care of it, and it will take care of you. Off you go!"
     },
@@ -146,7 +146,7 @@
       "1": "Not quite yet. Catch your breath, and come back whenever you like."
     },
     "examPassed": {
-      "1": "Well done! She has worked hard enough for today, I'll take her back.",
+      "1": "Well done, {{player}}! She has worked hard enough for today, I'll take her back.",
       "2": "You passed. Tonight, it's the end-of-year party!"
     },
     "examDone": {
@@ -184,7 +184,7 @@
       "2": "And no shiki under the blankets! The last one set them on fire."
     },
     "nao": {
-      "1": "We share the room! I'm Nao.",
+      "1": "{{player}}, right? We share the room! I'm Nao.",
       "2": "Have you seen Ren? Already training by the road. Doesn't he ever sleep?"
     },
     "ume": {
@@ -229,7 +229,7 @@
       "1": "Then leave it to me. I'm not moving from here."
     },
     "rivalNightWon": {
-      "1": "... All right. I was wrong. We go together.",
+      "1": "... All right, {{player}}. I was wrong. We go together.",
       "2": "Too late. The moon is setting, and the tracks are fading. It will be back at the next full moon."
     },
     "rivalNightLost": {
@@ -517,7 +517,8 @@
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
     "eraseConfirm": "Delete this game? Confirm again.",
-    "leaveConfirm": "This game is not saved. Leave it?"
+    "leaveConfirm": "This game is not saved. Leave it?",
+    "detail": "{{name}}: {{creatures}}"
   },
   "settings": {
     "title": "Settings",
@@ -640,6 +641,34 @@
       "shiki": "Your shiki",
       "tame": "Tamed",
       "bind": "Bound"
+    }
+  },
+  "title": {
+    "name": "Onmyo",
+    "begin": "New game",
+    "continue": "Continue",
+    "settings": "Settings",
+    "saved": "{{name}}, year {{year}}"
+  },
+  "avatar": {
+    "title": "Before you board",
+    "name": "Name",
+    "look": "Look",
+    "outfit": "Outfit",
+    "begin": "Leave for the island",
+    "help": "Up, down: choose. Left, right: change.",
+    "helpName": "Confirm: write the letter. Cancel: erase.",
+    "erase": "Erase",
+    "done": "Done",
+    "looks": {
+      "short": "Short hair",
+      "long": "Long hair",
+      "curly": "Curly hair"
+    },
+    "outfits": {
+      "sea": "Sea blue",
+      "moss": "Moss green",
+      "gold": "Moon gold"
     }
   }
 }

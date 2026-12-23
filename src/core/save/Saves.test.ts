@@ -3,6 +3,8 @@ import { parseSave, SAVE_VERSION, type SaveCatalog, type SaveData } from './save
 import { MemoryStore } from './SaveStore';
 import { Saves, SlotLockedError } from './Saves';
 
+const AVATAR = { name: 'Haru', look: 'short', outfit: 'sea' } as const;
+
 type Zone = 'outdoor' | 'house';
 
 /** A tiny world, apart from the game's data. */
@@ -15,6 +17,7 @@ const CATALOG: SaveCatalog<Zone, 'fox'> = {
   shikiOf: () => 'fox',
   isDuel: (value): value is string => value === 'elder',
   isClimax: (value): value is string => value === 'moonlit',
+  isAvatar: (value) => value.look === 'short',
   teamBonds: 3,
   isBeat: (value): value is string => value === 'moonlit',
   migrations: {},
@@ -38,6 +41,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     captured: [],
     beats: [],
     team: [],
+    avatar: AVATAR,
   };
 }
 

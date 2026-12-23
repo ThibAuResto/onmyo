@@ -17,6 +17,8 @@ export class Translator {
   private readonly i18n: i18n;
   /** Keys already warned about: one warning each, not one a frame. */
   private readonly missing = new Set<string>();
+  /** The player's name: any text may call them `{{player}}`. */
+  private player = '';
 
   constructor(texts: Readonly<Record<Locale, Texts>>, locale: Locale) {
     this.i18n = i18next.createInstance();
@@ -50,9 +52,10 @@ export class Translator {
    * has it, with a warning, since the player would read the raw key.
    */
   t(key: string, params?: TextParams): string {
-    const text = this.i18n.t(key, params ?? {});
+    const values = { player: this.player, ...params };
+    const text = this.i18n.t(key, values);
     // Checked only when i18next gave the key back: one lookup per call otherwise.
-    if (text === key && !this.missing.has(key) && !this.i18n.exists(key, params ?? {})) {
+    if (text === key && !this.missing.has(key) && !this.i18n.exists(key, values)) {
       this.warnOnce(key, 'is missing');
     }
     return text;
@@ -63,6 +66,10 @@ export class Translator {
     if (this.missing.has(key)) return;
     this.missing.add(key);
     console.warn(`Text ${key} ${problem}`);
+  }
+
+  setPlayer(name: string): void {
+    this.player = name;
   }
 
   /** Switches language now; listeners run before this returns. */

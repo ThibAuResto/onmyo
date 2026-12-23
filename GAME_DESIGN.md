@@ -87,7 +87,7 @@ Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md
 
 ## 4. Le joueur
 
-- **Avatar créé par le joueur** : nom, et apparence parmi quelques choix (2 ou 3 morphologies, plus des couleurs).
+- **Avatar créé par le joueur** : nom, et apparence parmi quelques choix (2 ou 3 morphologies, plus des couleurs). En place depuis #220 : un nom de 10 lettres au plus, 3 allures, 3 tenues, choisis après l'écran-titre (`data/player.ts`).
 - Personnage plutôt muet, mais avec des **choix de réponses dans les dialogues clés**, qui pèsent sur la morale.
 
 ### 4.1 Répartition et confréries

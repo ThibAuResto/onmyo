@@ -1,8 +1,11 @@
+import { PLAYER_SHEETS } from './player';
+
 /**
  * Character sheets drawn on the map (Ninja Adventure, provisional art).
  * Keys are texture keys; an NPC in Tiled names one with its `sheet` property.
  */
 export const SHEETS = {
+  ...PLAYER_SHEETS,
   boy: 'assets/ninja/boy.png',
   /** Ren: the boy with other colours (src/core/art/recolor.ts). */
   ren: 'assets/gen/ren.png',

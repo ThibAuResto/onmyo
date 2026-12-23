@@ -8,6 +8,8 @@ import type { DuelId } from '../../data/duels';
 import type { BeatId } from '../../data/story';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, CaptureMethod, StoryEnding } from '../core/combat/model';
+import { DEFAULT_AVATAR, type Avatar } from '../../data/player';
+import { avatarOf } from '../core/ui/avatar';
 import { firstOf, toggled } from '../core/combat/team';
 import { Morale } from '../core/morale/Morale';
 import {
@@ -52,6 +54,8 @@ export class Progress {
     captured: readonly SavedCapture<ZoneKey>[] = [],
     beats: readonly BeatId[] = [],
     team: readonly number[] = firstOf(bonds.length, TEAM_SIZE),
+    /** The player's own character, chosen on the title screen. */
+    public avatar: Avatar = DEFAULT_AVATAR,
   ) {
     this.party = [...team];
     this.lived = [...beats];
@@ -84,6 +88,7 @@ export class Progress {
       | 'captured'
       | 'beats'
       | 'team'
+      | 'avatar'
     >,
   ): Progress {
     return new Progress(
@@ -98,6 +103,7 @@ export class Progress {
       save.captured,
       save.beats,
       save.team,
+      avatarOf(save.avatar) ?? DEFAULT_AVATAR,
     );
   }
 

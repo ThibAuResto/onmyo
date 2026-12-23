@@ -10,7 +10,7 @@ import {
 } from '../core/audio/musicLoop';
 import type { Preferences } from '../core/preferences/Preferences';
 import { preferencesOf } from '../preferences/installPreferences';
-import { WORLD_SCENE } from './keys';
+import { TITLE_SCENE } from './keys';
 import { reportLoadErrors } from './loadErrors';
 
 export const MUSIC_SCENE = 'Music';
@@ -22,7 +22,7 @@ type Voice = Phaser.Sound.WebAudioSound;
 
 /**
  * Plays the theme in a loop, apart from the world so zone changes never cut it.
- * Draws nothing. The file loads once the world is up, so it never delays the first frame.
+ * Draws nothing. The file loads once the title is up, so it never delays the first frame.
  * Phaser keeps the sound locked until the player's first key or click.
  * Volumes follow the audio position, not game time: when the sound pauses (blur),
  * the crossfade pauses with it.
@@ -48,8 +48,8 @@ export class MusicScene extends Phaser.Scene {
     this.preferences = preferencesOf(this);
     // The crossfade needs Web Audio's exact positions: no music on HTML5 or no-audio.
     if (!(this.sound instanceof Phaser.Sound.WebAudioSoundManager)) return;
-    if (this.scene.isActive(WORLD_SCENE)) this.loadTheme();
-    else this.scene.get(WORLD_SCENE).events.once(Phaser.Scenes.Events.CREATE, this.loadTheme, this);
+    if (this.scene.isActive(TITLE_SCENE)) this.loadTheme();
+    else this.scene.get(TITLE_SCENE).events.once(Phaser.Scenes.Events.CREATE, this.loadTheme, this);
   }
 
   override update(): void {
