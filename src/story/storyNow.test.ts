@@ -26,7 +26,7 @@ const PLACES = new Map(
   ]),
 );
 
-describe('year 1, from the ceremony to the exam (docs/story.md)', () => {
+describe('year 1, from the port to the exam (docs/story.md)', () => {
   for (const house of HOUSE_IDS)
     for (const ending of ['soothed', 'repelled'] as const satisfies readonly StoryEnding[])
       for (const won of [true, false])
@@ -37,6 +37,8 @@ describe('year 1, from the ceremony to the exam (docs/story.md)', () => {
             act();
             seen.push(stepOf(progress));
           };
+          progress.live('landed');
+          then(() => progress.live('metRen'));
           then(() => progress.join(house));
           then(() => progress.learn(['tame', 'bind']));
           then(() => catchOne(progress, 'hayute'));
@@ -60,7 +62,14 @@ describe('year 1, from the ceremony to the exam (docs/story.md)', () => {
 
   it('has a way out of every step nothing else ends: a spot, or the duel', () => {
     const beats = [...SPOTS.map((s) => s.beat), STORY_DUEL.beat, ...SCENES.map((s) => s.beat)];
-    for (const beat of ['firstMoon', ...CLUES, 'rivalFaced', 'secondMoon', 'fragment'] as const) {
+    for (const beat of [
+      'metRen',
+      'firstMoon',
+      ...CLUES,
+      'rivalFaced',
+      'secondMoon',
+      'fragment',
+    ] as const) {
       expect(beats, beat).toContain(beat);
     }
   });

@@ -151,9 +151,7 @@
     },
     "yearOneParty": {
       "1": "Le soir venu, toute l'académie se retrouve sous les lanternes.",
-      "2": "Ren lève son verre vers toi. Les rires montent vers la pleine lune.",
-      "3": "Soudain, un voile passe sur la lune. Les lanternes vacillent.",
-      "4": "Ton shiki se fige. Sous la porte scellée, quelque chose l'appelle."
+      "2": "Ren lève son verre vers toi. Les rires montent vers la pleine lune."
     },
     "summerBreak": {
       "1": "Ce sont les vacances d'été ! L'académie est fermée.",
@@ -320,6 +318,19 @@
       "2": "« ... que nul n'ouvre. Ce qui repose dessous ne dort pas. »",
       "3": "« Nous l'avons promis à la lune, et la lune n'oublie pas. »",
       "4": "Le reste est arraché. Tu le glisses dans ta manche."
+    },
+    "landed": {
+      "1": "Le bateau accoste. L'air sent le sel et le cèdre.",
+      "2": "Devant toi, l'île de Tsukikage. Là-haut, une école où l'on apprend à parler aux créatures."
+    },
+    "renMeets": {
+      "1": "Tu descends du bateau ? Tu as l'air d'avoir le mal de mer.",
+      "2": "Moi, c'est Ren. Un jour, je serai gardien de ma confrérie. Retiens bien mon nom.",
+      "3": "La cérémonie commence à la nuit. Suis les lanternes jusqu'au sanctuaire. Et ne te perds pas."
+    },
+    "yearOneCall": {
+      "1": "Soudain, un voile passe sur la lune. Les lanternes vacillent.",
+      "2": "Ton shiki se fige. Sous la porte scellée, quelque chose l'appelle."
     }
   },
   "ceremony": {
@@ -581,7 +592,8 @@
       "woods": "Forêt, pleine lune",
       "shrine": "Sanctuaire",
       "door": "Porte scellée",
-      "bed": "Dortoir"
+      "bed": "Dortoir",
+      "port": "Port de Tsukikage"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -602,6 +614,7 @@
     "climax": "Va au sanctuaire, sous la pleine lune.",
     "fragment": "Examine les traces du yokai.",
     "species": "Avant l'examen, capture encore : {{names}}.",
-    "exam": "Passe l'examen de Sensei Hoshi."
+    "exam": "Passe l'examen de Sensei Hoshi.",
+    "arrival": "Descends du ponton."
   }
 }

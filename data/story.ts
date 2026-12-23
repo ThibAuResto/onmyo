@@ -14,6 +14,10 @@ import type { StepDef } from '../src/core/story/steps';
 
 /** Moments of the story no other part of the save tells. */
 export const BEATS = [
+  /** Off the boat. */
+  'landed',
+  /** Ren was met on the quay (docs/rival.md). */
+  'metRen',
   /** Slept until the first full moon. */
   'firstMoon',
   /** Woken by Nao, who lends a lantern. */
@@ -59,6 +63,7 @@ export interface StoryState {
  * not enough: the night lasts until Ren has had his say.
  */
 export const STEPS = [
+  { id: 'arrival', done: (s) => s.has('metRen') || s.joined },
   { id: 'ceremony', done: (s) => s.joined },
   { id: 'lesson', done: (s) => s.taught },
   { id: 'firstCapture', done: (s) => s.caught.length > 0 || s.climaxOver },
@@ -104,6 +109,16 @@ export interface CastDef {
  * `until`, they are gone altogether once that beat is past and the zone is left.
  */
 export const CAST: readonly CastDef[] = [
+  {
+    zone: 'port',
+    npc: 'rival',
+    point: 'quay-rival',
+    steps: ['arrival'],
+    sheet: RIVAL.sheet,
+    tint: RIVAL.tint,
+    facing: 'down',
+    dialogue: 'renMeets',
+  },
   {
     zone: 'outdoor',
     npc: 'rival',
@@ -192,13 +207,28 @@ export const LINES: readonly {
   { zone: 'classroom', npc: 'yuki', steps: ['secondMoon'], dialogue: 'yukiBetween' },
 ];
 
-/** Said by itself as the player comes into a zone during a step, once. */
+/**
+ * Said by itself, once, during a step: as the player comes into the zone, or,
+ * with an area of the `story` layer, as they step on it.
+ */
 export const SCENES: readonly {
   zone: ZoneKey;
   step: StepId;
   beat: BeatId;
   dialogue: DialogueId;
+  area?: string;
+  /** Who walks off once it is said, through which points, in tiles per second. */
+  leaves?: { npc: string; by: readonly string[]; speed: number };
 }[] = [
+  { zone: 'port', step: 'arrival', beat: 'landed', dialogue: 'landed' },
+  {
+    zone: 'port',
+    step: 'arrival',
+    beat: 'metRen',
+    dialogue: 'renMeets',
+    area: 'quay',
+    leaves: { npc: 'rival', by: ['way-out'], speed: 6 },
+  },
   { zone: 'house', step: 'investigate', beat: 'woken', dialogue: 'naoWakes' },
   { zone: 'outdoor', step: 'investigate', beat: 'gathered', dialogue: 'gathering' },
   { zone: 'house', step: 'climax', beat: 'wokenAgain', dialogue: 'naoWakesAgain' },

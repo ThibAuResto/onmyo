@@ -3,7 +3,7 @@
  * - writes the tileset to public/assets/gen/tileset-code.png;
  * - writes OUTDOOR_PATCH (data/maps/codePatch.ts) into data/maps/outdoor.tmj;
  * - writes the tileset's entry (size, colliding tiles) into every map that draws with it
- *   (outdoor, and the shrine's lanterns), so each follows any change of layout;
+ *   (outdoor, the shrine's lanterns, the port's sea), so each follows any change of layout;
  * - writes a ×4 preview of each texture tiled 2×2 to docs/spikes/12-code-tiles.png.
  * The tests (scripts/gen-tiles.test.ts, src/core/world/maps.test.ts) fail if one is out of date.
  *
@@ -30,7 +30,7 @@ import { encodePng } from './png';
 const TILESET_PNG = `public/assets/gen/${CODE_TILESET}.png`;
 const MAP = 'data/maps/outdoor.tmj';
 /** Maps drawn by hand in Tiled with a few code tiles (the shrine's lanterns): only their entry is kept up to date. */
-const OTHER_MAPS = ['data/maps/shrine.tmj'];
+const OTHER_MAPS = ['data/maps/shrine.tmj', 'data/maps/port.tmj'];
 const PREVIEW = 'docs/spikes/12-code-tiles.png';
 
 interface TiledTileset {

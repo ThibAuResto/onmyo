@@ -1,3 +1,5 @@
+import { RIVAL, type SheetKey } from './characters';
+import type { Direction } from '../src/core/movement/Walker';
 import { CLIMAX_IDS, CLIMAXES, climaxesOf, type ClimaxId } from './climax';
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
@@ -32,6 +34,17 @@ export interface ExamDef {
   readonly done: DialogueId;
   /** The year's end, at night on the examiner's map: the party and the call. */
   readonly party: DialogueId;
+  /** Then the lanterns falter, and the shiki hears something. */
+  readonly call: DialogueId;
+  /** Who comes to the party: at a point of the zone's `story` layer. */
+  readonly guests: readonly {
+    readonly point: string;
+    /** Their name in the zone's `npcs` layer, if they stand there by day. */
+    readonly npc?: string;
+    readonly sheet: SheetKey;
+    readonly facing: Direction;
+    readonly tint?: number;
+  }[];
   /** The hour the party is shown at, whatever the clock says: outdoors only (the tests check it). */
   readonly partyHour: number;
   /** Text keys shown one after the other on black: the end of the year, the time going by. */
@@ -57,6 +70,15 @@ export const EXAMS = {
     passed: 'examPassed',
     done: 'examDone',
     party: 'yearOneParty',
+    call: 'yearOneCall',
+    guests: [
+      { point: 'party-rival', npc: 'rival', sheet: RIVAL.sheet, facing: 'down', tint: RIVAL.tint },
+      { point: 'party-yuki', sheet: 'princess', facing: 'down' },
+      { point: 'party-nao', sheet: 'villager4', facing: 'right' },
+      { point: 'party-sora', sheet: 'villager3', facing: 'left' },
+      { point: 'party-ume', sheet: 'woman', facing: 'right' },
+      { point: 'party-kiku', sheet: 'sorcerer', facing: 'left' },
+    ],
     partyHour: 21.5,
     interlude: ['exam.interlude.year1.end', 'exam.interlude.year1.passing'],
     // A closed room until year 2 exists: year 1 can ship on its own.

@@ -35,6 +35,7 @@ import {
   parseHideouts,
   parseWilds,
   wildAt,
+  inArea,
   type Hideout,
   type WildSpot,
   opposite,
@@ -53,7 +54,14 @@ import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
-import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
+import {
+  EXAMS,
+  examOf,
+  examRequired,
+  notReadyDialogue,
+  type ExamId,
+  type ExamDef,
+} from '../../data/exams';
 import { examGaps } from '../core/story/exam';
 import {
   BED,
@@ -335,6 +343,12 @@ export class WorldScene extends Phaser.Scene {
         // No way out during the ceremony: it leads the player out itself.
         if (door !== null && this.ceremony === null) {
           this.leaveThrough(door);
+          return true;
+        }
+        const scene = sceneIn(this.entry.zone, progressOf(this));
+        const area = this.storyPlaces.get(scene?.area ?? '');
+        if (area !== undefined && inArea(area, tile)) {
+          void this.playScene(true);
           return true;
         }
         // An act of the ceremony stops the player where it starts.
@@ -859,17 +873,39 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The scene that plays by itself as the player comes in during a step (data/story.ts), if any. */
-  private async playScene(): Promise<void> {
+  private async playScene(stepped = false): Promise<void> {
     const scene = sceneIn(this.entry.zone, progressOf(this));
     if (scene === null || this.ceremony !== null) return;
+    // One with an area waits for the player to step on it.
+    if ((scene.area !== undefined) !== stepped) return;
     this.hold = 'talking';
     try {
-      await this.wait(FADE_MS);
+      if (!stepped) await this.wait(FADE_MS);
       await this.say({ id: scene.dialogue });
       this.live(scene.beat);
+      if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
     } finally {
       this.release('talking');
     }
+  }
+
+  /** Someone walks away through the map's points, and is gone. */
+  private async walkOff({
+    npc,
+    by,
+    speed,
+  }: {
+    npc: string;
+    by: readonly string[];
+    speed: number;
+  }): Promise<void> {
+    const stage = this.ceremonyStage();
+    const found = this.npcs.find((n) => n.name === npc);
+    const sprite = stage.npc(npc)?.sprite;
+    if (found === undefined || sprite === undefined) return;
+    const path = by.flatMap((name) => this.storyPlaces.get(name) ?? []);
+    await stage.walk({ sprite, sheet: found.sheet }, path, speed);
+    stage.removeNpc(npc);
   }
 
   /**
@@ -1019,12 +1055,30 @@ export class WorldScene extends Phaser.Scene {
    * year has already moved on, and been saved, as the exam was passed.
    */
   private async endYear(id: ExamId): Promise<void> {
-    const exam = EXAMS[id];
+    const exam: ExamDef = EXAMS[id];
     await this.fadeOut(FADE_MS);
     this.partyHour = exam.partyHour;
     this.applyDaylight();
-    await this.fadeIn(FADE_MS);
+    const stage = this.ceremonyStage();
+    // No wild creature comes near so many people.
+    for (const sprite of this.wildSprites.values()) sprite.setVisible(false);
+    for (const guest of exam.guests) {
+      const place = this.storyPlaces.get(guest.point);
+      if (place === undefined) continue;
+      // One who stood elsewhere by day has come over.
+      if (guest.npc !== undefined) stage.removeNpc(guest.npc);
+      const { sprite } = stage.addActor(guest.sheet, place);
+      sprite.setFrame(SHEET_COLUMN[guest.facing]);
+      if (guest.tint !== undefined) sprite.setTint(guest.tint);
+    }
+    await this.fadeIn(YEAR_END_FADE_MS / 2);
     await this.say({ id: exam.party });
+    // The moon veils itself: the lanterns falter, the shiki hears the call.
+    for (const level of [0.5, 0.9, 0.3, 0.6, 0.15]) {
+      stage.dimLanterns(level);
+      await this.wait(140);
+    }
+    await this.say({ id: exam.call });
     await this.fadeOut(YEAR_END_FADE_MS);
     await this.interlude(exam.interlude);
     // Already black: the next zone fades in, and its arrival saves the new year.

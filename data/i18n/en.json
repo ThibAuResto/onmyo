@@ -151,9 +151,7 @@
     },
     "yearOneParty": {
       "1": "At nightfall, the whole school gathers under the lanterns.",
-      "2": "Ren raises his cup to you. Laughter rises towards the full moon.",
-      "3": "Suddenly, a veil crosses the moon. The lanterns flicker.",
-      "4": "Your shiki freezes. Beneath the sealed door, something is calling it."
+      "2": "Ren raises his cup to you. Laughter rises towards the full moon."
     },
     "summerBreak": {
       "1": "It's the summer holidays! The school is closed.",
@@ -320,6 +318,19 @@
       "2": "\"... let no one open it. What lies beneath does not sleep.\"",
       "3": "\"We promised it to the moon, and the moon does not forget.\"",
       "4": "The rest is torn away. You slip it into your sleeve."
+    },
+    "landed": {
+      "1": "The boat docks. The air smells of salt and cedar.",
+      "2": "Before you, the island of Tsukikage. Up there, a school where you learn to speak to creatures."
+    },
+    "renMeets": {
+      "1": "Just off the boat? You look seasick.",
+      "2": "I'm Ren. One day I'll be the guardian of my house. Remember the name.",
+      "3": "The ceremony starts at nightfall. Follow the lanterns to the shrine. And don't get lost."
+    },
+    "yearOneCall": {
+      "1": "Suddenly, a veil crosses the moon. The lanterns flicker.",
+      "2": "Your shiki freezes. Beneath the sealed door, something is calling it."
     }
   },
   "ceremony": {
@@ -581,7 +592,8 @@
       "woods": "Woods, full moon",
       "shrine": "Shrine",
       "door": "Sealed door",
-      "bed": "Dormitory"
+      "bed": "Dormitory",
+      "port": "Port of Tsukikage"
     },
     "skip": {
       "night": "That night...",
@@ -602,6 +614,7 @@
     "climax": "Go to the shrine, under the full moon.",
     "fragment": "Look at the yokai's traces.",
     "species": "Before the exam, still to capture: {{names}}.",
-    "exam": "Take Sensei Hoshi's exam."
+    "exam": "Take Sensei Hoshi's exam.",
+    "arrival": "Walk off the pier."
   }
 }
