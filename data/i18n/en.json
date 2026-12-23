@@ -258,10 +258,16 @@
     "choose": "What will {{name}} do?",
     "hp": "HP {{hp}}/{{max}}",
     "gesture": {
-      "tap": "Press when the cursor is in the zone!",
-      "hold": "Hold, then release in the zone!"
+      "tap": "Press {{key}} when the cursor is in the zone!",
+      "hold": "Hold {{key}}, then release in the zone!"
     },
-    "parry": "{{name}} attacks! Parry when the cursor is in the zone!",
+    "parry": "{{name}} attacks! Parry with {{key}} when the cursor is in the zone!",
+    "tip": {
+      "menu": "Your move. {{move}}: pick an attack. {{key}}: use it.",
+      "tap": "A cursor crosses the bar. Press {{key}} while it is in the zone for a stronger gesture. Miss, and it still goes off.",
+      "hold": "This gesture is held. Keep {{key}} down, then let go while the cursor is in the zone.",
+      "parry": "Its turn! Press {{key}} in the zone to parry: you only take half the damage."
+    },
     "uses": "{{name}} uses {{attack}}!",
     "amplified": "Amplified!",
     "strengthened": "Strengthened!",
@@ -316,6 +322,7 @@
     "newer": "newer game",
     "creatures_one": "{{count}} creature",
     "creatures_other": "{{count}} creatures",
+    "settings": "Settings",
     "export": "Export",
     "import": "Import",
     "erase": "Delete",
@@ -333,6 +340,24 @@
     "importConfirm": "Replace this game? Confirm again.",
     "eraseConfirm": "Delete this game? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "textSize": "Text size",
+    "size": {
+      "normal": "Normal",
+      "large": "Large",
+      "full": "Already largest"
+    },
+    "music": "Music",
+    "muted": "Off",
+    "volume": "{{percent}}%",
+    "close": "Close",
+    "locale": {
+      "fr": "Français",
+      "en": "English"
+    }
   },
   "duel": {
     "accept": "I accept.",
@@ -377,5 +402,17 @@
     "place": "Shrine, full moon",
     "accept": "I will face it.",
     "decline": "Not now."
+  },
+  "key": {
+    "arrows": "Arrows",
+    "Enter": "Enter",
+    "Escape": "Esc",
+    "Tab": "Tab"
+  },
+  "prompt": {
+    "talk": "Talk",
+    "fight": "Fight",
+    "walk": "Walk",
+    "menu": "Menu"
   }
 }

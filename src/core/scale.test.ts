@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BASE, canvasSize, integerZoom, narrowestUi, screenLayout, UI_REFERENCE } from './scale';
+import {
+  BASE,
+  canEnlarge,
+  canvasSize,
+  integerZoom,
+  isTextSize,
+  narrowestUi,
+  screenLayout,
+  UI_REFERENCE,
+} from './scale';
 
 describe('integerZoom', () => {
   it('fills a 1080p screen exactly at x6', () => {
@@ -87,6 +96,42 @@ describe('screenLayout', () => {
     const layout = screenLayout(320, 180, BASE, UI);
     expect(layout.uiZoom).toBe(1);
     expect(layout.ui).toEqual({ width: 320, height: 180 });
+  });
+});
+
+describe('the large text size (#137)', () => {
+  const zooms = (width: number, height: number): number[] =>
+    (['normal', 'large'] as const).map(
+      (size) => screenLayout(width, height, BASE, UI_REFERENCE, size).uiZoom,
+    );
+
+  it('is a third larger in 1080p and in 4K', () => {
+    expect(zooms(1920, 1080)).toEqual([3, 4]);
+    expect(zooms(3840, 2160)).toEqual([6, 8]);
+  });
+
+  it('changes nothing where no larger whole zoom leaves enough room', () => {
+    expect(zooms(1280, 720)).toEqual([2, 2]);
+    expect(canEnlarge({ width: 1280, height: 720 }, BASE, UI_REFERENCE)).toBe(false);
+    expect(canEnlarge({ width: 1920, height: 1080 }, BASE, UI_REFERENCE)).toBe(true);
+  });
+
+  it('never shrinks the text, nor goes under the narrowest interface', () => {
+    const least = narrowestUi(BASE, UI_REFERENCE);
+    for (let zoom = 2; zoom <= 24; zoom++) {
+      const [width, height] = [BASE.width * zoom, BASE.height * zoom];
+      const normal = screenLayout(width, height, BASE, UI_REFERENCE);
+      const large = screenLayout(width, height, BASE, UI_REFERENCE, 'large');
+      expect(large.uiZoom).toBeGreaterThanOrEqual(normal.uiZoom);
+      expect(large.ui.width).toBeGreaterThanOrEqual(least.width);
+      expect(large.ui.height).toBeGreaterThanOrEqual(least.height);
+      expect(large.worldZoom).toBe(normal.worldZoom);
+    }
+  });
+
+  it('knows its own names only', () => {
+    expect(isTextSize('large')).toBe(true);
+    expect(isTextSize('huge')).toBe(false);
   });
 });
 

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { THEME_MUSIC } from '../../data/music/tracks';
+import { volumeGain } from '../core/audio/volume';
 import {
   checkLoop,
   crossfadeGains,
@@ -7,6 +8,8 @@ import {
   nextVoiceSeek,
   shouldCrossfade,
 } from '../core/audio/musicLoop';
+import type { Preferences } from '../core/preferences/Preferences';
+import { preferencesOf } from '../preferences/installPreferences';
 import { WORLD_SCENE } from './keys';
 import { reportLoadErrors } from './loadErrors';
 
@@ -25,7 +28,10 @@ type Voice = Phaser.Sound.WebAudioSound;
  * the crossfade pauses with it.
  */
 export class MusicScene extends Phaser.Scene {
+  private preferences!: Preferences;
   private voice: Voice | null = null;
+  /** The volume last given to the voice playing alone. */
+  private applied = 0;
   /** The voice fading out, and where the current voice started. */
   private fading: { readonly voice: Voice; readonly startedAt: number } | null = null;
 
@@ -33,7 +39,13 @@ export class MusicScene extends Phaser.Scene {
     super({ key: MUSIC_SCENE, active: true });
   }
 
+  /** The theme's volume, as the player set it (#78). */
+  private get volume(): number {
+    return THEME_MUSIC.volume * volumeGain(this.preferences.values.musicVolume);
+  }
+
   create(): void {
+    this.preferences = preferencesOf(this);
     // The crossfade needs Web Audio's exact positions: no music on HTML5 or no-audio.
     if (!(this.sound instanceof Phaser.Sound.WebAudioSoundManager)) return;
     if (this.scene.isActive(WORLD_SCENE)) this.loadTheme();
@@ -46,10 +58,16 @@ export class MusicScene extends Phaser.Scene {
     if (this.fading !== null) {
       const progress = crossfadeProgress(voice.seek, this.fading.startedAt, THEME_MUSIC);
       const { fadeOut, fadeIn } = crossfadeGains(progress);
-      this.fading.voice.setVolume(THEME_MUSIC.volume * fadeOut);
-      voice.setVolume(THEME_MUSIC.volume * fadeIn);
+      this.fading.voice.setVolume(this.volume * fadeOut);
+      voice.setVolume(this.volume * fadeIn);
+      this.applied = this.volume * fadeIn;
       if (progress >= 1) this.stopFading();
       return;
+    }
+    // The setting moved: heard at once.
+    if (this.applied !== this.volume) {
+      this.applied = this.volume;
+      voice.setVolume(this.volume);
     }
     if (!shouldCrossfade(voice.seek, THEME_MUSIC)) return;
     const seek = nextVoiceSeek(voice.seek, THEME_MUSIC);
@@ -71,7 +89,7 @@ export class MusicScene extends Phaser.Scene {
       }
       checkLoop(THEME_MUSIC, buffer.duration);
       const start = () => {
-        this.voice = this.startVoice(0, THEME_MUSIC.volume);
+        this.voice = this.startVoice(0, this.volume);
       };
       if (this.sound.locked) this.sound.once(Phaser.Sound.Events.UNLOCKED, start);
       else start();
@@ -88,7 +106,7 @@ export class MusicScene extends Phaser.Scene {
       if (this.voice !== voice) return;
       this.stopFading();
       voice.destroy();
-      this.voice = this.startVoice(THEME_MUSIC.loopStart, THEME_MUSIC.volume);
+      this.voice = this.startVoice(THEME_MUSIC.loopStart, this.volume);
     });
     voice.play({ seek, volume });
     return voice;

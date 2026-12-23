@@ -292,12 +292,24 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
 
+**Aide aux touches** (#50)
+- Sur la carte, une étiquette de papier au-dessus de qui l'on regarde : la touche, puis ce qu'elle fait (`[Entrée] Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas.
+- En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
+- On nomme la première touche de chaque action, toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
+
 **Sauvegarde**
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
-- À droite, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
+- À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
 - En bas, une ligne de message. Les demandes de confirmation d'import et de suppression sont marquées d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
+
+**Réglages** (#40)
+- Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
+- Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
+- **Taille du texte** (#137) : « Grande » agrandit toute l'interface au plus grand zoom entier que les écrans supportent, soit 133 % en 1080p et en 4K plein écran. Dans une fenêtre où aucun zoom plus grand ne tient, la ligne indique « Déjà au maximum ». Aller jusqu'à 200 % demande de refaire la mise en page du combat et de la sauvegarde.
+- **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
+- Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
 
 **Badges de type (§5.2)** : teintes prises dans la palette maîtresse, texte lisible (contraste ≥ 4,5:1).
 
@@ -377,7 +389,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - **120 fps en bonus** là où le navigateur le permet (Chrome sur Android), sans promesse. Sur iPhone, Safari plafonne les pages à 60 fps par défaut (réglage « Prefer Page Rendering Updates near 60fps ») et à 30 en mode économie d'énergie : le jeu n'y peut rien, la cible iPhone est donc 60.
 
 ### 10.4 Langues
-- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie.
+- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie. La langue choisie est retenue sur l'appareil (`localStorage`), à part des sauvegardes (#41).
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde

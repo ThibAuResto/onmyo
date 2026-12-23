@@ -65,6 +65,7 @@ import {
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { WORLD_SCENE } from './keys';
+import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { fitWorldCamera, onScreenResize } from './screen';
 import { emitZoneChange } from './gameEvents';
@@ -158,6 +159,8 @@ export class WorldScene extends Phaser.Scene {
   private lanternLevel = 1;
   /** The hour the year's end party is shown at, whatever the clock says; null otherwise. */
   private partyHour: number | null = null;
+  /** True once the player has walked: the walking keys need no reminder any more. */
+  private walked = false;
   private isBlocked: (x: number, y: number) => boolean = () => false;
 
   constructor() {
@@ -352,6 +355,9 @@ export class WorldScene extends Phaser.Scene {
     // The player stands on whole world pixels: the camera scrolls by whole ones too.
     camera.startFollow(this.player, true);
 
+    // One for the whole game: it stays up from zone to zone.
+    if (!this.scene.isActive(PROMPT_SCENE)) this.scene.launch(PROMPT_SCENE);
+
     if (viaDoor) {
       camera.fadeIn(FADE_MS);
       emitZoneChange(this.game, { zone, spawn: spawnName });
@@ -374,6 +380,8 @@ export class WorldScene extends Phaser.Scene {
     this.follower.update(seconds);
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
+    if (this.mover.moving) this.walked = true;
+    this.scene.get<PromptScene>(PROMPT_SCENE).show(this.promptNow());
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, PLAYER_SHEET, this.mover);
     this.applyDaylight();
@@ -467,6 +475,33 @@ export class WorldScene extends Phaser.Scene {
     if (opening?.kind === 'talk') this.talkTo(opening.npc, facing);
     else if (opening?.kind === 'fight') this.fight(opening.wild, facing);
     else if (opening?.kind === 'menu') this.openSaveMenu();
+  }
+
+  /**
+   * The keys that do something here and now (#50): confirm, over who stands in
+   * front of the player; else, until they first walk, how to walk and the menu.
+   */
+  private promptNow(): Prompt | null {
+    if (this.hold !== 'free' || this.mover.moving) return null;
+    const front = tileInFront(this.mover.tile, this.mover.facing);
+    const talk = npcAt(this.npcs, front) !== null;
+    // No fight without a shiki: nothing to offer.
+    const fight = progressOf(this).shiki !== null && wildAt(this.wilds, front) !== null;
+    if (talk || fight) {
+      const { x, y } = this.cameras.main.worldView;
+      return {
+        items: [{ action: 'confirm', label: talk ? 'prompt.talk' : 'prompt.fight' }],
+        at: { x: front.x * TILE + TILE / 2 - x, y: front.y * TILE - y },
+      };
+    }
+    if (this.walked) return null;
+    return {
+      items: [
+        { action: 'move', label: 'prompt.walk' },
+        { action: 'menu', label: 'prompt.menu' },
+      ],
+      at: 'bottom',
+    };
   }
 
   /** Back to free once the window `held` closes, unless something else holds the player. */
