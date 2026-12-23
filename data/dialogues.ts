@@ -117,6 +117,8 @@ export const DIALOGUES = {
   /** The end of year 1 (docs/story.md): the party, the veiled moon, the call. */
   yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 2) },
   yearOneCall: { speaker: 'exam.party', lines: lines('yearOneCall', 2) },
+  /** The keeper of the walled garden: then the team's screen opens (#219). */
+  keeper: { speaker: 'npc.keeper.name', lines: lines('keeper', 2) },
   /** The arrival at the port, and Ren (docs/rival.md). */
   landed: { speaker: 'story.place.port', lines: lines('landed', 2) },
   renMeets: { speaker: 'npc.rival.name', lines: lines('renMeets', 3) },

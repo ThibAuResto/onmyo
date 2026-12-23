@@ -335,6 +335,30 @@ export const SETTINGS_PANEL = {
   cursor: 7,
 } as const;
 
+/** The team and the walled garden, side by side (GAME_DESIGN.md §5.4, #219). */
+export const TEAM_PANEL = {
+  width: 460,
+  padX: 20,
+  columnGap: 28,
+  headerHeight: 40,
+  title: { font: 'title', size: 16 },
+  headerAlpha: 0.3,
+  /** Above each column, its name. */
+  headHeight: 26,
+  head: { font: 'strong', size: 10.5 },
+  teamRows: 4,
+  /** What the garden shows at once: the list scrolls past them. */
+  gardenRows: 5,
+  row: { height: 38, gap: 5, iconX: 6, icon: 32, textX: 46, padRight: 6 },
+  rowAlpha: 0.35,
+  name: { font: 'strong', size: 10.5 },
+  how: { font: 'text', size: 9.5 },
+  bodyBottom: 14,
+  footHeight: 34,
+  foot: { font: 'text', size: 10.5 },
+  cursor: 7,
+} as const;
+
 /**
  * The time skip at the end of a year (docs/story.md, #118): a few words on
  * black, one after the other, each faded in, held, then faded out.

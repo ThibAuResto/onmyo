@@ -12,6 +12,8 @@ export const SHEETS = {
   sorcerer: 'assets/ninja/sorcerer.png',
   villager3: 'assets/ninja/villager3.png',
   villager4: 'assets/ninja/villager4.png',
+  /** The keeper of the walled garden (#219). */
+  monk: 'assets/ninja/monk.png',
   bamboo: 'assets/ninja/bamboo.png',
   /** Stand-ins for Hayute, Iwabe and the lost yokai (on the shrine since #188), until the artist's (#114). */
   racoon: 'assets/ninja/racoon.png',
@@ -46,6 +48,7 @@ export const PORTRAIT_FILES = {
   'portrait-villager3': 'assets/ninja/portraits/villager3.png',
   'portrait-villager4': 'assets/ninja/portraits/villager4.png',
   'portrait-sorcerer': 'assets/ninja/portraits/sorcerer.png',
+  'portrait-monk': 'assets/ninja/portraits/monk.png',
   'portrait-princess': 'assets/ninja/portraits/princess.png',
 } as const;
 
@@ -73,6 +76,7 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.sora.name': { texture: 'portrait-villager3' },
   'npc.nao.name': { texture: 'portrait-villager4' },
   'npc.kiku.name': { texture: 'portrait-sorcerer' },
+  'npc.keeper.name': { texture: 'portrait-monk' },
   'npc.yuki.name': { texture: 'portrait-princess' },
 };
 

@@ -32,6 +32,7 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
   shikiOf: (house) => SHIKI[house],
   isDuel: (value): value is Duel => value === 'elder' || value === 'twin',
   isClimax: (value): value is Climax => value === 'moonlit',
+  teamBonds: 2,
   isBeat: (value): value is Beat => value === 'dusk' || value === 'dawn',
   migrations: {
     // Version 1 had no house: those games joined the den.
@@ -50,6 +51,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
     7: (old) => ({ ...old, version: 8, captured: [] }),
     // Version 8 had no story beats.
     8: (old) => ({ ...old, version: 9, beats: [] }),
+    // Version 9 had no team.
+    9: (old) => ({ ...old, version: 10, team: [] }),
   },
 };
 
@@ -89,6 +92,7 @@ const STATE = {
   climaxes: [MOONLIT],
   captured: [CAUGHT],
   beats: ['dusk'],
+  team: [2, 0],
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
@@ -106,6 +110,7 @@ const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
   climaxes: [MOONLIT],
   captured: [CAUGHT],
   beats: ['dusk'],
+  team: [2, 0],
 };
 
 describe('snapshot', () => {
@@ -127,6 +132,7 @@ describe('snapshot', () => {
       climaxes: [],
       captured: [],
       beats: [],
+      team: [],
     };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
@@ -227,6 +233,7 @@ describe('parseSave', () => {
       climaxes: [],
       captured: [],
       beats: [],
+      team: [],
     });
   });
 
@@ -242,6 +249,7 @@ describe('parseSave', () => {
       climaxes: [],
       captured: [],
       beats: [],
+      team: [],
     });
   });
 
@@ -256,6 +264,7 @@ describe('parseSave', () => {
       climaxes: [],
       captured: [],
       beats: [],
+      team: [],
     });
   });
 
@@ -269,6 +278,7 @@ describe('parseSave', () => {
       climaxes: [],
       captured: [],
       beats: [],
+      team: [],
     });
   });
 
@@ -281,19 +291,26 @@ describe('parseSave', () => {
       climaxes: [],
       captured: [],
       beats: [],
+      team: [],
     });
   });
 
   it('brings a version 6 save up: no story encounter was ended yet', () => {
     const v6: Record<string, unknown> = { ...VALID, version: 6 };
     delete v6['climaxes'];
-    expect(parseSave(v6, CATALOG)).toEqual({ ...VALID, climaxes: [], captured: [], beats: [] });
+    expect(parseSave(v6, CATALOG)).toEqual({
+      ...VALID,
+      climaxes: [],
+      captured: [],
+      beats: [],
+      team: [],
+    });
   });
 
   it('brings a version 7 save up: it kept no captured wild creature (#174)', () => {
     const v7: Record<string, unknown> = { ...VALID, version: 7 };
     delete v7['captured'];
-    expect(parseSave(v7, CATALOG)).toEqual({ ...VALID, captured: [], beats: [] });
+    expect(parseSave(v7, CATALOG)).toEqual({ ...VALID, captured: [], beats: [], team: [] });
   });
 
   it('drops a captured wild creature of a zone the game no longer has, rather than the save', () => {
@@ -342,5 +359,14 @@ describe('migrate', () => {
 
   it('refuses a version with no step to bring it up', () => {
     expect(() => migrate({ version: 1 }, 3, {})).toThrow(SaveError);
+  });
+});
+
+describe('the team (#219)', () => {
+  it('is made of bonds of the save, each once, no more than fit', () => {
+    for (const team of [[3], [-1], [0.5], ['0'], [1, 1], [0, 1, 2], 'x']) {
+      expect(() => parseSave({ ...VALID, team }, CATALOG), JSON.stringify(team)).toThrow(SaveError);
+    }
+    expect(parseSave({ ...VALID, team: [1] }, CATALOG).team).toEqual([1]);
   });
 });

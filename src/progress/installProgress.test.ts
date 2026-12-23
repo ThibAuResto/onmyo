@@ -17,6 +17,19 @@ const BOUND: Bond = {
   mayTurnDark: true,
 };
 
+describe('the team and the walled garden (#219)', () => {
+  it('takes captures while there is room, then sends them to the garden', () => {
+    const progress = new Progress();
+    expect([1, 2, 3, 4].map(() => progress.record(TAMED))).toEqual([true, true, true, false]);
+    expect(progress.team).toEqual([0, 1, 2]);
+    expect(progress.toggleTeam(3)).toBe('full');
+    expect(progress.toggleTeam(0)).toBe('leaves');
+    expect(progress.toggleTeam(3)).toBe('joins');
+    expect(progress.team).toEqual([1, 2, 3]);
+    expect(progress.bonds).toHaveLength(4);
+  });
+});
+
 describe('Progress', () => {
   it('keeps each bond and moves the morale its way', () => {
     const progress = new Progress();
@@ -116,6 +129,7 @@ describe('Progress climaxes (#188)', () => {
       climaxes: [{ id: 'year1', ending: 'soothed' }],
       captured: [],
       beats: [],
+      team: [],
     });
     expect(progress.endingOf('year1')).toBe('soothed');
   });

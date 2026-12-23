@@ -279,7 +279,7 @@ export class BattleScene extends Phaser.Scene {
       throw new Error('A fight needs a shiki: no house joined yet');
     }
     this.start = data;
-    this.teamIds = teamOf(shiki, progress.bonds, TEAM_SIZE);
+    this.teamIds = teamOf(shiki, progress.teamBonds, TEAM_SIZE);
     this.foes =
       data.kind === 'wild'
         ? [data.wild.species]
@@ -797,10 +797,24 @@ export class BattleScene extends Phaser.Scene {
     if (bond !== null) {
       playSfx(this, 'capture');
       // An exam is an exercise: the examiner takes the creature back, the morale stays (docs/story.md).
-      if (keepsBond(start.kind)) progressOf(this).record(bond);
+      const kept = keepsBond(start.kind) ? progressOf(this).record(bond) : null;
       if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
       this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
-      this.stage = { kind: 'message', lines, next: () => this.finish('captured') };
+      const done = (): void => this.finish('captured');
+      if (kept === null) {
+        this.stage = { kind: 'message', lines, next: done };
+        return;
+      }
+      // Then where it goes: with the player, or to the walled garden (§5.4).
+      const where = kept ? 'battle.joinsTeam' : 'battle.goesToGarden';
+      const line: Line = (t) => t.t(where, { name: t.t(foeName) });
+      this.stage = {
+        kind: 'message',
+        lines,
+        next: () => {
+          this.stage = { kind: 'message', lines: [line], next: done };
+        },
+      };
       return;
     }
     this.stage = {
