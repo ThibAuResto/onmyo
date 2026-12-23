@@ -1,7 +1,8 @@
 # `onmyo` — Document de game design
 
 > Nom de code : **onmyo** (陰陽, *on'myō* — l'équilibre ombre/lumière, l'art des sorciers japonais qui lient des esprits, les shiki).
-> Titre définitif : à décider plus tard.
+> Titre **proposé** (#16, 2026-12-23) : ***Le Sceau de Tsukikage***, en anglais ***The Seal of Tsukikage***. `onmyo` reste le nom de code, le nom du dépôt et celui des sauvegardes.
+> Pourquoi : le sceau est le cœur de l'histoire (§3), l'île lui donne un nom propre, et la formule se traduit mot pour mot. `onmyo` seul est trop proche d'*Onmyoji* (NetEase), un RPG au tour par tour avec des shikigami.
 > Statut : décisions de conception validées le 2026-11-16. Prochaine étape : **Jalon 0**.
 
 Ce document est la référence de toutes les sessions de travail. Une décision qui change ici change partout.
@@ -430,7 +431,6 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ## 12. Questions ouvertes (reportées volontairement)
 
 À traiter lors de la préparation du Jalon 1 :
-- **Titre du jeu.**
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
 - **Rendu exact des badges de type.**
 - **Rangement des créatures hors équipe.**
