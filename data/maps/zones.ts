@@ -5,6 +5,7 @@ import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import summerUrl from './summer.tmj?url';
+import woodsUrl from './woods.tmj?url';
 
 /** A zone of the world: one Tiled map and the tilesets it draws with. */
 export interface ZoneDef {
@@ -29,7 +30,22 @@ export const ZONES = {
     map: outdoorUrl,
     tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp', 'tileset-code'],
     outdoors: true,
-    spawns: ['player', 'shiki', 'house-door', 'hall-door', 'classroom-door', 'shrine-path'],
+    spawns: [
+      'player',
+      'shiki',
+      'house-door',
+      'hall-door',
+      'classroom-door',
+      'shrine-path',
+      'woods-gate',
+    ],
+  },
+  /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
+  woods: {
+    map: woodsUrl,
+    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp'],
+    outdoors: true,
+    spawns: ['academy'],
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
