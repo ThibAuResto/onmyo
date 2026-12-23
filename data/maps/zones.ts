@@ -1,4 +1,6 @@
 import { CODE_TILESET } from './codePatch';
+import classroomUrl from './classroom.tmj?url';
+import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import shrineUrl from './shrine.tmj?url';
@@ -22,11 +24,12 @@ export interface ZoneDef {
 }
 
 export const ZONES = {
+  /** The academy's grounds. */
   outdoor: {
     map: outdoorUrl,
     tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp', 'tileset-code'],
     outdoors: true,
-    spawns: ['player', 'shiki', 'house-door', 'shrine-path'],
+    spawns: ['player', 'shiki', 'house-door', 'hall-door', 'classroom-door', 'shrine-path'],
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
@@ -37,9 +40,23 @@ export const ZONES = {
     // The night of the arrival, under a rising moon.
     fixedHour: 21.5,
   },
+  /** The dormitory. Its key stays from when it was the only house: saves name it. */
   house: {
     map: houseUrl,
-    tilesets: ['interior-floor', 'interior-wall', 'tileset-house'],
+    tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
+    outdoors: false,
+    spawns: ['entrance'],
+  },
+  /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
+  hall: {
+    map: hallUrl,
+    tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
+    outdoors: false,
+    spawns: ['entrance'],
+  },
+  classroom: {
+    map: classroomUrl,
+    tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
     outdoors: false,
     spawns: ['entrance'],
   },

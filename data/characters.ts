@@ -6,6 +6,12 @@ export const SHEETS = {
   boy: 'assets/ninja/boy.png',
   kappa: 'assets/ninja/kappa.png',
   master: 'assets/ninja/master.png',
+  /** The people of the academy's rooms (#112). */
+  woman: 'assets/ninja/woman.png',
+  princess: 'assets/ninja/princess.png',
+  sorcerer: 'assets/ninja/sorcerer.png',
+  villager3: 'assets/ninja/villager3.png',
+  villager4: 'assets/ninja/villager4.png',
   bamboo: 'assets/ninja/bamboo.png',
   /** Stand-ins for Hayute, Iwabe and the lost yokai (on the shrine since #188), until the artist's (#114). */
   racoon: 'assets/ninja/racoon.png',
