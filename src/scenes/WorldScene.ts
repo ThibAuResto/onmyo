@@ -45,6 +45,7 @@ import {
   type Door,
   type Npc,
 } from '../core/world/zone';
+import { playSfx } from '../audio/playSfx';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
@@ -281,6 +282,7 @@ export class WorldScene extends Phaser.Scene {
       // The shiki walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
+        playSfx(this, 'step');
         const door = doorAt(doors, tile);
         // No way out during the ceremony: it leads the player out itself.
         if (door !== null && this.ceremony === null) {

@@ -1,7 +1,7 @@
 import type { SfxrSettings } from '../../src/core/audio/sfx';
 
 /** Groups of sounds, each with its own volume. */
-export type SfxFamily = 'interface' | 'combat';
+export type SfxFamily = 'interface' | 'combat' | 'steps';
 
 export interface SfxDef {
   readonly family: SfxFamily;
@@ -15,10 +15,15 @@ export interface SfxDef {
   readonly minGapMs: number;
 }
 
-/** Volume of each family, 0 to 1. The music has its own (data/music/tracks.ts). */
+/**
+ * Volume of each family, 0 to 1. The music has its own (data/music/tracks.ts).
+ * From the most to the least heard (#95, a test measures it): the fight, the
+ * menus, then the footsteps, which come back all the time.
+ */
 export const SFX_MIX: Readonly<Record<SfxFamily, number>> = {
-  interface: 0.8,
+  interface: 0.45,
   combat: 1,
+  steps: 0.2,
 };
 
 export const SFX_RULES = {
@@ -32,7 +37,7 @@ export const SFX_RULES = {
    */
   limiter: { thresholdDb: -6, kneeDb: 0, ratio: 12, attackS: 0.002, releaseS: 0.15 },
   /** An attack whose gesture missed still lands: its hit sound, softer. */
-  missedHitVolume: 0.4,
+  missedHitVolume: 0.5,
 } as const;
 
 /**
@@ -63,12 +68,13 @@ export const SFX = {
     settings: {
       wave_type: 3,
       p_env_sustain: 0.08,
-      p_env_punch: 0.4,
-      p_env_decay: 0.25,
-      p_base_freq: 0.3,
+      p_env_punch: 0.5,
+      // About 200 ms: long enough to have some body.
+      p_env_decay: 0.3,
+      p_base_freq: 0.26,
       p_freq_ramp: -0.35,
       // Noise peaks high, and differs on each render: kept well under clipping.
-      sound_vol: 0.15,
+      sound_vol: 0.22,
     },
     variants: 3,
     pitchSpread: 0.04,
@@ -93,6 +99,22 @@ export const SFX = {
     variants: 1,
     pitchSpread: 0,
     minGapMs: 500,
+  },
+  /** The player's foot lands on a tile: a soft, dull tap. */
+  step: {
+    family: 'steps',
+    settings: {
+      wave_type: 3,
+      p_env_sustain: 0.03,
+      p_env_decay: 0.17,
+      p_base_freq: 0.16,
+      p_freq_ramp: -0.2,
+      p_lpf_freq: 0.32,
+      sound_vol: 0.25,
+    },
+    variants: 4,
+    pitchSpread: 0.08,
+    minGapMs: 120,
   },
 } as const satisfies Record<string, SfxDef>;
 

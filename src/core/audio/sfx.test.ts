@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SFX, SFX_RULES } from '../../../data/audio/sfx';
+import { SFX, SFX_MIX, SFX_RULES, type SfxDef, type SfxId } from '../../../data/audio/sfx';
 import { pickVariant, playbackRate, renderSfx, variantSettings } from './sfx';
 
 describe('variantSettings', () => {
@@ -66,6 +66,35 @@ describe('the game sound effects', () => {
     const peak = samples.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
     expect(peak).toBeGreaterThan(0.05);
     expect(peak).toBeLessThanOrEqual(1);
+  });
+});
+
+/** How loud a sound reaches the player: its loudest 50 ms, mixed, in dB under full scale. */
+function loudness(id: SfxId, volume = 1): number {
+  const def: SfxDef = SFX[id];
+  const { samples, sampleRate } = renderSfx(def.settings);
+  const size = Math.min(samples.length, Math.round(sampleRate * 0.05));
+  let loudest = 0;
+  for (let from = 0; from + size <= samples.length; from += Math.round(size / 4)) {
+    const window = samples.slice(from, from + size);
+    loudest = Math.max(loudest, window.reduce((sum, s) => sum + s * s, 0) / size);
+  }
+  return 10 * Math.log10(loudest) + 20 * Math.log10(SFX_MIX[def.family] * volume);
+}
+
+describe('the mix (#95)', () => {
+  it('puts a hit well over the menu cursor, even when its gesture missed', () => {
+    expect(loudness('hit') - loudness('menuMove')).toBeGreaterThan(6);
+    expect(loudness('hit', SFX_RULES.missedHitVolume)).toBeGreaterThan(loudness('menuMove'));
+  });
+
+  it('puts a capture over a hit', () => {
+    expect(loudness('capture')).toBeGreaterThan(loudness('hit'));
+  });
+
+  it('keeps the footsteps well under everything else, but not lost', () => {
+    expect(loudness('menuMove') - loudness('step')).toBeGreaterThan(6);
+    expect(loudness('step')).toBeGreaterThan(-42);
   });
 });
 
