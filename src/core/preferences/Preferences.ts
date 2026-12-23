@@ -1,5 +1,7 @@
 import { isTipId, type TipId } from '../help/tips';
+import { isVolume } from '../audio/volume';
 import { isLocale, type Locale } from '../i18n/locale';
+import { isTextSize, type TextSize } from '../scale';
 
 /** What the player set for this device, whatever the game played. */
 export interface PreferenceValues {
@@ -7,6 +9,10 @@ export interface PreferenceValues {
   readonly locale: Locale | null;
   /** The fight's explanations already read (#50): each shows once per device. */
   readonly tipsRead: readonly TipId[];
+  /** The music's volume, 0 to 100 (#78): see `core/audio/volume`. */
+  readonly musicVolume: number;
+  /** How large the interface draws (#137). */
+  readonly textSize: TextSize;
 }
 
 /** The part of the browser's `localStorage` the preferences use. */
@@ -14,7 +20,12 @@ export type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export const PREFERENCES_KEY = 'onmyo-preferences';
 
-const DEFAULTS: PreferenceValues = { locale: null, tipsRead: [] };
+const DEFAULTS: PreferenceValues = {
+  locale: null,
+  tipsRead: [],
+  musicVolume: 100,
+  textSize: 'normal',
+};
 
 /** Reads stored preferences, field by field: a missing or broken one takes its default. */
 export function parsePreferences(text: string | null): PreferenceValues {
@@ -23,6 +34,8 @@ export function parsePreferences(text: string | null): PreferenceValues {
   return {
     locale: isLocale(raw['locale']) ? raw['locale'] : DEFAULTS.locale,
     tipsRead: Array.isArray(tips) ? tips.filter(isTipId) : DEFAULTS.tipsRead,
+    musicVolume: isVolume(raw['musicVolume']) ? raw['musicVolume'] : DEFAULTS.musicVolume,
+    textSize: isTextSize(raw['textSize']) ? raw['textSize'] : DEFAULTS.textSize,
   };
 }
 

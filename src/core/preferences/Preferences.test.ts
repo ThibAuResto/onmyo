@@ -32,14 +32,43 @@ describe('parsePreferences', () => {
 describe('the tips read', () => {
   it('keep the names they know', () => {
     expect(parsePreferences('{"tipsRead":["tap","sword",3]}').tipsRead).toEqual(['tap']);
-    expect(parsePreferences('{"locale":"en","tipsRead":"tap"}')).toEqual({
+    expect(parsePreferences('{"locale":"en","tipsRead":"tap"}')).toMatchObject({
       locale: 'en',
       tipsRead: [],
     });
   });
 });
 
+describe('a broken preference', () => {
+  it('does not take the others with it', () => {
+    expect(parsePreferences('{"locale":"en","musicVolume":55}')).toEqual({
+      locale: 'en',
+      tipsRead: [],
+      musicVolume: 100,
+      textSize: 'normal',
+    });
+    expect(parsePreferences('{"locale":7,"musicVolume":0,"textSize":"large"}')).toEqual({
+      locale: null,
+      tipsRead: [],
+      musicVolume: 0,
+      textSize: 'large',
+    });
+  });
+});
+
 describe('Preferences', () => {
+  it('keeps each preference when another changes', () => {
+    const storage = memoryStorage();
+    new Preferences(storage).set({ musicVolume: 30 });
+    new Preferences(storage).set({ locale: 'en' });
+    expect(new Preferences(storage).values).toEqual({
+      locale: 'en',
+      tipsRead: [],
+      musicVolume: 30,
+      textSize: 'normal',
+    });
+  });
+
   it('keeps the language after a reload (#41)', () => {
     const storage = memoryStorage();
     new Preferences(storage).set({ locale: 'en' });

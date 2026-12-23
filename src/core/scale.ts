@@ -47,6 +47,14 @@ export function canvasSize(cssWidth: number, cssHeight: number, pixelRatio: numb
   };
 }
 
+/** How large the interface draws (#137): its texts, and the paper round them. */
+export const TEXT_SIZES = ['normal', 'large'] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+export function isTextSize(value: unknown): value is TextSize {
+  return TEXT_SIZES.some((size) => size === value);
+}
+
 /** Where the world and the interface sit on the canvas (ADR 0005). */
 export interface ScreenLayout {
   /** Device pixels per world pixel: a whole number, so the pixel art stays sharp. */
@@ -63,12 +71,17 @@ export interface ScreenLayout {
  * The world keeps its frame (`base`, at the largest whole zoom). The interface
  * gets the whole zoom nearest to fitting its reference size in that frame, so
  * it stays finer than the world on large screens.
+ *
+ * `large` takes the largest whole zoom that leaves every screen its room: the
+ * narrowest interface they are all laid out and tested for (`narrowestUi`).
+ * ×4 instead of ×3 in 1080p; on a canvas with no whole zoom left, no change.
  */
 export function screenLayout(
   canvasWidth: number,
   canvasHeight: number,
   base: Size,
   uiReference: Size,
+  textSize: TextSize = 'normal',
 ): ScreenLayout {
   const worldZoom = integerZoom(canvasWidth, canvasHeight, base.width, base.height);
   const width = base.width * worldZoom;
@@ -79,7 +92,12 @@ export function screenLayout(
   // Nearest, not floor: a 960×540 frame gets ×2 (480×270 left, room enough
   // for the 316 px box) rather than ×1 and a font a third of a world pixel.
   const fit = Math.min(width / uiReference.width, height / uiReference.height);
-  const uiZoom = Math.max(1, Math.round(fit));
+  const normal = Math.max(1, Math.round(fit));
+  let uiZoom = normal;
+  if (textSize === 'large') {
+    const least = narrowestUi(base, uiReference);
+    uiZoom = Math.max(normal, Math.floor(Math.min(width / least.width, height / least.height)));
+  }
   return {
     worldZoom,
     uiZoom,
@@ -91,6 +109,13 @@ export function screenLayout(
     },
     ui: { width: width / uiZoom, height: height / uiZoom },
   };
+}
+
+/** False where the `large` text size changes nothing: no larger whole zoom fits this canvas. */
+export function canEnlarge(canvas: Size, base: Size, uiReference: Size): boolean {
+  const zoomAt = (size: TextSize): number =>
+    screenLayout(canvas.width, canvas.height, base, uiReference, size).uiZoom;
+  return zoomAt('large') > zoomAt('normal');
 }
 
 /**

@@ -18,6 +18,7 @@ import { gameSaveFromFile } from '../save/gameSave';
 import { SLOTS, type Slot, type SlotView } from '../core/save/Saves';
 import { showText, tint } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
+import { SETTINGS_SCENE } from './SettingsScene';
 import {
   centred,
   cssColor,
@@ -72,7 +73,8 @@ interface SlotTexts {
 
 /**
  * The save panel, opened from the world with `menu` (GAME_DESIGN.md §10.5):
- * pick one of the 3 slots, export the game to a file, import one, or delete it.
+ * pick one of the 3 slots, open the settings (#40), export the game to a file,
+ * import one, or delete it.
  * Picking another slot, importing or deleting reloads the page on that game.
  * Drawn as a sheet of washi centred on the world (§9.1, « Sauvegarde »).
  */
@@ -212,6 +214,14 @@ export class SaveMenuScene extends Phaser.Scene {
         }
         return;
       }
+      case 'settings':
+        // Asleep, not stopped: the world waits for this menu's end, and it comes back as it was.
+        this.scene
+          .get(SETTINGS_SCENE)
+          .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.wake());
+        this.scene.launch(SETTINGS_SCENE);
+        this.scene.sleep();
+        return;
       case 'export':
         this.run(() => this.exportFile());
         return;

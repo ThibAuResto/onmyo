@@ -319,6 +319,7 @@
     "newer": "jeu plus récent",
     "creatures_one": "{{count}} créature",
     "creatures_other": "{{count}} créatures",
+    "settings": "Réglages",
     "export": "Exporter",
     "import": "Importer",
     "erase": "Supprimer",
@@ -336,6 +337,24 @@
     "importConfirm": "Remplacer cette partie ? Valide encore.",
     "eraseConfirm": "Supprimer cette partie ? Valide encore.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?"
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "textSize": "Taille du texte",
+    "size": {
+      "normal": "Normale",
+      "large": "Grande",
+      "full": "Déjà au maximum"
+    },
+    "music": "Musique",
+    "muted": "Coupée",
+    "volume": "{{percent}} %",
+    "close": "Fermer",
+    "locale": {
+      "fr": "Français",
+      "en": "English"
+    }
   },
   "duel": {
     "accept": "J'accepte.",
