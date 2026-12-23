@@ -4,6 +4,28 @@ import { breath, choicePanel, dialogueBand } from './dialogueBand';
 
 const UI = { width: 640, height: 360 };
 
+describe('a speaker with a portrait (#42)', () => {
+  const ui = { width: 480, height: 270 };
+  const bare = dialogueBand(ui, 60);
+  const layout = dialogueBand(ui, 60, 38);
+
+  it('frames it on the left of the band, its foot on the top border', () => {
+    expect(bare.portrait).toBeNull();
+    const { frame, image } = layout.portrait ?? { frame: bare.band, image: bare.band };
+    expect(frame.x).toBe(layout.band.x);
+    expect(frame.y + frame.height).toBe(layout.band.y + 1);
+    expect(frame.y).toBeGreaterThan(0);
+    expect(image).toEqual({ x: frame.x + 3, y: frame.y + 3, width: 38, height: 38 });
+    expect(frame.width).toBe(44);
+  });
+
+  it('moves the name tab clear of it, and nothing else', () => {
+    const frame = layout.portrait?.frame ?? bare.band;
+    expect(layout.name.x).toBeGreaterThan(frame.x + frame.width);
+    expect({ ...layout, name: bare.name, portrait: null }).toEqual(bare);
+  });
+});
+
 describe('choicePanel', () => {
   const band = dialogueBand(UI, 60);
   const { rowHeight, padX, padY, cursor, cursorGap } = DIALOGUE_BAND.choices;

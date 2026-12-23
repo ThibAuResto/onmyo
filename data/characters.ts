@@ -30,6 +30,36 @@ export const RIVAL = {
   tint: 0xb7c4ff,
 } as const satisfies { name: string; sheet: SheetKey; tint: number };
 
+/** Portraits shown in dialogues (Ninja Adventure, provisional art), `PORTRAIT_SIZE` px square. */
+export const PORTRAIT_FILES = {
+  'portrait-boy': 'assets/ninja/portraits/boy.png',
+  'portrait-master': 'assets/ninja/portraits/master.png',
+  'portrait-kappa': 'assets/ninja/portraits/kappa.png',
+  'portrait-bamboo': 'assets/ninja/portraits/bamboo.png',
+} as const;
+
+export const PORTRAIT_SIZE = 38;
+
+export interface PortraitDef {
+  readonly texture: keyof typeof PORTRAIT_FILES;
+  readonly tint?: number;
+}
+
+/**
+ * Each speaker's portrait, by the text key of their name; null for one who has
+ * none yet. A speaker left out is no one's face: a place, the omikuji.
+ */
+export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = {
+  'npc.sensei.name': { texture: 'portrait-master' },
+  'npc.priest.name': { texture: 'portrait-master' },
+  'npc.caretaker.name': { texture: 'portrait-master' },
+  [RIVAL.name]: { texture: 'portrait-boy', tint: RIVAL.tint },
+  // The fox's sheet does not come from the pack, which has no portrait of it.
+  'npc.guardian.ardemont': null,
+  'npc.guardian.sagemer': { texture: 'portrait-kappa' },
+  'npc.guardian.sylvegarde': { texture: 'portrait-bamboo' },
+};
+
 export function isSheetKey(value: string): value is SheetKey {
   return Object.hasOwn(SHEETS, value);
 }

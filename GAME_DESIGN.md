@@ -275,6 +275,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 **Dialogue : bande d'ofuda**
 - Une bande en bas de l'écran, sur toute la largeur : à 20 px des côtés et 16 px du bas, haute de 84 px.
 - À gauche, une colonne de 28 px à l'accent, avec la lune en haut.
+- Le **portrait** de l'orateur (#42), carré de 38 px dans un cadre de papier, est posé sur le coin gauche de la bande ; l'onglet du nom se place à sa droite. Un personnage sans portrait garde l'onglet seul. Ceux du pack sont provisoires.
 - Le nom de l'orateur est dans un onglet de papier qui déborde au-dessus de la bande, en Shippori Mincho.
 - Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
 
