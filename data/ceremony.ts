@@ -99,6 +99,14 @@ export const CEREMONY = {
   /** Where the cut lands: the dormitory (the house for now, #112), the next morning. */
   next: { zone: 'house', spawn: 'entrance', hour: 7 },
   fadeMs: 600,
+  /**
+   * The shrine's NPCs once the player has a house (#191): who has left, and
+   * what those who stay say for the rest of the year.
+   */
+  afterwards: {
+    gone: ['spirit', 'student', 'guardian-ardemont', 'guardian-sagemer', 'guardian-sylvegarde'],
+    says: { priest: 'priestLater' },
+  },
   /** How long a young takes to step out from behind its guardian, in ms. */
   stepOutMs: 450,
 } as const satisfies {
@@ -120,6 +128,7 @@ export const CEREMONY = {
   tints: Record<string, number>;
   next: { zone: ZoneKey; spawn: string; hour: number };
   fadeMs: number;
+  afterwards: { gone: readonly string[]; says: Readonly<Record<string, DialogueId>> };
   stepOutMs: number;
 };
 

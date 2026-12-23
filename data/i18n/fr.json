@@ -31,6 +31,9 @@
     "priest": {
       "1": "Le chemin mène aux gardiens. Va."
     },
+    "priestLater": {
+      "1": "Les gardiens veillent ailleurs, cette nuit. Reviens quand tu veux."
+    },
     "priestAdvice": {
       "1": "Le papier conseille, le pas décide.",
       "2": "Va vers le gardien de ton choix."

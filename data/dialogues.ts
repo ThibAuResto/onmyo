@@ -25,6 +25,8 @@ export const DIALOGUES = {
   },
   priestWelcome: { speaker: 'npc.priest.name', lines: lines('priestWelcome', 2) },
   priest: { speaker: 'npc.priest.name', lines: lines('priest', 1) },
+  /** The rest of the year, once the ceremony is over (#191). */
+  priestLater: { speaker: 'npc.priest.name', lines: lines('priestLater', 1) },
   priestAdvice: { speaker: 'npc.priest.name', lines: lines('priestAdvice', 2) },
   // The three acts: each answer gives a point to a house (data/ceremony.ts), in this order.
   actLanterns: {

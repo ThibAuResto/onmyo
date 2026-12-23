@@ -18,6 +18,7 @@ import {
   type ZoneDef,
   type ZoneKey,
 } from '../../data/maps/zones';
+import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
 import { lightAt, type DayClock } from '../core/lighting/dayCycle';
 import { haloAround, parseGlows } from '../core/lighting/glows';
@@ -301,6 +302,10 @@ export class WorldScene extends Phaser.Scene {
     // A challenger needs a shiki to face: before the ceremony, they are not there yet.
     if (progress.shiki === null) {
       this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name) === null);
+    }
+    // The ceremony over, its attendants leave the shrine or say something else (#191).
+    if (zone === CEREMONY.zone && progress.house !== null) {
+      this.npcs = attendantsAfter(this.npcs, CEREMONY.afterwards);
     }
     // The climax's creature waits for both spells, learned at the first lesson, and only once.
     this.npcs = this.npcs.filter((npc) => {
