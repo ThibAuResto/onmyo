@@ -20,7 +20,7 @@ import {
 } from '../../data/maps/zones';
 import type { ActionReader } from '../core/input/actions';
 import { lightAt, type DayClock } from '../core/lighting/dayCycle';
-import { haloAround, parseGlows } from '../core/lighting/glows';
+import { haloAround, parseGlows, tileLayersUnder } from '../core/lighting/glows';
 import { parseLanterns, type Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
@@ -84,8 +84,6 @@ const WALK_FPS = 8;
  * normal maps (flat ground): a higher light spreads a wider, softer pool.
  */
 const LANTERN_HEIGHT = 0.5;
-/** Lit windows draw over the tile layers (depth 0), under every walker (depth = y). */
-const GLOW_DEPTH = 1;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
@@ -336,7 +334,7 @@ export class WorldScene extends Phaser.Scene {
       this.shiki,
       this.player,
     ];
-    this.setUpLighting(map, lit);
+    this.setUpLighting(map, layers, lit);
     for (const wild of this.wilds) {
       if (progressOf(this).wilds.of(zone, wild.name) !== null) this.showHint(wild);
     }
@@ -385,6 +383,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private setUpLighting(
     map: Phaser.Tilemaps.Tilemap,
+    layers: readonly Phaser.GameObjects.GameObject[],
     lit: readonly { setLighting(enable: boolean): unknown }[],
   ): void {
     if (!ZONES[this.entry.zone].outdoors) {
@@ -407,7 +406,11 @@ export class WorldScene extends Phaser.Scene {
       ),
     }));
     // No setLighting: the panes keep their own colour whatever the ambient.
-    this.glows = this.add.graphics().setDepth(GLOW_DEPTH);
+    this.glows = this.add.graphics();
+    // Among the tile layers (all at depth 0), where Tiled has the `windows` layer:
+    // whatever a map draws above it hides the panes (#68). Walkers (depth = y) stay above.
+    const under = layers[tileLayersUnder(this.tiledLayers(), 'windows') - 1];
+    if (under !== undefined) this.children.moveAbove(this.glows, under);
     const panes = parseGlows(objectsOf(map, 'windows'));
     for (const { x, y, ring } of haloAround(panes, WINDOW_HALO_ALPHAS.length)) {
       this.glows.fillStyle(WINDOW_GLOW, WINDOW_HALO_ALPHAS[ring - 1]).fillRect(x, y, 1, 1);
@@ -415,6 +418,14 @@ export class WorldScene extends Phaser.Scene {
     this.glows.fillStyle(WINDOW_GLOW);
     for (const { x, y, width, height } of panes) this.glows.fillRect(x, y, width, height);
     this.applyDaylight();
+  }
+
+  /** The zone's layers as Tiled wrote them: Phaser sorts them by kind and loses their order. */
+  private tiledLayers(): readonly unknown[] {
+    const file = this.cache.tilemap.get(mapKey(this.entry.zone)) as {
+      data?: { layers?: unknown[] };
+    } | null;
+    return file?.data?.layers ?? [];
   }
 
   /** Ambient colour and lantern brightness for the clock's hour. */
