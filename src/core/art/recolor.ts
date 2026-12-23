@@ -1,3 +1,4 @@
+import type { Look, Outfit } from '../../../data/player';
 import { parseHex, type Bitmap } from './pixels';
 
 /** Colours to change, from and to. */
@@ -10,6 +11,37 @@ export const REN_COLORS: Recolor = {
   '#548789': '#8c1c13',
   '#51614e': '#5a1410',
 };
+
+/** The outfits, light then dark, in the palette's colours. */
+const OUTFIT_COLORS: Readonly<Record<Outfit, readonly [string, string]>> = {
+  sea: ['#5fa8c8', '#2d6f8e'],
+  moss: ['#8cbf5f', '#4f8a4b'],
+  gold: ['#f6d77a', '#e0b04a'],
+};
+
+/** The sheet of the pack (CC0) each silhouette of the player comes from. */
+export const LOOK_SOURCES = {
+  short: 'boy.png',
+  long: 'princess.png',
+  curly: 'villager2.png',
+} as const satisfies Record<Look, string>;
+
+/** The colours of a silhouette in an outfit. Nobody else on the island wears them. */
+export function playerColors(look: Look, outfit: Outfit): Recolor {
+  const [light, dark] = OUTFIT_COLORS[outfit];
+  if (look === 'short') return { '#548789': light, '#51614e': dark, '#2e3939': dark };
+  if (look === 'long') {
+    return {
+      '#3b3643': '#6b4226',
+      '#4e484a': '#9c6b3f',
+      '#f1c471': light,
+      '#abc2bc': light,
+      '#d78b4a': dark,
+      '#8d977f': dark,
+    };
+  }
+  return { '#d14b34': '#9c6b3f', '#8f3e56': '#6b4226', '#548789': light, '#4a5270': dark };
+}
 
 /** The same image with some colours changed for others; the rest stays as it was. */
 export function recolor(image: Bitmap, colors: Recolor): Bitmap {

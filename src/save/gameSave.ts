@@ -14,6 +14,8 @@ import {
   type SaveData,
 } from '../core/save/saveFormat';
 import { isBeatId, type BeatId } from '../../data/story';
+import { DEFAULT_AVATAR } from '../../data/player';
+import { avatarOf } from '../core/ui/avatar';
 import { firstOf } from '../core/combat/team';
 import type { Progress } from '../progress/installProgress';
 
@@ -31,6 +33,7 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId,
   isDuel: isDuelId,
   isClimax: isClimaxId,
   isBeat: isBeatId,
+  isAvatar: (value) => avatarOf(value) !== null,
   teamBonds: TEAM_SIZE - 1,
   migrations: {
     // Version 1 came before the ceremony: those games were played with Kawaro, of Sagemer.
@@ -61,6 +64,8 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId,
       version: 10,
       team: firstOf(Array.isArray(old['bonds']) ? old['bonds'].length : 0, TEAM_SIZE),
     }),
+    // Version 10 came before the player's character (#220): everyone looked the same.
+    10: (old) => ({ ...old, version: 11, avatar: DEFAULT_AVATAR }),
   },
 };
 
@@ -94,7 +99,7 @@ export function gameSaveFromFile(text: string): GameSave {
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
  * house and the shiki, the duels won, the spells known, the hurt wild creatures,
- * the school year, the climaxes ended, the wild creatures captured, the beats of the story, the team.
+ * the school year, the climaxes ended, the wild creatures captured, the beats of the story, the team, the player's character.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
   const { bonds, house, shiki, duels, spells, year, climaxes } = progress;
@@ -112,6 +117,7 @@ export function snapshotGame(progress: Progress, place: GamePlace, now: Date): G
       captured: progress.capturedWilds,
       beats: progress.beats,
       team: progress.team,
+      avatar: progress.avatar,
     },
     place,
     now,

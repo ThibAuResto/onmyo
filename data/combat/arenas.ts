@@ -65,6 +65,12 @@ export const ARENAS = {
   },
 } as const satisfies Record<string, ArenaDef>;
 
+/** The title screen: the shrine again, its moon rising through the gate, under the game's name. */
+export const TITLE_ARENA: ArenaDef = {
+  ...ARENAS.shrine,
+  moon: { ...NIGHT.moon, y: 0.72 },
+};
+
 export type ArenaId = keyof typeof ARENAS;
 
 /** Hours the night's arena shows at: from the first, round midnight, to the second. */

@@ -4,18 +4,19 @@ import { FONTS, TEAM_PANEL } from '../../../data/ui/washi';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { UI_REFERENCE } from '../scale';
+import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { measureText } from '../text/textLayout';
 import { moveIn, teamLayout, windowTop } from './teamPanel';
 
 describe('the team panel (#219)', () => {
-  const at = teamLayout(UI_REFERENCE);
+  const ui = narrowestUi(BASE, UI_REFERENCE);
+  const at = teamLayout(ui);
 
   it('fits the smallest interface, with a row for each of the team', () => {
     expect(at.panel.x).toBeGreaterThanOrEqual(0);
     expect(at.panel.y).toBeGreaterThanOrEqual(0);
-    expect(at.panel.y + at.panel.height).toBeLessThanOrEqual(UI_REFERENCE.height);
+    expect(at.panel.y + at.panel.height).toBeLessThanOrEqual(ui.height);
     expect(at.rows.team).toHaveLength(TEAM_SIZE);
     const last = at.rows.garden.at(-1);
     expect((last?.rect.y ?? 0) + (last?.rect.height ?? 0)).toBeLessThan(at.footLine.y);

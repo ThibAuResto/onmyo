@@ -6,9 +6,9 @@ import type { Bond, CaptureMethod, StoryEnding } from '../combat/model';
  * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115),
  * version 6 the school year (#118), version 7 the story encounters ended (#188),
  * version 8 the captured wild creatures (#174), version 9 the beats of the story (#220),
- * version 10 the team picked among the bonds (#219).
+ * version 10 the team picked among the bonds (#219), version 11 the player's name and look (#220).
  */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
 export const LAST_YEAR = 7;
@@ -34,10 +34,19 @@ export interface SaveCatalog<
   isDuel(value: string): value is Duel;
   isClimax(value: string): value is Climax;
   isBeat(value: string): value is Beat;
+  /** A name and a look the game can show. */
+  isAvatar(value: SavedAvatar): boolean;
   /** How many bonds a team holds, beside the shiki. */
   readonly teamBonds: number;
   /** How each older version comes up to this one: the game knows what an old save lacks. */
   readonly migrations: Migrations;
+}
+
+/** The player's own character: its name, its silhouette, its outfit. */
+export interface SavedAvatar {
+  readonly name: string;
+  readonly look: string;
+  readonly outfit: string;
 }
 
 /** Where the player comes back: a zone and the spawn point they entered it by. */
@@ -111,6 +120,7 @@ export interface SaveData<
   readonly beats: readonly Beat[];
   /** The bonds in the team, by their place in `bonds`; the shiki is always there, and not listed. */
   readonly team: readonly number[];
+  readonly avatar: SavedAvatar;
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -135,6 +145,7 @@ export interface SavedState<
   /** The moments of the story lived that nothing else tells, each once, in order (#220). */
   readonly beats: readonly Beat[];
   readonly team: readonly number[];
+  readonly avatar: SavedAvatar;
 }
 
 /** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
@@ -189,6 +200,7 @@ export function snapshot<
     captured: state.captured.map((wild) => ({ ...wild })),
     beats: [...state.beats],
     team: [...state.team],
+    avatar: { ...state.avatar },
   };
 }
 
@@ -251,6 +263,7 @@ export function parseSave<
     captured,
     beats,
     team,
+    avatar,
   } = save;
   if (typeof year !== 'number' || !Number.isInteger(year) || year < 1 || year > LAST_YEAR) {
     throw new SaveError(`A save has a school year, 1 to ${LAST_YEAR}`);
@@ -281,7 +294,23 @@ export function parseSave<
     captured: parseCaptured(captured, catalog),
     beats: parseBeats(beats, catalog),
     team: parseTeam(team, bonds.length, catalog.teamBonds),
+    avatar: parseAvatar(avatar, catalog),
   };
+}
+
+/** The player's character: a name and a look the game knows. */
+function parseAvatar(
+  raw: unknown,
+  catalog: Pick<SaveCatalog<string, string>, 'isAvatar'>,
+): SavedAvatar {
+  if (!isRecord(raw)) throw new SaveError('A save has a player');
+  const { name, look, outfit } = raw;
+  if (typeof name !== 'string' || typeof look !== 'string' || typeof outfit !== 'string') {
+    throw new SaveError('A player has a name, a look and an outfit');
+  }
+  const avatar = { name, look, outfit };
+  if (!catalog.isAvatar(avatar)) throw new SaveError('A player has a known name and look');
+  return avatar;
 }
 
 /**

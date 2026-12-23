@@ -389,7 +389,8 @@ export class SaveMenuScene extends Phaser.Scene {
     if (view === undefined) return { text: '', color: INK };
     if (view.fault !== null) return { text: t.t(FAULT_DETAILS[view.fault]), color: DAMAGED };
     if (view.save === null) return { text: t.t('save.empty'), color: STONE };
-    return { text: t.t('save.creatures', { count: view.save.bonds.length }), color: INK };
+    const creatures = t.t('save.creatures', { count: view.save.bonds.length });
+    return { text: t.t('save.detail', { name: view.save.avatar.name, creatures }), color: INK };
   }
 }
 

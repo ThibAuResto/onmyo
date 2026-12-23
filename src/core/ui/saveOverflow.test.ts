@@ -1,3 +1,4 @@
+import { NAME_MAX } from '../../../data/player';
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../../data/i18n/texts';
 import { SAVE_PANEL, type WashiFont } from '../../../data/ui/washi';
@@ -55,7 +56,12 @@ describe('the save menu holds every text', () => {
         t.t('save.empty'),
         t.t('save.damaged'),
         t.t('save.newer'),
-        ...CREATURE_COUNTS.map((count) => t.t('save.creatures', { count })),
+        ...CREATURE_COUNTS.map((count) =>
+          t.t('save.detail', {
+            name: 'M'.repeat(NAME_MAX),
+            creatures: t.t('save.creatures', { count }),
+          }),
+        ),
       ];
       for (const text of details)
         expectOneLine(text, detail.font, detail.size, slots[0]?.detail.width);

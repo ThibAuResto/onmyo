@@ -130,6 +130,7 @@ describe('Progress climaxes (#188)', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: { name: 'Haru', look: 'short', outfit: 'sea' },
     });
     expect(progress.endingOf('year1')).toBe('soothed');
   });

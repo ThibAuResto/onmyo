@@ -13,6 +13,8 @@ import {
   type SaveData,
 } from './saveFormat';
 
+const AVATAR = { name: 'Haru', look: 'short', outfit: 'sea' } as const;
+
 type Zone = 'field' | 'hut';
 type Species = 'fox' | 'owl';
 type House = 'den' | 'nest';
@@ -32,6 +34,7 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
   shikiOf: (house) => SHIKI[house],
   isDuel: (value): value is Duel => value === 'elder' || value === 'twin',
   isClimax: (value): value is Climax => value === 'moonlit',
+  isAvatar: (value) => value.look === 'short',
   teamBonds: 2,
   isBeat: (value): value is Beat => value === 'dusk' || value === 'dawn',
   migrations: {
@@ -53,6 +56,7 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
     8: (old) => ({ ...old, version: 9, beats: [] }),
     // Version 9 had no team.
     9: (old) => ({ ...old, version: 10, team: [] }),
+    10: (old) => ({ ...old, version: 11, avatar: AVATAR }),
   },
 };
 
@@ -93,6 +97,7 @@ const STATE = {
   captured: [CAUGHT],
   beats: ['dusk'],
   team: [2, 0],
+  avatar: AVATAR,
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
@@ -111,6 +116,7 @@ const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
   captured: [CAUGHT],
   beats: ['dusk'],
   team: [2, 0],
+  avatar: AVATAR,
 };
 
 describe('snapshot', () => {
@@ -133,6 +139,7 @@ describe('snapshot', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
@@ -234,6 +241,7 @@ describe('parseSave', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     });
   });
 
@@ -250,6 +258,7 @@ describe('parseSave', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     });
   });
 
@@ -265,6 +274,7 @@ describe('parseSave', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     });
   });
 
@@ -279,6 +289,7 @@ describe('parseSave', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     });
   });
 
@@ -292,6 +303,7 @@ describe('parseSave', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     });
   });
 
@@ -304,13 +316,20 @@ describe('parseSave', () => {
       captured: [],
       beats: [],
       team: [],
+      avatar: AVATAR,
     });
   });
 
   it('brings a version 7 save up: it kept no captured wild creature (#174)', () => {
     const v7: Record<string, unknown> = { ...VALID, version: 7 };
     delete v7['captured'];
-    expect(parseSave(v7, CATALOG)).toEqual({ ...VALID, captured: [], beats: [], team: [] });
+    expect(parseSave(v7, CATALOG)).toEqual({
+      ...VALID,
+      captured: [],
+      beats: [],
+      team: [],
+      avatar: AVATAR,
+    });
   });
 
   it('drops a captured wild creature of a zone the game no longer has, rather than the save', () => {
@@ -368,5 +387,12 @@ describe('the team (#219)', () => {
       expect(() => parseSave({ ...VALID, team }, CATALOG), JSON.stringify(team)).toThrow(SaveError);
     }
     expect(parseSave({ ...VALID, team: [1] }, CATALOG).team).toEqual([1]);
+  });
+
+  it('keeps the player’s character, and refuses one the game does not know', () => {
+    expect(parseSave(VALID, CATALOG).avatar).toEqual(AVATAR);
+    for (const avatar of [undefined, null, {}, { ...AVATAR, name: 3 }, { ...AVATAR, look: 'x' }]) {
+      expect(() => parseSave({ ...VALID, avatar }, CATALOG)).toThrow(SaveError);
+    }
   });
 });

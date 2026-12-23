@@ -10,6 +10,7 @@ import { PromptScene } from './scenes/PromptScene';
 import { SaveMenuScene } from './scenes/SaveMenuScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { TeamScene } from './scenes/TeamScene';
+import { TitleScene } from './scenes/TitleScene';
 import { WorldScene } from './scenes/WorldScene';
 
 /**
@@ -41,7 +42,9 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
     // Later in the list draws on top: the key help, the dialogue box, the fight, the save menu,
     // the settings and the year's time skip over the world.
     // MusicScene draws nothing; it starts on its own and plays through every zone.
+    // The first one starts the game: the title.
     scene: [
+      TitleScene,
       WorldScene,
       PromptScene,
       DialogueScene,

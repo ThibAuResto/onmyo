@@ -38,7 +38,7 @@
   },
   "dialogue": {
     "sensei": {
-      "1": "Ah, te voilà enfin. Bienvenue sur l'île, petit.",
+      "1": "Ah, te voilà enfin. Bienvenue sur l'île, {{player}}.",
       "2": "Ton shiki te suit déjà partout. C'est bon signe : il te fait confiance.",
       "3": "Prends soin de lui, et il prendra soin de toi. Va, maintenant !"
     },
@@ -146,7 +146,7 @@
       "1": "Ce n'est pas encore ça. Reprends ton souffle, et reviens quand tu veux."
     },
     "examPassed": {
-      "1": "Bien joué ! Elle a assez travaillé pour aujourd'hui, je la reprends.",
+      "1": "Bien joué, {{player}} ! Elle a assez travaillé pour aujourd'hui, je la reprends.",
       "2": "Examen réussi. Ce soir, c'est la fête de fin d'année !"
     },
     "examDone": {
@@ -184,7 +184,7 @@
       "2": "Et pas de shiki sous la couette ! Le dernier y a mis le feu."
     },
     "nao": {
-      "1": "On partage la chambre ! Moi, c'est Nao.",
+      "1": "{{player}}, c'est ça ? On partage la chambre ! Moi, c'est Nao.",
       "2": "Tu as vu Ren ? Il s'entraîne déjà près de la route. Il ne dort donc jamais ?"
     },
     "ume": {
@@ -229,7 +229,7 @@
       "1": "Alors laisse-moi faire. Je ne bouge pas d'ici."
     },
     "rivalNightWon": {
-      "1": "... D'accord. J'avais tort. On y va ensemble.",
+      "1": "... D'accord, {{player}}. J'avais tort. On y va ensemble.",
       "2": "Trop tard. La lune se couche, et les traces s'effacent. Il reviendra à la prochaine pleine lune."
     },
     "rivalNightLost": {
@@ -517,7 +517,8 @@
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
     "eraseConfirm": "Supprimer cette partie ? Valide encore.",
-    "leaveConfirm": "Partie non sauvegardée. La quitter ?"
+    "leaveConfirm": "Partie non sauvegardée. La quitter ?",
+    "detail": "{{name}} : {{creatures}}"
   },
   "settings": {
     "title": "Réglages",
@@ -640,6 +641,34 @@
       "shiki": "Ton shiki",
       "tame": "Apprivoisée",
       "bind": "Liée"
+    }
+  },
+  "title": {
+    "name": "Onmyo",
+    "begin": "Nouvelle partie",
+    "continue": "Continuer",
+    "settings": "Réglages",
+    "saved": "{{name}}, année {{year}}"
+  },
+  "avatar": {
+    "title": "Avant d'embarquer",
+    "name": "Nom",
+    "look": "Allure",
+    "outfit": "Tenue",
+    "begin": "Partir pour l'île",
+    "help": "Haut, bas : choisir. Gauche, droite : changer.",
+    "helpName": "Confirmer : écrire la lettre. Annuler : effacer.",
+    "erase": "Effacer",
+    "done": "Terminé",
+    "looks": {
+      "short": "Cheveux courts",
+      "long": "Cheveux longs",
+      "curly": "Cheveux bouclés"
+    },
+    "outfits": {
+      "sea": "Bleu de mer",
+      "moss": "Vert mousse",
+      "gold": "Or de lune"
     }
   }
 }

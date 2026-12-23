@@ -103,6 +103,7 @@ import {
 } from './DialogueScene';
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
+import { playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { drawHandLantern, drawSpot, HAND } from './storyArt';
@@ -134,8 +135,6 @@ const ABOVE_LAYER = 'above';
 /** In front of every sprite: theirs is their y, so below any map's height. */
 const ABOVE_DEPTH = 1_000_000;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
-
-const PLAYER_SHEET: SheetKey = 'boy';
 
 /** Ninja Adventure character sheets: one column per direction, walk cycle down rows 0–3. */
 const SHEET_COLUMNS = 4;
@@ -210,6 +209,7 @@ export class WorldScene extends Phaser.Scene {
   /** Lit window panes: not lit by the scene, they shine by themselves at night. */
   private glows: Phaser.GameObjects.Graphics | null = null;
   /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
+  private playerSheet!: SheetKey;
   private shikiSheet: SheetKey | null = null;
   /** On the shrine, before the player has a house: the ceremony that plays there. */
   private ceremony: ShrineCeremony | null = null;
@@ -385,6 +385,7 @@ export class WorldScene extends Phaser.Scene {
       if (!BATTLE_ONLY_SHEETS.has(key)) this.createWalkAnimations(key);
     }
     const progress = progressOf(this);
+    this.playerSheet = playerSheet(progress.avatar);
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
     // A challenger needs a shiki to face: before the ceremony, they are not there yet.
     if (progress.shiki === null) {
@@ -420,11 +421,11 @@ export class WorldScene extends Phaser.Scene {
       sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
       this.wildSprites.set(wild.name, sprite);
     }
-    this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? PLAYER_SHEET, SHEET_COLUMN.down);
+    this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? this.playerSheet, SHEET_COLUMN.down);
     this.shiki.setVisible(this.shikiSheet !== null);
-    this.player = this.add.sprite(0, 0, PLAYER_SHEET, SHEET_COLUMN.down);
+    this.player = this.add.sprite(0, 0, this.playerSheet, SHEET_COLUMN.down);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
-    this.show(this.player, PLAYER_SHEET, this.mover);
+    this.show(this.player, this.playerSheet, this.mover);
 
     const lit = [
       ...layers,
@@ -464,8 +465,9 @@ export class WorldScene extends Phaser.Scene {
     // One for the whole game: it stays up from zone to zone.
     if (!this.scene.isActive(PROMPT_SCENE)) this.scene.launch(PROMPT_SCENE);
 
+    // Out of the title's dark, or through a door.
+    camera.fadeIn(FADE_MS);
     if (viaDoor) {
-      camera.fadeIn(FADE_MS);
       emitZoneChange(this.game, { zone, spawn: spawnName });
     }
 
@@ -500,7 +502,7 @@ export class WorldScene extends Phaser.Scene {
     prompts.show(this.promptNow());
     prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
-    this.show(this.player, PLAYER_SHEET, this.mover);
+    this.show(this.player, this.playerSheet, this.mover);
     this.applyDaylight();
     // A creature back to full HP gives no more hint.
     const hurt = progressOf(this).wilds;

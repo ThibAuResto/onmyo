@@ -36,6 +36,7 @@ const FILES: Record<string, string> = {
   'sorcerer.png': 'Actor/Character/SorcererBlack/SpriteSheet.png',
   'villager3.png': 'Actor/Character/Villager3/SpriteSheet.png',
   'villager4.png': 'Actor/Character/Villager4/SpriteSheet.png',
+  'villager2.png': 'Actor/Character/Villager2/SpriteSheet.png',
   'monk.png': 'Actor/Character/Monk/SpriteSheet.png',
   'portraits/boy.png': 'Actor/Character/Boy/Faceset.png',
   'portraits/master.png': 'Actor/Character/Master/Faceset.png',
