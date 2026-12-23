@@ -2,19 +2,22 @@
  * Copies the few Ninja Adventure files the game uses from the raw pack
  * (assets-src/, not in git) into public/assets/ninja/.
  * PNG heights are trimmed down to a multiple of 16 so every tileset is whole tiles
- * (UI images excepted).
+ * (UI images excepted), then drawn twice as large: the game's grid is 32 px (ADR 0010).
  *
  * Usage: bun run assets:ninja
  * The pack is CC0 (Pixel-boy & AAA); its license travels with the files.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { trimPngHeight } from './png';
+import { resizeNearest } from '../src/core/art/pixels';
+import { decodePng, encodePng, trimPngHeight } from './png';
 
 /** The pack, unzipped with its top folder flattened: Actor/, Backgrounds/, Ui/… right here. */
 const PACK = 'assets-src/ninja-adventure';
 const OUT = 'public/assets/ninja';
+/** The pack's own tile, and how many times larger the game draws it. */
 const TILE = 16;
+const SCALE = 2;
 
 /** Destination (under OUT) → source (under PACK). */
 const FILES: Record<string, string> = {
@@ -47,7 +50,8 @@ for (const [dest, src] of Object.entries(FILES)) {
   mkdirSync(dirname(to), { recursive: true });
   if (to.endsWith('.png')) {
     const { png, trimmed } = trimPngHeight(readFileSync(from), TILE);
-    writeFileSync(to, png);
+    const image = decodePng(png);
+    writeFileSync(to, encodePng(resizeNearest(image, image.width * SCALE, image.height * SCALE)));
     console.log(`${src} → ${to}${trimmed ? ` (trimmed ${trimmed} px)` : ''}`);
   } else if (to.endsWith('.txt')) {
     // The pack ships CRLF text; write LF so git (eol=lf) sees no change.

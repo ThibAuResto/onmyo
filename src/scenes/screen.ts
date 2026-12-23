@@ -1,7 +1,14 @@
 import Phaser from 'phaser';
-import { BASE, screenLayout, UI_REFERENCE, type ScreenLayout } from '../core/scale';
+import {
+  BASE,
+  screenLayout,
+  snapToArt,
+  TILE,
+  UI_REFERENCE,
+  type ScreenLayout,
+} from '../core/scale';
 
-export { BASE, UI_REFERENCE };
+export { BASE, snapToArt, TILE, UI_REFERENCE };
 
 /** Where the world and the interface sit on this game's canvas. */
 export function layoutOf(scene: Phaser.Scene): ScreenLayout {

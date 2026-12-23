@@ -1,6 +1,7 @@
 # ADR 0005 — Canvas natif : le monde et l'interface ont chacun leur zoom
 - **Date** : 2026-11-17
 - **Statut** : accepté
+- **Amendé par** l'[ADR 0010](0010-grid-32.md) : base 640×360, zoom du monde par demi-pas
 - **Remplace** la ligne « résolution de base » de l'ADR 0002 (le reste de 0002 tient)
 
 ## Contexte

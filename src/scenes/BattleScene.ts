@@ -74,7 +74,7 @@ import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
-import { BASE, fitUiCamera, fitWorldCamera, onScreenResize } from './screen';
+import { BASE, fitUiCamera, fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import {
   centred,
   cssColor,
@@ -129,7 +129,6 @@ export interface BattleEnd {
   readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | StoryEnding;
 }
 
-const TILE = 16;
 /** Creatures drawn 3× their sheet size: a whole number keeps pixels square. */
 const CREATURE_SCALE = 3;
 const CREATURE_SIZE = TILE * CREATURE_SCALE;
@@ -146,7 +145,7 @@ const HP_PER_SECOND = 30;
 const BOUND_TINT = 0x5a4a7a;
 
 /** The arena, in world pixels: sky over grass, a shadow under each creature. */
-const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 56, h: 12 } };
+const ARENA = { sky: 0xa7d08a, ground: 0x77a85f, shadow: 0x4f7a43, shadowSize: { w: 112, h: 24 } };
 /** Text colours. */
 const STONE = cssColor(WASHI_COLORS.stone);
 
@@ -426,20 +425,20 @@ export class BattleScene extends Phaser.Scene {
     this.relayout();
     const { wild, player, lunge, groundTop } = this.layout;
     const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
-      x: Math.round(at.x / perWorld),
-      y: Math.round(at.feet / perWorld - CREATURE_SIZE / 2),
+      x: snapToArt(at.x / perWorld),
+      y: snapToArt(at.feet / perWorld - CREATURE_SIZE / 2),
     });
     this.homes = { foe: home(wild), player: home(player), lunge: home(lunge) };
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
 
     const g = this.arena.clear();
-    const ground = Math.round(groundTop / perWorld);
+    const ground = snapToArt(groundTop / perWorld);
     g.fillStyle(ARENA.sky).fillRect(0, 0, BASE.width, ground);
     g.fillStyle(ARENA.ground).fillRect(0, ground, BASE.width, BASE.height - ground);
     g.fillStyle(ARENA.shadow);
     for (const at of [this.homes.foe, this.homes.player]) {
-      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 2, ARENA.shadowSize.w, ARENA.shadowSize.h);
+      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, ARENA.shadowSize.w, ARENA.shadowSize.h);
     }
     this.wrapped = { text: '', width: 0 };
   }
@@ -946,8 +945,8 @@ export class BattleScene extends Phaser.Scene {
     const k = Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
     const { foe, lunge } = this.homes;
     this.foeSprite.setPosition(
-      Math.round(foe.x + (lunge.x - foe.x) * k),
-      Math.round(foe.y + (lunge.y - foe.y) * k),
+      snapToArt(foe.x + (lunge.x - foe.x) * k),
+      snapToArt(foe.y + (lunge.y - foe.y) * k),
     );
   }
 
@@ -962,11 +961,11 @@ export class BattleScene extends Phaser.Scene {
     const rest = sprite.x;
     const tween = this.tweens.addCounter({
       from: 0,
-      to: 3,
+      to: 6,
       duration: 40,
       yoyo: true,
       repeat: 2,
-      onUpdate: (counter) => sprite.setX(rest + Math.round(counter.getValue() ?? 0)),
+      onUpdate: (counter) => sprite.setX(rest + snapToArt(counter.getValue() ?? 0)),
       onComplete: () => {
         sprite.setX(rest);
         this.shakes.delete(sprite);

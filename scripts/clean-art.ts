@@ -121,5 +121,9 @@ console.log(`${COMPARE_32}: creature at 32×32, majority`);
 // walk cycle down the rows). We only have a front view, so it fills every cell.
 const sheet = createBitmap(TILE * 4, TILE * 4);
 for (let i = 0; i < 16; i++) blit(sheet, creature, (i % 4) * TILE, Math.floor(i / 4) * TILE);
-writeFileSync(join(OUT, 'fox.png'), encodePng(sheet));
+// Twice as large: the game's grid is 32 px (ADR 0010).
+writeFileSync(
+  join(OUT, 'fox.png'),
+  encodePng(resizeNearest(sheet, sheet.width * 2, sheet.height * 2)),
+);
 console.log(`${OUT}/fox.png (${CHOSEN.creature})`);

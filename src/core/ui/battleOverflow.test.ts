@@ -27,13 +27,13 @@ import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
 const ui = narrowestUi(BASE, UI_REFERENCE);
 const layout = battleLayout(ui, {
   trust: true,
-  creatureSize: (48 * ui.width) / BASE.width,
+  creatureSize: (96 * ui.width) / BASE.width,
   spells: 2,
 });
 /** Messages and gestures show in the shorter band. */
 const short = battleLayout(ui, {
   trust: true,
-  creatureSize: (48 * ui.width) / BASE.width,
+  creatureSize: (96 * ui.width) / BASE.width,
   spells: 2,
   bandHeight: BATTLE_BAND.messageHeight,
 });

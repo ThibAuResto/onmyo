@@ -4,8 +4,8 @@ import { BASE, screenLayout, UI_REFERENCE, type Size } from '../scale';
 import { battleLayout, slideBand, type BattleLayout, type TextArea } from './battleLayout';
 import type { UiRect } from './dialogueBand';
 
-/** A creature's sprite: 16 world pixels drawn ×3, in interface pixels. */
-const creatureSize = (ui: Size): number => (48 * ui.width) / BASE.width;
+/** A creature's sprite: 32 world pixels drawn ×3, in interface pixels. */
+const creatureSize = (ui: Size): number => (96 * ui.width) / BASE.width;
 
 /** The value, or a failed test if there is none. */
 function defined<T>(value: T | null | undefined): T {
