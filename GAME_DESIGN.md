@@ -227,7 +227,7 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Les assets actuels (cartes Tiled, `tiles:gen`, sprites) sont encore en 16 px, en provisoire jusqu'au Jalon 1 (§9.2).
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les assets actuels (pack, `tiles:gen`, sprites) restent provisoires : du 16 px agrandi ×2, à remplacer un par un (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.

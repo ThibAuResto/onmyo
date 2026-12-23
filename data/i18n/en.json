@@ -16,6 +16,21 @@
     },
     "caretaker": {
       "name": "School caretaker"
+    },
+    "nao": {
+      "name": "Nao"
+    },
+    "ume": {
+      "name": "Ume, from the kitchens"
+    },
+    "sora": {
+      "name": "Sora"
+    },
+    "kiku": {
+      "name": "Professor Kiku"
+    },
+    "yuki": {
+      "name": "Yuki"
     }
   },
   "dialogue": {
@@ -162,6 +177,31 @@
     "climaxRepelled": {
       "1": "The seal snaps shut. Kuromoya howls, then sinks under the ground, sent back by force.",
       "2": "Silence falls again. On the flagstones, only its tracks are left."
+    },
+    "dormitory": {
+      "1": "Futons are put away in the morning, and lights go out at ten.",
+      "2": "And no shiki under the blankets! The last one set them on fire."
+    },
+    "nao": {
+      "1": "We share the room! I'm Nao.",
+      "2": "Have you seen Ren? Already training by the road. Doesn't he ever sleep?"
+    },
+    "ume": {
+      "1": "Here, have a bowl of rice. Nobody learns on an empty stomach.",
+      "2": "Does your shiki want some too? Mine likes grilled fish better."
+    },
+    "sora": {
+      "1": "See that door at the back? Forbidden until rank 7.",
+      "2": "They say you can hear it breathe on full moon nights. I don't believe it. Well, hardly."
+    },
+    "kiku": {
+      "1": "Look at the nature circle. Water puts out fire, fire burns the forest, the forest drinks water.",
+      "2": "Rock stops water and crushes the forest, but fire cracks it and wind wears it down.",
+      "3": "And wind? It blows fire out. Water and the forest stand up to it."
+    },
+    "yuki": {
+      "1": "I mixed up Tame and Bind on the board again…",
+      "2": "Taming is earning its trust. Binding is safer. Well, that's what Sensei Hoshi says."
     }
   },
   "ceremony": {

@@ -17,19 +17,20 @@ export const WILD_HINT = {
   /** One rustle: a few quick shakes aside and back, ms per step, and how far, in world pixels. */
   shakeMs: 100,
   shakes: 3,
-  shakePx: 1,
+  shakePx: 2,
   /** Tracks drawn around its tile: offsets in tiles, from the creature. */
   tracks: [
     { x: -1, y: 0 },
     { x: -2, y: 0 },
     { x: 0, y: 1 },
   ],
-  /** The prints on each of those tiles, 2×2 world pixels, from the tile's corner: two paws. */
+  /** The prints on each of those tiles, `pawSize` world pixels square, from the tile's corner: two paws. */
+  pawSize: 4,
   paws: [
-    { x: 3, y: 10 },
-    { x: 6, y: 9 },
-    { x: 10, y: 4 },
-    { x: 13, y: 3 },
+    { x: 6, y: 20 },
+    { x: 12, y: 18 },
+    { x: 20, y: 8 },
+    { x: 26, y: 6 },
   ],
   /** The darkest ink of the palette (data/palette.ts): seen on grass and on earth. */
   trackColor: 0x181425,

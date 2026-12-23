@@ -6,6 +6,12 @@ export const SHEETS = {
   boy: 'assets/ninja/boy.png',
   kappa: 'assets/ninja/kappa.png',
   master: 'assets/ninja/master.png',
+  /** The people of the academy's rooms (#112). */
+  woman: 'assets/ninja/woman.png',
+  princess: 'assets/ninja/princess.png',
+  sorcerer: 'assets/ninja/sorcerer.png',
+  villager3: 'assets/ninja/villager3.png',
+  villager4: 'assets/ninja/villager4.png',
   bamboo: 'assets/ninja/bamboo.png',
   /** Stand-ins for Hayute, Iwabe and the lost yokai (on the shrine since #188), until the artist's (#114). */
   racoon: 'assets/ninja/racoon.png',
@@ -36,6 +42,11 @@ export const PORTRAIT_FILES = {
   'portrait-master': 'assets/ninja/portraits/master.png',
   'portrait-kappa': 'assets/ninja/portraits/kappa.png',
   'portrait-bamboo': 'assets/ninja/portraits/bamboo.png',
+  'portrait-woman': 'assets/ninja/portraits/woman.png',
+  'portrait-villager3': 'assets/ninja/portraits/villager3.png',
+  'portrait-villager4': 'assets/ninja/portraits/villager4.png',
+  'portrait-sorcerer': 'assets/ninja/portraits/sorcerer.png',
+  'portrait-princess': 'assets/ninja/portraits/princess.png',
 } as const;
 
 export const PORTRAIT_SIZE = 38;
@@ -58,6 +69,11 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.guardian.ardemont': null,
   'npc.guardian.sagemer': { texture: 'portrait-kappa' },
   'npc.guardian.sylvegarde': { texture: 'portrait-bamboo' },
+  'npc.ume.name': { texture: 'portrait-woman' },
+  'npc.sora.name': { texture: 'portrait-villager3' },
+  'npc.nao.name': { texture: 'portrait-villager4' },
+  'npc.kiku.name': { texture: 'portrait-sorcerer' },
+  'npc.yuki.name': { texture: 'portrait-princess' },
 };
 
 export function isSheetKey(value: string): value is SheetKey {

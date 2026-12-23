@@ -68,12 +68,11 @@ import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
-import { fitWorldCamera, onScreenResize } from './screen';
+import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import { emitZoneChange } from './gameEvents';
 import { preloadWashi } from './washi';
 import { pathLength, pointAlong, type Point } from '../core/movement/path';
 
-const TILE = 16;
 const WALK_TILES_PER_SECOND = 4;
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
 const FADE_MS = 250;
@@ -87,6 +86,10 @@ const WALK_FPS = 8;
  * normal maps (flat ground): a higher light spreads a wider, softer pool.
  */
 const LANTERN_HEIGHT = 0.5;
+/** The tile layer drawn over everyone: a torii's lintel, a tree's crown (optional in a map). */
+const ABOVE_LAYER = 'above';
+/** In front of every sprite: theirs is their y, so below any map's height. */
+const ABOVE_DEPTH = 1_000_000;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 const PLAYER_SHEET: SheetKey = 'boy';
@@ -220,6 +223,7 @@ export class WorldScene extends Phaser.Scene {
       return tileset;
     });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
+    for (const layer of layers) if (layer.layer.name === ABOVE_LAYER) layer.setDepth(ABOVE_DEPTH);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
       isSheet: isSheetKey,
@@ -625,7 +629,8 @@ export class WorldScene extends Phaser.Scene {
       const x = (tile.x + offset.x) * TILE;
       const y = (tile.y + offset.y) * TILE;
       // Two small paw prints, one step apart, on whole pixels.
-      for (const paw of WILD_HINT.paws) tracks.fillRect(x + paw.x, y + paw.y, 2, 2);
+      for (const paw of WILD_HINT.paws)
+        tracks.fillRect(x + paw.x, y + paw.y, WILD_HINT.pawSize, WILD_HINT.pawSize);
     }
     if (ZONES[this.entry.zone].outdoors) tracks.setLighting(true);
     const baseX = sprite.x;
@@ -941,7 +946,7 @@ export class WorldScene extends Phaser.Scene {
           duration,
           ease,
           onUpdate: () => {
-            sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+            sprite.setPosition(snapToArt(at.x), snapToArt(at.y)).setDepth(sprite.y);
           },
           onComplete: () => resolve(),
         });
@@ -1001,7 +1006,7 @@ export class WorldScene extends Phaser.Scene {
                   if (a !== undefined && b !== undefined) facing = facingTo(a, b);
                   sprite.anims.play(walkKey(sheet, facing), true);
                 }
-                sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(sprite.y);
+                sprite.setPosition(snapToArt(at.x), snapToArt(at.y)).setDepth(sprite.y);
               },
               onComplete: () => resolve(),
             });
@@ -1046,9 +1051,9 @@ export class WorldScene extends Phaser.Scene {
   /** Places a sprite on its walker and plays the matching walk or idle frame. */
   private show(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey, walker: Walker): void {
     const { x, y } = walker.position;
-    // Exact position for the logic, whole world pixels on screen: at zoom ×12,
-    // device-pixel rounding alone would slide sprites by twelfths of an art pixel.
-    sprite.setPosition(Math.round(x * TILE + TILE / 2), Math.round(y * TILE + TILE / 2));
+    // Exact position for the logic, whole pixels of the art on screen: device-pixel
+    // rounding alone would slide sprites by fractions of an art pixel.
+    sprite.setPosition(snapToArt(x * TILE + TILE / 2), snapToArt(y * TILE + TILE / 2));
     // Lower on screen draws in front; tile layers stay at depth 0, below.
     sprite.setDepth(sprite.y);
 
