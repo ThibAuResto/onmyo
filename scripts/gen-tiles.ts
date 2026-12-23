@@ -13,6 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../data/maps/codePatch';
 import { blit, createBitmap, resizeNearest } from '../src/core/art/pixels';
 import {
+  ART_SCALE,
   buildTileset,
   COLLIDING,
   grassTexture,
@@ -49,7 +50,9 @@ interface TiledMap {
 
 function writeTileset(): void {
   mkdirSync('public/assets/gen', { recursive: true });
-  writeFileSync(TILESET_PNG, encodePng(buildTileset()));
+  const drawn = buildTileset();
+  const large = resizeNearest(drawn, drawn.width * ART_SCALE, drawn.height * ART_SCALE);
+  writeFileSync(TILESET_PNG, encodePng(large));
   console.log(TILESET_PNG);
 }
 
@@ -67,12 +70,12 @@ function tilesetEntry(map: TiledMap): TiledTileset {
   }
   Object.assign(tileset, {
     image: `../../${TILESET_PNG}`,
-    imagewidth: TILESET_COLUMNS * TILE,
-    imageheight: TILESET_ROWS * TILE,
+    imagewidth: TILESET_COLUMNS * TILE * ART_SCALE,
+    imageheight: TILESET_ROWS * TILE * ART_SCALE,
     columns: TILESET_COLUMNS,
     tilecount: TILE_COUNT,
-    tilewidth: TILE,
-    tileheight: TILE,
+    tilewidth: TILE * ART_SCALE,
+    tileheight: TILE * ART_SCALE,
     margin: 0,
     spacing: 0,
     tiles: COLLIDING.map((id) => ({

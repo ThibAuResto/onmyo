@@ -25,6 +25,8 @@ export const DIALOGUES = {
   },
   priestWelcome: { speaker: 'npc.priest.name', lines: lines('priestWelcome', 2) },
   priest: { speaker: 'npc.priest.name', lines: lines('priest', 1) },
+  /** The rest of the year, once the ceremony is over (#191). */
+  priestLater: { speaker: 'npc.priest.name', lines: lines('priestLater', 1) },
   priestAdvice: { speaker: 'npc.priest.name', lines: lines('priestAdvice', 2) },
   // The three acts: each answer gives a point to a house (data/ceremony.ts), in this order.
   actLanterns: {
@@ -124,6 +126,15 @@ export const DIALOGUES = {
   climaxLost: { speaker: 'climax.place', lines: lines('climaxLost', 1) },
   climaxSoothed: { speaker: 'climax.place', lines: lines('climaxSoothed', 2) },
   climaxRepelled: { speaker: 'climax.place', lines: lines('climaxRepelled', 2) },
+  // The academy's rooms (#112): everyday talk, provisional texts.
+  dormitory: { speaker: 'npc.caretaker.name', lines: lines('dormitory', 2) },
+  nao: { speaker: 'npc.nao.name', lines: lines('nao', 2) },
+  ume: { speaker: 'npc.ume.name', lines: lines('ume', 2) },
+  /** The sealed door, as rumours tell it (docs/story.md, year 1). */
+  sora: { speaker: 'npc.sora.name', lines: lines('sora', 2) },
+  /** The nature circle, as data/combat/types.ts has it. */
+  kiku: { speaker: 'npc.kiku.name', lines: lines('kiku', 3) },
+  yuki: { speaker: 'npc.yuki.name', lines: lines('yuki', 2) },
   /** The provisional start of year 2: the school is closed for the summer. */
   summerBreak: { speaker: 'npc.caretaker.name', lines: lines('summerBreak', 2) },
 } as const satisfies Record<string, DialogueDef>;

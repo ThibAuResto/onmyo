@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
+import { PORTRAIT_FILES, PORTRAIT_SIZE, PORTRAITS, type PortraitDef } from '../../data/characters';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
 import { DIALOGUE_BAND, WASHI_COLORS } from '../../data/ui/washi';
 import { Dialogue } from '../core/dialogue/Dialogue';
 import type { ActionReader } from '../core/input/actions';
+import { gridMoves } from '../core/menu/gridMoves';
 import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
@@ -37,8 +39,8 @@ const CHARS_PER_SECOND = 30;
 
 /**
  * The dialogue's ofuda band, drawn over the world (GAME_DESIGN.md §9.1): an
- * accent column with the moon, the speaker's name on a paper tab, the line
- * typed out, and a breathing triangle once it is whole. `confirm` shows the
+ * accent column with the moon, the speaker's portrait and name on paper above
+ * it, the line typed out, and a breathing triangle once it is whole. `confirm` shows the
  * whole line, then the next one, then closes. Texts are looked up by key and
  * wrapped again on every language switch and every resize, mid-line included.
  */
@@ -53,12 +55,16 @@ export class DialogueScene extends Phaser.Scene {
   private paper!: Phaser.GameObjects.Graphics;
   private more!: Phaser.GameObjects.Graphics;
   private speaker!: Phaser.GameObjects.Text;
+  /** The speaker's portrait, or null for one who has none (#42). */
+  private portrait: Phaser.GameObjects.Image | null = null;
   /** One text object per line: the line pitch is ours, not the font's. */
   private rows: Phaser.GameObjects.Text[] = [];
   /** The current line in the current language, wrapped to the band… */
   private lines: string[] = [];
   /** …and joined back with its line breaks: the text that types out. */
   private typed = '';
+  /** How much of it the rows show; -1 once they must be written again. */
+  private shownChars = -1;
   /** Seconds since the current line became whole, for the triangle. */
   private wholeFor = 0;
   /** The answers' paper, cursor and texts; drawn only while they are offered. */
@@ -83,6 +89,10 @@ export class DialogueScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
+    const portrait = this.portraitDef();
+    if (portrait !== null && !this.textures.exists(portrait.texture)) {
+      this.load.image(portrait.texture, PORTRAIT_FILES[portrait.texture]);
+    }
   }
 
   create(): void {
@@ -94,6 +104,13 @@ export class DialogueScene extends Phaser.Scene {
 
     this.paper = this.add.graphics();
     this.more = this.add.graphics();
+    const portrait = this.portraitDef();
+    // A file that failed to load is reported already: the dialogue goes on without it.
+    this.portrait =
+      portrait !== null && this.textures.exists(portrait.texture)
+        ? this.add.image(0, 0, portrait.texture).setOrigin(0)
+        : null;
+    if (portrait?.tint !== undefined) this.portrait?.setTint(portrait.tint);
     this.speaker = washiText(this, name.font, name.size, 1);
     this.rows = Array.from({ length: text.maxLines }, () =>
       washiText(this, text.font, text.size, 1),
@@ -116,6 +133,14 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
+    // One step per press, before confirm: a slow frame may hold several (#164).
+    if (this.dialogue.choosing) {
+      const before = this.dialogue.choice;
+      for (const move of gridMoves(this.actions)) {
+        if (move === 'up' || move === 'down') this.dialogue.move(move);
+      }
+      if (this.dialogue.choice !== before) this.drawChoices();
+    }
     // No guard on the first frame: the launch is processed a frame after the
     // confirm that asked for it, which is gone by then (#69).
     if (this.actions.justPressed('confirm')) {
@@ -128,11 +153,6 @@ export class DialogueScene extends Phaser.Scene {
         return;
       }
       if (result === 'next') this.layout();
-    } else if (this.dialogue.choosing) {
-      const before = this.dialogue.choice;
-      if (this.actions.justPressed('up')) this.dialogue.move('up');
-      if (this.actions.justPressed('down')) this.dialogue.move('down');
-      if (this.dialogue.choice !== before) this.drawChoices();
     }
     this.dialogue.update(delta / 1000, this.typed.length);
     this.showTyped();
@@ -145,6 +165,10 @@ export class DialogueScene extends Phaser.Scene {
       .setAlpha(now.alpha)
       .setY(now.sink);
     this.showChoices(this.dialogue.choosing);
+  }
+
+  private portraitDef(): PortraitDef | null {
+    return PORTRAITS[this.def.speaker] ?? null;
   }
 
   private choiceKeys(): readonly string[] {
@@ -164,11 +188,16 @@ export class DialogueScene extends Phaser.Scene {
     if (key === null) return;
     const { text, name } = DIALOGUE_BAND;
     const speaker = this.texts.t(this.def.speaker);
-    this.band = dialogueBand(this.screen.ui, measureText(speaker, metricsOf(name.font), name.size));
+    this.band = dialogueBand(
+      this.screen.ui,
+      measureText(speaker, metricsOf(name.font), name.size),
+      this.portrait === null ? null : PORTRAIT_SIZE,
+    );
     showText(this.speaker, speaker);
     // Wrapping the whole line first keeps each word on its line while it types.
     this.lines = wrapText(this.texts.t(key), metricsOf(text.font), text.size, this.band.text.width);
     this.typed = this.lines.join('\n');
+    this.shownChars = -1;
     if (this.lines.length > text.maxLines) {
       // The overflow test guards the data; a text it does not know is shown whole, not cut.
       console.warn(
@@ -212,8 +241,13 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   private draw(): void {
-    const { band, column, name, text, more } = this.band;
+    const { band, column, name, portrait, text, more } = this.band;
     const g = this.paper.clear();
+    if (portrait !== null) {
+      // Under the band, which hides the foot of its shadow.
+      drawPaper(g, portrait.frame, this.accent, { innerLine: false });
+      this.portrait?.setPosition(portrait.image.x, portrait.image.y);
+    }
     drawPaper(g, band, this.accent);
     drawOfudaColumn(g, column, this.accent);
     drawPaper(g, name, this.accent, { innerLine: false });
@@ -240,7 +274,10 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   private showTyped(): void {
-    const shown = this.typed.slice(0, this.dialogue.visibleChars(this.typed.length)).split('\n');
+    const chars = this.dialogue.visibleChars(this.typed.length);
+    if (chars === this.shownChars) return;
+    this.shownChars = chars;
+    const shown = this.typed.slice(0, chars).split('\n');
     this.rows.forEach((row, i) => showText(row, shown[i] ?? ''));
   }
 }

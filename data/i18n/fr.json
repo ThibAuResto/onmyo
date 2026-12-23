@@ -16,6 +16,21 @@
     },
     "caretaker": {
       "name": "Concierge de l'académie"
+    },
+    "nao": {
+      "name": "Nao"
+    },
+    "ume": {
+      "name": "Ume, aux cuisines"
+    },
+    "sora": {
+      "name": "Sora"
+    },
+    "kiku": {
+      "name": "Professeure Kiku"
+    },
+    "yuki": {
+      "name": "Yuki"
     }
   },
   "dialogue": {
@@ -30,6 +45,9 @@
     },
     "priest": {
       "1": "Le chemin mène aux gardiens. Va."
+    },
+    "priestLater": {
+      "1": "Les gardiens veillent ailleurs, cette nuit. Reviens quand tu veux."
     },
     "priestAdvice": {
       "1": "Le papier conseille, le pas décide.",
@@ -159,6 +177,31 @@
     "climaxRepelled": {
       "1": "Le sceau claque. Kuromoya hurle, puis s'enfonce sous la terre, renvoyé de force.",
       "2": "Le silence retombe. Sur les dalles, il ne reste que ses traces."
+    },
+    "dormitory": {
+      "1": "Les futons se rangent le matin, et la lumière s'éteint à dix heures.",
+      "2": "Et pas de shiki sous la couette ! Le dernier y a mis le feu."
+    },
+    "nao": {
+      "1": "On partage la chambre ! Moi, c'est Nao.",
+      "2": "Tu as vu Ren ? Il s'entraîne déjà près de la route. Il ne dort donc jamais ?"
+    },
+    "ume": {
+      "1": "Tiens, prends un bol de riz. On n'apprend rien le ventre vide.",
+      "2": "Ton shiki en veut aussi ? Le mien préfère le poisson grillé."
+    },
+    "sora": {
+      "1": "Tu vois cette porte, au fond ? Interdite jusqu'au rang 7.",
+      "2": "Il paraît qu'on l'entend respirer, les nuits de pleine lune. Moi, je n'y crois pas. Enfin, presque pas."
+    },
+    "kiku": {
+      "1": "Regarde le cercle de la nature. L'eau éteint le feu, le feu brûle la forêt, la forêt boit l'eau.",
+      "2": "La roche arrête l'eau et écrase la forêt, mais le feu la fend et le vent l'use.",
+      "3": "Et le vent ? Il souffle le feu. L'eau et la forêt, elles, lui résistent."
+    },
+    "yuki": {
+      "1": "J'ai encore confondu Apprivoiser et Lier au tableau…",
+      "2": "Apprivoiser, c'est gagner sa confiance. Lier, c'est plus sûr. Enfin, d'après Sensei Hoshi."
     }
   },
   "ceremony": {
@@ -255,10 +298,16 @@
     "choose": "Que doit faire {{name}} ?",
     "hp": "PV {{hp}}/{{max}}",
     "gesture": {
-      "tap": "Appuie quand le curseur est dans la zone !",
-      "hold": "Maintiens, puis relâche dans la zone !"
+      "tap": "Appuie sur {{key}} quand le curseur est dans la zone !",
+      "hold": "Maintiens {{key}}, puis relâche dans la zone !"
     },
-    "parry": "{{name}} attaque ! Pare quand le curseur est dans la zone !",
+    "parry": "{{name}} attaque ! Pare avec {{key}} quand le curseur est dans la zone !",
+    "tip": {
+      "menu": "À toi de jouer. {{move}} : choisir une attaque. {{key}} : la lancer.",
+      "tap": "Un curseur traverse la barre. Appuie sur {{key}} quand il est dans la zone : ton geste est plus fort. Raté, il part quand même.",
+      "hold": "Ce geste se tient. Garde {{key}} enfoncée, puis relâche quand le curseur est dans la zone.",
+      "parry": "À son tour ! Appuie sur {{key}} dans la zone pour parer : tu ne prends que la moitié des dégâts."
+    },
     "uses": "{{name}} utilise {{attack}} !",
     "amplified": "Amplifié !",
     "strengthened": "Renforcé !",
@@ -313,6 +362,7 @@
     "newer": "jeu plus récent",
     "creatures_one": "{{count}} créature",
     "creatures_other": "{{count}} créatures",
+    "settings": "Réglages",
     "export": "Exporter",
     "import": "Importer",
     "erase": "Supprimer",
@@ -330,6 +380,24 @@
     "importConfirm": "Remplacer cette partie ? Valide encore.",
     "eraseConfirm": "Supprimer cette partie ? Valide encore.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?"
+  },
+  "settings": {
+    "title": "Réglages",
+    "language": "Langue",
+    "textSize": "Taille du texte",
+    "size": {
+      "normal": "Normale",
+      "large": "Grande",
+      "full": "Déjà au maximum"
+    },
+    "music": "Musique",
+    "muted": "Coupée",
+    "volume": "{{percent}} %",
+    "close": "Fermer",
+    "locale": {
+      "fr": "Français",
+      "en": "English"
+    }
   },
   "duel": {
     "accept": "J'accepte.",
@@ -374,5 +442,17 @@
     "place": "Sanctuaire, pleine lune",
     "accept": "Je l'affronte.",
     "decline": "Pas maintenant."
+  },
+  "key": {
+    "arrows": "Flèches",
+    "Enter": "Entrée",
+    "Escape": "Échap",
+    "Tab": "Tab"
+  },
+  "prompt": {
+    "talk": "Parler",
+    "fight": "Combattre",
+    "walk": "Marcher",
+    "menu": "Menu"
   }
 }

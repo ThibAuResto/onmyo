@@ -12,6 +12,9 @@ import { seeded } from '../random';
 import { blit, type Bitmap, createBitmap, parseHex, type Rgb } from './pixels';
 
 export const TILE = 16;
+
+/** How many times larger the tileset is written, to fill the game's 32 px grid (ADR 0010). */
+export const ART_SCALE = 2;
 /** Tiles before a texture repeats, each way. */
 export const PERIOD = 4;
 const SPAN = TILE * PERIOD;

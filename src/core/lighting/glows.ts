@@ -76,3 +76,18 @@ export function parseGlows(objects: readonly unknown[]): Glow[] {
     return { x, y, width, height };
   });
 }
+
+/**
+ * How many tile layers lie under the object layer `name`, in Tiled's order.
+ * The glows draw there: a tile layer above theirs in Tiled hides them (#68).
+ * Without that object layer, all of them.
+ */
+export function tileLayersUnder(layers: readonly unknown[], name: string): number {
+  let under = 0;
+  for (const raw of layers) {
+    const layer = raw as { type?: unknown; name?: unknown };
+    if (layer.type === 'objectgroup' && layer.name === name) return under;
+    if (layer.type === 'tilelayer') under += 1;
+  }
+  return under;
+}

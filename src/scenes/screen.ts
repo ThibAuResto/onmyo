@@ -1,16 +1,26 @@
 import Phaser from 'phaser';
-import { BASE, screenLayout, UI_REFERENCE, type ScreenLayout } from '../core/scale';
+import {
+  BASE,
+  screenLayout,
+  snapToArt,
+  TILE,
+  UI_REFERENCE,
+  type ScreenLayout,
+} from '../core/scale';
+import { preferencesOf } from '../preferences/installPreferences';
 
-export { BASE, UI_REFERENCE };
+export { BASE, snapToArt, TILE, UI_REFERENCE };
 
 /** Where the world and the interface sit on this game's canvas. */
 export function layoutOf(scene: Phaser.Scene): ScreenLayout {
   const { width, height } = scene.scale.gameSize;
-  return screenLayout(width, height, BASE, UI_REFERENCE);
+  const { textSize } = preferencesOf(scene).values;
+  return screenLayout(width, height, BASE, UI_REFERENCE, textSize);
 }
 
 /**
- * Runs `fit` now and on every canvas resize while the scene runs.
+ * Runs `fit` now and on every canvas resize while the scene runs, a new
+ * text size included (the settings refresh the scale).
  * Scenes place their cameras and their interface in it.
  */
 export function onScreenResize(scene: Phaser.Scene, fit: (layout: ScreenLayout) => void): void {

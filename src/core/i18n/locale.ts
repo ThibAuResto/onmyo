@@ -21,9 +21,3 @@ export function pickLocale(preferred: readonly string[]): Locale {
   }
   return FALLBACK_LOCALE;
 }
-
-/** The language after this one, in a loop: what the language toggle switches to. */
-export function nextLocale(locale: Locale): Locale {
-  const at = LOCALES.indexOf(locale);
-  return LOCALES[(at + 1) % LOCALES.length] ?? FALLBACK_LOCALE;
-}

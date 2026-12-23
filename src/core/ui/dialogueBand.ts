@@ -1,4 +1,4 @@
-import { DIALOGUE_BAND } from '../../../data/ui/washi';
+import { DIALOGUE_BAND, PANEL } from '../../../data/ui/washi';
 import type { Size } from '../scale';
 
 /** A rectangle in interface pixels. */
@@ -16,6 +16,8 @@ export interface DialogueBandLayout {
   readonly column: UiRect;
   /** The speaker's paper tab, sticking out above the band. */
   readonly name: UiRect;
+  /** The portrait's paper frame, and the image in it; null for a speaker without one. */
+  readonly portrait: { readonly frame: UiRect; readonly image: UiRect } | null;
   /** The line's area: its top-left corner, width, and room in lines. */
   readonly text: {
     readonly x: number;
@@ -30,9 +32,14 @@ export interface DialogueBandLayout {
 
 /**
  * The ofuda band across the bottom of an interface `ui` wide and high
- * (GAME_DESIGN.md §9.1), its name tab fitted to a name `nameWidth` px wide.
+ * (GAME_DESIGN.md §9.1), its name tab fitted to a name `nameWidth` px wide,
+ * right of a portrait `portraitSize` px square if the speaker has one.
  */
-export function dialogueBand(ui: Size, nameWidth: number): DialogueBandLayout {
+export function dialogueBand(
+  ui: Size,
+  nameWidth: number,
+  portraitSize: number | null = null,
+): DialogueBandLayout {
   const { side, bottom, height, column, padLeft, padRight, padTop, text, name, more } =
     DIALOGUE_BAND;
   const band = {
@@ -41,11 +48,16 @@ export function dialogueBand(ui: Size, nameWidth: number): DialogueBandLayout {
     width: Math.round(ui.width - 2 * side),
     height,
   };
+  const portrait = portraitSize === null ? null : portraitFrame(band, portraitSize);
   return {
     band,
+    portrait,
     column: { x: band.x, y: band.y, width: column, height },
     name: {
-      x: band.x + column + name.left,
+      x:
+        portrait === null
+          ? band.x + column + name.left
+          : portrait.frame.x + portrait.frame.width + DIALOGUE_BAND.portrait.gap,
       y: band.y + name.overlap - name.height,
       width: Math.ceil(nameWidth) + 2 * name.padX,
       height: name.height,
@@ -63,6 +75,17 @@ export function dialogueBand(ui: Size, nameWidth: number): DialogueBandLayout {
       width: more.width,
       height: more.height,
     },
+  };
+}
+
+/** A portrait `size` px square in its frame, whose foot shares the band's top border. */
+function portraitFrame(band: UiRect, size: number): { frame: UiRect; image: UiRect } {
+  const inset = PANEL.border + DIALOGUE_BAND.portrait.pad;
+  const side = size + 2 * inset;
+  const frame = { x: band.x, y: band.y + PANEL.border - side, width: side, height: side };
+  return {
+    frame,
+    image: { x: frame.x + inset, y: frame.y + inset, width: size, height: size },
   };
 }
 

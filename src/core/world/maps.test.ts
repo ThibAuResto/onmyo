@@ -7,7 +7,8 @@ import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
-import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
+import { ART_SCALE, COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
+import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
@@ -27,7 +28,6 @@ import {
   tilesOf,
 } from './zone';
 
-const TILE = 16;
 /** Tiled stores flip flags in the top bits of a gid. */
 const GID_MASK = 0x1fffffff;
 
@@ -74,7 +74,7 @@ function load(zone: ZoneKey) {
     tilesets: map.tilesets.map((t) => t.name),
     doors: parseDoors(objects('doors'), TILE),
     spawns: parseSpawns(objects('spawns'), TILE),
-    npcs: parseNpcs(objects('npcs'), TILE),
+    npcs: parseNpcs(objects('npcs'), TILE, { isSheet: isSheetKey, isDialogue: isDialogueId }),
     wilds: parseWilds(objects('wilds'), TILE),
     hideouts: parseHideouts(objects('hideouts'), TILE),
     lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
@@ -133,10 +133,9 @@ describe('zone maps', () => {
   it.each(zones)('%s has NPCs that look and talk, out of the way', (zone) => {
     const { doors, spawns, npcs, isBlocked } = load(zone);
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
-    for (const { name, tile, sheet, dialogue } of npcs) {
-      expect(isSheetKey(sheet), `NPC "${name}" sheet "${sheet}"`).toBe(true);
-      if (isSheetKey(sheet)) expect(BATTLE_ONLY_SHEETS.has(sheet), `NPC "${name}"`).toBe(false);
-      expect(isDialogueId(dialogue), `NPC "${name}" dialogue "${dialogue}"`).toBe(true);
+    // Their sheets and dialogues exist: `parseNpcs` throws otherwise.
+    for (const { name, tile, sheet } of npcs) {
+      expect(BATTLE_ONLY_SHEETS.has(sheet), `NPC "${name}"`).toBe(false);
       // An NPC blocks its tile: on a door or a spawn, it would wall the player in.
       expect(isBlocked(tile.x, tile.y), `NPC "${name}" on a blocked tile`).toBe(false);
       expect(doorAt(doors, tile), `NPC "${name}" on a door`).toBeNull();
@@ -196,6 +195,49 @@ describe('zone maps', () => {
     },
   );
 
+  it.each(zones)('%s lets the player reach every door, creature and hideout', (zone) => {
+    const { doors, spawns, npcs, wilds, hideouts, isBlocked, size } = load(zone);
+    const key = ({ x, y }: { x: number; y: number }) => `${x},${y}`;
+    // Those an act sends away do not stay in the way.
+    const leaving = new Set<string>(
+      CEREMONY.acts.flatMap((act) => ('clears' in act ? [act.clears] : [])),
+    );
+    const standing = [...npcs.filter((n) => !leaving.has(n.name)), ...wilds];
+    const taken = new Set(standing.map(({ tile }) => key(tile)));
+    const around = ({ x, y }: { x: number; y: number }) => [
+      { x: x + 1, y },
+      { x: x - 1, y },
+      { x, y: y + 1 },
+      { x, y: y - 1 },
+    ];
+    for (const [name, { tile: start }] of spawns) {
+      const seen = new Set([key(start)]);
+      const queue = [start];
+      for (let tile = queue.pop(); tile !== undefined; tile = queue.pop()) {
+        for (const next of around(tile)) {
+          const outside =
+            next.x < 0 || next.y < 0 || next.x * TILE >= size.width || next.y * TILE >= size.height;
+          if (outside || seen.has(key(next)) || taken.has(key(next))) continue;
+          if (isBlocked(next.x, next.y)) continue;
+          seen.add(key(next));
+          queue.push(next);
+        }
+      }
+      for (const door of doors) {
+        expect(
+          tilesOf(door.area).some((t) => seen.has(key(t))),
+          `door to "${door.to}" from "${name}"`,
+        ).toBe(true);
+      }
+      for (const { name: who, tile } of [...npcs, ...wilds, ...hideouts]) {
+        expect(
+          around(tile).some((t) => seen.has(key(t))),
+          `"${who}" from "${name}"`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it.each(zones)('%s has its lanterns on the map, within the light budget', (zone) => {
     const { lanterns, glows, size } = load(zone);
     // Indoors stays lit: lanterns and lit windows there would never show.
@@ -244,9 +286,12 @@ describe('code-drawn ground on the outdoor map', () => {
     }
   });
 
-  it('blocks the walls and nothing else', () => {
+  it('blocks the walls, and no bare ground', () => {
     const { isBlocked } = load('outdoor');
+    const above = layer('above');
     for (const cell of placePatch(OUTDOOR_PATCH)) {
+      // The garden's statue and tree, drawn over the patch, block on their own.
+      if (above[cell.y * map.width + cell.x]) continue;
       const wall = COLLIDING.includes(cell.ground);
       expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
     }
@@ -390,6 +435,12 @@ describe('the shrine, where the ceremony takes place', () => {
     }
   });
 
+  it('names only its own NPCs for after the ceremony, and never the climax’s creature (#191)', () => {
+    const { gone, says } = CEREMONY.afterwards;
+    for (const name of [...gone, ...Object.keys(says)]) expect(npcNames).toContain(name);
+    for (const id of CLIMAX_IDS) expect(gone).not.toContain(CLIMAXES[id].npc);
+  });
+
   it('lights each lantern at its window, and only lanterns', () => {
     const first = map.tilesets.find((t) => t.name === CODE_TILESET)?.firstgid ?? Number.NaN;
     const deco = map.layers.find((l) => l.name === 'deco')?.data ?? [];
@@ -399,10 +450,10 @@ describe('the shrine, where the ceremony takes place', () => {
       const tile = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
       expect(deco[tile.y * map.width + tile.x], `light at ${x},${y}`).toBe(first + LAYOUT.lantern);
       const window = {
-        x: tile.x * TILE + LANTERN_WINDOW.x,
-        y: tile.y * TILE + LANTERN_WINDOW.y,
-        width: LANTERN_WINDOW.width,
-        height: LANTERN_WINDOW.height,
+        x: tile.x * TILE + LANTERN_WINDOW.x * ART_SCALE,
+        y: tile.y * TILE + LANTERN_WINDOW.y * ART_SCALE,
+        width: LANTERN_WINDOW.width * ART_SCALE,
+        height: LANTERN_WINDOW.height * ART_SCALE,
       };
       expect(glows, `window of the lantern at ${x},${y}`).toContainEqual(window);
     }

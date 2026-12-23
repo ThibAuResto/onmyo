@@ -69,21 +69,32 @@ export function parseSpawns(objects: readonly unknown[], tileSize: number): Map<
 }
 
 /** Someone standing on a tile, who talks when the player faces them and confirms. */
-export interface Npc {
+export interface Npc<Sheet extends string = string, Dialogue extends string = string> {
   readonly name: string;
   readonly tile: TilePoint;
   readonly facing: Direction;
   /** Texture key of their character sheet. */
-  readonly sheet: string;
+  readonly sheet: Sheet;
   /** Id of the dialogue they say. */
-  readonly dialogue: string;
+  readonly dialogue: Dialogue;
+}
+
+/** What an NPC may look like and say: the game's data, passed in. */
+export interface NpcCatalog<Sheet extends string, Dialogue extends string> {
+  isSheet(value: string): value is Sheet;
+  isDialogue(value: string): value is Dialogue;
 }
 
 /**
  * NPCs from a Tiled object layer: named points with `sheet` and `dialogue`
- * string properties, and an optional `facing` (down by default).
+ * string properties, both known to the catalog, and an optional `facing`
+ * (down by default).
  */
-export function parseNpcs(objects: readonly unknown[], tileSize: number): Npc[] {
+export function parseNpcs<Sheet extends string, Dialogue extends string>(
+  objects: readonly unknown[],
+  tileSize: number,
+  catalog: NpcCatalog<Sheet, Dialogue>,
+): Npc<Sheet, Dialogue>[] {
   const names = new Set<string>();
   return objects.map((raw) => {
     const object = raw as TiledObject;
@@ -96,6 +107,10 @@ export function parseNpcs(objects: readonly unknown[], tileSize: number): Npc[] 
     if (sheet === null || dialogue === null) {
       throw new Error(`NPC "${name}" needs "sheet" and "dialogue" string properties`);
     }
+    if (!catalog.isSheet(sheet)) throw new Error(`NPC "${name}" has unknown sheet "${sheet}"`);
+    if (!catalog.isDialogue(dialogue)) {
+      throw new Error(`NPC "${name}" has unknown dialogue "${dialogue}"`);
+    }
     const facing = stringProperty(object, 'facing') ?? 'down';
     if (!isDirection(facing)) {
       throw new Error(`NPC "${name}" has facing "${facing}", not a direction`);
@@ -105,7 +120,7 @@ export function parseNpcs(objects: readonly unknown[], tileSize: number): Npc[] 
 }
 
 /** The NPC standing on a tile, or null. */
-export function npcAt(npcs: readonly Npc[], tile: TilePoint): Npc | null {
+export function npcAt<T extends Npc>(npcs: readonly T[], tile: TilePoint): T | null {
   return npcs.find((npc) => npc.tile.x === tile.x && npc.tile.y === tile.y) ?? null;
 }
 
