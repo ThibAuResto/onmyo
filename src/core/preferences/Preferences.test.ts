@@ -34,10 +34,12 @@ describe('a broken preference', () => {
     expect(parsePreferences('{"locale":"en","musicVolume":55}')).toEqual({
       locale: 'en',
       musicVolume: 100,
+      textSize: 'normal',
     });
-    expect(parsePreferences('{"locale":7,"musicVolume":0}')).toEqual({
+    expect(parsePreferences('{"locale":7,"musicVolume":0,"textSize":"large"}')).toEqual({
       locale: null,
       musicVolume: 0,
+      textSize: 'large',
     });
   });
 });
@@ -47,7 +49,11 @@ describe('Preferences', () => {
     const storage = memoryStorage();
     new Preferences(storage).set({ musicVolume: 30 });
     new Preferences(storage).set({ locale: 'en' });
-    expect(new Preferences(storage).values).toEqual({ locale: 'en', musicVolume: 30 });
+    expect(new Preferences(storage).values).toEqual({
+      locale: 'en',
+      musicVolume: 30,
+      textSize: 'normal',
+    });
   });
 
   it('keeps the language after a reload (#41)', () => {

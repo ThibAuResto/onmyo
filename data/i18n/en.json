@@ -335,6 +335,12 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
+    "textSize": "Text size",
+    "size": {
+      "normal": "Normal",
+      "large": "Large",
+      "full": "Already largest"
+    },
     "music": "Music",
     "muted": "Off",
     "volume": "{{percent}}%",

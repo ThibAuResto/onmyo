@@ -4,7 +4,7 @@ import { PANEL, READABILITY, SETTINGS_PANEL, type WashiFont } from '../../../dat
 import { VOLUME } from '../audio/volume';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, narrowestUi, TEXT_SIZES, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText } from '../text/textLayout';
 import type { UiRect } from './dialogueBand';
@@ -82,6 +82,10 @@ describe('the settings hold every text', () => {
     for (const name of LOCALES) {
       const text = t.t(`settings.locale.${name}`);
       expectOneLine(text, P.value.font, P.value.size, rows[0]?.value.width ?? 0);
+    }
+    for (const size of [...TEXT_SIZES, 'full']) {
+      const text = t.t(`settings.size.${size}`);
+      expectOneLine(text, P.value.font, P.value.size, rows[1]?.value.width ?? 0);
     }
     for (const text of [t.t('settings.volume', { percent: VOLUME.max }), t.t('settings.muted')]) {
       expectOneLine(text, P.value.font, P.value.size, rows[1]?.value.width ?? 0);

@@ -302,6 +302,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 **Réglages** (#40)
 - Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
 - Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
+- **Taille du texte** (#137) : « Grande » agrandit toute l'interface au plus grand zoom entier que les écrans supportent, soit 133 % en 1080p et en 4K plein écran. Dans une fenêtre où aucun zoom plus grand ne tient, la ligne indique « Déjà au maximum ». Aller jusqu'à 200 % demande de refaire la mise en page du combat et de la sauvegarde.
 - **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
 - Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
 
