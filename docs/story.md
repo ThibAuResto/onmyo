@@ -79,6 +79,7 @@ Les pleines lunes sont des **événements scénarisés**, déclenchés par l'his
 ### La trame en jeu (2026-12-23, #220)
 L'ordre de l'année est en données, dans [`data/story.ts`](../data/story.ts). L'étape en cours se déduit de ce que le joueur a fait. Un petit papier, en haut à gauche, dit quoi faire ensuite.
 
+0. **L'arrivée au port**, au crépuscule : le joueur descend du bateau, Ren l'attend sur le quai et repart devant lui vers le sanctuaire.
 1. Cérémonie, premier cours, puis une première capture en forêt.
 2. **Première pleine lune** : le joueur dort au dortoir, Nao le réveille et lui prête sa lanterne. Dehors, Ren et Yuki l'attendent.
 3. **L'enquête** : trois indices dans la forêt (un ofuda brûlé, des empreintes qui s'arrêtent, un mur bâti par les Iwabe). La lanterne est un objet, pas un sort.

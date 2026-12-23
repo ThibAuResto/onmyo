@@ -140,7 +140,7 @@ describe('buildTileset', () => {
       return false;
     };
     for (let i = 0; i < TILE_COUNT; i++) expect(slotOpaque(i), `slot ${i}`).toBe(true);
-    expect(LAYOUT.lantern).toBe(TILE_COUNT - 1);
+    expect(LAYOUT.boat + 6).toBe(TILE_COUNT);
   });
 });
 

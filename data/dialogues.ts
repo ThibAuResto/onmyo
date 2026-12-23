@@ -115,7 +115,11 @@ export const DIALOGUES = {
   examPassed: { speaker: 'npc.sensei.name', lines: lines('examPassed', 2) },
   examDone: { speaker: 'npc.sensei.name', lines: lines('examDone', 1) },
   /** The end of year 1 (docs/story.md): the party, the veiled moon, the call. */
-  yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 4) },
+  yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 2) },
+  yearOneCall: { speaker: 'exam.party', lines: lines('yearOneCall', 2) },
+  /** The arrival at the port, and Ren (docs/rival.md). */
+  landed: { speaker: 'story.place.port', lines: lines('landed', 2) },
+  renMeets: { speaker: 'npc.rival.name', lines: lines('renMeets', 3) },
   /** Year 1's climax (data/climax.ts, docs/story.md): the lost yokai at the shrine. */
   climaxMeet: {
     speaker: 'climax.place',

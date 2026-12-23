@@ -47,7 +47,12 @@ export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId,
     // outdoors, one per species, named after it: a bond of that species marks it captured.
     7: (old) => ({ ...old, version: 8, captured: capturedBefore174(old['bonds']) }),
     // Version 8 came before the nights of year 1 (#220): the steps skip them once the climax is over.
-    8: (old) => ({ ...old, version: 9, beats: [] }),
+    // One still at the ceremony has come up from the port already.
+    8: (old) => ({
+      ...old,
+      version: 9,
+      beats: old['house'] === null ? ['landed', 'metRen'] : [],
+    }),
   },
 };
 

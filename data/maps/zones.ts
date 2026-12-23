@@ -3,6 +3,7 @@ import classroomUrl from './classroom.tmj?url';
 import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
+import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import summerUrl from './summer.tmj?url';
 import woodsUrl from './woods.tmj?url';
@@ -46,6 +47,14 @@ export const ZONES = {
     tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp'],
     outdoors: true,
     spawns: ['academy'],
+  },
+  /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
+  port: {
+    map: portUrl,
+    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-code'],
+    outdoors: true,
+    spawns: ['pier'],
+    fixedHour: 19,
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
@@ -107,8 +116,8 @@ export function isZoneKey(value: string): value is ZoneKey {
   return Object.hasOwn(ZONES, value);
 }
 
-/** Where a new game starts: the ceremony, at the shrine's torii. */
-export const START = { zone: 'shrine', spawn: 'player' } as const satisfies {
+/** Where a new game starts: off the boat. The ceremony comes that same night. */
+export const START = { zone: 'port', spawn: 'pier' } as const satisfies {
   zone: ZoneKey;
   spawn: string;
 };

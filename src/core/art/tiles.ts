@@ -41,6 +41,13 @@ export const COLORS = {
   mortar: color('#181425'),
   lanternLight: color('#fee761'),
   flame: color('#feae34'),
+  sea: color('#124e89'),
+  seaLight: color('#0099db'),
+  seaDark: color('#262b44'),
+  foam: color('#c0cbdc'),
+  plank: color('#b86f50'),
+  plankLight: color('#e4a672'),
+  sail: color('#ead4aa'),
 } as const;
 
 /** Small seeded generator: returns integers in [0, n). */
@@ -273,7 +280,125 @@ export function lanternTile(): Bitmap {
   return image;
 }
 
+/**
+ * The sea of the port (#220): long, broken wave crests on deep water, in the
+ * manner of a woodblock print. Rows of crests are staggered so none lines up.
+ */
+export function seaTexture(seed = 5): Bitmap {
+  const roll = dice(seed);
+  const image = filled(SPAN, SPAN, COLORS.sea);
+  for (let row = 0; row < SPAN; row += 8) {
+    let x = roll(SPAN);
+    for (let k = 0; k < 3; k++) {
+      const length = 5 + roll(9);
+      const y = row + roll(5);
+      for (let i = 0; i < length; i++) {
+        // The crest bends down by a pixel at both ends.
+        const end = i === 0 || i === length - 1 ? 1 : 0;
+        plot(image, x + i, y + end, i % 5 === 2 ? COLORS.foam : COLORS.seaLight);
+        plot(image, x + i, y + end + 1, COLORS.seaDark);
+      }
+      x += length + 6 + roll(8);
+    }
+  }
+  return image;
+}
+
+/** Overlay for a sea cell under a quay: the wall's shadow on the water, then broken foam. */
+export function quayFoamTile(variant = 0): Bitmap {
+  const roll = dice(60 + variant);
+  const image = createBitmap(TILE, TILE);
+  for (let x = 0; x < TILE; x++) {
+    for (let y = 0; y < 3; y++) plot(image, x, y, COLORS.seaDark);
+    if (roll(4) > 0) plot(image, x, 3 + roll(2), COLORS.foam);
+  }
+  return image;
+}
+
+/** One half of the pier, 2 cells wide: planks across, a post on its outer side every tile. */
+export function pierTile(side: 'left' | 'right'): Bitmap {
+  const image = filled(TILE, TILE, COLORS.plank);
+  for (let y = 0; y < TILE; y++) {
+    for (let x = 0; x < TILE; x++) {
+      if (y % 4 === 3) plot(image, x, y, COLORS.dirtShadow);
+      else if (y % 4 === 0) plot(image, x, y, COLORS.plankLight);
+    }
+  }
+  const mirror = (x: number): number => (side === 'left' ? x : TILE - 1 - x);
+  // A nail on each plank, near the edge.
+  for (let y = 1; y < TILE; y += 4) plot(image, mirror(5), y, COLORS.dirtShadow);
+  for (let y = 0; y < TILE; y++) plot(image, mirror(0), y, COLORS.mortar);
+  for (let y = 2; y < 9; y++) {
+    for (let x = 0; x < 4; x++) {
+      const edge = y === 2 || y === 8 || x === 0 || x === 3;
+      plot(image, mirror(x), y, edge ? COLORS.mortar : COLORS.plankLight);
+    }
+  }
+  return image;
+}
+
+/** The boat that brought the player, 3×2 tiles, moored: one letter a pixel, as the lantern. */
+const BOAT = [
+  '................................................',
+  '.......................oo.......................',
+  '.......................op.......................',
+  '.......................op.......................',
+  '.............ooooooooooopoooooooooo.............',
+  '.............owwwwwwwwwwpwwwwwwwwwo.............',
+  '.............owwwwwwwwwwpwwwwwwwwwo.............',
+  '.............ovvvvvvvvvvpvvvvvvvvvo.............',
+  '.............owwwwwwwwwwpwwwwwwwwwo.............',
+  '.............owwwwwwwwwwpwwwwwwwwwo.............',
+  '.............ovvvvvvvvvvpvvvvvvvvvo.............',
+  '.............owwwwwwwwwwpwwwwwwwwwo.............',
+  '.............owwwwwwwwwwpwwwwwwwwwo.............',
+  '.............ooooooooooopoooooooooo.............',
+  '.......................op.......................',
+  '.oo....................op....................oo.',
+  '.opoo..................op..................oopo.',
+  '.oplloo................op................oolldo.',
+  '..oplllooooooooooooooooooooooooooooooooooollddo.',
+  '..oppllllllllllllllllllllllllllllllllllllllldo..',
+  '...oppppppppppppppppppppppppppppppppppppppddo...',
+  '...oddddddddddddddddddddddddddddddddddddddddo...',
+  '....opppppppppppppppppppppppppppppppppppppdo....',
+  '.....oppppppppppppppppppppppppppppppppppddo.....',
+  '......oddddddddddddddddddddddddddddddddddo......',
+  '.......oppppppppppppppppppppppppppppppddo.......',
+  '........ooooooooooooooooooooooooooooooo.........',
+  '......ff...fffff..ffffffff...fffff..fff.ff......',
+  '....fff.fff....fff.......ffff....fff...f..ff....',
+  '................................................',
+  '................................................',
+  '................................................',
+] as const;
+export const BOAT_SIZE = { width: 3, height: 2 } as const;
+
+const BOAT_INK: Readonly<Record<string, Rgb>> = {
+  o: COLORS.mortar,
+  p: COLORS.plank,
+  l: COLORS.plankLight,
+  d: COLORS.dirtShadow,
+  w: COLORS.sail,
+  v: COLORS.dirtLight,
+  f: COLORS.foam,
+};
+
+export function boatImage(): Bitmap {
+  const image = createBitmap(BOAT_SIZE.width * TILE, BOAT_SIZE.height * TILE);
+  BOAT.forEach((row, y) => {
+    if (row.length !== image.width) throw new Error(`Boat row ${y} is ${row.length} px`);
+    [...row].forEach((letter, x) => {
+      const ink = BOAT_INK[letter];
+      if (ink !== undefined) plot(image, x, y, ink);
+    });
+  });
+  return image;
+}
+
 const PERIOD_TILES = PERIOD * PERIOD;
+/** The first tiles, up to the lantern: a map drawn before the port keeps their numbers. */
+const PORT = 3 * PERIOD_TILES + 15 * FRINGE_VARIANTS + 2;
 /** Where each kind of tile starts in the tileset (tile index, 0-based, 4 tiles a row). */
 export const LAYOUT = {
   grass: 0,
@@ -283,14 +408,23 @@ export const LAYOUT = {
   fringe: 3 * PERIOD_TILES,
   wallCap: 3 * PERIOD_TILES + 15 * FRINGE_VARIANTS,
   lantern: 3 * PERIOD_TILES + 15 * FRINGE_VARIANTS + 1,
+  sea: PORT,
+  /** Foam under a quay, by variant (x mod 4). */
+  quayFoam: PORT + PERIOD_TILES,
+  pierLeft: PORT + PERIOD_TILES + PERIOD,
+  pierRight: PORT + PERIOD_TILES + PERIOD + 1,
+  /** 3×2 tiles, row by row. */
+  boat: PORT + PERIOD_TILES + PERIOD + 2,
 } as const;
 export const TILESET_COLUMNS = PERIOD;
-export const TILE_COUNT = LAYOUT.lantern + 1;
+export const TILE_COUNT = LAYOUT.boat + BOAT_SIZE.width * BOAT_SIZE.height;
 export const TILESET_ROWS = Math.ceil(TILE_COUNT / TILESET_COLUMNS);
-/** Tiles that block the way: the wall, and the lantern. */
+/** Tiles that block the way: the wall, the lantern, the sea and the boat. */
 export const COLLIDING: readonly number[] = [
   ...Array.from({ length: PERIOD_TILES }, (_, i) => LAYOUT.wall + i),
   LAYOUT.lantern,
+  ...Array.from({ length: PERIOD_TILES }, (_, i) => LAYOUT.sea + i),
+  ...Array.from({ length: BOAT_SIZE.width * BOAT_SIZE.height }, (_, i) => LAYOUT.boat + i),
 ];
 
 /** Copies a 16×16 tile from (sx, sy) in `image` to slot `index` of the tileset. */
@@ -307,6 +441,7 @@ export function buildTileset(): Bitmap {
     [LAYOUT.grass, grassTexture()],
     [LAYOUT.path, pathTexture()],
     [LAYOUT.wall, wallTexture()],
+    [LAYOUT.sea, seaTexture()],
   ] as const;
   for (const [start, texture] of textures) {
     for (let i = 0; i < PERIOD_TILES; i++) {
@@ -320,6 +455,14 @@ export function buildTileset(): Bitmap {
   }
   paste(sheet, wallCapTile(), 0, 0, LAYOUT.wallCap);
   paste(sheet, lanternTile(), 0, 0, LAYOUT.lantern);
+  for (let v = 0; v < PERIOD; v++) paste(sheet, quayFoamTile(v), 0, 0, LAYOUT.quayFoam + v);
+  paste(sheet, pierTile('left'), 0, 0, LAYOUT.pierLeft);
+  paste(sheet, pierTile('right'), 0, 0, LAYOUT.pierRight);
+  const boat = boatImage();
+  for (let i = 0; i < BOAT_SIZE.width * BOAT_SIZE.height; i++) {
+    const row = Math.floor(i / BOAT_SIZE.width);
+    paste(sheet, boat, (i % BOAT_SIZE.width) * TILE, row * TILE, LAYOUT.boat + i);
+  }
   return sheet;
 }
 
