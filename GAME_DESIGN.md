@@ -336,6 +336,7 @@ Le Feu partage sa teinte avec l'accent de l'année 1 : le badge garde toujours s
 
 ### 9.2 Production des graphismes
 - **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
+- **Créatures de l'année 1 dessinées en code** (2026-12-23, #220) : formes ombrées et palette maîtresse, sans aucun sprite en entrée (`src/core/art/creatures.ts`). Elles remplacent les images du pack, en attendant le graphiste. Les décors de combat suivent la même règle (`data/combat/arenas.ts`).
   - **Un ami graphiste** fait les **créatures**, les **personnages** (sprites, portraits) et les **retouches** des autres assets. Il devient la source principale de l'art propre au jeu.
   - Les **structures** (sols, murs, bâtiments, décor) viennent de **packs**, téléchargés ou achetés, en 32×32 / 64×64. Les créer à la main prendrait trop de temps. Le graphiste les retouche pour les accorder au reste, si la licence du pack autorise la modification.
 - **Budget** : un **petit budget pour les packs** est autorisé, montant fixé au cas par cas. La rémunération éventuelle du graphiste n'est pas décidée : elle se règle dans l'accord sur les droits.

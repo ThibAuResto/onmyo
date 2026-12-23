@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "assets:ninja": "bun scripts/import-ninja.ts",
     "art:clean": "bun scripts/clean-art.ts",
+    "creatures:gen": "bun scripts/gen-creatures.ts",
     "tiles:gen": "bun scripts/gen-tiles.ts",
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },

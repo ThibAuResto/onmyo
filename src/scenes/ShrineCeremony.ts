@@ -194,7 +194,6 @@ export class ShrineCeremony {
     // Up the path to the paper, along the plaza two rows below the guardians, then up to his.
     const turn = { x: paper.x, y: front.y + 2 };
     const actor = this.stage.addActor(rival.sheet, start);
-    actor.sprite.setTint(rival.tint);
     this.stage.watch(actor);
     await this.stage.walk(
       actor,

@@ -4,7 +4,8 @@
  */
 export const SHEETS = {
   boy: 'assets/ninja/boy.png',
-  kappa: 'assets/ninja/kappa.png',
+  /** Ren: the boy with other colours (src/core/art/recolor.ts). */
+  ren: 'assets/gen/ren.png',
   master: 'assets/ninja/master.png',
   /** The people of the academy's rooms (#112). */
   woman: 'assets/ninja/woman.png',
@@ -14,36 +15,42 @@ export const SHEETS = {
   villager4: 'assets/ninja/villager4.png',
   /** The keeper of the walled garden (#219). */
   monk: 'assets/ninja/monk.png',
-  bamboo: 'assets/ninja/bamboo.png',
-  /** Stand-ins for Hayute, Iwabe and the lost yokai (on the shrine since #188), until the artist's (#114). */
-  racoon: 'assets/ninja/racoon.png',
-  mole: 'assets/ninja/mole.png',
-  beast: 'assets/ninja/beast.png',
-  /** AI art spike (#12): one front view repeated over the 4×4 layout (`bun run art:clean`). */
-  fox: 'assets/ai/fox.png',
+  /** Year 1's creatures, drawn in code (src/core/art/creatures.ts, `bun run creatures:gen`). */
+  aobi: 'assets/gen/creatures/aobi.png',
+  kawaro: 'assets/gen/creatures/kawaro.png',
+  takoro: 'assets/gen/creatures/takoro.png',
+  hayute: 'assets/gen/creatures/hayute.png',
+  iwabe: 'assets/gen/creatures/iwabe.png',
+  kuromoya: 'assets/gen/creatures/kuromoya.png',
 } as const;
 
 export type SheetKey = keyof typeof SHEETS;
+
+/** Side of one frame of a sheet, in pixels: large creatures take 64 (GAME_DESIGN.md §9.1). */
+export function sheetSize(key: SheetKey): 32 | 64 {
+  return key === 'kuromoya' ? 64 : 32;
+}
 
 /** Sheets never drawn on a map, only in battle: the world scene skips them (the map test checks it). */
 export const BATTLE_ONLY_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>();
 
 /**
- * The rival (docs/rival.md): a provisional look, the player's sheet tinted
- * apart, the same at the ceremony and on the map. His name is a text key.
+ * The rival (docs/rival.md): black hair and an indigo coat,
+ * the same at the ceremony and on the map. His name is a text key.
  */
 export const RIVAL = {
   name: 'npc.rival.name',
-  sheet: 'boy',
-  tint: 0xb7c4ff,
-} as const satisfies { name: string; sheet: SheetKey; tint: number };
+  sheet: 'ren',
+} as const satisfies { name: string; sheet: SheetKey };
 
 /** Portraits shown in dialogues (Ninja Adventure, provisional art), `PORTRAIT_SIZE` px square. */
 export const PORTRAIT_FILES = {
   'portrait-boy': 'assets/ninja/portraits/boy.png',
   'portrait-master': 'assets/ninja/portraits/master.png',
-  'portrait-kappa': 'assets/ninja/portraits/kappa.png',
-  'portrait-bamboo': 'assets/ninja/portraits/bamboo.png',
+  'portrait-ren': 'assets/gen/portraits/ren.png',
+  'portrait-aobi': 'assets/gen/portraits/aobi.png',
+  'portrait-kawaro': 'assets/gen/portraits/kawaro.png',
+  'portrait-takoro': 'assets/gen/portraits/takoro.png',
   'portrait-woman': 'assets/ninja/portraits/woman.png',
   'portrait-villager3': 'assets/ninja/portraits/villager3.png',
   'portrait-villager4': 'assets/ninja/portraits/villager4.png',
@@ -67,11 +74,10 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.sensei.name': { texture: 'portrait-master' },
   'npc.priest.name': { texture: 'portrait-master' },
   'npc.caretaker.name': { texture: 'portrait-master' },
-  [RIVAL.name]: { texture: 'portrait-boy', tint: RIVAL.tint },
-  // The fox's sheet does not come from the pack, which has no portrait of it.
-  'npc.guardian.ardemont': null,
-  'npc.guardian.sagemer': { texture: 'portrait-kappa' },
-  'npc.guardian.sylvegarde': { texture: 'portrait-bamboo' },
+  [RIVAL.name]: { texture: 'portrait-ren' },
+  'npc.guardian.ardemont': { texture: 'portrait-aobi' },
+  'npc.guardian.sagemer': { texture: 'portrait-kawaro' },
+  'npc.guardian.sylvegarde': { texture: 'portrait-takoro' },
   'npc.ume.name': { texture: 'portrait-woman' },
   'npc.sora.name': { texture: 'portrait-villager3' },
   'npc.nao.name': { texture: 'portrait-villager4' },
