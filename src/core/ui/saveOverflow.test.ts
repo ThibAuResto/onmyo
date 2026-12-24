@@ -80,6 +80,8 @@ const holds = (ui: Size, messageLines: number): void => {
       SAVE_BUTTONS.forEach((key, i) => {
         expectOneLine(t.t(`save.${key}`), font, size, buttons[i]?.label.width);
       });
+      const undo = t.t('save.undo', { seconds: P.undoMs / 1000 });
+      expectOneLine(undo, font, size, buttons[SAVE_BUTTONS.indexOf('erase')]?.label.width);
     });
 
     it(`${locale}: every message, each question after its diamond`, () => {
@@ -97,7 +99,10 @@ const holds = (ui: Size, messageLines: number): void => {
       ]) {
         expectMessage(t.t(`save.${key}`), message.width);
       }
-      for (const key of ['importConfirm', 'eraseConfirm', 'leaveConfirm']) {
+      for (const key of ['eraseHint', 'eraseEmpty', 'erased', 'restored', 'undoFailed']) {
+        for (const n of SLOTS) expectMessage(t.t(`save.${key}`, { n }), message.width);
+      }
+      for (const key of ['importConfirm', 'leaveConfirm']) {
         expectMessage(t.t(`save.${key}`), marked.width);
       }
     });

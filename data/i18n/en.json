@@ -516,7 +516,12 @@
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
-    "eraseConfirm": "Delete this game? Confirm again.",
+    "eraseHint": "Deletes slot {{n}}.",
+    "eraseEmpty": "Slot {{n}} is already empty.",
+    "erased": "Slot {{n}} deleted.",
+    "undo": "Undo ({{seconds}})",
+    "restored": "Slot {{n}} is back.",
+    "undoFailed": "Could not undo: try again.",
     "leaveConfirm": "This game is not saved. Leave it?",
     "detail": "{{name}}: {{creatures}}"
   },

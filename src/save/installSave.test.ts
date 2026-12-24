@@ -77,7 +77,7 @@ describe('auto-save', () => {
     const store = new MemoryStore();
     const { auto } = await boot(store);
     void auto.save();
-    expect(await auto.erase()).toBe(true);
+    expect(await auto.erase()).not.toBeNull();
 
     const reloaded = await boot(store);
     expect(reloaded.auto.saves.loaded).toBeNull();
@@ -95,12 +95,50 @@ describe('auto-save', () => {
     expect(reloaded.auto.saves.loaded).toBeNull();
   });
 
+  it('puts an erased slot back on undo, and saves again', async () => {
+    const store = new MemoryStore();
+    const { game, auto } = await boot(store);
+    await auto.save();
+    const held = await store.get('slot-1');
+    const undo = await auto.erase();
+    emitZoneChange(game, { zone: 'house', spawn: 'entrance' });
+    await undo?.();
+    expect(await store.get('slot-1')).toEqual(held);
+    expect(await auto.save()).toBe('saved');
+    expect((await boot(store)).auto.saves.loaded?.place.zone).toBe('house');
+  });
+
+  it('stays erased when the undo fails, and lets it be tried again', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    await auto.save();
+    const undo = await auto.erase();
+    const put = store.put.bind(store);
+    store.put = () => Promise.reject(new Error('blocked'));
+    await expect(undo?.()).rejects.toThrow('blocked');
+    expect(await auto.save()).toBe('refused');
+    store.put = put;
+    await undo?.();
+    expect(await auto.save()).toBe('saved');
+  });
+
+  it('erases another slot and keeps saving the game played', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    await auto.save();
+    await store.put('slot-2', await store.get('slot-1'));
+    await auto.erase(2);
+    expect(await store.get('slot-2')).toBeUndefined();
+    expect(await auto.save()).toBe('saved');
+    expect(await store.get('slot-1')).toBeDefined();
+  });
+
   it('tells the caller when the erase fails, and keeps the game saving', async () => {
     const store = new MemoryStore();
     const { auto } = await boot(store);
     store.delete = () => Promise.reject(new Error('blocked'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(await auto.erase()).toBe(false);
+    expect(await auto.erase()).toBeNull();
     expect(await auto.save()).toBe('saved');
   });
 
@@ -111,7 +149,7 @@ describe('auto-save', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const erased = auto.erase();
     const saved = auto.save();
-    expect(await erased).toBe(false);
+    expect(await erased).toBeNull();
     expect(await saved).toBe('saved');
   });
 
@@ -167,7 +205,7 @@ describe('auto-save', () => {
     await store.put('slot-1', { version: 1, garbage: true });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { auto } = await boot(store);
-    expect(await auto.erase()).toBe(true);
+    expect(await auto.erase()).not.toBeNull();
     expect(auto.saves.locked).toBeNull();
     const reloaded = await boot(store);
     expect(reloaded.auto.warning()).toBeNull();

@@ -208,6 +208,18 @@ describe('Saves', () => {
     ]);
   });
 
+  it('puts back exactly what an unreadable slot held, and its lock', async () => {
+    const store = new MemoryStore();
+    const held = { version: 1, garbage: true };
+    await store.put('slot-1', held);
+    const saves = await Saves.open(store, parse);
+    const restore = await saves.erase();
+    expect(saves.locked).toBeNull();
+    await restore();
+    expect(await store.get('slot-1')).toEqual(held);
+    expect(saves.locked).toBe('damaged');
+  });
+
   it('falls back to slot 1 when the stored slot is not one', async () => {
     const store = new MemoryStore();
     await store.put('current-slot', 7);
