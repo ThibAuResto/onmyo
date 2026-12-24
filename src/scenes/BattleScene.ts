@@ -41,6 +41,7 @@ import {
   type Line,
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
+import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun } from '../core/combat/GestureRun';
 import type { AttackDef, CaptureMethod, Rank, StoryEnding } from '../core/combat/model';
@@ -259,6 +260,11 @@ export class BattleScene extends Phaser.Scene {
   private arena!: Phaser.GameObjects.Image;
   private shadows!: Phaser.GameObjects.Graphics;
   private arenaId: ArenaId = 'academy';
+  /** A capture spell's effect (#182): behind the creature, and in front of it. */
+  private spellBehind!: Phaser.GameObjects.Graphics;
+  private spellFront!: Phaser.GameObjects.Graphics;
+  /** The spell whose effect plays; null when none does. */
+  private casting: { readonly look: SpellLook; ms: number } | null = null;
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
   /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
@@ -314,6 +320,7 @@ export class BattleScene extends Phaser.Scene {
     const night = step !== null && NIGHT_STEPS.has(step);
     this.arenaId = arenaOf(data.kind, data.zone, night, dayClockOf(this).hour);
     this.fading = true;
+    this.casting = null;
     this.earlyConfirm = false;
     this.cursor = 0;
     this.band = battleBandStyle(layoutOf(this).ui);
@@ -385,13 +392,17 @@ export class BattleScene extends Phaser.Scene {
       .image(0, 0, arenaKey(this.arenaId))
       .setOrigin(0, ARENA_ART.horizon / ARENA_ART.height);
     this.shadows = this.add.graphics();
+    this.spellBehind = this.add.graphics();
     this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
     this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
+    this.spellFront = this.add.graphics();
     const arena: Phaser.GameObjects.GameObject[] = [
       this.arena,
       this.shadows,
+      this.spellBehind,
       this.foeSprite,
       this.playerSprite,
+      this.spellFront,
     ];
 
     // The rest, in interface pixels, under the interface camera.
@@ -498,6 +509,7 @@ export class BattleScene extends Phaser.Scene {
     this.offerTip();
     this.drainHp(delta);
     this.slideBand(delta);
+    this.drawSpell(delta);
     this.draw();
   }
 
@@ -636,7 +648,9 @@ export class BattleScene extends Phaser.Scene {
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
         else if (stage.kind === 'cast') {
           const cast = this.battle.cast(stage.method, result);
-          this.soundCast(cast, result === 'success');
+          const landed = result === 'success';
+          this.soundCast(cast, landed);
+          this.casting = { look: { method: cast.method, landed, held: cast.held }, ms: 0 };
           this.afterCast(cast);
         } else this.afterHit(this.battle.resolveDefense(result));
       }
@@ -821,6 +835,23 @@ export class BattleScene extends Phaser.Scene {
       }),
       lingerMs: 0,
     };
+  }
+
+  /** The effect of the spell just cast, over the fight that goes on. */
+  private drawSpell(delta: number): void {
+    const { casting, homes } = this;
+    if (casting === null) return;
+    const frame = spellFrame(casting.look, casting.ms, homes.player, homes.foe);
+    for (const [g, dabs] of [
+      [this.spellBehind, frame?.behind ?? []],
+      [this.spellFront, frame?.front ?? []],
+    ] as const) {
+      g.clear();
+      for (const { x, y, w, h, color, alpha } of dabs)
+        g.fillStyle(color, alpha).fillRect(x, y, w, h);
+    }
+    casting.ms += delta;
+    if (frame === null) this.casting = null;
   }
 
   /** What a capture spell did, by ear: the bond opens, the seal closes, or it slips off. */
