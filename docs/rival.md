@@ -73,11 +73,21 @@ Elle suit [`story.md`](story.md), année 1.
 - **Défaite** : il propose de réessayer plus tard. **Victoire** : la sauvegarde la garde, et il ne défie plus, il parle.
 - Données : [`data/duels.ts`](../data/duels.ts), textes provisoires.
 
-## Années 2 à 7 (pistes)
+## Année 2 (détaillée)
+
+Elle suit [`year-2.md`](year-2.md) (#289).
+
+1. **Le duel remis** : il l'avait promis pour le premier jour. Au port, il se dérobe.
+2. **La place vide** : au duel, dans les rizières, il n'engage que son shiki. Sa seconde créature est partie pendant l'été, et il l'avait caché. Gagné ou perdu, il l'avoue.
+3. **L'enquête à deux** : le joueur révèle les traces, lui sait les lire. Il ne demande pas d'aide, il propose la sienne.
+4. **Le climax** : son shiki combat dans l'équipe du joueur, cette nuit-là seulement.
+5. **Après** : il retrouve sa créature. Il réagit au choix du joueur sans prendre parti.
+6. **Dernière scène** : il demande à son gardien s'il a connu les fondateurs. Pas de réponse. Le gardien met longtemps à lever la tête : un premier signe, neutre, de l'année 5.
+
+## Années 3 à 7 (pistes)
 
 | Année | Le rival |
 |---|---|
-| 2 | L'enquête menée à deux. Duel de l'année. |
 | 3 | Duel de l'année. L'amitié grandit. |
 | 4 | Duel de l'année. Petits signes neutres. |
 | 5 | Son gardien s'éteint. Deuil et colère, il doute. |
@@ -95,6 +105,6 @@ Le duel de chaque année tombe le plus souvent avant l'examen.
 
 ## Ce qui reste ouvert
 - **Nom et genre** : avec les dialogues (#16). « Ren » est provisoire.
-- **L'équipe du rival** aux duels des années 2 à 7 : avec le bestiaire (#19).
+- **L'équipe du rival** aux duels des années 3 à 7 (en année 2, son shiki seul) : avec le bestiaire (#19).
 
 Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.
