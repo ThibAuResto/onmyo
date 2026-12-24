@@ -148,7 +148,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - **4 créatures actives** maximum, shiki compris.
 - **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent au jardin clos (#24). Une créature capturée pendant un combat n'y entre pas.
 - **Le jardin clos** garde les autres créatures (décidé le 2026-12-23, #24). C'est le jardin muré de l'académie, au sud de la route.
-  - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur, une créature liée reste à l'écart. Le choix de capture reste visible, sans chiffre.
+  - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur et se promène autour de lui, une créature liée se promène à l'écart. Le choix de capture reste visible, sans chiffre.
   - **Changer d'équipe** se fait là, auprès du gardien du jardin : un écran avec l'équipe d'un côté et le jardin de l'autre, on échange deux créatures. Pas à distance : on prépare son équipe avant de partir.
   - **Le shiki ne quitte jamais l'équipe.** Les 3 autres places sont libres et peuvent rester vides.
   - **Pas de limite de place, pas de perte, pas de relâche.** Une créature ne revient pas sur la carte (#174) : relâcher serait une perte sans retour.
