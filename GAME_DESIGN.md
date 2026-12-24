@@ -340,7 +340,8 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
 - À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
-- En bas, une ligne de message. Les demandes de confirmation d'import et de suppression sont marquées d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
+- En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
+- **Supprimer** (#246) vide tout de suite l'emplacement choisi à gauche, sans question ; il reste éclairé et la ligne de message le nomme avant l'appui. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
 
 **Réglages** (#40)
 - Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.

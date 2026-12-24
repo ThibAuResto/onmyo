@@ -46,11 +46,10 @@ const DAMAGED = cssColor(WASHI_COLORS.damaged);
  * The actions that ask first: a first confirm asks, a second one acts.
  * `leave` is another slot picked from a locked one: this game was never saved (#63).
  */
-type Risky = 'import' | 'erase' | 'leave';
+type Risky = 'import' | 'leave';
 /** Each one's question: the message line marks it with a diamond. */
 const QUESTIONS: Readonly<Record<Risky, string>> = {
   import: 'save.importConfirm',
-  erase: 'save.eraseConfirm',
   leave: 'save.leaveConfirm',
 };
 const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
@@ -68,6 +67,15 @@ function entryAt({ column, row }: GridCell): Entry {
   return { kind: SAVE_BUTTONS[row] ?? 'close' };
 }
 
+/** A slot just deleted, which can still be put back (#246). */
+interface Erased {
+  readonly slot: Slot;
+  readonly undo: () => Promise<void>;
+  /** What the menu showed of it. */
+  readonly held: SlotView | undefined;
+  leftMs: number;
+}
+
 /** The texts of one slot: its name, then its detail. */
 interface SlotTexts {
   readonly name: Phaser.GameObjects.Text;
@@ -77,8 +85,8 @@ interface SlotTexts {
 /**
  * The save panel, opened from the world with `menu` (GAME_DESIGN.md §10.5):
  * pick one of the 3 slots, open the settings (#40), export the game to a file,
- * import one, or delete it.
- * Picking another slot, importing or deleting reloads the page on that game.
+ * import one, or delete a slot, with a few seconds to undo it (#246).
+ * Picking another slot, importing or deleting the game played reloads the page on that game.
  * Drawn as a sheet of washi centred on the world (§9.1, « Sauvegarde »).
  */
 export class SaveMenuScene extends Phaser.Scene {
@@ -95,6 +103,9 @@ export class SaveMenuScene extends Phaser.Scene {
   private busy = false;
   /** The button whose question is asked: its next confirm acts. Null when none is. */
   private armed: Risky | null = null;
+  /** The slot the cursor was last on: the one « Delete » empties. */
+  private target: Slot = 1;
+  private erased: Erased | null = null;
   /** Set once the page reloads on another game: input stays off. */
   private leaving = false;
   private paper!: Phaser.GameObjects.Graphics;
@@ -115,6 +126,7 @@ export class SaveMenuScene extends Phaser.Scene {
     this.busy = true;
     this.armed = null;
     this.leaving = false;
+    this.erased = null;
     // The list of the last opening is out of date: no details until the new one loads.
     this.slots = [];
     this.slotTexts = [];
@@ -130,7 +142,8 @@ export class SaveMenuScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.auto = autoSaveOf(this);
     this.accent = accentOf(progressOf(this.game).year);
-    this.cursor = { column: 0, row: SLOTS.indexOf(this.auto.saves.slot) };
+    this.target = this.auto.saves.slot;
+    this.cursor = { column: 0, row: SLOTS.indexOf(this.target) };
 
     const { header, slot, buttons, footer } = SAVE_PANEL;
     const text = (font: WashiFont, size: number): Phaser.GameObjects.Text =>
@@ -174,32 +187,65 @@ export class SaveMenuScene extends Phaser.Scene {
       .finally(() => (this.busy = false));
   }
 
-  override update(): void {
+  override update(_time: number, delta: number): void {
+    // The undo's seconds wait too: for a write, a file picker, the settings.
     if (this.busy) return;
     // Cancel takes back a question first; with none asked, it closes the panel.
     if (this.actions.justPressed('cancel') && this.armed !== null) {
       this.disarm();
       return;
     }
+    if (this.actions.justPressed('cancel') && this.erased !== null) {
+      this.undo(this.erased);
+      return;
+    }
     if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
-      this.scene.stop();
+      this.close();
       return;
     }
     const from = this.cursor;
     // One step per press: a slow frame may hold several (#164).
     const moves = gridMoves(this.actions);
     for (const move of moves) this.cursor = moveInGrid(this.cursor, move, COLUMN_SIZES);
+    if (this.cursor.column === 0) this.target = SLOTS[this.cursor.row] ?? this.target;
     // One sound and one redraw per frame, however many moves were pressed in it.
     // Any move, even against an edge, clears the message and takes back the question.
     if (moves.length > 0) this.disarm();
     if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
     if (this.actions.justPressed('confirm')) this.pick(entryAt(this.cursor));
+    if (this.erased !== null && !this.busy) this.countDown(this.erased, delta);
+  }
+
+  /** Closes the panel. Deleting is then final: the game just deleted cannot be played on. */
+  private close(): void {
+    if (this.erased?.slot === this.auto.saves.slot) this.reload();
+    else this.scene.stop();
+  }
+
+  private reload(): void {
+    this.busy = true;
+    this.leaving = true;
+    window.location.reload();
+  }
+
+  private countDown(erased: Erased, delta: number): void {
+    const shown = secondsLeft(erased);
+    erased.leftMs -= delta;
+    if (erased.leftMs > 0) {
+      if (secondsLeft(erased) !== shown) this.layout();
+      return;
+    }
+    if (erased.slot === this.auto.saves.slot) this.reload();
+    else {
+      this.erased = null;
+      this.layout();
+    }
   }
 
   private pick(entry: Entry): void {
     switch (entry.kind) {
       case 'close':
-        this.scene.stop();
+        this.close();
         return;
       case 'slot': {
         // Any move takes the question back: the second confirm is on the same slot.
@@ -228,7 +274,8 @@ export class SaveMenuScene extends Phaser.Scene {
         if (this.ask('import')) this.run(() => this.importFile());
         return;
       case 'erase':
-        if (this.ask('erase')) this.run(() => this.eraseSlot());
+        if (this.erased !== null) this.undo(this.erased);
+        else this.run(() => this.eraseSlot(this.target));
     }
   }
 
@@ -300,15 +347,44 @@ export class SaveMenuScene extends Phaser.Scene {
     window.location.reload();
   }
 
-  /** Empties the current slot, then reloads on a new game there: the ceremony. */
-  private async eraseSlot(): Promise<void> {
+  /** Empties a slot at once, with no question: the button then undoes it for a while. */
+  private async eraseSlot(slot: Slot): Promise<void> {
+    const view = this.slots.find((s) => s.slot === slot);
+    if (view !== undefined && view.save === null && view.fault === null) {
+      this.show('save.eraseEmpty');
+      return;
+    }
+    const undo = await this.auto.erase(slot);
     // The auto-save logged why: the slot and the game are kept.
-    if (!(await this.auto.erase())) {
+    if (undo === null) {
       this.show('save.eraseFailed');
       return;
     }
-    this.leaving = true;
-    window.location.reload();
+    this.erased = { slot, undo, held: view, leftMs: SAVE_PANEL.undoMs };
+    this.setView({ slot, save: null, fault: null });
+    this.disarm();
+  }
+
+  private undo(erased: Erased): void {
+    this.run(async () => {
+      try {
+        await erased.undo();
+      } catch (error) {
+        // Still deleted, still undoable: the seconds left go on.
+        console.error('Undo failed:', error);
+        this.show('save.undoFailed');
+        return;
+      }
+      this.erased = null;
+      this.target = erased.slot;
+      if (erased.held !== undefined) this.setView(erased.held);
+      this.show('save.restored');
+    });
+  }
+
+  /** What a slot now holds, without reading them all again: input would wait for it. */
+  private setView(view: SlotView): void {
+    this.slots = this.slots.map((s) => (s.slot === view.slot ? view : s));
   }
 
   private show(statusKey: string): void {
@@ -342,15 +418,23 @@ export class SaveMenuScene extends Phaser.Scene {
       const label = this.labels[i];
       const box = at.buttons[i];
       if (label === undefined || box === undefined) return;
-      showText(label, t.t(`save.${key}`));
+      const undo = key === 'erase' ? this.erased : null;
+      showText(
+        label,
+        undo === null ? t.t(`save.${key}`) : t.t('save.undo', { seconds: secondsLeft(undo) }),
+      );
       place(label, box.label);
     });
     // With nothing else to say, the line warns if the game may not be kept.
-    const warning = this.status === null ? this.auto.warning() : null;
-    const key = this.status ?? warning;
+    const erasing = this.onErase();
+    const quiet = this.status === null && this.erased === null && !erasing;
+    const warning = quiet ? this.auto.warning() : null;
+    const key =
+      this.status ?? (this.erased !== null ? 'save.erased' : erasing ? 'save.eraseHint' : warning);
+    const n = this.erased?.slot ?? this.target;
     const room = confirm ? at.marked : at.message;
     const { font, size } = SAVE_PANEL.footer.text;
-    const lines = wrapText(key === null ? '' : t.t(key), metricsOf(font), size, room.width);
+    const lines = wrapText(key === null ? '' : t.t(key, { n }), metricsOf(font), size, room.width);
     showText(this.message, lines.join('\n'));
     tint(this.message, warning !== null ? DAMAGED : this.status === 'save.here' ? STONE : INK);
     place(this.message, room);
@@ -375,7 +459,9 @@ export class SaveMenuScene extends Phaser.Scene {
     }
     at.slots.forEach(({ rect }, row) => {
       if (!shows(0)) return;
-      this.cell(g, rect, this.isChosen({ column: 0, row }), 1);
+      // On « Delete », the slot it would empty stays lit.
+      const aimed = erasing && this.erased === null && SLOTS[row] === this.target;
+      this.cell(g, rect, aimed || this.isChosen({ column: 0, row }), 1);
     });
     if (!at.paged) dottedLine(g, at.divider.x, at.divider.y, at.divider.height, false, dash);
     at.buttons.forEach(({ rect }, row) => {
@@ -389,6 +475,10 @@ export class SaveMenuScene extends Phaser.Scene {
       drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
     }
     if (confirm) drawCursor(g, at.mark.x, at.mark.y, footer.mark, this.accent);
+  }
+
+  private onErase(): boolean {
+    return entryAt(this.cursor).kind === 'erase';
   }
 
   private isChosen(cell: GridCell): boolean {
@@ -412,6 +502,8 @@ export class SaveMenuScene extends Phaser.Scene {
     return { text: t.t('save.detail', { name: view.save.avatar.name, creatures }), color: INK };
   }
 }
+
+const secondsLeft = ({ leftMs }: Erased): number => Math.max(1, Math.ceil(leftMs / 1000));
 
 /** A text at the left of its box, centred down it, on whole interface pixels. */
 function place(text: Phaser.GameObjects.Text, box: UiRect): void {

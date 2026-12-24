@@ -516,7 +516,12 @@
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
-    "eraseConfirm": "Supprimer cette partie ? Valide encore.",
+    "eraseHint": "Supprime l'emplacement {{n}}.",
+    "eraseEmpty": "L'emplacement {{n}} est déjà vide.",
+    "erased": "Emplacement {{n}} supprimé.",
+    "undo": "Annuler ({{seconds}})",
+    "restored": "Emplacement {{n}} rétabli.",
+    "undoFailed": "Échec de l'annulation : réessaie.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?",
     "detail": "{{name}} : {{creatures}}"
   },

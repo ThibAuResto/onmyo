@@ -277,6 +277,8 @@ export const SAVE_PANEL = {
    * import's question.
    */
   footer: { height: 30, text: { font: 'text', size: 12, height: 18 }, mark: 6, markGap: 7 },
+  /** How long a deleted slot can be put back (#246). */
+  undoMs: 10_000,
   /** The cursor's diamond, centred on the left edge of the chosen item. */
   cursor: 7,
   /** Dashes of the right column's dotted line. */

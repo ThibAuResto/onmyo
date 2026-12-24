@@ -81,10 +81,19 @@ export class Saves<Save extends SaveData = SaveData> {
     this.lock = null;
   }
 
-  /** Empties the current slot, unreadable or not: the next page load starts a new game there. */
-  async erase(): Promise<void> {
-    await this.store.delete(slotKey(this.current));
-    this.lock = null;
+  /**
+   * Empties a slot, unreadable or not: the next page load starts a new game
+   * there. Resolves to what puts back exactly what it held, lock included.
+   */
+  async erase(slot: Slot = this.current): Promise<() => Promise<void>> {
+    const held = await this.store.get(slotKey(slot));
+    const lock = this.lock;
+    await this.store.delete(slotKey(slot));
+    if (slot === this.current) this.lock = null;
+    return async () => {
+      if (held !== undefined) await this.store.put(slotKey(slot), held);
+      if (slot === this.current) this.lock = lock;
+    };
   }
 
   /** Plays `slot` from the next page load on; locked if that slot cannot be read. */

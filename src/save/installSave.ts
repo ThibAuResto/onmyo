@@ -3,7 +3,7 @@ import { START } from '../../data/maps/zones';
 import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
-import { Saves } from '../core/save/Saves';
+import { Saves, type Slot } from '../core/save/Saves';
 import type { SaveFault } from '../core/save/saveFormat';
 import { parseGameSave, snapshotGame, type GamePlace, type GameSave } from './gameSave';
 import { IndexedDbStore } from './IndexedDbStore';
@@ -40,7 +40,7 @@ export interface SaveOptions {
 export class AutoSave {
   /** Writes run one after the other, so the last one always lands last. */
   private queue: Promise<unknown> = Promise.resolve();
-  /** Set once the slot is erased: no write may fill it again before the reload. */
+  /** Set once the slot is erased: no write may fill it again before the reload, or the undo. */
   private erased = false;
   /** Set while the last write failed: the slot holds an older game than the one played. */
   private failing = false;
@@ -119,24 +119,34 @@ export class AutoSave {
   }
 
   /**
-   * Empties the current slot once every pending write has landed, then
-   * writes nothing more: the caller reloads the page on a new game.
-   * Resolves to false if the erase failed: the game then keeps saving.
+   * Empties a slot once every pending write has landed. If it is the current
+   * one, nothing more is written, until the undo or the page's reload on a new
+   * game. Resolves to the undo, which rejects if it fails and may be tried
+   * again; or to null if the erase failed: the game then keeps saving.
    */
-  erase(): Promise<boolean> {
-    this.erased = true;
+  erase(slot: Slot = this.saves.slot): Promise<(() => Promise<void>) | null> {
+    const current = slot === this.saves.slot;
+    if (current) this.erased = true;
     const erased = this.queue.then(() =>
-      this.saves.erase().then(
-        () => true,
+      this.saves.erase(slot).then(
+        (restore) => () => this.undo(restore, current),
         (error: unknown) => {
           console.error('Erase failed:', error);
-          this.erased = false;
-          return false;
+          if (current) this.erased = false;
+          return null;
         },
       ),
     );
     this.queue = erased;
     return erased;
+  }
+
+  private undo(restore: () => Promise<void>, current: boolean): Promise<void> {
+    const restored = this.queue.then(restore).then(() => {
+      if (current) this.erased = false;
+    });
+    this.queue = restored.catch(() => undefined);
+    return restored;
   }
 }
 
