@@ -38,7 +38,7 @@ export const CLIMAXES = {
     zone: 'shrine',
     npc: 'kuromoya',
     species: 'kuromoya',
-    // Rank 1 asks 100 trust and binds at a third of the HP, 40 % with a landed gesture
+    // Rank 1 asks 130 trust and binds at 40 % of the HP, half with a landed gesture
     // (data/combat/capture.ts). Here: 3 healthy casts to soothe it, 2 with landed gestures,
     // and it must be weakened further to repel it (data/combat/creatures.ts sets its strength).
     rules: {
