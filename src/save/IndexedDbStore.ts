@@ -1,4 +1,4 @@
-import type { SaveStore } from '../core/save/SaveStore';
+import type { Guard, SaveStore } from '../core/save/SaveStore';
 
 const DB_NAME = 'onmyo';
 const DB_VERSION = 1;
@@ -28,6 +28,24 @@ export class IndexedDbStore implements SaveStore {
 
   async put(key: string, value: unknown): Promise<void> {
     await this.run('readwrite', (store) => store.put(value, key));
+  }
+
+  putWhile(guard: Guard, key: string, value: unknown): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      // One transaction for both: the browser runs no other tab's write inside it.
+      const tx = this.db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      let wrote = false;
+      const held = store.get(guard.key);
+      held.onsuccess = () => {
+        if (held.result !== guard.value) return;
+        store.put(value, key);
+        wrote = true;
+      };
+      tx.oncomplete = () => resolve(wrote);
+      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+    });
   }
 
   async delete(key: string): Promise<void> {

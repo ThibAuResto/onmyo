@@ -16,7 +16,13 @@ export interface SlotView<Save extends SaveData = SaveData> {
 /** Reads a stored value as a save; throws SaveError if it is not one. */
 export type SaveParser<Save extends SaveData> = (raw: unknown) => Save;
 
-/** A write refused: the current slot holds a save this game cannot read (#63). */
+/**
+ * Why the current slot refuses writes: it holds a save this game cannot read
+ * (#63), or another tab opened the same game since (#162).
+ */
+export type SlotLock = SaveFault | 'taken';
+
+/** A write refused: the current slot is locked. */
 export class SlotLockedError extends Error {
   override readonly name = 'SlotLockedError';
 }
@@ -26,6 +32,31 @@ const CURRENT_KEY = 'current-slot';
 function slotKey(slot: Slot): string {
   return `slot-${slot}`;
 }
+
+/** Holds the mark of the last page that opened the slot: the only one that writes there (#162). */
+function ownerKey(slot: Slot): string {
+  return `owner-${slot}`;
+}
+
+/** A mark no other page has. */
+function newMark(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+/** Marks the slot as this page's. If the store refuses, keeps the mark it has: writes may still go through. */
+async function claim(store: SaveStore, slot: Slot): Promise<string | undefined> {
+  const mark = newMark();
+  try {
+    await store.put(ownerKey(slot), mark);
+    return mark;
+  } catch (error) {
+    console.warn(`Save slot ${slot} could not be claimed:`, error);
+    return markOf(await store.get(ownerKey(slot)));
+  }
+}
+
+const markOf = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : undefined;
 
 function isSlot(value: unknown): value is Slot {
   return SLOTS.some((slot) => slot === value);
@@ -39,7 +70,9 @@ export class Saves<Save extends SaveData = SaveData> {
     private current: Slot,
     /** The game in the current slot when the page loaded; null for a new game. */
     readonly loaded: Save | null,
-    private lock: SaveFault | null,
+    private lock: SlotLock | null,
+    /** This page's mark on the current slot. */
+    private mark: string | undefined,
   ) {}
 
   /** Reads which slot was played last, and its game. */
@@ -49,50 +82,89 @@ export class Saves<Save extends SaveData = SaveData> {
   ): Promise<Saves<Save>> {
     const stored = await store.get(CURRENT_KEY);
     const slot = isSlot(stored) ? stored : 1;
+    // Claimed before it is read: what another tab wrote until now is in it, and it writes no more.
+    const mark = await claim(store, slot);
     const { save, fault } = await readSlot(store, parse, slot);
-    return new Saves(store, parse, slot, save, fault);
+    return new Saves(store, parse, slot, save, fault, mark);
   }
 
   get slot(): Slot {
     return this.current;
   }
 
-  /**
-   * Why the current slot refuses writes: it holds a save this game cannot
-   * read, damaged or from a newer game. Null when writes go through.
-   */
-  get locked(): SaveFault | null {
+  /** Why the current slot refuses writes. Null when they go through. */
+  get locked(): SlotLock | null {
     return this.lock;
   }
 
   /**
    * Writes the game into the current slot. Rejects with SlotLockedError while
-   * the slot is locked: the save it holds is kept, never written over.
+   * the slot is locked: the save it holds is kept, never written over. Finds
+   * out here, too, that another tab took the slot.
    */
-  write(save: Save): Promise<void> {
-    if (this.lock !== null)
-      return Promise.reject(new SlotLockedError(`Slot ${this.current} is ${this.lock}`));
-    return this.store.put(slotKey(this.current), save);
+  async write(save: Save): Promise<void> {
+    if (this.lock === null) {
+      const guard = { key: ownerKey(this.current), value: this.mark };
+      if (await this.store.putWhile(guard, slotKey(this.current), save)) return;
+      this.lock = 'taken';
+    }
+    throw new SlotLockedError(`Slot ${this.current} is ${this.lock}`);
+  }
+
+  /** Looks whether another tab took the slot since: `locked` then says so. */
+  async check(): Promise<void> {
+    const slot = this.current;
+    const mark = markOf(await this.store.get(ownerKey(slot)));
+    if (slot === this.current && this.lock === null && mark !== this.mark) this.lock = 'taken';
   }
 
   /** Writes a game the player chose (an imported file) over the current slot, locked or not. */
   async replace(save: Save): Promise<void> {
+    this.mark = await claim(this.store, this.current);
     await this.store.put(slotKey(this.current), save);
     this.lock = null;
   }
 
   /**
    * Empties a slot, unreadable or not: the next page load starts a new game
-   * there. Resolves to what puts back exactly what it held, lock included.
+   * there, and no other tab writes there any more. Resolves to what puts back
+   * exactly what it held, lock and tab included; that rejects if another tab
+   * started a game there since.
    */
   async erase(slot: Slot = this.current): Promise<() => Promise<void>> {
+    const key = ownerKey(slot);
+    const owner = await this.store.get(key);
+    const here = slot === this.current;
+    const { lock, mark: before } = this;
+    const mark = here && lock !== 'taken' ? before : newMark();
+    if (mark !== owner && mark !== undefined) await this.store.put(key, mark);
+    // Read once no other tab writes there: its last game is in it.
     const held = await this.store.get(slotKey(slot));
-    const lock = this.lock;
-    await this.store.delete(slotKey(slot));
-    if (slot === this.current) this.lock = null;
+    const giveBack = async (): Promise<void> => {
+      if (mark === owner) return;
+      if (owner === undefined) await this.store.delete(key);
+      else await this.store.put(key, owner);
+    };
+    try {
+      await this.store.delete(slotKey(slot));
+    } catch (error) {
+      await giveBack();
+      throw error;
+    }
+    if (here) {
+      this.lock = null;
+      this.mark = mark;
+    }
     return async () => {
-      if (held !== undefined) await this.store.put(slotKey(slot), held);
-      if (slot === this.current) this.lock = lock;
+      const guard = { key, value: mark };
+      if (held !== undefined && !(await this.store.putWhile(guard, slotKey(slot), held))) {
+        throw new SlotLockedError(`Slot ${slot} was taken since`);
+      }
+      await giveBack();
+      if (here) {
+        this.lock = lock;
+        this.mark = before;
+      }
     };
   }
 
@@ -101,6 +173,7 @@ export class Saves<Save extends SaveData = SaveData> {
     // Read first: if it fails, nothing moves, and no write can reach an unread slot.
     const { fault } = await readSlot(this.store, this.parse, slot);
     await this.store.put(CURRENT_KEY, slot);
+    this.mark = await claim(this.store, slot);
     this.current = slot;
     this.lock = fault;
   }

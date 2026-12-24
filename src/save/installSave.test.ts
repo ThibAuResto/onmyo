@@ -174,9 +174,9 @@ describe('auto-save', () => {
     await store.put('slot-1', { version: SAVE_VERSION + 1 });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { auto } = await boot(store);
-    expect(auto.bootNotice()).toBe('save.lockedNewer');
-    expect(auto.bootNotice()).toBeNull();
-    expect((await boot(new MemoryStore())).auto.bootNotice()).toBeNull();
+    expect(auto.notice()).toBe('save.lockedNewer');
+    expect(auto.notice()).toBeNull();
+    expect((await boot(new MemoryStore())).auto.notice()).toBeNull();
   });
 
   it('imports after the writes still pending: none puts the old game back', async () => {
@@ -245,5 +245,74 @@ describe('auto-save', () => {
     const progress = progressOf(reloaded.game);
     expect(progress.bonds.map((b) => b.species)).toEqual(['takoro']);
     expect(progress.morale.value).toBe(10);
+  });
+});
+
+describe('two tabs on the same slot (#162)', () => {
+  it('keeps the game of the last tab opened, and tells the other', async () => {
+    const store = new MemoryStore();
+    const old = await boot(store);
+    expect(await old.auto.save()).toBe('saved');
+    const fresh = await boot(store);
+    emitZoneChange(fresh.game, { zone: 'house', spawn: 'entrance' });
+    expect(await fresh.auto.save()).toBe('saved');
+
+    expect(await old.auto.save()).toBe('refused');
+    expect(old.auto.warning()).toBe('save.lockedTaken');
+    expect(old.auto.notice()).toBe('save.lockedTaken');
+    expect(old.auto.notice()).toBeNull();
+    expect(fresh.auto.warning()).toBeNull();
+    expect((await boot(store)).auto.saves.loaded?.place.zone).toBe('house');
+  });
+
+  it('finds out as soon as the player is back on the old tab', async () => {
+    const store = new MemoryStore();
+    const old = await boot(store);
+    await old.auto.check();
+    expect(old.auto.warning()).toBeNull();
+    await boot(store);
+    old.game.events.emit('focus');
+    await old.auto.check();
+    expect(old.auto.notice()).toBe('save.lockedTaken');
+  });
+
+  it('leaves two tabs on two slots alone', async () => {
+    const store = new MemoryStore();
+    const one = await boot(store);
+    const two = await boot(store);
+    await two.auto.saves.choose(2);
+    // Slot 1 was taken when the second tab opened: taken back from the menu.
+    await one.auto.saves.choose(1);
+    expect(await one.auto.save()).toBe('saved');
+    expect(await two.auto.save()).toBe('saved');
+  });
+
+  it('does not bring back a game another tab deleted', async () => {
+    const store = new MemoryStore();
+    const player = await boot(store);
+    await player.auto.save();
+    const other = await boot(store);
+    await player.auto.saves.choose(1);
+    await other.auto.saves.choose(2);
+    const undo = await other.auto.erase(1);
+    expect(await player.auto.save()).toBe('refused');
+    expect(await store.get('slot-1')).toBeUndefined();
+
+    await undo?.();
+    expect(await store.get('slot-1')).toBeDefined();
+  });
+
+  it('does not undo a deletion over a game started there since', async () => {
+    const store = new MemoryStore();
+    const first = await boot(store);
+    await first.auto.save();
+    await first.auto.saves.choose(2);
+    const undo = await first.auto.erase(1);
+    const other = await boot(store);
+    await other.auto.saves.choose(1);
+    await other.auto.save();
+    const started = await store.get('slot-1');
+    await expect(undo?.()).rejects.toThrow(/taken/);
+    expect(await store.get('slot-1')).toEqual(started);
   });
 });

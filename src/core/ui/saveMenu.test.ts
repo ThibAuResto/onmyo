@@ -123,16 +123,21 @@ describe('saveMenuLayout', () => {
 
 describe('a confirm on a slot', () => {
   it('on the slot played: says so, locked or not', () => {
-    expect(pickSlot(2, 2, false, false)).toBe('here');
-    expect(pickSlot(2, 2, true, true)).toBe('here');
+    expect(pickSlot(2, 2, null, false)).toBe('here');
+    expect(pickSlot(2, 2, 'damaged', true)).toBe('here');
   });
 
   it('from a readable slot: switches at once', () => {
-    expect(pickSlot(3, 1, false, false)).toBe('switch');
+    expect(pickSlot(3, 1, null, false)).toBe('switch');
   });
 
   it('from a locked slot: asks first, then switches on the second confirm (#63)', () => {
-    expect(pickSlot(3, 1, true, false)).toBe('ask');
-    expect(pickSlot(3, 1, true, true)).toBe('switch');
+    expect(pickSlot(3, 1, 'newer', false)).toBe('ask');
+    expect(pickSlot(3, 1, 'newer', true)).toBe('switch');
+  });
+
+  it('takes back the slot played from another tab, once asked (#162)', () => {
+    expect(pickSlot(2, 2, 'taken', false)).toBe('ask');
+    expect(pickSlot(2, 2, 'taken', true)).toBe('switch');
   });
 });
