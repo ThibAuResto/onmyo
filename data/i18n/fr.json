@@ -1141,7 +1141,7 @@
       "1": "Tu as suivi mon cours, tu as les trois créatures des rizières, et tu tiens encore debout. C'est l'heure de l'examen."
     },
     "y2KikuExamAsk": {
-      "1": "Deux épreuves. La mienne d'abord : une créature s'est cachée quelque part dans la cour. Prêt à la chercher ?"
+      "1": "Deux épreuves. La mienne d'abord : une créature s'est cachée quelque part dans la cour. On la cherche ?"
     },
     "y2KikuExamGo": {
       "1": "Tes yeux ne te serviront à rien. Lance Arawa ici, puis suis l'encre."
@@ -1169,7 +1169,7 @@
     },
     "y2ExamReady": {
       "1": "Kiku t'a fait chercher. À moi de te faire capturer. Il est de rang 2, et il a bien déjeuné.",
-      "2": "Apprivoise-le ou lie-le, à toi de voir. Prêt ?"
+      "2": "Apprivoise-le ou lie-le, à toi de voir. On y va ?"
     },
     "y2ExamDeclined": {
       "1": "Prends ton temps. Il ne se cachera plus, promis."
@@ -1187,6 +1187,82 @@
     },
     "y2KikuCalls": {
       "1": "{{player}} ! Te voilà. Approche, je ne mords pas. Ma créature non plus."
+    },
+    "y2FirstSnow": {
+      "1": "Il a neigé toute la nuit. Et ça continue.",
+      "2": "La cour est blanche. On n'entend plus rien, même pas l'école."
+    },
+    "y2RenInvites": {
+      "1": "Te voilà. Je monte au sanctuaire saluer mon gardien. Tu viens ?"
+    },
+    "y2RenInvites1": {
+      "1": "Bien. Marche dans mes pas, c'est moins profond."
+    },
+    "y2RenInvites2": {
+      "1": "Oui, il fait froid. C'est de la neige. Allez, viens."
+    },
+    "y2RenSnow": {
+      "1": "J'ai une question à lui poser. Je la garde depuis le vieux foyer."
+    },
+    "y2RenGoesUp": {
+      "1": "Ils sont là tous les trois. Attends-moi une minute."
+    },
+    "y2RenFire": {
+      "1": "Bonjour. C'est moi.",
+      "2": "Tu étais là, toi ? Autour du feu ?"
+    },
+    "y2GuardianLooks": {
+      "1": "Le gardien met longtemps à lever la tête.",
+      "2": "Il regarde Ren. Puis il te regarde."
+    },
+    "y2GuardianBreath": {
+      "1": "Il ne répond pas. Son souffle fait fondre la neige devant lui, en trois petits ronds."
+    },
+    "y2RenNoAnswer": {
+      "1": "Trois. Comme sur la pierre.",
+      "2": "Ou alors il a froid, et je suis en train de parler à un nuage de buée. On redescend ?"
+    },
+    "y2GuardianSleeps": {
+      "1": "Le gardien dort, la neige sur le dos. Elle fond un peu, là où il respire."
+    },
+    "y2MistSeen": {
+      "1": "La neige s'est arrêtée. Le ciel est clair d'un bout à l'autre.",
+      "2": "Sauf en bas : un banc de brume est posé sur la forêt. Il n'y était pas ce matin."
+    },
+    "y2RenMist": {
+      "1": "De la brume, sous un ciel pareil ? Viens, on va voir de plus près."
+    },
+    "y2ShikiStops": {
+      "1": "Ton shiki s'arrête. Tu avances d'un pas ; il ne suit pas.",
+      "2": "Il ne gronde pas, il ne tremble pas. Il regarde la brume, et il refuse d'y entrer."
+    },
+    "y2RenMistLast": {
+      "1": "Le mien non plus. Il s'est assis.",
+      "2": "Rentrons. Elle sera partie demain."
+    },
+    "y2Drift": {
+      "1": "La neige bouche le chemin de la forêt. Personne n'est passé par là ce matin."
+    },
+    "y2SenseiSnow": {
+      "1": "Tu vois, elle est venue. Va marcher un peu, {{player}} : l'année est finie, profites-en."
+    },
+    "y2TomoSnow": {
+      "1": "Ils ne savent pas quoi faire de la neige. La moitié creuse, l'autre moitié mange."
+    },
+    "y2MioSnow": {
+      "1": "Je compte les flocons. J'en suis à trois cent douze. Non. Trois cent... Zut."
+    },
+    "y2NaoSnow": {
+      "1": "Moi, je connais la neige d'ici. Elle est très belle depuis la couverture."
+    },
+    "y2PriestSnow": {
+      "1": "Je balaie les marches. Elle retombe. Je balaie. C'est une bonne journée."
+    },
+    "y3Mist": {
+      "1": "La brume est toujours là, depuis l'hiver. Ton shiki n'avance pas."
+    },
+    "y2RenDown": {
+      "1": "Il m'a regardé. Ne le raconte à personne. Enfin, pas tout de suite."
     }
   },
   "ceremony": {
@@ -1532,7 +1608,8 @@
       "harvestMoon": "La lune de la moisson",
       "nextNight": "La nuit suivante",
       "threeDays": "Trois jours plus tard",
-      "weeks": "Quelques semaines plus tard"
+      "weeks": "Quelques semaines plus tard",
+      "firstSnow": "La première neige"
     }
   },
   "objective": {
@@ -1550,7 +1627,6 @@
     "arrival": "Descends du ponton.",
     "party": "Retrouve Ren, Yuki et Nao à la fête ({{found}}/{{total}}).",
     "call": "Suis ton shiki jusqu'à la porte scellée, dans la grande salle.",
-    "y2Soon": "La suite de l'année 2 arrive bientôt.",
     "y2Quay": "Descends du ponton.",
     "y2Escort": "Conduis Mio jusqu'aux lanternes, au nord du port.",
     "y2Reunion": "Retrouve Nao, Yuki et Tomo à l'école ({{found}}/{{total}}).",
@@ -1578,7 +1654,11 @@
     "y2Species": "Avant l'examen, capture encore : {{names}}.",
     "y2Exam": "Passe l'examen : va voir Kiku, dans la cour.",
     "y2Seek": "Trouve la créature cachée avec Arawa.",
-    "y2Trial": "Passe l'épreuve de Sensei Hoshi."
+    "y2Trial": "Passe l'épreuve de Sensei Hoshi.",
+    "y2Snow": "Rejoins Ren dans la cour.",
+    "y2Guardian": "Monte au sanctuaire avec Ren.",
+    "y2Mist": "Va voir la brume, au bord de la forêt.",
+    "y3Soon": "L'année 3 arrive bientôt."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1681,6 +1761,10 @@
     "y2KikuExamAsk": {
       "1": "Oui.",
       "2": "Pas maintenant."
+    },
+    "y2RenInvites": {
+      "1": "Je te suis.",
+      "2": "Il fait froid..."
     }
   }
 }

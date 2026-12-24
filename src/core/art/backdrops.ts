@@ -316,8 +316,13 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
   ],
 };
 
+/** Nobody fights in the snow. */
+type ArenaSeason = Exclude<Season, 'winter'>;
+
 type Place = 'academy' | 'woods' | 'fields' | 'shrine';
-const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, season: Season]>> = {
+const PLACES: Readonly<
+  Record<ArenaId, readonly [place: Place, dark: boolean, season: ArenaSeason]>
+> = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
   academyAutumn: ['academy', false, 'autumn'],
@@ -337,7 +342,7 @@ const HARVEST = [
   [430, 24],
 ] as const;
 
-function standing(place: Place, season: Season): Stands {
+function standing(place: Place, season: ArenaSeason): Stands {
   const autumn = season === 'autumn';
   const shrub = bush(autumn ? 'bronze' : 'plain');
   const azalea = bush(autumn ? 'red' : 'azalea');

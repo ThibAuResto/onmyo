@@ -3,7 +3,14 @@ import atlas from '../../../data/maps/scenery.json';
 import { PLANS } from '../../../data/maps/plans';
 import { ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
-import { groundOf, SEASON_LOOKS, SEASON_ZONES, seasonOf } from '../../../data/seasons';
+import {
+  groundOf,
+  SEASON_LOOKS,
+  SEASON_ZONES,
+  seasonOf,
+  WINTER_ZONES,
+} from '../../../data/seasons';
+import * as snow from '../art/scenery/snow';
 import { layOut } from './scenery';
 
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
@@ -25,9 +32,26 @@ describe('the season of a school year (#292)', () => {
       for (const drawing of Object.values(looks).flat()) expect(atlas).toHaveProperty(drawing);
   });
 
-  it.each(SEASON_ZONES)('%s keeps its ways, its lights and its places to hide', (zone) => {
-    const [spring, autumn] = (['spring', 'autumn'] as const).map((season) =>
-      layOut(PLANS[zone], atlas, LANTERN_DEFAULTS, season),
+  it('draws something for all it brings: nothing is left invisible', () => {
+    const drawings = [snow.bareTree(80, 84, 8), snow.tuft(), snow.drift(), snow.melted()];
+    for (const { data } of [...drawings, snow.mistBank()])
+      expect(data.some((v, i) => i % 4 === 3 && v > 0)).toBe(true);
+  });
+
+  it('snows on the courtyard and the shrine; elsewhere autumn lasts (#305)', () => {
+    for (const zone of SEASON_ZONES)
+      expect(groundOf(zone, 'winter')).toBe(
+        `ground-${zone}-${WINTER_ZONES.includes(zone) ? 'winter' : 'autumn'}`,
+      );
+    expect(groundOf('house', 'winter')).toBe('ground-house');
+  });
+
+  it.each([
+    ...SEASON_ZONES.map((zone) => [zone, 'autumn'] as const),
+    ...WINTER_ZONES.map((zone) => [zone, 'winter'] as const),
+  ])('%s keeps its ways, its lights and its places to hide in %s', (zone, season) => {
+    const [spring, autumn] = (['spring', season] as const).map((s) =>
+      layOut(PLANS[zone], atlas, LANTERN_DEFAULTS, s),
     );
     if (spring === undefined || autumn === undefined) throw new Error('no scenery');
     expect(autumn.lights).toEqual(spring.lights);

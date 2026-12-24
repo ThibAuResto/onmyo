@@ -5,7 +5,7 @@ import type { ZoneKey } from './maps/zones';
  * The look of the island, a school year each: a decor, not a season to manage
  * (GAME_DESIGN.md §3.1). `spring` is the maps as their plans draw them.
  */
-export type Season = 'spring' | 'autumn';
+export type Season = 'spring' | 'autumn' | 'winter';
 
 const YEARS: Readonly<Partial<Record<number, Season>>> = { 2: 'autumn' };
 
@@ -26,7 +26,45 @@ export type SeasonalKey =
   | 'fernBronze'
   | 'mum'
   | 'liliesFaded'
-  | 'sealedDoorMore';
+  | 'sealedDoorMore'
+  | 'bareCherry'
+  | 'oldBareCherry'
+  | 'bareMaple'
+  | 'snowTuft'
+  | `${Snowed}Snow`;
+
+/** What the first snow lies on, drawn once more with it: the courtyard's things and the shrine's. */
+export const SNOWED = [
+  'cedar0',
+  'cedar1',
+  'cedar2',
+  'cedar3',
+  'cedar4',
+  'bamboo0',
+  'bamboo1',
+  'pine',
+  'bush',
+  'camellia',
+  'pebble',
+  'rock',
+  'stoneLantern',
+  'paperLantern',
+  'torii',
+  'foxLeft',
+  'foxRight',
+  'moonStone',
+  'jizo',
+  'noticeBoard',
+  'barrel',
+  'greatHall',
+  'dormitory',
+  'classrooms',
+  'shrineHall',
+] as const satisfies readonly PropKey[];
+type Snowed = (typeof SNOWED)[number];
+const SNOWY = Object.fromEntries(SNOWED.map((key) => [key, [`${key}Snow` as const]])) as Partial<
+  Record<PropKey, readonly SeasonalKey[]>
+>;
 
 /** What stands in the place of a prop, or of what grows by itself; several take turns. */
 export const SEASON_LOOKS: Readonly<
@@ -49,6 +87,21 @@ export const SEASON_LOOKS: Readonly<
     // More ofuda than last year (docs/year-2.md).
     sealedDoor: ['sealedDoorMore'],
   },
+  winter: {
+    ...SNOWY,
+    sakura: ['bareCherry'],
+    oldSakura: ['oldBareCherry'],
+    maple: ['bareMaple'],
+    azalea: ['bushSnow'],
+    reeds0: ['snowTuft'],
+    reeds1: ['snowTuft'],
+    fern: ['snowTuft'],
+    daisy: ['snowTuft'],
+    bellflower: ['snowTuft'],
+    spiderlily: ['snowTuft'],
+    lilies: ['liliesFaded'],
+    sealedDoor: ['sealedDoorMore'],
+  },
 };
 
 /** The zones that open in autumn, and that no other season has a drawing for. */
@@ -65,9 +118,18 @@ export const SEASON_ZONES = [
   'hearth',
 ] as const satisfies readonly ZoneKey[];
 
+/** Where the story goes under the first snow (#305): nowhere else is drawn with it. */
+export const WINTER_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
+
+/** What a zone wears in a season: what is not drawn for it keeps its autumn. */
+export function wornIn(zone: ZoneKey, season: Season): Season {
+  const winter = season === 'winter' && !WINTER_ZONES.includes(zone);
+  return AUTUMN_ONLY.includes(zone) || winter ? 'autumn' : season;
+}
+
 /** The ground's file and texture for a zone in a season: indoors, nothing changes. */
 export function groundOf(zone: ZoneKey, season: Season): string {
-  const now = AUTUMN_ONLY.includes(zone) ? 'autumn' : season;
+  const now = wornIn(zone, season);
   const changes = now !== 'spring' && SEASON_ZONES.some((z) => z === zone);
   return changes ? `ground-${zone}-${now}` : `ground-${zone}`;
 }

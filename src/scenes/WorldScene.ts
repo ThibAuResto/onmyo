@@ -8,6 +8,9 @@ import {
   type SheetKey,
 } from '../../data/characters';
 import { CEREMONY } from '../../data/ceremony';
+import { HOUSE_TYPES } from '../../data/houses';
+import { TYPE_CHART } from '../../data/combat/types';
+import { rivalHouse } from '../core/ceremony/ceremony';
 import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
@@ -21,7 +24,8 @@ import {
 } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
-import { groundOf, seasonOf } from '../../data/seasons';
+import { groundOf, wornIn } from '../../data/seasons';
+import { GREETING } from '../../data/snow';
 import { FILE_AWAY, UNEASY_STEPS } from '../../data/year2';
 import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
@@ -107,6 +111,7 @@ import {
   tellingOf,
   objectiveOf,
   sceneIn,
+  seasonNow,
   type SceneCue,
   spotAt,
   spotsIn,
@@ -137,6 +142,7 @@ import { LANTERN_HANDS, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { HanabiSky } from './HanabiSky';
+import { SnowSky } from './SnowSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
@@ -336,6 +342,8 @@ export class WorldScene extends Phaser.Scene {
    */
   /** The fireworks of the party; null the rest of the year. */
   private hanabi: HanabiSky | null = null;
+  /** The first snow; null when none falls. */
+  private snow: SnowSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
   private hand: { art: Phaser.GameObjects.Graphics; light: Phaser.GameObjects.Light } | null = null;
   /** True once the player has walked: the walking keys need no reminder any more. */
@@ -378,6 +386,7 @@ export class WorldScene extends Phaser.Scene {
     this.glint = null;
     this.hand = null;
     this.hanabi = null;
+    this.snow = null;
     this.companion = null;
   }
 
@@ -403,7 +412,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** The ground of the zone, as this school year has it. */
   private groundKey(): string {
-    return groundOf(this.entry.zone, seasonOf(progressOf(this).year));
+    return groundOf(this.entry.zone, seasonNow(progressOf(this)));
   }
 
   create(): void {
@@ -414,7 +423,9 @@ export class WorldScene extends Phaser.Scene {
     const progress = progressOf(this);
     this.step = stepOf(progress);
     const evening = this.evening();
-    const party = evening !== null && zone === PARTY.zone;
+    // The story has set the courtyard for the step: a feast, or the snow.
+    const staged = evening !== null && zone === PARTY.zone;
+    const season = seasonNow(progress);
     const decor = decorIn(zone, progress);
     if (evening?.lanterns !== undefined) this.lanternLevel = evening.lanterns;
 
@@ -423,7 +434,7 @@ export class WorldScene extends Phaser.Scene {
       { ...plan, props: [...plan.props, ...decor] },
       ATLAS,
       LANTERN_DEFAULTS,
-      seasonOf(progress.year),
+      wornIn(zone, season),
     );
     this.ground = scenery;
     const drawn = this.showScenery(scenery);
@@ -454,8 +465,8 @@ export class WorldScene extends Phaser.Scene {
     // fled to; one whose hideout is gone, at its usual place.
     const roster = progress.wilds;
     this.wilds = this.wilds.flatMap((wild) => {
-      // Nor does any come near so many people.
-      if (party || roster.isCaptured(zone, wild.name)) return [];
+      // Nor does any come near so many people, or out in the snow.
+      if (staged || roster.isCaptured(zone, wild.name)) return [];
       const hideout = roster.of(zone, wild.name)?.hideout;
       const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
       return [at === undefined ? wild : { ...wild, tile: at.tile }];
@@ -590,7 +601,8 @@ export class WorldScene extends Phaser.Scene {
     });
     this.showSpots();
     this.joinCompanion(spawn.facing);
-    if (party) this.hanabi = new HanabiSky(this);
+    if (staged && this.step === 'party') this.hanabi = new HanabiSky(this);
+    if (this.isSnowing() && ZONES[zone].outdoors) this.snow = new SnowSky(this);
     if (zone === GARDEN.zone) {
       this.fillGarden();
       this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
@@ -662,6 +674,7 @@ export class WorldScene extends Phaser.Scene {
     this.runSpell(delta);
     // None once the moon is veiled.
     this.hanabi?.update(delta, this.step === 'party');
+    this.snow?.update(delta, this.isSnowing());
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, this.musicNow());
     // A creature back to full HP gives no more hint.
@@ -833,14 +846,14 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * The hour outside. A zone with a fixed hour (the ceremony's night) keeps it
-   * whatever the clock says; so do the story's nights and the year's end party.
+   * The hour outside. The story's own comes first, such as the year's end party;
+   * then a zone's fixed hour (the ceremony's night), whatever the clock says.
    */
   private hourOf(clock: { readonly hour: number }): number {
-    const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
-    if (fixedHour !== undefined) return fixedHour;
     const evening = this.evening();
     if (evening !== null) return evening.hour;
+    const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
+    if (fixedHour !== undefined) return fixedHour;
     return this.isStoryNight() ? NIGHT_HOUR : clock.hour;
   }
 
@@ -854,6 +867,10 @@ export class WorldScene extends Phaser.Scene {
   /** The evening of the step, if it has its own hour and music (data/story.ts). */
   private evening(): EveningDef | null {
     return this.step === null ? null : (EVENINGS[this.step] ?? null);
+  }
+
+  private isSnowing(): boolean {
+    return this.evening()?.snowing === true;
   }
 
   /** The story's nights: outdoors, by lantern, whatever the clock says (docs/story.md). */
@@ -1075,7 +1092,9 @@ export class WorldScene extends Phaser.Scene {
     if (npc === this.companion?.npc) {
       this.companion.follower.turn(opposite(facing));
       this.hold = 'talking';
-      void this.say({ id: npc.dialogue }).then(() => this.release('talking'));
+      // Their words follow the story, even in a zone they never left.
+      const told = companionOf(progressOf(this))?.dialogue ?? npc.dialogue;
+      void this.say({ id: toldNow(told, progressOf(this)) }).then(() => this.release('talking'));
       return;
     }
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
@@ -1519,12 +1538,15 @@ export class WorldScene extends Phaser.Scene {
         await this.filePasses(true);
         this.fillGarden(true);
       }
-      if (scene.departure === true) await this.departure();
+      if (scene.act === 'departure') await this.departure();
+      if (scene.act === 'guardian') await this.greetGuardian();
       // A scene that ends on black keeps its beat there.
-      if (!isSkip(scene.skip)) this.live(scene.beat);
+      const { endsYear } = scene;
+      if (!isSkip(scene.skip) && endsYear === undefined) this.live(scene.beat);
       if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
       if (scene.then !== undefined) await this.say({ id: scene.then });
       if (isSkip(scene.skip)) await this.timeSkip(scene.skip, scene.beat);
+      if (endsYear !== undefined) await this.endYear(endsYear, scene.beat);
     } finally {
       this.release('talking');
     }
@@ -1622,6 +1644,53 @@ export class WorldScene extends Phaser.Scene {
     await this.say({ id: 'y2KikuThanks' });
     const tamed = progressOf(this).has('y2MioTame');
     await this.say({ id: tamed ? 'y2MioSleeveEmpty' : 'y2MioPaperFell' });
+  }
+
+  /**
+   * The rival walks up to his guardian and asks what he kept since the hearth
+   * (docs/rival.md): no answer, but a long look, and three rounds in the snow.
+   */
+  private async greetGuardian(): Promise<void> {
+    const { house } = progressOf(this);
+    const { companion } = this;
+    if (house === null || companion === null) return;
+    const name = CEREMONY.guardians[rivalHouse(house, HOUSE_TYPES, TYPE_CHART)].npc;
+    const guardian = this.standing(name);
+    if (guardian === null) return;
+    const { speed, silenceMs, lookMs, melts, meltMs } = GREETING;
+    const { x, y } = guardian.tile;
+    // He leaves the player's side, then comes back behind the shiki.
+    this.companion = null;
+    const ren = { sprite: companion.sprite, sheet: companion.npc.sheet };
+    const back = companion.follower.tile;
+    const stage = this.ceremonyStage();
+    this.mover.turn('up');
+    // Round the player and the shiki, then along the row before them: nothing stands on it.
+    const aside = back.x + (x < back.x ? -1 : 1);
+    const way = [
+      { x: aside, y: back.y },
+      { x: aside, y: y + 2 },
+      { x, y: y + 2 },
+    ];
+    await stage.walk(ren, way, speed);
+    ren.sprite.setFrame(SHEET_COLUMN.up);
+    await this.say({ id: 'y2RenFire' });
+    await this.wait(silenceMs);
+    guardian.sprite.setFrame(SHEET_COLUMN.down);
+    await this.wait(lookMs);
+    await this.say({ id: 'y2GuardianLooks' });
+    for (const melt of melts) {
+      const round = this.add
+        .image(guardian.sprite.x + melt.x, guardian.sprite.y + melt.y, SCENERY, 'snowMelt')
+        .setDepth(-0.5)
+        .setAlpha(0);
+      this.light(round);
+      this.tweens.add({ targets: round, alpha: 1, duration: meltMs });
+      await this.wait(meltMs);
+    }
+    await this.say({ id: 'y2GuardianBreath' });
+    await stage.walk(ren, [...way.slice(0, -1).reverse(), back], speed);
+    this.companion = companion;
   }
 
   /** The last of the file leave the garden again, one behind the other, and nobody stops them; or come `back`. */
@@ -2019,12 +2088,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The year's last scene is over: its recap on black, then the next year's start. */
-  private async endYear(id: ExamId): Promise<void> {
+  private async endYear(id: ExamId, beat?: BeatId): Promise<void> {
     const { interlude, arrival, arrivalHour } = EXAMS[id];
     const progress = progressOf(this);
     const recap = yearRecap(progress);
     await this.fadeOut(YEAR_END_FADE_MS);
     // Saved at once: a tab closed on black comes back to the next year.
+    if (beat !== undefined) progress.live(beat);
     progress.nextYear();
     const save = autoSaveOf(this);
     save.place = { ...arrival };

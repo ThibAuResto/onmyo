@@ -1,6 +1,6 @@
 /** Every thing that stands on a map, and what draws it. */
 import type { PropKey, SkyKey } from '../../../../data/maps/props';
-import type { SeasonalKey } from '../../../../data/seasons';
+import { SNOWED, type SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
@@ -8,6 +8,7 @@ import * as fields from './fields';
 import * as hearth from './hearth';
 import * as indoors from './indoors';
 import * as plants from './plants';
+import * as snow from './snow';
 import * as stones from './stones';
 
 const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, panes });
@@ -15,7 +16,7 @@ const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, p
 /** The garden wall's pieces, by which sides go on: not props a plan names, its `W` cells call them. */
 export const WALL_MASKS = 16;
 
-export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Drawn>> = {
+const BARE = {
   cedar0: () => plain(plants.cedar(0)),
   cedar1: () => plain(plants.cedar(1)),
   cedar2: () => plain(plants.cedar(2)),
@@ -91,10 +92,10 @@ export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Dra
   crates: () => plain(stones.crates()),
   nets: () => plain(stones.nets()),
   boat: () => plain(stones.boat(), stones.BOAT_PANES),
-  greatHall: buildings.greatHall,
-  dormitory: buildings.dormitory,
-  classrooms: buildings.classrooms,
-  shrineHall: buildings.shrineHall,
+  greatHall: () => buildings.greatHall(),
+  dormitory: () => buildings.dormitory(),
+  classrooms: () => buildings.classrooms(),
+  shrineHall: () => buildings.shrineHall(),
   storehouse: buildings.storehouse,
   noodleStall: buildings.noodleStall,
   inn: buildings.inn,
@@ -120,4 +121,35 @@ export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Dra
   pillar: () => plain(indoors.pillar()),
   bonsai: () => plain(indoors.bonsai()),
   starGlobe: () => plain(indoors.starGlobe()),
+  bareCherry: () => plain(snow.bareTree(96, 92, 3)),
+  oldBareCherry: () => plain(snow.bareTree(127, 121, 5)),
+  bareMaple: () => plain(snow.bareTree(80, 84, 8)),
+  snowTuft: () => plain(snow.tuft()),
+  snowDrift: () => plain(snow.drift()),
+  snowMelt: () => plain(snow.melted()),
+  mistBank: () => plain(snow.mistBank()),
+} satisfies Partial<Record<PropKey | SeasonalKey | SkyKey, () => Drawn>>;
+
+/** Those the snow does more to than lie on their top. */
+const LADEN: Partial<Record<(typeof SNOWED)[number], () => Drawn>> = {
+  cedar0: () => plain(plants.cedar(0, 'snow')),
+  cedar1: () => plain(plants.cedar(1, 'snow')),
+  cedar2: () => plain(plants.cedar(2, 'snow')),
+  cedar3: () => plain(plants.cedar(3, 'snow')),
+  cedar4: () => plain(plants.cedar(4, 'snow')),
+  pine: () => plain(plants.pine(true)),
+  bush: () => plain(plants.bush('snow')),
+  greatHall: () => buildings.greatHall(true),
+  dormitory: () => buildings.dormitory(true),
+  classrooms: () => buildings.classrooms(true),
+  shrineHall: () => buildings.shrineHall(true),
+};
+
+const SNOWY = Object.fromEntries(
+  SNOWED.map((key) => [`${key}Snow`, () => snow.snowed((LADEN[key] ?? BARE[key])())]),
+) as Record<`${(typeof SNOWED)[number]}Snow`, () => Drawn>;
+
+export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Drawn>> = {
+  ...BARE,
+  ...SNOWY,
 };

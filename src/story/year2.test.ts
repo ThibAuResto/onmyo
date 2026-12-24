@@ -16,12 +16,14 @@ import {
   decorIn,
   lineOf,
   sceneIn,
+  seasonNow,
   toldNow,
   stepOf,
   storyDuelOf,
   tellingOf,
   tracesIn,
 } from './storyNow';
+import { yearRecap } from './yearRecap';
 
 /** What a capture leaves behind: any will do. */
 const BOND = { method: 'tame', morale: 0, loyalty: 1, mayTurnDark: false } as const;
@@ -111,7 +113,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(stepOf(progress)).toBe('y2Feast');
     for (const beat of ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const) progress.live(beat);
     expect(stepOf(progress)).toBe('y2Departure');
-    expect(sceneIn('outdoor', progress)?.departure).toBe(true);
+    expect(sceneIn('outdoor', progress)?.act).toBe('departure');
     progress.live('y2Departed');
     expect(stepOf(progress)).toBe('y2Morning');
     progress.live('y2Counted');
@@ -231,7 +233,26 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       progress.live('y2ExamFound');
       expect(stepOf(progress)).toBe(EXAMS.year2.step);
       progress.live(EXAMS.year2.beat);
-      expect(stepOf(progress)).toBe('y2Soon');
+      // The first snow (#305): Ren invites, his guardian looks, and the mist ends the year.
+      expect(stepOf(progress)).toBe('y2Snow');
+      expect(seasonNow(progress)).toBe('winter');
+      expect(sceneIn('outdoor', progress, 'enter')?.enters?.npc).toBe('rival');
+      progress.live('y2FirstSnow');
+      expect(companionOf(progress)?.npc).toBe('rival');
+      expect(sceneIn('shrine', progress, 'step')?.act).toBe('guardian');
+      progress.live('y2ThreeRounds');
+      expect(sceneIn('outdoor', progress, 'enter')?.beat).toBe('y2MistSeen');
+      progress.live('y2MistSeen');
+      expect(sceneIn('outdoor', progress, 'step')?.endsYear).toBe('year2');
+      // Nothing says how it was all done: no word of the hidden morale.
+      expect(
+        yearRecap(progress)
+          .map((line) => line.key)
+          .join(),
+      ).not.toMatch(/morale/i);
+      progress.nextYear();
+      expect(stepOf(progress)).toBe('y3Soon');
+      expect(seasonNow(progress)).toBe('spring');
     }
   });
 

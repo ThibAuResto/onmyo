@@ -11,6 +11,7 @@ import {
   type Kept,
   COMPANIONS,
   DECOR,
+  EVENINGS,
   FIELD_GATE,
   fieldsOpen,
   LINES,
@@ -37,6 +38,7 @@ import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
 import { climaxesOf } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
+import { seasonOf, type Season } from '../../data/seasons';
 import type { Progress } from '../progress/installProgress';
 
 type StoryNpc = Npc<SheetKey, DialogueId>;
@@ -59,6 +61,12 @@ function storyState(progress: Progress): StoryState {
 export function stepOf(progress: Progress): StepId | null {
   const steps = YEARS[progress.year];
   return steps === undefined ? null : currentStep<StepId, StoryState>(steps, storyState(progress));
+}
+
+/** The season outside: the year's, but for the days the story has it snow. */
+export function seasonNow(progress: Progress): Season {
+  const step = stepOf(progress);
+  return (step === null ? undefined : EVENINGS[step]?.season) ?? seasonOf(progress.year);
 }
 
 /** The duel the story brings now, from that challenger, or null. */

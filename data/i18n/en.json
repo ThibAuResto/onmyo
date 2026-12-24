@@ -1187,6 +1187,82 @@
     },
     "y2KikuCalls": {
       "1": "{{player}}! There you are. Come closer, I don't bite. Neither does my creature."
+    },
+    "y2FirstSnow": {
+      "1": "It snowed all night. It is still snowing.",
+      "2": "The courtyard is white. Nothing makes a sound, not even the school."
+    },
+    "y2RenInvites": {
+      "1": "There you are. I'm going up to the shrine to greet my guardian. Coming?"
+    },
+    "y2RenInvites1": {
+      "1": "Good. Walk in my footprints, it's not as deep."
+    },
+    "y2RenInvites2": {
+      "1": "Yes, it's cold. That's snow for you. Come on."
+    },
+    "y2RenSnow": {
+      "1": "I have a question for him. I've been keeping it since the old hearth."
+    },
+    "y2RenGoesUp": {
+      "1": "All three of them are here. Give me a minute."
+    },
+    "y2RenFire": {
+      "1": "Hello. It's me.",
+      "2": "Were you there? Around the fire?"
+    },
+    "y2GuardianLooks": {
+      "1": "The guardian takes a long time to raise his head.",
+      "2": "He looks at Ren. Then he looks at you."
+    },
+    "y2GuardianBreath": {
+      "1": "He does not answer. His breath melts the snow in front of him, in three small rounds."
+    },
+    "y2RenNoAnswer": {
+      "1": "Three. Like on the stone.",
+      "2": "Or else he's cold, and I'm talking to a cloud of breath. Shall we go back down?"
+    },
+    "y2GuardianSleeps": {
+      "1": "The guardian sleeps, snow on his back. It melts a little where he breathes."
+    },
+    "y2MistSeen": {
+      "1": "The snow has stopped. The sky is clear from end to end.",
+      "2": "Except down there: a bank of mist lies on the woods. It was not there this morning."
+    },
+    "y2RenMist": {
+      "1": "Mist, under a sky like this? Come on, let's take a closer look."
+    },
+    "y2ShikiStops": {
+      "1": "Your shiki stops. You take one step; it does not follow.",
+      "2": "It does not growl, it does not shake. It looks at the mist, and will not go in."
+    },
+    "y2RenMistLast": {
+      "1": "Mine won't either. It just sat down.",
+      "2": "Let's go in. It'll be gone tomorrow."
+    },
+    "y2Drift": {
+      "1": "Snow blocks the way to the woods. Nobody has been through this morning."
+    },
+    "y2SenseiSnow": {
+      "1": "See, it came. Go for a walk, {{player}}: the year is over, enjoy it."
+    },
+    "y2TomoSnow": {
+      "1": "They don't know what to do with snow. Half of them dig, the other half eat it."
+    },
+    "y2MioSnow": {
+      "1": "I'm counting the snowflakes. I'm at three hundred and twelve. No. Three hundred... Oh, bother."
+    },
+    "y2NaoSnow": {
+      "1": "I know the snow around here. It looks lovely from under a blanket."
+    },
+    "y2PriestSnow": {
+      "1": "I sweep the steps. It falls again. I sweep. It is a good day."
+    },
+    "y3Mist": {
+      "1": "The mist is still there, since winter. Your shiki will not go on."
+    },
+    "y2RenDown": {
+      "1": "He looked at me. Don't tell anyone. Well, not right away."
     }
   },
   "ceremony": {
@@ -1532,7 +1608,8 @@
       "harvestMoon": "The harvest moon",
       "nextNight": "The next night",
       "threeDays": "Three days later",
-      "weeks": "A few weeks later"
+      "weeks": "A few weeks later",
+      "firstSnow": "The first snow"
     }
   },
   "objective": {
@@ -1550,7 +1627,6 @@
     "arrival": "Walk off the pier.",
     "party": "Find Ren, Yuki and Nao at the party ({{found}}/{{total}}).",
     "call": "Follow your shiki to the sealed door, in the great hall.",
-    "y2Soon": "The rest of year 2 is coming soon.",
     "y2Quay": "Leave the pier.",
     "y2Escort": "Take Mio to the lanterns, north of the port.",
     "y2Reunion": "Find Nao, Yuki and Tomo at school ({{found}}/{{total}}).",
@@ -1578,7 +1654,11 @@
     "y2Species": "Before the exam, still to capture: {{names}}.",
     "y2Exam": "Take the exam: see Kiku, in the courtyard.",
     "y2Seek": "Find the hidden creature with Arawa.",
-    "y2Trial": "Take Sensei Hoshi's part of the exam."
+    "y2Trial": "Take Sensei Hoshi's part of the exam.",
+    "y2Snow": "Meet Ren in the courtyard.",
+    "y2Guardian": "Go up to the shrine with Ren.",
+    "y2Mist": "Go and look at the mist, at the edge of the woods.",
+    "y3Soon": "Year 3 is coming soon."
   },
   "team": {
     "title": "The walled garden",
@@ -1681,6 +1761,10 @@
     "y2KikuExamAsk": {
       "1": "Yes.",
       "2": "Not now."
+    },
+    "y2RenInvites": {
+      "1": "I'm right behind you.",
+      "2": "It's cold..."
     }
   }
 }

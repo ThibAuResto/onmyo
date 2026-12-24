@@ -1,7 +1,6 @@
 /**
  * Year 2 of the story (docs/year-2.md), on the engine of data/story.ts, which
- * adds these lists to its own. As far as it is made: the last step says the
- * rest is coming. Texts are provisional.
+ * adds these lists to its own. Texts are provisional.
  */
 import type {
   CastDef,
@@ -19,7 +18,9 @@ import type {
   Sought,
   TimeSkip,
 } from './story';
+import { CEREMONY } from './ceremony';
 import { GARDEN } from './garden';
+import { HOUSE_IDS } from './houses';
 import type { StepDef } from '../src/core/story/steps';
 
 /** Moments no other part of the save tells. */
@@ -94,6 +95,12 @@ export const YEAR_2_BEATS = [
   'y2ExamBegun',
   'y2ExamFound',
   'y2ExamPassed',
+  /** The first snow: Ren goes to greet his guardian, and asks. */
+  'y2FirstSnow',
+  'y2ThreeRounds',
+  /** On the way back: a bank of mist on the woods, and the shiki that goes no further. */
+  'y2MistSeen',
+  'y2ShikiStops',
 ] as const;
 
 const FEAST = ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const;
@@ -132,7 +139,10 @@ export const YEAR_2 = [
   { id: 'y2Exam', done: (s) => s.has('y2ExamBegun') },
   { id: 'y2Seek', done: (s) => s.has('y2ExamFound') },
   { id: 'y2Trial', done: (s) => s.has('y2ExamPassed') },
-  { id: 'y2Soon', done: () => false },
+  { id: 'y2Snow', done: (s) => s.has('y2FirstSnow') },
+  { id: 'y2Guardian', done: (s) => s.has('y2ThreeRounds') },
+  /** The last scene, at the edge of the woods: it ends the year. */
+  { id: 'y2Mist', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 /** Every step of the year: what stays so until the next one. */
@@ -156,7 +166,12 @@ const HEARTHSIDE = ['y2Stone', 'y2Watch'] as const satisfies readonly StepId[];
 const MARCHING = ['y2March', 'y2Wolf', ...HEARTHSIDE] as const satisfies readonly StepId[];
 /** They are back, and the garden is open. */
 const EXAM = ['y2Exam', 'y2Seek', 'y2Trial'] as const satisfies readonly StepId[];
-const BACK = ['y2Return', 'y2Species', ...EXAM, 'y2Soon'] as const satisfies readonly StepId[];
+/** It snows, then stops while they are up at the shrine (docs/year-2.md, step 12). */
+const SNOWING = ['y2Snow', 'y2Guardian'] as const satisfies readonly StepId[];
+const SNOW = [...SNOWING, 'y2Mist'] as const satisfies readonly StepId[];
+/** From the morning after the wolf until the snow. */
+const HOME = ['y2Return', 'y2Species', ...EXAM] as const satisfies readonly StepId[];
+const BACK = [...HOME, ...SNOW] as const satisfies readonly StepId[];
 /** Every night out with Ren. */
 const WITH_REN = [...INQUIRY, ...MARCHING] as const;
 export const YEAR_2_NIGHTS = [...VIGIL, ...WITH_REN] as const;
@@ -199,7 +214,8 @@ export const FIELDS_OPEN: readonly StepId[] = [
   ...MOON,
   ...SHUT,
   ...MARCHING,
-  ...BACK,
+  // Shut again once it snows.
+  ...HOME,
 ];
 
 export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
@@ -212,6 +228,13 @@ export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
     sheet: 'ren',
     steps: HEARTHSIDE,
     dialogue: { soothed: 'y2RenWatchSoothed', repelled: 'y2RenWatchRepelled' },
+  },
+  { npc: 'rival', sheet: 'ren', steps: ['y2Guardian'], dialogue: 'y2RenSnow' },
+  {
+    npc: 'rival',
+    sheet: 'ren',
+    steps: ['y2Mist'],
+    dialogue: { beat: 'y2MistSeen', yes: 'y2RenMist', no: 'y2RenDown' },
   },
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
 ];
@@ -229,6 +252,15 @@ const SLEEPERS: DecorDef['props'] = [
   ['asleepTeruga', 15, 11],
   ['asleepHayute', 16, 10],
   ['asleepIwabe', 16, 9],
+];
+
+/** The mist on the woods, across their way: it is still there the next year. */
+export const WOODS_MIST: DecorDef['props'] = [
+  ['mistBank', 12, 29],
+  ['mistBank', 20, 27],
+  ['mistBank', 17, 28],
+  ['mistBank', 24, 28],
+  ['mistBank', 30, 29],
 ];
 
 export const YEAR_2_DECOR: readonly DecorDef[] = [
@@ -257,6 +289,9 @@ export const YEAR_2_DECOR: readonly DecorDef[] = [
       ['gardenGate', 21, 21],
     ],
   },
+  // The way to the woods: a drift, then what lay on them when nobody looked.
+  { zone: 'outdoor', steps: SNOWING, props: [['snowDrift', 20, 27]] },
+  { zone: 'outdoor', steps: ['y2Mist'], props: WOODS_MIST },
   // The old hearth: cold ash, and those who came to sleep by it.
   {
     zone: 'hearth',
@@ -280,10 +315,13 @@ export const YEAR_2_DECOR: readonly DecorDef[] = [
   },
 ];
 
-/** The harvest moon: night, and lanterns. */
+/** The harvest moon: night, and lanterns. Then the first snow, a morning that lasts, up at the shrine too. */
 export const YEAR_2_EVENINGS = {
   y2Feast: { hour: 20.4, music: 'theme', moon: true },
   y2Departure: { hour: 20.4, music: 'night', moon: true },
+  y2Snow: { hour: 10, music: 'theme', season: 'winter', snowing: true },
+  y2Guardian: { hour: 10, music: 'theme', season: 'winter', snowing: true },
+  y2Mist: { hour: 13, music: 'theme', season: 'winter' },
 } as const satisfies Partial<Record<StepId, EveningDef>>;
 
 export const YEAR_2_CAST: readonly CastDef[] = [
@@ -574,6 +612,26 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     facing: 'left',
     dialogue: 'y2Hidden',
   },
+  {
+    zone: 'outdoor',
+    npc: 'rival',
+    point: 'party-rival',
+    steps: ['y2Snow'],
+    after: 'y2FirstSnow',
+    sheet: 'ren',
+    facing: 'down',
+    dialogue: 'y2RenSnow',
+  },
+  // The three, up at the shrine, their backs to the snow.
+  ...HOUSE_IDS.map((house): CastDef => ({
+    zone: CEREMONY.zone,
+    npc: CEREMONY.guardians[house].npc,
+    point: `court-${house}`,
+    steps: ['y2Guardian', 'y2Mist'],
+    sheet: CEREMONY.guardians[house].sheet,
+    facing: 'up',
+    dialogue: 'y2GuardianSleeps',
+  })),
 ];
 
 /** Kiku's part of the exam, once every creature of the year is caught. */
@@ -613,6 +671,15 @@ const MIO_ADVICE: readonly Exchange[] = [
 ];
 
 export const YEAR_2_LINES: readonly LineDef[] = [
+  ...(
+    [
+      ['outdoor', 'sensei', 'y2SenseiSnow'],
+      ['outdoor', 'keeper', 'y2TomoSnow'],
+      ['outdoor', 'mio', 'y2MioSnow'],
+      ['house', 'nao', 'y2NaoSnow'],
+      ['shrine', 'priest', 'y2PriestSnow'],
+    ] as const
+  ).map(([zone, npc, dialogue]): LineDef => ({ zone, npc, steps: SNOW, dialogue })),
   { zone: 'outdoor', npc: 'kiku', steps: ['y2Exam'], dialogue: 'y2KikuExam', chat: KIKU_EXAM },
   { zone: 'outdoor', npc: 'sensei', steps: ['y2Exam', 'y2Seek'], dialogue: 'y2SenseiAfterKiku' },
   // The morning after the wolf, by how it went: each once, then what they say from then on.
@@ -793,7 +860,7 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     steps: ['y2Departure'],
     beat: 'y2Departed',
     dialogue: 'y2Hush',
-    departure: true,
+    act: 'departure',
     then: 'y2Thief',
     skip: 'y2Departure',
   },
@@ -971,6 +1038,39 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     },
     then: 'y2ExamRuns',
   },
+  // The first snow (docs/year-2.md, step 12).
+  {
+    zone: 'outdoor',
+    steps: ['y2Snow'],
+    beat: 'y2FirstSnow',
+    dialogue: 'y2FirstSnow',
+    enters: { npc: 'rival', by: ['hall-front', 'meet-yuki', 'party-rival'], speed: 4 },
+    chat: [
+      {
+        ask: 'y2RenInvites',
+        replies: [{ say: 'y2RenInvites1' }, { say: 'y2RenInvites2' }],
+      },
+    ],
+  },
+  {
+    zone: 'shrine',
+    steps: ['y2Guardian'],
+    beat: 'y2ThreeRounds',
+    dialogue: 'y2RenGoesUp',
+    area: 'court',
+    act: 'guardian',
+    then: 'y2RenNoAnswer',
+  },
+  { zone: 'outdoor', steps: ['y2Mist'], beat: 'y2MistSeen', dialogue: 'y2MistSeen' },
+  {
+    zone: 'outdoor',
+    steps: ['y2Mist'],
+    beat: 'y2ShikiStops',
+    dialogue: 'y2ShikiStops',
+    area: 'woods-edge',
+    then: 'y2RenMistLast',
+    endsYear: 'year2',
+  },
 ];
 
 /** Who is not where they usually stand: seen elsewhere, or out looking. */
@@ -990,6 +1090,7 @@ export const YEAR_2_ABSENT: readonly AbsentDef[] = [
   { zone: 'classroom', npc: 'yuki', steps: YEAR_2_NIGHTS },
   { zone: 'outdoor', npc: 'sensei', steps: YEAR_2_NIGHTS },
   { zone: 'outdoor', npc: 'rival', steps: YEAR_2_NIGHTS },
+  { zone: 'outdoor', npc: 'rival', steps: ['y2Guardian', 'y2Mist'] },
 ];
 
 /** The year's duel: his shiki alone, the second place empty (docs/year-2.md, step 6). */
@@ -1032,8 +1133,8 @@ export const YEAR_2_SKIPS = {
     to: { zone: 'outdoor', spawn: 'player' },
   },
   y2Exam: {
-    lines: ['story.skip.weeks'],
-    hour: 16,
+    lines: ['story.skip.weeks', 'story.skip.firstSnow'],
+    hour: 10,
     to: { zone: 'outdoor', spawn: 'player' },
   },
   y2Watch: {
@@ -1128,6 +1229,7 @@ export const YEAR_2_SPOTS: readonly SpotDef[] = [
     dialogue: 'y2PathGate',
   },
   { zone: 'oldPath', area: 'path-trunk', steps: INQUIRY, dialogue: 'y2PathTrunk' },
+  { zone: 'outdoor', area: 'woods-way', steps: SNOWING, dialogue: 'y2Drift' },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y2Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
