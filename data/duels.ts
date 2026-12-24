@@ -1,5 +1,6 @@
 import { RIVAL, type SheetKey } from './characters';
-import type { SpeciesId } from './combat/creatures';
+import type { SpeciesDef } from '../src/core/combat/model';
+import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueId } from './dialogues';
 import type { HouseId } from './houses';
 import type { ZoneKey } from './maps/zones';
@@ -89,4 +90,9 @@ export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null 
       return def.year === year && def.zone === zone && def.npc === npc;
     }) ?? null
   );
+}
+
+/** The duel's team as it fights: the challenger's shiki, first, may have grown. */
+export function duelists({ grown }: DuelDef, team: readonly SpeciesId[]): SpeciesDef[] {
+  return team.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : {}) }));
 }

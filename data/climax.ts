@@ -1,6 +1,8 @@
 import type { SpeciesId } from './combat/creatures';
 import type { DialogueId } from './dialogues';
+import type { DuelId } from './duels';
 import type { ZoneKey } from './maps/zones';
+import type { StepId } from './story';
 import type { StoryEnding, StoryRules } from '../src/core/combat/model';
 
 /**
@@ -12,7 +14,9 @@ import type { StoryEnding, StoryRules } from '../src/core/combat/model';
 export interface ClimaxDef {
   /** The year it belongs to: its exam waits for it. */
   readonly year: number;
-  /** Where it waits: a zone, and its name in that map's `npcs` layer. */
+  /** The step of the story it waits during. */
+  readonly step: StepId;
+  /** Where it waits: a zone, and its name in that map's `npcs` layer, or in the story's cast. */
   readonly zone: ZoneKey;
   readonly npc: string;
   /** The creature fought: wild, of a rank above the year (the tests check it). */
@@ -28,12 +32,17 @@ export interface ClimaxDef {
   readonly declined: DialogueId;
   readonly lost: DialogueId;
   readonly ended: Readonly<Record<StoryEnding, DialogueId>>;
+  /** Who lends their shiki that night, by the duel that tells its strength: it takes the last place. */
+  readonly ally?: DuelId;
+  /** Once over, the zone is laid out anew: where the player stands then. */
+  readonly after?: string;
 }
 
-/** Every climax, by id. Only year 1's for now (#188). */
+/** Every climax, by id, one a year. */
 export const CLIMAXES = {
   year1: {
     year: 1,
+    step: 'climax',
     // The shrine: always at night, under the moon (data/maps/zones.ts).
     zone: 'shrine',
     npc: 'kuromoya',
@@ -53,6 +62,27 @@ export const CLIMAXES = {
     lost: 'climaxLost',
     ended: { soothed: 'climaxSoothed', repelled: 'climaxRepelled' },
   },
+  // The wolf who sees travellers home, between the sleepers and those who look for them (docs/year-2.md).
+  year2: {
+    year: 2,
+    step: 'y2Wolf',
+    zone: 'hearth',
+    npc: 'okuro',
+    species: 'okuro',
+    // A step above year 1, for a team of four: five healthy casts, three if every gesture lands.
+    rules: {
+      tame: { goal: 220, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+      bind: { maxHpShare: 0.25, gestureHpShare: 0.32 },
+    },
+    morale: { soothed: 25, repelled: -25 },
+    meet: 'y2OkuroMeet',
+    accept: 0,
+    declined: 'y2OkuroDeclined',
+    lost: 'y2OkuroLost',
+    ended: { soothed: 'y2OkuroSoothed', repelled: 'y2OkuroRepelled' },
+    ally: 'rivalYear2',
+    after: 'wolf',
+  },
 } as const satisfies Record<string, ClimaxDef>;
 
 export type ClimaxId = keyof typeof CLIMAXES;
@@ -67,6 +97,9 @@ export function isClimaxId(value: string): value is ClimaxId {
 export function climaxOf(zone: ZoneKey, npc: string): ClimaxId | null {
   return CLIMAX_IDS.find((id) => CLIMAXES[id].zone === zone && CLIMAXES[id].npc === npc) ?? null;
 }
+
+/** Whose shiki fights beside the player's in that climax, if anyone's. */
+export const allyOf = (id: ClimaxId): DuelId | null => (CLIMAXES[id] as ClimaxDef).ally ?? null;
 
 /** The climaxes of a year: the ones its exam waits for. */
 export function climaxesOf(year: number): ClimaxId[] {

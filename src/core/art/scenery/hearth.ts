@@ -4,7 +4,7 @@ import { both, Figure, limb, not, oval, poly, type Point } from '../figure';
 import { hash } from '../noise';
 import { parseHex, type Bitmap } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
-import { flames, ROCK, TIMBER } from './stones';
+import { flames, PAPER, ROCK, TIMBER } from './stones';
 
 const INK = parseHex(P.ink);
 const c = parseHex;
@@ -222,5 +222,19 @@ export function asleep(who: 'hayute' | 'iwabe' | 'tsuzumo' | 'teruga'): Bitmap {
     shut(8, 11);
     shut(19, 11);
   }
+  return f.outline().image;
+}
+
+/** A stake with an ofuda tied to it: nobody goes by here any more. */
+export function ofudaStake(): Bitmap {
+  const f = new Figure(26, 52, INK);
+  f.part(TIMBER, [limb([13, 8], 2.4, [13, 50], 2.4)], { light: 1, shade: 1 });
+  f.part(PAPER, [poly([6, 12], [20, 12], [20, 36], [6, 36])], { light: 1, shade: 2 });
+  f.tint(c(P.vermilion[1]), oval(13, 18, 3.4, 3.4));
+  for (const y of [24, 28, 32])
+    f.tint(c(P.ink), poly([9, y], [17, y], [17, y + 1.4], [9, y + 1.4]));
+  f.part(ramp(P.straw[0], P.straw[1], P.straw[2]), [limb([5, 11], 1.6, [21, 11], 1.6)], {
+    shade: 1,
+  });
   return f.outline().image;
 }

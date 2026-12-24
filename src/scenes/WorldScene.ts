@@ -17,11 +17,12 @@ import {
   LANTERN_DEFAULTS,
   SHINE,
   WINDOW_GLOW,
+  EYES,
 } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
 import { groundOf, seasonOf } from '../../data/seasons';
-import { UNEASY_STEPS } from '../../data/year2';
+import { FILE_AWAY, UNEASY_STEPS } from '../../data/year2';
 import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
@@ -61,6 +62,7 @@ import { playSfx } from '../audio/playSfx';
 import { SPELL_EFFECT } from '../../data/combat/spellEffects';
 import { ACCENTS, WASHI_COLORS } from '../../data/ui/washi';
 import { DEPARTURE } from '../../data/departure';
+import { MARCH } from '../../data/march';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { REVEAL, type Foot } from '../../data/traces';
 import { REVEAL_HINTS } from '../../data/year2';
@@ -68,7 +70,7 @@ import { printShown, printsOf, revealOver, type Print } from '../core/world/trac
 import { musicFor } from '../core/audio/musicFor';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
-import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
+import { CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
@@ -237,6 +239,10 @@ export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
   private follower!: Follower;
+  /** Eyes in the dark, drawn again each frame. */
+  private eyes: Phaser.GameObjects.Graphics | null = null;
+  /** The wolf behind the player, while a scene holds him there. */
+  private wolf: Actor | null = null;
   /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
   private companion: Companion | null = null;
   private player!: Phaser.GameObjects.Sprite;
@@ -351,6 +357,7 @@ export class WorldScene extends Phaser.Scene {
     this.shining.clear();
     this.residents = [];
     this.gates = [];
+    this.wolf = null;
     this.ink = null;
     this.spell = null;
     this.soothed = progressOf(this).knows('heal');
@@ -567,6 +574,7 @@ export class WorldScene extends Phaser.Scene {
       const sprite = this.wildSprites.get(name);
       if (sprite !== undefined && isSpeciesId(species)) this.shine(sprite, species);
     }
+    this.eyes = this.add.graphics();
     this.spotArt = this.add.graphics();
     this.light(this.spotArt);
     this.glint = this.add.graphics();
@@ -648,6 +656,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.show(this.player, this.playerSheet, this.mover);
     this.applyDaylight();
+    this.drawEyes();
     this.runInk(delta);
     this.runSpell(delta);
     // None once the moon is veiled.
@@ -715,6 +724,28 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Eyes that shine in the dark, over a sheet that has some (data/lighting.ts). */
+  private drawEyes(): void {
+    this.eyes?.clear();
+    if (!this.dark || this.eyes === null) return;
+    const at: Readonly<Partial<Record<string, (typeof EYES.sheets)[keyof typeof EYES.sheets]>>> =
+      EYES.sheets;
+    for (const object of this.lit) {
+      if (!(object instanceof Phaser.GameObjects.Sprite)) continue;
+      const eyes = at[object.texture.key];
+      if (eyes === undefined) continue;
+      const frame = Number(object.frame.name);
+      const facing = DIRECTIONS.find((dir) => SHEET_COLUMN[dir] === frame % SHEET_COLUMNS);
+      // The head goes up a pixel every other step.
+      const up = Math.floor(frame / SHEET_COLUMNS) % 2;
+      const left = object.x - object.displayOriginX;
+      const top = object.y - object.displayOriginY - up;
+      this.eyes.fillStyle(EYES.color, object.alpha).setDepth(object.depth + 0.1);
+      for (const [x, y] of facing === undefined ? [] : eyes[facing])
+        this.eyes.fillRect(left + x, top + y, EYES.size, EYES.size);
+    }
+  }
+
   /**
    * Outdoors, what the hour lights, until it is destroyed. The light is worked
    * out for each of its pixels: in broad daylight, where it changes nothing,
@@ -751,7 +782,12 @@ export class WorldScene extends Phaser.Scene {
               .setDepth(depth + 0.5),
           );
         }
-        if (frame === DEPARTURE.gate) this.gates.push(image);
+        if (frame === DEPARTURE.gate) {
+          this.gates.push(image);
+          // The second time, nobody shut them again: one follows.
+          const step = stepOf(progressOf(this));
+          if (step !== null && FILE_AWAY.has(step)) image.setFrame('gardenGateOpen');
+        }
         return image;
       }),
     ];
@@ -1051,6 +1087,11 @@ export class WorldScene extends Phaser.Scene {
       void this.storyDuel(told);
       return;
     }
+    const climax = climaxOf(zone, npc.name);
+    if (climax !== null) {
+      void this.meet(climax, npc);
+      return;
+    }
     // On the story's nights and around them, what is going on comes before the usual business.
     const telling = tellingOf(zone, npc.name, progress);
     if (telling !== null) {
@@ -1063,11 +1104,6 @@ export class WorldScene extends Phaser.Scene {
     }
     if (duel !== null) {
       void this.challenge(duel);
-      return;
-    }
-    const climax = climaxOf(zone, npc.name);
-    if (climax !== null) {
-      void this.meet(climax, npc);
       return;
     }
     // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
@@ -1106,6 +1142,7 @@ export class WorldScene extends Phaser.Scene {
       if (reply === undefined) continue;
       await this.say({ id: reply.say });
       if (reply.casts !== undefined) await this.watch(reply.casts);
+      if (reply.wolf !== undefined) await this.wolfDoes(reply.wolf);
       if (reply.morale !== undefined) progressOf(this).morale.shift(reply.morale);
       if (reply.beat !== undefined) this.live(reply.beat);
       if (reply.then !== undefined) await this.say({ id: reply.then });
@@ -1178,7 +1215,10 @@ export class WorldScene extends Phaser.Scene {
       y: area.y + Math.floor(i / area.width),
     }));
     // The students' own rest there too, from year 2 on.
-    const students = leaving ? DEPARTURE.file : progressOf(this).year > 1 ? GARDEN.school : [];
+    // They are gone again, the nights one follows them.
+    const away = this.step !== null && FILE_AWAY.has(this.step);
+    const usual = progressOf(this).year > 1 && !away ? GARDEN.school : [];
+    const students = leaving ? DEPARTURE.file : usual;
     const school = students.map((s) => ({ ...s, own: false }));
     const shown = leaving ? out.length + school.length : GARDEN.shown;
     for (const { species, method, own } of [...out, ...school].slice(0, shown)) {
@@ -1462,7 +1502,9 @@ export class WorldScene extends Phaser.Scene {
       if (how === 'enter') await this.wait(FADE_MS);
       if (scene.veil === true) await this.veilMoon();
       if (scene.enters !== undefined) await this.walkIn(scene.enters);
+      if (scene.wolf === true) await this.wolfBehind();
       await this.converse(scene);
+      if (scene.passes === true) await this.filePasses();
       if (scene.departure === true) await this.departure();
       // A scene that ends on black keeps its beat there.
       if (!isSkip(scene.skip)) this.live(scene.beat);
@@ -1566,6 +1608,100 @@ export class WorldScene extends Phaser.Scene {
     await this.say({ id: 'y2KikuThanks' });
     const tamed = progressOf(this).has('y2MioTame');
     await this.say({ id: tamed ? 'y2MioSleeveEmpty' : 'y2MioPaperFell' });
+  }
+
+  /** The last of the file leave the garden again, one behind the other, and nobody stops them. */
+  private async filePasses(): Promise<void> {
+    const { sheets, way, speed, everyMs } = MARCH.file;
+    const [from, ...path] = way;
+    const stage = this.ceremonyStage();
+    await Promise.all(
+      sheets.map(async (sheet, i) => {
+        await this.wait(i * everyMs);
+        const actor = stage.addActor(sheet, from);
+        await stage.walk(actor, path, speed);
+        actor.sprite.destroy();
+      }),
+    );
+  }
+
+  /** The wolf comes up behind the player, on the old path, and stops when they do. */
+  private async wolfBehind(): Promise<void> {
+    const { from, stops, speed, stepMs } = MARCH.wolf;
+    const stage = this.ceremonyStage();
+    const wolf = stage.addActor('okuro', from);
+    this.wolf = wolf;
+    this.mover.turn('left');
+    this.companion?.follower.turn('left');
+    const steps = this.time.addEvent({
+      delay: stepMs,
+      loop: true,
+      startAt: stepMs,
+      callback: () => playSfx(this, 'stepEarth'),
+    });
+    await stage.walk(wolf, [stops], speed);
+    steps.remove();
+  }
+
+  /** As in the tale: whoever sits down has him sit; whoever runs is outrun, and waited for. */
+  private async wolfDoes(what: 'sits' | 'leaps'): Promise<void> {
+    const { wolf } = this;
+    if (wolf === null) return;
+    this.wolf = null;
+    const { sprite } = wolf;
+    const stage = this.ceremonyStage();
+    if (what === 'sits') {
+      await this.wait(500);
+      sprite.setTexture('okuroSit', SHEET_COLUMN.right);
+      await this.wait(1400);
+      await this.say({ id: 'y2WolfSits' });
+      sprite.setTexture('okuro', SHEET_COLUMN.right);
+      // One looks away, and he is no longer there.
+      await this.gone(sprite);
+      return;
+    }
+    const { to, height, ms } = MARCH.wolf.leap;
+    const [x0, y0] = [sprite.x, sprite.y];
+    const [x1, y1] = [to.x * TILE + TILE / 2, to.y * TILE + TILE / 2];
+    playSfx(this, 'stepEarth');
+    sprite.setFrame(SHEET_COLUMN.right + SHEET_COLUMNS);
+    await new Promise<void>((resolve) => {
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: ms,
+        onUpdate: (counter) => {
+          const t = counter.getValue() ?? 0;
+          const ground = y0 + (y1 - y0) * t;
+          const up = Math.sin(Math.PI * t) * height;
+          sprite.setPosition(snapToArt(x0 + (x1 - x0) * t), snapToArt(ground - up)).setDepth(y0);
+        },
+        onComplete: () => resolve(),
+      });
+    });
+    playSfx(this, 'stepEarth');
+    sprite.setDepth(sprite.y).setFrame(SHEET_COLUMN.down);
+    this.mover.turn('up');
+    this.companion?.follower.turn('right');
+    await this.wait(700);
+    await this.say({ id: 'y2WolfLeaps' });
+    await stage.walk(wolf, MARCH.wolf.off, MARCH.wolf.offSpeed);
+    await this.gone(sprite);
+  }
+
+  /** Fades out where it stands, and leaves the map. */
+  private gone(sprite: Phaser.GameObjects.Sprite): Promise<void> {
+    return new Promise((resolve) => {
+      this.tweens.add({
+        targets: sprite,
+        alpha: 0,
+        duration: 450,
+        onComplete: () => {
+          sprite.destroy();
+          resolve();
+        },
+      });
+    });
   }
 
   /** Someone of the zone, as the stage walks them. */
@@ -1687,7 +1823,7 @@ export class WorldScene extends Phaser.Scene {
     const progress = progressOf(this);
     return (
       progress.year === CLIMAXES[id].year &&
-      stepOf(progress) === 'climax' &&
+      stepOf(progress) === CLIMAXES[id].step &&
       progress.shiki !== null &&
       progress.knows('tame') &&
       progress.knows('bind') &&
@@ -1718,6 +1854,12 @@ export class WorldScene extends Phaser.Scene {
       this.npcSprites.get(npc)?.destroy();
       this.npcSprites.delete(npc);
       await this.say({ id: climax.ended[end.outcome] });
+      // The place as the ending leaves it: who lies down there, and who has gone.
+      const { after }: ClimaxDef = climax;
+      if (after !== undefined) {
+        await this.fadeOut(YEAR_END_FADE_MS / 2);
+        this.goTo(climax.zone, after, 0);
+      }
     } finally {
       this.release('talking');
     }

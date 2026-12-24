@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { fighterArt } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
-import { CLIMAXES, type ClimaxId } from '../../data/climax';
-import { type DuelDef, DUELS, type DuelId } from '../../data/duels';
+import { allyOf, CLIMAXES, type ClimaxId } from '../../data/climax';
+import { DUELS, duelists, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
@@ -46,7 +46,7 @@ import { matchupOf, type Matchup } from '../core/combat/damage';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
-import type { AttackDef, BattleSpell, Rank, SpeciesDef, StoryEnding } from '../core/combat/model';
+import type { AttackDef, BattleSpell, Rank, StoryEnding } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -233,6 +233,8 @@ export class BattleScene extends Phaser.Scene {
   private methods: readonly BattleSpell[] = METHODS;
   /** The player's team: the shiki, the young of their house's guardian, then the bonds. */
   private teamIds: SpeciesId[] = [];
+  /** Someone else's shiki, last of the team for this fight only (data/climax.ts). */
+  private ally: { readonly duel: DuelId; readonly species: SpeciesId } | null = null;
   /** The column right of the grid: the spells, then calling another of the team. */
   private side: readonly SideItem[] = [];
   private accent!: Accent;
@@ -305,7 +307,14 @@ export class BattleScene extends Phaser.Scene {
       throw new Error('A fight needs a shiki: no house joined yet');
     }
     this.start = data;
-    this.teamIds = teamOf(shiki, progress.teamBonds, TEAM_SIZE);
+    const lent = data.kind === 'climax' ? allyOf(data.climax) : null;
+    const [young] =
+      lent === null ? [] : duelTeam(house, DUELS[lent].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+    this.ally = lent === null || young === undefined ? null : { duel: lent, species: young };
+    this.teamIds =
+      this.ally === null
+        ? teamOf(shiki, progress.teamBonds, TEAM_SIZE)
+        : [...teamOf(shiki, progress.teamBonds, TEAM_SIZE - 1), this.ally.species];
     this.foes =
       data.kind === 'wild'
         ? [data.wild.species]
@@ -360,7 +369,7 @@ export class BattleScene extends Phaser.Scene {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
-    const { start } = this;
+    const { start, ally } = this;
     // The exam's creature is fought like a wild one, at full HP: it may be tamed or bound.
     const wild =
       start.kind === 'wild'
@@ -371,9 +380,19 @@ export class BattleScene extends Phaser.Scene {
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
     const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
     this.battle = new Battle({
-      team: this.teamIds.map((id) => SPECIES[id]),
+      team: [
+        ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((id) => SPECIES[id]),
+        ...(ally === null ? [] : duelists(DUELS[ally.duel], [ally.species])),
+      ],
       // The shiki first, always loyal.
-      loyalty: [1, ...progressOf(this.game).teamBonds.map((bond) => bond.loyalty)],
+      // Whoever is lent fights for their own.
+      loyalty: [
+        ...[1, ...progressOf(this.game).teamBonds.map((bond) => bond.loyalty)].slice(
+          0,
+          this.teamIds.length - (ally === null ? 0 : 1),
+        ),
+        ...(ally === null ? [] : [1]),
+      ],
       opponent:
         wild !== null
           ? {
@@ -469,6 +488,7 @@ export class BattleScene extends Phaser.Scene {
             : start.kind === 'climax'
               ? (t) => t.t('battle.climax.appears', { name: foeName })
               : this.sendsLine(start.duel, foeName),
+        ...(ally === null ? [] : [this.lentLine(ally)]),
       ],
       next: () => this.toMenu(),
     };
@@ -1098,6 +1118,12 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** « Ren's shiki fights beside yours », for this fight only. */
+  private lentLine({ duel, species }: { duel: DuelId; species: SpeciesId }): Line {
+    const { name } = SPECIES[species];
+    return (t) => t.t('battle.climax.ally', { friend: t.t(DUELS[duel].name), name });
+  }
+
   /** « The rival sends out his creature »: the duel's challenger in the current language. */
   private sendsLine(duel: DuelId, name: string): Line {
     const rival = DUELS[duel].name;
@@ -1646,9 +1672,4 @@ function rankOf(id: SpeciesId): Rank {
   const { origin } = SPECIES[id];
   if (origin.kind !== 'wild') throw new Error(`${id} is a house species, never met wild`);
   return origin.rank;
-}
-
-/** The duel's team as it fights: the challenger's shiki, first, may have grown. */
-function duelists({ grown }: DuelDef, foes: readonly SpeciesId[]): SpeciesDef[] {
-  return foes.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : {}) }));
 }

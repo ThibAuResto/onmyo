@@ -915,6 +915,113 @@
     "y2PathTrunk": {
       "1": "Un cèdre barre le chemin. Personne ne l'a coupé : on l'a couché.",
       "2": "Plus haut, tu crois voir un toit. Pas cette nuit."
+    },
+    "y2RenMoon": {
+      "1": "La pleine lune est dans trois jours. Repose-toi, et ton shiki aussi.",
+      "2": "Cette fois, on ne barre pas la route. On suit."
+    },
+    "y2BedMoon": {
+      "1": "Trois jours à attendre. Tu fermes les yeux."
+    },
+    "y2GateAgain": {
+      "1": "Tomo dort debout contre la porte. Deux élèves de garde ronflent dans l'herbe.",
+      "2": "Derrière eux, sans un bruit, la barre glisse. Le portail s'ouvre."
+    },
+    "y2RenFollows": {
+      "1": "Ne cours pas. Ne les appelle pas.",
+      "2": "On reste derrière. Loin derrière."
+    },
+    "y2RenMarch": {
+      "1": "Par les rizières, puis le vieux chemin. Jusqu'en haut, cette fois."
+    },
+    "y2StepsHeard": {
+      "1": "Des pas lourds, derrière vous. Vous vous arrêtez. Ils s'arrêtent.",
+      "2": "Ren ne se retourne pas. « Avance. Tranquillement. »"
+    },
+    "y2Stumble": {
+      "1": "Une racine. Ton pied se prend, tu tombes sur les genoux.",
+      "2": "Derrière, les pas se rapprochent. Deux yeux renvoient la lumière de ta lanterne."
+    },
+    "y2StumbleAsk": {
+      "1": "Ma grand-mère disait : s'il te voit tomber, fais comme si c'était exprès."
+    },
+    "y2StumbleSit": {
+      "1": "Tu t'assois au bord du chemin. « Quelle montée. Je me repose un peu. »"
+    },
+    "y2StumbleRun": {
+      "1": "Tu te relèves d'un bond et tu cours."
+    },
+    "y2WolfSits": {
+      "1": "Le loup s'assoit aussi. Il attend que tu aies fini.",
+      "2": "Quand tu te relèves, il n'y a plus que la nuit derrière toi."
+    },
+    "y2WolfLeaps": {
+      "1": "D'un bond, il est passé au-dessus de vous. Il te regarde, de plus haut.",
+      "2": "Il ne barre pas le chemin. Il t'attend."
+    },
+    "y2TrunkGone": {
+      "1": "Le cèdre n'est plus en travers. Quelque chose l'a poussé dans le fossé, comme une brindille."
+    },
+    "y2Arrived": {
+      "1": "Des toits effondrés, sous la lune. Personne ne t'a jamais parlé d'un village ici.",
+      "2": "Dans la maison du milieu, elles sont toutes là, serrées les unes contre les autres. Elles dorment.",
+      "3": "Le shiki de Ren vacille et s'endort debout. Le tien tourne la tête de tous côtés, comme s'il cherchait un bruit qui a cessé."
+    },
+    "y2WolfRises": {
+      "1": "Le loup se place entre elles et vous.",
+      "2": "Il ne montre pas les dents. Il ne bougera pas non plus."
+    },
+    "y2RenWolf": {
+      "1": "L'école monte avec des sceaux. À l'aube, elle sera là.",
+      "2": "J'ai réveillé le mien. Il se bat avec toi. Cette nuit seulement."
+    },
+    "y2HearthCold": {
+      "1": "Un âtre carré, froid depuis longtemps. Elles se sont couchées autour, comme s'il brûlait encore."
+    },
+    "y2OkuroMeet": {
+      "1": "Okuro, le loup qui raccompagne. Son rang dépasse le tien : personne ici ne pourrait le capturer.",
+      "2": "En bas, des lanternes. L'école les cherche, avec des sceaux, et l'aube vient.",
+      "3": "Lui faire confiance, ou le renvoyer dans la montagne. Tu t'avances ?"
+    },
+    "y2OkuroDeclined": {
+      "1": "Le loup ne bouge pas. Derrière lui, quelqu'un soupire en dormant."
+    },
+    "y2OkuroLost": {
+      "1": "Vos shiki reculent, à bout de souffle. Le loup ne vous suit pas. Il reprend sa place.",
+      "2": "Tu peux y retourner quand tu veux."
+    },
+    "y2OkuroSoothed": {
+      "1": "Okuro te regarde longtemps. Puis il s'écarte, et s'assoit près du feu éteint.",
+      "2": "Pas entre elles et toi. À côté."
+    },
+    "y2OkuroRepelled": {
+      "1": "Le sceau claque. Okuro recule d'un pas, puis d'un autre, et la montagne le reprend.",
+      "2": "Autour de l'âtre, une à une, elles ouvrent les yeux."
+    },
+    "y2SettleSoothed": {
+      "1": "Ren rallume l'âtre. Personne ne se réveille.",
+      "2": "En bas, les lanternes de l'école hésitent. Puis elles s'arrêtent."
+    },
+    "y2SettleRepelled": {
+      "1": "Les ofuda barrent les sentiers. Elles sont redescendues en file, dans la nuit, sans une blessure.",
+      "2": "Ren a rallumé l'âtre, pour se réchauffer les mains. Autour, il n'y a plus que la place où elles dormaient."
+    },
+    "y2OkuroRests": {
+      "1": "Ses oreilles bougent toutes seules. Il compte les souffles, on dirait."
+    },
+    "y2RenWatchSoothed": {
+      "1": "La mienne est là. La deuxième, contre le mur.",
+      "2": "Je ne la réveille pas. Je la regarde dormir, c'est tout."
+    },
+    "y2RenWatchRepelled": {
+      "1": "La mienne marchait en deuxième. Elle ne s'est pas retournée.",
+      "2": "Elle sera dans le jardin demain. C'est ce que je voulais."
+    },
+    "y2FireSoothed": {
+      "1": "Vous veillez avec lui. Personne ne dit grand-chose. Le ciel pâlit."
+    },
+    "y2FireRepelled": {
+      "1": "Vous restez jusqu'à ce que le feu baisse. Puis vous redescendez à votre tour."
     }
   },
   "ceremony": {
@@ -1074,7 +1181,8 @@
     },
     "climax": {
       "appears": "{{name}} surgit sous la pleine lune !",
-      "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout."
+      "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout.",
+      "ally": "{{name}} s'est réveillé. Le shiki de {{friend}} combat avec toi !"
     },
     "joinsTeam": "{{name}} rejoint ton équipe.",
     "goesToGarden": "Ton équipe est complète. {{name}} t'attend au jardin clos.",
@@ -1175,7 +1283,8 @@
         "iwabe": "capturer un Iwabe."
       },
       "climax": {
-        "year1": "régler ce qui rôde encore au sanctuaire, la nuit."
+        "year1": "régler ce qui rôde encore au sanctuaire, la nuit.",
+        "year2": "régler ce qui se passe au vieux foyer, là-haut."
       }
     },
     "party": "Fête de fin d'année",
@@ -1190,8 +1299,8 @@
       "shiki": "À ses côtés : {{shiki}}",
       "tamed": "Créatures apprivoisées : {{count}}",
       "bound": "Créatures liées : {{count}}",
-      "soothed": "Kuromoya, apaisé",
-      "repelled": "Kuromoya, refoulé"
+      "soothed": "{{name}}, apaisé",
+      "repelled": "{{name}}, refoulé"
     }
   },
   "climax": {
@@ -1221,7 +1330,8 @@
     "look": "Regarder",
     "sleep": "Dormir",
     "listen": "Écouter",
-    "reveal": "Lancer Arawa"
+    "reveal": "Lancer Arawa",
+    "dawn": "Attendre l'aube"
   },
   "story": {
     "place": {
@@ -1248,7 +1358,8 @@
       "evening": "Le soir de la fête",
       "week": "Une semaine passe",
       "harvestMoon": "La lune de la moisson",
-      "nextNight": "La nuit suivante"
+      "nextNight": "La nuit suivante",
+      "threeDays": "Trois jours plus tard"
     }
   },
   "objective": {
@@ -1284,7 +1395,11 @@
     "y2Track": "Suis les empreintes, vers les rizières.",
     "y2Pact": "Parle à tes amis, puis repose-toi : cette nuit, tu cherches avec Ren.",
     "y2Inquiry": "Révèle les traces : jardin, rizières, vieux chemin ({{found}}/{{total}}).",
-    "y2Report": "Rentre au dortoir avec Ren."
+    "y2Report": "Rentre au dortoir avec Ren.",
+    "y2Moon": "Repose-toi jusqu'à la pleine lune.",
+    "y2March": "Suis la file : les rizières, le vieux chemin, jusqu'en haut.",
+    "y2Wolf": "Approche-toi du loup.",
+    "y2Watch": "Attends l'aube près du feu."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1375,6 +1490,10 @@
       "1": "Un voleur les a appelées.",
       "2": "Une bête leur a fait peur.",
       "3": "Elles partent d'elles-mêmes."
+    },
+    "y2StumbleAsk": {
+      "1": "T'asseoir, comme pour te reposer.",
+      "2": "Courir."
     }
   }
 }

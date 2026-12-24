@@ -201,6 +201,8 @@ export interface DecorDef {
   readonly zone: ZoneKey;
   readonly steps: readonly StepId[];
   readonly props: Plan['props'];
+  /** Only if the last climax ended so. */
+  readonly ending?: StoryEnding;
 }
 
 /** The bamboo across the way to the rice fields, and the steps it stands there: every year, but while they are open. */
@@ -242,6 +244,8 @@ export interface Reply {
   readonly then?: DialogueId;
   /** Kept of the answer. */
   readonly beat?: BeatId;
+  /** What the wolf of the old path does then (data/march.ts). */
+  readonly wolf?: 'sits' | 'leaps';
   /** What the answer weighs on the hidden morale (GAME_DESIGN.md §5.2). */
   readonly morale?: number;
 }
@@ -277,6 +281,8 @@ export interface CastDef {
   /** Only there once this is past. */
   readonly after?: BeatId;
   readonly until?: BeatId;
+  /** Only if the last climax ended so. */
+  readonly ending?: StoryEnding;
   /** Past `until`, they are back at their usual place, not gone. */
   readonly backAfter?: true;
   readonly facing: Direction;
@@ -490,6 +496,10 @@ export interface SceneDef {
   readonly enters?: Walk;
   /** Asked once the dialogue is said. */
   readonly chat?: readonly Exchange[];
+  /** First, heavy steps: the wolf comes up behind them, on the old path (data/march.ts). */
+  readonly wolf?: true;
+  /** The last of the file goes by once it is said (data/march.ts). */
+  readonly passes?: true;
   /** Who walks off once it is said, through which points. */
   readonly leaves?: Walk;
   /** Then the creatures of the walled garden leave (data/departure.ts). */

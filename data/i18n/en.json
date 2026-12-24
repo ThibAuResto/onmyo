@@ -915,6 +915,113 @@
     "y2PathTrunk": {
       "1": "A cedar lies across the path. Nobody cut it: it was laid down.",
       "2": "Higher up, you think you see a roof. Not tonight."
+    },
+    "y2RenMoon": {
+      "1": "The full moon is in three days. Get some rest, and your shiki too.",
+      "2": "This time, we don't block the road. We follow."
+    },
+    "y2BedMoon": {
+      "1": "Three days to wait. You close your eyes."
+    },
+    "y2GateAgain": {
+      "1": "Tomo is asleep on his feet against the gate. Two students on watch are snoring in the grass.",
+      "2": "Behind them, without a sound, the bar slides. The gate opens."
+    },
+    "y2RenFollows": {
+      "1": "Don't run. Don't call them.",
+      "2": "We stay behind. Far behind."
+    },
+    "y2RenMarch": {
+      "1": "Through the rice fields, then the old path. All the way up, this time."
+    },
+    "y2StepsHeard": {
+      "1": "Heavy steps, behind you. You stop. They stop.",
+      "2": "Ren doesn't look back. \"Keep walking. Nice and easy.\""
+    },
+    "y2Stumble": {
+      "1": "A root. It catches your foot, and you fall to your knees.",
+      "2": "Behind you, the steps come closer. Two eyes send back the light of your lantern."
+    },
+    "y2StumbleAsk": {
+      "1": "My grandmother used to say: if he sees you fall, make it look like you meant to."
+    },
+    "y2StumbleSit": {
+      "1": "You sit down by the path. \"What a climb. I'll rest a while.\""
+    },
+    "y2StumbleRun": {
+      "1": "You leap to your feet and run."
+    },
+    "y2WolfSits": {
+      "1": "The wolf sits down too. He waits until you are done.",
+      "2": "When you get up, there is nothing but the night behind you."
+    },
+    "y2WolfLeaps": {
+      "1": "In one bound, he has cleared you both. He looks at you from higher up.",
+      "2": "He isn't blocking the path. He is waiting for you."
+    },
+    "y2TrunkGone": {
+      "1": "The cedar no longer lies across the path. Something has pushed it into the ditch like a twig."
+    },
+    "y2Arrived": {
+      "1": "Fallen roofs, under the moon. Nobody ever told you about a village here.",
+      "2": "In the middle house, there they all are, huddled together. They are asleep.",
+      "3": "Ren's shiki sways and falls asleep on its feet. Yours turns its head this way and that, as if looking for a sound that has stopped."
+    },
+    "y2WolfRises": {
+      "1": "The wolf steps between them and you.",
+      "2": "He doesn't bare his teeth. He won't move, either."
+    },
+    "y2RenWolf": {
+      "1": "The school is on its way up, with seals. By dawn, it will be here.",
+      "2": "I woke mine up. It fights with you. Just for tonight."
+    },
+    "y2HearthCold": {
+      "1": "A square hearth, long cold. They lay down around it as if it still burned."
+    },
+    "y2OkuroMeet": {
+      "1": "Okuro, the wolf who sees travellers home. His rank is above yours: no one here could capture him.",
+      "2": "Down below, lanterns. The school is looking for them, with seals, and dawn is coming.",
+      "3": "Trust him, or send him back into the mountain. Do you step forward?"
+    },
+    "y2OkuroDeclined": {
+      "1": "The wolf doesn't move. Behind him, someone sighs in their sleep."
+    },
+    "y2OkuroLost": {
+      "1": "Your shiki step back, out of breath. The wolf doesn't follow. He goes back to his place.",
+      "2": "You can try again whenever you like."
+    },
+    "y2OkuroSoothed": {
+      "1": "Okuro looks at you for a long time. Then he steps aside, and sits down by the dead fire.",
+      "2": "Not between them and you. Beside you."
+    },
+    "y2OkuroRepelled": {
+      "1": "The seal snaps shut. Okuro takes a step back, then another, and the mountain takes him in.",
+      "2": "Around the hearth, one by one, they open their eyes."
+    },
+    "y2SettleSoothed": {
+      "1": "Ren lights the hearth again. No one wakes up.",
+      "2": "Down below, the school's lanterns hesitate. Then they stop."
+    },
+    "y2SettleRepelled": {
+      "1": "Ofuda bar the trails. They went back down in file, through the night, without a scratch.",
+      "2": "Ren has lit the hearth again, to warm his hands. All around it, only the places where they slept are left."
+    },
+    "y2OkuroRests": {
+      "1": "His ears twitch on their own. It looks like he is counting breaths."
+    },
+    "y2RenWatchSoothed": {
+      "1": "Mine is there. The second one, by the wall.",
+      "2": "I'm not waking it up. I'm just watching it sleep."
+    },
+    "y2RenWatchRepelled": {
+      "1": "Mine was second in the file. It didn't look back.",
+      "2": "It will be in the garden tomorrow. That's what I wanted."
+    },
+    "y2FireSoothed": {
+      "1": "You keep watch with him. Nobody says much. The sky turns pale."
+    },
+    "y2FireRepelled": {
+      "1": "You stay until the fire burns low. Then you head down too."
     }
   },
   "ceremony": {
@@ -1074,7 +1181,8 @@
     },
     "climax": {
       "appears": "{{name}} looms under the full moon!",
-      "holds": "{{name}} staggers, but holds on. Only a spell will end this."
+      "holds": "{{name}} staggers, but holds on. Only a spell will end this.",
+      "ally": "{{name}} is awake. {{friend}}'s shiki fights by your side!"
     },
     "joinsTeam": "{{name}} joins your team.",
     "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden.",
@@ -1175,7 +1283,8 @@
         "iwabe": "catch an Iwabe."
       },
       "climax": {
-        "year1": "deal with what still prowls the shrine at night."
+        "year1": "deal with what still prowls the shrine at night.",
+        "year2": "settle what is going on at the old hearth, up there."
       }
     },
     "party": "End-of-year party",
@@ -1190,8 +1299,8 @@
       "shiki": "By your side: {{shiki}}",
       "tamed": "Creatures tamed: {{count}}",
       "bound": "Creatures bound: {{count}}",
-      "soothed": "Kuromoya, soothed",
-      "repelled": "Kuromoya, driven back"
+      "soothed": "{{name}}, soothed",
+      "repelled": "{{name}}, driven back"
     }
   },
   "climax": {
@@ -1221,7 +1330,8 @@
     "look": "Look",
     "sleep": "Sleep",
     "listen": "Listen",
-    "reveal": "Cast Arawa"
+    "reveal": "Cast Arawa",
+    "dawn": "Wait for dawn"
   },
   "story": {
     "place": {
@@ -1248,7 +1358,8 @@
       "evening": "The evening of the party",
       "week": "A week goes by",
       "harvestMoon": "The harvest moon",
-      "nextNight": "The next night"
+      "nextNight": "The next night",
+      "threeDays": "Three days later"
     }
   },
   "objective": {
@@ -1284,7 +1395,11 @@
     "y2Track": "Follow the prints, to the fields.",
     "y2Pact": "See your friends, then rest: tonight, you search with Ren.",
     "y2Inquiry": "Reveal the prints: garden, fields, old path ({{found}}/{{total}}).",
-    "y2Report": "Go back to the dormitory with Ren."
+    "y2Report": "Go back to the dormitory with Ren.",
+    "y2Moon": "Rest until the full moon.",
+    "y2March": "Follow the file: the rice fields, the old path, all the way up.",
+    "y2Wolf": "Walk up to the wolf.",
+    "y2Watch": "Wait for dawn by the fire."
   },
   "team": {
     "title": "The walled garden",
@@ -1375,6 +1490,10 @@
       "1": "A thief called them.",
       "2": "A beast scared them.",
       "3": "They leave by themselves."
+    },
+    "y2StumbleAsk": {
+      "1": "Sit down, as if to rest.",
+      "2": "Run."
     }
   }
 }

@@ -62,7 +62,7 @@ export const ZONES = {
   hearth: {
     map: hearthUrl,
     outdoors: true,
-    spawns: ['path'],
+    spawns: ['path', 'wolf'],
   },
   /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
   port: {

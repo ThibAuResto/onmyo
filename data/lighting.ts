@@ -1,3 +1,5 @@
+import type { Direction } from '../src/core/movement/Walker';
+import type { SheetKey } from './characters';
 import type { DayKeyframe } from '../src/core/lighting/dayCycle';
 import type { LanternLook } from '../src/core/lighting/lanterns';
 
@@ -45,3 +47,36 @@ export const FIELD_MOON = {
   alpha: 0.85,
   rippleMs: 700,
 } as const;
+
+/**
+ * Eyes that send the lanterns' light back (docs/bestiary.md): where they are in
+ * a frame, by sheet and by the way it faces, in px. They shine by themselves.
+ */
+export const EYES = {
+  color: 0xf6d77a,
+  size: 2,
+  sheets: {
+    okuro: {
+      down: [
+        [25, 23],
+        [37, 23],
+      ],
+      up: [],
+      left: [[11, 23]],
+      right: [[51, 23]],
+    },
+    okuroSit: {
+      down: [
+        [25, 23],
+        [37, 23],
+      ],
+      up: [],
+      left: [[16, 22]],
+      right: [[46, 22]],
+    },
+  },
+} as const satisfies {
+  color: number;
+  size: number;
+  sheets: Partial<Record<SheetKey, Record<Direction, readonly (readonly [number, number])[]>>>;
+};

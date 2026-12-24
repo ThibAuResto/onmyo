@@ -90,6 +90,10 @@ export function keptNow<T extends string>(kept: Kept<T>, progress: Progress): T 
 const isCast = (cast: CastDef, step: StepId | null): boolean =>
   step !== null && cast.steps.includes(step);
 
+/** Whether the last climax ended the way this one needs, if it needs any. */
+const endedSo = ({ ending }: { readonly ending?: StoryEnding }, progress: Progress): boolean =>
+  ending === undefined || endingNow(progress) === ending;
+
 /** Who stands in the zone during the story's step: its NPCs, less those elsewhere, plus the cast. */
 export function castIn(
   zone: ZoneKey,
@@ -112,6 +116,7 @@ export function castIn(
     (c) =>
       c.zone === zone &&
       isCast(c, step) &&
+      endedSo(c, progress) &&
       (c.after === undefined || progress.has(c.after)) &&
       (c.until === undefined || !progress.has(c.until)),
   ).map((c): StoryNpc => {
@@ -134,7 +139,7 @@ export function tintOf(name: string): number | null {
 export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
   const step = stepOf(progress);
   const props = DECOR.filter(
-    (d) => d.zone === zone && step !== null && d.steps.includes(step),
+    (d) => d.zone === zone && step !== null && d.steps.includes(step) && endedSo(d, progress),
   ).flatMap((d) => d.props);
   return zone === FIELD_GATE.zone && !fieldsOpen(step) ? [...props, ...FIELD_GATE.props] : props;
 }

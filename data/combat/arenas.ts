@@ -40,7 +40,7 @@ const NIGHT_FROM = 19;
 const NIGHT_TO = 6;
 
 /**
- * Where a fight takes place: the shrine under the moon for the climax and the
+ * Where a fight takes place: the shrine under the moon for year 1's climax and the
  * duel at its gate, else the zone it breaks out in, at that hour and in that season.
  */
 export function arenaOf(
@@ -51,7 +51,7 @@ export function arenaOf(
   season: Season = 'spring',
 ): ArenaId {
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
-  if (zone === 'shrine' || kind === 'climax' || gate) return 'shrine';
+  if (zone === 'shrine' || (kind === 'climax' && zone !== 'hearth') || gate) return 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   // They only open in autumn.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
