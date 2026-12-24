@@ -30,3 +30,4 @@ Modèle :
 | [0010](0010-grid-32.md) | Grille de 32 px, base 640×360 ; anciens assets agrandis ×2, zoom du monde par demi-pas en attendant l'art final |
 | [0011](0011-art-drawn-in-code.md) | Tout l'art est dessiné en code, depuis des descriptions et la palette : ni graphiste, ni pack |
 | [0012](0012-zones-drawn-in-one-piece.md) | Une zone = un fond dessiné d’un seul tenant depuis un plan, et des objets triés en profondeur ; Tiled garde les points et les zones |
+| [0013](0013-sfx-materials.md) | Bruitages fabriqués en code à partir de matières, sans jsfxr |

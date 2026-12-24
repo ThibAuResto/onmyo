@@ -575,7 +575,10 @@ export class BattleScene extends Phaser.Scene {
     this.earlyConfirm = false;
     switch (stage.kind) {
       case 'message':
-        if (confirm) stage.next();
+        if (confirm) {
+          playSfx(this, 'page');
+          stage.next();
+        }
         return;
       case 'team':
         this.stepTeam(stage, confirm);
@@ -584,6 +587,7 @@ export class BattleScene extends Phaser.Scene {
         this.moveCursor();
         const entry = this.entries[this.cursor];
         if (!confirm || entry === undefined) return;
+        playSfx(this, 'confirm');
         if (entry.kind === 'switch') {
           // The rest of the team down: nobody to call, and the turn is not lost.
           if (this.anyReady()) this.openTeam(false);
@@ -627,8 +631,11 @@ export class BattleScene extends Phaser.Scene {
         if (result === null) return;
         if (stage.lingerMs < LINGER_MS) return;
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
-        else if (stage.kind === 'cast') this.afterCast(this.battle.cast(stage.method, result));
-        else this.afterHit(this.battle.resolveDefense(result));
+        else if (stage.kind === 'cast') {
+          const cast = this.battle.cast(stage.method, result);
+          this.soundCast(cast, result === 'success');
+          this.afterCast(cast);
+        } else this.afterHit(this.battle.resolveDefense(result));
       }
     }
   }
@@ -719,10 +726,12 @@ export class BattleScene extends Phaser.Scene {
   private stepTeam(stage: Extract<Stage, { kind: 'team' }>, confirm: boolean): void {
     this.moveTeamCursor(stage);
     if (!stage.forced && this.actions.justPressed('cancel')) {
+      playSfx(this, 'cancel');
       this.toMenu();
       return;
     }
     if (!confirm) return;
+    playSfx(this, 'confirm');
     const mate = this.battle.team[stage.cursor];
     if (mate === undefined) return;
     if (!this.battle.maySwitchTo(stage.cursor)) {
@@ -811,6 +820,15 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** What a capture spell did, by ear: the bond opens, the seal closes, or it slips off. */
+  private soundCast(cast: Cast, landed: boolean): void {
+    const { phase } = this.battle;
+    const over = phase === 'captured' || phase === 'soothed' || phase === 'repelled';
+    if (cast.method === 'bind') playSfx(this, cast.held ? 'bound' : 'bindFails');
+    else if (over) playSfx(this, 'tamed');
+    else playSfx(this, 'tame', landed ? 1 : SFX_RULES.missedVolume);
+  }
+
   /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
   private afterCast(cast: Cast): void {
     const { start } = this;
@@ -825,7 +843,6 @@ export class BattleScene extends Phaser.Scene {
     // The trust row shows from the first taming on: the card grows.
     this.place();
     if (bond !== null) {
-      playSfx(this, 'capture');
       // An exam is an exercise: the examiner takes the creature back, the morale stays (docs/story.md).
       const kept = keepsBond(start.kind) ? progressOf(this).record(bond) : null;
       if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
@@ -881,7 +898,6 @@ export class BattleScene extends Phaser.Scene {
       };
       return;
     }
-    playSfx(this, 'capture');
     progressOf(this).endClimax(climax, ending);
     if (ending === 'repelled') this.foeSprite.setTint(BOUND_TINT);
     this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
@@ -911,10 +927,9 @@ export class BattleScene extends Phaser.Scene {
     const sprite = hit.target === 'foe' ? this.foeSprite : this.playerSprite;
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.shake(sprite);
-    // The player's attack lands: full when the gesture landed too, softer when it missed.
-    if (hit.attacker === 'player') {
-      playSfx(this, 'hit', hit.amplified ? 1 : SFX_RULES.missedHitVolume);
-    }
+    if (hit.parried) playSfx(this, 'parry');
+    if (hit.attacker === 'player') playSfx(this, hit.amplified ? 'hitStrong' : 'hit');
+    else playSfx(this, 'hurt', hit.parried ? SFX_RULES.missedVolume : 1);
     const attacker = hit.attacker === 'foe' ? this.battle.foe : this.battle.player;
     const lines = hitLines(hit, attacker.species.name, target.species.name);
     // The climax's creature never falls: down to its last HP, only a spell ends the fight.
@@ -929,6 +944,9 @@ export class BattleScene extends Phaser.Scene {
   private afterMessage(target: Fighter): void {
     const phase = this.battle.phase;
     const { start } = this;
+    if (phase === 'won' || phase === 'lost' || phase === 'next' || phase === 'down') {
+      playSfx(this, 'faint');
+    }
     const name = target.species.name;
     if (phase === 'fled') {
       // The wild creature runs off the screen: it hides somewhere else in the zone.

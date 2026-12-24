@@ -47,6 +47,7 @@ import {
 } from '../core/world/zone';
 import type { TrackId } from '../../data/music/tracks';
 import { wantMusic } from '../audio/music';
+import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
 import { musicFor } from '../core/audio/musicFor';
 import { actionsOf } from '../input/installInput';
@@ -342,8 +343,9 @@ export class WorldScene extends Phaser.Scene {
       // The shiki walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
-        playSfx(this, 'step');
         const door = doorAt(doors, tile);
+        const underfoot = STEP_SOUNDS[scenery.terrain(tile.x, tile.y)];
+        if (underfoot !== undefined) playSfx(this, underfoot);
         // No way out during the ceremony: it leads the player out itself.
         if (door !== null && this.ceremony === null) {
           this.leaveThrough(door);
@@ -1292,6 +1294,8 @@ export class WorldScene extends Phaser.Scene {
   private leaveThrough(door: Door): void {
     const { to, spawn } = door;
     if (!isZoneKey(to)) throw new Error(`Door leads to unknown zone "${to}"`);
+    // Between two places outdoors there is only a path: no door slides.
+    if (!ZONES[to].outdoors || !ZONES[this.entry.zone].outdoors) playSfx(this, 'door');
     this.goTo(to, spawn, FADE_MS);
   }
 

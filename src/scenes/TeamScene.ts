@@ -121,6 +121,7 @@ export class TeamScene extends Phaser.Scene {
 
   override update(): void {
     if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
+      playSfx(this, 'cancel');
       this.scene.stop();
       return;
     }
@@ -134,6 +135,7 @@ export class TeamScene extends Phaser.Scene {
       this.layout();
     }
     if (this.actions.justPressed('confirm')) {
+      playSfx(this, 'confirm');
       this.send(sides[this.cursor.side][this.cursor.row]);
       this.layout();
     }

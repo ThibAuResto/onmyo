@@ -22,7 +22,6 @@
   },
   "dependencies": {
     "i18next": "^27.2.16",
-    "jsfxr": "1.4.1",
     "phaser": "4.3.0"
   },
   "devDependencies": {

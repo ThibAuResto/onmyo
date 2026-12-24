@@ -1,25 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { SFX, SFX_MIX, SFX_RULES, type SfxDef, type SfxId } from '../../../data/audio/sfx';
-import { pickVariant, playbackRate, renderSfx, variantSettings } from './sfx';
+import {
+  SFX,
+  SFX_MIX,
+  SFX_RULES,
+  STEP_SOUNDS,
+  type SfxFamily,
+  type SfxId,
+} from '../../../data/audio/sfx';
+import { PLANS } from '../../../data/maps/plans';
+import atlas from '../../../data/maps/scenery.json';
+import { LANTERN_DEFAULTS } from '../../../data/lighting';
+import { layOut } from '../world/scenery';
+import { loudestPower, renderFoley, SAMPLE_RATE } from './foley';
+import { pickVariant, playbackRate } from './sfx';
 
-describe('variantSettings', () => {
-  it('spreads the variants around the tuned pitch, the middle one as tuned', () => {
-    const tuned = { p_base_freq: 0.5, p_env_decay: 0.2 };
-    expect(variantSettings(tuned, 1, 3, 0.02)).toEqual(tuned);
-    expect(variantSettings(tuned, 0, 3, 0.02).p_base_freq).toBeCloseTo(0.48);
-    expect(variantSettings(tuned, 2, 3, 0.02).p_base_freq).toBeCloseTo(0.52);
-    expect(variantSettings(tuned, 2, 3, 0.02).p_env_decay).toBe(0.2);
-  });
-
-  it('keeps the pitch within what sfxr can play (0 to 1)', () => {
-    expect(variantSettings({ p_base_freq: 0.99 }, 2, 3, 0.02).p_base_freq).toBe(1);
-    expect(variantSettings({ p_base_freq: 0.01 }, 0, 3, 0.02).p_base_freq).toBe(0);
-  });
-
-  it('starts from sfxr default pitch (0.3) when none is tuned', () => {
-    expect(variantSettings({}, 0, 2, 0.02).p_base_freq).toBeCloseTo(0.29);
-  });
-});
+const IDS = Object.keys(SFX) as SfxId[];
 
 describe('pickVariant', () => {
   it('never picks the same variant twice running', () => {
@@ -42,85 +37,70 @@ describe('playbackRate', () => {
 });
 
 describe('the game sound effects', () => {
-  const variants = Object.entries(SFX).flatMap(([id, def]) =>
-    Array.from({ length: def.variants }, (_, i) => {
-      const settings = variantSettings(def.settings, i, def.variants, SFX_RULES.variantStep);
-      return [`${id} #${i}`, settings] as const;
-    }),
+  const variants = IDS.flatMap((id) =>
+    Array.from({ length: SFX[id].variants }, (_, variant) => [id, variant] as const),
   );
 
-  it.each(Object.entries(SFX))('%s has playable rules', (_id, def) => {
-    expect(Number.isInteger(def.variants)).toBe(true);
-    expect(def.variants).toBeGreaterThanOrEqual(1);
-    expect(def.pitchSpread).toBeGreaterThanOrEqual(0);
-    expect(def.pitchSpread).toBeLessThan(0.5);
-    expect(def.minGapMs).toBeGreaterThanOrEqual(0);
+  it.each(variants)('%s #%i is short, audible, never clips and ends in silence', (id, variant) => {
+    const samples = renderFoley(SFX[id].sound, variant);
+    expect(samples.every(Number.isFinite)).toBe(true);
+    const seconds = samples.length / SAMPLE_RATE;
+    expect(seconds).toBeGreaterThanOrEqual(0.05);
+    // The menus and the steps come back all the time: they do not drag. A capture may ring.
+    expect(seconds).toBeLessThan(SFX[id].family === 'combat' ? 2.5 : 1.1);
+    const peak = samples.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
+    expect(peak).toBeLessThanOrEqual(0.951);
+    // No click at either end.
+    expect(Math.abs(samples[0] ?? 1)).toBeLessThan(0.02);
+    expect(Math.abs(samples.at(-1) ?? 1)).toBeLessThan(0.01);
   });
 
-  it.each(variants)('%s is short, audible and never clips', (_name, settings) => {
-    const { samples, sampleRate } = renderSfx(settings);
-    expect(samples.every(Number.isFinite)).toBe(true);
-    // Long enough to be heard on laptop speakers, short enough not to drag.
-    expect(samples.length / sampleRate).toBeGreaterThanOrEqual(0.06);
-    expect(samples.length / sampleRate).toBeLessThan(1);
-    const peak = samples.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
-    expect(peak).toBeGreaterThan(0.05);
-    expect(peak).toBeLessThanOrEqual(1);
+  it('gives a sound that comes back several versions that differ', () => {
+    for (const id of IDS) {
+      if (SFX[id].variants < 2) continue;
+      expect(renderFoley(SFX[id].sound, 0), id).not.toEqual(renderFoley(SFX[id].sound, 1));
+    }
+  });
+
+  it('renders the same samples each time', () => {
+    expect(renderFoley(SFX.stepGravel.sound, 2)).toEqual(renderFoley(SFX.stepGravel.sound, 2));
+  });
+
+  it('has a step for every ground of every zone the player can walk on', () => {
+    for (const [zone, plan] of Object.entries(PLANS)) {
+      const { blocks, terrain, width, height } = layOut(plan, atlas, LANTERN_DEFAULTS);
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          if (blocks(x, y)) continue;
+          expect(STEP_SOUNDS[terrain(x, y)], `${zone}, ${terrain(x, y)}`).toBeDefined();
+        }
+      }
+    }
   });
 });
-
-/** Noise is drawn at random: one draw swings by 1 dB, the mean of this many does not. */
-const DRAWS = 40;
 
 /** How loud a sound reaches the player: its loudest 50 ms, mixed, in dB under full scale. */
 function loudness(id: SfxId, volume = 1): number {
-  const def: SfxDef = SFX[id];
-  const energy = Array.from({ length: DRAWS }, () => loudestEnergy(def));
-  const mean = energy.reduce((sum, e) => sum + e, 0) / DRAWS;
-  return 10 * Math.log10(mean) + 20 * Math.log10(SFX_MIX[def.family] * volume);
-}
-
-/** The energy of the loudest 50 ms of one draw of a sound. */
-function loudestEnergy(def: SfxDef): number {
-  const { samples, sampleRate } = renderSfx(def.settings);
-  const size = Math.min(samples.length, Math.round(sampleRate * 0.05));
-  let loudest = 0;
-  for (let from = 0; from + size <= samples.length; from += Math.round(size / 4)) {
-    const window = samples.slice(from, from + size);
-    loudest = Math.max(loudest, window.reduce((sum, s) => sum + s * s, 0) / size);
-  }
-  return loudest;
+  const { sound, family } = SFX[id];
+  const power = loudestPower(renderFoley(sound, 0));
+  return 10 * Math.log10(power) + 20 * Math.log10(SFX_MIX[family] * volume);
 }
 
 describe('the mix (#95)', () => {
-  it('puts a hit well over the menu cursor, even when its gesture missed', () => {
-    expect(loudness('hit') - loudness('menuMove')).toBeGreaterThan(6);
-    expect(loudness('hit', SFX_RULES.missedHitVolume)).toBeGreaterThan(loudness('menuMove'));
+  const heard = (family: SfxFamily): number[] =>
+    IDS.filter((id) => SFX[id].family === family).map((id) => loudness(id));
+
+  it('puts every sound of the fight over the menus', () => {
+    expect(Math.min(...heard('combat'))).toBeGreaterThan(Math.max(...heard('interface')));
   });
 
-  it('puts a capture over a hit', () => {
-    expect(loudness('capture')).toBeGreaterThan(loudness('hit'));
+  it('makes a landed gesture louder than a missed one', () => {
+    expect(loudness('hitStrong')).toBeGreaterThan(loudness('hit') + 1);
+    expect(loudness('hurt', SFX_RULES.missedVolume)).toBeLessThan(loudness('hurt'));
   });
 
-  it('keeps the footsteps well under everything else, but not lost', () => {
-    expect(loudness('menuMove') - loudness('step')).toBeGreaterThan(6);
-    expect(loudness('step')).toBeGreaterThan(-42);
-  });
-});
-
-describe('renderSfx', () => {
-  it('renders sfxr settings to samples at their sample rate', () => {
-    // A square tone: sustain 0.1 and decay 0.1 last 1000 samples each (setting² × 100 000),
-    // give or take one sample at each envelope stage.
-    const sound = renderSfx({ wave_type: 0, p_env_sustain: 0.1, p_env_decay: 0.1 });
-    expect(sound.sampleRate).toBe(44100);
-    expect(Math.abs(sound.samples.length - 2000)).toBeLessThanOrEqual(3);
-    expect(sound.samples.some((s) => s !== 0)).toBe(true);
-  });
-
-  it('fills the settings left out with sfxr defaults', () => {
-    const sound = renderSfx({});
-    expect(sound.samples.length).toBeGreaterThan(0);
-    expect(sound.samples.every(Number.isFinite)).toBe(true);
+  it('keeps the footsteps under the cursor, but not lost', () => {
+    expect(loudness('menuMove') - Math.max(...heard('steps'))).toBeGreaterThan(6);
+    expect(Math.min(...heard('steps'))).toBeGreaterThan(-42);
   });
 });

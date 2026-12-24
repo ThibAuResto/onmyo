@@ -137,6 +137,7 @@ export class SettingsScene extends Phaser.Scene {
 
   override update(): void {
     if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
+      playSfx(this, 'cancel');
       this.scene.stop();
       return;
     }
@@ -153,6 +154,7 @@ export class SettingsScene extends Phaser.Scene {
       this.layout();
     }
     if (!this.actions.justPressed('confirm')) return;
+    playSfx(this, 'confirm');
     const setting = this.setting();
     if (setting === null) this.scene.stop();
     else {
