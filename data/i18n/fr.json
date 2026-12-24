@@ -133,7 +133,8 @@
       "2": "Va t'exercer sur les créatures des environs. Ton shiki se battra, et toi, tu lanceras."
     },
     "firstLessonDone": {
-      "1": "Exerce-toi. Et n'oublie pas : Fuin, c'est l'outil sûr."
+      "1": "Exerce-toi. Et n'oublie pas : Fuin, c'est l'outil sûr.",
+      "2": "Une créature à terre s'enfuit. Pour la garder debout, rate exprès ton geste : ton shiki frappera moins fort."
     },
     "examReady": {
       "1": "Tu as suivi les cours, capturé les créatures de l'île, et le calme est revenu au sanctuaire. C'est l'heure de l'examen de fin d'année.",
@@ -144,6 +145,10 @@
     },
     "examFailed": {
       "1": "Ce n'est pas encore ça. Reprends ton souffle, et reviens quand tu veux."
+    },
+    "examKnockedOut": {
+      "1": "Tu l'as mise à terre. On ne lie pas une créature qui s'enfuit !",
+      "2": "Frappe moins fort : rate exprès ton geste, ou envoie une autre créature. Et reviens quand tu veux."
     },
     "examPassed": {
       "1": "Bien joué, {{player}} ! Elle a assez travaillé pour aujourd'hui, je la reprends.",

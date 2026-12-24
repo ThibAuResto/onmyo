@@ -50,7 +50,7 @@ describe('the exams', () => {
       const exam = EXAMS[id];
       const choices = DIALOGUES[exam.ready].choices ?? [];
       expect(exam.accept, id).toBeLessThan(choices.length);
-      for (const after of [exam.declined, exam.failed, exam.passed]) {
+      for (const after of [exam.declined, exam.failed, exam.knockedOut, exam.passed]) {
         expect('choices' in DIALOGUES[after], after).toBe(false);
       }
     }

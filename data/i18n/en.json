@@ -133,7 +133,8 @@
       "2": "Go and practise on the creatures nearby. Your shiki fights, and you cast."
     },
     "firstLessonDone": {
-      "1": "Keep practising. And remember: Fuin is the safe tool."
+      "1": "Keep practising. And remember: Fuin is the safe tool.",
+      "2": "A creature knocked down runs away. To keep it standing, miss your gesture on purpose: your shiki will strike softer."
     },
     "examReady": {
       "1": "You took the lessons, caught the creatures of the island, and calm is back at the shrine. Time for the end-of-year exam.",
@@ -144,6 +145,10 @@
     },
     "examFailed": {
       "1": "Not quite yet. Catch your breath, and come back whenever you like."
+    },
+    "examKnockedOut": {
+      "1": "You knocked it down. You can't bind a creature that runs away!",
+      "2": "Strike softer: miss your gesture on purpose, or send in another creature. Come back whenever you like."
     },
     "examPassed": {
       "1": "Well done, {{player}}! It has worked hard enough for today, I'll take it back.",

@@ -902,7 +902,7 @@ export class BattleScene extends Phaser.Scene {
       }
       // Then where it goes: with the player, or to the walled garden (§5.4).
       const where = kept ? 'battle.joinsTeam' : 'battle.goesToGarden';
-      const line: Line = (t) => t.t(where, { name: t.t(foeName) });
+      const line: Line = (t) => t.t(where, { name: foeName });
       this.stage = {
         kind: 'message',
         lines,
