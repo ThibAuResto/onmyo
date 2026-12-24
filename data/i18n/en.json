@@ -445,6 +445,7 @@
       "parry": "Its turn! Press {{key}} in the zone to parry: you only take half the damage."
     },
     "uses": "{{name}} uses {{attack}}!",
+    "disobeys": "Bound by force, {{name}} refuses to attack.",
     "amplified": "Amplified!",
     "strengthened": "Strengthened!",
     "missed": "Gesture missed.",

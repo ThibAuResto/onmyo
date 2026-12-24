@@ -172,6 +172,10 @@ const holds = (ui: Size): void => {
       for (const name of names) fits(t.t('battle.parry', { ...keys(t), name }), short.gesture.text);
     });
 
+    it(`${locale}: a creature that refuses to attack fits the message (#57)`, () => {
+      for (const name of names) fits(t.t('battle.disobeys', { name }), short.message);
+    });
+
     it(`${locale}: each explanation fits the message, its keys named`, () => {
       for (const tip of TIPS) {
         const text = t.t(`battle.tip.${tip}`, keys(t));

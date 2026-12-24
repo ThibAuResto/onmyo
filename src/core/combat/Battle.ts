@@ -43,6 +43,8 @@ export type Opponent =
 export interface BattleSetup {
   /** The player's team (GAME_DESIGN.md §5.4), the first one out first: the shiki. */
   readonly team: readonly SpeciesDef[];
+  /** How loyal each of the team is, in its order (`Bond.loyalty`); one left out always obeys. */
+  readonly loyalty?: readonly number[];
   readonly opponent: Opponent;
   readonly attacks: Readonly<Record<string, AttackDef>>;
   readonly chart: TypeChart;
@@ -233,6 +235,21 @@ export class Battle {
   get foeAttack(): AttackDef {
     if (this.incoming === null) throw new Error('No foe attack coming');
     return this.incoming;
+  }
+
+  /**
+   * Asked before `choose`: true if the creature out refuses to attack this
+   * turn (GAME_DESIGN.md §6, #57). Only one bound by force does. The turn is
+   * lost: the foe strikes, straight to `defend`.
+   */
+  disobeys(): boolean {
+    this.expect('choose');
+    const loyalty = this.setup.loyalty?.[this.out] ?? 1;
+    // No draw for a loyal creature: nothing to decide.
+    if (loyalty >= 1) return false;
+    if (this.setup.random() >= (1 - loyalty) * this.setup.rules.disobey) return false;
+    this.strikeBack();
+    return true;
   }
 
   /** Picks the player's attack by menu index; its gesture comes next. */

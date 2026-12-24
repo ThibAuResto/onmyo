@@ -445,6 +445,7 @@
       "parry": "À son tour ! Appuie sur {{key}} dans la zone pour parer : tu ne prends que la moitié des dégâts."
     },
     "uses": "{{name}} utilise {{attack}} !",
+    "disobeys": "Lié de force, {{name}} refuse d'attaquer.",
     "amplified": "Amplifié !",
     "strengthened": "Renforcé !",
     "missed": "Geste raté.",
