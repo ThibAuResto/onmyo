@@ -405,7 +405,13 @@ export class TitleScene extends Phaser.Scene {
     const [first] = boxes;
     const line = this.headline();
     if (line !== null && first !== undefined) {
-      this.write(this.saved, line, { x: 0, width: ui.width, y: first.y - 24, height: 20 });
+      const { height, gap, padX, alpha } = TITLE.saved;
+      const strip = { x: 0, width: ui.width, y: first.y - gap - height, height };
+      this.write(this.saved, line, strip);
+      // The lit windows may lie right behind it.
+      const width = Math.ceil(this.saved.width) + 2 * padX;
+      g.fillStyle(WASHI_COLORS.ink, alpha);
+      g.fillRect(Math.round((ui.width - width) / 2), strip.y, width, height);
     }
     labels.forEach((label, i) => {
       const box = boxes[i];
