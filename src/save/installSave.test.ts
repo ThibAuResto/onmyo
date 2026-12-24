@@ -321,4 +321,18 @@ describe('two tabs on the same slot (#162)', () => {
     await expect(undo?.()).rejects.toThrow(/taken/);
     expect(await store.get('slot-1')).toEqual(started);
   });
+
+  it('starts a new game over another, and leaves nothing of the old one (#271)', async () => {
+    const store = new MemoryStore();
+    const { game, auto } = await boot(store);
+    emitZoneChange(game, { zone: 'house', spawn: 'entrance' });
+    progressOf(game).morale.shift(20);
+    await auto.save();
+    const avatar = { ...progressOf(game).avatar, name: 'Mio' };
+    await auto.startNew(1, avatar);
+
+    const reloaded = await boot(store);
+    expect(reloaded.auto.place).toEqual({ zone: 'port', spawn: 'pier' });
+    expect(reloaded.auto.current()).toMatchObject({ morale: 0, house: null, avatar });
+  });
 });

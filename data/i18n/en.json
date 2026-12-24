@@ -675,6 +675,9 @@
     "begin": "New game",
     "continue": "Continue",
     "settings": "Settings",
+    "overwrite": "Which game to overwrite?",
+    "failed": "Failed: nothing could be written.",
+    "slot": "{{n}}. {{game}}",
     "saved": "{{name}}, year {{year}}"
   },
   "avatar": {

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { START } from '../../data/maps/zones';
+import type { Avatar } from '../../data/player';
 import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
@@ -125,6 +126,19 @@ export class AutoSave {
     const replaced = this.queue.then(() => this.saves.replace(save));
     this.queue = replaced.catch(() => undefined);
     return replaced;
+  }
+
+  /**
+   * Writes a new game in `slot`, at the start of the story, over what it held:
+   * the next page load plays it. Rejects if a write fails.
+   */
+  startNew(slot: Slot, avatar: Avatar): Promise<void> {
+    const fresh = new Progress();
+    fresh.avatar = avatar;
+    const save = snapshotGame(fresh, START, this.now());
+    const started = this.queue.then(() => this.saves.start(slot, save));
+    this.queue = started.catch(() => undefined);
+    return started;
   }
 
   /**

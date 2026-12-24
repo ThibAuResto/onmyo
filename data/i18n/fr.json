@@ -675,6 +675,9 @@
     "begin": "Nouvelle partie",
     "continue": "Continuer",
     "settings": "Réglages",
+    "overwrite": "Quelle partie écraser ?",
+    "failed": "Échec : rien n'a pu être écrit.",
+    "slot": "{{n}}. {{game}}",
     "saved": "{{name}}, année {{year}}"
   },
   "avatar": {
