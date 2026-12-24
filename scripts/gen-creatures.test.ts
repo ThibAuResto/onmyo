@@ -4,6 +4,7 @@ import { SPECIES } from '../data/combat/creatures';
 import { ART_PALETTE } from '../data/palette';
 import { sheetSize } from '../data/characters';
 import { CREATURES, creatureSheet, DRAWN } from '../src/core/art/creatures';
+import { hexesOf } from '../src/testing/palette';
 import { drawnFiles } from './gen-creatures';
 import { decodePng } from './png';
 
@@ -22,7 +23,7 @@ describe('code-drawn creatures (#220)', () => {
   });
 
   it('uses the palette only, and leaves no frame empty', () => {
-    const palette = new Set(Object.values(ART_PALETTE).flat());
+    const palette = hexesOf(ART_PALETTE);
     for (const id of DRAWN) {
       const { width, data } = creatureSheet(id);
       const { size } = CREATURES[id];
@@ -30,7 +31,7 @@ describe('code-drawn creatures (#220)', () => {
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] === 0) continue;
         const hex = `#${[0, 1, 2].map((c) => (data[i + c] ?? 0).toString(16).padStart(2, '0')).join('')}`;
-        if (!palette.has(hex as never)) throw new Error(`${id} uses ${hex}`);
+        if (!palette.has(hex)) throw new Error(`${id} uses ${hex}`);
         const x = (i / 4) % width;
         const y = Math.floor(i / 4 / width);
         filled.add(Math.floor(y / size) * 4 + Math.floor(x / size));

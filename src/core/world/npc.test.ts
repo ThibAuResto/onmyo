@@ -3,7 +3,7 @@ import { npcAt, opposite, parseNpcs as parse, tileInFront } from './zone';
 
 /** The only sheets and dialogues these maps may name. */
 const catalog = {
-  isSheet: (value: string): value is 'master' => value === 'master',
+  isSheet: (value: string): value is 'sensei' => value === 'sensei',
   isDialogue: (value: string): value is 'sensei' => value === 'sensei',
 };
 const parseNpcs = (objects: readonly unknown[], tileSize: number) =>
@@ -14,7 +14,7 @@ function tiledNpc(
   tx: number,
   ty: number,
   name: string,
-  properties: Record<string, string> = { sheet: 'master', dialogue: 'sensei' },
+  properties: Record<string, string> = { sheet: 'sensei', dialogue: 'sensei' },
 ): unknown {
   return {
     id: 1,
@@ -33,14 +33,14 @@ function tiledNpc(
 describe('parseNpcs', () => {
   it('reads where an NPC stands, its look and what it says', () => {
     const [npc] = parseNpcs(
-      [tiledNpc(5, 7, 'sensei', { sheet: 'master', dialogue: 'sensei', facing: 'left' })],
+      [tiledNpc(5, 7, 'sensei', { sheet: 'sensei', dialogue: 'sensei', facing: 'left' })],
       16,
     );
     expect(npc).toEqual({
       name: 'sensei',
       tile: { x: 5, y: 7 },
       facing: 'left',
-      sheet: 'master',
+      sheet: 'sensei',
       dialogue: 'sensei',
     });
   });
@@ -51,7 +51,7 @@ describe('parseNpcs', () => {
 
   it('rejects an NPC without a name, a sheet or a dialogue', () => {
     expect(() => parseNpcs([tiledNpc(1, 1, '')], 16)).toThrow(/no name/);
-    expect(() => parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'master' })], 16)).toThrow(/dialogue/);
+    expect(() => parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'sensei' })], 16)).toThrow(/dialogue/);
     expect(() => parseNpcs([tiledNpc(1, 1, 'a', { dialogue: 'x' })], 16)).toThrow(/sheet/);
   });
 
@@ -60,7 +60,7 @@ describe('parseNpcs', () => {
       parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'ghost', dialogue: 'sensei' })], 16),
     ).toThrow(/unknown sheet "ghost"/);
     expect(() =>
-      parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'master', dialogue: 'nothing' })], 16),
+      parseNpcs([tiledNpc(1, 1, 'a', { sheet: 'sensei', dialogue: 'nothing' })], 16),
     ).toThrow(/unknown dialogue "nothing"/);
   });
 
@@ -68,7 +68,7 @@ describe('parseNpcs', () => {
     expect(() => parseNpcs([tiledNpc(1, 1, 'a'), tiledNpc(2, 2, 'a')], 16)).toThrow(/Two/);
     expect(() =>
       parseNpcs(
-        [tiledNpc(1, 1, 'a', { sheet: 'master', dialogue: 'sensei', facing: 'north' })],
+        [tiledNpc(1, 1, 'a', { sheet: 'sensei', dialogue: 'sensei', facing: 'north' })],
         16,
       ),
     ).toThrow(/facing/);

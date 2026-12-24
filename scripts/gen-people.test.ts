@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { PORTRAIT_FILES, PORTRAIT_SIZE, SHEETS, sheetSize } from '../data/characters';
+import { ART_PALETTE } from '../data/palette';
+import { PERSON_IDS } from '../data/people';
+import { PLAYER_SHEETS } from '../data/player';
+import { PERSON_FRAME } from '../src/core/art/people';
+import { hexesOf } from '../src/testing/palette';
+import { peopleFiles } from './gen-people';
+import { decodePng } from './png';
+
+const files = peopleFiles();
+
+describe('code-drawn people (#233)', () => {
+  it('the committed files are what the code draws (run `bun run people:gen` if not)', () => {
+    for (const [path, image] of Object.entries(files)) {
+      const committed = decodePng(readFileSync(path));
+      expect([committed.width, committed.height], path).toEqual([image.width, image.height]);
+      expect(Buffer.from(committed.data).equals(Buffer.from(image.data)), path).toBe(true);
+    }
+  });
+
+  it('draws every sheet the game loads for them, at the size it cuts them', () => {
+    const drawn = Object.keys(files).map((path) => path.replace('public/', ''));
+    for (const id of PERSON_IDS) {
+      expect(drawn).toContain(SHEETS[id]);
+      expect(sheetSize(id)).toBe(PERSON_FRAME);
+    }
+    for (const [key, path] of Object.entries(PLAYER_SHEETS)) {
+      expect(drawn).toContain(path);
+      expect(sheetSize(key as keyof typeof PLAYER_SHEETS)).toBe(PERSON_FRAME);
+    }
+  });
+
+  it('draws portraits at the size of the dialogue frame', () => {
+    const paths = Object.values(PORTRAIT_FILES).map((path) => `public/${path}`);
+    const portraits = Object.entries(files).filter(([path]) => paths.includes(path as never));
+    expect(portraits.length).toBeGreaterThan(0);
+    for (const [path, image] of portraits) {
+      expect([image.width, image.height], path).toEqual([PORTRAIT_SIZE, PORTRAIT_SIZE]);
+    }
+  });
+
+  it('uses the palette only', () => {
+    const palette = hexesOf(ART_PALETTE);
+    for (const [path, { data }] of Object.entries(files)) {
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] === 0) continue;
+        const hex = `#${[0, 1, 2].map((c) => (data[i + c] ?? 0).toString(16).padStart(2, '0')).join('')}`;
+        if (!palette.has(hex)) throw new Error(`${path} uses ${hex}`);
+      }
+    }
+  });
+
+  it('keeps everyone inside their frames, on their feet, all four ways', () => {
+    for (const [path, image] of Object.entries(files)) {
+      if (path.includes('portraits')) continue;
+      const opaque = (x: number, y: number) => (image.data[(y * image.width + x) * 4 + 3] ?? 0) > 0;
+      for (let row = 0; row < 4; row++) {
+        for (let column = 0; column < 4; column++) {
+          const left = column * PERSON_FRAME;
+          const top = row * PERSON_FRAME;
+          const all = Array.from({ length: PERSON_FRAME }, (_, i) => i);
+          const where = `${path} ${column},${row}`;
+          expect(
+            all.some((i) => opaque(left + i, top)),
+            `${where} cut at the top`,
+          ).toBe(false);
+          expect(
+            all.some((i) => opaque(left, top + i)),
+            `${where} cut left`,
+          ).toBe(false);
+          expect(
+            all.some((i) => opaque(left + 63, top + i)),
+            `${where} cut right`,
+          ).toBe(false);
+          const feet = [60, 61, 62].some((y) => all.some((i) => opaque(left + i, top + y)));
+          expect(feet, `${where} on the ground`).toBe(true);
+        }
+      }
+    }
+  });
+});

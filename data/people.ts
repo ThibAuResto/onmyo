@@ -1,0 +1,225 @@
+/**
+ * How the people of the island look (#233): what the painter
+ * (src/core/art/people.ts) needs to draw each one's sheet and portrait.
+ * Colours are ramps, darkest first: line, shade, body, light.
+ */
+import { ART_PALETTE as P } from './palette';
+import type { Look, Outfit } from './player';
+
+export type Hexes = readonly [string, string, string, string];
+
+export type HairStyle =
+  | 'short'
+  | 'long'
+  | 'curly'
+  | 'spiky'
+  | 'bob'
+  | 'ponytail'
+  | 'bun'
+  | 'tuft'
+  | 'swept'
+  | 'crown'
+  | 'bald';
+
+export type Extra =
+  | 'glasses'
+  | 'beard'
+  | 'moustache'
+  | 'scarf'
+  | 'kerchief'
+  | 'apron'
+  | 'priestHat'
+  | 'strawHat'
+  | 'keys'
+  | 'hairpin'
+  | 'brush'
+  | 'prayerBeads';
+
+export interface PersonLook {
+  /** Adults are a head taller, in a long robe; students wear a coat over wide trousers. */
+  readonly build: 'student' | 'adult';
+  readonly skin: Hexes;
+  readonly eyes: string;
+  readonly hair: { readonly style: HairStyle; readonly colors: Hexes };
+  /** The coat or the robe, its inner collar, its sash, and the trousers under it. */
+  readonly coat: Hexes;
+  readonly inner: Hexes;
+  readonly sash: Hexes;
+  readonly trousers: Hexes;
+  readonly extras?: readonly Extra[];
+}
+
+const INK_HAIR: Hexes = P.hairInk;
+const BROWN_HAIR: Hexes = [P.lines.wood, P.wood[0], P.wood[1], P.wood[2]];
+const CHESTNUT_HAIR: Hexes = P.hairCopper;
+const SAND_HAIR: Hexes = [P.wood[1], P.wood[2], P.wood[3], P.skinTan[3]];
+const GREY_HAIR: Hexes = [P.stone[1], P.stone[2], P.stone[3], P.hairSilver[2]];
+const WHITE_HAIR: Hexes = P.hairSilver;
+const AUBURN_HAIR: Hexes = P.hairAuburn;
+
+const INDIGO: Hexes = P.indigo;
+const NIGHT: Hexes = [P.ink, P.indigo[0], P.indigo[1], P.indigo[2]];
+const VERMILION: Hexes = [P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[2]];
+const WATER: Hexes = [P.lines.water, P.water[0], P.water[1], P.water[2]];
+const MOSS: Hexes = [P.green[0], P.green[1], P.green[2], P.green[3]];
+const GOLD: Hexes = [P.lines.gold, P.gold[2], P.gold[1], P.gold[0]];
+const PAPER: Hexes = [P.lines.washi, P.washi[2], P.washi[1], P.washi[0]];
+const WHITE: Hexes = [P.stone[2], P.washi[2], P.washi[0], P.white];
+const WOOD: Hexes = P.wood;
+const STONE: Hexes = P.stone;
+const PLUM: Hexes = P.plum;
+const ROSE: Hexes = P.rose;
+const TEA: Hexes = P.tea;
+
+/** Everyone but the player. Keys are the sheets' names (data/characters.ts). */
+export const PEOPLE = {
+  /** The rival (docs/rival.md): ink-black hair, an indigo coat, a red scarf. */
+  ren: {
+    build: 'student',
+    skin: P.skinPale,
+    eyes: P.vermilion[0],
+    hair: { style: 'spiky', colors: INK_HAIR },
+    coat: INDIGO,
+    inner: WHITE,
+    sash: VERMILION,
+    trousers: NIGHT,
+    extras: ['scarf'],
+  },
+  yuki: {
+    build: 'student',
+    skin: P.skinPale,
+    eyes: P.indigo[2],
+    hair: { style: 'bob', colors: INK_HAIR },
+    coat: ROSE,
+    inner: WHITE,
+    sash: PLUM,
+    trousers: PLUM,
+    extras: ['hairpin'],
+  },
+  nao: {
+    build: 'student',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'tuft', colors: SAND_HAIR },
+    coat: TEA,
+    inner: PAPER,
+    sash: WOOD,
+    trousers: WOOD,
+  },
+  sora: {
+    build: 'student',
+    skin: P.skinDeep,
+    eyes: P.ink,
+    hair: { style: 'ponytail', colors: BROWN_HAIR },
+    coat: WATER,
+    inner: WHITE,
+    sash: GOLD,
+    trousers: STONE,
+  },
+  /** The student of the ceremony's third act. */
+  student: {
+    build: 'student',
+    skin: P.skinPale,
+    eyes: P.green[1],
+    hair: { style: 'swept', colors: CHESTNUT_HAIR },
+    coat: PAPER,
+    inner: WHITE,
+    sash: MOSS,
+    trousers: MOSS,
+  },
+  /** Sensei Hoshi teaches capture: brush in the sash, never a wand (docs/spells.md). */
+  sensei: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.ink,
+    hair: { style: 'crown', colors: GREY_HAIR },
+    coat: NIGHT,
+    inner: PAPER,
+    sash: GOLD,
+    trousers: STONE,
+    extras: ['glasses', 'moustache', 'brush'],
+  },
+  priest: {
+    build: 'adult',
+    skin: P.skinPale,
+    eyes: P.ink,
+    hair: { style: 'bald', colors: WHITE_HAIR },
+    coat: WHITE,
+    inner: VERMILION,
+    sash: PLUM,
+    trousers: PLUM,
+    extras: ['priestHat', 'beard'],
+  },
+  caretaker: {
+    build: 'adult',
+    skin: P.skinPale,
+    eyes: P.ink,
+    hair: { style: 'bun', colors: GREY_HAIR },
+    coat: STONE,
+    inner: WHITE,
+    sash: WOOD,
+    trousers: STONE,
+    extras: ['apron', 'keys'],
+  },
+  /** Ume, in the kitchens. */
+  ume: {
+    build: 'adult',
+    skin: P.skinPale,
+    eyes: P.wood[0],
+    hair: { style: 'bun', colors: CHESTNUT_HAIR },
+    coat: ROSE,
+    inner: WHITE,
+    sash: VERMILION,
+    trousers: ROSE,
+    extras: ['kerchief', 'apron'],
+  },
+  /** Teacher Kiku and her circle of types. */
+  kiku: {
+    build: 'adult',
+    skin: P.skinDeep,
+    eyes: P.ink,
+    hair: { style: 'long', colors: INK_HAIR },
+    coat: PLUM,
+    inner: GOLD,
+    sash: GOLD,
+    trousers: PLUM,
+    extras: ['glasses', 'hairpin'],
+  },
+  /** Tomo, who keeps the walled garden. */
+  keeper: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'short', colors: BROWN_HAIR },
+    coat: MOSS,
+    inner: PAPER,
+    sash: WOOD,
+    trousers: WOOD,
+    extras: ['strawHat', 'prayerBeads'],
+  },
+} as const satisfies Record<string, PersonLook>;
+
+export type PersonId = keyof typeof PEOPLE;
+export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];
+
+const PLAYER_HAIR = {
+  short: AUBURN_HAIR,
+  long: BROWN_HAIR,
+  curly: CHESTNUT_HAIR,
+} as const satisfies Record<Look, Hexes>;
+
+const PLAYER_COAT = { sea: WATER, moss: MOSS, gold: GOLD } as const satisfies Record<Outfit, Hexes>;
+
+/** The player's character in one silhouette and one outfit (data/player.ts). */
+export function playerLook(look: Look, outfit: Outfit): PersonLook {
+  return {
+    build: 'student',
+    skin: look === 'curly' ? P.skinTan : P.skinPale,
+    eyes: P.wood[0],
+    hair: { style: look, colors: PLAYER_HAIR[look] },
+    coat: PLAYER_COAT[outfit],
+    inner: WHITE,
+    sash: outfit === 'gold' ? VERMILION : GOLD,
+    trousers: STONE,
+  };
+}

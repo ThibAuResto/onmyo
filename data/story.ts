@@ -133,7 +133,7 @@ export const CAST: readonly CastDef[] = [
     npc: 'yuki',
     point: 'meet-yuki',
     steps: ['investigate', 'rival'],
-    sheet: 'princess',
+    sheet: 'yuki',
     facing: 'left',
     dialogue: 'yukiGate',
   },

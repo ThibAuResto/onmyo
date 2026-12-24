@@ -87,8 +87,8 @@ export function drawHandLantern(g: Phaser.GameObjects.Graphics): void {
 
 /** Where the hand that holds the lantern is, from the walker's centre, by facing. */
 export const HAND: Readonly<Record<Direction, { readonly x: number; readonly y: number }>> = {
-  down: { x: -12, y: 6 },
-  up: { x: 12, y: 4 },
-  left: { x: -14, y: 6 },
-  right: { x: 14, y: 6 },
+  down: { x: -11, y: 9 },
+  up: { x: 11, y: 9 },
+  left: { x: -11, y: 8 },
+  right: { x: 11, y: 8 },
 };

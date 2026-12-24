@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { TITLE_ARENA } from '../../data/combat/arenas';
-import { SHEETS, type SheetKey } from '../../data/characters';
+import { SHEETS, sheetSize, type SheetKey } from '../../data/characters';
 import {
   LOOKS,
   NAME_LETTERS,
@@ -38,7 +38,7 @@ import { autoSaveOf } from '../save/installSave';
 import { drawArena } from './arena';
 import { TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
-import { fitUiCamera, onScreenResize, TILE } from './screen';
+import { fitUiCamera, onScreenResize } from './screen';
 import { SETTINGS_SCENE } from './SettingsScene';
 import {
   centred,
@@ -93,7 +93,10 @@ export class TitleScene extends Phaser.Scene {
   preload(): void {
     preloadWashi(this);
     for (const key of Object.keys(PLAYER_SHEETS) as SheetKey[]) {
-      this.load.spritesheet(key, SHEETS[key], { frameWidth: TILE, frameHeight: TILE });
+      this.load.spritesheet(key, SHEETS[key], {
+        frameWidth: sheetSize(key),
+        frameHeight: sheetSize(key),
+      });
     }
   }
 
@@ -128,7 +131,10 @@ export class TitleScene extends Phaser.Scene {
     this.letters = [...NAME_LETTERS.map((line) => [...line]), [...NAME_ACTIONS]].map((line) =>
       line.map(() => washiText(this, letter.font, letter.size, 1)),
     );
-    this.figure = this.add.image(0, 0, playerSheet(this.avatar), 0).setScale(AVATAR_PANEL.zoom);
+    this.figure = this.add
+      .image(0, 0, playerSheet(this.avatar), 0)
+      .setOrigin(0.5, AVATAR_PANEL.figureMiddle)
+      .setScale(AVATAR_PANEL.zoom);
     this.time.addEvent({
       delay: AVATAR_PANEL.stepMs,
       loop: true,

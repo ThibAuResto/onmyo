@@ -94,7 +94,7 @@ export const CEREMONY = {
     pauseMs: 350,
   },
   /** Tints of the provisional sheets: the spirit pale, the other student apart from the player. */
-  tints: { spirit: 0xd8f0ff, student: 0xffd9a8 },
+  tints: { spirit: 0xd8f0ff },
   /** Where the cut lands: the dormitory (the `house` zone), the next morning. */
   next: { zone: 'house', spawn: 'entrance', hour: 7 },
   fadeMs: 600,

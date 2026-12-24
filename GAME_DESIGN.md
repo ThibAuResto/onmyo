@@ -155,7 +155,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
   - **Sauvegarde** : les liens gardent leur ordre, et on ajoute qui est dans l'équipe. Pour une ancienne partie, l'équipe est celle d'aujourd'hui : le shiki et les 3 premières.
 
 ### 5.5 Bestiaire
-Décidé le 2026-11-20 (#19). Détail et brèves pour le graphiste : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques de l'année 1 : table du bestiaire (#114).
+Décidé le 2026-11-20 (#19). Détail et fiches de dessin : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques de l'année 1 : table du bestiaire (#114).
 
 - **28 espèces** sur les 7 ans, tout compris : 3 espèces de confrérie, le yōkai égaré, la légendaire et 23 sauvages (2 en année 1, puis 3 ou 4 par an).
 - **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).
@@ -234,14 +234,14 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et personnages font 32×32. Les **gros éléments font 64×64** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les assets actuels (pack, `tiles:gen`, sprites) restent provisoires : du 16 px agrandi ×2, à remplacer un par un (§9.2).
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et petites créatures font 32×32. Les **gros éléments font 64×64 ou plus** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Les **personnages** ont un cadre de 64×64 (2026-12-24, #233) : ils occupent une case au sol et dépassent d'une demi-case en hauteur. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les tuiles du pack, du 16 px agrandi ×2, sont remplacées lot par lot (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
 - Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
 
 #### Direction artistique (décidée le 2026-11-19, #131)
-Planche de référence pour le graphiste : [`docs/art-direction.md`](docs/art-direction.md).
+Planche de référence : [`docs/art-direction.md`](docs/art-direction.md).
 
 - **Ambiance** : un **merveilleux chaud**, façon Ghibli, en année 1. Le sombre arrive avec les années (§1). Le crépuscule et la nuit ont une lumière d'estampe : bleus profonds, lanternes chaudes.
 - **Références** (ce qu'on prend de chacune) :
@@ -254,7 +254,7 @@ Planche de référence pour le graphiste : [`docs/art-direction.md`](docs/art-di
 - **Motifs** :
   - **Identité** : la **lune** (Tsukikage) et le **papier** (ofuda, shikigami en papier). On les trouve dans le décor, l'interface et les effets.
   - **Pouvoir** : l'**étoile de Seimei** (pentagramme) et le yin-yang, **réservés à la magie** : cercles de sort, effets de capture.
-- **Palette maîtresse** : une base de **32 couleurs**, proposée dans la planche et ajustée ensuite par le graphiste (§9.2). Quatre couleurs fortes : **indigo nuit**, **vermillon** (torii, lanternes), **crème washi**, **or de lune**. Autour : verts mousse, gris pierre, bois, eau.
+- **Palette maîtresse** : une base de **32 couleurs**, proposée dans la planche, puis complétée au fil des dessins (`data/palette.ts`, §9.2). Quatre couleurs fortes : **indigo nuit**, **vermillon** (torii, lanternes), **crème washi**, **or de lune**. Autour : verts mousse, gris pierre, bois, eau.
   - **Jour/nuit** : par la lumière seulement, pas de seconde palette.
   - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
 - **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée au sol pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
@@ -350,19 +350,17 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
 
 ### 9.2 Production des graphismes
-- **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
-- **Créatures de l'année 1 dessinées en code** (2026-12-23, #220) : formes ombrées et palette maîtresse, sans aucun sprite en entrée (`src/core/art/creatures.ts`). Elles remplacent les images du pack, en attendant le graphiste. Les décors de combat suivent la même règle (`data/combat/arenas.ts`).
-  - **Un ami graphiste** fait les **créatures**, les **personnages** (sprites, portraits) et les **retouches** des autres assets. Il devient la source principale de l'art propre au jeu.
-  - Les **structures** (sols, murs, bâtiments, décor) viennent de **packs**, téléchargés ou achetés, en 32×32 / 64×64. Les créer à la main prendrait trop de temps. Le graphiste les retouche pour les accorder au reste, si la licence du pack autorise la modification.
-- **Budget** : un **petit budget pour les packs** est autorisé, montant fixé au cas par cas. La rémunération éventuelle du graphiste n'est pas décidée : elle se règle dans l'accord sur les droits.
-- **Accord écrit avec le graphiste sur les droits**, à signer **avant toute publication** : à qui appartiennent les assets, usage commercial autorisé, forme du crédit, contrepartie éventuelle. Indispensable si des skins payants arrivent un jour.
-- **Calendrier** : le **Jalon 0 se termine avec les assets actuels** (**Ninja Adventure**, Pixel-boy & AAA, **CC0** ; tiles en code ; créature du spike IA). Le **remplacement commence au Jalon 1, asset par asset** (#75), au rythme des livraisons du graphiste et des achats de packs.
-- **Tiles en code** (spike #12, `bun run tiles:gen`) : **gardées en provisoire** pour les sols et les murs, jusqu'à leur remplacement par un pack. Un script déterministe produit un tileset PNG utilisé dans Tiled. Le motif de chaque matériau couvre 4×4 tiles, aucune pierre n'est coupée, les raccords sont calculés selon les voisins, et les couleurs viennent de la palette.
-- **Pipeline IA abandonné** (#74) : les créatures passent au graphiste. Le spike (#12, `docs/spikes/12-ai-art.md`) avait montré un bon design de créature, mais 16×16 trop petit pour une réduction automatique, et des tiles IA qui ne tiennent pas pour les structures. La créature du spike reste en jeu jusqu'au Jalon 1.
-- **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. La règle vaut aussi pour le graphiste s'il utilise une IA. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
-- **Palette maîtresse et format de livraison** : une base est proposée (§9.1, #131). Le graphiste l'ajuste en début de Jalon 1, en tenant compte des packs retenus, et fixe le format de livraison (taille des frames d'animation, atlas). Ensuite, la palette s'impose à toutes les sources.
+- **Tout l'art est dessiné en code par Claude** (décidé le 2026-12-24, remplace le graphiste et les packs de #74 ; [ADR 0011](docs/decisions/0011-art-drawn-in-code.md)). Il n'y a pas de graphiste et on n'achète pas de pack.
+  - Chaque dessin part d'une **description** (fiches du bestiaire, histoire, planche) et de la **palette maîtresse** : jamais d'un sprite existant.
+  - Un script écrit les PNG, commités ; un test échoue s'ils ne correspondent plus au code.
+  - **Personnages et portraits** : `data/people.ts` décrit chacun (carrure, coiffure, tenue, accessoires), `bun run people:gen` les dessine.
+  - **Créatures et portraits** : `bun run creatures:gen`. **Tuiles** : `bun run tiles:gen`. Les décors de combat sont dans `data/combat/arenas.ts`.
+- **Transition** (#75) : personnages (#233), créatures (#234), extérieurs (#235), intérieurs (#236). Ninja Adventure (Pixel-boy & AAA, CC0) sort du jeu avec le dernier lot.
+- **Pipeline IA abandonné** (#74) : le spike (#12, `docs/spikes/12-ai-art.md`) réduisait des images générées, et les tuiles ne tenaient pas. Dessiner en code ne passe par aucune image générée.
+- **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style.
+- **Licence du dépôt** : MIT. L'art dessiné en code en fait partie.
 
-#### Packs repérés (référence, rien d'acheté)
+#### Packs repérés (historique : aucun n'est retenu)
 Repérage fait pour le 16×16 : la plupart sont à remplacer par leur équivalent 32×32 ou par d'autres packs.
 
 | Pack | Auteur | Prix | Points forts | Réserves |
@@ -451,7 +449,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Fps** : mesurés sur la machine de dev seulement (RTX 5070) : environ 1 ms par image pour un budget de 8,3 ms à 120 fps, soit une marge d'environ ×10 (ADR 0005, #88). **Le critère 3 (60 fps sur GPU intégré) n'est pas mesuré** : aucune machine disponible. Reporté au Jalon 1 (#119).
 - **Premier chargement** : build de prod de **3,2 Mo** (dont 1,5 Mo de musique), sous la limite de 10 Mo.
 - **Combat** : la boucle tient (attaques, gestes, défense, deux captures, morale). Les gestes manquent de variété : zone et vitesse toujours identiques (#116). Bug ouvert : un appui sur deux raté (#107). Décisions prises au bilan : créatures visibles sur la carte (§5.3), et une créature à 0 PV fuit au lieu de mourir (§6).
-- **Pipeline IA** : la créature générée est réussie et reste en jeu. Le tileset IA a échoué et a été remplacé par les tiles en code. Le pipeline est ensuite abandonné au profit du graphiste et des packs (§9.2, #12, #74).
+- **Pipeline IA** : la créature générée est réussie et reste en jeu. Le tileset IA a échoué et a été remplacé par les tiles en code. Le pipeline est ensuite abandonné (#74), puis tout l'art est dessiné en code (§9.2, ADR 0011).
 - **Musique** : Gemini a battu le thème en code (#13). Gardé pour l'instant (§9.3).
 - **Reste avant le Jalon 1** : revue de code des PR d'avant #39 (#120).
 - **Jalon 1 découpé en issues** : #110 à #119, en plus des issues déjà ouvertes (design #16 à #24, assets #75…).
@@ -471,4 +469,3 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ## 12. Questions ouvertes (reportées volontairement)
 
 À traiter lors de la préparation du Jalon 1 :
-- **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).

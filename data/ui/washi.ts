@@ -397,6 +397,8 @@ export const AVATAR_PANEL = {
   rowAlpha: 0.35,
   /** The character walks on the spot, drawn this many times its size. */
   figure: { width: 130, height: 174 },
+  /** The middle of the drawn body in its frame, from the top: heads leave room for tall hats. */
+  figureMiddle: 0.59,
   zoom: 3,
   stepMs: 180,
   row: {

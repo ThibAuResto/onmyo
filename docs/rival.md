@@ -1,7 +1,7 @@
 # Le rival
 
 > Décidé le 2026-11-20 (#18). Le résumé fait foi dans [GAME_DESIGN.md §3.6](../GAME_DESIGN.md#36-le-rival). Ce document donne le détail.
-> Nom et apparence **provisoires** : on les fixera avec les dialogues et le titre (#16), et avec le graphiste.
+> Nom **provisoire**. Son apparence est fixée (#233) : cheveux noirs en épis, manteau indigo, écharpe rouge.
 
 ## En une phrase
 Un enfant de l'île qui rêve de devenir gardien de sa confrérie. La faute des fondateurs lui prend son gardien, et il finit par choisir **l'autre fin** que le joueur.
@@ -93,7 +93,7 @@ Le duel de chaque année tombe le plus souvent avant l'examen.
 - **Évité** : le rival blond et arrogant d'une maison rivale, l'héritier d'une famille noble (*Harry Potter*). Le rival qui choisit le type fort contre le shiki du joueur, ou qui le vole (*Pokémon*).
 
 ## Ce qui reste ouvert
-- **Nom, genre et apparence** : avec les dialogues (#16) et le graphiste. « Ren » est provisoire.
+- **Nom et genre** : avec les dialogues (#16). « Ren » est provisoire.
 - **L'équipe du rival** aux duels des années 2 à 7 : avec le bestiaire (#19).
 
 Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.

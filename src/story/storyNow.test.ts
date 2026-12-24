@@ -113,7 +113,7 @@ describe('who is where, and what there is to see', () => {
     name: 'rival',
     tile: { x: 9, y: 9 },
     facing: 'down',
-    sheet: 'boy',
+    sheet: 'student',
     dialogue: 'rivalChallenge',
   } as const;
 

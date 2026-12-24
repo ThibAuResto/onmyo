@@ -4,6 +4,7 @@ import {
   isSheetKey,
   SHEETS,
   sheetSize,
+  standingOrigin,
   type SheetKey,
 } from '../../data/characters';
 import { CEREMONY } from '../../data/ceremony';
@@ -410,8 +411,7 @@ export class WorldScene extends Phaser.Scene {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
-      // A large creature stands on its tile, twice as wide and tall.
-      if (sheetSize(npc.sheet) > TILE) sprite.setOrigin(0.5, 0.75);
+      stand(sprite, npc.sheet);
       const tint = tintOf(npc.name);
       if (tint !== null) sprite.setTint(tint);
       this.npcSprites.set(npc, sprite);
@@ -1371,6 +1371,7 @@ export class WorldScene extends Phaser.Scene {
       addActor: (sheet, tile) => {
         const { x, y } = centre(tile);
         const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
+        stand(sprite, sheet);
         if (ZONES[this.entry.zone].outdoors) sprite.setLighting(true);
         return { sprite, sheet };
       },
@@ -1448,6 +1449,7 @@ export class WorldScene extends Phaser.Scene {
     sprite.setPosition(snapToArt(x * TILE + TILE / 2), snapToArt(y * TILE + TILE / 2));
     // Lower on screen draws in front; tile layers stay at depth 0, below.
     sprite.setDepth(sprite.y);
+    stand(sprite, sheet);
 
     if (walker.moving) {
       sprite.anims.play(walkKey(sheet, walker.facing), true);
@@ -1473,6 +1475,12 @@ export class WorldScene extends Phaser.Scene {
       });
     }
   }
+}
+
+/** Stands a sprite on its tile, whatever the size of its frame. */
+function stand(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey): void {
+  const { x, y } = standingOrigin(sheet);
+  sprite.setOrigin(x, y);
 }
 
 /** Which way a walker faces going from `a` to `b`: the larger move wins. */
