@@ -67,6 +67,9 @@ export interface Cast {
   readonly trust: number;
 }
 
+/** Why Itawari cannot be cast now: cast already, or nothing to heal. */
+export type NoHeal = 'spent' | 'full';
+
 export interface Fighter {
   readonly species: SpeciesDef;
   readonly maxHp: number;
@@ -129,6 +132,7 @@ export class Battle {
   private chosen: AttackDef | null = null;
   private incoming: AttackDef | null = null;
   private trusted = 0;
+  private heals = 0;
   private captured: Bond | null = null;
 
   constructor(private readonly setup: BattleSetup) {
@@ -363,6 +367,30 @@ export class Battle {
       this.strikeBack();
     }
     return { method, held, trust: this.trusted };
+  }
+
+  /** Why the creature out cannot be healed now, or null if it can. The turn is not lost. */
+  get noHeal(): NoHeal | null {
+    if (this.heals >= this.setup.rules.heal.casts) return 'spent';
+    return this.player.hp >= this.player.maxHp ? 'full' : null;
+  }
+
+  /**
+   * The player spends the turn on Itawari, in any fight, a duel included: the
+   * creature out gets HP back, more on a landed gesture, then the foe strikes.
+   * Returns the HP given back.
+   */
+  heal(gesture: GestureResult): number {
+    this.expect('choose');
+    const refused = this.noHeal;
+    if (refused !== null) throw new Error(`No healing: ${refused}`);
+    const { share, gestureFactor } = this.setup.rules.heal;
+    const { hp, maxHp } = this.player;
+    const given = Math.round(maxHp * share * (gesture === 'success' ? gestureFactor : 1));
+    this.player.hp = Math.min(maxHp, hp + given);
+    this.heals += 1;
+    this.strikeBack();
+    return this.player.hp - hp;
   }
 
   /** The foe picks its attack; the player's parry comes next. */

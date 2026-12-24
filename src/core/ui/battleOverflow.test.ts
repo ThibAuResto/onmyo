@@ -9,6 +9,8 @@ import type { Cast, Hit } from '../combat/Battle';
 import {
   castLines,
   forbiddenLine,
+  healLines,
+  noHealLine,
   hitLines,
   joinLines,
   matchupLine,
@@ -115,13 +117,13 @@ const holds = (ui: Size): void => {
   const layout = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 2,
+    spells: 4,
   });
   /** Messages and gestures show in the shorter band. */
   const short = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 2,
+    spells: 4,
     bandHeight: B.messageHeight,
   });
   for (const locale of LOCALES) {
@@ -134,7 +136,12 @@ const holds = (ui: Size): void => {
       for (const lines of [...hitMessages(), ...castMessages()])
         fits(joinLines(lines, t), short.message);
       // The school rule, at its widest: rank 7 against year 6.
-      for (const name of names) fits(forbiddenLine(name, 7, 6)(t), short.message);
+      for (const name of names) {
+        fits(forbiddenLine(name, 7, 6)(t), short.message);
+        fits(noHealLine('full', name)(t), short.message);
+        fits(noHealLine('spent', name)(t), short.message);
+        fits(joinLines(healLines(SPELLS.heal, name, 99), t), short.message);
+      }
       for (const name of names) {
         for (const key of ['battle.appears', 'battle.fled', 'battle.lost']) {
           fits(t.t(key, { name }), short.message);

@@ -11,6 +11,7 @@ const full = {
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
   menu: ['Tab'],
+  reveal: ['KeyR'],
   debugTime: ['KeyT'],
   debugFps: ['KeyF'],
 };

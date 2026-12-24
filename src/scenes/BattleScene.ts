@@ -32,6 +32,8 @@ import {
 import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
 import {
   castLines,
+  healLines,
+  noHealLine,
   holdsLine,
   storyCastLines,
   forbiddenLine,
@@ -43,8 +45,8 @@ import {
 import { matchupOf, type Matchup } from '../core/combat/damage';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
-import { GestureRun } from '../core/combat/GestureRun';
-import type { AttackDef, CaptureMethod, Rank, StoryEnding } from '../core/combat/model';
+import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
+import type { AttackDef, BattleSpell, Rank, StoryEnding } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -86,6 +88,7 @@ import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
+import { paintDabs } from './spellArt';
 import {
   centred,
   cssColor,
@@ -163,16 +166,16 @@ const SHADOW_SIZE = { w: 112, h: 24 };
 /** Text colours. */
 const STONE = cssColor(WASHI_COLORS.stone);
 
-/** The type badge each capture spell stands for: its alignment (GAME_DESIGN.md §6). */
-const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
+/** The spells of the menu, in its order; a duel has only those that capture nothing. */
+const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal'];
 
 /** One row of the column right of the grid: a capture spell, or calling another of the team. */
-type SideItem = { kind: 'spell'; method: CaptureMethod } | { kind: 'switch' };
+type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'switch' };
 
 /** One item of the menu: an attack in the grid, or an item of the side column. */
 type MenuEntry =
   | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
-  | { kind: 'spell'; method: CaptureMethod; cell: GridCell }
+  | { kind: 'spell'; method: BattleSpell; cell: GridCell }
   | { kind: 'switch'; cell: GridCell };
 
 type Stage =
@@ -184,7 +187,7 @@ type Stage =
    */
   | { kind: 'team'; forced: boolean; cursor: number }
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
-  | { kind: 'cast'; method: CaptureMethod; run: GestureRun; lingerMs: number }
+  | { kind: 'cast'; method: BattleSpell; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
 
 /** A stage that plays a gesture on the timing bar. */
@@ -226,8 +229,8 @@ export class BattleScene extends Phaser.Scene {
   private start!: BattleStart;
   /** Who stands across, in fighting order: the wild creature, or the duel's team. */
   private foes: SpeciesId[] = [];
-  /** The capture spells the menu offers: none in a duel. */
-  private methods: readonly CaptureMethod[] = METHODS;
+  /** The spells the menu offers. */
+  private methods: readonly BattleSpell[] = METHODS;
   /** The player's team: the shiki, the young of their house's guardian, then the bonds. */
   private teamIds: SpeciesId[] = [];
   /** The column right of the grid: the spells, then calling another of the team. */
@@ -311,8 +314,10 @@ export class BattleScene extends Phaser.Scene {
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
             : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
-    // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
-    this.methods = data.kind === 'duel' ? [] : METHODS.filter((m) => progress.knows(m));
+    // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
+    this.methods = METHODS.filter(
+      (m) => progress.knows(m) && (data.kind !== 'duel' || m === 'heal'),
+    );
     this.side = [
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
@@ -622,7 +627,8 @@ export class BattleScene extends Phaser.Scene {
           return;
         }
         if (entry.kind === 'spell') {
-          if (this.battle.mayCast) this.stage = this.castStage(entry.method);
+          if (entry.method === 'heal') this.stage = this.healStage();
+          else if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
           return;
         }
@@ -668,7 +674,12 @@ export class BattleScene extends Phaser.Scene {
         if (stage.lingerMs < LINGER_MS) return;
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
         else if (stage.kind === 'cast') {
-          const cast = this.battle.cast(stage.method, result);
+          const { method } = stage;
+          if (method === 'heal') {
+            this.afterHeal(result);
+            return;
+          }
+          const cast = this.battle.cast(method, result);
           const landed = result === 'success';
           this.soundCast(cast, landed);
           this.casting = { look: { method: cast.method, landed, held: cast.held }, ms: 0 };
@@ -843,7 +854,7 @@ export class BattleScene extends Phaser.Scene {
    * A capture spell's gesture, before it takes effect (#58): it varies with
    * the spell, its speed with the creature aimed at.
    */
-  private castStage(method: CaptureMethod): GestureStage {
+  private castStage(method: BattleSpell): GestureStage {
     const { gesture, variance } = SPELLS[method];
     const tune = { variance, tempo: this.battle.foe.species.tempo };
     return {
@@ -858,19 +869,36 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** Itawari's gesture, or why it is not cast now: the turn is not lost then. */
+  private healStage(): Stage {
+    const why = this.battle.noHeal;
+    if (why === null) return this.castStage('heal');
+    const line = noHealLine(why, this.battle.player.species.name);
+    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+  }
+
+  /** The creature out gets HP back, and the foe answers. */
+  private afterHeal(result: GestureResult): void {
+    const landed = result === 'success';
+    const hp = this.battle.heal(result);
+    playSfx(this, 'heal', landed ? 1 : SFX_RULES.missedVolume);
+    this.casting = { look: { method: 'heal', landed, held: true }, ms: 0 };
+    this.stage = {
+      kind: 'message',
+      lines: healLines(SPELLS.heal, this.battle.player.species.name, hp),
+      next: () => {
+        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      },
+    };
+  }
+
   /** The effect of the spell just cast, over the fight that goes on. */
   private drawSpell(delta: number): void {
     const { casting, homes } = this;
     if (casting === null) return;
     const frame = spellFrame(casting.look, casting.ms, homes.player, homes.foe);
-    for (const [g, dabs] of [
-      [this.spellBehind, frame?.behind ?? []],
-      [this.spellFront, frame?.front ?? []],
-    ] as const) {
-      g.clear();
-      for (const { x, y, w, h, color, alpha } of dabs)
-        g.fillStyle(color, alpha).fillRect(x, y, w, h);
-    }
+    paintDabs(this.spellBehind, frame?.behind ?? []);
+    paintDabs(this.spellFront, frame?.front ?? []);
     casting.ms += delta;
     if (frame === null) this.casting = null;
   }

@@ -7,7 +7,7 @@ import type { TrackId } from './music/tracks';
 import type { Plan } from '../src/core/world/scenery';
 import type { ZoneKey } from './maps/zones';
 import type { Direction } from '../src/core/movement/Walker';
-import type { StoryEnding } from '../src/core/combat/model';
+import type { StoryEnding, SpellId } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
 import {
   FIELDS_OPEN,
@@ -91,6 +91,7 @@ export interface StoryState {
   /** Species the year's exam asks for. */
   readonly wanted: readonly string[];
   readonly climaxOver: boolean;
+  knows(spell: SpellId): boolean;
   has(beat: BeatId): boolean;
 }
 
@@ -237,6 +238,8 @@ export interface CastDef {
   readonly dialogue: Told;
   /** Kept once they have said it. */
   readonly beat?: BeatId;
+  /** They are here for their usual business, such as a lesson: it comes before their dialogue. */
+  readonly works?: true;
 }
 
 /**
@@ -424,6 +427,8 @@ export interface SceneDef {
   readonly beat: BeatId;
   readonly dialogue: Told;
   readonly area?: string;
+  /** Waits for Arawa to show these traces, by their name (data/traces.ts). */
+  readonly revealed?: string;
   /** First, the moon veils itself and the lanterns falter. */
   readonly veil?: true;
   /** Who walks in first, from the first of these points to the last, where the cast has them. */

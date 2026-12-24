@@ -1,4 +1,4 @@
-import type { Bond, CaptureMethod, StoryEnding } from '../combat/model';
+import type { Bond, CaptureMethod, SpellId, StoryEnding } from '../combat/model';
 
 /**
  * Bump it when the format changes, and give the catalog the step from the old
@@ -107,8 +107,8 @@ export interface SaveData<
   readonly shiki: Species | null;
   /** The duels won, each once, in the order they were won. */
   readonly duels: readonly Duel[];
-  /** The capture spells learned in class, each once, in the order they were learned. */
-  readonly spells: readonly CaptureMethod[];
+  /** The spells learned in class, each once, in the order they were learned. */
+  readonly spells: readonly SpellId[];
   /** The wild creatures still hurt, in no particular order. */
   readonly wilds: readonly SavedWild<Zone, Species>[];
   /** The school year, 1 to 7: it moves on after each year's exam (docs/story.md). */
@@ -138,7 +138,7 @@ export interface SavedState<
   readonly house: House | null;
   readonly shiki: Species | null;
   readonly duels: readonly Duel[];
-  readonly spells: readonly CaptureMethod[];
+  readonly spells: readonly SpellId[];
   readonly wilds: readonly SavedWild<Zone, Species>[];
   readonly year: number;
   readonly climaxes: readonly SavedClimax<Climax>[];
@@ -170,6 +170,7 @@ type Raw = Record<string, unknown>;
 export type Migrations = Readonly<Record<number, (old: Raw) => Raw>>;
 
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
+const SPELL_IDS: readonly SpellId[] = [...METHODS, 'heal', 'reveal'];
 const ENDINGS: readonly StoryEnding[] = ['soothed', 'repelled'];
 
 /** What to save right now: a copy, so later play does not change it. */
@@ -368,11 +369,11 @@ function parseWilds<Zone extends string, Species extends string>(
   });
 }
 
-/** The capture spells known: known ones, each once. */
-function parseSpells(raw: unknown): CaptureMethod[] {
+/** The spells known: known ones, each once. */
+function parseSpells(raw: unknown): SpellId[] {
   if (!Array.isArray(raw)) throw new SaveError('A save has a list of spells known');
   const spells = raw.map((spell: unknown) => {
-    const known = METHODS.find((m) => m === spell);
+    const known = SPELL_IDS.find((m) => m === spell);
     if (known === undefined) throw new SaveError('A save names known spells');
     return known;
   });

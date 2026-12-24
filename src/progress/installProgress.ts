@@ -7,7 +7,7 @@ import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { DuelId } from '../../data/duels';
 import type { BeatId } from '../../data/story';
 import { shikiOf, type HouseId } from '../../data/houses';
-import type { Bond, CaptureMethod, StoryEnding } from '../core/combat/model';
+import type { Bond, SpellId, StoryEnding } from '../core/combat/model';
 import { DEFAULT_AVATAR, type Avatar } from '../../data/player';
 import { avatarOf } from '../core/ui/avatar';
 import { firstOf, toggled } from '../core/combat/team';
@@ -37,7 +37,7 @@ export class Progress {
   private party: number[];
   private joined: HouseId | null;
   private readonly won: DuelId[];
-  private readonly learned: CaptureMethod[];
+  private readonly learned: SpellId[];
   private schoolYear: number;
   private readonly climaxesEnded: SavedClimax<ClimaxId>[];
   private readonly lived: BeatId[];
@@ -47,7 +47,7 @@ export class Progress {
     bonds: readonly SpeciesBond[] = [],
     house: HouseId | null = null,
     duels: readonly DuelId[] = [],
-    spells: readonly CaptureMethod[] = [],
+    spells: readonly SpellId[] = [],
     wilds: readonly SavedWild<ZoneKey, SpeciesId>[] = [],
     year = 1,
     climaxes: readonly SavedClimax<ClimaxId>[] = [],
@@ -184,17 +184,17 @@ export class Progress {
     this.morale.shift(CLIMAXES[climax].morale[ending]);
   }
 
-  /** The capture spells learned in class, in the order they were learned. */
-  get spells(): readonly CaptureMethod[] {
+  /** The spells learned in class, in the order they were learned. */
+  get spells(): readonly SpellId[] {
     return this.learned;
   }
 
-  knows(spell: CaptureMethod): boolean {
+  knows(spell: SpellId): boolean {
     return this.learned.includes(spell);
   }
 
   /** A lesson taught these spells: the ones already known stay as they were. */
-  learn(spells: readonly CaptureMethod[]): void {
+  learn(spells: readonly SpellId[]): void {
     for (const spell of spells) if (!this.knows(spell)) this.learned.push(spell);
   }
 

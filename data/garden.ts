@@ -25,12 +25,15 @@ export const GARDEN = {
     { species: 'iwabe', method: 'tame' },
     { species: 'hayute', method: 'tame' },
   ],
+  /** The one the care of year 2 is tried on: it trembles until then (data/lessons.ts). */
+  patient: 'patient',
   /** How they tremble when they are uneasy: times, and ms for a side. */
   shivers: 7,
   shiverMs: 60,
 } as const satisfies {
   zone: ZoneKey;
   keeper: string;
+  patient: string;
   area: string;
   shown: number;
   restMs: number;

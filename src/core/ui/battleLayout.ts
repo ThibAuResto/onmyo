@@ -148,12 +148,17 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   const dividerX = left + gridWidth + spells.gap;
   const spellLeft = paged ? left : dividerX + spells.padLeft;
   const spellWidth = left + width - spellLeft;
-  const rowsTop = gridTop + spells.title.height + spells.row.gap;
+  // A fourth item draws the rows closer, so the column stays as high as the grid.
+  const tight = options.spells > 3;
+  const rowGap = tight ? 1 : spells.row.gap;
+  const room = (gridHeight - spells.title.height) / options.spells - rowGap;
+  const rowHeight = tight ? Math.min(spells.row.height, Math.floor(room)) : spells.row.height;
+  const rowsTop = gridTop + spells.title.height + rowGap;
   const spellRows = Array.from({ length: options.spells }, (_, i) => ({
     x: spellLeft,
-    y: rowsTop + i * (spells.row.height + spells.row.gap),
+    y: rowsTop + i * (rowHeight + rowGap),
     width: spellWidth,
-    height: spells.row.height,
+    height: rowHeight,
   }));
 
   const gestureText = text(top, B.gestureLines);
