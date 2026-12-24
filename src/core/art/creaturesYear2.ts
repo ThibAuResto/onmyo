@@ -241,3 +241,214 @@ export const tsuzumo: Painter = (s, view, step) => {
     s.dots(c(P.water[2]), [x, 19], [x + sway, 20], [x + sway, 21], [x + sway, 22], [x, 23]);
   }
 };
+
+const NIGHT = ramp(P.hairInk[0], P.hairInk[1], P.hairInk[2], P.hairInk[3]);
+/** Its underside, its muzzle, the tip of its tail: ash, a little lighter than the night. */
+const ASH = ramp(P.hairInk[1], P.hairInk[3], P.stone[2], P.stone[3]);
+
+/** The eyes send the lanterns' light back: drawn last, over the ink. */
+function gleam(s: Sculpt, ...eyes: readonly (readonly [number, number])[]): void {
+  for (const [x, y] of eyes) {
+    s.dots(c(P.gold[0]), [x, y], [x + 1, y]).dots(c(P.gold[1]), [x, y + 1], [x + 1, y + 1]);
+  }
+}
+
+/** The head from the front, its chin at `y`: tall ears, a long narrow muzzle. */
+function wolfHead(s: Sculpt, x: number, y: number, front: boolean): void {
+  for (const m of [-1, 1]) {
+    s.shape(
+      [
+        [x + m * 10, y - 12],
+        [x + m * 10.5, y - 29],
+        [x + m * 2, y - 19],
+      ],
+      c(m < 0 ? P.hairInk[3] : P.hairInk[2]),
+    );
+    if (front)
+      s.shape(
+        [
+          [x + m * 8.4, y - 17],
+          [x + m * 9, y - 25],
+          [x + m * 4.6, y - 19],
+        ],
+        c(P.hairInk[0]),
+      );
+    // The cheeks, in points.
+    s.shape(
+      [
+        [x + m * 6, y - 16],
+        [x + m * 14.5, y - 6],
+        [x + m * 10, y - 6],
+        [x + m * 11, y - 1],
+        [x + m * 3, y - 3],
+      ],
+      c(m < 0 ? P.hairInk[3] : P.hairInk[1]),
+    );
+  }
+  s.ball(x, y - 12, 10.5, 9.5, NIGHT);
+  if (front) s.ball(x, y - 4.5, 4.6, 6.5, ASH);
+}
+
+/** The mane of the shoulders, seen from the side: locks that fall back, the pale chest under them. */
+function ruff(s: Sculpt, x: number, y: number): void {
+  s.ball(x, y, 11.5, 11.5, NIGHT, -0.4);
+  s.ball(x - 4.5, y + 5, 5.4, 6, ASH, -0.3);
+  for (const [dx, dy, reach] of [
+    [-3, -10, 9],
+    [2, -8, 11],
+    [5, -3, 11],
+    [5, 3, 10],
+    [2, 8, 8],
+  ] as const) {
+    s.shape(
+      [
+        [x + dx - 4, y + dy - 2],
+        [x + dx + reach, y + dy + 1],
+        [x + dx - 2, y + dy + 5],
+      ],
+      c(dy < 0 ? P.hairInk[3] : P.hairInk[1]),
+    );
+  }
+}
+
+/** The head from the side, its middle at `x`, `y`; closes the drawing: the line, then the eye. */
+function wolfProfile(s: Sculpt, x: number, y: number): void {
+  s.shape(
+    [
+      [x + 3, y - 4],
+      [x + 8, y - 17],
+      [x + 11, y - 1],
+    ],
+    c(P.hairInk[1]),
+  );
+  s.ball(x, y, 9.6, 8.6, NIGHT).ball(x - 7, y + 3.6, 6.4, 3.9, ASH, -0.14);
+  // The bridge of the nose, dark over the pale muzzle.
+  s.ball(x - 5.5, y + 0.6, 6, 2.8, NIGHT, -0.34);
+  s.shape(
+    [
+      [x - 4, y - 5],
+      [x + 1, y - 19],
+      [x + 6, y - 4],
+    ],
+    c(P.hairInk[3]),
+  );
+  s.shape(
+    [
+      [x - 1, y - 7],
+      [x + 1.4, y - 15],
+      [x + 3.4, y - 6],
+    ],
+    c(P.hairInk[0]),
+  );
+  s.shape(
+    [
+      [x + 1, y - 1],
+      [x + 13, y + 3],
+      [x + 7, y + 4],
+      [x + 10, y + 9],
+      [x + 3, y + 7],
+      [x + 3, y + 11],
+      [x - 3, y + 6],
+    ],
+    c(P.hairInk[3]),
+  );
+  s.outline();
+  s.dots(INK, [x - 13, y + 2], [x - 12, y + 2], [x - 13, y + 3], [x - 12, y + 3]);
+  for (let i = -11; i < -4; i++) s.dots(INK, [x + i, y + 5]);
+  s.dots(INK, [x - 5, y - 2], [x - 4, y - 3], [x - 3, y - 3], [x - 2, y - 3]);
+  gleam(s, [x - 4, y - 2]);
+}
+
+/** Okuro, the wolf who sees travellers home: tall, thin, night-coloured. No white, no mark, no bone. */
+export const okuro: Painter = (s, view, step) => {
+  const y = -at([0, 1, 0, 1], step);
+  const f = at([0, 1, 0, -1], step) * 2.5;
+  if (view === 'side') {
+    // The tail hangs low, and sweeps.
+    s.ball(53, 42 + y, 9, 4.4, NIGHT, 0.8).ball(58, 50 + y, 4.6, 3.2, ASH, 1);
+    for (const [x, lift, far] of [
+      [28, -f, true],
+      [48, f, true],
+      [24, f, false],
+      [45, -f, false],
+    ] as const) {
+      const fur = far ? ramp(P.hairInk[0], P.hairInk[0], P.hairInk[1], P.hairInk[2]) : NIGHT;
+      s.ball(x + lift * 0.4, 46, 4.2, 8, fur, lift * 0.03)
+        .ball(x + lift, 54, 2.8, 6.5, fur)
+        .ball(x + lift - 1.4, 60, 3.8, 2, far ? fur : ASH);
+    }
+    s.ball(37, 38.5 + y, 15, 7.6, NIGHT, -0.04).ball(45, 38.5 + y, 8, 8, NIGHT);
+    ruff(s, 25, 35 + y);
+    wolfProfile(s, 15, 25 + y);
+    return;
+  }
+  const front = view === 'down';
+  if (front) s.ball(32, 40 + y, 3, 6, NIGHT);
+  for (const m of [-1, 1]) {
+    const lift = Math.max(0, m * f);
+    s.ball(32 + m * 9, 47 + y, 4, 8, NIGHT).ball(32 + m * 8, 55 - lift / 2, 2.6, 6, NIGHT);
+    s.ball(32 + m * 8, 60 - lift, 3.6, 2, ASH);
+  }
+  s.ball(32, 42 + y, 12, 11, NIGHT);
+  if (front) {
+    s.shape(
+      [
+        [24, 34 + y],
+        [40, 34 + y],
+        [38, 44 + y],
+        [35, 42 + y],
+        [32, 51 + y],
+        [29, 42 + y],
+        [26, 44 + y],
+      ],
+      c(P.hairInk[3]),
+    );
+  }
+  wolfHead(s, 32, 36 + y, front);
+  if (!front) {
+    s.ball(32 + f, 47 + y, 4.4, 10, NIGHT, f * 0.05).ball(32 + f * 1.4, 56 + y, 3, 3.6, ASH);
+  }
+  s.outline();
+  if (front) {
+    gleam(s, [25, 23 + y], [37, 23 + y]);
+    s.dots(INK, [31, 32 + y], [32, 32 + y], [31, 33 + y], [32, 33 + y], [31, 36 + y], [32, 36 + y]);
+  }
+};
+
+/** The same, sat down, as whoever he follows sits down: the tail round his feet. */
+export const okuroSit: Painter = (s, view, step) => {
+  const breath = step === 1 || step === 2 ? -0.6 : 0;
+  if (view === 'side') {
+    s.ball(48, 57, 11, 3.6, NIGHT, 0.12).ball(58, 58, 3.8, 2.8, ASH);
+    s.ball(41, 50, 10.5, 10, NIGHT).ball(35, 42, 10, 12, NIGHT, -0.5);
+    s.ball(29, 50, 4, 10, NIGHT).ball(27, 59.8, 4.4, 2, ASH).ball(43, 59.6, 6.4, 2.2, ASH);
+    ruff(s, 29, 36 + breath);
+    wolfProfile(s, 20, 24 + breath);
+    return;
+  }
+  const front = view === 'down';
+  s.ball(32, 50, 14, 10.5, NIGHT).ball(32, 40, 10.5, 12, NIGHT);
+  if (front) {
+    s.ball(43, 58, 9, 3, NIGHT, 0.1).ball(51, 58, 3.2, 2.4, ASH);
+    for (const m of [-1, 1])
+      s.ball(32 + m * 4.6, 51, 3, 9, NIGHT).ball(32 + m * 4.8, 59.6, 3.6, 2, ASH);
+    s.shape(
+      [
+        [25, 35],
+        [39, 35],
+        [37, 44],
+        [34, 42],
+        [32, 50],
+        [30, 42],
+        [27, 44],
+      ],
+      c(P.hairInk[3]),
+    );
+  } else s.ball(34, 58, 12, 3.4, NIGHT, 0.08).ball(45, 58.6, 3.4, 2.4, ASH);
+  wolfHead(s, 32, 36 + breath, front);
+  s.outline();
+  if (front) {
+    gleam(s, [25, 23], [37, 23]);
+    s.dots(INK, [31, 32], [32, 32], [31, 33], [32, 33], [31, 36], [32, 36]);
+  }
+};

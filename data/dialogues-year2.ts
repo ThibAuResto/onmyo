@@ -170,6 +170,7 @@ export const YEAR_2_DIALOGUES = {
   y2SumOther: { speaker: 'npc.rival.name', lines: lines('y2SumOther', 1) },
   y2SumPlan: { speaker: 'npc.rival.name', lines: lines('y2SumPlan', 2) },
   y2PathGate: { speaker: 'story.place.fields', lines: lines('y2PathGate', 2) },
+  y2PathTrunk: { speaker: 'story.place.oldPath', lines: lines('y2PathTrunk', 2) },
   y2BedFirst: { speaker: 'story.place.bed', lines: lines('y2BedFirst', 1) },
   y2Door: { speaker: 'story.place.door', lines: lines('y2Door', 2) },
 } as const satisfies Record<string, DialogueDef>;

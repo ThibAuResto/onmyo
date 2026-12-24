@@ -111,6 +111,21 @@ export const ATTACKS = {
     gesture: QUICK_TAP,
     variance: LIVELY,
   },
+  // Okuro, darkness: he only ever closes the distance.
+  stepBehind: {
+    name: 'attack.stepBehind',
+    type: 'darkness',
+    power: 11,
+    gesture: TAP,
+    variance: STEADY,
+  },
+  hillShadow: {
+    name: 'attack.hillShadow',
+    type: 'darkness',
+    power: 13,
+    gesture: HOLD,
+    variance: LIVELY,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -241,6 +256,20 @@ export const SPECIES = {
     attack: 6,
     defense: 9,
     attacks: ['farDrum', 'gustInTime'],
+  },
+  /**
+   * Darkness, rank 4: the wolf who sees travellers home, after the okuri-ōkami.
+   * The climax of year 2, too high to be captured then (docs/bestiary.md).
+   */
+  okuro: {
+    name: 'Okuro',
+    type: 'darkness',
+    origin: { kind: 'wild', rank: 4 },
+    sheet: 'okuro',
+    hp: 90,
+    attack: 14,
+    defense: 11,
+    attacks: ['stepBehind', 'hillShadow'],
   },
 } as const satisfies Record<string, Species>;
 

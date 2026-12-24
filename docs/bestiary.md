@@ -107,7 +107,7 @@ Trois espèces de rang 2, dans les rizières ([`year-2.md`](year-2.md)). Comme e
 - **Interdits** : pas de loup blanc ni de marques rouges (*Ōkami*), pas d'os ni de cornes sur la tête (Démolosse), pas de crinière de pierre (Lougaroc).
 - **Combat** : Esprit bat Ténèbres, donc Tadoro aide face à lui. Teruga y est en danger.
 
-**Noms** : cherchés le 2026-12-24 sur Bulbapedia, Poképédia et le wiki Yo-kai Watch : aucun ne s'y trouve. Leurs attaques non plus, en français et en anglais (Bulbapedia et Poképédia).
+**Noms** : cherchés le 2026-12-24 sur Bulbapedia, Poképédia et le wiki Yo-kai Watch : aucun ne s'y trouve. Leurs attaques non plus, en français et en anglais (Bulbapedia et Poképédia). **Okuro** revérifié le même jour (#301), par recherche web générale puis sur Bulbapedia, Poképédia et le wiki Yo-kai Watch : rien à ce nom ; le plus proche est Okura, un personnage secondaire du dessin animé Pokémon, sans rapport. Ses attaques ne sont pas vérifiées.
 
 ## Années 3 à 7
 

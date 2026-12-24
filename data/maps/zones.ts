@@ -1,5 +1,6 @@
 import classroomUrl from './classroom.tmj?url';
 import fieldsUrl from './fields.tmj?url';
+import hearthUrl from './hearth.tmj?url';
 import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
 import oldPathUrl from './oldPath.tmj?url';
@@ -55,7 +56,13 @@ export const ZONES = {
   oldPath: {
     map: oldPathUrl,
     outdoors: true,
-    spawns: ['fields'],
+    spawns: ['fields', 'hearth'],
+  },
+  /** The old hearth, at the top of it: a hamlet in ruins. */
+  hearth: {
+    map: hearthUrl,
+    outdoors: true,
+    spawns: ['path'],
   },
   /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
   port: {

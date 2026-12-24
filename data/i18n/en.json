@@ -911,6 +911,10 @@
     "y2PathGate": {
       "1": "The old path to the hills. A gate, and a brand new rope.",
       "2": "Nobody goes up that way any more, they say. They do not say since when."
+    },
+    "y2PathTrunk": {
+      "1": "A cedar lies across the path. Nobody cut it: it was laid down.",
+      "2": "Higher up, you think you see a roof. Not tonight."
     }
   },
   "ceremony": {
@@ -989,7 +993,9 @@
     "throatGleam": "Throat Gleam",
     "sleepingMoon": "Sleeping Moon",
     "farDrum": "Far-off Drum",
-    "gustInTime": "Gust in Time"
+    "gustInTime": "Gust in Time",
+    "stepBehind": "One Step Behind",
+    "hillShadow": "Hillside Shadow"
   },
   "spell": {
     "tame": "Tame",
@@ -1230,7 +1236,8 @@
       "fieldGate": "The west gate",
       "garden": "The walled garden",
       "fields": "The rice fields",
-      "oldPath": "The old path"
+      "oldPath": "The old path",
+      "hearth": "The old hearth"
     },
     "skip": {
       "night": "That night...",

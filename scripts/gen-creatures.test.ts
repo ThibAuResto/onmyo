@@ -11,6 +11,9 @@ import { decodePng } from './png';
 
 const files = drawnFiles();
 
+/** Sat down, no species: another drawing of Okuro. */
+const SPECIES_DRAWN = DRAWN.filter((id) => id !== 'okuroSit');
+
 describe('code-drawn creatures (#220)', () => {
   it('the committed files are what the code draws (run `bun run creatures:gen` if not)', () => {
     for (const [path, image] of Object.entries(files)) {
@@ -21,8 +24,9 @@ describe('code-drawn creatures (#220)', () => {
   });
 
   it('draws every species of the game, at the size the game cuts its sheet', () => {
-    expect(Object.keys(SPECIES).sort()).toEqual([...DRAWN].sort());
-    for (const id of DRAWN) expect(sheetSize(SPECIES[id].sheet), id).toBe(CREATURES[id].size);
+    expect(Object.keys(SPECIES).sort()).toEqual([...SPECIES_DRAWN].sort());
+    for (const id of SPECIES_DRAWN)
+      expect(sheetSize(SPECIES[id].sheet), id).toBe(CREATURES[id].size);
   });
 
   it('uses the palette only, and leaves no frame empty', () => {
@@ -45,7 +49,7 @@ describe('code-drawn creatures (#220)', () => {
 
   it('draws every species for battle too, at the size the game cuts it', () => {
     const drawn = Object.keys(files);
-    expect([...FIGHTER_IDS].sort()).toEqual([...DRAWN].sort());
+    expect([...FIGHTER_IDS].sort()).toEqual([...SPECIES_DRAWN].sort());
     for (const id of FIGHTER_IDS) {
       const { url, size } = fighterArt(SPECIES[id].sheet);
       expect(size, id).toBe(FIGHTERS[id].size);

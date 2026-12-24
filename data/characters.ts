@@ -31,6 +31,9 @@ export const SHEETS = {
   tadoro: 'assets/gen/creatures/tadoro.png',
   teruga: 'assets/gen/creatures/teruga.png',
   tsuzumo: 'assets/gen/creatures/tsuzumo.png',
+  /** The wolf of the old path, up, then sat down. */
+  okuro: 'assets/gen/creatures/okuro.png',
+  okuroSit: 'assets/gen/creatures/okuroSit.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -75,6 +78,7 @@ const FIGHTER_SIZES = {
   tadoro: 96,
   teruga: 96,
   tsuzumo: 96,
+  okuro: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {
