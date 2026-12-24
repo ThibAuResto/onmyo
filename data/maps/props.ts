@@ -66,6 +66,18 @@ export const PROPS = {
   gardenGate: { foot: TWO },
   /** Dumplings and susuki, for the harvest moon. */
   moonStand: { foot: TWO },
+  // The old hearth, in the hills.
+  ruin0: { foot: ['####', '####'] },
+  ruin1: { foot: ['####', '####'] },
+  lowWall: { foot: ['###'] },
+  oldHearth: { foot: TWO },
+  oldHearthLit: { foot: TWO, light: 34 },
+  namedStone: { foot: ONE },
+  fallenCedar: { foot: ['####'] },
+  asleepHayute: { foot: ONE },
+  asleepIwabe: { foot: ONE },
+  asleepTsuzumo: { foot: ONE },
+  asleepTeruga: { foot: ONE },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },

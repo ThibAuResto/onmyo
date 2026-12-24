@@ -6,7 +6,7 @@
 import { ART_PALETTE as P } from '../../../data/palette';
 import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { ramp, Sculpt } from './sculpt';
-import { tadoro, teruga, tsuzumo } from './creaturesYear2';
+import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 
 const FACINGS = ['down', 'up', 'left', 'right'] as const;
 type View = 'down' | 'up' | 'side';
@@ -526,6 +526,8 @@ export const CREATURES = {
   tadoro: { paint: tadoro, size: 32 },
   teruga: { paint: teruga, size: 32 },
   tsuzumo: { paint: tsuzumo, size: 32 },
+  okuro: { paint: okuro, size: 64 },
+  okuroSit: { paint: okuroSit, size: 64 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type DrawnCreature = keyof typeof CREATURES;
 export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];

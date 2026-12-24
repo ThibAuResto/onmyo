@@ -159,6 +159,8 @@ const PATH_SHUT = FIELDS_OPEN.filter((step) => !PATH_OPEN.includes(step));
 
 export const YEAR_2_DECOR: readonly DecorDef[] = [
   { zone: PATH_GATE.zone, steps: PATH_SHUT, props: [['fieldGate', 1, 15]] },
+  // The nights with Ren, one goes no higher.
+  { zone: 'oldPath', steps: INQUIRY, props: [['fallenCedar', 12, 4]] },
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
   {
     zone: 'outdoor',
@@ -770,6 +772,7 @@ export const YEAR_2_SPOTS: readonly SpotDef[] = [
     steps: PATH_SHUT,
     dialogue: 'y2PathGate',
   },
+  { zone: 'oldPath', area: 'path-trunk', steps: INQUIRY, dialogue: 'y2PathTrunk' },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y2Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];

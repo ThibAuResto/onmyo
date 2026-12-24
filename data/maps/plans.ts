@@ -462,8 +462,8 @@ const fields: Plan = {
 const oldPath: Plan = {
   // prettier-ignore
   rows: [
-    '############################', // 0
-    '############################', // 1
+    '#############::#############', // 0
+    '#############::#############', // 1
     '###########mm::m############', // 2
     '###########mm::m############', // 3
     '###########,m::m############', // 4
@@ -524,6 +524,56 @@ const oldPath: Plan = {
   ],
 };
 
+/** The old hearth (docs/year-2.md): a hamlet in ruins at the top of the old path, that nobody points out. */
+const hearth: Plan = {
+  // prettier-ignore
+  rows: [
+    '############################', // 0
+    '############################', // 1
+    '############mmmm############', // 2
+    '########mmmmmm,m,mm,########', // 3
+    '######mmmmm,m,mm,mmmmm######', // 4
+    '#####mmmmmmmmmmm,mmmmmm#####', // 5
+    '####,mmmmm::::::::,m,,mm####', // 6
+    '###mmmmmm:wwwwwwww:mm,mmm###', // 7
+    '###mmm,,m:wwwwwwww:mmmmmm###', // 8
+    '###mmmmm::wwwwwwww::mmmmm###', // 9
+    '##mm,mm,::wwwwwwww::,mmm,m##', // 10
+    '##mmmm,m::wwwwwwww::mmmmmm##', // 11
+    '###,mmmmm::::::::::mmmmm,###', // 12
+    '###mmmmmm::::::::::mmmmmm###', // 13
+    '###mmmmmmm::::::::,m,mmmm###', // 14
+    '####,mm,mmm,m::mmmmmmm,m####', // 15
+    '#####mmmmmmmm::m,mmmmmm#####', // 16
+    '######mmmmmmm::mmmmmmm######', // 17
+    '########mmmmm::mmmm,########', // 18
+    '############m::m############', // 19
+    '#############::#############', // 20
+    '#############::#############', // 21
+    '#############::#############', // 22
+    '#############::#############', // 23
+  ],
+  // prettier-ignore
+  props: [
+    ['ruin0', 4, 8],
+    ['ruin1', 20, 8],
+    ['ruin1', 5, 15],
+    ['ruin0', 19, 16],
+    ['lowWall', 10, 6],
+    ['lowWall', 15, 6],
+    ['oldHearth', 13, 9],
+    ['namedStone', 14, 7],
+    ['jizo', 11, 18],
+    ['rock', 17, 18],
+    ['fern', 10, 13],
+    ['fern', 17, 13],
+    ['spiderlily', 9, 12],
+    ['spiderlily', 18, 12],
+    ['spiderlily', 16, 15],
+    ['maple', 13, 4],
+  ],
+};
+
 export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   outdoor,
   port,
@@ -531,6 +581,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   woods,
   fields,
   oldPath,
+  hearth,
   house,
   hall,
   classroom,

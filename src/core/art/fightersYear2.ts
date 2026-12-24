@@ -305,3 +305,151 @@ export const tsuzumo: Painter = ({ f, back }) => {
     for (let a = -0.6; a <= 0.6; a += 0.05)
       f.dots(c(color), [23 - Math.cos(a) * r, 70 + Math.sin(a) * r]);
 };
+
+const NIGHT = ramp(P.hairInk[0], P.hairInk[1], P.hairInk[2], P.hairInk[3]);
+const ASH = ramp(P.hairInk[0], P.hairInk[3], P.stone[2], P.stone[3]);
+
+/** Okuro, 128×128: he stands over us, thin, his head low, and his eyes send the lanterns back. */
+export const okuro: Painter = ({ f, back }) => {
+  const tail = (): void => {
+    f.part(NIGHT, [limb([88, 84], 5, [104, 92], 9), limb([104, 92], 9, [112, 108], 5)], {
+      light: 2,
+      shade: 4,
+    });
+    f.part(ASH, [limb([111, 104], 5, [114, 116], 2)], { light: 1, shade: 2 });
+  };
+  const leg = (x: number, foot: number, y: number, r: number): void => {
+    f.part(NIGHT, [limb([x, 78], r + 2, [x + foot * 0.4, 98], r - 1)], { light: 2, shade: 3 });
+    f.part(NIGHT, [limb([x + foot * 0.4, 98], r - 1, [x + foot, y - 3], r - 2)], {
+      light: 1,
+      shade: 2,
+    });
+    f.part(ASH, [oval(x + foot, y, r + 1.5, 4)], { light: 1, shade: 2 });
+    f.tint(INK, limb([x + foot - 2, y + 1], 0.5, [x + foot - 2, y + 4], 0.5));
+    f.tint(INK, limb([x + foot + 2, y + 1], 0.5, [x + foot + 2, y + 4], 0.5));
+  };
+  if (!back) tail();
+  // The hind legs, then the body, lean, and the ruff of the shoulders.
+  leg(84, 3, 116, 6);
+  leg(44, -3, 116, 6);
+  f.orb(NIGHT, 64, 80, 27, 20);
+  const spikes = (y: number, n: number, reach: number, colors: typeof NIGHT): void => {
+    f.part(
+      colors,
+      Array.from({ length: n }, (_, i) => {
+        const a = Math.PI * (1.02 + (i / (n - 1)) * 0.96);
+        const r = reach + (i % 2) * 5;
+        const foot = (d: number): readonly [number, number] => [
+          64 + Math.cos(a + d) * (reach - 12),
+          y + Math.sin(a + d) * (reach - 14) * 0.8,
+        ];
+        return poly(foot(-0.17), [64 + Math.cos(a) * r, y + Math.sin(a) * r * 0.8], foot(0.17));
+      }),
+      { light: 2, shade: 2 },
+    );
+  };
+  spikes(80, 13, 38, NIGHT);
+  f.orb(NIGHT, 64, 74, 27, 22);
+  if (back) {
+    // From behind: the hair of the spine, the tail low between the legs.
+    for (let i = 0; i < 6; i++)
+      f.part(NIGHT, [poly([58, 58 + i * 7], [64, 70 + i * 7], [70, 58 + i * 7])], {
+        light: 2,
+        shade: 2,
+      });
+    leg(80, 4, 121, 7);
+    leg(48, -4, 121, 7);
+    f.part(NIGHT, [limb([64, 88], 6, [70, 104], 9), limb([70, 104], 9, [66, 118], 4)], {
+      light: 2,
+      shade: 4,
+    });
+    f.part(ASH, [limb([67, 114], 4.4, [65, 122], 2)], { light: 1, shade: 2 });
+  } else {
+    leg(78, 2, 121, 7);
+    leg(50, -2, 121, 7);
+    // The chest: long locks, one over the other.
+    f.part(ASH, [poly([48, 62], [80, 62], [76, 82], [70, 78], [64, 96], [58, 78], [52, 82])], {
+      light: 2,
+      shade: 3,
+    });
+  }
+  // The ears, tall, a nick in one: he is old.
+  for (const m of [-1, 1]) {
+    const x = (d: number): number => 64 + m * d;
+    f.part(
+      NIGHT,
+      [
+        m < 0
+          ? poly([x(25), 36], [x(25), 4], [x(5), 24])
+          : poly([x(25), 36], [x(25.6), 17], [x(22), 16], [x(25), 4], [x(5), 24]),
+      ],
+      { light: 2, shade: 3 },
+    );
+    if (!back)
+      f.part([INK, INK, INK], [poly([x(21), 30], [x(21.6), 13], [x(11), 25])], {
+        light: 0,
+        shade: 0,
+      });
+    // The cheeks, in long points.
+    f.part(
+      NIGHT,
+      [
+        poly(
+          [x(18), 28],
+          [x(35), 46],
+          [x(27), 46],
+          [x(31), 57],
+          [x(21), 54],
+          [x(20), 64],
+          [x(6), 56],
+        ),
+      ],
+      { light: 2, shade: 3 },
+    );
+  }
+  f.orb(NIGHT, 64, 38, 24, 20);
+  if (back) {
+    // The nape: locks that lie down towards the shoulders.
+    for (let i = 0; i < 3; i++) {
+      const y = 26 + i * 9;
+      f.part(
+        NIGHT,
+        [-15, -5, 5, 15].map((x) => {
+          const at = 64 + x * (1 - i * 0.12);
+          return poly([at - 6, y], [at + 6, y], [at + x * 0.1, y + 15]);
+        }),
+        { light: 1, shade: 2 },
+      );
+    }
+  } else {
+    // A long muzzle, the brow low over the eyes.
+    f.part(ASH, [poly([54, 34], [74, 34], [75, 56], [69, 65], [59, 65], [53, 56])], {
+      light: 2,
+      shade: 3,
+    });
+    f.tint(c(P.hairInk[2]), poly([57, 32], [71, 32], [68, 54], [60, 54]));
+    f.tint(c(P.hairInk[3]), poly([60, 32], [66, 32], [65, 52], [61, 52]));
+    for (const m of [-1, 1]) {
+      const x = (d: number): number => 64 + m * d;
+      f.tint(INK, poly([x(7), 42], [x(11), 35], [x(21), 30], [x(20), 38], [x(13), 43]));
+      f.tint(
+        c(P.gold[1]),
+        poly([x(9), 41], [x(12), 36.4], [x(19), 32.6], [x(18), 37.6], [x(13), 41.4]),
+      );
+      f.tint(c(P.gold[0]), oval(x(14), 37.4, 3, 2.4));
+      f.tint(INK, oval(x(13), 37.6, 1, 2));
+      f.tint(c(P.white), oval(x(15), 36.2, 0.8, 0.8));
+      // Whiskers' roots.
+      f.dots(INK, [x(7), 54], [x(9), 57], [x(5), 57]);
+    }
+    f.part([INK, INK, c(P.hairInk[1]), c(P.hairInk[3])], [oval(64, 54, 5.4, 3.8)], {
+      light: 1,
+      shade: 1,
+      line: false,
+    });
+    // The mouth stays shut: he does not threaten, he waits.
+    f.tint(INK, limb([64, 57], 0.6, [64, 61], 0.6), limb([64, 61], 0.6, [55, 60], 0.6));
+    f.tint(INK, limb([64, 61], 0.6, [73, 60], 0.6));
+  }
+  f.outline();
+};

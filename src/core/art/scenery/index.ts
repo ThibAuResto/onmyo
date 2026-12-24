@@ -5,6 +5,7 @@ import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
 import * as fields from './fields';
+import * as hearth from './hearth';
 import * as indoors from './indoors';
 import * as plants from './plants';
 import * as stones from './stones';
@@ -68,6 +69,17 @@ export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Dra
   fieldGate: () => plain(fields.fieldGate()),
   gardenGate: () => plain(fields.gardenGate(false)),
   gardenGateOpen: () => plain(fields.gardenGate(true)),
+  ruin0: () => plain(hearth.ruin(0)),
+  ruin1: () => plain(hearth.ruin(1)),
+  lowWall: () => plain(hearth.lowWall()),
+  oldHearth: () => plain(hearth.oldHearth(false)),
+  oldHearthLit: () => ({ image: hearth.oldHearth(true), panes: [], fire: hearth.hearthFire() }),
+  namedStone: () => plain(hearth.namedStone()),
+  fallenCedar: () => plain(hearth.fallenCedar()),
+  asleepHayute: () => plain(hearth.asleep('hayute')),
+  asleepIwabe: () => plain(hearth.asleep('iwabe')),
+  asleepTsuzumo: () => plain(hearth.asleep('tsuzumo')),
+  asleepTeruga: () => plain(hearth.asleep('teruga')),
   moonStand: () => plain(fields.moonStand()),
   rice0: () => plain(fields.rice(0)),
   rice1: () => plain(fields.rice(1)),

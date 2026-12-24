@@ -911,6 +911,10 @@
     "y2PathGate": {
       "1": "Le vieux chemin des collines. Une barrière, et une corde toute neuve.",
       "2": "Plus personne ne monte par là, dit-on. On ne dit pas depuis quand."
+    },
+    "y2PathTrunk": {
+      "1": "Un cèdre barre le chemin. Personne ne l'a coupé : on l'a couché.",
+      "2": "Plus haut, tu crois voir un toit. Pas cette nuit."
     }
   },
   "ceremony": {
@@ -989,7 +993,9 @@
     "throatGleam": "Éclat de gorge",
     "sleepingMoon": "Lune dormante",
     "farDrum": "Tambour lointain",
-    "gustInTime": "Vent en mesure"
+    "gustInTime": "Vent en mesure",
+    "stepBehind": "Un pas derrière",
+    "hillShadow": "Ombre de la côte"
   },
   "spell": {
     "tame": "Apprivoiser",
@@ -1230,7 +1236,8 @@
       "fieldGate": "La barrière de l'ouest",
       "garden": "Le jardin clos",
       "fields": "Les rizières",
-      "oldPath": "Le vieux chemin"
+      "oldPath": "Le vieux chemin",
+      "hearth": "Le vieux foyer"
     },
     "skip": {
       "night": "Cette nuit-là...",

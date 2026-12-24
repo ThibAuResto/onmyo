@@ -55,6 +55,6 @@ export function arenaOf(
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   // They only open in autumn.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
-  const place = zone === 'woods' || zone === 'oldPath' ? 'woods' : 'academy';
+  const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
   return `${place}${season === 'autumn' ? 'Autumn' : ''}${dark ? 'Night' : ''}`;
 }
