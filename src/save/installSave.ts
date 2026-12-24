@@ -91,8 +91,7 @@ export class AutoSave {
 
   /**
    * Writes the game now. A failed write is logged, not thrown, so play goes
-   * on; callers that must not lose the game (slot switch, export) check for
-   * 'failed'. A locked slot refuses the write and keeps what it holds.
+   * on; a slot switch, which must not lose the game, checks for 'failed'. A locked slot refuses the write and keeps what it holds.
    */
   save(): Promise<SaveOutcome> {
     const save = this.current();

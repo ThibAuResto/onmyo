@@ -105,7 +105,7 @@ export class SaveMenuScene extends Phaser.Scene {
   private busy = false;
   /** The button whose question is asked: its next confirm acts. Null when none is. */
   private armed: Risky | null = null;
-  /** The slot the cursor was last on: the one « Delete » empties. */
+  /** The slot the cursor was last on: the one « Delete » empties, and « Export » keeps if unreadable. */
   private target: Slot = 1;
   private erased: Erased | null = null;
   /** Set once the page reloads on another game: input stays off. */
@@ -334,9 +334,18 @@ export class SaveMenuScene extends Phaser.Scene {
   }
 
   private async exportFile(): Promise<void> {
-    if ((await this.auto.save()) === 'failed') throw new Error('Save failed: nothing exported');
     const save = this.auto.current();
     const day = save.savedAt.slice(0, 10);
+    // The slot the cursor was last on cannot be read: its own content, to open it another day (#179).
+    const { target } = this;
+    if (this.slots.some((view) => view.slot === target && view.fault !== null)) {
+      const raw = await this.auto.saves.raw(target);
+      downloadText(`onmyo-slot${target}-unreadable-${day}.json`, JSON.stringify(raw, null, 2));
+      this.show('save.exportedRaw');
+      return;
+    }
+    // The file holds the game as played: a write that fails is one more reason to give it.
+    await this.auto.save();
     // From an unreadable slot, the file holds the game played, not the one kept there.
     const { slot, locked } = this.auto.saves;
     const from = locked === null || locked === 'taken' ? `slot${slot}` : 'new-game';

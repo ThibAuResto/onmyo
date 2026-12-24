@@ -226,4 +226,12 @@ describe('Saves', () => {
     await store.put('current-slot', 7);
     expect((await Saves.open(store, parse)).slot).toBe(1);
   });
+
+  it('gives back what an unreadable slot holds, untouched', async () => {
+    const store = new MemoryStore();
+    const newer = { version: SAVE_VERSION + 1, future: ['kept'] };
+    await store.put('slot-2', newer);
+    const saves = await Saves.open(store, parse);
+    expect(await saves.raw(2)).toEqual(newer);
+  });
 });

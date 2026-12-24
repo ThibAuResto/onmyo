@@ -506,6 +506,7 @@
     "erase": "Delete",
     "close": "Close",
     "exported": "File exported.",
+    "exportedRaw": "Raw content of slot {{n}} exported.",
     "invalid": "Unreadable file: nothing changed.",
     "invalidNewer": "File from a newer game: nothing changed.",
     "failed": "Saving failed.",
