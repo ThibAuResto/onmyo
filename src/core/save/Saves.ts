@@ -79,8 +79,11 @@ export class Saves<Save extends SaveData = SaveData> {
   static async open<Save extends SaveData>(
     store: SaveStore,
     parse: SaveParser<Save>,
+    /** Aborted when the page no longer waits: the slot is then left to the tab that plays it. */
+    signal?: AbortSignal,
   ): Promise<Saves<Save>> {
     const stored = await store.get(CURRENT_KEY);
+    signal?.throwIfAborted();
     const slot = isSlot(stored) ? stored : 1;
     // Claimed before it is read: what another tab wrote until now is in it, and it writes no more.
     const mark = await claim(store, slot);

@@ -35,6 +35,18 @@ describe('openSaves', () => {
     expect(opened.volatile).toBe(true);
     expect(opened.saves.loaded).toBeNull();
   });
+
+  it('leaves the slot to the tab that plays it when the store answers too late', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    let answer = (): void => {};
+    const late = new Promise<MemoryStore>((resolve) => (answer = () => resolve(store)));
+    expect((await openSaves(5, () => late)).volatile).toBe(true);
+    answer();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(await auto.save()).toBe('saved');
+  });
 });
 
 describe('auto-save', () => {

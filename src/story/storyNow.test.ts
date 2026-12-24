@@ -188,6 +188,12 @@ describe('who is where, and what there is to see', () => {
     }
   });
 
+  it('keeps Ren on where to search once his scene has played (#282)', () => {
+    const progress = at('firstMoon', 'gathered');
+    expect(stepOf(progress)).toBe('investigate');
+    expect(lineOf('outdoor', 'rival', progress)).toBe('rivalGate');
+  });
+
   describe.each(['soothed', 'repelled'] as const)('once Kuromoya is %s (#278)', (ending) => {
     const after = (...beats: Parameters<Progress['live']>[0][]): Progress => {
       const progress = at('fragment', ...beats);

@@ -304,6 +304,8 @@ export const LINES: readonly {
     steps: ['lesson', 'firstCapture', 'firstMoon'],
     dialogue: 'rivalEarly',
   },
+  // He still stands there after his scene, until the player leaves the zone.
+  { zone: 'outdoor', npc: 'rival', steps: ['investigate'], dialogue: 'rivalGate' },
   { zone: 'shrine', npc: 'rival', steps: ['fragment'], dialogue: 'rivalTraces' },
   {
     zone: 'outdoor',

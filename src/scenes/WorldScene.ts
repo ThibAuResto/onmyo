@@ -636,7 +636,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** The zone's track at this hour; the year's last evening has its own, indoors too. */
   private musicNow(): TrackId {
-    if (this.evening) return PARTY.music[this.step === 'call' ? 'call' : 'party'];
+    // Not back to the party's once the door has ended the year.
+    if (this.evening) return PARTY.music[this.step === 'party' ? 'party' : 'call'];
     return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
   }
 

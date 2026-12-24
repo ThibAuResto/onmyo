@@ -145,6 +145,14 @@ describe('KeyboardSource', () => {
     expect(state.justReleased('confirm')).toBe(true);
   });
 
+  it('lets go of the keys macOS says nothing of when Cmd goes up', () => {
+    target.dispatchEvent(key('keydown', 'ArrowRight', 0));
+    state.update();
+    target.dispatchEvent(Object.assign(key('keyup', 'MetaLeft', 30), { key: 'Meta' }));
+    state.update();
+    expect(state.isDown('right')).toBe(false);
+  });
+
   it('stops listening once detached, and releases held keys', () => {
     target.dispatchEvent(key('keydown', 'ArrowUp', 0));
     source.detach();
