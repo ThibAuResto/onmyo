@@ -9,7 +9,7 @@
  */
 import { SPIKE_PALETTE } from '../../../data/palette';
 import { seeded } from '../random';
-import { blit, type Bitmap, createBitmap, parseHex, type Rgb } from './pixels';
+import { blit, type Bitmap, createBitmap, parseHex, resizeNearest, type Rgb } from './pixels';
 
 export const TILE = 16;
 
@@ -231,51 +231,94 @@ export function wallCapTile(): Bitmap {
 }
 
 /**
- * A stone lantern (tōrō) of the shrine, for the ceremony (#110): a knob, a wide
- * roof, the fire box with its lit window, a post and a base. A POC on the old
- * 16 px grid: replaced by a 32×32 lantern with the final art (#75). One letter a pixel: o ink, l light stone, s stone,
- * d shadow, y lit paper, f flame, . nothing.
+ * A stone lantern (tōrō) of the shrine, for the ceremony (#110), drawn on the
+ * game's own 32 px grid (#75): a jewel on a wide roof with upturned eaves, moss
+ * on the stone, and a crescent of flame in the paper window. Its left half; the
+ * right one mirrors it, a shade darker, as the light comes from the left. One
+ * letter a pixel: o ink, l light stone, s stone, d shadow, m moss, . nothing;
+ * the window is LANTERN_PAPER's.
  */
 const LANTERN = [
-  '......oooo......',
-  '.....ollsso.....',
-  '...oooooooooo...',
-  '..ollllllllsso..',
-  '.ossssssssssddo.',
-  '.oddddddddddddo.',
-  '....osssssso....',
-  '....osyyyydo....',
-  '....osyffydo....',
-  '....osyyyydo....',
-  '....oddddddo....',
-  '...ollllllsso...',
-  '......osdo......',
-  '......osdo......',
-  '....oollssdoo...',
-  '....ooooooooo...',
+  '..............oo',
+  '.............oll',
+  '............olll',
+  '............osll',
+  '.............oss',
+  '..o.........oooo',
+  '.olo......oollll',
+  '.olmoo..oolllsss',
+  '.osmmmoollmmslls',
+  '..ossmmmmllsssss',
+  '...oossssssssddd',
+  '.....ooddddddddd',
+  '.......ooooooooo',
+  '.........olsssss',
+  '.........ols....',
+  '.........ols....',
+  '.........ols....',
+  '.........ols....',
+  '.........ols....',
+  '.........ols....',
+  '.........osddddd',
+  '......oooooooooo',
+  '.....ollllllllll',
+  '.....osddddddddd',
+  '......oooolsssss',
+  '.........olsssss',
+  '.........olsssss',
+  '.........omsssss',
+  '.......oommmssss',
+  '.....oolllssssss',
+  '....omllmsssssss',
+  '....oooooooooooo',
 ] as const;
 
-/** Where the lantern's window is in its tile: it glows by itself at night. */
-export const LANTERN_WINDOW = { x: 6, y: 7, width: 4, height: 3 } as const;
+/** The lantern's rows down to the foot of its roof. */
+const ROOF_ROWS = 12;
+
+/** The lit paper: y paper, f the crescent of flame. */
+const LANTERN_PAPER = [
+  'yyyyyyyy',
+  'yyffyyyy',
+  'yffyyyyy',
+  'yffyyyfy',
+  'yyfffffy',
+  'yyyyyyyy',
+] as const;
+
+/** Where the lantern's window is in its tile, in the game's px: it glows by itself at night. */
+export const LANTERN_WINDOW = { x: 12, y: 14, width: 8, height: 6 } as const;
 
 const LANTERN_INK: Readonly<Record<string, Rgb>> = {
   o: COLORS.mortar,
   l: COLORS.stoneLight,
   s: COLORS.stone,
   d: COLORS.stoneShadow,
+  m: COLORS.grass,
+  n: COLORS.grassDark,
   y: COLORS.lanternLight,
   f: COLORS.flame,
 };
+/** The right half's inks: one shade darker. */
+const SHADED: Readonly<Record<string, string>> = { o: 'o', l: 's', s: 'd', d: 'd', m: 'n' };
 
-/** The stone lantern, on a transparent tile: it stands on any ground. */
+/** The stone lantern, on a transparent 32 px tile: it stands on any ground. */
 export function lanternTile(): Bitmap {
-  const image = createBitmap(TILE, TILE);
+  const size = TILE * ART_SCALE;
+  const image = createBitmap(size, size);
+  const put = (x: number, y: number, letter: string | undefined): void => {
+    const ink = letter === undefined ? undefined : LANTERN_INK[letter];
+    if (ink !== undefined) plot(image, x, y, ink);
+  };
   LANTERN.forEach((row, y) => {
-    if (row.length !== TILE) throw new Error(`Lantern row ${y} is ${row.length} px, not ${TILE}`);
     [...row].forEach((letter, x) => {
-      const ink = LANTERN_INK[letter];
-      if (ink !== undefined) plot(image, x, y, ink);
+      put(x, y, letter);
+      // Under the roof, no light reaches the right side: no pale edge there.
+      put(size - 1 - x, y, letter === 'l' && y > ROOF_ROWS ? 'd' : SHADED[letter]);
     });
+  });
+  LANTERN_PAPER.forEach((row, y) => {
+    [...row].forEach((letter, x) => put(LANTERN_WINDOW.x + x, LANTERN_WINDOW.y + y, letter));
   });
   return image;
 }
@@ -434,8 +477,22 @@ function paste(sheet: Bitmap, image: Bitmap, sx: number, sy: number, index: numb
   blit(sheet, image, tx, ty, { x: sx, y: sy, width: TILE, height: TILE });
 }
 
-/** The whole tileset, TILESET_COLUMNS tiles wide (see LAYOUT). */
+/**
+ * The whole tileset as the game loads it, TILESET_COLUMNS tiles wide (see
+ * LAYOUT): the 16 px tiles, enlarged, then those drawn on the 32 px grid.
+ */
 export function buildTileset(): Bitmap {
+  const small = buildSmallTiles();
+  const sheet = resizeNearest(small, small.width * ART_SCALE, small.height * ART_SCALE);
+  const size = TILE * ART_SCALE;
+  const x = (LAYOUT.lantern % TILESET_COLUMNS) * size;
+  const y = Math.floor(LAYOUT.lantern / TILESET_COLUMNS) * size;
+  blit(sheet, lanternTile(), x, y, { x: 0, y: 0, width: size, height: size });
+  return sheet;
+}
+
+/** The tiles still drawn on the old 16 px grid, at their place in the sheet. */
+function buildSmallTiles(): Bitmap {
   const sheet = createBitmap(TILESET_COLUMNS * TILE, TILESET_ROWS * TILE);
   const textures = [
     [LAYOUT.grass, grassTexture()],
@@ -454,7 +511,6 @@ export function buildTileset(): Bitmap {
     }
   }
   paste(sheet, wallCapTile(), 0, 0, LAYOUT.wallCap);
-  paste(sheet, lanternTile(), 0, 0, LAYOUT.lantern);
   for (let v = 0; v < PERIOD; v++) paste(sheet, quayFoamTile(v), 0, 0, LAYOUT.quayFoam + v);
   paste(sheet, pierTile('left'), 0, 0, LAYOUT.pierLeft);
   paste(sheet, pierTile('right'), 0, 0, LAYOUT.pierRight);

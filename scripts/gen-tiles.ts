@@ -50,9 +50,7 @@ interface TiledMap {
 
 function writeTileset(): void {
   mkdirSync('public/assets/gen', { recursive: true });
-  const drawn = buildTileset();
-  const large = resizeNearest(drawn, drawn.width * ART_SCALE, drawn.height * ART_SCALE);
-  writeFileSync(TILESET_PNG, encodePng(large));
+  writeFileSync(TILESET_PNG, encodePng(buildTileset()));
   console.log(TILESET_PNG);
 }
 
