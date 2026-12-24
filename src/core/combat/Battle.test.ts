@@ -10,6 +10,7 @@ const RULES: CombatRules = {
   spread: 0,
   parryGesture: { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 },
   holdBarSpan: 1.3,
+  disobey: 0.3,
 };
 
 const TAP = { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 } as const;
@@ -537,5 +538,39 @@ describe('Battle team', () => {
     battle.resolveDefense('miss');
     expect(battle.trust).toBe(50);
     expect(battle.foe.hp).toBe(99);
+  });
+});
+
+describe('disobedience (#57)', () => {
+  const two = (loyalty: readonly number[], roll: number): Battle =>
+    new Battle({ ...setup(() => roll), team: [SHIKI, { ...SHIKI, name: 'Bound' }], loyalty });
+
+  it('never touches a loyal creature, nor a team with no loyalty given', () => {
+    expect(new Battle(setup(() => 0)).disobeys()).toBe(false);
+    const battle = two([1, 1], 0);
+    expect(battle.disobeys()).toBe(false);
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('costs the turn: the foe strikes, and the player may parry', () => {
+    const battle = two([0.5], 0.14);
+    expect(battle.disobeys()).toBe(true);
+    expect(battle.phase).toBe('defend');
+    expect(battle.foe.hp).toBe(battle.foe.maxHp);
+    battle.resolveDefense('success');
+    expect(battle.phase).toBe('choose');
+  });
+
+  it('gets rarer with loyalty', () => {
+    expect(two([0.5], 0.16).disobeys()).toBe(false);
+    expect(two([0], 0.29).disobeys()).toBe(true);
+    expect(two([0], 0.31).disobeys()).toBe(false);
+  });
+
+  it('follows the creature out, not the first of the team', () => {
+    const battle = two([1, 0.5], 0);
+    battle.switchTo(1);
+    battle.resolveDefense('miss');
+    expect(battle.disobeys()).toBe(true);
   });
 });

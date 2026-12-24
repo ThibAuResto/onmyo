@@ -46,12 +46,14 @@ describe('a broken preference', () => {
       tipsRead: [],
       musicVolume: 100,
       textSize: 'normal',
+      frameRate: 120,
     });
     expect(parsePreferences('{"locale":7,"musicVolume":0,"textSize":"large"}')).toEqual({
       locale: null,
       tipsRead: [],
       musicVolume: 0,
       textSize: 'large',
+      frameRate: 120,
     });
   });
 });
@@ -66,6 +68,7 @@ describe('Preferences', () => {
       tipsRead: [],
       musicVolume: 30,
       textSize: 'normal',
+      frameRate: 120,
     });
   });
 
@@ -90,5 +93,14 @@ describe('Preferences', () => {
     preferences.set({ locale: 'en' });
     expect(preferences.values.locale).toBe('en');
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the frame rate', () => {
+  it('is 120 until the player picks another, kept if valid (#89)', () => {
+    expect(parsePreferences(null).frameRate).toBe(120);
+    expect(parsePreferences('{"frameRate":"auto"}').frameRate).toBe('auto');
+    expect(parsePreferences('{"frameRate":0}').frameRate).toBe(0);
+    expect(parsePreferences('{"frameRate":90}').frameRate).toBe(120);
   });
 });

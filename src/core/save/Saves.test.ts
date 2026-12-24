@@ -226,4 +226,38 @@ describe('Saves', () => {
     await store.put('current-slot', 7);
     expect((await Saves.open(store, parse)).slot).toBe(1);
   });
+
+  it('gives back what an unreadable slot holds, untouched', async () => {
+    const store = new MemoryStore();
+    const newer = { version: SAVE_VERSION + 1, future: ['kept'] };
+    await store.put('slot-2', newer);
+    const saves = await Saves.open(store, parse);
+    expect(await saves.raw(2)).toEqual(newer);
+  });
+
+  it('starts a new game in another slot, played from the next load on (#271)', async () => {
+    const store = new MemoryStore();
+    const saves = await Saves.open(store, parse);
+    await saves.write(saveAt('house', 10));
+    await saves.start(2, saveAt('outdoor'));
+    expect(saves.slot).toBe(1);
+
+    const reloaded = await Saves.open(store, parse);
+    expect(reloaded.slot).toBe(2);
+    expect(reloaded.loaded).toEqual(saveAt('outdoor'));
+    expect((await reloaded.slots())[0]?.save).toEqual(saveAt('house', 10));
+  });
+
+  it('keeps the game it had when a new one cannot be written', async () => {
+    const store = new MemoryStore();
+    const saves = await Saves.open(store, parse);
+    await saves.write(saveAt('house', 10));
+    const put = store.put.bind(store);
+    store.put = (key, value) =>
+      key.startsWith('slot-') ? Promise.reject(new Error('quota')) : put(key, value);
+    await expect(saves.start(1, saveAt('outdoor'))).rejects.toThrow('quota');
+    store.put = put;
+    await saves.write(saveAt('house', 20));
+    expect((await Saves.open(store, parse)).loaded).toEqual(saveAt('house', 20));
+  });
 });

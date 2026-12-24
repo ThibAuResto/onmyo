@@ -1,0 +1,221 @@
+/**
+ * A capture spell's effect (#182), one frame at a time: plain rectangles on
+ * whole world pixels, so it is drawn like the rest. Pure: the scene paints them.
+ */
+import { SPELL_EFFECT as E } from '../../../data/combat/spellEffects';
+import { hash } from '../art/noise';
+import type { CaptureMethod } from './model';
+
+export interface SpellLook {
+  readonly method: CaptureMethod;
+  /** The gesture landed: a stronger effect. */
+  readonly landed: boolean;
+  /** The spell reached the creature: a binding that does not hold tears. */
+  readonly held: boolean;
+}
+
+export interface Dab {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly color: number;
+  readonly alpha: number;
+}
+
+interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** What to paint: behind the creature, and in front of it. */
+export interface SpellFrame {
+  readonly behind: readonly Dab[];
+  readonly front: readonly Dab[];
+}
+
+const TAU = 2 * Math.PI;
+const clamp = (t: number): number => Math.max(0, Math.min(1, t));
+
+/**
+ * The effect `ms` after the cast, or null once it is over. `caster` and
+ * `target` are the middles of the two creatures.
+ */
+export function spellFrame(
+  look: SpellLook,
+  ms: number,
+  caster: Spot,
+  target: Spot,
+): SpellFrame | null {
+  if (ms >= E.durationMs) return null;
+  const fade = clamp((E.durationMs - ms) / E.fadeMs);
+  const behind: Dab[] = [];
+  const front: Dab[] = [];
+  if (look.method === 'tame') tame(behind, front, look.landed, ms, target, fade);
+  else bind(behind, front, look, ms, caster, target, fade);
+  return { behind, front };
+}
+
+/** The star traced in ink and light; landed, a ring closes round it and light rises. */
+function tame(
+  behind: Dab[],
+  front: Dab[],
+  landed: boolean,
+  ms: number,
+  at: Spot,
+  fade: number,
+): void {
+  const { traceMs, motes, moteRise } = E.tame;
+  const traced = clamp(ms / traceMs);
+  star(behind, at, 1, traced, landed ? E.colors.light : E.colors.gold, fade * (landed ? 1 : 0.6));
+  if (!landed) return;
+  ring(behind, at, 1.12, traced, E.colors.light, fade * 0.8);
+  for (let i = 0; i < motes; i++) {
+    const born = traceMs * 0.4 + hash(i, 1, 201) * 420;
+    const life = clamp((ms - born) / 620);
+    if (ms < born || life >= 1) continue;
+    const angle = hash(i, 2, 201) * TAU;
+    const size = hash(i, 3, 201) > 0.5 ? 3 : 2;
+    front.push({
+      x: Math.round(at.x + Math.cos(angle) * E.star.reach + Math.sin(life * 5 + i) * 3),
+      y: Math.round(at.y + Math.sin(angle) * E.star.reach - life * moteRise),
+      w: size,
+      h: size,
+      color: i % 3 === 0 ? E.colors.paper : E.colors.light,
+      alpha: (1 - life) * fade,
+    });
+  }
+}
+
+/** Papers fly to the creature. Held, they stick and the star closes on it; else they tear and fall. */
+function bind(
+  behind: Dab[],
+  front: Dab[],
+  { landed, held }: SpellLook,
+  ms: number,
+  caster: Spot,
+  target: Spot,
+  fade: number,
+): void {
+  const { flyMs, papers, spots, scraps } = E.bind;
+  const count = landed ? papers.landed : papers.missed;
+  const since = ms - flyMs;
+  for (const [i, [dx, dy]] of spots.slice(0, count).entries()) {
+    const to = { x: target.x + dx, y: target.y + dy };
+    if (since < 0) {
+      const t = clamp(ms / flyMs) ** 0.8;
+      const arc = Math.sin(t * Math.PI) * (26 + i * 12);
+      paper(
+        front,
+        caster.x + (to.x - caster.x) * t,
+        caster.y + (to.y - caster.y) * t - arc,
+        Math.cos(t * 9 + i * 2),
+        (1 - t) * 0.6,
+        1,
+      );
+    } else if (held) {
+      // It hits, and settles a pixel further.
+      paper(front, to.x, to.y + (since < 60 ? -2 : 0), 1, (i - 1) * 0.16 * Math.min(1, i), fade);
+    } else {
+      for (let n = 0; n < scraps; n++) {
+        const [a, b] = [hash(n, i, 202), hash(n, i, 203)];
+        const fall = since / 1000;
+        front.push({
+          x: Math.round(
+            to.x + (a - 0.5) * 12 + (a - 0.5) * 90 * fall + Math.sin(since / 90 + n) * 3,
+          ),
+          y: Math.round(to.y + (b - 0.5) * 22 - 34 * fall + 95 * fall ** 2),
+          w: 2 + Math.round(a * 3),
+          h: 2 + Math.round(b * 2),
+          color: n % 4 === 0 ? E.colors.seal : n % 3 === 0 ? E.colors.shade : E.colors.paper,
+          alpha: fade,
+        });
+      }
+    }
+  }
+  if (!held || since < 0) return;
+  // The seal: the star, whole at once, closes from wide to tight, in vermilion.
+  const close = 1.45 - 0.55 * clamp(since / 260) ** 0.5;
+  star(behind, target, close, 1, E.colors.seal, fade);
+  ring(behind, target, close * 1.12, 1, E.colors.seal, fade);
+}
+
+/** Seimei's star, one stroke over its five branches; `traced` of it, 0 to 1. */
+function star(out: Dab[], at: Spot, scale: number, traced: number, color: number, alpha: number) {
+  const point = (i: number): Spot => {
+    const angle = -Math.PI / 2 + ((i * 2) % 5) * (TAU / 5);
+    return {
+      x: at.x + Math.cos(angle) * E.star.reach * scale,
+      y: at.y + Math.sin(angle) * E.star.reach * scale,
+    };
+  };
+  for (let side = 0; side < 5; side++) {
+    const part = clamp(traced * 5 - side);
+    if (part > 0) stroke(out, point(side), point(side + 1), part, color, alpha, side);
+  }
+}
+
+function ring(out: Dab[], at: Spot, scale: number, traced: number, color: number, alpha: number) {
+  const steps = Math.round(TAU * E.star.reach * scale * 0.8);
+  for (let i = 0; i < steps * traced; i++) {
+    const angle = -Math.PI / 2 + (i / steps) * TAU;
+    out.push({
+      x: Math.round(at.x + Math.cos(angle) * E.star.reach * scale),
+      y: Math.round(at.y + Math.sin(angle) * E.star.reach * scale),
+      w: 2,
+      h: 2,
+      color,
+      alpha,
+    });
+  }
+}
+
+/** A brush's stroke: thick where it presses, dry in places near its end, ink under the colour. */
+function stroke(
+  out: Dab[],
+  from: Spot,
+  to: Spot,
+  part: number,
+  color: number,
+  alpha: number,
+  seed: number,
+): void {
+  const length = Math.ceil(Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)));
+  const tops: Dab[] = [];
+  for (let i = 0; i <= length * part; i++) {
+    const t = i / length;
+    if (t > 0.7 && hash(i >> 1, seed, 204) > 0.8) continue;
+    const x = Math.round(from.x + (to.x - from.x) * t);
+    const y = Math.round(from.y + (to.y - from.y) * t);
+    const h = t < 0.12 || t > 0.9 ? 1 : 2;
+    out.push({ x: x - 1, y: y - 1, w: h + 2, h: h + 2, color: E.colors.ink, alpha: alpha * 0.7 });
+    tops.push({ x, y, w: h, h, color, alpha });
+  }
+  out.push(...tops);
+}
+
+/** An ofuda round (`x`, `y`): `turn` from -1 to 1 is how much of its face shows, `lean` tilts it. */
+function paper(out: Dab[], x: number, y: number, turn: number, lean: number, alpha: number): void {
+  const { height } = E.paper;
+  const width = Math.max(3, Math.round(E.paper.width * Math.abs(turn)));
+  const inner = width - 2;
+  for (let row = 0; row < height; row++) {
+    const left = Math.round(x - width / 2 + (row - height / 2) * -lean);
+    const top = Math.round(y - height / 2) + row;
+    const dab = (dx: number, w: number, color: number): void => {
+      if (w > 0) out.push({ x: left + dx, y: top, w, h: 1, color, alpha });
+    };
+    dab(0, width, E.colors.ink);
+    if (row === 0 || row === height - 1) continue;
+    dab(1, inner, turn < 0 ? E.colors.shade : E.colors.paper);
+    // The back is blank. On the face: a seal at the top, a line of ink running down.
+    if (turn < 0) continue;
+    const middle = Math.floor(width / 2);
+    if (row >= 3 && row <= 6)
+      dab(middle - Math.floor(inner / 4), Math.ceil(inner / 2), E.colors.seal);
+    if (row >= 9 && row <= 21 && row % 5 !== 3)
+      dab(middle - (row % 5 < 2 ? 1 : 0), 1, E.colors.ink);
+    if (row === 11 || row === 16)
+      dab(middle - Math.floor(inner / 3), Math.ceil((inner * 2) / 3), E.colors.ink);
+  }
+}

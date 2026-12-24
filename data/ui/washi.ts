@@ -46,7 +46,7 @@ export const PANEL = {
   shadow: { x: 2, y: 3, alpha: 0.4 },
   /** The accent seal over the top-right corner, ink-bordered, with a cream crescent moon. */
   seal: { size: 20, plainSize: 11 },
-  /** The crescent: a moon disc (`radius`, a share of its square), cut by an accent disc (shares of that radius). */
+  /** The crescent: a moon disc (`radius`, a share of its square), cut by another disc (shares of that radius). */
   moon: { radius: 0.4, cutX: 0.55, cutY: -0.3, cutRadius: 0.85 },
 } as const;
 
@@ -380,6 +380,32 @@ export const TEAM_PANEL = {
 } as const;
 
 /**
+ * The types as taught in class (#149, docs/types.md): the pentagram of nature
+ * and the circle of the soul, side by side, what the chosen type does under them.
+ */
+export const TYPE_PANEL = {
+  width: 460,
+  padX: 20,
+  headerHeight: 32,
+  title: { font: 'title', size: 16 },
+  headerAlpha: 0.3,
+  /** Under the header's line and over the foot's. */
+  bodyPad: 5,
+  /** From a circle's middle to the middle of its types. */
+  radius: { nature: 58, soul: 46 },
+  /** Where the circles' middles stand, as shares of the panel's width. */
+  middle: { nature: 0.31, soul: 0.76 },
+  node: 22,
+  /** Round the chosen type: white, then the accent, each this wide. */
+  ring: 1.5,
+  kanji: { font: 'title', size: 13 },
+  name: { font: 'strong', size: 10.5, height: 15, width: 62, gap: 3 },
+  arrow: { faint: 0.22, width: 1.5, head: 7, gap: 3 },
+  footHeight: 32,
+  foot: { font: 'text', size: 10.5 },
+} as const;
+
+/**
  * The time skip at the end of a year (docs/story.md, #118): a few words on
  * black, one after the other, each faded in, held, then faded out.
  */
@@ -393,8 +419,9 @@ export const INTERLUDE = {
 export const TITLE = {
   /** Its top is a share of the screen's height too. Smaller where it would not leave its margins. */
   name: { font: 'title', size: 52, top: 0.05, height: 64, margin: 16 },
-  saved: { font: 'strong', size: 10.5 },
-  entry: { font: 'strong', size: 12, width: 190, height: 30, gap: 10, bottom: 34 },
+  /** The line over the entries, on a dark strip: the scenery behind it may be lit. */
+  saved: { font: 'strong', size: 10.5, height: 20, gap: 4, padX: 10, alpha: 0.7 },
+  entry: { font: 'strong', size: 12, width: 190, wide: 240, height: 30, gap: 10, bottom: 34 },
   cursor: 7,
   fadeMs: 350,
 } as const;
@@ -534,7 +561,7 @@ const SETTINGS_PANEL_COMPACT: SettingsPanelStyle = {
   header: { ...SETTINGS_PANEL.header, height: 30 },
   bodyTop: 6,
   bodyBottom: 8,
-  row: { ...SETTINGS_PANEL.row, gap: 5 },
+  row: { ...SETTINGS_PANEL.row, height: 22, gap: 4 },
 };
 export const settingsStyle = (ui: InterfaceWidth): SettingsPanelStyle =>
   isCompact(ui) ? SETTINGS_PANEL_COMPACT : SETTINGS_PANEL;
@@ -555,6 +582,26 @@ const TEAM_PANEL_COMPACT: TeamPanelStyle = {
 };
 export const teamStyle = (ui: InterfaceWidth): TeamPanelStyle =>
   isCompact(ui) ? TEAM_PANEL_COMPACT : TEAM_PANEL;
+
+export type TypePanelStyle = Style<typeof TYPE_PANEL>;
+/** One circle at a time: the one of the chosen type. */
+const TYPE_PANEL_COMPACT: TypePanelStyle = {
+  ...TYPE_PANEL,
+  width: 308,
+  padX: 14,
+  headerHeight: 22,
+  bodyPad: 1,
+  radius: { nature: 37, soul: 37 },
+  middle: { nature: 0.5, soul: 0.5 },
+  node: 18,
+  ring: 1,
+  kanji: { font: 'title', size: 11 },
+  name: { ...TYPE_PANEL.name, height: 12, gap: 2 },
+  arrow: { ...TYPE_PANEL.arrow, head: 6, gap: 2 },
+  footHeight: 32,
+};
+export const typePanelStyle = (ui: InterfaceWidth): TypePanelStyle =>
+  isCompact(ui) ? TYPE_PANEL_COMPACT : TYPE_PANEL;
 
 export type TitleStyle = Style<typeof TITLE>;
 const TITLE_COMPACT: TitleStyle = {

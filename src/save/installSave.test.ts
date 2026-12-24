@@ -58,6 +58,10 @@ describe('auto-save', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await auto.save();
     expect(auto.warning()).toBe('save.failing');
+    // The world says it once, not at each door.
+    expect(auto.notice()).toBe('save.failing');
+    await auto.save();
+    expect(auto.notice()).toBeNull();
     store.put = put;
     await auto.save();
     expect(auto.warning()).toBeNull();
@@ -71,6 +75,8 @@ describe('auto-save', () => {
     const auto = installSave(game, saves, progress, { volatile: true });
     await auto.save();
     expect(auto.warning()).toBe('save.volatile');
+    expect(auto.notice()).toBe('save.volatile');
+    expect(auto.notice()).toBeNull();
   });
 
   it('erases the slot after a write still pending: a reload starts a new game', async () => {
@@ -314,5 +320,19 @@ describe('two tabs on the same slot (#162)', () => {
     const started = await store.get('slot-1');
     await expect(undo?.()).rejects.toThrow(/taken/);
     expect(await store.get('slot-1')).toEqual(started);
+  });
+
+  it('starts a new game over another, and leaves nothing of the old one (#271)', async () => {
+    const store = new MemoryStore();
+    const { game, auto } = await boot(store);
+    emitZoneChange(game, { zone: 'house', spawn: 'entrance' });
+    progressOf(game).morale.shift(20);
+    await auto.save();
+    const avatar = { ...progressOf(game).avatar, name: 'Mio' };
+    await auto.startNew(1, avatar);
+
+    const reloaded = await boot(store);
+    expect(reloaded.auto.place).toEqual({ zone: 'port', spawn: 'pier' });
+    expect(reloaded.auto.current()).toMatchObject({ morale: 0, house: null, avatar });
   });
 });

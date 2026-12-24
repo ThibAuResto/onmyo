@@ -37,13 +37,14 @@ export const SPELLS: Readonly<Record<CaptureMethod, SpellDef>> = {
 };
 
 /**
- * Provisional tuning (#10, #58). Taming: 2 casts on a healthy creature, 4 on
- * a hurt one, 3 with landed gestures. Binding: one cast, once it is down to a
- * third of its HP, or 40 % with a landed gesture.
+ * Tuning of both spells (#183), measured by playing thousands of fights
+ * (`captureBalance.test.ts`). Taming a healthy creature: 3 casts, 2 with landed
+ * gestures; a hurt one: 5, or 3. Binding: one cast, once it is down to 40 %
+ * of its HP, or half with a landed gesture.
  */
 export const CAPTURE_RULES: CaptureRules = {
-  tame: { goal: 100, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
-  bind: { maxHpShare: 1 / 3, gestureHpShare: 0.4 },
+  tame: { goal: 130, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+  bind: { maxHpShare: 0.4, gestureHpShare: 0.5 },
   outcome: {
     tame: { morale: 10, loyalty: 1, mayTurnDark: false },
     bind: { morale: -10, loyalty: 0.5, mayTurnDark: true },

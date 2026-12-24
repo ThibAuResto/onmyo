@@ -181,13 +181,15 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
 - **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'avait pas de cours, les deux sorts étaient disponibles d'office : les parties sauvegardées avant #60 les gardent. Le cours (#60, `data/lessons.ts`) est donné pour l'instant par Sensei Hoshi, sur la carte extérieure, une fois le shiki reçu ; la sauvegarde retient les sorts connus.
 
-**En combat (réglages provisoires dans `data/combat/capture.ts`, #10 puis #58)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
+**En combat (réglages dans `data/combat/capture.ts`, #10, #58 puis #183)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
 - *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours. Son geste est **maintenir puis relâcher**, le calme du lien : réussi, la confiance gagnée monte de moitié (×1,5) ; raté, le gain reste normal.
-- *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu. Son geste est un **appui au bon moment**, le sceau qui claque : réussi, le lien tient jusqu'à **40 % des PV** ; raté, la limite reste au tiers.
+- *Lier* (« Fuin ») ne tient que sur une créature tombée à **40 % de ses PV** : la capture se fait en un tour, sinon le tour est perdu. Son geste est un **appui au bon moment**, le sceau qui claque : réussi, le lien tient jusqu'à la **moitié des PV** ; raté, la limite reste à 40 %.
+- *Équilibre* (#183) : sur une créature en forme, Apprivoiser demande **3 tours, 2 avec des gestes réussis**. Avant, il en fallait toujours 2, geste ou non, et Lier faisait fuir la créature plus souvent qu'il ne la prenait. Un shiki au type fort peut encore la faire fuir d'un seul coup amplifié : elle revient avec un dixième de ses PV, donc prête à être liée.
 - Le geste se joue avant l'effet du sort (#58). Il varie comme celui des attaques (§7) : chaque sort règle sa part d'aléa, et la vitesse suit l'espèce visée.
 - Une créature de **rang supérieur à l'année en cours** ne peut pas être capturée (§3.2, #153) : le sort est refusé avec un message du règlement, et on revient au menu sans perdre le tour.
 - **Le yōkai égaré ne se capture pas, il s'affronte** (décidé le 2026-11-25, #176, détail : [`docs/story.md`](docs/story.md)). Au climax de l'année 1, c'est une **rencontre scénarisée** : un vrai combat, hors de la capture, donc hors de la règle des rangs. Nagomi l'**apaise**, Fuin le **refoule**. Aucun lien : il n'entre pas dans l'équipe. Il ne fuit pas à 0 PV : il ne descend pas sous 1 PV, et seul un sort conclut. Le choix est une **décision clé** : il pèse plus qu'une capture sur la morale.
-- La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
+- La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La bascule réelle viendra plus tard.
+- **Désobéissance** (#57) : une créature liée refuse parfois d'attaquer, environ une fois sur sept. Le tour est perdu et l'adversaire frappe, avec la parade comme d'habitude. Le shiki et les créatures apprivoisées obéissent toujours. Rien ne l'annonce au premier cours : Sensei Hoshi vante Lier comme « l'outil sûr ». Réglage provisoire (`disobey`, `data/combat/creatures.ts`).
 
 ---
 
@@ -257,7 +259,8 @@ Planche de référence : [`docs/art-direction.md`](docs/art-direction.md).
 - **Palette maîtresse** : une base de **32 couleurs**, proposée dans la planche, puis complétée au fil des dessins (`data/palette.ts`, §9.2). Quatre couleurs fortes : **indigo nuit**, **vermillon** (torii, lanternes), **crème washi**, **or de lune**. Autour : verts mousse, gris pierre, bois, eau.
   - **Jour/nuit** : par la lumière seulement, pas de seconde palette.
   - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
-- **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée au sol pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
+- **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
+  - L'étoile se dresse derrière la créature : au sol, la créature et la fiche de PV la cachaient. **Apprivoiser** la trace en or ; geste réussi, un cercle la ferme et de la lumière monte. **Lier** lance un ofuda, trois si le geste réussit : s'ils tiennent, l'étoile se referme en vermillon, sinon ils se déchirent (#182, `data/combat/spellEffects.ts`).
 - **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
   - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
   - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
@@ -341,13 +344,19 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
 - À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
 - En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
-- **Supprimer** (#246) vide tout de suite l'emplacement choisi à gauche, sans question ; il reste éclairé et la ligne de message le nomme avant l'appui. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
+- **Supprimer** (#246, revu au #267) : valider le bouton demande « Quel emplacement supprimer ? » et le curseur passe sur les emplacements ; valider l'un d'eux le vide tout de suite, sans autre question, et Échap renonce. Le curseur revient alors sur le bouton. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
+
+**Les deux cercles** (#149)
+- Le tableau noir de la salle de classe montre la table des types : le **pentagramme** de la nature et la **ronde** de l'âme ([`docs/types.md`](docs/types.md)). La professeure Kiku l'ouvre à la fin de son cours ; on peut aussi regarder le tableau.
+- Les flèches choisissent un type, celui du shiki d'abord. Ce qu'il bat part en flèches à l'accent, ce qui le bat arrive en flèches d'encre, et une phrase le dit en bas. En mise en page compacte, un cercle à la fois.
+- Ce cours est libre : l'examen ne le demande pas.
 
 **Réglages** (#40)
 - Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
 - Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
 - **Taille du texte** (#137) : trois tailles, qui agrandissent toute l'interface à un zoom entier. « Grande » garde la même mise en page (133 % en 1080p). « Très grande » double la taille normale (200 % en 1080p) et passe à une **mise en page compacte** pour 320 × 180 px d'interface : les textes gardent leur taille en pixels d'interface, le papier autour se resserre, et ce qui ne tient plus côte à côte se montre une partie à la fois, avec une petite flèche d'accent vers l'autre (attaques ou sorts en combat, emplacements ou boutons dans la sauvegarde, équipe ou jardin). Une réplique trop longue se lit en plusieurs pages, avec `confirm`. Rien n'est retiré, et rien ne défile dans deux directions. La ligne ne propose que les tailles qui changent quelque chose dans la fenêtre ; s'il n'y en a qu'une, elle indique « Déjà au maximum ».
 - **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
+- **Images par seconde** (#89) : 120, 60, 30, sans limite ou automatique (§10.3).
 - Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
 
 ### 9.2 Production des graphismes
@@ -355,7 +364,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - Chaque dessin part d'une **description** (fiches du bestiaire, histoire, planche) et de la **palette maîtresse** : jamais d'un sprite existant.
   - Un script écrit les PNG, commités ; un test échoue s'ils ne correspondent plus au code.
   - **Personnages et portraits** : `data/people.ts` décrit chacun (carrure, coiffure, tenue, accessoires), `bun run people:gen` les dessine.
-  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`.
+  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`. Le fond d'un combat est le lieu où il éclate (#49) : la cour de l'académie, les bois ou le sanctuaire, de jour ou de nuit.
 - **Transition faite** (#75) : personnages (#233), créatures (#234), extérieurs (#235), intérieurs (#236), écran titre et combats (#243). Plus aucun fichier de Ninja Adventure dans le jeu.
 - **Pipeline IA abandonné** (#74) : le spike (#12, `docs/spikes/12-ai-art.md`) réduisait des images générées, et les tuiles ne tenaient pas. Dessiner en code ne passe par aucune image générée.
 - **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style.
@@ -407,10 +416,10 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.3 Performance (budget mesuré dès le Jalon 0)
 - **60 fps garantis** sur un portable avec GPU intégré. C'est le plancher.
 - **Objectif 120 fps** sur un PC récent (GPU intégré récent compris), **sans garantie**. Le travail d'optimisation vient après celui du canvas natif (#83).
-- Réglage de limite : **120 / 60 / 30 / sans limite**, **120 par défaut** (#85).
+- Réglage de limite : **120 / 60 / 30 / sans limite**, **120 par défaut** (#85), dans les réglages du jeu depuis #89.
   - La limite est un **plafond**, pas une promesse : sur un écran 60 Hz, le défaut donne 60 ; sur un écran 144 Hz, il donne 120.
   - « Sans limite » suit la fréquence de l'écran (144, 165 Hz…), jamais au-delà.
-  - **Pas de bascule automatique** vers 60 si la machine ne tient pas 120 : le joueur choisit 60 s'il préfère une image régulière.
+  - **Pas de bascule automatique par défaut** vers 60 si la machine ne tient pas 120 : le joueur choisit 60 s'il préfère une image régulière. Il peut aussi choisir **Automatique** (#89) : le jeu vise 120 et passe à 60 si l'image reste irrégulière pendant 4 secondes. Le réglage affiche la limite tenue.
 - **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time) : **même résultat de jeu à 30, 60 et 120 fps**, gestes de timing compris (#55).
 - **Premier chargement de moins de 10 Mo**. Zones et musiques chargées à la demande.
 - Textures regroupées en **atlas**, et **nombre de lumières dynamiques à l'écran limité**.
@@ -426,8 +435,12 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.5 Sauvegarde
 - **Sauvegarde auto** à chaque changement de zone et après chaque combat.
 - **3 emplacements**, stockés dans **IndexedDB**.
-- **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil).
+- **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Réglages ».
+  - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.
+  - Nouvelle partie prend un emplacement vide. Si les trois sont pris, le jeu demande quelle partie écraser. Rien n'est écrasé avant « Partir pour l'île ».
+- **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil). Sur un emplacement illisible, l'export donne son contenu brut, à garder pour une version plus récente du jeu (#179).
 - **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.
+- **Une sauvegarde qui échoue se dit** (#172) : le menu de sauvegarde s'ouvre de lui-même, une fois par problème, dès que le joueur est libre.
 - **Deux onglets sur la même partie** (#162) : le dernier ouvert la garde. L'autre n'écrit plus rien, le dit, et peut la reprendre depuis le menu de sauvegarde.
 - Pas de compte ni de cloud.
 

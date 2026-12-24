@@ -100,10 +100,10 @@ const holds = (ui: Size, messageLines: number): void => {
       ]) {
         expectMessage(t.t(`save.${key}`), message.width);
       }
-      for (const key of ['eraseHint', 'eraseEmpty', 'erased', 'restored', 'undoFailed']) {
+      for (const key of ['exportedRaw', 'eraseEmpty', 'erased', 'restored', 'undoFailed']) {
         for (const n of SLOTS) expectMessage(t.t(`save.${key}`, { n }), message.width);
       }
-      for (const key of ['importConfirm', 'leaveConfirm', 'takeConfirm']) {
+      for (const key of ['eraseWhich', 'importConfirm', 'leaveConfirm', 'takeConfirm']) {
         expectMessage(t.t(`save.${key}`), marked.width);
       }
     });

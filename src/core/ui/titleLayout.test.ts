@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../../data/i18n/texts';
-import { LOOKS, OUTFITS } from '../../../data/player';
+import { LOOKS, NAME_MAX, OUTFITS } from '../../../data/player';
 import { avatarStyle, isCompact, TITLE } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
@@ -24,7 +24,7 @@ describe.each(INTERFACES)('the title screen and the character panel on $width×$
   const at = avatarLayout(ui);
 
   it('holds in the smallest interface, everything on whole pixels', () => {
-    for (const box of [at.panel, ...titleEntries(ui, 2)]) {
+    for (const box of [at.panel, ...titleEntries(ui, 3), ...titleEntries(ui, 3, true)]) {
       expect(inside(box, screen)).toBe(true);
     }
     const parts = [at.figure, ...at.rows, at.written, ...at.letters.flat()];
@@ -52,6 +52,16 @@ describe.each(INTERFACES)('the title screen and the character panel on $width×$
         measureText(texts.t(key), metricsOf(font), size);
       for (const key of ['continue', 'begin', 'settings']) {
         expect(width(`title.${key}`, TITLE.entry)).toBeLessThan(TITLE.entry.width - 20);
+      }
+      const measure = (text: string): number =>
+        measureText(text, metricsOf(TITLE.entry.font), TITLE.entry.size);
+      const longest = texts.t('title.saved', { name: 'M'.repeat(NAME_MAX), year: 7 });
+      for (const game of [longest, texts.t('save.newer'), texts.t('save.damaged')]) {
+        const label = texts.t('title.slot', { n: 3, game });
+        expect(measure(label), label).toBeLessThan(TITLE.entry.wide - 20);
+      }
+      for (const key of ['overwrite', 'failed']) {
+        expect(width(`title.${key}`, TITLE.saved)).toBeLessThan(ui.width - 20);
       }
       const { row, foot, letter } = avatarStyle(ui);
       const label = Math.max(

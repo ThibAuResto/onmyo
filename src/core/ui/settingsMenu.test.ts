@@ -85,6 +85,9 @@ describe.each(INTERFACES)('the settings hold every text on $width×$height', (ui
       const text = t.t(`settings.locale.${name}`);
       expectOneLine(text, P.value.font, P.value.size, rows[0]?.value.width ?? 0);
     }
+    for (const text of [t.t('settings.fps.auto', { fps: 120 }), t.t('settings.fps.none')]) {
+      expectOneLine(text, P.value.font, P.value.size, rows[3]?.value.width ?? 0);
+    }
     for (const size of [...TEXT_SIZES, 'full']) {
       const text = t.t(`settings.size.${size}`);
       expectOneLine(text, P.value.font, P.value.size, rows[1]?.value.width ?? 0);

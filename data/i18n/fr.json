@@ -125,7 +125,7 @@
       "1": "Bien : c'est l'heure de ton premier cours.",
       "2": "Un sorcier ne prend pas une créature à mains nues. Il écrit un sort au pinceau sur un ofuda, puis le lance.",
       "3": "Nagomi, l'apaisement : la créature te fait confiance, peu à peu. C'est lent, mais elle te restera fidèle.",
-      "4": "Fuin, le sceau : affaiblis-la jusqu'au tiers de ses forces, et tu la lies d'un seul geste.",
+      "4": "Fuin, le sceau : affaiblis-la sous la moitié de ses forces, et tu la lies d'un seul geste.",
       "5": "Retiens bien Fuin. C'est l'outil sûr : une créature liée ne t'échappe plus."
     },
     "firstLessonAfter": {
@@ -198,7 +198,12 @@
     "kiku": {
       "1": "Regarde le cercle de la nature. L'eau éteint le feu, le feu brûle la forêt, la forêt boit l'eau.",
       "2": "La roche arrête l'eau et écrase la forêt, mais le feu la fend et le vent l'use.",
-      "3": "Et le vent ? Il souffle le feu. L'eau et la forêt, elles, lui résistent."
+      "3": "Et le vent ? Il souffle le feu. L'eau et la forêt, elles, lui résistent.",
+      "4": "L'autre cercle est celui de l'âme : les ténèbres avalent la lumière, la lumière purifie l'esprit, l'esprit chasse les ténèbres.",
+      "5": "D'un cercle à l'autre, rien ne domine. Regarde bien le tableau."
+    },
+    "board": {
+      "1": "Deux cercles tracés à la craie : une étoile à cinq branches, et une ronde à trois."
     },
     "yuki": {
       "1": "J'ai encore confondu Apprivoiser et Lier au tableau…",
@@ -445,6 +450,7 @@
       "parry": "À son tour ! Appuie sur {{key}} dans la zone pour parer : tu ne prends que la moitié des dégâts."
     },
     "uses": "{{name}} utilise {{attack}} !",
+    "disobeys": "Lié de force, {{name}} refuse d'attaquer.",
     "amplified": "Amplifié !",
     "strengthened": "Renforcé !",
     "missed": "Geste raté.",
@@ -506,6 +512,7 @@
     "erase": "Supprimer",
     "close": "Fermer",
     "exported": "Fichier exporté.",
+    "exportedRaw": "Contenu brut de l'emplacement {{n}} exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
     "invalidNewer": "Fichier d'un jeu plus récent : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
@@ -517,7 +524,7 @@
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
-    "eraseHint": "Supprime l'emplacement {{n}}.",
+    "eraseWhich": "Quel emplacement supprimer ?",
     "eraseEmpty": "L'emplacement {{n}} est déjà vide.",
     "erased": "Emplacement {{n}} supprimé.",
     "undo": "Annuler ({{seconds}})",
@@ -540,6 +547,11 @@
     "music": "Musique",
     "muted": "Coupée",
     "volume": "{{percent}} %",
+    "frameRate": "Images par seconde",
+    "fps": {
+      "auto": "Automatique ({{fps}})",
+      "none": "Sans limite"
+    },
     "close": "Fermer",
     "locale": {
       "fr": "Français",
@@ -596,6 +608,12 @@
     "Enter": "Entrée",
     "Escape": "Échap",
     "Tab": "Tab"
+  },
+  "types": {
+    "title": "Les deux cercles",
+    "says": "{{name}} : bat {{beats}}, craint {{fears}}.",
+    "and": " et ",
+    "board": "Tableau noir"
   },
   "prompt": {
     "talk": "Parler",
@@ -657,6 +675,9 @@
     "begin": "Nouvelle partie",
     "continue": "Continuer",
     "settings": "Réglages",
+    "overwrite": "Quelle partie écraser ?",
+    "failed": "Échec : rien n'a pu être écrit.",
+    "slot": "{{n}}. {{game}}",
     "saved": "{{name}}, année {{year}}"
   },
   "avatar": {

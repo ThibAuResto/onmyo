@@ -35,7 +35,7 @@ Deux sorts, et rien d'autre. Ils sont enseignés ensemble au premier cours.
 | Sort (FR / EN) | Famille | Incantation | Sens | Effet |
 |---|---|---|---|---|
 | Apprivoiser / Tame | soutien (capture) | *Nagomi* | 和み, l'apaisement | Fait monter la confiance (§6) |
-| Lier / Bind | soutien (capture) | *Fuin* | 封印, le sceau | Capture une créature au tiers de ses PV (§6) |
+| Lier / Bind | soutien (capture) | *Fuin* | 封印, le sceau | Capture une créature à 40 % de ses PV (§6) |
 
 - **Le soin** passe par l'infirmerie ou le repos, pas par un sort.
 - **Pas de sort d'exploration** : l'enquête de nuit se fait à la lanterne (story.md, étape 5).

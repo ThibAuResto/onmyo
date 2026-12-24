@@ -125,7 +125,7 @@
       "1": "Good: time for your first lesson.",
       "2": "A sorcerer never takes a creature by force of hand. They write a spell on an ofuda with a brush, then cast it.",
       "3": "Nagomi, the soothing: the creature comes to trust you, bit by bit. It is slow, but it stays loyal.",
-      "4": "Fuin, the seal: wear it down to a third of its strength, and you bind it in a single stroke.",
+      "4": "Fuin, the seal: wear it down below half its strength, and you bind it in a single stroke.",
       "5": "Remember Fuin well. It is the safe tool: a bound creature never gets away."
     },
     "firstLessonAfter": {
@@ -198,7 +198,12 @@
     "kiku": {
       "1": "Look at the nature circle. Water puts out fire, fire burns the forest, the forest drinks water.",
       "2": "Rock stops water and crushes the forest, but fire cracks it and wind wears it down.",
-      "3": "And wind? It blows fire out. Water and the forest stand up to it."
+      "3": "And wind? It blows fire out. Water and the forest stand up to it.",
+      "4": "The other circle is the soul's: darkness swallows light, light purifies spirit, spirit drives darkness away.",
+      "5": "From one circle to the other, nothing rules. Take a good look at the board."
+    },
+    "board": {
+      "1": "Two circles drawn in chalk: a five-pointed star, and a round of three."
     },
     "yuki": {
       "1": "I mixed up Tame and Bind on the board again…",
@@ -445,6 +450,7 @@
       "parry": "Its turn! Press {{key}} in the zone to parry: you only take half the damage."
     },
     "uses": "{{name}} uses {{attack}}!",
+    "disobeys": "Bound by force, {{name}} refuses to attack.",
     "amplified": "Amplified!",
     "strengthened": "Strengthened!",
     "missed": "Gesture missed.",
@@ -506,6 +512,7 @@
     "erase": "Delete",
     "close": "Close",
     "exported": "File exported.",
+    "exportedRaw": "Raw content of slot {{n}} exported.",
     "invalid": "Unreadable file: nothing changed.",
     "invalidNewer": "File from a newer game: nothing changed.",
     "failed": "Saving failed.",
@@ -517,7 +524,7 @@
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
-    "eraseHint": "Deletes slot {{n}}.",
+    "eraseWhich": "Which slot to delete?",
     "eraseEmpty": "Slot {{n}} is already empty.",
     "erased": "Slot {{n}} deleted.",
     "undo": "Undo ({{seconds}})",
@@ -540,6 +547,11 @@
     "music": "Music",
     "muted": "Off",
     "volume": "{{percent}}%",
+    "frameRate": "Frames per second",
+    "fps": {
+      "auto": "Automatic ({{fps}})",
+      "none": "No limit"
+    },
     "close": "Close",
     "locale": {
       "fr": "Français",
@@ -596,6 +608,12 @@
     "Enter": "Enter",
     "Escape": "Esc",
     "Tab": "Tab"
+  },
+  "types": {
+    "title": "The two circles",
+    "says": "{{name}}: beats {{beats}}, fears {{fears}}.",
+    "and": " and ",
+    "board": "Blackboard"
   },
   "prompt": {
     "talk": "Talk",
@@ -657,6 +675,9 @@
     "begin": "New game",
     "continue": "Continue",
     "settings": "Settings",
+    "overwrite": "Which game to overwrite?",
+    "failed": "Failed: nothing could be written.",
+    "slot": "{{n}}. {{game}}",
     "saved": "{{name}}, year {{year}}"
   },
   "avatar": {

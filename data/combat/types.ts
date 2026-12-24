@@ -51,6 +51,15 @@ export const TYPES = {
 export type TypeId = keyof typeof TYPES;
 
 /**
+ * The types round each circle, clockwise from the top: each one beats the
+ * next (docs/types.md). In the nature circle, the others draw the star.
+ */
+export const TYPE_CIRCLES = {
+  nature: ['fire', 'forest', 'wind', 'rock', 'water'],
+  soul: ['light', 'spirit', 'darkness'],
+} as const satisfies Record<TypeDef['circle'], readonly TypeId[]>;
+
+/**
  * Each type and the types it beats (docs/types.md, #21). Any pair not listed is neutral.
  * Nature circle: a pentagram, every pair decided. Soul circle: the Iwato cycle.
  */

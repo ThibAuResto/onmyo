@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { START } from '../../data/maps/zones';
+import type { Avatar } from '../../data/player';
 import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
@@ -44,8 +45,8 @@ export class AutoSave {
   private erased = false;
   /** Set while the last write failed: the slot holds an older game than the one played. */
   private failing = false;
-  /** The lock the world was last told of: the player hears of each once. */
-  private noticed: SlotLock | null = null;
+  /** What the world was told of: the player hears of each once, until the page reloads. */
+  private readonly told = new Set<SaveWarning>();
 
   constructor(
     readonly saves: GameSaves,
@@ -65,14 +66,14 @@ export class AutoSave {
   }
 
   /**
-   * The warning the world shows, by opening the save menu: the slot is locked,
-   * so nothing of this game is kept from now on. Given once, then null.
+   * The warning the world shows, by opening the save menu: nothing of this
+   * game is kept, or the last write failed (#172). Each is given once, then null.
    */
   notice(): SaveWarning | null {
-    const lock = this.saves.locked;
-    if (lock === null || lock === this.noticed) return null;
-    this.noticed = lock;
-    return LOCK_WARNINGS[lock];
+    const warning = this.warning();
+    if (warning === null || this.told.has(warning)) return null;
+    this.told.add(warning);
+    return warning;
   }
 
   /** The player is back on this page: another tab may have taken the slot meanwhile (#162). */
@@ -91,8 +92,7 @@ export class AutoSave {
 
   /**
    * Writes the game now. A failed write is logged, not thrown, so play goes
-   * on; callers that must not lose the game (slot switch, export) check for
-   * 'failed'. A locked slot refuses the write and keeps what it holds.
+   * on; a slot switch, which must not lose the game, checks for 'failed'. A locked slot refuses the write and keeps what it holds.
    */
   save(): Promise<SaveOutcome> {
     const save = this.current();
@@ -126,6 +126,19 @@ export class AutoSave {
     const replaced = this.queue.then(() => this.saves.replace(save));
     this.queue = replaced.catch(() => undefined);
     return replaced;
+  }
+
+  /**
+   * Writes a new game in `slot`, at the start of the story, over what it held:
+   * the next page load plays it. Rejects if a write fails.
+   */
+  startNew(slot: Slot, avatar: Avatar): Promise<void> {
+    const fresh = new Progress();
+    fresh.avatar = avatar;
+    const save = snapshotGame(fresh, START, this.now());
+    const started = this.queue.then(() => this.saves.start(slot, save));
+    this.queue = started.catch(() => undefined);
+    return started;
   }
 
   /**
