@@ -16,6 +16,7 @@ export function installI18n(game: Phaser.Game): void {
   const translator = new Translator(TEXTS, locale);
   const showLang = (): void => {
     document.documentElement.lang = translator.locale;
+    document.title = translator.t('title.name');
   };
   showLang();
   translator.onChange(showLang);
