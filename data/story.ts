@@ -7,7 +7,7 @@ import type { TrackId } from './music/tracks';
 import type { Plan } from '../src/core/world/scenery';
 import type { ZoneKey } from './maps/zones';
 import type { Direction } from '../src/core/movement/Walker';
-import type { StoryEnding, SpellId } from '../src/core/combat/model';
+import type { CaptureMethod, StoryEnding, SpellId } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
 import {
   FIELDS_OPEN,
@@ -199,15 +199,39 @@ export const DECOR: readonly DecorDef[] = [
 /** The lantern the player carries on those nights: a plain object, not a spell. */
 export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as const;
 
+/** One thing, or one of two by whether a moment was lived: an advice the player gave, say. */
+export type Kept<T extends string> = T | { readonly beat: BeatId; readonly yes: T; readonly no: T };
+
 /** What is said, or what is said by how the climax ended: soothed or repelled (data/climax.ts). */
-export type Told = DialogueId | Readonly<Record<StoryEnding, DialogueId>>;
+export type Told = Kept<DialogueId> | Readonly<Record<StoryEnding, DialogueId>>;
 
 const REN_AFTER: Told = { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' };
 
 /** A question in the middle of a talk, and what is said to each of its answers, in their order. */
 export interface Exchange {
   readonly ask: DialogueId;
-  readonly replies: readonly { readonly say: DialogueId; readonly beat?: BeatId }[];
+  readonly replies: readonly Reply[];
+}
+
+export interface Reply {
+  readonly say: DialogueId;
+  /** Someone does as they were told, before all eyes. */
+  readonly casts?: Casting;
+  /** Said once it is done. */
+  readonly then?: DialogueId;
+  /** Kept of the answer. */
+  readonly beat?: BeatId;
+  /** What the answer weighs on the hidden morale (GAME_DESIGN.md §5.2). */
+  readonly morale?: number;
+}
+
+/** A capture someone else makes, in the zone. */
+export interface Casting {
+  readonly by: string;
+  readonly on: string;
+  readonly method: CaptureMethod;
+  /** The creature goes to them and hides: how they look from then on. */
+  readonly becomes?: SheetKey;
 }
 
 /** Someone who walks behind the shiki during some steps, from zone to zone. */
@@ -227,7 +251,7 @@ export interface CastDef {
   readonly npc: string;
   readonly point: string;
   readonly steps: readonly StepId[];
-  readonly sheet: SheetKey;
+  readonly sheet: Kept<SheetKey>;
   readonly tint?: number;
   /** Only there once this is past. */
   readonly after?: BeatId;

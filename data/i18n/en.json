@@ -37,6 +37,10 @@
     },
     "mio": {
       "name": "Mio"
+    },
+    "mioHayute": {
+      "name": "Mio's Hayute",
+      "wild": "A Hayute"
     }
   },
   "dialogue": {
@@ -594,6 +598,55 @@
     "y2TracesSensei": {
       "1": "A pretty spell. Mind you, one never has to look for a bound creature.",
       "2": "The rice fields opened this morning, to the west. Go and practise there."
+    },
+    "y2MioWaits": {
+      "1": "Hush. It is there, on the path. A Hayute, a real one.",
+      "2": "I don't dare yet. You go first. I will watch how you do it."
+    },
+    "y2MioHayuteWild": {
+      "1": "It sniffs the wind. It does not run away."
+    },
+    "y2MioWatched": {
+      "1": "You did it! I saw it all, from afar.",
+      "2": "I have my ofuda. I folded it three times. I think that is too many."
+    },
+    "y2MioAsks": {
+      "1": "So, how is it done? Tell me, and I will do it."
+    },
+    "y2MioTames": {
+      "1": "Take my time. That, I can do.",
+      "2": "Come. Nobody is rushing you… Nagomi!"
+    },
+    "y2MioTameDone": {
+      "1": "Is it… is it in my sleeve? It is in my sleeve!",
+      "2": "Its nose is all cold. Thank you. I would not have dared."
+    },
+    "y2MioBinds": {
+      "1": "One clean stroke. No shaking. No shaking…",
+      "2": "Fuin!"
+    },
+    "y2MioBindDone": {
+      "1": "It worked! Look, it follows me. Three steps behind.",
+      "2": "It does not make a sound. Is it normal, that it does not make a sound?"
+    },
+    "y2MioTamed": {
+      "1": "It sleeps in my sleeve all day. I write with the other hand.",
+      "2": "At night, it scratches. It wants to see outside."
+    },
+    "y2MioBound": {
+      "1": "I stop, it stops. I walk on, it walks on.",
+      "2": "I left some rice beside it. It only eats once I put out the light."
+    },
+    "y2MioHayute": {
+      "1": "An ofuda on its brow, quite straight. It does not look at you."
+    },
+    "y2SenseiTamed": {
+      "1": "Little Mio keeps a creature in her sleeve. In the middle of class.",
+      "2": "It is touching. A little noisy, but touching."
+    },
+    "y2SenseiBound": {
+      "1": "Little Mio traced a very fine Fuin. For a beginner, that is rare.",
+      "2": "One can see she asked the right person."
     }
   },
   "ceremony": {
@@ -943,7 +996,9 @@
     "y2Reunion": "Find Nao, Yuki and Tomo at school ({{found}}/{{total}}).",
     "y2FirstNight": "Go to sleep in the dormitory.",
     "y2Lesson": "Go to Kiku's lesson, in the walled garden.",
-    "y2Reveal": "Cast Arawa in the walled garden."
+    "y2Reveal": "Cast Arawa in the walled garden.",
+    "y2Catch": "Capture a creature of the rice fields, to the west.",
+    "y2Advice": "Join Mio in the rice fields."
   },
   "team": {
     "title": "The walled garden",
@@ -1011,6 +1066,10 @@
     "y2Lesson": {
       "1": "Trace Itawari, slowly.",
       "2": "What if she does not want it?"
+    },
+    "y2MioAsks": {
+      "1": "Nagomi. Let it come, take your time.",
+      "2": "Fuin. One clean stroke, no wavering."
     }
   }
 }
