@@ -58,6 +58,10 @@ describe('auto-save', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await auto.save();
     expect(auto.warning()).toBe('save.failing');
+    // The world says it once, not at each door.
+    expect(auto.notice()).toBe('save.failing');
+    await auto.save();
+    expect(auto.notice()).toBeNull();
     store.put = put;
     await auto.save();
     expect(auto.warning()).toBeNull();
@@ -71,6 +75,8 @@ describe('auto-save', () => {
     const auto = installSave(game, saves, progress, { volatile: true });
     await auto.save();
     expect(auto.warning()).toBe('save.volatile');
+    expect(auto.notice()).toBe('save.volatile');
+    expect(auto.notice()).toBeNull();
   });
 
   it('erases the slot after a write still pending: a reload starts a new game', async () => {
