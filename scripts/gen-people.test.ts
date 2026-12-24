@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PORTRAIT_FILES, PORTRAIT_SIZE, SHEETS, sheetSize } from '../data/characters';
 import { ART_PALETTE } from '../data/palette';
 import { PERSON_IDS } from '../data/people';
-import { PLAYER_SHEETS } from '../data/player';
+import { LANTERN_HANDS, PLAYER_SHEETS } from '../data/player';
 import { PERSON_FRAME } from '../src/core/art/people';
 import { hexesOf } from '../src/testing/palette';
 import { peopleFiles } from './gen-people';
@@ -29,6 +29,33 @@ describe('code-drawn people (#233)', () => {
     for (const [key, path] of Object.entries(PLAYER_SHEETS)) {
       expect(drawn).toContain(path);
       expect(sheetSize(key as keyof typeof PLAYER_SHEETS)).toBe(PERSON_FRAME);
+    }
+  });
+
+  it('has a hand where the lantern is held, at every step of every player (#251)', () => {
+    const columns = { down: 0, up: 1, left: 2, right: 3 } as const;
+    // Skin has a hue the clothes, all blue, green or yellow, do not come near: any of its tones will do.
+    const skins = Object.entries(ART_PALETTE)
+      .filter(([name]) => name.startsWith('skin'))
+      .flatMap(([, tones]) => tones as readonly string[]);
+    for (const path of Object.values(PLAYER_SHEETS)) {
+      const image = files[`public/${path}`];
+      if (image === undefined) throw new Error(`${path} is not drawn`);
+      for (const [facing, column] of Object.entries(columns)) {
+        LANTERN_HANDS[facing as keyof typeof columns].steps.forEach(([x, y], step) => {
+          let hand = false;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const px = column * PERSON_FRAME + x + dx;
+              const at = ((step * PERSON_FRAME + y + dy) * image.width + px) * 4;
+              const hex = [...image.data.subarray(at, at + 3)]
+                .map((v) => v.toString(16).padStart(2, '0'))
+                .join('');
+              hand ||= skins.includes(`#${hex}`);
+            }
+          expect(hand, `${path}, ${facing}, step ${String(step)}`).toBe(true);
+        });
+      }
     }
   });
 

@@ -38,3 +38,50 @@ export const PLAYER_SHEETS = Object.fromEntries(
     ]),
   ),
 ) as Readonly<Record<PlayerSheet, string>>;
+
+/**
+ * The hand that carries the lantern (#251), in px from the top left of its
+ * frame, one per step of the walk, and which way the lantern hangs from it.
+ * The arms swing in src/core/art/people.ts: a test holds these to the sheets.
+ */
+export const LANTERN_HANDS = {
+  down: {
+    side: -1,
+    steps: [
+      [20, 52],
+      [20, 54],
+      [20, 52],
+      [20, 51],
+    ],
+  },
+  up: {
+    side: 1,
+    steps: [
+      [43, 52],
+      [43, 51],
+      [43, 52],
+      [43, 54],
+    ],
+  },
+  left: {
+    side: -1,
+    steps: [
+      [33, 52],
+      [38, 52],
+      [33, 52],
+      [27, 52],
+    ],
+  },
+  right: {
+    side: 1,
+    steps: [
+      [31, 52],
+      [25, 52],
+      [31, 52],
+      [37, 52],
+    ],
+  },
+} as const satisfies Record<
+  string,
+  { side: 1 | -1; steps: readonly (readonly [number, number])[] }
+>;

@@ -97,10 +97,10 @@ import {
 } from './DialogueScene';
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
-import { playerSheet } from '../../data/player';
+import { LANTERN_HANDS, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
-import { drawHandLantern, drawSpot, HAND } from './storyArt';
+import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { TEAM_SCENE } from './TeamScene';
 import { GARDEN } from '../../data/garden';
@@ -599,9 +599,16 @@ export class WorldScene extends Phaser.Scene {
     light.intensity = held ? HAND_LANTERN.intensity : 0;
     if (!held) return;
     const { facing } = this.mover;
-    const x = this.player.x + HAND[facing].x;
-    const y = this.player.y + HAND[facing].y;
-    art.setPosition(x, y).setDepth(this.player.depth + (facing === 'up' ? -0.5 : 0.5));
+    const { side, steps } = LANTERN_HANDS[facing];
+    // The frame drawn now, not the walk's clock: the hand swings with it.
+    const step = Math.floor(Number(this.player.frame.name) / SHEET_COLUMNS);
+    const [handX, handY] = steps[step] ?? steps[0];
+    const x = this.player.x - this.player.displayOriginX + handX;
+    const y = this.player.y - this.player.displayOriginY + handY;
+    art
+      .setPosition(x, y)
+      .setScale(side, 1)
+      .setDepth(this.player.depth + 0.5);
     light.x = x;
     light.y = y;
   }
