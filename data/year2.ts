@@ -81,12 +81,21 @@ export const YEAR_2_BEATS = [
   'y2WolfRose',
   /** The night at the old hearth is over, however the wolf went. */
   'y2Settling',
+  /** What Arawa drew out of the engraved stone: six round the fire. */
+  'y2StoneRead',
   'y2Dawn',
+  /** The morning: they are back, and the council calls it a whim of autumn. */
+  'y2FileBack',
+  'y2MioAgain',
+  'y2RenAgain',
+  'y2YukiThree',
 ] as const;
 
 const FEAST = ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const;
 /** The three places, in any order. */
 const PLACES = ['y2ClueGate', 'y2ClueFields', 'y2CluePath'] as const;
+/** Whoever wants a word, the morning after the wolf. */
+const AGAIN = ['y2MioAgain', 'y2RenAgain', 'y2YukiThree'] as const;
 const FRIENDS = ['y2SeenNao', 'y2SeenYuki', 'y2SeenTomo'] as const;
 
 export const YEAR_2 = [
@@ -111,7 +120,9 @@ export const YEAR_2 = [
   { id: 'y2Moon', done: (s) => s.has('y2FullMoon') },
   { id: 'y2March', done: (s) => s.has('y2WolfRose') },
   { id: 'y2Wolf', done: (s) => s.climaxOver },
+  { id: 'y2Stone', done: (s) => s.has('y2StoneRead') },
   { id: 'y2Watch', done: (s) => s.has('y2Dawn') },
+  { id: 'y2Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
   { id: 'y2Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
@@ -131,20 +142,18 @@ const VIGIL = ['y2Vigil', 'y2Track'] as const satisfies readonly StepId[];
 /** Those with Ren. */
 const INQUIRY = ['y2Inquiry', 'y2Report'] as const satisfies readonly StepId[];
 /** The night at the old hearth: up the path behind them, the wolf, then until dawn. */
-const MARCHING = ['y2March', 'y2Wolf', 'y2Watch'] as const satisfies readonly StepId[];
+/** Once the wolf has made room, or gone. */
+const HEARTHSIDE = ['y2Stone', 'y2Watch'] as const satisfies readonly StepId[];
+const MARCHING = ['y2March', 'y2Wolf', ...HEARTHSIDE] as const satisfies readonly StepId[];
+/** They are back, and the garden is open. */
+const BACK = ['y2Return', 'y2Soon'] as const satisfies readonly StepId[];
 /** Every night out with Ren. */
 const WITH_REN = [...INQUIRY, ...MARCHING] as const;
 export const YEAR_2_NIGHTS = [...VIGIL, ...WITH_REN] as const;
 /** The students' creatures are up there, not in the garden. */
 export const FILE_AWAY: ReadonlySet<StepId> = new Set<StepId>(MARCHING);
 /** The garden shut and guarded, once they are gone: the days, then the nights too. */
-const AFTER = [
-  'y2Morning',
-  'y2Dusk',
-  'y2Pact',
-  'y2Moon',
-  'y2Soon',
-] as const satisfies readonly StepId[];
+const AFTER = ['y2Morning', 'y2Dusk', 'y2Pact', 'y2Moon'] as const satisfies readonly StepId[];
 const SHUT = [...AFTER, ...VIGIL, ...INQUIRY] as const;
 
 /** Steps that remind the player of Arawa's key, low on the screen. */
@@ -152,12 +161,14 @@ export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
   'y2Reveal',
   'y2Vigil',
   'y2Inquiry',
+  'y2Stone',
 ]);
 
 export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y2Reunion: { beats: FRIENDS },
   y2Feast: { beats: FEAST },
   y2Inquiry: { beats: PLACES },
+  y2Return: { beats: AGAIN },
 };
 
 /** Before the creatures leave: those of the garden sleep badly (docs/year-2.md). */
@@ -171,7 +182,14 @@ export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
 ]);
 
 /** The rice fields are open: their gate stands across the way at any other step (docs/year-2.md). */
-export const FIELDS_OPEN: readonly StepId[] = [...FIELDS, 'y2Eve', ...MOON, ...SHUT, ...MARCHING];
+export const FIELDS_OPEN: readonly StepId[] = [
+  ...FIELDS,
+  'y2Eve',
+  ...MOON,
+  ...SHUT,
+  ...MARCHING,
+  ...BACK,
+];
 
 export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
   { npc: 'rival', sheet: 'ren', steps: ['y2Inquiry'], dialogue: 'y2RenWith' },
@@ -181,7 +199,7 @@ export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
   {
     npc: 'rival',
     sheet: 'ren',
-    steps: ['y2Watch'],
+    steps: HEARTHSIDE,
     dialogue: { soothed: 'y2RenWatchSoothed', repelled: 'y2RenWatchRepelled' },
   },
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
@@ -231,16 +249,16 @@ export const YEAR_2_DECOR: readonly DecorDef[] = [
   // The old hearth: cold ash, and those who came to sleep by it.
   {
     zone: 'hearth',
-    steps: ALL.filter((step) => step !== 'y2Watch'),
+    steps: ALL.filter((step) => !HEARTHSIDE.some((s) => s === step)),
     props: [['oldHearth', 13, 9]],
   },
   { zone: 'hearth', steps: ['y2March', 'y2Wolf'], props: SLEEPERS },
   // The wolf soothed, Ren lights a fire and they sleep on; repelled, they have gone down already.
-  { zone: 'hearth', steps: ['y2Watch'], props: [['oldHearthLit', 13, 9]] },
-  { zone: 'hearth', steps: ['y2Watch'], ending: 'soothed', props: SLEEPERS },
+  { zone: 'hearth', steps: HEARTHSIDE, props: [['oldHearthLit', 13, 9]] },
+  { zone: 'hearth', steps: HEARTHSIDE, ending: 'soothed', props: SLEEPERS },
   {
     zone: 'hearth',
-    steps: ['y2Watch'],
+    steps: HEARTHSIDE,
     ending: 'repelled',
     props: [
       ['ofudaStake', 9, 14],
@@ -493,12 +511,37 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     zone: 'hearth',
     npc: 'okuroRests',
     point: 'hearth-rest',
-    steps: ['y2Watch'],
+    steps: HEARTHSIDE,
     ending: 'soothed',
     sheet: 'okuroSit',
     facing: 'left',
     dialogue: 'y2OkuroRests',
   },
+  // The morning: Mio, and hers beside her or in her sleeve.
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    point: 'gate-mio',
+    steps: BACK,
+    sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+    facing: 'up',
+    dialogue: { beat: 'y2MioTame', yes: 'y2MioSettled', no: 'y2MioSettledBound' },
+  },
+  {
+    zone: 'outdoor',
+    npc: 'mioHayute',
+    point: 'gate-nao',
+    steps: BACK,
+    after: 'y2MioBind',
+    sheet: 'hayute',
+    facing: 'right',
+    dialogue: 'y2MioHayuteBack',
+  },
+];
+
+/** Would the player do the same again? Neither answer is kept. */
+const MIO_AGAIN: readonly Exchange[] = [
+  { ask: 'y2MioWouldYou', replies: [{ say: 'y2MioWouldYou1' }, { say: 'y2MioWouldYou2' }] },
 ];
 
 /** « Alors, on fait comment ? » The player's answer is what she does, and her Hayute keeps it all year. */
@@ -525,6 +568,50 @@ const MIO_ADVICE: readonly Exchange[] = [
 ];
 
 export const YEAR_2_LINES: readonly LineDef[] = [
+  // The morning after the wolf, by how it went: each once, then what they say from then on.
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    steps: ['y2Return'],
+    until: 'y2MioAgain',
+    beat: 'y2MioAgain',
+    dialogue: { soothed: 'y2MioAgainSoothed', repelled: 'y2MioAgainRepelled' },
+    chat: MIO_AGAIN,
+  },
+  {
+    zone: 'outdoor',
+    npc: 'rival',
+    steps: ['y2Return'],
+    until: 'y2RenAgain',
+    beat: 'y2RenAgain',
+    dialogue: { soothed: 'y2RenAgainSoothed', repelled: 'y2RenAgainRepelled' },
+  },
+  { zone: 'outdoor', npc: 'rival', steps: BACK, dialogue: 'y2RenAsks' },
+  {
+    zone: 'classroom',
+    npc: 'yuki',
+    steps: ['y2Return'],
+    until: 'y2YukiThree',
+    beat: 'y2YukiThree',
+    dialogue: 'y2YukiCopies',
+  },
+  { zone: 'classroom', npc: 'yuki', steps: BACK, dialogue: 'y2YukiSearches' },
+  { zone: 'classroom', npc: 'kiku', steps: BACK, dialogue: 'y2KikuStone' },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: BACK,
+    dialogue: { soothed: 'y2SenseiClosedSoothed', repelled: 'y2SenseiClosedRepelled' },
+  },
+  {
+    zone: 'outdoor',
+    npc: 'keeper',
+    steps: BACK,
+    dialogue: { soothed: 'y2TomoSoothed', repelled: 'y2TomoRepelled' },
+  },
+  { zone: 'house', npc: 'nao', steps: BACK, dialogue: 'y2NaoSoup' },
+  { zone: 'hall', npc: 'sora', steps: BACK, dialogue: 'y2SoraQuiet' },
+  { zone: 'hall', npc: 'ume', steps: BACK, dialogue: 'y2UmeBack' },
   { zone: 'outdoor', npc: 'sensei', steps: LESSON, dialogue: 'y2SenseiLesson' },
   { zone: 'fields', npc: 'mio', steps: ['y2Advice'], dialogue: 'y2MioWatched', chat: MIO_ADVICE },
   {
@@ -547,7 +634,7 @@ export const YEAR_2_LINES: readonly LineDef[] = [
     beat: 'y2Counted',
   },
   { zone: 'outdoor', npc: 'rival', steps: ['y2Morning', 'y2Dusk'], dialogue: 'y2RenAfter' },
-  { zone: 'outdoor', npc: 'rival', steps: ['y2Pact', 'y2Soon'], dialogue: 'y2RenPact' },
+  { zone: 'outdoor', npc: 'rival', steps: ['y2Pact'], dialogue: 'y2RenPact' },
   { zone: 'outdoor', npc: 'rival', steps: ['y2Moon'], dialogue: 'y2RenMoon' },
   { zone: 'house', npc: 'nao', steps: ['y2Pact'], dialogue: 'y2NaoLead' },
   { zone: 'classroom', npc: 'yuki', steps: ['y2Pact'], dialogue: 'y2YukiLead' },
@@ -795,9 +882,26 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
   },
   {
     zone: 'hearth',
-    steps: ['y2Watch'],
+    steps: ['y2Stone'],
     beat: 'y2Settling',
     dialogue: { soothed: 'y2SettleSoothed', repelled: 'y2SettleRepelled' },
+  },
+  // The fragment of the year (docs/year-2.md, step 9).
+  {
+    zone: 'hearth',
+    steps: ['y2Stone'],
+    beat: 'y2StoneRead',
+    dialogue: 'y2StoneInk',
+    revealed: 'stone',
+    then: 'y2RenFigures',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y2Return'],
+    beat: 'y2FileBack',
+    dialogue: { soothed: 'y2BackSoothed', repelled: 'y2BackRepelled' },
+    returns: 'soothed',
+    then: 'y2Council',
   },
 ];
 
@@ -859,7 +963,11 @@ export const YEAR_2_SKIPS = {
     hour: 22.5,
     to: { zone: 'outdoor', spawn: 'player' },
   },
-  y2Watch: { lines: ['story.skip.dawn'], hour: 8 },
+  y2Watch: {
+    lines: ['story.skip.dawn'],
+    hour: 7,
+    to: { zone: 'outdoor', spawn: 'player' },
+  },
 } as const satisfies Record<string, TimeSkip>;
 
 export const YEAR_2_SPOTS: readonly SpotDef[] = [
@@ -929,9 +1037,17 @@ export const YEAR_2_SPOTS: readonly SpotDef[] = [
   {
     zone: 'hearth',
     area: 'hearth-fire',
-    steps: ['y2March', 'y2Wolf'],
+    steps: ['y2March', 'y2Wolf', 'y2Stone'],
     dialogue: 'y2HearthCold',
   },
+  {
+    zone: 'hearth',
+    area: 'hearth-stone',
+    steps: ['y2March', 'y2Wolf', 'y2Stone'],
+    dialogue: 'y2StoneCut',
+  },
+  { zone: 'hearth', area: 'hearth-stone', steps: ['y2Watch'], dialogue: 'y2StoneInk' },
+  { zone: 'hearth', area: 'hearth-figures', steps: MARCHING, dialogue: 'y2Figures' },
   {
     zone: PATH_GATE.zone,
     area: PATH_GATE.area,

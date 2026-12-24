@@ -68,7 +68,7 @@ export function storyDuelOf(duel: DuelId | null, progress: Progress): StoryDuel 
 }
 
 /** How the last climax ended, or null before any. */
-const endingNow = (progress: Progress): StoryEnding | null =>
+export const endingNow = (progress: Progress): StoryEnding | null =>
   // The last one lived: a year remembers the one before until its own.
   Array.from({ length: progress.year }, (_, i) => progress.year - i)
     .flatMap((year) => climaxesOf(year))

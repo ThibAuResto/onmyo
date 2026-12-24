@@ -498,6 +498,8 @@ export interface SceneDef {
   readonly chat?: readonly Exchange[];
   /** First, heavy steps: the wolf comes up behind them, on the old path (data/march.ts). */
   readonly wolf?: true;
+  /** They come back by the same way, if the last climax ended so: nobody leads them. */
+  readonly returns?: StoryEnding;
   /** The last of the file goes by once it is said (data/march.ts). */
   readonly passes?: true;
   /** Who walks off once it is said, through which points. */

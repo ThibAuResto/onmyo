@@ -14,6 +14,12 @@ export const MARCH = {
       { x: 22, y: 12 },
       { x: -2, y: 12 },
     ],
+    /** Home again in the morning, between those who wait for them. */
+    back: [
+      { x: -2, y: 13 },
+      { x: 22, y: 13 },
+      { x: 22, y: 19 },
+    ],
     speed: 3.2,
     everyMs: 520,
   },

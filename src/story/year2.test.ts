@@ -182,11 +182,29 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       expect(there()).toEqual(['okuro']);
       expect(sleepers()).toBeGreaterThan(0);
       progress.endClimax('year2', ending);
-      expect(stepOf(progress)).toBe('y2Watch');
+      expect(stepOf(progress)).toBe('y2Stone');
       // Year 1's ending no longer has a say.
       expect(there()).toEqual(ending === 'soothed' ? ['okuroRests'] : []);
       expect(sleepers() > 0).toBe(ending === 'soothed');
+      // Arawa draws the ink out of the stone (#303).
+      expect(tracesIn('hearth', progress).filter((t) => t.name === 'stone')).toHaveLength(6);
+      expect(sceneIn('hearth', progress, 'reveal')?.beat).toBe('y2StoneRead');
+      progress.live('y2StoneRead');
+      expect(stepOf(progress)).toBe('y2Watch');
       progress.live('y2Dawn');
+      expect(stepOf(progress)).toBe('y2Return');
+      const told = ending === 'soothed' ? 'Soothed' : 'Repelled';
+      for (const [zone, npc, words, beat] of [
+        ['outdoor', 'mio', `y2MioAgain${told}`, 'y2MioAgain'],
+        ['outdoor', 'rival', `y2RenAgain${told}`, 'y2RenAgain'],
+        ['classroom', 'yuki', 'y2YukiCopies', 'y2YukiThree'],
+      ] as const) {
+        expect(lineOf(zone, npc, progress)).toBe(words);
+        expect(tellingOf(zone, npc, progress)?.beat).toBe(beat);
+        progress.live(beat);
+      }
+      expect(lineOf('outdoor', 'sensei', progress)).toBe(`y2SenseiClosed${told}`);
+      expect(lineOf('outdoor', 'keeper', progress)).toBe(`y2Tomo${told}`);
       expect(stepOf(progress)).toBe('y2Soon');
     }
   });

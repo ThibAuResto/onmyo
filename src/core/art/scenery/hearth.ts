@@ -238,3 +238,35 @@ export function ofudaStake(): Bitmap {
   });
   return f.outline().image;
 }
+
+/** Three small figures of stone, all turned the same way: a fox, a kappa, a spirit of the bamboo. */
+export function threeFigures(): Bitmap {
+  const f = new Figure(84, 48, INK);
+  f.part(ROCK, [poly([2, 47], [4, 40], [80, 40], [82, 47])], { light: 1, shade: 2 });
+  // The fox sits, its muzzle to the right.
+  f.part(ROCK, [limb([9, 36], 2.6, [5, 26], 3)], { light: 1, shade: 1 });
+  f.part(ROCK, [poly([9, 41], [12, 23], [21, 22], [24, 41])], { light: 1, shade: 3 });
+  f.part(
+    ROCK,
+    [poly([12, 18], [13, 7], [17, 12], [20, 7], [23, 15], [30, 19], [22, 24], [14, 23])],
+    {
+      light: 1,
+      shade: 2,
+    },
+  );
+  f.dots(INK, [22, 16], [23, 16], [29, 18]);
+  // The kappa: its shell behind, the dish on its head.
+  f.part(ROCK, [oval(37, 31, 7, 9)], { light: 1, shade: 3 });
+  f.part(ROCK, [poly([37, 41], [39, 24], [48, 24], [50, 41])], { light: 1, shade: 3 });
+  f.part(ROCK, [oval(44, 18, 7.4, 7)], { light: 1, shade: 2 });
+  f.part(ROCK, [poly([49, 18], [56, 20], [49, 23])], { light: 1, shade: 1 });
+  f.part(ramp(P.stone[2], P.stone[3], P.paving[3]), [oval(43, 11, 7, 2.6)], { shade: 1 });
+  f.dots(INK, [47, 16], [48, 16]);
+  // The spirit of the bamboo: a round cap, a leaf.
+  f.part(ROCK, [poly([62, 41], [64, 26], [73, 26], [75, 41])], { light: 1, shade: 3 });
+  f.part(ROCK, [oval(69, 20, 7, 7)], { light: 1, shade: 2 });
+  f.part(ROCK, [poly([66, 14], [62, 3], [72, 8], [72, 14])], { light: 1, shade: 2 });
+  f.dots(INK, [73, 19], [74, 19]);
+  f.part(MOSS, [oval(20, 42, 9, 3), oval(60, 43, 8, 2.6)], { light: 1, shade: 1, line: false });
+  return f.outline().image;
+}
