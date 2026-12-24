@@ -15,7 +15,7 @@ import { DUEL_IDS, DUELS } from '../../../data/duels';
 import { BED, CAST, SPOTS } from '../../../data/story';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS } from '../../../data/exams';
-import { HOUSE_IDS, shikiOf } from '../../../data/houses';
+import { HOUSE_IDS } from '../../../data/houses';
 import {
   doorAt,
   inArea,
@@ -516,10 +516,10 @@ describe('the shrine, where the ceremony takes place', () => {
     }
   });
 
-  it('draws each guardian with its own species, the young it hands over', () => {
+  it('draws each guardian grown up, with room for the young it hands over', () => {
     for (const house of HOUSE_IDS) {
       const guardian = npcs.find((npc) => npc.name === CEREMONY.guardians[house].npc);
-      expect(guardian?.sheet, house).toBe(SPECIES[shikiOf(house)].sheet);
+      expect(guardian?.sheet, house).toBe(CEREMONY.guardians[house].sheet);
       // Its young comes out one tile below it, where the player stands to talk.
       if (guardian !== undefined) {
         expect(isBlocked(guardian.tile.x, guardian.tile.y + 1), house).toBe(false);

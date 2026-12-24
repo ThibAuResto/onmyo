@@ -108,7 +108,18 @@ export class Figure {
    */
   part(colors: Ramp, shapes: readonly Shape[], lighting: Lighting = {}): this {
     const { light = 1, shade = 2, line = true } = lighting;
-    const covers = (x: number, y: number): boolean => this.covered(shapes, x, y);
+    // Each pixel is asked once, its neighbours read the answer: shapes cost far more than a lookup.
+    const { width, height } = this;
+    const mask = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) mask[y * width + x] = this.covered(shapes, x, y) ? 1 : 0;
+    }
+    // Past the frame, a shape goes on as it is at the edge.
+    const covers = (x: number, y: number): boolean => {
+      const inX = Math.max(0, Math.min(width - 1, x));
+      const inY = Math.max(0, Math.min(height - 1, y));
+      return mask[inY * width + inX] === 1;
+    };
     const [dark, shaded, body, bright] = tones(colors);
     const lines: Point[] = [];
     const fill: [number, number, Rgb][] = [];
@@ -133,6 +144,22 @@ export class Figure {
     for (const [x, y] of lines) this.set(x, y, dark);
     for (const [x, y, color] of fill) this.set(x, y, color);
     return this;
+  }
+
+  /**
+   * A round part, shaded as a ball lit from the top left: `colors` as for
+   * `part`, in bands from the shaded side to the light. For bodies and heads
+   * too large for a rim of light to round them.
+   */
+  orb(colors: Ramp, cx: number, cy: number, rx: number, ry: number, turn = 0): this {
+    const shape = oval(cx, cy, rx, ry, turn);
+    this.part(colors, [shape], { light: 0, shade: 0 });
+    const [, shaded, body, bright] = tones(colors);
+    const lit = oval(cx - rx * 0.16, cy - ry * 0.2, rx * 0.86, ry * 0.82, turn);
+    const high = oval(cx - rx * 0.36, cy - ry * 0.44, rx * 0.46, ry * 0.36, turn);
+    this.tint(shaded, both(shape, not(lit)));
+    this.tint(body, both(shape, lit, not(high)));
+    return this.tint(bright, both(shape, high));
   }
 
   /** One flat colour over what is already drawn: shadows, patterns, marks. */

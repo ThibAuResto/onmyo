@@ -72,13 +72,6 @@ export class ShrineCeremony {
     for (const [name, tint] of Object.entries(CEREMONY.tints)) {
       stage.npc(name)?.sprite.setTint(tint);
     }
-    // The guardians are adults: twice their young's size, standing on their tile.
-    for (const house of HOUSE_IDS) {
-      stage
-        .npc(CEREMONY.guardians[house].npc)
-        ?.sprite.setScale(CEREMONY.guardianScale)
-        .setOrigin(0.5, 0.75);
-    }
   }
 
   /** The priest welcomes the new students at the torii. */

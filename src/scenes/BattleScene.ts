@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { isSheetKey, SHEETS, sheetSize } from '../../data/characters';
+import { fighterArt } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
 import { CLIMAXES, type ClimaxId } from '../../data/climax';
 import { DUELS, type DuelId } from '../../data/duels';
@@ -84,15 +84,7 @@ import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { drawArena } from './arena';
 import { showText } from './pixelText';
-import {
-  BASE,
-  fitUiCamera,
-  fitWorldCamera,
-  layoutOf,
-  onScreenResize,
-  snapToArt,
-  TILE,
-} from './screen';
+import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
 import {
   centred,
   cssColor,
@@ -148,11 +140,9 @@ export interface BattleEnd {
   readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | StoryEnding;
 }
 
-/** Creatures drawn 3× their sheet size: a whole number keeps pixels square. */
-const CREATURE_SCALE = 3;
-const LARGE_SCALE = 2;
-const CREATURE_SIZE = TILE * CREATURE_SCALE;
-/** Down (facing us) and up (its back to us) columns of a Ninja Adventure sheet. */
+/** The room a creature takes, in world px. A larger one rises over it, from the same ground. */
+const CREATURE_SIZE = 96;
+/** The two frames of a fighter's drawing: facing us, and its back to us. */
 const FRAME_FRONT = 0;
 const FRAME_BACK = 1;
 /** Fade in from black when the fight opens, and out to black when it ends, in ms. */
@@ -333,10 +323,9 @@ export class BattleScene extends Phaser.Scene {
   preload(): void {
     preloadWashi(this);
     for (const id of [...this.teamIds, ...this.foes]) {
-      const sheet = SPECIES[id].sheet;
-      if (!this.textures.exists(sheet)) {
-        const size = sheetSize(sheet);
-        this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: size, frameHeight: size });
+      const { key, url, size } = fighterArt(SPECIES[id].sheet);
+      if (!this.textures.exists(key)) {
+        this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
     }
   }
@@ -774,9 +763,10 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.playerSprite);
     this.shakes.get(this.playerSprite)?.tween.stop();
     this.shakes.delete(this.playerSprite);
-    this.playerSprite
-      .setTexture(out.species.sheet, FRAME_BACK)
-      .setPosition(this.homes.player.x, this.homes.player.y);
+    this.dress(this.playerSprite, out, FRAME_BACK).setPosition(
+      this.homes.player.x,
+      this.homes.player.y,
+    );
     this.tweens.add({ targets: this.playerSprite, alpha: { from: 0, to: 1 }, duration: 300 });
     this.buildEntries();
     return out.species.name;
@@ -983,7 +973,7 @@ export class BattleScene extends Phaser.Scene {
   private sendNext(duel: DuelId): void {
     const next = this.battle.nextFoe();
     this.shownHp.foe = next.hp;
-    this.foeSprite.setTexture(next.species.sheet, FRAME_FRONT);
+    this.dress(this.foeSprite, next, FRAME_FRONT);
     // Stops a hit's shake too, wherever it is: the newcomer stands on its own spot.
     this.tweens.killTweensOf(this.foeSprite);
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
@@ -1485,13 +1475,18 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private creature(fighter: Fighter, frameIndex: number): Phaser.GameObjects.Sprite {
-    const { sheet } = fighter.species;
-    const sprite = this.add.sprite(0, 0, sheet, frameIndex);
-    const size = isSheetKey(sheet) ? sheetSize(sheet) : TILE;
-    if (size === TILE) return sprite.setScale(CREATURE_SCALE);
-    // A large one is drawn 2×, with its feet where the others have theirs.
-    const height = size * LARGE_SCALE;
-    return sprite.setScale(LARGE_SCALE).setOrigin(0.5, 1 - CREATURE_SIZE / 2 / height);
+    const sprite = this.add.sprite(0, 0, fighterArt(fighter.species.sheet).key);
+    return this.dress(sprite, fighter, frameIndex);
+  }
+
+  /** Puts a fighter's drawing on a sprite, its feet where every fighter has theirs. */
+  private dress(
+    sprite: Phaser.GameObjects.Sprite,
+    fighter: Fighter,
+    frameIndex: number,
+  ): Phaser.GameObjects.Sprite {
+    const { key, size } = fighterArt(fighter.species.sheet);
+    return sprite.setTexture(key, frameIndex).setOrigin(0.5, 1 - CREATURE_SIZE / 2 / size);
   }
 
   /** An interface text, kept sharp on resize. */

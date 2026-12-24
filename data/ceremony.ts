@@ -67,18 +67,27 @@ export const CEREMONY = {
   /** The area where the player draws the paper, at the end of the path. */
   omikuji: 'omikuji',
   priest: { npc: 'priest', welcome: 'priestWelcome', advice: 'priestAdvice' },
-  /** Each house's guardian NPC, and what it says when the player comes to it. */
+  /** Each house's guardian NPC and its sheet, and what it says when the player comes to it. */
   guardians: {
-    ardemont: { npc: 'guardian-ardemont', join: 'joinArdemont', handover: 'handoverArdemont' },
-    sagemer: { npc: 'guardian-sagemer', join: 'joinSagemer', handover: 'handoverSagemer' },
+    ardemont: {
+      npc: 'guardian-ardemont',
+      sheet: 'guardianAobi',
+      join: 'joinArdemont',
+      handover: 'handoverArdemont',
+    },
+    sagemer: {
+      npc: 'guardian-sagemer',
+      sheet: 'guardianKawaro',
+      join: 'joinSagemer',
+      handover: 'handoverSagemer',
+    },
     sylvegarde: {
       npc: 'guardian-sylvegarde',
+      sheet: 'guardianTakoro',
       join: 'joinSylvegarde',
       handover: 'handoverSylvegarde',
     },
   },
-  /** Guardians are adults: drawn twice the size of their young (provisional, §9.1). */
-  guardianScale: 2,
   /** Index of « join » among a guardian's choices; the other is « not yet ». */
   joinChoice: 0,
   /**
@@ -113,8 +122,10 @@ export const CEREMONY = {
   acts: readonly ActDef[];
   omikuji: string;
   priest: { npc: string; welcome: DialogueId; advice: DialogueId };
-  guardians: Record<HouseId, { npc: string; join: DialogueId; handover: DialogueId }>;
-  guardianScale: number;
+  guardians: Record<
+    HouseId,
+    { npc: string; sheet: SheetKey; join: DialogueId; handover: DialogueId }
+  >;
   joinChoice: number;
   rival: {
     sheet: SheetKey;

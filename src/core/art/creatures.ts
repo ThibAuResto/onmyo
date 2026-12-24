@@ -4,7 +4,7 @@
  * right), a row by step of the walk.
  */
 import { ART_PALETTE as P } from '../../../data/palette';
-import { blit, createBitmap, crop, parseHex, resizeNearest, type Bitmap } from './pixels';
+import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { ramp, Sculpt } from './sculpt';
 
 export const FACINGS = ['down', 'up', 'left', 'right'] as const;
@@ -539,27 +539,4 @@ export function creatureSheet(id: DrawnCreature): Bitmap {
     }
   });
   return sheet;
-}
-
-/** Those who speak: their heads, close up, in the dialogues. */
-const HEADS = {
-  aobi: { x: 6, y: 5 },
-  kawaro: { x: 6, y: 4 },
-  takoro: { x: 6, y: 6 },
-} as const satisfies Partial<Record<DrawnCreature, { x: number; y: number }>>;
-export const PORTRAYED = Object.keys(HEADS) as (keyof typeof HEADS)[];
-/** Half a portrait's side: it is drawn at twice the sheet's size. */
-const HEAD = 19;
-
-/** A creature's portrait: its head as it faces us, on night blue. */
-export function creaturePortrait(id: keyof typeof HEADS): Bitmap {
-  const { x, y } = HEADS[id];
-  const s = new Sculpt(32, INK);
-  CREATURES[id].paint(s, 'down', 0);
-  const head = crop(s.image, { x, y, width: HEAD, height: HEAD });
-  const night = parseHex(P.indigo[0]);
-  for (let i = 0; i < head.data.length; i += 4) {
-    if ((head.data[i + 3] ?? 0) === 0) head.data.set([...night, 255], i);
-  }
-  return resizeNearest(head, 2 * HEAD, 2 * HEAD);
 }

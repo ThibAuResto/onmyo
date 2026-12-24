@@ -26,7 +26,7 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun run build` : typecheck + build Vite dans `dist/`
   - `bun run assets:ninja` : copie les fichiers utiles du pack Ninja Adventure (`assets-src/`, hors git) vers `public/assets/ninja/`
   - `bun run tiles:gen` : dessine les tiles en code (`src/core/art/tiles.ts`) dans `public/assets/gen/tileset-code.png` et pose le carré de `data/maps/codePatch.ts` dans `outdoor.tmj`. Il tient aussi à jour l'entrée du tileset dans `shrine.tmj`, qui en utilise les lanternes. À relancer après toute modif de ces fichiers : les tests échouent sinon.
-  - `bun run creatures:gen` : dessine en code les créatures de l'année 1 (`src/core/art/creatures.ts`), et leurs portraits dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
+  - `bun run creatures:gen` : dessine en code les créatures de l'année 1 (`src/core/art/creatures.ts`), leurs dessins de combat et les gardiens (`src/core/art/fighters.ts`), et leurs portraits dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
   - `bun run people:gen` : dessine en code le joueur, les PNJ et leurs portraits (`src/core/art/people.ts`, décrits dans `data/people.ts`) dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
   - `bun run music:gen` : joue en code les morceaux provisoires (`data/music/scores.ts`, synthé `src/core/audio/synth.ts`) dans `public/assets/gen/music/` et écrit leurs points de boucle dans `data/music/generated.json`. À relancer après toute modif de ces fichiers : les tests échouent sinon. Demande ffmpeg
   - `bun run fonts:subset` : coupe les polices washi (`assets-src/fonts/`, hors git, téléchargées depuis Google Fonts) en sous-ensembles woff2 dans `public/assets/fonts/` et écrit leurs largeurs de glyphe dans `data/fonts/metrics.json` (ADR 0009). À relancer après tout nouveau caractère dans les textes ou nouveau kanji de type : les tests échouent sinon. Demande fontTools (`pyftsubset`) et brotli
@@ -97,7 +97,7 @@ Concrètement :
 
 ## Règles du projet (non négociables)
 - **Propriété intellectuelle** : rien de Harry Potter ni de Pokémon (noms, sprites, formules, créatures, sons). Voir GAME_DESIGN.md §2.
-- **Art dessiné en code** (ADR 0011) : ni graphiste, ni pack. On dessine depuis des descriptions et `data/palette.ts`, et on regarde le résultat dans le jeu avant de livrer.
+- **Art dessiné en code** (ADR 0011) : ni graphiste, ni pack. **Fantasy japonaise** partout, version école de sorciers : toits de tuiles, torii, shōji, tatamis, lanternes de papier, ofuda. On dessine depuis des descriptions et `data/palette.ts`, et on regarde le résultat dans le jeu avant de livrer.
 - **Licences d'art** : les sprites d'un pack ne servent **jamais** d'entrée à une IA générative. Seuls notre palette et des descriptions textuelles. Ne télécharge aucun pack.
 - **Données séparées du moteur** : créatures, attaques, types, cartes, dialogues et années sont des données (JSON ou TS typé), pas du code.
 - **i18n** : aucun texte joueur en dur dans le code. FR et EN, bascule en direct.
