@@ -105,12 +105,8 @@ export const STEPS = [
 export type StepId = (typeof STEPS)[number]['id'];
 
 /** The steps played at night whatever the clock says, by lantern: outdoors only. */
-export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>([
-  'investigate',
-  'rival',
-  'climax',
-  'fragment',
-]);
+const NIGHTS = ['investigate', 'rival', 'climax', 'fragment'] as const satisfies readonly StepId[];
+export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>(NIGHTS);
 export const NIGHT_HOUR = 22;
 
 /**
@@ -149,6 +145,8 @@ export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as 
 
 /** What is said, or what is said by how the climax ended: soothed or repelled (data/climax.ts). */
 export type Told = DialogueId | Readonly<Record<StoryEnding, DialogueId>>;
+
+const REN_AFTER: Told = { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' };
 
 /** Someone who stands elsewhere than usual, or only then: at a point of the zone's `story` layer. */
 export interface CastDef {
@@ -226,68 +224,32 @@ export const CAST: readonly CastDef[] = [
     backAfter: true,
     sheet: RIVAL.sheet,
     facing: 'right',
-    dialogue: { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' },
+    dialogue: REN_AFTER,
   },
   // The party.
-  {
-    zone: 'outdoor',
-    npc: 'rival',
-    point: 'party-rival',
+  ...(
+    [
+      ['rival', RIVAL.sheet, 'down', 'renParty'],
+      ['yuki', 'yuki', 'down', 'yukiParty'],
+      ['nao', 'nao', 'left', 'naoParty'],
+      ['sora', 'sora', 'left', 'soraParty'],
+      ['ume', 'ume', 'left', 'umeParty'],
+      ['kiku', 'kiku', 'up', 'kikuParty'],
+    ] as const
+  ).map(([npc, sheet, facing, dialogue]) => ({
+    zone: PARTY.zone,
+    npc,
+    point: `party-${npc}`,
     steps: PARTY.steps,
-    sheet: RIVAL.sheet,
-    facing: 'down',
-    dialogue: 'renParty',
-  },
-  {
-    zone: 'outdoor',
-    npc: 'yuki',
-    point: 'party-yuki',
-    steps: PARTY.steps,
-    sheet: 'yuki',
-    facing: 'down',
-    dialogue: 'yukiParty',
-  },
-  {
-    zone: 'outdoor',
-    npc: 'nao',
-    point: 'party-nao',
-    steps: PARTY.steps,
-    sheet: 'nao',
-    facing: 'left',
-    dialogue: 'naoParty',
-  },
-  {
-    zone: 'outdoor',
-    npc: 'sora',
-    point: 'party-sora',
-    steps: PARTY.steps,
-    sheet: 'sora',
-    facing: 'left',
-    dialogue: 'soraParty',
-  },
-  {
-    zone: 'outdoor',
-    npc: 'ume',
-    point: 'party-ume',
-    steps: PARTY.steps,
-    sheet: 'ume',
-    facing: 'left',
-    dialogue: 'umeParty',
-  },
-  {
-    zone: 'outdoor',
-    npc: 'kiku',
-    point: 'party-kiku',
-    steps: PARTY.steps,
-    sheet: 'kiku',
-    facing: 'up',
-    dialogue: 'kikuParty',
-  },
+    sheet,
+    facing,
+    dialogue,
+  })),
 ];
 
 /** Who else has left their usual place meanwhile. */
 export const ABSENT: readonly { zone: ZoneKey; npc: string; steps: readonly StepId[] }[] = [
-  { zone: 'classroom', npc: 'kiku', steps: ['investigate', 'rival', 'climax', 'fragment'] },
+  { zone: 'classroom', npc: 'kiku', steps: NIGHTS },
   { zone: 'classroom', npc: 'yuki', steps: ['climax', 'fragment'] },
 ];
 
@@ -310,7 +272,7 @@ export const LINES: readonly {
   {
     zone: 'outdoor',
     npc: 'sensei',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'senseiNight',
   },
   { zone: 'house', npc: 'nao', steps: ['investigate', 'rival'], dialogue: 'naoNight' },
@@ -320,13 +282,13 @@ export const LINES: readonly {
   {
     zone: 'house',
     npc: 'caretaker',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'caretakerNight',
   },
   {
     zone: 'hall',
     npc: 'sora',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'soraNight',
   },
   { zone: 'hall', npc: 'sora', steps: ['species', 'exam'], dialogue: 'soraAfter' },
@@ -335,13 +297,13 @@ export const LINES: readonly {
   {
     zone: 'hall',
     npc: 'ume',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'umeNight',
   },
   {
     zone: 'outdoor',
     npc: 'keeper',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'keeperNight',
   },
   // The party; once the moon is veiled, the friends feel it and the others look up.
@@ -395,7 +357,7 @@ export const SCENES: readonly {
     zone: 'outdoor',
     steps: ['species', 'exam'],
     beat: 'renAfter',
-    dialogue: { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' },
+    dialogue: REN_AFTER,
     area: 'dormitory-front',
     leaves: { npc: 'rival', by: ['hall-front', 'hall-step'], speed: 6 },
   },
@@ -480,7 +442,7 @@ export const SPOTS: readonly SpotDef[] = [
   {
     zone: 'hall',
     area: 'sealed-door',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'doorNight',
   },
   {
