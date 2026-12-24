@@ -23,7 +23,7 @@ Modèle :
 | [0003](0003-hosting-cloudflare-pages.md) | Hébergement Cloudflare Pages (une URL par environnement), déployé par GitHub Actions |
 | [0004](0004-i18n-i18next.md) | Traductions avec i18next, derrière un `Translator` à nous |
 | [0005](0005-native-canvas-world-and-ui-zoom.md) | Canvas natif : le monde et l'interface ont chacun leur zoom (remplace la base 320×180 de 0002 ; police remplacée par 0009) |
-| [0006](0006-own-frame-limiter.md) | Notre limiteur de fps (`FrameLimiter`) à la place de celui de Phaser 4.2.1 |
+| [0006](0006-own-frame-limiter.md) | Notre limiteur de fps (`FrameLimiter`) à la place de celui de Phaser |
 | [0007](0007-sfx-jsfxr-runtime.md) | Bruitages synthétisés dans le navigateur avec jsfxr, joués comme dans megastructure |
 | [0008](0008-ci-security.md) | Sécurité de la CI : Dependabot et Trivy (dépôt privé, sans SARIF ni CodeQL) |
 | [0009](0009-ui-drawn-in-phaser.md) | Interface dessinée dans Phaser (Text, Graphics), polices en sous-ensemble woff2 ; à l'essai, repli HTML/CSS |

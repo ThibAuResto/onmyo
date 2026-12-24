@@ -69,9 +69,19 @@ describe('the game sound effects', () => {
   });
 });
 
+/** Noise is drawn at random: one draw swings by 1 dB, the mean of this many does not. */
+const DRAWS = 40;
+
 /** How loud a sound reaches the player: its loudest 50 ms, mixed, in dB under full scale. */
 function loudness(id: SfxId, volume = 1): number {
   const def: SfxDef = SFX[id];
+  const energy = Array.from({ length: DRAWS }, () => loudestEnergy(def));
+  const mean = energy.reduce((sum, e) => sum + e, 0) / DRAWS;
+  return 10 * Math.log10(mean) + 20 * Math.log10(SFX_MIX[def.family] * volume);
+}
+
+/** The energy of the loudest 50 ms of one draw of a sound. */
+function loudestEnergy(def: SfxDef): number {
   const { samples, sampleRate } = renderSfx(def.settings);
   const size = Math.min(samples.length, Math.round(sampleRate * 0.05));
   let loudest = 0;
@@ -79,7 +89,7 @@ function loudness(id: SfxId, volume = 1): number {
     const window = samples.slice(from, from + size);
     loudest = Math.max(loudest, window.reduce((sum, s) => sum + s * s, 0) / size);
   }
-  return 10 * Math.log10(loudest) + 20 * Math.log10(SFX_MIX[def.family] * volume);
+  return loudest;
 }
 
 describe('the mix (#95)', () => {

@@ -17,25 +17,24 @@
     "art:clean": "bun scripts/clean-art.ts",
     "creatures:gen": "bun scripts/gen-creatures.ts",
     "tiles:gen": "bun scripts/gen-tiles.ts",
-    "music:gen": "bun scripts/gen-music.ts",
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },
   "dependencies": {
-    "i18next": "^27.2.2",
+    "i18next": "^27.2.16",
     "jsfxr": "1.4.1",
-    "phaser": "4.2.1"
+    "phaser": "4.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26",
-    "@vitest/coverage-v8": "^5.1.1",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0",
-    "typescript-eslint": "^8.73.0",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

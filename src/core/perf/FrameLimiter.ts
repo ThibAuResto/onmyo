@@ -7,8 +7,8 @@ const TOLERANCE_MS = 1;
 
 /**
  * Decides which browser frames the game steps on, to hold a frame rate limit
- * (GAME_DESIGN.md §10.3). Replaces Phaser 4.2.1's limiter, which counts the
- * time it carries over twice: the game ran up to 45 % too fast (#47).
+ * (GAME_DESIGN.md §10.3). Replaces Phaser's limiter: its strict threshold misses
+ * frames (#47), and before 4.3 it counted the time it carried over twice.
  *
  * Every millisecond of game time handed out is counted once, so the game
  * runs at real speed under any limit.

@@ -28,9 +28,9 @@ export type PatchableLoop = Pick<
   LoopInternals;
 
 /**
- * Swaps Phaser 4.2.1's `TimeStep.stepLimitFPS` for one driven by our
+ * Swaps Phaser 4.3.0's `TimeStep.stepLimitFPS` for one driven by our
  * `FrameLimiter` (#47, ADR 0006). Same bookkeeping as Phaser's, but the limit
- * holds within 1 fps and the game sees each millisecond once.
+ * holds within 1 fps on screens whose frames fall a hair short of it.
  *
  * Call right after `new Phaser.Game`. Throws if Phaser no longer has the
  * methods it replaces: after a Phaser update, check ADR 0006 again.
