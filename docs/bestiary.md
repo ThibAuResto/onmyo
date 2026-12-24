@@ -81,7 +81,7 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 - **Taille** : 64×64 ou plus.
 - **Nom et apparence** : plus tard.
 
-## Année 2 : les sauvages (proposés, #289)
+## Année 2 : les sauvages (validés, #289)
 
 Trois espèces de rang 2, dans les rizières ([`year-2.md`](year-2.md)). Comme en année 1, aucun type du triangle : aucun shiki ne gagne d'office. Deux d'entre elles font entrer le **cercle de l'âme** sur la carte.
 

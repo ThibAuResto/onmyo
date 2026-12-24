@@ -72,7 +72,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes
 - **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
 - **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
-- **L'année 2** (proposée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
+- **L'année 2** (validée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
@@ -230,7 +230,7 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 - **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (capture : §6).
 - **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
 - **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
-- **Année 2** (proposée, #289) : **Révéler** (*Arawa*) et **Soin** (*Itawari*), appris dans un même cours.
+- **Année 2** (validée, #289) : **Révéler** (*Arawa*) et **Soin** (*Itawari*), appris dans un même cours.
 - **Pistes** : Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
 
 ---

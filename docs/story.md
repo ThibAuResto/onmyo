@@ -123,7 +123,7 @@ Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au clim
 
 ## Année 2 (détaillée)
 
-Proposée le 2026-12-24 (#289), détail : [`year-2.md`](year-2.md). À l'automne, les créatures des élèves quittent l'école la nuit. On cherche un voleur ; le joueur et Ren, à deux, découvrent qu'elles partent seules, raccompagnées par un grand loup, **Okuro**, vers un hameau en ruine où elles dorment enfin. On fait confiance au loup (lumière) ou on le refoule (ténèbres). Le fragment y est gravé : les fondateurs étaient **trois**, chacun avec son compagnon, alors que l'école n'en cite qu'un.
+Validée le 2026-12-24 (#289), détail : [`year-2.md`](year-2.md). À l'automne, les créatures des élèves quittent l'école la nuit. On cherche un voleur ; le joueur et Ren, à deux, découvrent qu'elles partent seules, raccompagnées par un grand loup, **Okuro**, vers un hameau en ruine où elles dorment enfin. On fait confiance au loup (lumière) ou on le refoule (ténèbres). Le fragment y est gravé : les fondateurs étaient **trois**, chacun avec son compagnon, alors que l'école n'en cite qu'un.
 
 ## Années 3 à 7 (pistes)
 

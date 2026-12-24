@@ -1,6 +1,6 @@
 # Sorts et incantations
 
-> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 est proposée (#289) ; les années 3 à 7 sont des pistes.
+> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 est validée (#289) ; les années 3 à 7 sont des pistes.
 
 ## L'outil : le pinceau et l'ofuda
 
@@ -41,7 +41,7 @@ Deux sorts, et rien d'autre. Ils sont enseignés ensemble au premier cours.
 - **Pas de sort d'exploration** : l'enquête de nuit se fait à la lanterne (story.md, étape 5).
 - **Le yōkai égaré** (climax) : on l'**apaise** avec Apprivoiser, on le **refoule** avec Lier. Il n'est pas capturé, il repart ou il est renvoyé sous le sceau. Aucun sort neuf.
 
-## Année 2 (proposée, #289)
+## Année 2 (validée, #289)
 
 Deux sorts, enseignés ensemble par la professeure Kiku au jardin clos ([`year-2.md`](year-2.md), étape 3). Une même idée : écouter avant d'agir.
 

@@ -1,6 +1,6 @@
 # Année 2 : la lune des rizières
 
-> Proposée le 2026-12-24 (#289). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la deuxième année. Aucun code pour l'instant.
+> Validée le 2026-12-24 (#289). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la deuxième année. Aucun code pour l'instant.
 > Les textes entre guillemets donnent le ton, ils sont provisoires. Les noms nouveaux aussi.
 
 ## En une phrase
@@ -181,7 +181,7 @@ En année 1, le joueur a choisi une méthode. En année 2, il en voit l'effet, s
 **La morale** : le conseil donné à Mio pèse un peu, le sort du loup pèse comme celui de Kuromoya. Le reste (hypothèses, trébuchement, réponses sur le quai) ne compte pas.
 
 ## Ce que l'année demande au jeu
-À découper en issues quand l'histoire sera validée.
+À découper en issues avant de coder.
 
 - **Lieux** : les rizières (jour et nuit, la zone sauvage de l'année), le vieux chemin et le vieux foyer. L'école, le jardin et le port en couleurs d'automne, la cour et le sanctuaire sous la neige.
 - **Personnages à dessiner** : Mio.
