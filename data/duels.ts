@@ -10,6 +10,8 @@ import type { ZoneKey } from './maps/zones';
  * the save keeps it, and the challenger only talks afterwards.
  */
 export interface DuelDef {
+  /** The school year it is fought in. */
+  readonly year: number;
   /** Where the challenger stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
@@ -35,6 +37,7 @@ export interface DuelDef {
 /** Every duel, by id. Only the rival's of year 1 for now (#117); texts are provisional. */
 export const DUELS = {
   rivalYear1: {
+    year: 1,
     zone: 'outdoor',
     npc: 'rival',
     name: RIVAL.name,
@@ -59,7 +62,12 @@ export function isDuelId(value: string): value is DuelId {
   return Object.hasOwn(DUELS, value);
 }
 
-/** The duel whose challenger stands in `zone` under that name, if any. */
-export function duelOf(zone: ZoneKey, npc: string): DuelId | null {
-  return DUEL_IDS.find((id) => DUELS[id].zone === zone && DUELS[id].npc === npc) ?? null;
+/** The year's duel whose challenger stands in `zone` under that name, if any. */
+export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null {
+  return (
+    DUEL_IDS.find((id) => {
+      const def: DuelDef = DUELS[id];
+      return def.year === year && def.zone === zone && def.npc === npc;
+    }) ?? null
+  );
 }

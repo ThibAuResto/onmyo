@@ -59,18 +59,18 @@ import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../.
 import { examGaps } from '../core/story/exam';
 import {
   BED,
-  CLUES,
-  CLUES_DONE,
+  DETOURS,
   HAND_LANTERN,
   NIGHT_HOUR,
   NIGHT_STEPS,
   PARTY,
   PARTY_FRIENDS,
   SKIPS,
-  STORY_DUEL,
+  SOUGHT,
   type BeatId,
   type SpotDef,
   type StepId,
+  type StoryDuel,
   type TimeSkip,
   TYPES_TEACHING,
 } from '../../data/story';
@@ -82,6 +82,7 @@ import {
   spotAt,
   spotsIn,
   stepOf,
+  storyDuelOf,
   tintOf,
   toldNow,
 } from '../story/storyNow';
@@ -401,7 +402,7 @@ export class WorldScene extends Phaser.Scene {
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
     // A challenger needs a shiki to face: before the ceremony, they are not there yet.
     if (progress.shiki === null) {
-      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name) === null);
+      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name, progress.year) === null);
     }
     // The ceremony over, its attendants leave the shrine or say something else (#191).
     if (zone === CEREMONY.zone && progress.house !== null) {
@@ -760,32 +761,34 @@ export class WorldScene extends Phaser.Scene {
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     if (this.ceremony?.talk(npc) === true) return;
     const { zone } = this.entry;
-    if (this.step === STORY_DUEL.step && duelOf(zone, npc.name) === STORY_DUEL.duel) {
-      void this.storyDuel();
+    const progress = progressOf(this);
+    const duel = duelOf(zone, npc.name, progress.year);
+    const told = storyDuelOf(duel, progress);
+    if (told !== null) {
+      void this.storyDuel(told);
       return;
     }
     // On the story's nights and around them, what is going on comes before the usual business.
-    const line = lineOf(zone, npc.name, progressOf(this));
+    const line = lineOf(zone, npc.name, progress);
     if (line !== null) {
       this.hold = 'talking';
       void this.say({ id: line }).then(() => this.afterTalk(npc));
       return;
     }
-    const duel = duelOf(this.entry.zone, npc.name);
     if (duel !== null) {
       void this.challenge(duel);
       return;
     }
-    const climax = climaxOf(this.entry.zone, npc.name);
+    const climax = climaxOf(zone, npc.name);
     if (climax !== null) {
       void this.meet(climax, npc);
       return;
     }
     // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
     // Their lesson comes first; once taught, the examiner among them gives the year's exam.
-    const lesson = lessonOf(this.entry.zone, npc.name);
-    const exam = examOf(this.entry.zone, npc.name);
-    if (progressOf(this).shiki !== null) {
+    const lesson = lessonOf(zone, npc.name, progress.year);
+    const exam = examOf(zone, npc.name, progress.year);
+    if (progress.shiki !== null) {
       if (exam !== null && (lesson === null || this.isTaught(lesson))) {
         void this.examine(exam);
         return;
@@ -1037,21 +1040,21 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * The duel the story brings (data/story.ts, docs/rival.md): Ren bars the way
-   * to the shrine. Won or lost, the moon sets and the year goes on.
+   * The duel the story brings (data/story.ts, docs/rival.md): won or lost, time
+   * goes by and the year goes on.
    */
-  private async storyDuel(): Promise<void> {
+  private async storyDuel(told: StoryDuel): Promise<void> {
     this.hold = 'talking';
     try {
-      const { duel } = STORY_DUEL;
-      if ((await this.say({ id: STORY_DUEL.challenge })) !== DUELS[duel].accept) {
-        await this.say({ id: STORY_DUEL.declined });
+      const { duel } = told;
+      if ((await this.say({ id: told.challenge })) !== DUELS[duel].accept) {
+        await this.say({ id: told.declined });
         return;
       }
       const end = await this.battle({ kind: 'duel', duel }, 'talking');
       if (end === undefined) return;
-      await this.say({ id: end.outcome === 'won' ? STORY_DUEL.won : STORY_DUEL.lost });
-      await this.timeSkip(STORY_DUEL.skip, STORY_DUEL.beat);
+      await this.say({ id: end.outcome === 'won' ? told.won : told.lost });
+      await this.timeSkip(told.skip, told.beat);
     } finally {
       this.release('talking');
     }
@@ -1090,11 +1093,14 @@ export class WorldScene extends Phaser.Scene {
         await this.timeSkip(spot.skip, spot.beat);
         return;
       }
-      this.live(spot.beat);
+      const { beat } = spot;
       const progress = progressOf(this);
-      if (!CLUES.some((clue) => clue === spot.beat)) return;
-      if (!CLUES.every((clue) => progress.has(clue))) return;
-      await this.say({ id: CLUES_DONE });
+      // What the step had to be found, before this one ends it.
+      const step = stepOf(progress);
+      this.live(beat);
+      const sought = step === null ? undefined : SOUGHT[step];
+      if (sought?.done === undefined || !sought.beats.includes(beat)) return;
+      if (sought.beats.every((b) => progress.has(b))) await this.say({ id: sought.done });
     } finally {
       this.release('talking');
     }
@@ -1277,11 +1283,11 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       // Kept at once, so a tab closed now does not ask for the exam again.
-      this.live('examPassed');
+      this.live(exam.beat);
       await this.say({ id: exam.passed });
-      await this.timeSkip('afterExam', 'examPassed');
+      await this.timeSkip(exam.skip, exam.beat);
     } finally {
-      // Whatever happened, the player walks again; after a pass, the party's zone takes over.
+      // Whatever happened, the player walks again; after a pass, the next zone takes over.
       this.release('talking');
     }
   }
@@ -1351,10 +1357,16 @@ export class WorldScene extends Phaser.Scene {
 
   /** Fades out, then restarts the scene on the zone the door leads to. */
   private leaveThrough(door: Door): void {
-    const { to, spawn } = door;
-    if (!isZoneKey(to)) throw new Error(`Door leads to unknown zone "${to}"`);
+    if (!isZoneKey(door.to)) throw new Error(`Door leads to unknown zone "${door.to}"`);
+    const { zone: from } = this.entry;
+    // Before the ceremony, every way is the one the map draws.
+    const detour =
+      progressOf(this).house === null
+        ? undefined
+        : DETOURS.find((d) => d.from === from && d.to === door.to);
+    const { zone: to, spawn } = detour?.then ?? { zone: door.to, spawn: door.spawn };
     // Between two places outdoors there is only a path: no door slides.
-    if (!ZONES[to].outdoors || !ZONES[this.entry.zone].outdoors) playSfx(this, 'door');
+    if (!ZONES[to].outdoors || !ZONES[from].outdoors) playSfx(this, 'door');
     this.goTo(to, spawn, FADE_MS);
   }
 

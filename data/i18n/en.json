@@ -158,10 +158,6 @@
       "1": "At nightfall, the whole school gathers under the lanterns.",
       "2": "Ren, Yuki and Nao have kept you a place."
     },
-    "summerBreak": {
-      "1": "It's the summer holidays! The school is closed.",
-      "2": "Come back later: year 2 is on its way."
-    },
     "climaxMeet": {
       "1": "The full moon lights the shrine. Between the lanterns, a huge shadow waits.",
       "2": "Kuromoya, a lost yokai. Its rank is far above yours: nobody could capture it.",
@@ -676,7 +672,7 @@
     "interlude": {
       "year1": {
         "end": "End of year 1",
-        "passing": "A year goes by..."
+        "passing": "Summer goes by..."
       }
     },
     "recap": {
@@ -747,7 +743,8 @@
     "exam": "Take Sensei Hoshi's exam.",
     "arrival": "Walk off the pier.",
     "party": "Find Ren, Yuki and Nao at the party ({{found}}/{{total}}).",
-    "call": "Follow your shiki to the sealed door, in the great hall."
+    "call": "Follow your shiki to the sealed door, in the great hall.",
+    "y2Soon": "The rest of year 2 is coming soon."
   },
   "team": {
     "title": "The walled garden",

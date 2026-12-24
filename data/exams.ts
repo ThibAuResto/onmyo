@@ -3,6 +3,7 @@ import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
 import type { ZoneKey } from './maps/zones';
+import type { BeatId, SKIPS } from './story';
 import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/exam';
 
 /**
@@ -31,9 +32,12 @@ export interface ExamDef {
   /** Failed by striking too hard: the creature is down, nothing left to capture. */
   readonly knockedOut: DialogueId;
   readonly passed: DialogueId;
+  /** Kept once passed, then the time that goes by (data/story.ts). */
+  readonly beat: BeatId;
+  readonly skip: keyof typeof SKIPS;
   /** Text keys shown on black once the year is over: before its recap, then after it. */
   readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
-  /** Where the next year starts: provisional until it exists. */
+  /** Where the next year starts. */
   readonly arrival: { readonly zone: ZoneKey; readonly spawn: string };
 }
 
@@ -53,9 +57,11 @@ export const EXAMS = {
     failed: 'examFailed',
     knockedOut: 'examKnockedOut',
     passed: 'examPassed',
+    beat: 'examPassed',
+    skip: 'afterExam',
     interlude: { before: ['exam.interlude.year1.end'], after: ['exam.interlude.year1.passing'] },
-    // A closed room until year 2 exists: year 1 can ship on its own.
-    arrival: { zone: 'summer', spawn: 'arrival' },
+    // Off the same boat, a year older (docs/year-2.md).
+    arrival: { zone: 'port', spawn: 'pier' },
   },
 } as const satisfies Record<string, ExamDef>;
 
@@ -63,9 +69,14 @@ export type ExamId = keyof typeof EXAMS;
 
 export const EXAM_IDS = Object.keys(EXAMS) as ExamId[];
 
-/** The exam whose examiner stands in `zone` under that name, if any. */
-export function examOf(zone: ZoneKey, npc: string): ExamId | null {
-  return EXAM_IDS.find((id) => EXAMS[id].zone === zone && EXAMS[id].npc === npc) ?? null;
+/** The year's exam whose examiner stands in `zone` under that name, if any. */
+export function examOf(zone: ZoneKey, npc: string, year: number): ExamId | null {
+  return (
+    EXAM_IDS.find((id) => {
+      const def: ExamDef = EXAMS[id];
+      return def.year === year && def.zone === zone && def.npc === npc;
+    }) ?? null
+  );
 }
 
 /**

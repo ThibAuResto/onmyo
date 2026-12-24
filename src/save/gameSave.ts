@@ -2,6 +2,7 @@ import { isClimaxId, type ClimaxId } from '../../data/climax';
 import { MORALE_LIMIT } from '../../data/combat/capture';
 import { isSpeciesId, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
 import { isDuelId, type DuelId } from '../../data/duels';
+import { EXAMS } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import { isHouseId, LEGACY_HOUSE, shikiOf, type HouseId } from '../../data/houses';
 import { hasSpawn, isZoneKey, type ZoneKey } from '../../data/maps/zones';
@@ -66,8 +67,19 @@ const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId
     }),
     // Version 10 came before the player's character (#220): everyone looked the same.
     10: (old) => ({ ...old, version: 11, avatar: DEFAULT_AVATAR }),
+    // Up to version 11, year 1 ended in a closed room (#118): year 2 begins off the boat (#291).
+    11: (old) => ({ ...old, version: 12, place: placeAfterYear1(old['place']) }),
   },
 };
+
+/** Where a game stands since year 2 exists: whoever waited in the summer room lands at the port. */
+function placeAfterYear1(place: unknown): unknown {
+  const waited =
+    typeof place === 'object' &&
+    place !== null &&
+    (place as Record<string, unknown>)['zone'] === 'summer';
+  return waited ? { ...EXAMS.year1.arrival } : place;
+}
 
 /** The wild creatures of the maps up to save version 7: zone outdoor, named after their species. */
 const WILDS_BEFORE_174: readonly string[] = ['hayute', 'iwabe'];

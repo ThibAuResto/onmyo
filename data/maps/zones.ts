@@ -4,7 +4,6 @@ import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
-import summerUrl from './summer.tmj?url';
 import woodsUrl from './woods.tmj?url';
 
 /** A zone of the world: what happens where is in its Tiled map; what it looks like, in plans.ts. */
@@ -74,15 +73,6 @@ export const ZONES = {
     map: classroomUrl,
     outdoors: false,
     spawns: ['entrance'],
-  },
-  /**
-   * Provisional start of year 2, after year 1's exam (docs/story.md, #118): a
-   * closed room, no way out, so year 1 can ship on its own.
-   */
-  summer: {
-    map: summerUrl,
-    outdoors: false,
-    spawns: ['arrival'],
   },
 } as const satisfies Record<string, ZoneDef>;
 

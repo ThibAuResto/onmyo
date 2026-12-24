@@ -13,7 +13,7 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
-import { BED, CAST, PARTY, SPOTS } from '../../../data/story';
+import { BED, CAST, DETOURS, PARTY, SPOTS } from '../../../data/story';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS } from '../../../data/exams';
 import { HOUSE_IDS } from '../../../data/houses';
@@ -432,11 +432,17 @@ describe('the exams on the maps', () => {
     }
   });
 
-  it('lead the next year into a closed room until it exists', () => {
-    for (const id of EXAM_IDS) {
-      const { zone } = EXAMS[id].arrival;
-      expect(load(zone).doors, zone).toEqual([]);
-      expect(load(zone).wilds, zone).toEqual([]);
+  it('lead the next year off the boat, and every detour to a real spawn, off any door', () => {
+    for (const id of EXAM_IDS) expect(EXAMS[id].arrival).toEqual(START);
+    for (const { from, to, then } of DETOURS) {
+      expect(
+        load(from).doors.map((door) => door.to),
+        from,
+      ).toContain(to);
+      const { spawns, doors } = load(then.zone);
+      const spawn = spawns.get(then.spawn);
+      expect(spawn, then.spawn).toBeDefined();
+      if (spawn !== undefined) expect(doorAt(doors, spawn.tile)).toBeNull();
     }
   });
 });

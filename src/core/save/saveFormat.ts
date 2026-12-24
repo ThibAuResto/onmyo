@@ -6,9 +6,10 @@ import type { Bond, CaptureMethod, StoryEnding } from '../combat/model';
  * version 4 the capture spells known (#60), version 5 the hurt wild creatures (#115),
  * version 6 the school year (#118), version 7 the story encounters ended (#188),
  * version 8 the captured wild creatures (#174), version 9 the beats of the story (#220),
- * version 10 the team picked among the bonds (#219), version 11 the player's name and look (#220).
+ * version 10 the team picked among the bonds (#219), version 11 the player's name and look (#220), version 12 drops the room year 2
+ * waited in (#291).
  */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
 export const LAST_YEAR = 7;

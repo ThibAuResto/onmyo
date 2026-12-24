@@ -484,6 +484,12 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Le duel contre le rival.
 - L'examen de fin d'année et la mini-conclusion, puis le saut vers une arrivée provisoire de l'année 2 (décidés le 2026-11-25, #118, [`docs/story.md`](docs/story.md)).
 
+### Jalon 2 — Année 2
+Décidé le 2026-12-24. L'histoire : [`docs/year-2.md`](docs/year-2.md). Sept lots, dans l'ordre de l'histoire, chacun jouable : la rentrée, les rizières, le cours, la fête de la lune, l'enquête, le loup, la fin (#291 à #306).
+- L'année 2 s'enchaîne après l'année 1, sur la même sauvegarde.
+- Promotions vers `qlt` : après la fête de la lune, puis à la fin.
+- **Terminé quand** les deux années se jouent d'une traite, avec les trois confréries et les deux voies.
+
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)

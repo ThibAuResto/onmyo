@@ -120,37 +120,6 @@ const classroom: Plan = {
   ],
 };
 
-/** Year 2’s provisional room. */
-const summer: Plan = {
-  // prettier-ignore
-  rows: [
-    '                    ', // 0
-    '     PPSSFFSSPP     ', // 1
-    '     PPSSFFSSPP     ', // 2
-    '     tttttttttt     ', // 3
-    '     tttttttttt     ', // 4
-    '     tttttttttt     ', // 5
-    '     tttttttttt     ', // 6
-    '     tttttttttt     ', // 7
-    '     tttttttttt     ', // 8
-    '     tttttttttt     ', // 9
-    '                    ', // 10
-    '                    ', // 11
-  ],
-  // prettier-ignore
-  props: [
-    ['futonBlue', 5, 5],
-    ['andon', 6, 4],
-    ['tansu', 13, 3],
-    ['teaTable', 11, 7],
-    ['mountainScroll', 6, 2],
-    ['bonsai', 14, 6],
-    ['starScroll', 13, 2],
-    ['crates', 5, 9],
-    ['starGlobe', 14, 9],
-  ],
-};
-
 /** The academy: three great houses, the walled garden, a pond, the gates of the shrine path and of the woods. */
 const outdoor: Plan = {
   // prettier-ignore
@@ -436,5 +405,4 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   house,
   hall,
   classroom,
-  summer,
 };

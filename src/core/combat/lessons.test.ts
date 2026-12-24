@@ -29,8 +29,8 @@ describe('the lessons', () => {
   it('are found by their teacher’s zone and name, and only there', () => {
     for (const id of LESSON_IDS) {
       const { zone, npc } = LESSONS[id];
-      expect(lessonOf(zone, npc)).toBe(id);
-      expect(lessonOf(zone, `${npc}-not`)).toBeNull();
+      expect(lessonOf(zone, npc, LESSONS[id].year)).toBe(id);
+      expect(lessonOf(zone, `${npc}-not`, LESSONS[id].year)).toBeNull();
     }
   });
 
