@@ -198,6 +198,8 @@ export class TitleScene extends Phaser.Scene {
           : { slot, save: null, fault: 'damaged' },
       );
     }
+    // Read after the title was left: nothing to show any more.
+    if (!this.scene.isActive()) return;
     this.games = titleGames(this.slots, saves.slot);
     this.busy = false;
     this.layout();
