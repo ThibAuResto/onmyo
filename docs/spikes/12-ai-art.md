@@ -71,4 +71,4 @@ Idée reprise de `pavement.js` (sofianedjerbi/megastructure-demo), qui pose des 
 
 ## Suite (#72)
 
-Le carré de tiles en code et Aobi **restent sur la carte extérieure** jusqu'au Jalon 1, comme le prévoit GAME_DESIGN.md §9.2 (décision de #74). Ils seront remplacés asset par asset (#75) : le carré par un pack, Aobi par une créature du graphiste.
+Le carré de tiles en code et Aobi **restent sur la carte extérieure** jusqu'au Jalon 1, comme le prévoit GAME_DESIGN.md §9.2 (décision de #74). Ils seront remplacés asset par asset (#75) : le carré par un pack, Aobi par une créature dessinée en code (ADR 0011).

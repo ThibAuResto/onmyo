@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseOpening, type OpeningInput } from './opening';
 
-const npc = { name: 'master' };
+const npc = { name: 'sensei' };
 const wild = { name: 'kappa' };
 
 const base: OpeningInput<typeof npc, typeof wild> = {

@@ -1,6 +1,6 @@
 # Planche de direction artistique
 
-> Décidée le 2026-11-19 (#131). La décision fait foi dans [GAME_DESIGN.md §9.1](../GAME_DESIGN.md#91-visuel). Cette planche la traduit pour le graphiste.
+> Décidée le 2026-11-19 (#131). La décision fait foi dans [GAME_DESIGN.md §9.1](../GAME_DESIGN.md#91-visuel). Cette planche la traduit pour les dessins en code (ADR 0011).
 > Aucune image n'est copiée ici : les références sont décrites, à regarder à la source.
 
 ## En une phrase
@@ -29,7 +29,7 @@ Un merveilleux chaud, façon Ghibli, qui s'assombrit avec les années. La lune e
 
 ![Palette maîtresse](art-direction-palette.svg)
 
-32 couleurs. Le graphiste les ajuste en début de Jalon 1, en tenant compte des packs retenus (GAME_DESIGN.md §9.2).
+32 couleurs de base, complétées par les peaux, les cheveux et quelques tissus des personnages (`data/palette.ts`, #233).
 
 | Famille | Couleurs |
 |---|---|

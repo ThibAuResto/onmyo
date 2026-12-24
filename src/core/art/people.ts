@@ -1,0 +1,952 @@
+/**
+ * The people of the island, drawn in code (#233): a 4×4 sheet each, in the
+ * layout of every character sheet (a column by facing: down, up, left, right;
+ * a row by step of the walk), and a portrait. Frames are 64 px: someone takes
+ * one 32 px tile on the ground and rises half a tile over it.
+ */
+import { ART_PALETTE as P } from '../../../data/palette';
+import type { Extra, Hexes, PersonLook } from '../../../data/people';
+import { both, Figure, limb, oval, poly, twins, type Shape } from './figure';
+import { blit, createBitmap, parseHex, type Bitmap, type Rgb } from './pixels';
+import type { Ramp } from './sculpt';
+
+export const PERSON_FRAME = 64;
+/** Side of a portrait, in px (data/characters.ts, PORTRAIT_SIZE). */
+export const PORTRAIT_PX = 38;
+
+type View = 'down' | 'up' | 'side';
+
+const INK = parseHex(P.ink);
+const c = parseHex;
+const ramp = (hexes: Hexes): Ramp => hexes.map(parseHex);
+
+/** Where a body's parts are, in frame px. The feet stand on the frame's last rows. */
+interface Body {
+  readonly cx: number;
+  readonly head: number;
+  readonly shoulder: number;
+  readonly hip: number;
+  readonly foot: number;
+}
+const STUDENT: Body = { cx: 32, head: 27, shoulder: 37, hip: 49, foot: 61 };
+const ADULT: Body = { cx: 32, head: 21.5, shoulder: 32, hip: 46, foot: 61 };
+
+const tone = (colors: Ramp, i: number): Rgb => colors[i] ?? INK;
+
+function hasExtra(look: PersonLook, extra: Extra): boolean {
+  return look.extras?.includes(extra) ?? false;
+}
+
+/** Hair that falls behind the body and the head. */
+function backHair(f: Figure, look: PersonLook, b: Body, view: View): void {
+  const hair = ramp(look.hair.colors);
+  const { cx, head: y } = b;
+  const side = view === 'side';
+  switch (look.hair.style) {
+    case 'long':
+      f.part(
+        hair,
+        side
+          ? [
+              poly(
+                [cx - 1, y - 6],
+                [cx + 9, y - 4],
+                [cx + 11, y + 12],
+                [cx + 8, y + 19],
+                [cx + 1, y + 17],
+              ),
+            ]
+          : [
+              poly(
+                [cx - 10, y - 3],
+                [cx + 10, y - 3],
+                [cx + 11, y + 14],
+                [cx + 7, y + 18],
+                [cx - 7, y + 18],
+                [cx - 11, y + 14],
+              ),
+            ],
+      );
+      break;
+    case 'curly':
+      f.part(
+        hair,
+        side
+          ? [oval(cx + 6, y - 2, 7.5, 7), oval(cx + 6.5, y + 5, 5.5, 5.5)]
+          : [twins(cx, oval(cx - 8, y - 2, 6, 6.5)), twins(cx, oval(cx - 8.5, y + 5, 5, 5))],
+      );
+      break;
+    case 'ponytail':
+      if (side) f.part(hair, [limb([cx + 8, y - 6], 3, [cx + 14, y + 9], 1.6)]);
+      else if (view === 'down') f.part(hair, [limb([cx + 8, y - 5], 3, [cx + 12, y + 8], 1.5)]);
+      break;
+    default:
+  }
+}
+
+/** The hair over the head: the fringe of a face, or the whole back of a head. */
+function hairCap(f: Figure, look: PersonLook, b: Body, view: View): void {
+  const { style } = look.hair;
+  const hair = ramp(look.hair.colors);
+  const { cx, head: y } = b;
+  const skull = oval(cx, y - 1, 10.4, 10);
+  const above =
+    (level: number): Shape =>
+    (_x, py) =>
+      py < level;
+
+  if (style === 'bald') return;
+  if (view === 'up') {
+    const nape = style === 'long' || style === 'bob' ? y + 9 : y + 6.5;
+    const shapes: Shape[] = [both(skull, above(nape))];
+    if (style === 'bob')
+      shapes.push(poly([cx - 10.5, y - 2], [cx + 10.5, y - 2], [cx + 11, y + 9], [cx - 11, y + 9]));
+    if (style === 'long')
+      shapes.push(
+        poly(
+          [cx - 10.5, y - 2],
+          [cx + 10.5, y - 2],
+          [cx + 11, y + 14],
+          [cx + 7, y + 19],
+          [cx - 7, y + 19],
+          [cx - 11, y + 14],
+        ),
+      );
+    if (style === 'curly')
+      shapes.push(
+        twins(cx, oval(cx - 8, y - 4, 5.5, 5.5)),
+        twins(cx, oval(cx - 8.5, y + 3, 5, 5)),
+        oval(cx, y - 8, 7, 5),
+        oval(cx, y + 6, 6, 4),
+      );
+    f.part(hair, shapes, { light: 2, shade: 3 });
+    spikes(f, style, hair, b, view);
+    // Strands, a shade darker, so the back of a head is not one flat ball.
+    const strand = tone(hair, 1);
+    f.dots(
+      strand,
+      [cx - 4, y - 1],
+      [cx - 4, y],
+      [cx - 5, y + 1],
+      [cx - 5, y + 2],
+      [cx + 3, y - 3],
+      [cx + 3, y - 2],
+      [cx + 4, y - 1],
+      [cx + 4, y],
+      [cx, y + 2],
+      [cx, y + 3],
+      [cx - 1, y + 4],
+    );
+    if (style === 'ponytail') f.part(hair, [limb([cx, y - 5], 3.4, [cx + 1, y + 13], 1.8)]);
+    return;
+  }
+
+  if (view === 'side') {
+    const back = both(skull, (px, py) => px > cx - 1 || py < y - 3.5);
+    const shapes: Shape[] = [];
+    switch (style) {
+      case 'bob':
+        shapes.push(
+          back,
+          poly([cx - 1, y - 4], [cx + 10.4, y - 4], [cx + 10.6, y + 8], [cx, y + 8]),
+        );
+        break;
+      case 'long':
+        shapes.push(
+          back,
+          poly([cx + 1, y - 4], [cx + 10.4, y - 4], [cx + 11, y + 12], [cx + 5, y + 14]),
+        );
+        break;
+      case 'curly':
+        shapes.push(
+          oval(cx + 5, y - 5, 6.5, 6),
+          oval(cx + 7, y + 1, 5.5, 5.5),
+          oval(cx - 3, y - 7, 6.5, 4.6),
+        );
+        break;
+      default:
+        shapes.push(both(back, (px, py) => py < y + 5 || px > cx + 3));
+    }
+    // The fringe comes down over the brow.
+    shapes.push(
+      poly(
+        [cx - 10.5, y - 3],
+        [cx - 9, y - 8],
+        [cx + 2, y - 8],
+        [cx + 1, y - 2],
+        [cx - 4, y - 3.5],
+        [cx - 6, y - 1.5],
+        [cx - 8, y - 3],
+      ),
+    );
+    f.part(hair, shapes, { light: 2, shade: 3 });
+    spikes(f, style, hair, b, view);
+    return;
+  }
+
+  const cap = both(skull, above(y - 3.4));
+  const locks: Shape[] = [cap];
+  // The sides, down to the ears.
+  if (style === 'bob')
+    locks.push(
+      twins(
+        cx,
+        poly(
+          [cx - 10.6, y - 5],
+          [cx - 6.8, y - 5],
+          [cx - 7.2, y + 6],
+          [cx - 10, y + 8.5],
+          [cx - 11.2, y + 6],
+        ),
+      ),
+    );
+  else if (style === 'long')
+    locks.push(
+      twins(
+        cx,
+        poly(
+          [cx - 10.6, y - 5],
+          [cx - 7, y - 5],
+          [cx - 7.6, y + 9],
+          [cx - 9.6, y + 16],
+          [cx - 11.4, y + 9],
+        ),
+      ),
+    );
+  else if (style === 'curly')
+    locks.push(
+      twins(cx, oval(cx - 7.5, y - 5, 5, 4.6)),
+      twins(cx, oval(cx - 9.8, y + 0.5, 3.2, 4)),
+      oval(cx, y - 8.5, 7, 4.5),
+    );
+  else if (style !== 'crown')
+    locks.push(
+      twins(cx, poly([cx - 10.6, y - 5], [cx - 7.4, y - 5], [cx - 8, y + 0.5], [cx - 9.6, y + 3])),
+    );
+  else locks.push(twins(cx, oval(cx - 9.4, y, 2.4, 4.4)));
+  locks.push(...fringe(style, cx, y));
+  f.part(hair, locks, { light: 2, shade: 2 });
+  spikes(f, style, hair, b, view);
+}
+
+/** What falls over the brow, seen from the front. */
+function fringe(style: PersonLook['hair']['style'], cx: number, y: number): Shape[] {
+  switch (style) {
+    case 'bob':
+      return [
+        poly(
+          [cx - 9, y - 5],
+          [cx + 9, y - 5],
+          [cx + 8, y - 1],
+          [cx + 4, y - 1.6],
+          [cx, y - 1],
+          [cx - 4, y - 1.6],
+          [cx - 8, y - 1],
+        ),
+      ];
+    case 'long':
+      return [
+        poly([cx - 1, y - 6], [cx - 9, y - 5], [cx - 8.4, y + 1], [cx - 5, y - 2.4]),
+        poly([cx - 1, y - 6], [cx + 9, y - 5], [cx + 8.4, y + 1], [cx + 5, y - 2.4]),
+      ];
+    case 'swept':
+      return [
+        poly(
+          [cx - 9, y - 5],
+          [cx + 9, y - 5],
+          [cx + 8.4, y + 0.6],
+          [cx + 4, y - 2],
+          [cx - 2, y - 2.6],
+        ),
+      ];
+    case 'crown':
+    case 'bun':
+      return [
+        poly(
+          [cx - 9.6, y - 4],
+          [cx, y - 6.5],
+          [cx + 9.6, y - 4],
+          [cx + 6, y - 3.2],
+          [cx, y - 5],
+          [cx - 6, y - 3.2],
+        ),
+      ];
+    case 'curly':
+      return [oval(cx - 4, y - 4.6, 3.6, 3), oval(cx + 3, y - 4.8, 3.8, 2.8)];
+    default:
+      return [
+        poly([cx - 9, y - 5], [cx - 3, y - 5], [cx - 6.5, y + 0.6]),
+        poly([cx - 6, y - 5], [cx + 3, y - 5], [cx - 1.5, y - 0.6]),
+        poly([cx, y - 5], [cx + 9, y - 5], [cx + 5.5, y]),
+      ];
+  }
+}
+
+/** What stands off the head: spikes, a tuft, a bun, a topknot. */
+function spikes(
+  f: Figure,
+  style: PersonLook['hair']['style'],
+  hair: Ramp,
+  b: Body,
+  view: View,
+): void {
+  const { cx, head: y } = b;
+  const k = view === 'side' ? 2 : 0;
+  switch (style) {
+    case 'spiky':
+      f.part(
+        hair,
+        [
+          poly([cx - 9 + k, y - 5], [cx - 13 + 2 * k, y - 9], [cx - 6 + k, y - 9]),
+          poly([cx - 8 + k, y - 7], [cx - 8 + 2 * k, y - 15], [cx - 1 + k, y - 9]),
+          poly([cx - 4 + k, y - 8], [cx + 1 + 2 * k, y - 17], [cx + 5 + k, y - 8]),
+          poly([cx + 2 + k, y - 8], [cx + 9 + 2 * k, y - 14], [cx + 9, y - 5]),
+          poly([cx + 7, y - 7], [cx + 14, y - 7], [cx + 9, y - 1]),
+        ],
+        { line: false, light: 1, shade: 2 },
+      );
+      break;
+    case 'short':
+      f.part(
+        hair,
+        [
+          poly([cx - 2 + k, y - 9], [cx + 1 + k, y - 14], [cx + 5 + k, y - 9]),
+          poly([cx + 3 + k, y - 9], [cx + 9 + k, y - 12], [cx + 8, y - 6]),
+        ],
+        { line: false },
+      );
+      break;
+    case 'tuft':
+      f.part(
+        hair,
+        [
+          limb([cx + k, y - 9], 2.4, [cx + 4 + k, y - 15], 0.8),
+          limb([cx - 1 + k, y - 9], 2, [cx - 5 + k, y - 14], 0.7),
+        ],
+        { line: false },
+      );
+      break;
+    case 'swept':
+      f.part(
+        hair,
+        [poly([cx - 7, y - 8], [cx + 4 + k, y - 14], [cx + 11, y - 6], [cx + 4, y - 7])],
+        { line: false },
+      );
+      break;
+    case 'bun':
+      f.part(hair, [view === 'side' ? oval(cx + 7, y - 9, 4.2, 4) : oval(cx, y - 11.5, 4.6, 4)]);
+      break;
+    default:
+  }
+}
+
+function face(f: Figure, look: PersonLook, b: Body, view: View): void {
+  if (view === 'up') return;
+  const skin = ramp(look.skin);
+  const { cx } = b;
+  const y = Math.round(b.head);
+  const eye = c(look.eyes);
+  const white = c(P.white);
+  const adult = look.build === 'adult';
+  if (view === 'side') {
+    f.dots(INK, [cx - 7, y], [cx - 7, y + 1], [cx - 6, y]).dots(
+      eye,
+      [cx - 6, y + 1],
+      [cx - 7, y + 2],
+    );
+    if (!adult) f.dots(eye, [cx - 6, y + 2]);
+    f.dots(tone(skin, 0), [cx - 8, y + 6], [cx - 7, y + 6]);
+    f.dots(tone(skin, 1), [cx - 4, y + 4], [cx - 3, y + 4]);
+    return;
+  }
+  for (const side of [-1, 1]) {
+    // Two px wide, three tall: ink on top, the eye's own colour, a spark on the left.
+    const x = side < 0 ? cx - 5 : cx + 3;
+    f.dots(INK, [x, y], [x + 1, y])
+      .dots(eye, [x + 1, y + 1], [x, y + 2], [x + 1, y + 2])
+      .dots(white, [x, y + 1]);
+    f.dots(INK, side < 0 ? [x - 1, y] : [x + 2, y]);
+    f.dots(tone(skin, 1), [x + side, y + 4], [x + side + 1, y + 4]);
+  }
+  f.dots(tone(skin, 0), [cx - 1, y + 6], [cx, y + 6]);
+  f.dots(tone(skin, 1), [cx, y + 3]);
+}
+
+function headwear(f: Figure, look: PersonLook, b: Body, view: View): void {
+  const { cx, head: y } = b;
+  const side = view === 'side';
+  if (hasExtra(look, 'kerchief')) {
+    const cloth = ramp([P.stone[2], P.washi[2], P.washi[0], P.white]);
+    const back = side ? 0 : 0;
+    f.part(
+      cloth,
+      [
+        both(oval(cx + back, y - 2, 11, 10.4), (_x, py) => py < y - 3.6),
+        poly([cx - 11, y - 5], [cx + 11, y - 5], [cx + 10.4, y - 2.6], [cx - 10.4, y - 2.6]),
+      ],
+      { light: 2, shade: 2 },
+    );
+    f.dots(
+      c(P.vermilion[1]),
+      [cx - 6, y - 8],
+      [cx, y - 10],
+      [cx + 5, y - 7],
+      [cx - 1, y - 5],
+      [cx - 9, y - 5],
+      [cx + 8, y - 4],
+    );
+  }
+  if (hasExtra(look, 'priestHat')) {
+    const hat = ramp([P.ink, P.stone[0], P.stone[1], P.stone[2]]);
+    f.part(
+      hat,
+      [
+        side
+          ? poly([cx - 9, y - 6], [cx - 6, y - 17], [cx + 6, y - 18], [cx + 9.5, y - 5])
+          : poly(
+              [cx - 9.5, y - 5.5],
+              [cx - 6.5, y - 17],
+              [cx, y - 19],
+              [cx + 6.5, y - 17],
+              [cx + 9.5, y - 5.5],
+            ),
+      ],
+      { light: 2, shade: 3 },
+    );
+    f.tint(
+      c(P.gold[1]),
+      poly([cx - 10, y - 7], [cx + 10, y - 7], [cx + 10, y - 5.4], [cx - 10, y - 5.4]),
+    );
+  }
+  if (hasExtra(look, 'strawHat')) {
+    const straw = ramp([P.lines.gold, P.gold[2], P.wood[3], P.gold[0]]);
+    f.part(
+      straw,
+      [
+        poly(
+          [cx - 16, y - 3],
+          [cx - 8, y - 9],
+          [cx, y - 14],
+          [cx + 8, y - 9],
+          [cx + 16, y - 3],
+          [cx + 8, y - 1.6],
+          [cx - 8, y - 1.6],
+        ),
+      ],
+      { light: 2, shade: 2 },
+    );
+    f.dots(
+      c(P.gold[2]),
+      [cx - 9, y - 5],
+      [cx - 5, y - 8],
+      [cx - 3, y - 4],
+      [cx + 2, y - 10],
+      [cx + 4, y - 5],
+      [cx + 8, y - 6],
+      [cx + 11, y - 4],
+      [cx - 12, y - 4],
+      [cx, y - 7],
+    );
+  }
+  if (hasExtra(look, 'hairpin') && view !== 'up') {
+    const x = side ? cx + 2 : cx + 7;
+    f.dots(c(P.vermilion[1]), [x - 1, y - 6], [x + 1, y - 6], [x, y - 7], [x, y - 5]).dots(
+      c(P.gold[0]),
+      [x, y - 6],
+    );
+  }
+}
+
+function faceExtras(f: Figure, look: PersonLook, b: Body, view: View): void {
+  if (view === 'up') return;
+  const { cx } = b;
+  const y = Math.round(b.head);
+  const side = view === 'side';
+  if (hasExtra(look, 'beard')) {
+    const beard = ramp([P.stone[2], P.stone[3], P.hairSilver[2], P.white]);
+    f.part(beard, [
+      side
+        ? poly(
+            [cx - 9, y + 4],
+            [cx + 1, y + 4],
+            [cx - 1, y + 11],
+            [cx - 6, y + 18],
+            [cx - 8, y + 11],
+          )
+        : poly(
+            [cx - 7.5, y + 4],
+            [cx + 7.5, y + 4],
+            [cx + 5.5, y + 11],
+            [cx, y + 19],
+            [cx - 5.5, y + 11],
+          ),
+    ]);
+    if (!side) f.dots(tone(ramp(look.skin), 0), [cx - 1, y + 6], [cx, y + 6]);
+  }
+  if (hasExtra(look, 'moustache')) {
+    const hair = ramp(look.hair.colors);
+    if (side)
+      f.dots(tone(hair, 2), [cx - 9, y + 5], [cx - 8, y + 5], [cx - 7, y + 5], [cx - 6, y + 6]);
+    else
+      f.dots(
+        tone(hair, 2),
+        [cx - 4, y + 6],
+        [cx - 3, y + 5],
+        [cx - 2, y + 5],
+        [cx - 1, y + 5],
+        [cx, y + 5],
+        [cx + 1, y + 5],
+        [cx + 2, y + 5],
+        [cx + 3, y + 6],
+      );
+  }
+  if (hasExtra(look, 'glasses')) {
+    const rim = c(P.gold[1]);
+    const ring = (x: number): readonly [number, number][] => [
+      [x - 1, y - 1],
+      [x, y - 1],
+      [x + 1, y - 1],
+      [x + 2, y - 1],
+      [x - 1, y + 3],
+      [x, y + 3],
+      [x + 1, y + 3],
+      [x + 2, y + 3],
+      [x - 2, y],
+      [x - 2, y + 1],
+      [x - 2, y + 2],
+      [x + 3, y],
+      [x + 3, y + 1],
+      [x + 3, y + 2],
+    ];
+    if (side) f.dots(rim, ...ring(cx - 7), [cx - 3, y], [cx - 2, y], [cx - 1, y]);
+    else f.dots(rim, ...ring(cx - 5), ...ring(cx + 3), [cx - 1, y], [cx, y]);
+  }
+}
+
+/** One frame. `step` goes 0 to 3; at 1 and 3 a foot is forward. */
+function drawBody(f: Figure, look: PersonLook, view: View, step: number): void {
+  const stride = step === 1 ? 1 : step === 3 ? -1 : 0;
+  const base = look.build === 'adult' ? ADULT : STUDENT;
+  // The body sinks a little as the legs part.
+  const sink = stride === 0 ? 0 : 1;
+  const b: Body = {
+    ...base,
+    head: base.head + sink,
+    shoulder: base.shoulder + sink,
+    hip: base.hip + sink,
+  };
+  const { cx, shoulder: s, hip: h, foot } = b;
+  const coat = ramp(look.coat);
+  const inner = ramp(look.inner);
+  const sash = ramp(look.sash);
+  const trousers = ramp(look.trousers);
+  const skin = ramp(look.skin);
+  const shoes = ramp([P.ink, P.wood[0], P.wood[1], P.wood[2]]);
+  const adult = look.build === 'adult';
+
+  backHair(f, look, b, view === 'up' ? 'up' : view);
+
+  if (view === 'side') {
+    const swing = 5 * stride;
+    // The far arm, then the legs, the far one first.
+    f.part(coat, [limb([cx + 1, s + 3], 2.8, [cx + 1 - swing, h - 1], 3)], { light: 0, shade: 4 });
+    f.part(skin, [oval(cx + 1 - swing * 1.15, h + 2, 1.9, 1.9)]);
+    if (adult) {
+      f.part(shoes, [
+        oval(cx - 2 - swing * 0.7, foot - 1.4, 3.6, 1.9),
+        oval(cx - 2 + swing * 0.7, foot - 1.4, 3.6, 1.9),
+      ]);
+      f.part(
+        coat,
+        [
+          poly(
+            [cx - 5.5, h - 4],
+            [cx + 5.5, h - 4],
+            [cx + 7.5 + Math.abs(stride), foot - 2],
+            [cx - 7 - Math.abs(stride), foot - 2],
+          ),
+        ],
+        { light: 1, shade: 3 },
+      );
+      f.tint(
+        tone(coat, 1),
+        poly([cx - 1, h + 2], [cx, h + 2], [cx + 1, foot - 3], [cx - 1, foot - 3]),
+      );
+    } else {
+      for (const leg of [-1, 1]) {
+        const x = cx + leg * swing * -0.9;
+        const lift = leg * stride < 0 ? 0 : Math.abs(stride);
+        f.part(shoes, [oval(x - 1.6, foot - 1.4 - lift, 3.6, 1.9)]);
+        f.part(
+          trousers,
+          [
+            poly(
+              [cx - 4.6, h - 1],
+              [cx + 4.6, h - 1],
+              [x + 4.4, foot - 3 - lift],
+              [x - 4.2, foot - 3 - lift],
+            ),
+          ],
+          { light: leg < 0 ? 0 : 1, shade: 2 },
+        );
+      }
+    }
+    f.part(
+      coat,
+      [
+        poly(
+          [cx - 4.4, s],
+          [cx + 4.2, s],
+          [cx + 5.8, s + 4],
+          [cx + 5.8, h + (adult ? 0 : 3)],
+          [cx - 5.4, h + (adult ? 0 : 3)],
+          [cx - 5.6, s + 5],
+        ),
+      ],
+      { light: 1, shade: 2, line: !adult },
+    );
+    f.part(
+      sash,
+      [poly([cx - 5.8, h - 4.5], [cx + 6, h - 4.5], [cx + 6, h - 1.5], [cx - 5.8, h - 1.5])],
+      { light: 0, shade: 1 },
+    );
+    f.part(inner, [poly([cx - 5, s - 1], [cx - 0.5, s - 1], [cx - 4, s + 4.5])], {
+      light: 0,
+      shade: 0,
+    });
+    apron(f, look, b, view);
+  } else {
+    const front = view === 'down';
+    if (adult) {
+      f.part(shoes, [
+        oval(cx - 4, foot - 1.4 - Math.max(0, stride), 3.2, 1.9),
+        oval(cx + 4, foot - 1.4 - Math.max(0, -stride), 3.2, 1.9),
+      ]);
+      f.part(
+        coat,
+        [poly([cx - 7, h - 4], [cx + 7, h - 4], [cx + 9.5, foot - 2], [cx - 9.5, foot - 2])],
+        { light: 1, shade: 3 },
+      );
+      // Folds, and the robe's edge down the front.
+      f.tint(
+        tone(coat, 1),
+        poly(
+          [cx - 5, h + 3],
+          [cx - 4, h + 3],
+          [cx - 5 + stride, foot - 2],
+          [cx - 6 + stride, foot - 2],
+        ),
+        poly(
+          [cx + 3, h + 2],
+          [cx + 4, h + 2],
+          [cx + 6 + stride, foot - 2],
+          [cx + 5 + stride, foot - 2],
+        ),
+      );
+      if (front)
+        f.tint(
+          tone(inner, 2),
+          poly([cx - 1, h - 1], [cx, h - 1], [cx + 1, foot - 2], [cx, foot - 2]),
+        );
+    } else {
+      for (const leg of [-1, 1]) {
+        const lift = leg === stride ? 2 : 0;
+        const x = cx + leg * 4.2;
+        f.part(shoes, [oval(x, foot - 1.4 - lift, 3.3, 1.9)]);
+        f.part(
+          trousers,
+          [
+            poly(
+              [cx + (leg < 0 ? -7 : 0), h - 1],
+              [cx + (leg < 0 ? 0 : 7), h - 1],
+              [x + 4.2, foot - 3 - lift],
+              [x - 4.2, foot - 3 - lift],
+            ),
+          ],
+          { light: 1, shade: 2 },
+        );
+        f.tint(
+          tone(trousers, 1),
+          poly([x - 0.5, h + 4], [x + 0.5, h + 4], [x + 0.5, foot - 4], [x - 0.5, foot - 4]),
+        );
+      }
+    }
+    f.part(
+      coat,
+      [
+        poly(
+          [cx - 6, s],
+          [cx + 6, s],
+          [cx + 8.4, s + 3],
+          [cx + 7.6, h + (adult ? 0 : 3)],
+          [cx - 7.6, h + (adult ? 0 : 3)],
+          [cx - 8.4, s + 3],
+        ),
+      ],
+      { light: 1, shade: 2, line: !adult },
+    );
+    if (front) {
+      f.part(inner, [poly([cx - 4, s - 2], [cx + 4, s - 2], [cx, s + 6.5])], {
+        light: 0,
+        shade: 0,
+      });
+      // The left side folds over the right one.
+      f.tint(tone(coat, 0), limb([cx + 3.6, s], 0.6, [cx - 1.5, s + 8], 0.5));
+      f.part(skin, [poly([cx - 2.4, s - 3], [cx + 2.4, s - 3], [cx, s + 2.6])], {
+        light: 0,
+        shade: 0,
+        line: false,
+      });
+    }
+    f.part(
+      sash,
+      [poly([cx - 7.8, h - 4.5], [cx + 7.8, h - 4.5], [cx + 7.8, h - 1.5], [cx - 7.8, h - 1.5])],
+      { light: 0, shade: 1 },
+    );
+    if (!front && adult)
+      f.part(sash, [poly([cx - 3.5, h - 6], [cx + 3.5, h - 6], [cx + 3.5, h], [cx - 3.5, h])], {
+        shade: 1,
+      });
+    if (front && !adult)
+      f.dots(tone(sash, 3), [cx - 1, h - 4], [cx, h - 4]).dots(
+        tone(sash, 1),
+        [cx - 1, h - 2],
+        [cx, h - 2],
+      );
+    apron(f, look, b, view);
+    for (const arm of [-1, 1]) {
+      const swing = arm * stride * 2;
+      const wide = adult ? 1 : 0;
+      const hand = h + 1 - swing;
+      f.part(skin, [oval(cx + arm * (10.6 + wide), hand + 1, 2, 2)]);
+      f.part(
+        coat,
+        [
+          limb(
+            [cx + arm * 7.4, s + 3.2],
+            2.9,
+            [cx + arm * (10.2 + wide), hand - 3],
+            3 + wide * 0.6,
+          ),
+          ...(adult
+            ? [
+                poly(
+                  [cx + arm * 8, hand - 6],
+                  [cx + arm * 14, hand - 5],
+                  [cx + arm * 13.4, hand + 1.5],
+                  [cx + arm * 9, hand + 0.5],
+                ),
+              ]
+            : []),
+        ],
+        { light: 1, shade: 2 },
+      );
+      f.tint(
+        tone(coat, 3),
+        both(
+          oval(cx + arm * (10.2 + wide), hand - 0.6, 3.4 + wide, 1),
+          (_x, py) => py > hand - 1.2,
+        ),
+      );
+    }
+  }
+
+  // The head.
+  const { head: y } = b;
+  if (view === 'side') {
+    f.part(
+      skin,
+      [oval(cx, y, 9.4, 9), poly([cx - 9, y + 1], [cx - 10.6, y + 3.2], [cx - 8.6, y + 4.6])],
+      { light: 0, shade: 2 },
+    );
+    f.part(skin, [oval(cx + 2.6, y + 2, 1.8, 2.4)], { light: 0, shade: 1 });
+  } else {
+    f.part(skin, [twins(cx, oval(cx - 9.6, y + 2, 1.8, 2.4))], { light: 0, shade: 1 });
+    f.part(skin, [oval(cx, y, 9.4, 9)], { light: 0, shade: 2 });
+  }
+  face(f, look, b, view);
+  hairCap(f, look, b, view);
+  faceExtras(f, look, b, view);
+  headwear(f, look, b, view);
+
+  if (hasExtra(look, 'scarf')) {
+    const cloth = ramp([P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[2]]);
+    f.part(
+      cloth,
+      view === 'side'
+        ? [
+            limb([cx - 5, s + 0.5], 2.4, [cx + 5, s - 0.5], 2.4),
+            limb([cx + 5, s + 1], 2, [cx + 11, s + 7 + stride * 2], 1.6),
+          ]
+        : [
+            limb([cx - 6, s + 0.5], 2.4, [cx + 6, s + 0.5], 2.4),
+            limb([cx + 5, s + 1], 1.8, [cx + (view === 'up' ? -1 : 6), s + 9], 1.9),
+          ],
+    );
+  }
+
+  if (view === 'side') {
+    // The near arm swings over the body.
+    const swing = 5 * stride;
+    f.part(skin, [oval(cx + 1 + swing * 1.15, h + 2, 2, 2)]);
+    f.part(coat, [limb([cx + 1, s + 3], 3, [cx + 1 + swing, h - 1.5], 3.2 + (adult ? 0.6 : 0))], {
+      light: 1,
+      shade: 2,
+    });
+  }
+  beltItems(f, look, b, view);
+}
+
+function apron(f: Figure, look: PersonLook, b: Body, view: View): void {
+  if (!hasExtra(look, 'apron') || view === 'up') return;
+  const cloth = ramp([P.stone[2], P.washi[2], P.washi[0], P.white]);
+  const { cx, hip: h, foot } = b;
+  const shape =
+    view === 'side'
+      ? poly([cx - 6.4, h - 3], [cx - 0.5, h - 3], [cx - 1, foot - 5], [cx - 7.4, foot - 5])
+      : poly([cx - 5.5, h - 3], [cx + 5.5, h - 3], [cx + 6.5, foot - 5], [cx - 6.5, foot - 5]);
+  f.part(cloth, [shape], { light: 1, shade: 2 });
+}
+
+function beltItems(f: Figure, look: PersonLook, b: Body, view: View): void {
+  const { cx, hip: h, shoulder: s } = b;
+  if (hasExtra(look, 'keys') && view !== 'up')
+    f.dots(
+      c(P.gold[1]),
+      [cx + 5, h - 1],
+      [cx + 4, h],
+      [cx + 6, h],
+      [cx + 5, h + 1],
+      [cx + 5, h + 2],
+      [cx + 5, h + 3],
+      [cx + 6, h + 3],
+    );
+  if (hasExtra(look, 'brush') && view === 'down')
+    f.dots(c(P.wood[3]), [cx + 4, h - 8], [cx + 4, h - 7], [cx + 4, h - 6], [cx + 4, h - 5]).dots(
+      INK,
+      [cx + 4, h - 10],
+      [cx + 4, h - 9],
+      [cx + 5, h - 9],
+    );
+  if (hasExtra(look, 'prayerBeads') && view !== 'side') {
+    const bead = c(P.wood[0]);
+    for (let i = -4; i <= 4; i++)
+      f.dots(i % 2 === 0 ? bead : c(P.wood[2]), [cx - 0.5 + i * 1.4, s + 6 - Math.abs(i) * 1.2]);
+  }
+}
+
+function frame(look: PersonLook, facing: number, step: number): Bitmap {
+  const view: View = facing === 0 ? 'down' : facing === 1 ? 'up' : 'side';
+  const f = new Figure(PERSON_FRAME, PERSON_FRAME, INK, facing === 3);
+  drawBody(f, look, view, step);
+  return f.outline().image;
+}
+
+/** The 4×4 sheet of someone. */
+export function personSheet(look: PersonLook): Bitmap {
+  const sheet = createBitmap(4 * PERSON_FRAME, 4 * PERSON_FRAME);
+  for (let step = 0; step < 4; step++) {
+    for (let facing = 0; facing < 4; facing++) {
+      blit(sheet, frame(look, facing, step), facing * PERSON_FRAME, step * PERSON_FRAME, {
+        x: 0,
+        y: 0,
+        width: PERSON_FRAME,
+        height: PERSON_FRAME,
+      });
+    }
+  }
+  return sheet;
+}
+
+/** How much larger than on the map a portrait draws someone. */
+const CLOSE = 1.6;
+
+/** The bust of someone, for the dialogues: the same shapes, closer, with a finer face. */
+export function personPortrait(look: PersonLook): Bitmap {
+  const b = look.build === 'adult' ? ADULT : STUDENT;
+  const tall = hasExtra(look, 'priestHat') ? 1.5 : hasExtra(look, 'strawHat') ? 2 : 0;
+  const size = PORTRAIT_PX;
+  const left = b.cx - size / 2 / CLOSE;
+  const top = b.head - size / 2 / CLOSE - 1 - tall;
+  const f = new Figure(size, size, INK, false, { zoom: CLOSE, x: left, y: top });
+  const { cx, head: y, shoulder: s } = b;
+  const coat = ramp(look.coat);
+  const inner = ramp(look.inner);
+  const skin = ramp(look.skin);
+  backHair(f, look, b, 'down');
+  f.part(coat, [
+    poly(
+      [cx - 6, s],
+      [cx + 6, s],
+      [cx + 13, s + 5],
+      [cx + 14, s + 20],
+      [cx - 14, s + 20],
+      [cx - 13, s + 5],
+    ),
+  ]);
+  f.part(inner, [poly([cx - 5, s - 2], [cx + 5, s - 2], [cx, s + 7])], { light: 0, shade: 1 });
+  f.part(skin, [poly([cx - 3, s - 3], [cx + 3, s - 3], [cx, s + 3])], {
+    light: 0,
+    shade: 0,
+    line: false,
+  });
+  f.part(skin, [twins(cx, oval(cx - 9.6, y + 2, 1.8, 2.4))], { light: 0, shade: 1 });
+  f.part(skin, [oval(cx, y, 9.4, 9)], { light: 1, shade: 3 });
+  closeFace(f, look, Math.round((cx - left) * CLOSE), Math.round((y - top) * CLOSE));
+  hairCap(f, look, b, 'down');
+  closeExtras(f, look, b, Math.round((cx - left) * CLOSE), Math.round((y - top) * CLOSE));
+  headwear(f, look, b, 'down');
+  if (hasExtra(look, 'scarf')) {
+    const cloth = ramp([P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[2]]);
+    f.part(cloth, [limb([cx - 7, s + 1], 2.8, [cx + 7, s + 1], 2.8)]);
+  }
+  return f.outline().image;
+}
+
+/** The face of a portrait, stamped px by px round (`x`, `y`), the middle of the head. */
+function closeFace(f: Figure, look: PersonLook, x: number, y: number): void {
+  const skin = ramp(look.skin);
+  const colors = {
+    k: INK,
+    e: c(look.eyes),
+    w: c(P.white),
+    s: tone(skin, 1),
+    m: tone(skin, 0),
+  };
+  const adult = look.build === 'adult';
+  const left = adult ? ['kkkk', 'kwek', ' wek', '  e '] : ['kkkk', 'kwek', ' wek', ' eek', '  e '];
+  const right = adult ? ['kkkk', 'kwek', 'kwe ', ' e  '] : ['kkkk', 'kwek', 'kwe ', 'kee ', ' e  '];
+  f.stamp(x - 8, y, left, colors).stamp(x + 4, y, right, colors);
+  f.stamp(x - 1, y + 5, [' s', 'ss'], colors);
+  f.stamp(x - 2, y + 9, adult ? ['mmmm'] : ['m  m', ' mm '], colors);
+  if (!adult) f.stamp(x - 10, y + 6, ['ss'], colors).stamp(x + 8, y + 6, ['ss'], colors);
+}
+
+function closeExtras(f: Figure, look: PersonLook, b: Body, x: number, y: number): void {
+  const { cx, head } = b;
+  const hair = ramp(look.hair.colors);
+  if (hasExtra(look, 'beard')) {
+    const beard = ramp([P.stone[2], P.stone[3], P.hairSilver[2], P.white]);
+    f.part(beard, [
+      poly(
+        [cx - 9, head + 2],
+        [cx - 6, head + 4],
+        [cx + 6, head + 4],
+        [cx + 9, head + 2],
+        [cx + 6, head + 11],
+        [cx, head + 16],
+        [cx - 6, head + 11],
+      ),
+    ]);
+    f.stamp(x - 2, y + 9, ['mmmm'], { m: tone(ramp(look.skin), 0) });
+  }
+  if (hasExtra(look, 'moustache'))
+    f.stamp(x - 5, y + 7, ['  hhhhhh  ', ' hhh  hhh ', 'hh      hh'], { h: tone(hair, 2) });
+  if (hasExtra(look, 'glasses')) {
+    const lens = [' gggggg ', 'g      g', 'g      g', 'g      g', 'g      g', ' gggggg '];
+    const g = { g: c(P.gold[1]) };
+    f.stamp(x - 10, y - 1, lens, g)
+      .stamp(x + 2, y - 1, lens, g)
+      .stamp(x - 2, y + 1, ['gggg'], g);
+  }
+}
