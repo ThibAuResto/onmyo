@@ -156,6 +156,22 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     }
   });
 
+  it('has those the moment brings say its words, not their usual ones', () => {
+    const feast = secondYear();
+    feast.learn(['heal', 'reveal']);
+    feast.record({ species: 'teruga', ...BOND });
+    for (const beat of YEAR_2_BEATS.slice(0, YEAR_2_BEATS.indexOf('y2Moonrise') + 1))
+      feast.live(beat);
+    expect(stepOf(feast)).toBe('y2Feast');
+    expect(['sensei', 'rival', 'keeper'].map((npc) => lineOf('outdoor', npc, feast))).toEqual([
+      'y2FeastSensei',
+      'y2FeastRen',
+      'y2FeastTomo',
+    ]);
+    // Elsewhere, whoever has nothing new says what they always do.
+    expect(lineOf('shrine', 'priest', feast)).toBe('y2Priest');
+  });
+
   it('clears Tomo and Sora of what Nao and Yuki noticed by day', () => {
     const progress = nights(secondYear());
     expect(tellingOf('outdoor', 'keeper', progress)?.beat).toBe('y2TomoCleared');

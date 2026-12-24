@@ -18,6 +18,7 @@ import {
   SOUGHT,
   SPOTS,
   STORY_DUELS,
+  USUAL,
   YEARS,
   type BeatId,
   type CastDef,
@@ -165,7 +166,8 @@ export function tellingOf(
     during(
       CAST.filter((c) => here(c) && c.works === undefined),
       step,
-    )
+    ) ??
+    during(USUAL.filter(here), step)
   );
 }
 

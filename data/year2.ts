@@ -490,21 +490,23 @@ export const YEAR_2_LINES: readonly LineDef[] = [
     beat: 'y2SeenTomo',
     dialogue: 'y2TomoBack',
   },
-  ...(
-    [
-      ['outdoor', 'sensei', 'y2Sensei'],
-      ['outdoor', 'rival', 'y2Ren'],
-      ['outdoor', 'keeper', 'y2Tomo'],
-      ['house', 'nao', 'y2Nao'],
-      ['house', 'caretaker', 'y2Caretaker'],
-      ['hall', 'ume', 'y2Ume'],
-      ['hall', 'sora', 'y2Sora'],
-      ['classroom', 'kiku', 'y2Kiku'],
-      ['classroom', 'yuki', 'y2Yuki'],
-      ['shrine', 'priest', 'y2Priest'],
-    ] as const
-  ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue })),
 ];
+
+/** What each says at their place all year, when the moment asks for nothing else. */
+export const YEAR_2_USUAL: readonly LineDef[] = (
+  [
+    ['outdoor', 'sensei', 'y2Sensei'],
+    ['outdoor', 'rival', 'y2Ren'],
+    ['outdoor', 'keeper', 'y2Tomo'],
+    ['house', 'nao', 'y2Nao'],
+    ['house', 'caretaker', 'y2Caretaker'],
+    ['hall', 'ume', 'y2Ume'],
+    ['hall', 'sora', 'y2Sora'],
+    ['classroom', 'kiku', 'y2Kiku'],
+    ['classroom', 'yuki', 'y2Yuki'],
+    ['shrine', 'priest', 'y2Priest'],
+  ] as const
+).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
 /** What Mio asks on the pier: no answer is wrong, none is kept. */
 const MIO_ON_THE_PIER: readonly Exchange[] = [
