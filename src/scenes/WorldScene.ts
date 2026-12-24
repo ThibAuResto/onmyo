@@ -180,6 +180,8 @@ export class WorldScene extends Phaser.Scene {
    */
   private wilds: WildSpot[] = [];
   /** Each wild creature's sprite, by name. */
+  /** Empty rows over each head, by sheet and frame. */
+  private readonly headRooms = new Map<string, number>();
   private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
   /** The creatures out of the team, in the walled garden (#219). */
   private residents: Resident[] = [];
@@ -631,16 +633,27 @@ export class WorldScene extends Phaser.Scene {
   private promptNow(): Prompt | null {
     if (this.hold !== 'free' || this.mover.moving) return null;
     const front = tileInFront(this.mover.tile, this.mover.facing);
-    const talk = npcAt(this.npcs, front) !== null;
+    const npc = npcAt(this.npcs, front);
+    const wild = wildAt(this.wilds, front);
+    const talk = npc !== null;
     // No fight without a shiki: nothing to offer.
-    const fight = progressOf(this).shiki !== null && wildAt(this.wilds, front) !== null;
+    const fight = progressOf(this).shiki !== null && wild !== null;
     const spot = spotAt(this.spots, [front, this.mover.tile]);
     if (talk || fight || spot !== null) {
       const { x, y } = this.cameras.main.worldView;
       const label = talk ? 'prompt.talk' : fight ? 'prompt.fight' : (spot?.prompt ?? 'prompt.look');
+      const met =
+        npc !== null
+          ? this.npcSprites.get(npc)
+          : wild !== null && fight
+            ? this.wildSprites.get(wild.name)
+            : undefined;
+      // Over both heads, so that it never hides a face; a thing has none.
+      const over = met === undefined ? front.y * TILE : this.headOf(met);
+      const top = Math.min(over, this.headOf(this.player));
       return {
         items: [{ action: 'confirm', label }],
-        at: { x: front.x * TILE + TILE / 2 - x, y: front.y * TILE - y },
+        at: { x: front.x * TILE + TILE / 2 - x, y: top - y },
       };
     }
     if (this.walked) return null;
@@ -651,6 +664,25 @@ export class WorldScene extends Phaser.Scene {
       ],
       at: 'bottom',
     };
+  }
+
+  /** The top of what a sprite's frame draws, in world pixels: heads leave more or less room above them. */
+  private headOf(sprite: Phaser.GameObjects.Sprite): number {
+    const { cutX, cutY, cutWidth, cutHeight, source } = sprite.frame;
+    const key = `${sprite.texture.key}:${String(sprite.frame.name)}`;
+    let room = this.headRooms.get(key);
+    if (room === undefined) {
+      const canvas = document.createElement('canvas');
+      canvas.width = cutWidth;
+      canvas.height = cutHeight;
+      const context = canvas.getContext('2d');
+      context?.drawImage(source.image as CanvasImageSource, -cutX, -cutY);
+      const pixels = context?.getImageData(0, 0, cutWidth, cutHeight).data ?? [];
+      const first = pixels.findIndex((value, i) => i % 4 === 3 && value > 0);
+      room = first < 0 ? 0 : Math.floor(first / 4 / cutWidth);
+      this.headRooms.set(key, room);
+    }
+    return sprite.y - sprite.displayOriginY + room;
   }
 
   /** Back to free once the window `held` closes, unless something else holds the player. */

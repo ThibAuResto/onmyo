@@ -11,27 +11,31 @@ export interface PromptWidths {
 /** A prompt's paper, and in it each item's keycap and the left of its label. */
 export interface KeyPromptLayout {
   readonly panel: UiRect;
+  /** Where the tail points down from, across; null low on the screen, over nothing. */
+  readonly tailX: number | null;
   readonly items: readonly { readonly cap: UiRect; readonly labelX: number }[];
 }
 
 /** Where a prompt goes: over a point of the interface (someone's head), or low on the screen. */
 export type PromptAnchor = { readonly x: number; readonly y: number } | 'bottom';
 
-/** « [Enter] Talk », centred over `at` and kept whole inside an interface `ui` wide and high. */
+/** « (Space) Talk », centred over `at` and kept whole inside an interface `ui` wide and high. */
 export function keyPrompt(
   ui: Size,
   items: readonly PromptWidths[],
   at: PromptAnchor,
 ): KeyPromptLayout {
-  const { height, padX, cap, capGap, itemGap, above, bottom, margin } = KEY_PROMPT;
+  const { height, radius, padX, padEnd, cap, capGap, itemGap, tail, above, bottom, margin } =
+    KEY_PROMPT;
   const capWidth = (item: PromptWidths): number => Math.ceil(item.key) + 2 * cap.padX;
   const itemWidth = (item: PromptWidths): number => capWidth(item) + capGap + Math.ceil(item.label);
   const width =
-    2 * padX +
+    padX +
+    padEnd +
     items.reduce((sum, item) => sum + itemWidth(item), 0) +
     itemGap * Math.max(0, items.length - 1);
   const centre = at === 'bottom' ? { x: ui.width / 2, y: ui.height - bottom } : at;
-  const gap = at === 'bottom' ? 0 : above;
+  const gap = at === 'bottom' ? 0 : above + tail;
   const clamp = (value: number, room: number): number =>
     Math.round(Math.max(margin, Math.min(value, room - margin)));
   const panel = {
@@ -43,6 +47,13 @@ export function keyPrompt(
   let x = panel.x + padX;
   return {
     panel,
+    // Kept under the paper's flat side when the screen's edge pushes the paper away.
+    tailX:
+      at === 'bottom'
+        ? null
+        : Math.round(
+            Math.max(panel.x + radius + tail, Math.min(at.x, panel.x + width - radius - tail - 1)),
+          ),
     items: items.map((item) => {
       const box = {
         x,

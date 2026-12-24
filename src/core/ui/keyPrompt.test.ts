@@ -9,7 +9,7 @@ describe('keyPrompt', () => {
   it('sits centred over the point, on whole pixels', () => {
     const { panel } = keyPrompt(ui, talk, { x: 240, y: 135 });
     expect(Math.abs(panel.x + panel.width / 2 - 240)).toBeLessThanOrEqual(0.5);
-    expect(panel.y + panel.height).toBe(135 - KEY_PROMPT.above);
+    expect(panel.y + panel.height).toBe(135 - KEY_PROMPT.above - KEY_PROMPT.tail);
     expect(Number.isInteger(panel.x) && Number.isInteger(panel.y)).toBe(true);
   });
 
@@ -33,7 +33,17 @@ describe('keyPrompt', () => {
     if (first === undefined || second === undefined) throw new Error('Two items expected');
     expect(first.labelX).toBeGreaterThan(first.cap.x + first.cap.width);
     expect(second.cap.x).toBeGreaterThanOrEqual(first.labelX + 30 + KEY_PROMPT.itemGap);
-    expect(second.labelX + 22 + KEY_PROMPT.padX).toBe(panel.x + panel.width);
+    expect(second.labelX + 22 + KEY_PROMPT.padEnd).toBe(panel.x + panel.width);
+  });
+
+  it('points its tail at who it is about, never out of its own paper', () => {
+    expect(keyPrompt(ui, talk, { x: 240, y: 135 }).tailX).toBe(240);
+    for (const x of [0, ui.width]) {
+      const { panel, tailX } = keyPrompt(ui, talk, { x, y: 135 });
+      expect(tailX).toBeGreaterThan(panel.x + KEY_PROMPT.radius);
+      expect(tailX).toBeLessThan(panel.x + panel.width - KEY_PROMPT.radius);
+    }
+    expect(keyPrompt(ui, talk, 'bottom').tailX).toBeNull();
   });
 
   it('meets the readability rules', () => {

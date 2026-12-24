@@ -585,6 +585,7 @@
   },
   "key": {
     "arrows": "Arrows",
+    "Space": "Space",
     "Enter": "Enter",
     "Escape": "Esc",
     "Tab": "Tab"
