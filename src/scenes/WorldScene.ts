@@ -1093,6 +1093,11 @@ export class WorldScene extends Phaser.Scene {
       void this.meet(climax, npc);
       return;
     }
+    const due = this.step === null ? null : examOf(zone, npc.name, progress.year, this.step);
+    if (due !== null) {
+      void this.examine(due);
+      return;
+    }
     // On the story's nights and around them, what is going on comes before the usual business.
     const telling = tellingOf(zone, npc.name, progress);
     if (telling !== null) {
@@ -1508,6 +1513,7 @@ export class WorldScene extends Phaser.Scene {
       if (scene.enters !== undefined) await this.walkIn(scene.enters);
       if (scene.wolf === true) await this.wolfBehind();
       await this.converse(scene);
+      if (scene.bolts !== undefined) await this.walkIn(scene.bolts);
       if (scene.passes === true) await this.filePasses();
       if (scene.returns !== undefined && scene.returns === endingNow(progressOf(this))) {
         await this.filePasses(true);

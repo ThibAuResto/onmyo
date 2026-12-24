@@ -494,6 +494,8 @@ export interface SceneDef {
   readonly veil?: true;
   /** Who walks in first, from the first of these points to the last, where the cast has them. */
   readonly enters?: Walk;
+  /** Someone breaks cover once it is said, and runs to where they stand from then on. */
+  readonly bolts?: Walk;
   /** Asked once the dialogue is said. */
   readonly chat?: readonly Exchange[];
   /** First, heavy steps: the wolf comes up behind them, on the old path (data/march.ts). */

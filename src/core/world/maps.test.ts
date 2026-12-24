@@ -15,7 +15,7 @@ import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
 import { BED, CAST, DETOURS, PARTY, SPOTS } from '../../../data/story';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
-import { EXAM_IDS, EXAMS } from '../../../data/exams';
+import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
 import { HOUSE_IDS } from '../../../data/houses';
 import {
   doorAt,
@@ -447,6 +447,9 @@ describe('the exams on the maps', () => {
         load(zone).npcs.filter((n) => n.name === npc),
         id,
       ).toHaveLength(1);
+      // Someone who does not teach that year waits for a step of the story instead.
+      const { step }: ExamDef = EXAMS[id];
+      if (step !== undefined) continue;
       // The examiner teaches first: talking to them gives the lesson, then the exam.
       const teaches = LESSON_IDS.some(
         (l) => LESSONS[l].zone === zone && LESSONS[l].npc === npc && LESSONS[l].year === year,

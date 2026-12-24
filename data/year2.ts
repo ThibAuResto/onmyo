@@ -89,6 +89,11 @@ export const YEAR_2_BEATS = [
   'y2MioAgain',
   'y2RenAgain',
   'y2YukiThree',
+  /** The exam: Kiku comes for the player, her creature found, then captured for Sensei Hoshi. */
+  'y2KikuCame',
+  'y2ExamBegun',
+  'y2ExamFound',
+  'y2ExamPassed',
 ] as const;
 
 const FEAST = ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const;
@@ -123,6 +128,10 @@ export const YEAR_2 = [
   { id: 'y2Stone', done: (s) => s.has('y2StoneRead') },
   { id: 'y2Watch', done: (s) => s.has('y2Dawn') },
   { id: 'y2Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
+  { id: 'y2Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
+  { id: 'y2Exam', done: (s) => s.has('y2ExamBegun') },
+  { id: 'y2Seek', done: (s) => s.has('y2ExamFound') },
+  { id: 'y2Trial', done: (s) => s.has('y2ExamPassed') },
   { id: 'y2Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
@@ -141,12 +150,13 @@ const MOON = ['y2Feast', 'y2Departure'] as const satisfies readonly StepId[];
 const VIGIL = ['y2Vigil', 'y2Track'] as const satisfies readonly StepId[];
 /** Those with Ren. */
 const INQUIRY = ['y2Inquiry', 'y2Report'] as const satisfies readonly StepId[];
-/** The night at the old hearth: up the path behind them, the wolf, then until dawn. */
 /** Once the wolf has made room, or gone. */
 const HEARTHSIDE = ['y2Stone', 'y2Watch'] as const satisfies readonly StepId[];
+/** The night at the old hearth: up the path behind them, the wolf, then until dawn. */
 const MARCHING = ['y2March', 'y2Wolf', ...HEARTHSIDE] as const satisfies readonly StepId[];
 /** They are back, and the garden is open. */
-const BACK = ['y2Return', 'y2Soon'] as const satisfies readonly StepId[];
+const EXAM = ['y2Exam', 'y2Seek', 'y2Trial'] as const satisfies readonly StepId[];
+const BACK = ['y2Return', 'y2Species', ...EXAM, 'y2Soon'] as const satisfies readonly StepId[];
 /** Every night out with Ren. */
 const WITH_REN = [...INQUIRY, ...MARCHING] as const;
 export const YEAR_2_NIGHTS = [...VIGIL, ...WITH_REN] as const;
@@ -162,6 +172,7 @@ export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
   'y2Vigil',
   'y2Inquiry',
   'y2Stone',
+  'y2Seek',
 ]);
 
 export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
@@ -537,6 +548,40 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     facing: 'right',
     dialogue: 'y2MioHayuteBack',
   },
+  // The exam, in the courtyard: Kiku, then the one who hid.
+  ...(
+    [
+      ['y2Exam', 'y2KikuExam'],
+      ['y2Seek', 'y2KikuSeek'],
+      ['y2Trial', 'y2KikuTrial'],
+    ] as const
+  ).map(([step, dialogue]): CastDef => ({
+    zone: 'outdoor',
+    npc: 'kiku',
+    point: 'party-rival',
+    steps: [step],
+    after: 'y2KikuCame',
+    sheet: 'kiku',
+    facing: 'down',
+    dialogue,
+  })),
+  {
+    zone: 'outdoor',
+    npc: 'hidden',
+    point: 'exam-ring',
+    steps: ['y2Trial'],
+    sheet: 'tsuzumo',
+    facing: 'left',
+    dialogue: 'y2Hidden',
+  },
+];
+
+/** Kiku's part of the exam, once every creature of the year is caught. */
+const KIKU_EXAM: readonly Exchange[] = [
+  {
+    ask: 'y2KikuExamAsk',
+    replies: [{ say: 'y2KikuExamGo', beat: 'y2ExamBegun' }, { say: 'y2KikuExamLater' }],
+  },
 ];
 
 /** Would the player do the same again? Neither answer is kept. */
@@ -568,6 +613,8 @@ const MIO_ADVICE: readonly Exchange[] = [
 ];
 
 export const YEAR_2_LINES: readonly LineDef[] = [
+  { zone: 'outdoor', npc: 'kiku', steps: ['y2Exam'], dialogue: 'y2KikuExam', chat: KIKU_EXAM },
+  { zone: 'outdoor', npc: 'sensei', steps: ['y2Exam', 'y2Seek'], dialogue: 'y2SenseiAfterKiku' },
   // The morning after the wolf, by how it went: each once, then what they say from then on.
   {
     zone: 'outdoor',
@@ -600,7 +647,7 @@ export const YEAR_2_LINES: readonly LineDef[] = [
   {
     zone: 'outdoor',
     npc: 'sensei',
-    steps: BACK,
+    steps: BACK.filter((step) => !EXAM.some((s) => s === step)),
     dialogue: { soothed: 'y2SenseiClosedSoothed', repelled: 'y2SenseiClosedRepelled' },
   },
   {
@@ -903,6 +950,27 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     returns: 'soothed',
     then: 'y2Council',
   },
+  // Wherever the last of it was done, even here: she comes out of the school.
+  {
+    zone: 'outdoor',
+    steps: ['y2Exam'],
+    beat: 'y2KikuCame',
+    dialogue: 'y2KikuCalls',
+    enters: { npc: 'kiku', by: ['hall-front', 'meet-yuki', 'party-rival'], speed: 5 },
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y2Seek'],
+    beat: 'y2ExamFound',
+    dialogue: 'y2ExamFound',
+    revealed: 'hidden',
+    bolts: {
+      npc: 'hidden',
+      by: ['exam-bush', 'exam-turn', 'exam-round', 'exam-ring'],
+      speed: 6.5,
+    },
+    then: 'y2ExamRuns',
+  },
 ];
 
 /** Who is not where they usually stand: seen elsewhere, or out looking. */
@@ -961,6 +1029,11 @@ export const YEAR_2_SKIPS = {
   y2Moon: {
     lines: ['story.skip.threeDays', 'story.skip.secondMoon'],
     hour: 22.5,
+    to: { zone: 'outdoor', spawn: 'player' },
+  },
+  y2Exam: {
+    lines: ['story.skip.weeks'],
+    hour: 16,
     to: { zone: 'outdoor', spawn: 'player' },
   },
   y2Watch: {
