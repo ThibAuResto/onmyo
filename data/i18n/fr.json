@@ -158,10 +158,6 @@
       "1": "Le soir venu, toute l'académie se retrouve sous les lanternes.",
       "2": "Ren, Yuki et Nao t'ont gardé une place."
     },
-    "summerBreak": {
-      "1": "Ce sont les vacances d'été ! L'académie est fermée.",
-      "2": "Reviens plus tard : l'année 2 se prépare."
-    },
     "climaxMeet": {
       "1": "La pleine lune éclaire le sanctuaire. Entre les lanternes, une ombre immense attend.",
       "2": "Kuromoya, un yokai égaré. Son rang dépasse de loin le tien : personne ne pourrait le capturer.",
@@ -676,7 +672,7 @@
     "interlude": {
       "year1": {
         "end": "Fin de l'année 1",
-        "passing": "Un an passe..."
+        "passing": "L'été passe..."
       }
     },
     "recap": {
@@ -747,7 +743,8 @@
     "exam": "Passe l'examen de Sensei Hoshi.",
     "arrival": "Descends du ponton.",
     "party": "Retrouve Ren, Yuki et Nao à la fête ({{found}}/{{total}}).",
-    "call": "Suis ton shiki jusqu'à la porte scellée, dans la grande salle."
+    "call": "Suis ton shiki jusqu'à la porte scellée, dans la grande salle.",
+    "y2Soon": "La suite de l'année 2 arrive bientôt."
   },
   "team": {
     "title": "Le jardin clos",

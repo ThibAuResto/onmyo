@@ -155,6 +155,16 @@ describe('game save', () => {
     expect(Progress.restore(parseGameSave(v5)).year).toBe(1);
   });
 
+  it('lands off the boat whoever waited for year 2 in the summer room (version 11, #291)', () => {
+    const progress = played();
+    progress.nextYear();
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    const waiting = { ...save, version: 11, place: { zone: 'summer', spawn: 'arrival' } };
+    expect(parseGameSave(waiting).place).toEqual({ zone: 'port', spawn: 'pier' });
+    expect(parseGameSave(waiting).year).toBe(2);
+    expect(parseGameSave({ ...save, version: 11 }).place).toEqual(save.place);
+  });
+
   it('wins a duel only once', () => {
     const progress = played();
     progress.winDuel('rivalYear1');

@@ -9,11 +9,12 @@ import {
   SCENES,
   SKIPS,
   SPOTS,
-  STEPS,
-  STORY_DUEL,
+  STORY_DUELS,
+  YEAR_1,
+  YEARS,
 } from '../../data/story';
 import { DUELS } from '../../data/duels';
-import { DIALOGUES } from '../../data/dialogues';
+import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
 import { HOUSE_IDS } from '../../data/houses';
 import { TEXTS } from '../../data/i18n/texts';
 import { OBJECTIVE_NOTE } from '../../data/ui/washi';
@@ -59,10 +60,10 @@ describe('year 1, from the port to the exam (docs/story.md)', () => {
           then(() => progress.live('firstMoon'));
           then(() => CLUES.forEach((clue) => progress.live(clue)));
           then(() => {
-            if (won) progress.winDuel(STORY_DUEL.duel);
+            if (won) progress.winDuel('rivalYear1');
             // The night goes on until Ren has had his say.
             expect(stepOf(progress)).toBe('rival');
-            progress.live(STORY_DUEL.beat);
+            progress.live('rivalFaced');
           });
           then(() => progress.live('secondMoon'));
           then(() => progress.endClimax('year1', ending));
@@ -70,14 +71,22 @@ describe('year 1, from the port to the exam (docs/story.md)', () => {
           then(() => catchOne(progress, 'iwabe'));
           then(() => progress.live('examPassed'));
           then(() => PARTY_BEATS.forEach((beat) => progress.live(beat)));
-          expect(seen).toEqual(STEPS.map((step) => step.id));
+          expect(seen).toEqual(YEAR_1.map((step) => step.id));
           progress.nextYear();
+          expect(stepOf(progress)).toBe(YEARS[2]?.[0]?.id);
+          expect(objectiveOf(progress)).not.toBeNull();
+          // A year not written yet asks for nothing.
+          while (YEARS[progress.year] !== undefined) progress.nextYear();
           expect(stepOf(progress)).toBeNull();
           expect(objectiveOf(progress)).toBeNull();
         });
 
   it('has a way out of every step nothing else ends: a spot, or the duel', () => {
-    const beats = [...SPOTS.map((s) => s.beat), STORY_DUEL.beat, ...SCENES.map((s) => s.beat)];
+    const beats = [
+      ...SPOTS.map((s) => s.beat),
+      ...STORY_DUELS.map((d) => d.beat),
+      ...SCENES.map((s) => s.beat),
+    ];
     for (const beat of [
       'metRen',
       'firstMoon',
@@ -181,7 +190,7 @@ describe('who is where, and what there is to see', () => {
     );
     const over = new Progress();
     over.nextYear();
-    expect(lineOf('outdoor', 'sensei', over)).toBeNull();
+    expect(lineOf('outdoor', 'sensei', over)).not.toBe('senseiNight');
     // The exam and the lesson are never talked over.
     for (const step of ['lesson', 'species', 'exam'] as const) {
       expect(LINES.some((l) => l.npc === 'sensei' && l.steps.some((s) => s === step))).toBe(false);
@@ -246,8 +255,10 @@ describe('who is where, and what there is to see', () => {
   });
 
   it('challenges with the duel’s own answers', () => {
-    const challenge = DUELS[STORY_DUEL.duel];
-    expect(DIALOGUES[STORY_DUEL.challenge].choices).toEqual(DIALOGUES[challenge.challenge].choices);
+    for (const { duel, challenge } of STORY_DUELS) {
+      const choices = (id: DialogueId) => (DIALOGUES[id] as DialogueDef).choices;
+      expect(choices(challenge), duel).toEqual(choices(DUELS[duel].challenge));
+    }
   });
 });
 
@@ -257,7 +268,7 @@ describe('the story’s texts', () => {
     const texts = new Translator(TEXTS, locale);
     it(`tell every objective on a small paper, ${locale}`, () => {
       const params = { found: 3, total: 3, names: 'Hayute, Iwabe' };
-      for (const { id } of STEPS) {
+      for (const { id } of Object.values(YEARS).flatMap((steps) => steps ?? [])) {
         const text = texts.t(`objective.${id}`, params);
         expect(text).not.toBe(`objective.${id}`);
         const lines = wrapText(text, metricsOf(font), size, maxWidth);

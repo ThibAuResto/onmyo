@@ -70,8 +70,8 @@ describe('the exams', () => {
   it('are found by their examiner’s zone and name, and only there', () => {
     for (const id of EXAM_IDS) {
       const { zone, npc } = EXAMS[id];
-      expect(examOf(zone, npc)).toBe(id);
-      expect(examOf(zone, `${npc}-not`)).toBeNull();
+      expect(examOf(zone, npc, EXAMS[id].year)).toBe(id);
+      expect(examOf(zone, `${npc}-not`, EXAMS[id].year)).toBeNull();
     }
   });
 

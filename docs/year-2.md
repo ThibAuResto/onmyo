@@ -1,6 +1,6 @@
 # Année 2 : la lune des rizières
 
-> Validée le 2026-12-24 (#289). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la deuxième année. Aucun code pour l'instant.
+> Validée le 2026-12-24 (#289). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la deuxième année..
 > Les textes entre guillemets donnent le ton, ils sont provisoires. Les noms nouveaux aussi.
 
 ## En une phrase

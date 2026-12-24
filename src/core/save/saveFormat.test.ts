@@ -57,6 +57,7 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
     // Version 9 had no team.
     9: (old) => ({ ...old, version: 10, team: [] }),
     10: (old) => ({ ...old, version: 11, avatar: AVATAR }),
+    11: (old) => ({ ...old, version: 12 }),
   },
 };
 

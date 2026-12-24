@@ -1,4 +1,5 @@
 import type { DialogueId } from '../../data/dialogues';
+import type { DuelId } from '../../data/duels';
 import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
@@ -7,14 +8,15 @@ import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
   CAST,
-  CLUES,
   LINES,
-  PARTY_BEATS,
   SCENES,
+  SOUGHT,
   SPOTS,
-  STEPS,
+  STORY_DUELS,
+  YEARS,
   type BeatId,
   type CastDef,
+  type StoryDuel,
   type SpotDef,
   type StepId,
   type StoryState,
@@ -29,29 +31,34 @@ import type { Progress } from '../progress/installProgress';
 
 type StoryNpc = Npc<SheetKey, DialogueId>;
 
-const YEAR = 1;
-
 function storyState(progress: Progress): StoryState {
-  const { lessons, species } = examRequired(YEAR);
+  const { lessons, species } = examRequired(progress.year);
   return {
     year: progress.year,
     joined: progress.house !== null,
     taught: lessons.every((id) => LESSONS[id].teaches.every((spell) => progress.knows(spell))),
     caught: progress.bonds.map((bond) => bond.species),
     wanted: species,
-    climaxOver: climaxesOf(YEAR).every((id) => progress.endingOf(id) !== null),
+    climaxOver: climaxesOf(progress.year).every((id) => progress.endingOf(id) !== null),
     has: (beat) => progress.has(beat),
   };
 }
 
-/** The step of the story the player is on; null once year 1 is over. */
+/** The step of the story the player is on, in their school year; null in a year without a story. */
 export function stepOf(progress: Progress): StepId | null {
-  return progress.year > YEAR ? null : currentStep<StepId, StoryState>(STEPS, storyState(progress));
+  const steps = YEARS[progress.year];
+  return steps === undefined ? null : currentStep<StepId, StoryState>(steps, storyState(progress));
 }
 
-/** How year 1's climax ended, or null before it. */
+/** The duel the story brings now, from that challenger, or null. */
+export function storyDuelOf(duel: DuelId | null, progress: Progress): StoryDuel | null {
+  const step = stepOf(progress);
+  return STORY_DUELS.find((d) => d.step === step && d.duel === duel) ?? null;
+}
+
+/** How the year's climax ended, or null before it. */
 const endingNow = (progress: Progress): StoryEnding | null =>
-  climaxesOf(YEAR)
+  climaxesOf(progress.year)
     .map((id) => progress.endingOf(id))
     .find((ending) => ending !== null) ?? null;
 
@@ -157,11 +164,10 @@ export function objectiveOf(
 ): { readonly key: string; readonly params: Readonly<Record<string, string | number>> } | null {
   const step = stepOf(progress);
   if (step === null) return null;
-  const missing = examRequired(YEAR).species.filter(
+  const missing = examRequired(progress.year).species.filter(
     (id) => !progress.bonds.some((bond) => bond.species === id),
   );
-  // The clues in the woods, or the friends at the party.
-  const sought: readonly BeatId[] = step === 'party' ? PARTY_BEATS : CLUES;
+  const sought = SOUGHT[step]?.beats ?? [];
   return {
     key: `objective.${step}`,
     params: {

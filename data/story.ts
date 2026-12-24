@@ -11,7 +11,8 @@ import type { StoryEnding } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
 
 /**
- * Year 1, in order (docs/story.md): what the player has to do next, who stands
+ * The story, year by year: year 1 here (docs/story.md), then the next ones
+ * (docs/year-2.md). In order: what the player has to do next, who stands
  * where meanwhile and what they say. The step is worked out from the progress,
  * never stored: only the beats nothing else keeps are saved. Texts are provisional.
  */
@@ -84,7 +85,7 @@ export interface StoryState {
  * before they existed: nobody is sent back to look for clues. The duel won is
  * not enough: the night lasts until Ren has had his say.
  */
-export const STEPS = [
+export const YEAR_1 = [
   { id: 'arrival', done: (s) => s.has('metRen') || s.joined },
   { id: 'ceremony', done: (s) => s.joined },
   { id: 'lesson', done: (s) => s.taught },
@@ -96,13 +97,34 @@ export const STEPS = [
   { id: 'climax', done: (s) => s.climaxOver },
   { id: 'fragment', done: (s) => s.has('fragment') },
   { id: 'species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
-  { id: 'exam', done: (s) => s.has('examPassed') || s.year > 1 },
-  { id: 'party', done: (s) => PARTY_BEATS.every((beat) => s.has(beat)) || s.year > 1 },
-  /** The last scene, at the sealed door. */
-  { id: 'call', done: (s) => s.year > 1 },
+  { id: 'exam', done: (s) => s.has('examPassed') },
+  { id: 'party', done: (s) => PARTY_BEATS.every((beat) => s.has(beat)) },
+  /** The last scene, at the sealed door: it ends the year. */
+  { id: 'call', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
-export type StepId = (typeof STEPS)[number]['id'];
+/** Year 2 (docs/year-2.md), as far as it is made: its last step says the rest is coming. */
+export const YEAR_2 = [{ id: 'y2Soon', done: () => false }] as const satisfies readonly StepDef<
+  string,
+  StoryState
+>[];
+
+/** A step of any year: no two years share a name, so what follows needs no year. */
+export type StepId = (typeof YEAR_1 | typeof YEAR_2)[number]['id'];
+
+/** The steps of each school year that has a story. */
+export const YEARS: Readonly<Partial<Record<number, readonly StepDef<StepId, StoryState>[]>>> = {
+  1: YEAR_1,
+  2: YEAR_2,
+};
+
+/** What a step has the player look for, counted by its objective, and what is said once all is found. */
+export const SOUGHT: Readonly<
+  Partial<Record<StepId, { readonly beats: readonly BeatId[]; readonly done?: DialogueId }>>
+> = {
+  investigate: { beats: CLUES, done: 'cluesDone' },
+  party: { beats: PARTY_BEATS },
+};
 
 /** The steps played at night whatever the clock says, by lantern: outdoors only. */
 const NIGHTS = ['investigate', 'rival', 'climax', 'fragment'] as const satisfies readonly StepId[];
@@ -306,6 +328,9 @@ export const LINES: readonly {
     steps: NIGHTS,
     dialogue: 'keeperNight',
   },
+  // Year 2, until its own lines come (#293).
+  { zone: 'outdoor', npc: 'sensei', steps: ['y2Soon'], dialogue: 'firstLessonDone' },
+  { zone: 'outdoor', npc: 'rival', steps: ['y2Soon'], dialogue: 'rivalDone' },
   // The party; once the moon is veiled, the friends feel it and the others look up.
   {
     zone: 'outdoor',
@@ -490,29 +515,39 @@ export const SPOTS: readonly SpotDef[] = [
   },
 ];
 
-/** Said once the last clue is found: the shiki looks towards the shrine. */
-export const CLUES_DONE: DialogueId = 'cluesDone';
+/** A duel the story brings, whatever the challenger's usual words: won or lost, the year goes on. */
+export interface StoryDuel {
+  readonly duel: DuelId;
+  readonly step: StepId;
+  readonly challenge: DialogueId;
+  readonly declined: DialogueId;
+  readonly won: DialogueId;
+  readonly lost: DialogueId;
+  readonly beat: BeatId;
+  readonly skip: keyof typeof SKIPS;
+}
+
+/** The rival's, a year each (docs/rival.md); lost, he can be challenged again at his usual place. */
+export const STORY_DUELS: readonly StoryDuel[] = [
+  // Ren wants to settle it alone.
+  {
+    duel: 'rivalYear1',
+    step: 'rival',
+    challenge: 'rivalNight',
+    declined: 'rivalNightDeclined',
+    won: 'rivalNightWon',
+    lost: 'rivalNightLost',
+    beat: 'rivalFaced',
+    skip: 'afterRival',
+  },
+];
 
 /**
- * The duel the story brings (docs/rival.md): Ren wants to settle it alone. Won or
- * lost, the year goes on; lost, he can be challenged again at his usual place.
+ * A way that leads elsewhere once the ceremony is past: the port's path goes up
+ * to the shrine on the night of the arrival, straight to the school afterwards.
  */
-export const STORY_DUEL = {
-  duel: 'rivalYear1',
-  step: 'rival',
-  challenge: 'rivalNight',
-  declined: 'rivalNightDeclined',
-  won: 'rivalNightWon',
-  lost: 'rivalNightLost',
-  beat: 'rivalFaced',
-  skip: 'afterRival',
-} as const satisfies {
-  duel: DuelId;
-  step: StepId;
-  challenge: DialogueId;
-  declined: DialogueId;
-  won: DialogueId;
-  lost: DialogueId;
-  beat: BeatId;
-  skip: keyof typeof SKIPS;
-};
+export const DETOURS: readonly {
+  readonly from: ZoneKey;
+  readonly to: ZoneKey;
+  readonly then: { readonly zone: ZoneKey; readonly spawn: string };
+}[] = [{ from: 'port', to: 'shrine', then: { zone: 'outdoor', spawn: 'player' } }];

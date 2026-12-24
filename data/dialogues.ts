@@ -208,8 +208,6 @@ export const DIALOGUES = {
     lines: lines('rivalNight', 2),
     choices: ['duel.accept', 'duel.decline'],
   },
-  /** The provisional start of year 2: the school is closed for the summer. */
-  summerBreak: { speaker: 'npc.caretaker.name', lines: lines('summerBreak', 2) },
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

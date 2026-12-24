@@ -98,8 +98,9 @@ describe('the duels', () => {
   it('are found by their challenger’s zone and name, and only there', () => {
     for (const id of DUEL_IDS) {
       const { zone, npc } = DUELS[id];
-      expect(duelOf(zone, npc)).toBe(id);
-      expect(duelOf(zone, `${npc}-not`)).toBeNull();
+      expect(duelOf(zone, npc, DUELS[id].year)).toBe(id);
+      expect(duelOf(zone, `${npc}-not`, DUELS[id].year)).toBeNull();
+      expect(duelOf(zone, npc, 7)).toBeNull();
     }
   });
 

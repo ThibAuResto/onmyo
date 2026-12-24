@@ -43,9 +43,14 @@ export type LessonId = keyof typeof LESSONS;
 
 export const LESSON_IDS = Object.keys(LESSONS) as LessonId[];
 
-/** The lesson whose teacher stands in `zone` under that name, if any. */
-export function lessonOf(zone: ZoneKey, npc: string): LessonId | null {
-  return LESSON_IDS.find((id) => LESSONS[id].zone === zone && LESSONS[id].npc === npc) ?? null;
+/** The year's lesson whose teacher stands in `zone` under that name, if any. */
+export function lessonOf(zone: ZoneKey, npc: string, year: number): LessonId | null {
+  return (
+    LESSON_IDS.find((id) => {
+      const def: LessonDef = LESSONS[id];
+      return def.year === year && def.zone === zone && def.npc === npc;
+    }) ?? null
+  );
 }
 
 /** What the player reads once taught: one line per spell learned. */
