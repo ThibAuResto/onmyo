@@ -7,6 +7,7 @@ import {
   WASHI_COLORS,
   type WashiFont,
 } from '../../data/ui/washi';
+import { crescent } from '../core/ui/crescent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import type { Accent } from '../core/ui/accent';
 import { reportLoadErrors } from './loadErrors';
@@ -91,14 +92,14 @@ export function drawPaper(
 
 /** A crescent moon in the accent's moon colour, centred on a square of the accent. */
 export function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
-  const { radius, cutX, cutY, cutRadius } = PANEL.moon;
-  const r = Math.min(square.width, square.height) * radius;
-  const centreX = square.x + square.width / 2;
-  const centreY = square.y + square.height / 2;
+  const { radius, ...cut } = PANEL.moon;
+  const centre = { x: square.x + square.width / 2, y: square.y + square.height / 2 };
+  const outline = crescent(centre, Math.min(square.width, square.height) * radius, cut);
   g.fillStyle(accent.moon, 1);
-  g.fillCircle(centreX, centreY, r);
-  g.fillStyle(accent.color, 1);
-  g.fillCircle(centreX + r * cutX, centreY + r * cutY, r * cutRadius);
+  g.fillPoints(
+    outline.map(({ x, y }) => new Phaser.Math.Vector2(x, y)),
+    true,
+  );
 }
 
 /**

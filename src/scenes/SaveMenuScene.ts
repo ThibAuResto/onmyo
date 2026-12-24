@@ -499,7 +499,8 @@ export class SaveMenuScene extends Phaser.Scene {
       detail.setVisible(shows(0));
     }
     for (const label of this.labels) label.setVisible(shows(1));
-    if (at.paged) {
+    // No way to the buttons while a slot is chosen to delete.
+    if (at.paged && !this.choosing) {
       const to = shows(0) ? 'right' : 'left';
       drawPageArrow(g, at.panel, at.divider.y + at.divider.height / 2, to, this.accent);
     }
