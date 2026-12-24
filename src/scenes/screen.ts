@@ -9,7 +9,7 @@ import {
 } from '../core/scale';
 import { preferencesOf } from '../preferences/installPreferences';
 
-export { BASE, snapToArt, TILE, UI_REFERENCE };
+export { BASE, snapToArt, TILE };
 
 /** Where the world and the interface sit on this game's canvas. */
 export function layoutOf(scene: Phaser.Scene): ScreenLayout {

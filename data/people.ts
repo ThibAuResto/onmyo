@@ -8,7 +8,7 @@ import type { Look, Outfit } from './player';
 
 export type Hexes = readonly [string, string, string, string];
 
-export type HairStyle =
+type HairStyle =
   | 'short'
   | 'long'
   | 'curly'

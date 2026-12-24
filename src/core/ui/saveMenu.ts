@@ -4,14 +4,14 @@ import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
 /** A slot: its cell, the box of its name, and the box of its detail under it. */
-export interface SlotLayout {
+interface SlotLayout {
   readonly rect: UiRect;
   readonly name: UiRect;
   readonly detail: UiRect;
 }
 
 /** A button of the right column, and the box of its label. */
-export interface ButtonLayout {
+interface ButtonLayout {
   readonly rect: UiRect;
   readonly label: UiRect;
 }

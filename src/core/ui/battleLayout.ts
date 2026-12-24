@@ -33,7 +33,7 @@ export interface CardLayout {
 }
 
 /** Where a creature stands: the middle of its feet. */
-export interface Footing {
+interface Footing {
   readonly x: number;
   readonly feet: number;
 }

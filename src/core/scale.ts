@@ -31,7 +31,7 @@ export function snapToArt(value: number): number {
 export const UI_REFERENCE: Size = { width: 640, height: 360 };
 
 /** A rectangle on the canvas, in device pixels. */
-export interface Rect extends Size {
+interface Rect extends Size {
   readonly x: number;
   readonly y: number;
 }

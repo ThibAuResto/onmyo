@@ -14,7 +14,7 @@ export interface SpellLook {
   readonly held: boolean;
 }
 
-export interface Dab {
+interface Dab {
   readonly x: number;
   readonly y: number;
   readonly w: number;

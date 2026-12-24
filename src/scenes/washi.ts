@@ -91,7 +91,7 @@ export function drawPaper(
 }
 
 /** A crescent moon in the accent's moon colour, centred on a square of the accent. */
-export function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
+function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
   const { radius, ...cut } = PANEL.moon;
   const centre = { x: square.x + square.width / 2, y: square.y + square.height / 2 };
   const outline = crescent(centre, Math.min(square.width, square.height) * radius, cut);
@@ -141,12 +141,7 @@ export function drawOfudaColumn(
 }
 
 /** A diamond `size` px across, centred on (x, y), in the current fill. */
-export function fillDiamond(
-  g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
-  size: number,
-): void {
+function fillDiamond(g: Phaser.GameObjects.Graphics, x: number, y: number, size: number): void {
   const half = size / 2;
   g.fillTriangle(x - half, y, x + half, y, x, y - half);
   g.fillTriangle(x - half, y, x + half, y, x, y + half);

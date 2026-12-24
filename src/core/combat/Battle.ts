@@ -19,7 +19,7 @@ import type {
  * or a story encounter (docs/story.md): never captured, it never drops under 1 HP,
  * and only a spell ends it, soothed or repelled. It stays out of the rank rule (§3.2).
  */
-export type Opponent =
+type Opponent =
   | {
       readonly kind: 'wild';
       readonly species: SpeciesDef;

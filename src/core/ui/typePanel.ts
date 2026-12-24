@@ -9,7 +9,7 @@ interface Point {
 }
 
 /** A type of a circle: the middle of its seal, and its name's box beside it. */
-export interface TypeNode {
+interface TypeNode {
   readonly type: TypeId;
   readonly at: Point;
   readonly name: UiRect;

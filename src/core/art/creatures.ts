@@ -7,7 +7,7 @@ import { ART_PALETTE as P } from '../../../data/palette';
 import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { ramp, Sculpt } from './sculpt';
 
-export const FACINGS = ['down', 'up', 'left', 'right'] as const;
+const FACINGS = ['down', 'up', 'left', 'right'] as const;
 type View = 'down' | 'up' | 'side';
 /** Draws one frame. `step` goes 0 to 3; `s` is a blank frame, `k` its scale over 32 px. */
 type Painter = (s: Sculpt, view: View, step: number) => void;

@@ -12,7 +12,7 @@ import type { Ramp } from './sculpt';
 
 export const PERSON_FRAME = 64;
 /** Side of a portrait, in px (data/characters.ts, PORTRAIT_SIZE). */
-export const PORTRAIT_PX = 38;
+const PORTRAIT_PX = 38;
 
 type View = 'down' | 'up' | 'side';
 
