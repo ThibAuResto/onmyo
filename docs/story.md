@@ -86,7 +86,10 @@ L'ordre de l'année est en données, dans [`data/story.ts`](../data/story.ts). L
 4. **Le duel** : Ren barre le torii du sanctuaire. Gagné ou perdu, la lune se couche et l'année continue.
 5. **Nouvelle pleine lune** : le joueur choisit quand dormir. Kuromoya attend au sanctuaire, Ren couvre ses arrières.
 6. **Le fragment** se ramasse sur les traces du yōkai, avant de retrouver le jour. Il parle d'une chose qui « ne dort pas » et d'une promesse à la lune : ni les fondateurs (année 2), ni la créature (année 4).
-7. Les espèces manquantes, puis l'examen.
+7. Au matin, Ren attend devant le dortoir et dit un mot du choix. Puis les espèces manquantes et l'examen.
+8. **La fête**, puis **l'appel** à la porte scellée.
+
+**Le choix du climax s'entend** (#278) : Ren reste partagé, sans trahir sa voie (`rival.md`). Sensei Hoshi regrette un peu Kuromoya libre et félicite un sceau net. Derrière la porte, le shiki répond à l'appel ; si Kuromoya a été refoulé, on l'y entend gronder, et quelque chose de plus grand le berce.
 
 Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au climax déjà terminé, ne refait pas l'enquête : il lui reste le fragment.
 
@@ -110,9 +113,12 @@ Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au clim
 - **Prêt** : il prévient qu'après l'examen, on quitte l'année. Le joueur répond « oui » ou « pas maintenant ».
 - **L'épreuve** : il lâche une créature de rang 1, prévue en données. Le joueur doit l'apprivoiser ou la lier : les deux sorts réussissent l'examen. C'est un exercice : la capture ne fait pas bouger la morale (§6). La créature lui revient, elle n'entre pas dans l'équipe.
 - **Échec** : la créature fuit, ou le shiki tombe. On retente quand on veut, sans limite.
-- **Réussite** : la fête, l'appel et le saut s'enchaînent sans autre question. Le fragment du secret attend le climax.
+- **Réussite** : la soirée de fête commence (#278, 2026-12-24 ; avant, quatre textes d'affilée). L'année 1 ne finit qu'à la porte scellée.
+- **La fête** : la cour au crépuscule, un étal, une table, des lanternes et des feux d'artifice. On se promène et on parle à tout le monde. Après Ren, Yuki et Nao, la lune se voile, les lanternes baissent et le shiki fixe la grande salle.
+- **L'appel** : la salle est vide. Devant la porte scellée, le shiki écoute ; le joueur, lui, n'entend rien.
+- **Le bilan** : confrérie, shiki, créatures apprivoisées et liées, sort de Kuromoya. Jamais la morale (§6).
 - **Le saut dans le temps** : fondu au noir, « Fin de l'année 1 », « Un an passe… », puis fondu. La sauvegarde passe en année 2 : le combat lit l'année pour la règle des rangs (§3.2).
-- **L'arrivée, provisoire** : une petite carte fermée, sans sortie ni créature, qui permet de publier l'année 1 seule. Un seul PNJ y dit que ce sont les vacances d'été et qu'il faut revenir plus tard. La réussite est sauvegardée tout de suite, avec l'année 2 et cette arrivée : une partie fermée pendant la fête ou rechargée plus tard revient là, sans repasser l'examen. Le vrai départ de l'année 2 la remplacera.
+- **L'arrivée, provisoire** : une petite carte fermée, sans sortie ni créature, qui permet de publier l'année 1 seule. Un seul PNJ y dit que ce sont les vacances d'été et qu'il faut revenir plus tard. La réussite est sauvegardée tout de suite : une partie fermée pendant la fête reprend à la fête. Le vrai départ de l'année 2 la remplacera.
 
 ## Années 2 à 7 (pistes)
 

@@ -413,6 +413,8 @@ export const INTERLUDE = {
   text: { font: 'title', size: 20, margin: 16 },
   fadeMs: 700,
   holdMs: 1600,
+  /** More for each line past the first. */
+  lineMs: 900,
 } as const;
 
 /** The title screen (#220): the game's name in the sky, its entries under the gate. */

@@ -311,6 +311,33 @@ export const SFX = {
     loudness: -14,
   }),
 
+  /** A firework opens, far over the roofs: a deep drum, then sparks that crackle down. */
+  hanabi: {
+    family: 'interface',
+    sound: {
+      layers: [
+        { kind: 'struck', hz: 62, modes: SKIN, bend: { from: 7, ms: 90 }, level: 1 },
+        { kind: 'rub', ms: 420, swell: 0.05, from: 700, to: 160, focus: 0.7, level: 0.5 },
+        {
+          kind: 'grains',
+          at: 120,
+          ms: 420,
+          count: 26,
+          low: 1800,
+          high: 5200,
+          grainMs: 5,
+          level: 0.5,
+        },
+      ],
+      room: 0.4,
+      stray: 1.5,
+      loudness: -22,
+    },
+    variants: 3,
+    pitchSpread: 0.05,
+    minGapMs: 200,
+  },
+
   // The two ways to capture (GAME_DESIGN.md §6): a bond that opens, a seal that closes.
   /** Taming reaches the creature: a bell, and three strings that rise. */
   tame: spell({

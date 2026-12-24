@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { INTERLUDE, WASHI_COLORS } from '../../data/ui/washi';
+import type { TextLine } from '../core/i18n/textLine';
 import type { ActionReader } from '../core/input/actions';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
@@ -13,9 +14,12 @@ export const INTERLUDE_SCENE = 'Interlude';
 /** Emitted by the interlude scene once its last words have faded out. */
 export const INTERLUDE_END = 'interlude-end';
 
-/** What the world passes to `scene.launch(INTERLUDE_SCENE, …)`: text keys, shown in order. */
+/** What shows at once: a text key, or several lines, held longer. */
+export type InterludePage = string | readonly TextLine[];
+
+/** What the world passes to `scene.launch(INTERLUDE_SCENE, …)`: pages, shown in order. */
 export interface InterludeStart {
-  readonly lines: readonly string[];
+  readonly pages: readonly InterludePage[];
 }
 
 /**
@@ -23,9 +27,9 @@ export interface InterludeStart {
  * black, over the world, one after the other. Then it stops.
  */
 export class InterludeScene extends Phaser.Scene {
-  private lines: readonly string[] = [];
+  private pages: readonly InterludePage[] = [];
   private actions!: ActionReader;
-  /** The words on screen and their fade, and the next line to show. */
+  /** The words on screen and their fade, and the next page to show. */
   private words!: Phaser.GameObjects.Text;
   private fade: Phaser.Tweens.Tween | null = null;
   private next = 0;
@@ -37,7 +41,7 @@ export class InterludeScene extends Phaser.Scene {
   }
 
   init(data: InterludeStart): void {
-    this.lines = data.lines;
+    this.pages = data.pages;
   }
 
   preload(): void {
@@ -79,8 +83,8 @@ export class InterludeScene extends Phaser.Scene {
   /** Fades the next words in, holds them, then fades them out; after the last, stops. */
   private showNext(): void {
     this.fade?.remove();
-    const key = this.lines[this.next];
-    if (key === undefined) {
+    const page = this.pages[this.next];
+    if (page === undefined) {
       this.fade = null;
       this.events.emit(INTERLUDE_END);
       this.scene.stop();
@@ -90,12 +94,18 @@ export class InterludeScene extends Phaser.Scene {
     this.shownOn = this.game.loop.frame;
     const { font, size, margin } = INTERLUDE.text;
     const room = layoutOf(this).ui.width - 2 * margin;
-    this.words.setText(wrapText(textsOf(this).t(key), metricsOf(font), size, room).join('\n'));
+    const lines: readonly TextLine[] = typeof page === 'string' ? [{ key: page }] : page;
+    const texts = textsOf(this);
+    this.words.setText(
+      lines
+        .flatMap(({ key, params }) => wrapText(texts.t(key, params), metricsOf(font), size, room))
+        .join('\n'),
+    );
     this.fade = this.tweens.add({
       targets: this.words,
       alpha: { from: 0, to: 1 },
       duration: INTERLUDE.fadeMs,
-      hold: INTERLUDE.holdMs,
+      hold: INTERLUDE.holdMs + (lines.length - 1) * INTERLUDE.lineMs,
       yoyo: true,
       onComplete: () => this.showNext(),
     });

@@ -9,15 +9,19 @@ import {
   CAST,
   CLUES,
   LINES,
+  PARTY_BEATS,
   SCENES,
   SPOTS,
   STEPS,
+  type BeatId,
   type CastDef,
   type SpotDef,
   type StepId,
   type StoryState,
+  type Told,
 } from '../../data/story';
 import type { TilePoint } from '../core/movement/Walker';
+import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
 import { climaxesOf } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
@@ -45,6 +49,17 @@ export function stepOf(progress: Progress): StepId | null {
   return progress.year > YEAR ? null : currentStep<StepId, StoryState>(STEPS, storyState(progress));
 }
 
+/** How year 1's climax ended, or null before it. */
+const endingNow = (progress: Progress): StoryEnding | null =>
+  climaxesOf(YEAR)
+    .map((id) => progress.endingOf(id))
+    .find((ending) => ending !== null) ?? null;
+
+/** What is said, given how the climax ended. Before it, nothing that depends on it is ever said. */
+export function toldNow(told: Told, progress: Progress): DialogueId {
+  return typeof told === 'string' ? told : told[endingNow(progress) ?? 'soothed'];
+}
+
 const isCast = (cast: CastDef, step: StepId | null): boolean =>
   step !== null && cast.steps.includes(step);
 
@@ -56,9 +71,12 @@ export function castIn(
   progress: Progress,
 ): StoryNpc[] {
   const step = stepOf(progress);
+  const isGone = (cast: CastDef): boolean =>
+    isCast(cast, step) &&
+    !(cast.backAfter === true && cast.until !== undefined && progress.has(cast.until));
   const usual = npcs.filter(
     (npc) =>
-      !CAST.some((cast) => cast.npc === npc.name && isCast(cast, step)) &&
+      !CAST.some((cast) => cast.npc === npc.name && isGone(cast)) &&
       !ABSENT.some(
         (a) => a.zone === zone && a.npc === npc.name && step !== null && a.steps.includes(step),
       ),
@@ -68,7 +86,8 @@ export function castIn(
   ).map((c): StoryNpc => {
     const place = places.get(c.point);
     if (place === undefined) throw new Error(`Zone "${zone}" has no story point "${c.point}"`);
-    const { npc: name, facing, sheet, dialogue } = c;
+    const { npc: name, facing, sheet } = c;
+    const dialogue = toldNow(c.dialogue, progress);
     return { name, tile: { x: place.x, y: place.y }, facing, sheet, dialogue };
   });
   return [...usual, ...cast];
@@ -80,12 +99,15 @@ export function tintOf(name: string): number | null {
 }
 
 /** What someone says during the step whatever else they do, or null. */
-export function lineOf(zone: ZoneKey, npc: string, step: StepId | null): DialogueId | null {
-  const here = (entry: { zone: ZoneKey; npc: string }): boolean =>
-    entry.zone === zone && entry.npc === npc;
-  return (
-    during(LINES.filter(here), step)?.dialogue ?? during(CAST.filter(here), step)?.dialogue ?? null
-  );
+export function lineOf(zone: ZoneKey, npc: string, progress: Progress): DialogueId | null {
+  const step = stepOf(progress);
+  const here = (entry: { zone: ZoneKey; npc: string; until?: BeatId }): boolean =>
+    entry.zone === zone &&
+    entry.npc === npc &&
+    (entry.until === undefined || !progress.has(entry.until));
+  const told =
+    during(LINES.filter(here), step)?.dialogue ?? during(CAST.filter(here), step)?.dialogue;
+  return told === undefined ? null : toldNow(told, progress);
 }
 
 /** The spots of the zone during the step that were not read yet, with where each is. */
@@ -123,7 +145,10 @@ export function spotAt(
 /** The scene that plays by itself in the zone now, or null. */
 export function sceneIn(zone: ZoneKey, progress: Progress): (typeof SCENES)[number] | null {
   const step = stepOf(progress);
-  return SCENES.find((s) => s.zone === zone && s.step === step && !progress.has(s.beat)) ?? null;
+  if (step === null) return null;
+  return (
+    SCENES.find((s) => s.zone === zone && s.steps.includes(step) && !progress.has(s.beat)) ?? null
+  );
 }
 
 /** What to do next, as a text key and its values; null when the story asks for nothing. */
@@ -135,11 +160,13 @@ export function objectiveOf(
   const missing = examRequired(YEAR).species.filter(
     (id) => !progress.bonds.some((bond) => bond.species === id),
   );
+  // The clues in the woods, or the friends at the party.
+  const sought: readonly BeatId[] = step === 'party' ? PARTY_BEATS : CLUES;
   return {
     key: `objective.${step}`,
     params: {
-      found: CLUES.filter((clue) => progress.has(clue)).length,
-      total: CLUES.length,
+      found: sought.filter((beat) => progress.has(beat)).length,
+      total: sought.length,
       names: missing.map((id) => SPECIES[id].name).join(', '),
     },
   };
