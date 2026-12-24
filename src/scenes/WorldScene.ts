@@ -471,7 +471,7 @@ export class WorldScene extends Phaser.Scene {
     // Player first: its new step feeds the shiki's trail this same frame.
     this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
     this.follower.update(seconds);
-    // Another tab took the slot (#162): said as soon as the player is free.
+    // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
       this.openSaveMenu();
     }

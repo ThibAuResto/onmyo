@@ -44,8 +44,8 @@ export class AutoSave {
   private erased = false;
   /** Set while the last write failed: the slot holds an older game than the one played. */
   private failing = false;
-  /** The lock the world was last told of: the player hears of each once. */
-  private noticed: SlotLock | null = null;
+  /** What the world was told of: the player hears of each once, until the page reloads. */
+  private readonly told = new Set<SaveWarning>();
 
   constructor(
     readonly saves: GameSaves,
@@ -65,14 +65,14 @@ export class AutoSave {
   }
 
   /**
-   * The warning the world shows, by opening the save menu: the slot is locked,
-   * so nothing of this game is kept from now on. Given once, then null.
+   * The warning the world shows, by opening the save menu: nothing of this
+   * game is kept, or the last write failed (#172). Each is given once, then null.
    */
   notice(): SaveWarning | null {
-    const lock = this.saves.locked;
-    if (lock === null || lock === this.noticed) return null;
-    this.noticed = lock;
-    return LOCK_WARNINGS[lock];
+    const warning = this.warning();
+    if (warning === null || this.told.has(warning)) return null;
+    this.told.add(warning);
+    return warning;
   }
 
   /** The player is back on this page: another tab may have taken the slot meanwhile (#162). */
