@@ -121,7 +121,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - Chaque créature a **un seul nom inventé**, identique en FR et en EN, sans traduction.
 
 ### 5.2 Types
-**8 types.** En jeu, chacun s'affiche comme un **badge « sceau + nom »** (décidé le 2026-11-19, #130) : un carré à la teinte du type avec le kanji en Shippori Mincho, collé à une étiquette blanc washi avec le nom. Liseré d'encre, coins droits. Teintes et règles d'affichage : §9.1, « Interface : les écrans ».
+**8 types.** En jeu, chacun s'affiche comme un **badge « sceau + nom »** (décidé le 2026-11-19, #130) : un carré à la teinte du type avec le kanji en Shippori Mincho, collé à une étiquette blanc washi avec le nom. Liseré d'encre, coins droits. **Cotes exactes** (#23) : §9.1, « Badges de type : rendu exact ». Teintes et règles d'affichage : §9.1, « Interface : les écrans ».
 
 | Kanji | FR | EN | Rôle |
 |---|---|---|---|
@@ -306,6 +306,35 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
 - On nomme la première touche de chaque action, toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
 
+**Badges de type : rendu exact** (décidé le 2026-12-24, #23 ; c'est le rendu déjà en jeu)
+
+| En pixels d'interface | Fiche de combat | Case d'attaque |
+|---|---|---|
+| Hauteur, liseré compris | 15 | 12 |
+| Carré du kanji, liseré compris | 15 × 15 | 12 × 12 |
+| Kanji, Shippori Mincho 700 | 9,5 | 8 |
+| Nom, Zen Maru Gothic 700, à l'encre | 8 | 8 |
+| Blanc de chaque côté du nom | 5 | 4 |
+
+- **Couleurs** : carré à la teinte du type, étiquette blanc washi `#fbf8f0`, liseré d'encre de 1 px autour du badge.
+
+| Type | Teinte | Kanji | Contraste |
+|---|---|---|---|
+| 火 Feu | `#c23b22` | blanc washi | 5,0 |
+| 水 Eau | `#2d6f8e` | blanc washi | 5,2 |
+| 森 Forêt | `#2f5a3a` | blanc washi | 7,5 |
+| 風 Vent | `#5fa8c8` | encre | 7,1 |
+| 岩 Roche | `#6b4226` | blanc washi | 8,1 |
+| 霊 Esprit | `#3d4a8a` | blanc washi | 7,8 |
+| 光 Lumière | `#e0b04a` | encre | 9,4 |
+| 闇 Ténèbres | `#1b1f3b` | blanc washi | 15,2 |
+
+- Un test garde le contraste du kanji à 4,5 au moins. Une nouvelle teinte doit le passer.
+- **Jamais la couleur seule** : le kanji et le nom sont toujours là, pour les joueurs daltoniens. Pas de version sans nom.
+- **Deux tailles, pas plus.** Un nouvel écran prend celle de la fiche s'il montre une créature, celle de la case s'il montre une attaque.
+- La largeur suit le nom, dans la langue affichée. Les teintes ne changent pas avec les années.
+- Le Feu partage sa teinte avec l'accent de l'année 1 : le badge garde toujours son liseré d'encre et son nom, la confusion n'est pas possible.
+
 **Sauvegarde**
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
@@ -319,21 +348,6 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Taille du texte** (#137) : « Grande » agrandit toute l'interface au plus grand zoom entier que les écrans supportent, soit 133 % en 1080p et en 4K plein écran. Dans une fenêtre où aucun zoom plus grand ne tient, la ligne indique « Déjà au maximum ». Aller jusqu'à 200 % demande de refaire la mise en page du combat et de la sauvegarde.
 - **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
 - Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
-
-**Badges de type (§5.2)** : teintes prises dans la palette maîtresse, texte lisible (contraste ≥ 4,5:1).
-
-| Type | Teinte | Kanji |
-|---|---|---|
-| Feu | `#c23b22` | crème |
-| Eau | `#2d6f8e` | crème |
-| Forêt | `#2f5a3a` | crème |
-| Vent | `#5fa8c8` | encre |
-| Roche | `#6b4226` | crème |
-| Esprit | `#3d4a8a` | crème |
-| Lumière | `#e0b04a` | encre |
-| Ténèbres | `#1b1f3b` | crème |
-
-Le Feu partage sa teinte avec l'accent de l'année 1 : le badge garde toujours son liseré d'encre et son nom, la confusion n'est pas possible.
 
 ### 9.2 Production des graphismes
 - **Qui fait quoi** (#74 : graphiste le 2026-11-17, packs pour les structures le 2026-11-18) :
@@ -453,4 +467,3 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 À traiter lors de la préparation du Jalon 1 :
 - **Packs de structures à retenir, palette maîtresse et format de livraison** (graphiste + packs, décidé au #74 ; détails à fixer avec le graphiste).
-- **Rendu exact des badges de type.**
