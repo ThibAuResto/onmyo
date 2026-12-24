@@ -27,7 +27,7 @@ Kuromoya a été réglé à nouveau dans #188 (90 / 16 / 14 avant) : contre ces 
 
 Le gardien de chaque confrérie (pilier du sceau, [`story.md`](story.md)) confie un jeune au joueur à la cérémonie ([`ceremony.md`](ceremony.md)). Le rival reçoit le jeune d'une autre confrérie ([`rival.md`](rival.md)). On ne croise **jamais** ces espèces à l'état sauvage.
 
-- Le jeune fait **32×32**, le gardien **64×64** (§9.1).
+- Le jeune fait **32×32** sur la carte, le gardien **64×64** (§9.1). En combat, chaque espèce a son dessin en **96×96**, de face et de dos (128×128 pour Kuromoya, #234).
 - Les mots « starter » et « familier » sont remplacés par **shiki** (glossaire).
 
 ### Aobi — 火 Feu — Ardemont
@@ -108,7 +108,7 @@ Fixées dans #114, réglage provisoire. Chaque espèce frappe avec son propre ty
 
 Kuromoya a été réglé à nouveau dans #188 (90 / 16 / 14 avant) : avec ces chiffres, le climax de l'année 1 ne se gagnait pas.
 
-Sprites dessinés en code (`src/core/art/creatures.ts`), sans aucun sprite en entrée.
+Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/art/fighters.ts` en combat), sans aucun sprite en entrée.
 
 ## Ce qui reste ouvert
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.

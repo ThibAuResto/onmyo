@@ -1,7 +1,8 @@
 /**
  * Creatures drawn in code (src/core/art/creatures.ts, #220):
  * - writes each one's sheet to public/assets/gen/creatures/<id>.png;
- * - writes the portraits of the guardians and of Kuromoya, their heads close up.
+ * - writes each one as it stands in battle, front and back, to fighters/ (#234);
+ * - writes the guardians of the shrine, to guardians/, and their portraits.
  * scripts/gen-creatures.test.ts fails if a committed file is out of date.
  *
  * Usage: bun run creatures:gen
@@ -9,7 +10,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Bitmap } from '../src/core/art/pixels';
-import { creaturePortrait, creatureSheet, DRAWN, PORTRAYED } from '../src/core/art/creatures';
+import { creatureSheet, DRAWN } from '../src/core/art/creatures';
+import {
+  FIGHTER_IDS,
+  fighterSheet,
+  guardianPortrait,
+  GUARDIANS,
+  guardianSheet,
+} from '../src/core/art/fighters';
 import { encodePng } from './png';
 
 const OUT = 'public/assets/gen';
@@ -18,8 +26,10 @@ const OUT = 'public/assets/gen';
 export function drawnFiles(): Record<string, Bitmap> {
   return {
     ...Object.fromEntries(DRAWN.map((id) => [`${OUT}/creatures/${id}.png`, creatureSheet(id)])),
+    ...Object.fromEntries(FIGHTER_IDS.map((id) => [`${OUT}/fighters/${id}.png`, fighterSheet(id)])),
+    ...Object.fromEntries(GUARDIANS.map((id) => [`${OUT}/guardians/${id}.png`, guardianSheet(id)])),
     ...Object.fromEntries(
-      PORTRAYED.map((id) => [`${OUT}/portraits/${id}.png`, creaturePortrait(id)]),
+      GUARDIANS.map((id) => [`${OUT}/portraits/${id}.png`, guardianPortrait(id)]),
     ),
   };
 }

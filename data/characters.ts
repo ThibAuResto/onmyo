@@ -25,6 +25,10 @@ export const SHEETS = {
   hayute: 'assets/gen/creatures/hayute.png',
   iwabe: 'assets/gen/creatures/iwabe.png',
   kuromoya: 'assets/gen/creatures/kuromoya.png',
+  /** The guardians of the shrine: the houses' species, grown up. */
+  guardianAobi: 'assets/gen/guardians/aobi.png',
+  guardianKawaro: 'assets/gen/guardians/kawaro.png',
+  guardianTakoro: 'assets/gen/guardians/takoro.png',
 } as const;
 
 export type SheetKey = keyof typeof SHEETS;
@@ -49,6 +53,30 @@ export function sheetSize(key: SheetKey): 32 | 64 {
  */
 export function standingOrigin(key: SheetKey): { readonly x: number; readonly y: number } {
   return { x: 0.5, y: sheetSize(key) === 64 ? 0.75 : 0.5 };
+}
+
+/** Each creature as it stands in battle: two frames, front then back (src/core/art/fighters.ts). */
+const FIGHTER_SIZES = {
+  aobi: 96,
+  kawaro: 96,
+  takoro: 96,
+  hayute: 96,
+  iwabe: 96,
+  kuromoya: 128,
+} as const satisfies Partial<Record<SheetKey, number>>;
+
+export interface FighterArt {
+  readonly key: string;
+  readonly url: string;
+  /** Side of a frame, in px. */
+  readonly size: number;
+}
+
+/** The battle drawing of the species whose map sheet is `sheet`. */
+export function fighterArt(sheet: string): FighterArt {
+  const size = (FIGHTER_SIZES as Readonly<Record<string, number>>)[sheet];
+  if (size === undefined) throw new Error(`No battle drawing for "${sheet}"`);
+  return { key: `fighter-${sheet}`, url: `assets/gen/fighters/${sheet}.png`, size };
 }
 
 /** Sheets never drawn on a map, only in battle: the world scene skips them (the map test checks it). */
