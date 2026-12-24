@@ -8,6 +8,7 @@ import {
   type DialogueBandStyle,
 } from '../../data/ui/washi';
 import { Dialogue } from '../core/dialogue/Dialogue';
+import { playSfx } from '../audio/playSfx';
 import type { ActionReader } from '../core/input/actions';
 import { gridMoves } from '../core/menu/gridMoves';
 import type { Translator } from '../core/i18n/Translator';
@@ -151,6 +152,7 @@ export class DialogueScene extends Phaser.Scene {
     if (this.actions.justPressed('confirm')) {
       const choosing = this.dialogue.choosing;
       const result = this.dialogue.confirm();
+      playSfx(this, choosing ? 'confirm' : 'page');
       if (result === 'end') {
         this.chosen = choosing ? this.dialogue.choice : null;
         this.events.emit(DIALOGUE_END, this.chosen);

@@ -1,6 +1,6 @@
 # ADR 0007 — Bruitages synthétisés dans le navigateur avec jsfxr
 - **Date** : 2026-11-18
-- **Statut** : accepté
+- **Statut** : remplacé par [ADR 0013](0013-sfx-materials.md) pour la fabrication des sons ; la façon de les jouer reste
 
 ## Contexte
 GAME_DESIGN.md §9.3 : les bruitages sont générés de façon procédurale, style sfxr. L'issue #14 pose les trois premiers sons (curseur de menu, attaque, capture). Le dépôt de référence megastructure-demo (CLAUDE.md, règle 9) synthétise ses sons hors ligne en Python, puis les livre en fichiers FLAC (environ 250). À la lecture, il ajoute des variantes, une hauteur un peu aléatoire, un écart minimum entre deux lectures, un nombre de voix maximal et un limiteur.

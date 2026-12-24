@@ -386,7 +386,10 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - intérieurs ; forêt ; nuit dehors, de 20 h à 5 h 30 ; combats ; climax de l'année.
   - Une zone reprend son morceau là où il s'était arrêté. Un combat commence toujours au début du sien.
   - **Provisoire** : les cinq nouveaux morceaux sont **écrits en code** (koto, shakuhachi, taiko, synthé maison), pour que l'année 1 ait ses ambiances sans attendre. Gemini reste la source prévue : chacun se remplace en changeant son fichier et ses points de boucle.
-- **Bruitages** : générés de façon procédurale (style sfxr).
+- **Bruitages** (#253, ADR 0013) : fabriqués en code à partir de **matières** (bois, papier, peau de taiko, corde de koto, clochette, herbe, gravier), et non plus en style console rétro. Réglages dans `data/audio/sfx.ts`.
+  - Les **pas** changent avec le sol : herbe, terre, pierre, gravier, bois, tatami.
+  - **Apprivoiser** monte en cordes claires et clochettes ; **Lier** fait voler le papier, tombe comme un sceau et finit sur une cloche grave. Un sceau qui ne tient pas se déchire.
+  - Le combat reste au-dessus des menus, et les pas tout en bas.
 
 ---
 

@@ -192,14 +192,17 @@ export class SaveMenuScene extends Phaser.Scene {
     if (this.busy) return;
     // Cancel takes back a question first; with none asked, it closes the panel.
     if (this.actions.justPressed('cancel') && this.armed !== null) {
+      playSfx(this, 'cancel');
       this.disarm();
       return;
     }
     if (this.actions.justPressed('cancel') && this.erased !== null) {
+      playSfx(this, 'confirm');
       this.undo(this.erased);
       return;
     }
     if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
+      playSfx(this, 'cancel');
       this.close();
       return;
     }
@@ -212,7 +215,10 @@ export class SaveMenuScene extends Phaser.Scene {
     // Any move, even against an edge, clears the message and takes back the question.
     if (moves.length > 0) this.disarm();
     if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
-    if (this.actions.justPressed('confirm')) this.pick(entryAt(this.cursor));
+    if (this.actions.justPressed('confirm')) {
+      playSfx(this, 'confirm');
+      this.pick(entryAt(this.cursor));
+    }
     if (this.erased !== null && !this.busy) this.countDown(this.erased, delta);
   }
 

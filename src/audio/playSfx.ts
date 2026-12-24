@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { SFX, SFX_MIX, SFX_RULES, type SfxId } from '../../data/audio/sfx';
 import { SfxGate } from '../core/audio/SfxGate';
 import { makeupCompensation } from '../core/audio/limiter';
-import { pickVariant, playbackRate, renderSfx, variantSettings } from '../core/audio/sfx';
+import { renderFoley, SAMPLE_RATE } from '../core/audio/foley';
+import { pickVariant, playbackRate } from '../core/audio/sfx';
 
 type Manager = Phaser.Sound.WebAudioSoundManager;
 
@@ -21,25 +22,33 @@ const cacheKey = (id: SfxId, variant: number): string => `sfx-${id}-${variant}`;
 /**
  * Renders every variant of every sound once the browser lets sound play
  * (the player's first key or click), so no play renders in its own frame,
- * and the boot stays free of it. A few ms, nothing to download.
+ * and the boot stays free of it. One at a time, so no frame waits for them all;
+ * nothing to download.
  * Web Audio only, like the music: without it, the game runs silent.
  */
 export function installSfx(game: Phaser.Game): void {
   const sound = game.sound;
   if (!(sound instanceof Phaser.Sound.WebAudioSoundManager)) return;
   const warm = (): void => {
-    for (const id of Object.keys(SFX) as SfxId[]) {
-      for (let variant = 0; variant < SFX[id].variants; variant++) {
-        rendered(game.cache.audio, sound, id, variant);
-      }
-    }
+    const left = (Object.keys(SFX) as SfxId[]).flatMap((id) =>
+      Array.from({ length: SFX[id].variants }, (_, variant) => ({ id, variant })),
+    );
+    let gone = false;
+    game.events.once(Phaser.Core.Events.DESTROY, () => (gone = true));
+    const next = (): void => {
+      const one = left.shift();
+      if (one === undefined || gone) return;
+      rendered(game.cache.audio, sound, one.id, one.variant);
+      setTimeout(next, 0);
+    };
+    next();
   };
   if (sound.locked) sound.once(Phaser.Sound.Events.UNLOCKED, warm);
   else game.events.once(Phaser.Core.Events.READY, warm);
 }
 
 /**
- * Plays a sound effect, sfxr style (GAME_DESIGN.md §9.3): one of its variants,
+ * Plays a sound effect (GAME_DESIGN.md §9.3): one of its variants,
  * never the last one, at a slightly random pitch, unless the same sound just
  * played or too many already play. `volume` scales its family's.
  * Silent without Web Audio. Silent too while the browser keeps the sound
@@ -103,9 +112,8 @@ function rendered(
   const key = cacheKey(id, variant);
   if (cache.exists(key)) return key;
   const def = SFX[id];
-  const settings = variantSettings(def.settings, variant, def.variants, SFX_RULES.variantStep);
-  const { samples, sampleRate } = renderSfx(settings);
-  const buffer = sound.context.createBuffer(1, samples.length, sampleRate);
+  const samples = renderFoley(def.sound, variant);
+  const buffer = sound.context.createBuffer(1, samples.length, SAMPLE_RATE);
   buffer.getChannelData(0).set(samples);
   cache.add(key, buffer);
   return key;

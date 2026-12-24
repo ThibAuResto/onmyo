@@ -1,13 +1,14 @@
-import type { SfxrSettings } from '../../src/core/audio/sfx';
+import type { Foley, Struck } from '../../src/core/audio/foley';
+import type { Terrain } from '../../src/core/world/scenery';
 
 /** Groups of sounds, each with its own volume. */
 export type SfxFamily = 'interface' | 'combat' | 'steps';
 
 export interface SfxDef {
   readonly family: SfxFamily;
-  /** The sound as tuned on https://sfxr.me: paste its "Copy" JSON here. */
-  readonly settings: SfxrSettings;
-  /** Versions rendered, each a little higher than the last; never the same twice running. */
+  /** What it is made of (src/core/audio/foley.ts). */
+  readonly sound: Foley;
+  /** Versions rendered, each a little different; never the same twice running. */
   readonly variants: number;
   /** Random speed change on each play (0.04: up to 4 % either way). 0 keeps a tuned sound in tune. */
   readonly pitchSpread: number;
@@ -21,14 +22,12 @@ export interface SfxDef {
  * menus, then the footsteps, which come back all the time.
  */
 export const SFX_MIX: Readonly<Record<SfxFamily, number>> = {
-  interface: 0.45,
+  interface: 0.8,
   combat: 1,
-  steps: 0.2,
+  steps: 0.35,
 };
 
 export const SFX_RULES = {
-  /** sfxr start-frequency step between two variants of a sound. */
-  variantStep: 0.02,
   /** Sounds playing at once; past this, new ones are dropped. */
   maxVoices: 12,
   /**
@@ -36,86 +35,349 @@ export const SFX_RULES = {
    * are squeezed. A hard knee (0 dB), so quieter sound passes untouched.
    */
   limiter: { thresholdDb: -6, kneeDb: 0, ratio: 12, attackS: 0.002, releaseS: 0.15 },
-  /** An attack whose gesture missed still lands: its hit sound, softer. */
-  missedHitVolume: 0.5,
+  /** A gesture that missed still acts: its sound, softer. */
+  missedVolume: 0.5,
 } as const;
 
-/**
- * The game's sound effects, made in code, sfxr style (GAME_DESIGN.md §9.3).
- * Fields left out of `settings` take sfxr's defaults.
- */
-export const SFX = {
-  /** The menu cursor moves: a short, high blip. */
-  menuMove: {
+/** The notes the tuned sounds use, in Hz: a bright scale for the bond, a dark one for the seal. */
+const NOTE = {
+  D3: 146.83,
+  A3: 220,
+  D4: 293.66,
+  Eb4: 311.13,
+  G4: 392,
+  A4: 440,
+  B4: 493.88,
+  D5: 587.33,
+  E5: 659.26,
+  G5: 783.99,
+  A5: 880,
+  B5: 987.77,
+  D6: 1174.66,
+} as const;
+
+/** A small temple bell: partials that are not multiples of one another. */
+const BELL: Struck['modes'] = [
+  [1, 1, 1100],
+  [2.76, 0.45, 600],
+  [5.4, 0.2, 320],
+  [8.93, 0.08, 160],
+];
+/** A block of hard wood: short, a little hollow. */
+const WOOD: Struck['modes'] = [
+  [1, 1, 70],
+  [2.42, 0.5, 40],
+  [4.1, 0.25, 22],
+];
+/** A drum's skin. */
+const SKIN: Struck['modes'] = [
+  [1, 1, 420],
+  [1.59, 0.45, 220],
+  [2.3, 0.25, 130],
+];
+
+const step = (sound: Omit<Foley, 'stray'>) =>
+  ({
+    family: 'steps',
+    sound: { ...sound, stray: 1.2 },
+    variants: 5,
+    pitchSpread: 0.05,
+    minGapMs: 120,
+  }) as const satisfies SfxDef;
+
+const button = (sound: Omit<Foley, 'stray'>, minGapMs = 60) =>
+  ({
     family: 'interface',
-    settings: {
-      wave_type: 0,
-      // About 80 ms: shorter reads as a click, easy to miss.
-      p_env_sustain: 0.1,
-      p_env_decay: 0.16,
-      p_base_freq: 0.62,
-      p_duty: 0.5,
-      p_hpf_freq: 0.1,
-      sound_vol: 0.25,
-    },
+    sound: { ...sound, stray: 0.15 },
     variants: 3,
-    pitchSpread: 0.04,
-    minGapMs: 60,
-  },
-  /** The player's attack lands: a low, punchy crack. */
-  hit: {
+    pitchSpread: 0.015,
+    minGapMs,
+  }) as const satisfies SfxDef;
+
+const blow = (sound: Omit<Foley, 'stray'>) =>
+  ({
     family: 'combat',
-    settings: {
-      wave_type: 3,
-      p_env_sustain: 0.08,
-      p_env_punch: 0.5,
-      // About 200 ms: long enough to have some body.
-      p_env_decay: 0.3,
-      p_base_freq: 0.26,
-      p_freq_ramp: -0.35,
-      // Noise peaks high, and differs on each render: kept well under clipping.
-      sound_vol: 0.22,
-    },
+    sound: { ...sound, stray: 0.6 },
     variants: 3,
-    pitchSpread: 0.04,
+    pitchSpread: 0.03,
     minGapMs: 100,
-  },
-  /** A capture holds: a rising chime, kept in tune. */
-  capture: {
+  }) as const satisfies SfxDef;
+
+const spell = (sound: Omit<Foley, 'stray'>) =>
+  ({
     family: 'combat',
-    settings: {
-      wave_type: 0,
-      p_env_sustain: 0.3,
-      p_env_punch: 0.3,
-      p_env_decay: 0.45,
-      p_base_freq: 0.4,
-      p_arp_mod: 0.45,
-      p_arp_speed: 0.55,
-      p_duty: 0.3,
-      p_vib_strength: 0.08,
-      p_vib_speed: 0.4,
-      sound_vol: 0.3,
-    },
+    sound: { ...sound, stray: 0 },
     variants: 1,
     pitchSpread: 0,
-    minGapMs: 500,
-  },
-  /** The player's foot lands on a tile: a soft, dull tap. */
-  step: {
-    family: 'steps',
-    settings: {
-      wave_type: 3,
-      p_env_sustain: 0.03,
-      p_env_decay: 0.17,
-      p_base_freq: 0.16,
-      p_freq_ramp: -0.2,
-      p_lpf_freq: 0.32,
-      sound_vol: 0.25,
+    minGapMs: 300,
+  }) as const satisfies SfxDef;
+
+/** The game's sound effects (GAME_DESIGN.md §9.3), made in code. */
+export const SFX = {
+  // The menus: small wood, a koto's string, paper.
+  /** The cursor moves: a fingernail on wood. */
+  menuMove: button({
+    layers: [
+      { kind: 'struck', hz: 1150, modes: WOOD, level: 1 },
+      { kind: 'rub', ms: 14, swell: 0, from: 4200, to: 2600, focus: 1, level: 0.5 },
+    ],
+    loudness: -20,
+  }),
+  /** Something is chosen: two strings of the koto, the second higher. */
+  confirm: button({
+    layers: [
+      { kind: 'plucked', hz: NOTE.A4, ms: 380, bright: 0.45, level: 0.8 },
+      { kind: 'plucked', at: 55, hz: NOTE.D5, ms: 480, bright: 0.45, level: 1 },
+    ],
+    room: 0.15,
+    loudness: -19,
+  }),
+  /** Something is left: one low string, damped by the hand. */
+  cancel: button({
+    layers: [
+      { kind: 'plucked', hz: NOTE.D4, ms: 200, bright: 0.25, level: 1 },
+      { kind: 'struck', hz: 420, modes: WOOD, level: 0.35 },
+    ],
+    room: 0.1,
+    loudness: -20,
+  }),
+  /** The next page of what someone says: a sheet of paper slides. */
+  page: button(
+    {
+      layers: [
+        { kind: 'rub', ms: 110, swell: 0.35, from: 2400, to: 4800, focus: 0.8, level: 0.8 },
+        { kind: 'grains', ms: 80, count: 9, low: 2500, high: 6000, grainMs: 4, level: 1 },
+      ],
+      loudness: -25,
     },
-    variants: 4,
-    pitchSpread: 0.08,
-    minGapMs: 120,
-  },
+    90,
+  ),
+  /** Through a door: the panel slides in its rail, then meets the post. */
+  door: button(
+    {
+      layers: [
+        { kind: 'rub', ms: 270, swell: 0.4, from: 500, to: 950, focus: 1.6, level: 1 },
+        { kind: 'grains', ms: 240, count: 16, low: 700, high: 1800, grainMs: 7, level: 0.6 },
+        { kind: 'struck', at: 265, hz: 240, modes: WOOD, level: 1.1 },
+      ],
+      room: 0.2,
+      loudness: -18,
+    },
+    300,
+  ),
+
+  // The player's foot lands: the heel, then the toe, on what is there.
+  stepGrass: step({
+    layers: [
+      { kind: 'rub', ms: 90, swell: 0.3, from: 1500, to: 2600, focus: 0.7, level: 0.7 },
+      { kind: 'grains', ms: 110, count: 16, low: 1800, high: 5200, grainMs: 6, level: 1 },
+      { kind: 'struck', hz: 95, modes: [[1, 1, 60]], level: 0.5 },
+    ],
+    loudness: -21,
+  }),
+  stepEarth: step({
+    layers: [
+      { kind: 'struck', hz: 120, modes: [[1, 1, 70]], bend: { from: 7, ms: 40 }, level: 1 },
+      { kind: 'rub', ms: 55, swell: 0.1, from: 900, to: 420, focus: 0.7, level: 0.9 },
+      { kind: 'grains', at: 45, ms: 50, count: 7, low: 900, high: 2600, grainMs: 5, level: 0.5 },
+    ],
+    loudness: -20,
+  }),
+  stepStone: step({
+    layers: [
+      {
+        kind: 'struck',
+        hz: 610,
+        modes: [
+          [1, 1, 34],
+          [2.3, 0.5, 20],
+        ],
+        level: 0.8,
+      },
+      { kind: 'struck', hz: 150, modes: [[1, 1, 45]], level: 0.7 },
+      { kind: 'rub', at: 48, ms: 40, swell: 0.1, from: 2600, to: 1500, focus: 0.8, level: 0.55 },
+    ],
+    room: 0.1,
+    loudness: -20,
+  }),
+  stepGravel: step({
+    layers: [
+      { kind: 'grains', ms: 130, count: 34, low: 1300, high: 4600, grainMs: 8, level: 1 },
+      { kind: 'rub', ms: 90, swell: 0.2, from: 1100, to: 700, focus: 0.7, level: 0.5 },
+    ],
+    loudness: -20,
+  }),
+  stepWood: step({
+    layers: [
+      {
+        kind: 'struck',
+        hz: 185,
+        modes: [
+          [1, 1, 110],
+          [2.1, 0.5, 60],
+          [3.7, 0.25, 30],
+        ],
+        level: 1,
+      },
+      {
+        kind: 'struck',
+        at: 52,
+        hz: 240,
+        modes: [
+          [1, 1, 70],
+          [2.3, 0.4, 35],
+        ],
+        level: 0.45,
+      },
+      { kind: 'rub', ms: 16, swell: 0, from: 2200, to: 1200, focus: 0.8, level: 0.4 },
+    ],
+    room: 0.08,
+    loudness: -20,
+  }),
+  stepTatami: step({
+    layers: [
+      { kind: 'struck', hz: 105, modes: [[1, 1, 60]], level: 0.7 },
+      { kind: 'rub', ms: 110, swell: 0.3, from: 1300, to: 850, focus: 0.6, level: 0.8 },
+    ],
+    loudness: -23,
+  }),
+
+  // The fight: skins, hard wood, steel.
+  /** The player's attack lands: a taiko struck near its rim. */
+  hit: blow({
+    layers: [
+      { kind: 'struck', hz: 118, modes: SKIN, bend: { from: 9, ms: 55 }, level: 1 },
+      { kind: 'rub', ms: 60, swell: 0, from: 2600, to: 600, focus: 0.7, level: 1 },
+    ],
+    room: 0.1,
+    loudness: -11,
+  }),
+  /** The same, its gesture landed: deeper, wood cracks over it. */
+  hitStrong: blow({
+    layers: [
+      { kind: 'rub', ms: 70, swell: 0.85, from: 900, to: 3200, focus: 0.9, level: 0.5 },
+      { kind: 'struck', at: 62, hz: 82, modes: SKIN, bend: { from: 14, ms: 75 }, level: 1.3 },
+      { kind: 'struck', at: 62, hz: 880, modes: WOOD, level: 0.8 },
+      { kind: 'rub', at: 62, ms: 130, swell: 0, from: 3600, to: 500, focus: 0.6, level: 1.1 },
+    ],
+    room: 0.18,
+    loudness: -9,
+  }),
+  /** The foe's blow lands on the player's creature: dull, close. */
+  hurt: blow({
+    layers: [
+      {
+        kind: 'struck',
+        hz: 92,
+        modes: [
+          [1, 1, 190],
+          [1.6, 0.4, 100],
+        ],
+        bend: { from: 7, ms: 60 },
+        level: 1,
+      },
+      { kind: 'rub', ms: 80, swell: 0, from: 1100, to: 300, focus: 0.8, level: 0.9 },
+    ],
+    loudness: -12,
+  }),
+  /** A parry: two clappers of hard wood, and a small bell that answers. */
+  parry: blow({
+    layers: [
+      { kind: 'struck', hz: 1320, modes: WOOD, level: 1 },
+      { kind: 'struck', at: 9, hz: 1510, modes: WOOD, level: 0.8 },
+      {
+        kind: 'struck',
+        at: 14,
+        hz: 2093,
+        modes: [
+          [1, 1, 420],
+          [2.76, 0.4, 220],
+        ],
+        level: 0.3,
+      },
+    ],
+    room: 0.2,
+    loudness: -13,
+  }),
+  /** A creature is down: the drum rolls away, lower and lower. */
+  faint: spell({
+    layers: [
+      { kind: 'struck', hz: 110, modes: SKIN, level: 1 },
+      { kind: 'struck', at: 150, hz: 92, modes: SKIN, level: 0.7 },
+      { kind: 'struck', at: 320, hz: 74, modes: SKIN, bend: { from: -4, ms: 500 }, level: 0.55 },
+      { kind: 'rub', ms: 520, swell: 0.1, from: 900, to: 180, focus: 0.9, level: 0.35 },
+    ],
+    room: 0.25,
+    loudness: -14,
+  }),
+
+  // The two ways to capture (GAME_DESIGN.md §6): a bond that opens, a seal that closes.
+  /** Taming reaches the creature: a bell, and three strings that rise. */
+  tame: spell({
+    layers: [
+      { kind: 'plucked', hz: NOTE.G4, ms: 700, bright: 0.4, level: 0.8 },
+      { kind: 'plucked', at: 90, hz: NOTE.B4, ms: 700, bright: 0.4, level: 0.8 },
+      { kind: 'plucked', at: 180, hz: NOTE.D5, ms: 900, bright: 0.4, level: 0.9 },
+      { kind: 'struck', at: 180, hz: NOTE.G5, modes: BELL, level: 0.25 },
+    ],
+    room: 0.3,
+    loudness: -14,
+  }),
+  /** The bond holds: the whole koto swept up, bells on top. */
+  tamed: spell({
+    layers: [
+      { kind: 'plucked', hz: NOTE.D4, ms: 1200, bright: 0.45, level: 0.8 },
+      { kind: 'plucked', at: 70, hz: NOTE.G4, ms: 1100, bright: 0.45, level: 0.75 },
+      { kind: 'plucked', at: 135, hz: NOTE.A4, ms: 1100, bright: 0.45, level: 0.75 },
+      { kind: 'plucked', at: 195, hz: NOTE.B4, ms: 1000, bright: 0.45, level: 0.75 },
+      { kind: 'plucked', at: 250, hz: NOTE.D5, ms: 1000, bright: 0.45, level: 0.8 },
+      { kind: 'plucked', at: 305, hz: NOTE.E5, ms: 1000, bright: 0.45, level: 0.8 },
+      { kind: 'plucked', at: 360, hz: NOTE.G5, ms: 1100, bright: 0.5, level: 0.9 },
+      { kind: 'struck', at: 420, hz: NOTE.B5, modes: BELL, level: 0.35 },
+      { kind: 'struck', at: 560, hz: NOTE.D6, modes: BELL, level: 0.4 },
+    ],
+    room: 0.35,
+    loudness: -12,
+  }),
+  /** Binding is thrown and slips off: the paper flies, and tears. */
+  bindFails: spell({
+    layers: [
+      { kind: 'rub', ms: 190, swell: 0.6, from: 900, to: 3000, focus: 1.1, level: 0.8 },
+      { kind: 'grains', at: 200, ms: 230, count: 42, low: 1500, high: 5000, grainMs: 9, level: 1 },
+      { kind: 'plucked', at: 230, hz: NOTE.Eb4, ms: 350, bright: 0.2, level: 0.9 },
+      { kind: 'plucked', at: 330, hz: NOTE.D4, ms: 450, bright: 0.2, level: 0.9 },
+    ],
+    room: 0.2,
+    loudness: -15,
+  }),
+  /** The seal holds: the paper flies, the stamp comes down, a low bell closes it. */
+  bound: spell({
+    layers: [
+      { kind: 'rub', ms: 230, swell: 0.75, from: 700, to: 3400, focus: 1.1, level: 0.7 },
+      { kind: 'struck', at: 235, hz: 78, modes: SKIN, bend: { from: 12, ms: 70 }, level: 1.3 },
+      { kind: 'struck', at: 235, hz: 520, modes: WOOD, level: 0.7 },
+      { kind: 'plucked', at: 330, hz: NOTE.D3, ms: 1300, bright: 0.35, level: 1 },
+      { kind: 'plucked', at: 345, hz: NOTE.A3, ms: 1200, bright: 0.35, level: 0.8 },
+      { kind: 'struck', at: 420, hz: NOTE.Eb4, modes: BELL, level: 0.3 },
+      { kind: 'struck', at: 620, hz: NOTE.D4, modes: BELL, level: 0.45 },
+    ],
+    room: 0.35,
+    loudness: -12,
+  }),
 } as const satisfies Record<string, SfxDef>;
 
 export type SfxId = keyof typeof SFX;
+
+/** What the player's foot sounds like on each ground they can walk on. */
+export const STEP_SOUNDS: Readonly<Partial<Record<Terrain, SfxId>>> = {
+  grass: 'stepGrass',
+  tallGrass: 'stepGrass',
+  moss: 'stepGrass',
+  earth: 'stepEarth',
+  paving: 'stepStone',
+  gravel: 'stepGravel',
+  pier: 'stepWood',
+  boards: 'stepWood',
+  tatami: 'stepTatami',
+  carpet: 'stepTatami',
+};

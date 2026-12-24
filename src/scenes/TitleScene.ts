@@ -175,8 +175,13 @@ export class TitleScene extends Phaser.Scene {
       } else this.dress(move === 'right' ? 1 : -1);
     }
     if (moves.length > 0) playSfx(this, 'menuMove');
-    if (confirm) this.confirm();
-    else if (cancel) this.cancel();
+    if (confirm) {
+      playSfx(this, 'confirm');
+      this.confirm();
+    } else if (cancel && this.phase !== 'title') {
+      playSfx(this, 'cancel');
+      this.cancel();
+    }
     this.layout();
   }
 
