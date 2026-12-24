@@ -35,3 +35,6 @@ export const WINDOW_HALO = 0.35;
 
 /** Debug: speeds the `debugTime` action steps through (×60: a day in 20 s). */
 export const DEBUG_TIME_SPEEDS: readonly number[] = [1, 60, 600];
+
+/** How a creature shines: from its brightest to a share of it and back, over that long. */
+export const SHINE = { everyMs: 4200, least: 0.45 } as const;

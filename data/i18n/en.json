@@ -632,7 +632,13 @@
     "galeDash": "Gale Dash",
     "rockShove": "Rock Shove",
     "nightCry": "Night Cry",
-    "blackCloud": "Black Cloud"
+    "blackCloud": "Black Cloud",
+    "muddyPlea": "Muddy Plea",
+    "oldPlough": "Old Plough",
+    "throatGleam": "Throat Gleam",
+    "sleepingMoon": "Sleeping Moon",
+    "farDrum": "Far-off Drum",
+    "gustInTime": "Gust in Time"
   },
   "spell": {
     "tame": "Tame",

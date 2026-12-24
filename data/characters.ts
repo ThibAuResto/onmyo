@@ -26,6 +26,10 @@ export const SHEETS = {
   hayute: 'assets/gen/creatures/hayute.png',
   iwabe: 'assets/gen/creatures/iwabe.png',
   kuromoya: 'assets/gen/creatures/kuromoya.png',
+  /** Year 2's, in the rice fields (src/core/art/creaturesYear2.ts). */
+  tadoro: 'assets/gen/creatures/tadoro.png',
+  teruga: 'assets/gen/creatures/teruga.png',
+  tsuzumo: 'assets/gen/creatures/tsuzumo.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -41,6 +45,9 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'takoro',
   'hayute',
   'iwabe',
+  'tadoro',
+  'teruga',
+  'tsuzumo',
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
@@ -64,6 +71,9 @@ const FIGHTER_SIZES = {
   hayute: 96,
   iwabe: 96,
   kuromoya: 128,
+  tadoro: 96,
+  teruga: 96,
+  tsuzumo: 96,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {

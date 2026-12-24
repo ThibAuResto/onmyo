@@ -1,4 +1,5 @@
 import type { AttackDef, CombatRules, Origin, SpeciesDef } from '../../src/core/combat/model';
+import type { LanternLook } from '../../src/core/lighting/lanterns';
 import type { SheetKey } from '../characters';
 import type { TypeId } from './types';
 
@@ -71,6 +72,45 @@ export const ATTACKS = {
     gesture: HOLD,
     variance: WILD,
   },
+  // Tadoro, spirit: a plea, then the weight of a plough.
+  muddyPlea: {
+    name: 'attack.muddyPlea',
+    type: 'spirit',
+    power: 9,
+    gesture: TAP,
+    variance: LIVELY,
+  },
+  oldPlough: {
+    name: 'attack.oldPlough',
+    type: 'spirit',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Teruga, light: bright bursts.
+  throatGleam: {
+    name: 'attack.throatGleam',
+    type: 'light',
+    power: 9,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  sleepingMoon: {
+    name: 'attack.sleepingMoon',
+    type: 'light',
+    power: 10,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Tsuzumo, wind: always on the beat.
+  farDrum: { name: 'attack.farDrum', type: 'wind', power: 9, gesture: TAP, variance: STEADY },
+  gustInTime: {
+    name: 'attack.gustInTime',
+    type: 'wind',
+    power: 10,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -80,10 +120,12 @@ type Species = SpeciesDef & {
   readonly sheet: SheetKey;
   readonly attacks: readonly AttackId[];
   readonly origin: Origin;
+  /** It shines on the map once it is dark, by slow bursts. */
+  readonly light?: LanternLook;
 };
 
 /**
- * The species of year 1 (docs/bestiary.md, #114), by id. A wild creature in
+ * The species of years 1 and 2 (docs/bestiary.md, #114, #294), by id. A wild creature in
  * Tiled names one with its `species` property. Sheets are provisional (§9.2).
  * The three house species stay fair to each other: same HP, attack and
  * defense, same total power (the data test checks it).
@@ -163,12 +205,55 @@ export const SPECIES = {
     attacks: ['nightCry', 'blackCloud'],
     tempo: 1.1,
   },
+  /** Spirit, rank 2: the mud of a field left to itself, after the dorotabō. Slow, hard to wear down. */
+  tadoro: {
+    name: 'Tadoro',
+    type: 'spirit',
+    origin: { kind: 'wild', rank: 2 },
+    sheet: 'tadoro',
+    hp: 36,
+    attack: 7,
+    defense: 9,
+    attacks: ['muddyPlea', 'oldPlough'],
+    tempo: 0.9,
+  },
+  /** Light, rank 2: the frog that keeps the moon's reflection, after the *tagoto no tsuki*. Frail, bright. */
+  teruga: {
+    name: 'Teruga',
+    type: 'light',
+    origin: { kind: 'wild', rank: 2 },
+    sheet: 'teruga',
+    hp: 30,
+    attack: 8,
+    defense: 8,
+    attacks: ['throatGleam', 'sleepingMoon'],
+    tempo: 1.15,
+    light: { radius: 110, color: 0xffe9a8, intensity: 1.5 },
+  },
+  /** Wind, rank 2: the drum heard at night, after the tanuki-bayashi. In time, jolly. */
+  tsuzumo: {
+    name: 'Tsuzumo',
+    type: 'wind',
+    origin: { kind: 'wild', rank: 2 },
+    sheet: 'tsuzumo',
+    // Wind beats fire: a taut skin and soft blows, so that Aobi alone still takes it.
+    hp: 32,
+    attack: 6,
+    defense: 9,
+    attacks: ['farDrum', 'gustInTime'],
+  },
 } as const satisfies Record<string, Species>;
 
 export type SpeciesId = keyof typeof SPECIES;
 
 export function isSpeciesId(value: string): value is SpeciesId {
   return Object.hasOwn(SPECIES, value);
+}
+
+/** What the species shines with, or null for most of them. */
+export function lightOf(id: SpeciesId): LanternLook | null {
+  const species: Species = SPECIES[id];
+  return species.light ?? null;
 }
 
 /** Creatures in the player's team, the shiki included (GAME_DESIGN.md §5.4). */
