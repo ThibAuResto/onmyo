@@ -24,14 +24,12 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun run typecheck` : `tsc --noEmit` sur le jeu, puis sur `scripts/` (`tsconfig.scripts.json`, types Node)
   - `bun run lint` : ESLint + Prettier en vérification (`bun run format` pour corriger)
   - `bun run build` : typecheck + build Vite dans `dist/`
-  - `bun run assets:ninja` : copie les fichiers utiles du pack Ninja Adventure (`assets-src/`, hors git) vers `public/assets/ninja/`
   - `bun run scenery:gen` : dessine en code le sol de chaque zone (`public/assets/gen/ground-<zone>.png`) et tout ce qui s'y pose (`scenery.png`, `data/maps/scenery.json`), depuis les plans `data/maps/plans.ts` et les dessins de `src/core/art/scenery/` (ADR 0012). À relancer après toute modif de ces fichiers : les tests échouent sinon.
   - `bun run creatures:gen` : dessine en code les créatures de l'année 1 (`src/core/art/creatures.ts`), leurs dessins de combat et les gardiens (`src/core/art/fighters.ts`), et leurs portraits dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
   - `bun run people:gen` : dessine en code le joueur, les PNJ et leurs portraits (`src/core/art/people.ts`, décrits dans `data/people.ts`) dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
   - `bun run music:gen` : joue en code les morceaux provisoires (`data/music/scores.ts`, synthé `src/core/audio/synth.ts`) dans `public/assets/gen/music/` et écrit leurs points de boucle dans `data/music/generated.json`. À relancer après toute modif de ces fichiers : les tests échouent sinon. Demande ffmpeg
   - `bun run fonts:subset` : coupe les polices washi (`assets-src/fonts/`, hors git, téléchargées depuis Google Fonts) en sous-ensembles woff2 dans `public/assets/fonts/` et écrit leurs largeurs de glyphe dans `data/fonts/metrics.json` (ADR 0009). À relancer après tout nouveau caractère dans les textes ou nouveau kanji de type : les tests échouent sinon. Demande fontTools (`pyftsubset`) et brotli
-  - `bun run art:clean` : nettoie les images IA de `assets-src/ai/` (hors git) en sprites 16×16 (`public/assets/ai/`) et en images de comparaison (`docs/spikes/`). Pipeline IA abandonné (GAME_DESIGN.md §9.2) : script gardé pour la créature provisoire du spike, à ne pas étendre
-- **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu (cartes Tiled dans `data/maps/`), `public/assets/` = assets traités, `scripts/` = outils (import d'assets).
+- **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu (cartes Tiled dans `data/maps/`), `public/assets/` = assets traités, `scripts/` = outils (dessin des assets, polices, musique).
 
 ## Garde-fou : aide-moi à ne pas partir dans tous les sens
 L'utilisateur l'a demandé explicitement : **tu es le gardien de sa concentration**. Trois règles, que tu fais respecter **même quand c'est lui qui les enfreint** :
@@ -103,5 +101,5 @@ Concrètement :
 - **i18n** : aucun texte joueur en dur dans le code. FR et EN, bascule en direct.
 - **Input** : les scènes ne lisent que des actions (`confirm`, `cancel`, `up`…), jamais une touche.
 - **Performance** : 60 fps sur GPU intégré, logique indépendante du framerate (delta time), premier chargement < 10 Mo, atlas, lumières dynamiques limitées.
-- **Pixel art HD** : grille de 32×32 (sols, murs, petites créatures), personnages et gros éléments en cadres de 64×64 ou plus posés sur la grille (GAME_DESIGN.md §9.1). Les tuiles du pack restantes sont du 16×16 agrandi ×2 (ADR 0010). `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
+- **Pixel art HD** : grille de 32×32 (sols, murs, petites créatures), personnages et gros éléments en cadres de 64×64 ou plus posés sur la grille (GAME_DESIGN.md §9.1). `pixelArt: true`, nearest-neighbor, pas de demi-pixels.
 - **TypeScript strict**, tests Vitest pour la logique pure (dégâts, morale, sauvegarde, input).

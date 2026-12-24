@@ -3,6 +3,7 @@ import type { PropKey } from '../../../../data/maps/props';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
+import * as indoors from './indoors';
 import * as plants from './plants';
 import * as stones from './stones';
 
@@ -57,4 +58,24 @@ export const PAINTERS: Readonly<Record<PropKey, () => Drawn>> = {
   storehouse: buildings.storehouse,
   noodleStall: buildings.noodleStall,
   inn: buildings.inn,
+  futonBlue: () => plain(indoors.futon('indigo')),
+  futonRose: () => plain(indoors.futon('rose')),
+  andon: () => plain(indoors.andon()),
+  tansu: () => plain(indoors.tansu()),
+  bookshelf: () => plain(indoors.bookshelf()),
+  irori: () => plain(indoors.irori()),
+  teaTable: () => plain(indoors.table(false)),
+  mealTable: () => plain(indoors.table(true)),
+  desk: () => plain(indoors.desk()),
+  blackboard: () => plain(indoors.blackboard()),
+  mountainScroll: () => plain(indoors.scroll('mountain')),
+  starScroll: () => plain(indoors.scroll('stars')),
+  flameBanner: () => plain(indoors.banner('flame')),
+  waveBanner: () => plain(indoors.banner('wave')),
+  leafBanner: () => plain(indoors.banner('leaf')),
+  sealedDoor: () => plain(indoors.sealedDoor()),
+  stove: () => plain(indoors.stove()),
+  pillar: () => plain(indoors.pillar()),
+  bonsai: () => plain(indoors.bonsai()),
+  starGlobe: () => plain(indoors.starGlobe()),
 };

@@ -7,12 +7,10 @@ import shrineUrl from './shrine.tmj?url';
 import summerUrl from './summer.tmj?url';
 import woodsUrl from './woods.tmj?url';
 
-/** A zone of the world: one Tiled map, and the tilesets it draws with if it has no plan (plans.ts). */
+/** A zone of the world: what happens where is in its Tiled map; what it looks like, in plans.ts. */
 export interface ZoneDef {
   /** URL of the Tiled map; the file is `data/maps/<zone key>.tmj`. */
   readonly map: string;
-  /** Tileset names in the map; each is served from `tilesetUrl(name)`. */
-  readonly tilesets: readonly string[];
   /** Outdoors, the day cycle lights the zone and lanterns burn at night; indoors stays lit. */
   readonly outdoors: boolean;
   /**
@@ -28,7 +26,6 @@ export const ZONES = {
   /** The academy's grounds. */
   outdoor: {
     map: outdoorUrl,
-    tilesets: [],
     outdoors: true,
     spawns: [
       'player',
@@ -43,14 +40,12 @@ export const ZONES = {
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
   woods: {
     map: woodsUrl,
-    tilesets: [],
     outdoors: true,
     spawns: ['academy'],
   },
   /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
   port: {
     map: portUrl,
-    tilesets: [],
     outdoors: true,
     spawns: ['pier'],
     fixedHour: 19,
@@ -58,7 +53,6 @@ export const ZONES = {
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
     map: shrineUrl,
-    tilesets: [],
     outdoors: true,
     spawns: ['player'],
     // The night of the arrival, under a rising moon.
@@ -67,20 +61,17 @@ export const ZONES = {
   /** The dormitory. Its key stays from when it was the only house: saves name it. */
   house: {
     map: houseUrl,
-    tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
     outdoors: false,
     spawns: ['entrance', 'bed'],
   },
   /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
   hall: {
     map: hallUrl,
-    tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
     outdoors: false,
     spawns: ['entrance'],
   },
   classroom: {
     map: classroomUrl,
-    tilesets: ['interior-floor', 'interior-wall', 'tileset-house', 'tileset-camp'],
     outdoors: false,
     spawns: ['entrance'],
   },
@@ -90,16 +81,10 @@ export const ZONES = {
    */
   summer: {
     map: summerUrl,
-    tilesets: ['interior-floor', 'interior-wall', 'tileset-house'],
     outdoors: false,
     spawns: ['arrival'],
   },
 } as const satisfies Record<string, ZoneDef>;
-
-/** Where a tileset image is served, relative to the site root. */
-export function tilesetUrl(name: string): string {
-  return `assets/ninja/${name}.png`;
-}
 
 /** True if `spawn` is a spawn point of `zone`'s map. */
 export function hasSpawn(zone: ZoneKey, spawn: string): boolean {

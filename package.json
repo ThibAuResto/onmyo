@@ -14,8 +14,6 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "assets:ninja": "bun scripts/import-ninja.ts",
-    "art:clean": "bun scripts/clean-art.ts",
     "creatures:gen": "bun scripts/gen-creatures.ts",
     "people:gen": "bun scripts/gen-people.ts",
     "scenery:gen": "bun scripts/gen-scenery.ts",

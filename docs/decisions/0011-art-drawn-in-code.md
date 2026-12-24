@@ -15,7 +15,7 @@ Le jeu devait recevoir l'art d'un graphiste et des packs achetés. Il n'y aura p
 **Option 3**, avec trois outils purs dans `src/core/art/` :
 - `figure.ts` : des formes vectorielles posées sur la grille, éclairées par leurs bords, cernées d'encre. Pour les personnages et les grands sprites.
 - `sculpt.ts` : des boules ombrées, pour les petites créatures.
-- `pixels.ts` : copie, découpe et redimensionnement.
+- `pixels.ts` : images en mémoire et copie.
 
 Les personnages ont des cadres de **64×64**, ancrés au sol (`standingOrigin`) : une case de large, une case et demie de haut. Leur apparence est une donnée (`data/people.ts`).
 

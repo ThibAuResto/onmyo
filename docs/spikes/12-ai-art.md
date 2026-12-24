@@ -1,5 +1,7 @@
 # Spike #12 : pipeline IA d'art (créature + morceau de tileset), et tiles en code
 
+> **Clos.** Pipeline abandonné : `art:clean`, ses fonctions et son renard ont été retirés au #236 (voir l'historique git). L'art est dessiné en code (ADR 0011).
+
 **Question** : est-ce qu'un générateur d'images gratuit, suivi d'un script de nettoyage, donne un art utilisable ? (GAME_DESIGN.md §9.2)
 
 ## Ce qui a été fait

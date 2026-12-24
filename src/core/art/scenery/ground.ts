@@ -22,8 +22,27 @@ const WOOD = ramp(...P.wood);
 const at = (colors: Ramp, i: number): Rgb =>
   colors[Math.max(0, Math.min(colors.length - 1, Math.floor(i)))] ?? [0, 0, 0];
 
+/** The inside of a house. */
+const INDOORS: ReadonlySet<Terrain> = new Set<Terrain>([
+  'void',
+  'plaster',
+  'window',
+  'screen',
+  'tatami',
+  'boards',
+  'carpet',
+]);
+const BACK_WALL: ReadonlySet<Terrain> = new Set<Terrain>(['plaster', 'window', 'screen']);
+
 /** Edges that are built, not worn: they stay straight. */
-const BUILT: ReadonlySet<Terrain> = new Set<Terrain>(['sea', 'quayWall', 'pier', 'wall', 'gravel']);
+const BUILT: ReadonlySet<Terrain> = new Set<Terrain>([
+  'sea',
+  'quayWall',
+  'pier',
+  'wall',
+  'gravel',
+  ...INDOORS,
+]);
 /** What the grass covers at its edges. */
 const TURF: ReadonlySet<Terrain> = new Set<Terrain>([
   'grass',
@@ -88,6 +107,59 @@ function water(x: number, y: number, deep: boolean): Rgb {
   return at(SEA, swell < 0.42 ? (deep ? 0.9 : 1) : swell < 0.6 ? 1 : 2);
 }
 
+/** Straw mats of 2 tiles by 1, laid in turn along and across, bound in green cloth. */
+function tatami(x: number, y: number): Rgb {
+  const block = { x: Math.floor(x / 64), y: Math.floor(y / 64) };
+  const across = (block.x + block.y) % 2 === 0;
+  const [u, v] = across ? [x % 64, y % 32] : [y % 64, x % 32];
+  if (v === 0 || u === 0) return c(P.tea[0]);
+  if (v < 4 || v > 28) return (u >> 1) % 6 === 0 ? c(P.green[2]) : c(P.green[1]);
+  const straw = ramp(P.tea[2], P.tea[3], P.washi[2], P.washi[1]);
+  const mat = hash(block.x * 2 + (across ? y >> 5 : x >> 5), block.y * 2, 50) * 0.5;
+  return at(straw, (v % 3 === 0 ? 1.2 : 1.6) + mat + (hash(u >> 3, v, 51) > 0.82 ? -0.5 : 0));
+}
+
+/** Planks along the room. */
+function boards(x: number, y: number): Rgb {
+  const row = Math.floor(y / 12);
+  const joint = (x + Math.floor(hash(row, 1, 52) * 96)) % 96 === 0;
+  if (y % 12 === 11 || joint) return c(P.wood[0]);
+  if (y % 12 === 0) return c(P.wood[3]);
+  const grain = noise(x * 0.25, y * 2, 5, 53);
+  return grain > 0.7
+    ? c(P.earth[1])
+    : at(WOOD, 2 + (hash(row, Math.floor(x / 96), 54) - 0.5) * 0.6 + 0.3);
+}
+
+function carpet(x: number, y: number): Rgb {
+  const motif = Math.abs((x % 32) - 16) + Math.abs((y % 32) - 16);
+  if (motif === 9 || motif === 5) return c(P.gold[1]);
+  if (motif < 3) return c(P.gold[0]);
+  return (x + y) % 2 === 0 && hash(x, y, 55) > 0.6 ? c(P.vermilion[0]) : c(P.vermilion[1]);
+}
+
+/** The back wall, 2 tiles high: `v` counts from its top. */
+function backWall(kind: Terrain, x: number, v: number): Rgb {
+  if (v < 7) return v === 0 || v === 6 ? c(P.lines.wood) : v < 3 ? c(P.wood[2]) : c(P.wood[1]);
+  if (v > 57) return v === 58 ? c(P.wood[2]) : c(P.wood[0]);
+  const post = x % 32;
+  if (post < 2 || post > 29) return post === 0 || post === 29 + 1 ? c(P.wood[2]) : c(P.wood[0]);
+  if (v >= 17 && v <= 20) return v === 17 ? c(P.wood[2]) : c(P.wood[1]);
+  if (v < 17 || kind === 'plaster')
+    return noise(x, v, 8, 56) > 0.68 ? c(P.washi[1]) : c(P.washi[0]);
+  if (kind === 'window') {
+    // Paper on a lattice, the day behind it.
+    if ((post - 2) % 9 === 0 || (v - 21) % 9 === 0) return c(P.wood[1]);
+    return v < 40 ? c(P.white) : c(P.washi[0]);
+  }
+  // A painted screen: mountains over a gold mist, drawn across its panels.
+  const ridge = 33 + noise(x, 0, 26, 57) * 16;
+  const near = 43 + noise(x, 0, 18, 58) * 12;
+  if (v > near) return c(P.indigo[1]);
+  if (v > ridge) return v - ridge < 3 ? c(P.white) : c(P.indigo[3]);
+  return noise(x * 0.5, v * 2, 9, 59) > 0.56 ? c(P.gold[0]) : c(P.gold[1]);
+}
+
 function surface(kind: Terrain, x: number, y: number): Rgb {
   switch (kind) {
     case 'grass':
@@ -122,6 +194,18 @@ function surface(kind: Terrain, x: number, y: number): Rgb {
             ? at(GRAVEL, 0)
             : at(GRAVEL, 1);
     }
+    case 'tatami':
+      return tatami(x, y);
+    case 'boards':
+      return boards(x, y);
+    case 'carpet':
+      return carpet(x, y);
+    case 'void':
+    case 'plaster':
+    case 'window':
+    case 'screen':
+      // Drawn by groundImage: it depends on what is next to them.
+      return c(P.ink);
     case 'pond':
       return water(x, y, false);
     case 'sea':
@@ -189,6 +273,7 @@ export function groundImage(scenery: Scenery): Bitmap {
         else if (TURF.has(kindAt(x, y - blade - 3)) || TURF.has(kindAt(x - 3, y)))
           color = shaded(color, 0.22);
       }
+      if (INDOORS.has(kind)) color = indoors(kind, x, y, color, kindAt);
       if (kind === 'pond') {
         const bank = [2, 5, 8].findIndex((d) =>
           [
@@ -223,6 +308,57 @@ export function groundImage(scenery: Scenery): Bitmap {
   return image;
 }
 
+/** The house round a room: its frame, its back wall, the light of its windows on the floor. */
+function indoors(
+  kind: Terrain,
+  x: number,
+  y: number,
+  color: Rgb,
+  kindAt: (x: number, y: number) => Terrain,
+): Rgb {
+  if (kind === 'void') {
+    // A beam runs round the room; beyond it, the dark.
+    const beside = (d: number): boolean =>
+      [
+        [d, 0],
+        [-d, 0],
+        [0, d],
+        [0, -d],
+        [d, d],
+        [-d, d],
+        [d, -d],
+        [-d, -d],
+      ].some(([dx = 0, dy = 0]) => kindAt(x + dx, y + dy) !== 'void');
+    if (beside(1)) return c(P.lines.wood);
+    if (beside(3)) return c(P.wood[2]);
+    if (beside(9)) return c(P.wood[1]);
+    return beside(10) ? c(P.lines.wood) : c(P.ink);
+  }
+  if (BACK_WALL.has(kind)) {
+    let v = 0;
+    while (v < 2 * TILE && BACK_WALL.has(kindAt(x, y - v - 1)) && y - v - 1 >= 0) v++;
+    return backWall(kind, x, v);
+  }
+  // The wall's shadow, then the light that falls from the windows, slanting.
+  for (let d = 1; d <= 62; d++) {
+    const above = kindAt(x, y - d);
+    if (!BACK_WALL.has(above)) continue;
+    if (d < 6) return shaded(color, 0.35);
+    const source = x - Math.round(d * 0.35);
+    const lit = kindAt(source, y - d) === 'window' && source % 32 > 3 && source % 32 < 29 && d > 10;
+    return lit
+      ? [Math.min(255, color[0] + 24), Math.min(255, color[1] + 21), Math.min(255, color[2] + 10)]
+      : color;
+  }
+  if (kind === 'carpet') {
+    const edge = [2, 5].findIndex(
+      (d) => kindAt(x - d, y) !== 'carpet' || kindAt(x + d, y) !== 'carpet',
+    );
+    if (edge >= 0) return edge === 0 ? c(P.vermilion[0]) : c(P.gold[1]);
+  }
+  return kindAt(x - 4, y) === 'void' ? shaded(color, 0.25) : color;
+}
+
 /** What stands throws a soft shadow at its foot, away from the light. */
 function castShadows(image: Bitmap, scenery: Scenery): void {
   const { width, height, data } = image;
@@ -231,6 +367,11 @@ function castShadows(image: Bitmap, scenery: Scenery): void {
     if (p.depth === 0 || p.frame.startsWith('reeds') || p.frame === 'boat') continue;
     const foot = p.y + p.height;
     const wide = Math.min(p.width * 0.42, p.width > 130 ? p.width * 0.41 : 40);
+    if (
+      INDOORS.has(scenery.terrain(Math.floor((p.x + p.width / 2) / TILE), p.row)) &&
+      BACK_WALL.has(scenery.terrain(Math.floor((p.x + p.width / 2) / TILE), p.row))
+    )
+      continue;
     const cx = p.x + p.width / 2 + (p.width > 130 ? 0 : 7);
     const tall = p.width > 130 ? 13 : 9;
     for (let y = Math.max(0, foot - tall * 2); y < Math.min(height, foot + tall); y++) {

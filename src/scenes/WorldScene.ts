@@ -12,14 +12,7 @@ import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creature
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import { DAY_KEYFRAMES, LANTERN_DEFAULTS, WINDOW_GLOW } from '../../data/lighting';
-import {
-  isZoneKey,
-  START,
-  tilesetUrl,
-  ZONES,
-  type ZoneDef,
-  type ZoneKey,
-} from '../../data/maps/zones';
+import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
 import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
@@ -131,13 +124,9 @@ const WALK_FPS = 8;
  * normal maps (flat ground): a higher light spreads a wider, softer pool.
  */
 const LANTERN_HEIGHT = 0.5;
-/** The tile layer drawn over everyone: a torii's lintel, a tree's crown (optional in a map). */
-const ABOVE_LAYER = 'above';
-/** In front of every sprite: theirs is their y, so below any map's height. */
-const ABOVE_DEPTH = 1_000_000;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
-/** Ninja Adventure character sheets: one column per direction, walk cycle down rows 0–3. */
+/** Character sheets: one column per direction, walk cycle down rows 0–3. */
 const SHEET_COLUMNS = 4;
 const WALK_FRAMES = 4;
 const SHEET_COLUMN: Record<Direction, number> = { down: 0, up: 1, left: 2, right: 3 };
@@ -271,13 +260,8 @@ export class WorldScene extends Phaser.Scene {
     if (!this.cache.tilemap.exists(mapKey(zone))) {
       this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
     }
-    for (const name of ZONES[zone].tilesets) {
-      if (!this.textures.exists(name)) this.load.image(name, tilesetUrl(name));
-    }
-    if (PLANS[zone] !== undefined) {
-      if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
-      if (!this.textures.exists(groundKey(zone))) this.load.image(groundKey(zone), groundUrl(zone));
-    }
+    if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
+    if (!this.textures.exists(groundKey(zone))) this.load.image(groundKey(zone), groundUrl(zone));
     for (const [key, url] of Object.entries(SHEETS)) {
       if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
         const size = sheetSize(key as SheetKey);
@@ -291,18 +275,8 @@ export class WorldScene extends Phaser.Scene {
     const { zone, spawn: spawnName, viaDoor } = this.entry;
     const map = this.make.tilemap({ key: mapKey(zone) });
 
-    // Tileset names in Tiled match the texture keys loaded above.
-    const tilesets = map.tilesets.map((t) => {
-      const tileset = map.addTilesetImage(t.name);
-      // A layer without its tileset would lose its tiles and their collisions without a word.
-      if (tileset === null) throw new Error(`${zone}: tileset ${t.name} is not loaded`);
-      return tileset;
-    });
-    const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
-    for (const layer of layers) if (layer.layer.name === ABOVE_LAYER) layer.setDepth(ABOVE_DEPTH);
-    const plan = PLANS[zone];
-    const scenery = plan === undefined ? null : layOut(plan, ATLAS, LANTERN_DEFAULTS);
-    const drawn = scenery === null ? [] : this.showScenery(scenery);
+    const scenery = layOut(PLANS[zone], ATLAS, LANTERN_DEFAULTS);
+    const drawn = this.showScenery(scenery);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
       isSheet: isSheetKey,
@@ -331,16 +305,11 @@ export class WorldScene extends Phaser.Scene {
 
     // An NPC or a wild creature stands on its tile: nobody walks through.
     const isBlocked = (x: number, y: number): boolean =>
-      x < 0 ||
-      y < 0 ||
-      x >= map.width ||
-      y >= map.height ||
-      scenery?.blocks(x, y) === true ||
-      layers.some((layer) => collides(layer.getTileAt(x, y))) ||
+      scenery.blocks(x, y) ||
       npcAt(this.npcs, { x, y }) !== null ||
       wildAt(this.wilds, { x, y }) !== null;
     this.isBlocked = isBlocked;
-    this.isCovered = (x, y) => scenery?.hides(x, y) === true;
+    this.isCovered = scenery.hides;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
@@ -442,7 +411,7 @@ export class WorldScene extends Phaser.Scene {
       this.shiki,
       this.player,
     ];
-    this.setUpLighting(scenery?.lights ?? [], lit);
+    this.setUpLighting(scenery.lights, lit);
     this.spotArt = this.add.graphics();
     if (ZONES[zone].outdoors) this.spotArt.setLighting(true);
     this.glint = this.add.graphics();
@@ -1526,10 +1495,4 @@ function sameTile(a: TilePoint, b: TilePoint): boolean {
 
 function objectsOf(map: Phaser.Tilemaps.Tilemap, layer: string): unknown[] {
   return map.getObjectLayer(layer)?.objects ?? [];
-}
-
-/** Tiles get `collides: true` from their tileset in Tiled (trees, bushes…). */
-function collides(tile: Phaser.Tilemaps.Tile | null): boolean {
-  const properties = tile?.properties as { collides?: unknown } | undefined;
-  return properties?.collides === true;
 }

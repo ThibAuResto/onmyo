@@ -67,6 +67,27 @@ export const PROPS = {
   storehouse: { foot: ['####', '####', '####'] },
   noodleStall: { foot: ['###', '###'] },
   inn: { foot: ['####', '####', '####'] },
+  // Indoors. What hangs on a wall has its foot in it.
+  futonBlue: { foot: ['#', '#'] },
+  futonRose: { foot: ['#', '#'] },
+  andon: { foot: ONE },
+  tansu: { foot: TWO },
+  bookshelf: { foot: TWO },
+  irori: { foot: ['##', '##'] },
+  teaTable: { foot: TWO },
+  mealTable: { foot: ['###', '###'] },
+  desk: { foot: ['###'] },
+  blackboard: { foot: ['###'] },
+  mountainScroll: { foot: ONE },
+  starScroll: { foot: ONE },
+  flameBanner: { foot: ONE },
+  waveBanner: { foot: ONE },
+  leafBanner: { foot: ONE },
+  sealedDoor: { foot: ['###', '###'] },
+  stove: { foot: TWO },
+  pillar: { foot: ONE },
+  bonsai: { foot: ONE },
+  starGlobe: { foot: ONE },
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;

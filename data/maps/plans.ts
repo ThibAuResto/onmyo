@@ -6,6 +6,151 @@
 import type { Plan } from '../../src/core/world/scenery';
 import type { ZoneKey } from './zones';
 
+/** The dormitory: mats, futons and the hearth. */
+const house: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '     PSSPFFPSSP     ', // 1
+    '     PSSPFFPSSP     ', // 2
+    '     tttttttttt     ', // 3
+    '     tttttttttt     ', // 4
+    '     tttttttttt     ', // 5
+    '     tttttttttt     ', // 6
+    '     tttttttttt     ', // 7
+    '     tttttttttt     ', // 8
+    '     wwwwwwwwww     ', // 9
+    '         =          ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['futonBlue', 5, 6],
+    ['futonBlue', 12, 6],
+    ['futonRose', 7, 5],
+    ['futonRose', 14, 6],
+    ['andon', 6, 4],
+    ['andon', 13, 4],
+    ['tansu', 13, 3],
+    ['bookshelf', 5, 3],
+    ['irori', 11, 9],
+    ['teaTable', 5, 8],
+    ['mountainScroll', 8, 2],
+    ['bonsai', 11, 3],
+    ['starScroll', 11, 2],
+    ['barrel', 14, 9],
+  ],
+};
+
+/** The great hall: long tables, the houses’ banners, and the door nobody opens. */
+const hall: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '   PSPSPPPPPSPSPP   ', // 1
+    '   PSPSPPPPPSPSPP   ', // 2
+    '   wwwwwwwwwwwwww   ', // 3
+    '   wwwwwwwwwwwwww   ', // 4
+    '   wwwwwcccwwwwww   ', // 5
+    '   wwwwwcccwwwwww   ', // 6
+    '   wwwwwcccwwwwww   ', // 7
+    '   wwwwwcccwwwwww   ', // 8
+    '   wwwwwcccwwwwww   ', // 9
+    '   wwwwwcccwwwwww   ', // 10
+    '   wwwwwcccwwwwww   ', // 11
+    '         =          ', // 12
+    '                    ', // 13
+    '                    ', // 14
+  ],
+  // prettier-ignore
+  props: [
+    ['sealedDoor', 8, 4],
+    ['mealTable', 4, 7],
+    ['mealTable', 4, 10],
+    ['mealTable', 12, 7],
+    ['mealTable', 12, 10],
+    ['flameBanner', 5, 2],
+    ['waveBanner', 7, 2],
+    ['leafBanner', 11, 2],
+    ['starScroll', 13, 2],
+    ['stove', 15, 3],
+    ['pillar', 3, 7],
+    ['pillar', 16, 7],
+    ['pillar', 3, 11],
+    ['pillar', 16, 11],
+    ['andon', 6, 4],
+    ['andon', 12, 4],
+    ['barrel', 13, 3],
+    ['bonsai', 3, 3],
+  ],
+};
+
+/** The classroom: the board, the desks, the shelves of scrolls. */
+const classroom: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '     PSPPPPPSSP     ', // 1
+    '     PSPPPPPSSP     ', // 2
+    '     wwwwwwwwww     ', // 3
+    '     wwwwwwwwww     ', // 4
+    '     wwwwwwwwww     ', // 5
+    '     wwwwwwwwww     ', // 6
+    '     wwwwwwwwww     ', // 7
+    '     wwwwwwwwww     ', // 8
+    '     wwwwwwwwww     ', // 9
+    '         =          ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['blackboard', 8, 2],
+    ['desk', 5, 5],
+    ['desk', 5, 7],
+    ['desk', 11, 5],
+    ['desk', 11, 7],
+    ['bookshelf', 13, 3],
+    ['starScroll', 7, 2],
+    ['mountainScroll', 11, 2],
+    ['starGlobe', 12, 3],
+    ['bonsai', 5, 3],
+    ['mountainScroll', 5, 2],
+    ['crates', 13, 9],
+    ['andon', 7, 3],
+  ],
+};
+
+/** Year 2’s provisional room. */
+const summer: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '     PPSSFFSSPP     ', // 1
+    '     PPSSFFSSPP     ', // 2
+    '     tttttttttt     ', // 3
+    '     tttttttttt     ', // 4
+    '     tttttttttt     ', // 5
+    '     tttttttttt     ', // 6
+    '     tttttttttt     ', // 7
+    '     tttttttttt     ', // 8
+    '     tttttttttt     ', // 9
+    '                    ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['futonBlue', 5, 5],
+    ['andon', 6, 4],
+    ['tansu', 13, 3],
+    ['teaTable', 11, 7],
+    ['mountainScroll', 6, 2],
+    ['bonsai', 14, 6],
+    ['starScroll', 13, 2],
+    ['crates', 5, 9],
+    ['starGlobe', 14, 9],
+  ],
+};
+
 /** The academy: three great houses, the walled garden, a pond, the gates of the shrine path and of the woods. */
 const outdoor: Plan = {
   // prettier-ignore
@@ -283,5 +428,13 @@ const woods: Plan = {
   ],
 };
 
-/** Zones drawn from a plan. The others are still made of tiles (#236). */
-export const PLANS: Partial<Record<ZoneKey, Plan>> = { outdoor, port, shrine, woods };
+export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
+  outdoor,
+  port,
+  shrine,
+  woods,
+  house,
+  hall,
+  classroom,
+  summer,
+};
