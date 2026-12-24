@@ -200,6 +200,17 @@ export interface Dash {
   readonly alpha: number;
 }
 
+/** Fills a box whose corners round off in whole pixels, in the current fill style. */
+export function pebble(g: Phaser.GameObjects.Graphics, rect: UiRect, radius: number): void {
+  const { x, y, width, height } = rect;
+  for (let row = 0; row < height; row++) {
+    const fromEdge = Math.min(row, height - 1 - row) + 0.5;
+    const rise = Math.max(0, radius - fromEdge);
+    const cut = Math.round(radius - Math.sqrt(radius ** 2 - rise ** 2));
+    g.fillRect(x + cut, y + row, width - 2 * cut, 1);
+  }
+}
+
 /** A 1 px dotted line, across (`horizontal`) or down from (x, y), `length` px long. */
 export function dottedLine(
   g: Phaser.GameObjects.Graphics,

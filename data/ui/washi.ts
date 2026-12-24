@@ -284,22 +284,38 @@ export const SAVE_PANEL = {
 } as const;
 
 /**
- * The key help on the map (#50): on a small sheet of paper, a keycap with the
- * key's name, then what it does.
+ * The key help on the map (#50, #245): a soft pebble of paper with a tail to
+ * what it is about; in it, a pill with the key's name, then what it does.
  */
 export const KEY_PROMPT = {
-  height: 21,
-  padX: 6,
-  cap: { height: 13, padX: 4, font: 'strong', size: 8.5 },
-  /** Between a keycap and its label, then between two items. */
-  capGap: 5,
+  height: 20,
+  radius: 9,
+  /** Room left of the first pill, and right of the last label. */
+  padX: 5,
+  padEnd: 10,
+  colors: {
+    edge: 0xc9b48a,
+    paper: 0xf4ead5,
+    light: 0xfbf8f0,
+    pill: 0xe6d6b3,
+    shadow: 0x3b2418,
+    shadowAlpha: 0.22,
+    key: '#6b4226',
+    label: '#3b2418',
+  },
+  cap: { height: 12, padX: 5, radius: 5, font: 'strong', size: 8.5 },
+  /** Between a pill and its label, then between two items. */
+  capGap: 6,
   itemGap: 12,
   label: { font: 'strong', size: 10.5 },
-  /** Over the head of who the player faces; or from the bottom of the screen. */
-  above: 3,
+  /** The tail: rows under the paper, from its widest to its 1 px tip. */
+  tail: 4,
+  /** Between the tail and the head of who the player faces; or from the bottom of the screen. */
+  above: 2,
   bottom: 14,
   /** The least room to the screen's edges. */
   margin: 4,
+  fadeMs: 140,
 } as const;
 
 /** What the story asks for next (#220): a small paper in the top left corner of the map. */

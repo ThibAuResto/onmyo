@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { KEY_PROMPT, OBJECTIVE_NOTE, WASHI_COLORS } from '../../data/ui/washi';
+import { KEY_PROMPT, OBJECTIVE_NOTE } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
 import type { TextParams, Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
@@ -13,7 +13,7 @@ import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
-import { centred, drawPaper, frame, preloadWashi, washiText } from './washi';
+import { centred, drawPaper, pebble, preloadWashi, washiText } from './washi';
 
 export const PROMPT_SCENE = 'Prompt';
 
@@ -38,7 +38,7 @@ export interface Prompt {
 }
 
 /**
- * The key help over the map (#50): « [Enter] Talk » over who the player faces.
+ * The key help over the map (#50): « (Space) Talk » over who the player faces.
  * The world says what to show each frame; it is drawn again only on a change.
  */
 export class PromptScene extends Phaser.Scene {
@@ -52,6 +52,8 @@ export class PromptScene extends Phaser.Scene {
   private notePaper!: Phaser.GameObjects.Graphics;
   private noteLines: Phaser.GameObjects.Text[] = [];
   private noteDrawn = '';
+  /** How far it has faded in, 0 to 1. */
+  private shown = 0;
   /** The prompt as last drawn, to draw again only when it changes. */
   private drawn = '';
 
@@ -63,6 +65,7 @@ export class PromptScene extends Phaser.Scene {
     this.rows = [];
     this.prompt = null;
     this.drawn = '';
+    this.shown = 0;
     this.objective = null;
     this.noteLines = [];
     this.noteDrawn = '';
@@ -106,16 +109,23 @@ export class PromptScene extends Phaser.Scene {
     this.objective = objective;
   }
 
-  override update(): void {
+  override update(_time: number, delta: number): void {
     const objective = JSON.stringify(this.objective);
     if (objective !== this.noteDrawn) {
       this.noteDrawn = objective;
       this.drawNote(this.objective);
     }
     const wanted = JSON.stringify(this.prompt);
-    if (wanted === this.drawn) return;
-    this.drawn = wanted;
-    this.draw(this.prompt);
+    if (wanted !== this.drawn) {
+      this.drawn = wanted;
+      this.draw(this.prompt);
+    }
+    this.shown = this.prompt === null ? 0 : Math.min(1, this.shown + delta / KEY_PROMPT.fadeMs);
+    this.paper.setAlpha(this.shown);
+    for (const { key, label } of this.rows) {
+      key.setAlpha(this.shown);
+      label.setAlpha(this.shown);
+    }
   }
 
   private draw(prompt: Prompt | null): void {
@@ -126,7 +136,7 @@ export class PromptScene extends Phaser.Scene {
       label.setVisible(i < items.length);
     });
     if (prompt === null) return;
-    const { cap, label } = KEY_PROMPT;
+    const { cap, label, colors, radius, tail } = KEY_PROMPT;
     const written = items.map((item) => ({
       key: controlNameOf(this, this.texts, item.action),
       label: this.texts.t(item.label),
@@ -141,16 +151,35 @@ export class PromptScene extends Phaser.Scene {
       })),
       at === 'bottom' ? at : { x: at.x * perWorld, y: at.y * perWorld },
     );
-    drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
+    const { x, y, width, height } = layout.panel;
+    // The paper and its tail twice: the sand edge, then the paper inside it.
+    const sheet = (color: number, inset: number): void => {
+      g.fillStyle(color, 1);
+      const inner = {
+        x: x + inset,
+        y: y + inset,
+        width: width - 2 * inset,
+        height: height - 2 * inset,
+      };
+      pebble(g, inner, radius - inset);
+      if (layout.tailX === null) return;
+      for (let row = 0; row <= tail - inset; row++) {
+        const half = tail - inset - row;
+        g.fillRect(layout.tailX - half, y + height - inset + row, 2 * half + 1, 1);
+      }
+    };
+    g.fillStyle(colors.shadow, colors.shadowAlpha);
+    pebble(g, { x, y: y + 2, width, height }, radius);
+    sheet(colors.edge, 0);
+    sheet(colors.paper, 1);
+    g.fillStyle(colors.light, 1);
+    g.fillRect(x + radius, y + 1, width - 2 * radius, 1);
     layout.items.forEach((box, i) => {
       const item = written[i];
       if (item === undefined) return;
       const row = (this.rows[i] ??= this.addRow());
-      // A keycap: white, ink-bordered, a thicker foot.
-      g.fillStyle(WASHI_COLORS.white, 1);
-      g.fillRect(box.cap.x, box.cap.y, box.cap.width, box.cap.height);
-      frame(g, box.cap, WASHI_COLORS.ink, 1);
-      g.fillRect(box.cap.x, box.cap.y + box.cap.height, box.cap.width, 1);
+      g.fillStyle(colors.pill, 1);
+      pebble(g, box.cap, cap.radius);
       showText(row.key, item.key);
       row.key.setPosition(
         Math.round(box.cap.x + (box.cap.width - row.key.width) / 2),
@@ -185,11 +214,11 @@ export class PromptScene extends Phaser.Scene {
   }
 
   private addRow(): { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text } {
-    const { cap, label } = KEY_PROMPT;
+    const { cap, label, colors } = KEY_PROMPT;
     const { uiZoom } = this.screen;
     return {
-      key: washiText(this, cap.font, cap.size, uiZoom),
-      label: washiText(this, label.font, label.size, uiZoom),
+      key: washiText(this, cap.font, cap.size, uiZoom).setColor(colors.key),
+      label: washiText(this, label.font, label.size, uiZoom).setColor(colors.label),
     };
   }
 }

@@ -1,5 +1,5 @@
 {
-  "confirm": ["Enter", "Space", "KeyZ"],
+  "confirm": ["Space", "Enter", "KeyZ"],
   "cancel": ["Escape", "KeyX", "Backspace"],
   "up": ["ArrowUp", "KeyW"],
   "down": ["ArrowDown", "KeyS"],
