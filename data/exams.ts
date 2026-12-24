@@ -28,6 +28,8 @@ export interface ExamDef {
   /** What the examiner says: on « not now », after a fail, after a pass. */
   readonly declined: DialogueId;
   readonly failed: DialogueId;
+  /** Failed by striking too hard: the creature is down, nothing left to capture. */
+  readonly knockedOut: DialogueId;
   readonly passed: DialogueId;
   /** Text keys shown on black once the year is over: before its recap, then after it. */
   readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
@@ -49,6 +51,7 @@ export const EXAMS = {
     accept: 0,
     declined: 'examDeclined',
     failed: 'examFailed',
+    knockedOut: 'examKnockedOut',
     passed: 'examPassed',
     interlude: { before: ['exam.interlude.year1.end'], after: ['exam.interlude.year1.passing'] },
     // A closed room until year 2 exists: year 1 can ship on its own.

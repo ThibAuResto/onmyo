@@ -1273,7 +1273,7 @@ export class WorldScene extends Phaser.Scene {
       const end = await this.battle({ kind: 'exam', exam: id }, 'talking');
       if (end === undefined) return;
       if (end.outcome !== 'captured') {
-        await this.say({ id: exam.failed });
+        await this.say({ id: end.outcome === 'lost' ? exam.failed : exam.knockedOut });
         return;
       }
       // Kept at once, so a tab closed now does not ask for the exam again.

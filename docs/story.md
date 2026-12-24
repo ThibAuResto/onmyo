@@ -113,6 +113,7 @@ Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au clim
 - **Prêt** : il prévient qu'après l'examen, on quitte l'année. Le joueur répond « oui » ou « pas maintenant ».
 - **L'épreuve** : il lâche une créature de rang 1, prévue en données. Le joueur doit l'apprivoiser ou la lier : les deux sorts réussissent l'examen. C'est un exercice : la capture ne fait pas bouger la morale (§6). La créature lui revient, elle n'entre pas dans l'équipe.
 - **Échec** : la créature fuit, ou le shiki tombe. On retente quand on veut, sans limite.
+- **Créature mise à terre** (#286) : l'examen est raté, et Sensei Hoshi explique comment frapper moins fort. En Sagemer, un geste réussi suffit à abattre Hayute.
 - **Réussite** : la soirée de fête commence (#278, 2026-12-24 ; avant, quatre textes d'affilée). L'année 1 ne finit qu'à la porte scellée.
 - **La fête** : la cour au crépuscule, un étal, une table, des lanternes et des feux d'artifice. On se promène et on parle à tout le monde. Après Ren, Yuki et Nao, la lune se voile, les lanternes baissent et le shiki fixe la grande salle.
 - **L'appel** : la salle est vide. Devant la porte scellée, le shiki écoute ; le joueur, lui, n'entend rien.

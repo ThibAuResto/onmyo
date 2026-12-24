@@ -103,7 +103,7 @@ export const DIALOGUES = {
     choices: ['lesson.answer.understood', 'lesson.answer.unwilling'],
   },
   firstLessonAfter: { speaker: 'npc.sensei.name', lines: lines('firstLessonAfter', 2) },
-  firstLessonDone: { speaker: 'npc.sensei.name', lines: lines('firstLessonDone', 1) },
+  firstLessonDone: { speaker: 'npc.sensei.name', lines: lines('firstLessonDone', 2) },
   // The exam of year 1 (data/exams.ts): the warning before it, then the examiner's word after it.
   examReady: {
     speaker: 'npc.sensei.name',
@@ -112,6 +112,7 @@ export const DIALOGUES = {
   },
   examDeclined: { speaker: 'npc.sensei.name', lines: lines('examDeclined', 1) },
   examFailed: { speaker: 'npc.sensei.name', lines: lines('examFailed', 1) },
+  examKnockedOut: { speaker: 'npc.sensei.name', lines: lines('examKnockedOut', 2) },
   examPassed: { speaker: 'npc.sensei.name', lines: lines('examPassed', 2) },
   /** The end of year 1 (docs/story.md): the party, the veiled moon, the call. */
   yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 2) },
