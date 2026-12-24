@@ -18,7 +18,7 @@ import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
-import { lightAt, type DayClock } from '../core/lighting/dayCycle';
+import { isPlainDay, lightAt, type DayClock } from '../core/lighting/dayCycle';
 import type { Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
@@ -55,14 +55,7 @@ import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
-import {
-  EXAMS,
-  examOf,
-  examRequired,
-  notReadyDialogue,
-  type ExamId,
-  type ExamDef,
-} from '../../data/exams';
+import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
 import { examGaps } from '../core/story/exam';
 import {
   BED,
@@ -71,11 +64,14 @@ import {
   HAND_LANTERN,
   NIGHT_HOUR,
   NIGHT_STEPS,
+  PARTY,
+  PARTY_FRIENDS,
   SKIPS,
   STORY_DUEL,
   type BeatId,
   type SpotDef,
   type StepId,
+  type TimeSkip,
   TYPES_TEACHING,
 } from '../../data/story';
 import {
@@ -87,8 +83,15 @@ import {
   spotsIn,
   stepOf,
   tintOf,
+  toldNow,
 } from '../story/storyNow';
-import { INTERLUDE_END, INTERLUDE_SCENE, type InterludeStart } from './InterludeScene';
+import { yearRecap } from '../story/yearRecap';
+import {
+  INTERLUDE_END,
+  INTERLUDE_SCENE,
+  type InterludePage,
+  type InterludeStart,
+} from './InterludeScene';
 import { BATTLE_SCENE, type BattleEnd, type BattleLaunch, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
 import {
@@ -102,6 +105,7 @@ import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony
 import { LANTERN_HANDS, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
+import { HanabiSky } from './HanabiSky';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { TEAM_SCENE } from './TeamScene';
@@ -144,6 +148,9 @@ interface Walker {
 /** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
 type ZoneNpc = Npc<SheetKey, DialogueId>;
 
+/** Anything the scene's lights may shine on. */
+type Lightable = Phaser.GameObjects.GameObject & { setLighting(enable: boolean): unknown };
+
 /** Which zone the scene shows, and where the player appears in it. */
 interface ZoneEntry {
   zone: ZoneKey;
@@ -152,10 +159,6 @@ interface ZoneEntry {
   viaDoor: boolean;
 }
 
-/**
- * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
- * the shiki follows, the camera too. A door restarts the scene on another zone.
- */
 /** A creature of the walled garden: its sprite, and the tile it is on or going to. */
 interface Resident {
   readonly sprite: Phaser.GameObjects.Sprite;
@@ -163,6 +166,10 @@ interface Resident {
   tile: TilePoint;
 }
 
+/**
+ * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
+ * the shiki follows, the camera too. A door restarts the scene on another zone.
+ */
 export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
@@ -182,9 +189,9 @@ export class WorldScene extends Phaser.Scene {
    * one where it fled to (#115). A captured one leaves the map for good (#174).
    */
   private wilds: WildSpot[] = [];
-  /** Each wild creature's sprite, by name. */
   /** Empty rows over each head, by sheet and frame. */
   private readonly headRooms = new Map<string, number>();
+  /** Each wild creature's sprite, by name. */
   private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
   /** The creatures out of the team, in the walled garden (#219). */
   private residents: Resident[] = [];
@@ -201,6 +208,9 @@ export class WorldScene extends Phaser.Scene {
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
+  /** What the hour lights, and whether it does now: not in broad daylight. */
+  private lit = new Set<Lightable>();
+  private dark = false;
   /** Lit windows and fires: not lit by the scene, they shine by themselves at night. */
   private glows: Phaser.GameObjects.Image[] = [];
   /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
@@ -210,8 +220,6 @@ export class WorldScene extends Phaser.Scene {
   private ceremony: ShrineCeremony | null = null;
   /** The lanterns' brightness on top of the hour's: the ceremony's gust blows them out. */
   private lanternLevel = 1;
-  /** The hour the year's end party is shown at, whatever the clock says; null otherwise. */
-  private partyHour: number | null = null;
   /** The step of the story the player is on (data/story.ts), worked out again each frame. */
   private step: StepId | null = null;
   /** The points and areas of the map's `story` layer, by name. */
@@ -220,6 +228,13 @@ export class WorldScene extends Phaser.Scene {
   private spots: ReturnType<typeof spotsIn> = [];
   private spotArt: Phaser.GameObjects.Graphics | null = null;
   private glint: Phaser.GameObjects.Graphics | null = null;
+  /**
+   * The year's last evening, the party then the call (#278): from the first map
+   * shown after the exam, not while the examiner still speaks.
+   */
+  private evening = false;
+  /** The fireworks of the party; null the rest of the year. */
+  private hanabi: HanabiSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
   private hand: { art: Phaser.GameObjects.Graphics; light: Phaser.GameObjects.Light } | null = null;
   /** True once the player has walked: the walking keys need no reminder any more. */
@@ -245,15 +260,17 @@ export class WorldScene extends Phaser.Scene {
     this.hints = new Map();
     this.clock = null;
     this.lanterns = [];
+    this.lit = new Set();
+    this.dark = false;
     this.glows = [];
     this.ceremony = null;
     this.lanternLevel = 1;
-    this.partyHour = null;
     this.step = null;
     this.spots = [];
     this.spotArt = null;
     this.glint = null;
     this.hand = null;
+    this.hanabi = null;
   }
 
   preload(): void {
@@ -280,7 +297,18 @@ export class WorldScene extends Phaser.Scene {
     const { zone, spawn: spawnName, viaDoor } = this.entry;
     const map = this.make.tilemap({ key: mapKey(zone) });
 
-    const scenery = layOut(PLANS[zone], ATLAS, LANTERN_DEFAULTS);
+    const progress = progressOf(this);
+    this.step = stepOf(progress);
+    this.evening = PARTY.steps.some((step) => step === this.step);
+    const party = this.evening && zone === PARTY.zone;
+    if (this.step === 'call') this.lanternLevel = PARTY.veiled;
+
+    const plan = PLANS[zone];
+    const scenery = layOut(
+      party ? { ...plan, props: [...plan.props, ...PARTY.props] } : plan,
+      ATLAS,
+      LANTERN_DEFAULTS,
+    );
     const drawn = this.showScenery(scenery);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
@@ -300,9 +328,10 @@ export class WorldScene extends Phaser.Scene {
     this.homes = new Map(this.wilds.map((w) => [w.name, w.tile]));
     // A captured creature is gone for good (#174). A hurt one stands where it
     // fled to; one whose hideout is gone, at its usual place.
-    const roster = progressOf(this).wilds;
+    const roster = progress.wilds;
     this.wilds = this.wilds.flatMap((wild) => {
-      if (roster.isCaptured(zone, wild.name)) return [];
+      // Nor does any come near so many people.
+      if (party || roster.isCaptured(zone, wild.name)) return [];
       const hideout = roster.of(zone, wild.name)?.hideout;
       const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
       return [at === undefined ? wild : { ...wild, tile: at.tile }];
@@ -368,7 +397,6 @@ export class WorldScene extends Phaser.Scene {
     for (const key of Object.keys(SHEETS) as SheetKey[]) {
       if (!BATTLE_ONLY_SHEETS.has(key)) this.createWalkAnimations(key);
     }
-    const progress = progressOf(this);
     this.playerSheet = playerSheet(progress.avatar);
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
     // A challenger needs a shiki to face: before the ceremony, they are not there yet.
@@ -384,7 +412,6 @@ export class WorldScene extends Phaser.Scene {
       const climax = climaxOf(zone, npc.name);
       return climax === null || this.climaxWaits(climax);
     });
-    this.step = stepOf(progress);
     this.storyPlaces = parseMarks(objectsOf(map, 'story'), TILE);
     this.npcs = castIn(zone, this.npcs, this.storyPlaces, progress);
     for (const npc of this.npcs) {
@@ -419,7 +446,7 @@ export class WorldScene extends Phaser.Scene {
     ];
     this.setUpLighting(scenery.lights, lit);
     this.spotArt = this.add.graphics();
-    if (ZONES[zone].outdoors) this.spotArt.setLighting(true);
+    this.light(this.spotArt);
     this.glint = this.add.graphics();
     // Two steps, not a slide: it blinks like the pixel art it is drawn in.
     this.tweens.add({
@@ -431,6 +458,7 @@ export class WorldScene extends Phaser.Scene {
       repeat: -1,
     });
     this.showSpots();
+    if (party) this.hanabi = new HanabiSky(this);
     if (zone === GARDEN.zone) {
       this.fillGarden();
       this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
@@ -491,6 +519,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, this.playerSheet, this.mover);
     this.applyDaylight();
+    // None once the moon is veiled.
+    this.hanabi?.update(delta, this.step === 'party');
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, this.musicNow());
     // A creature back to full HP gives no more hint.
@@ -504,17 +534,14 @@ export class WorldScene extends Phaser.Scene {
    * Outdoors, the day cycle tints the zone and its lanterns light up at night.
    * Indoors, no lights at all: the art shows as drawn, at no GPU cost.
    */
-  private setUpLighting(
-    lanterns: readonly Lantern[],
-    lit: readonly { setLighting(enable: boolean): unknown }[],
-  ): void {
+  private setUpLighting(lanterns: readonly Lantern[], lit: readonly Lightable[]): void {
     if (!ZONES[this.entry.zone].outdoors) {
       // The manager outlives a scene restart: a door from outdoors leaves it on.
       this.lights.disable();
       return;
     }
     this.lights.enable();
-    for (const object of lit) object.setLighting(true);
+    for (const object of lit) this.light(object);
     this.clock = dayClockOf(this);
     this.lanterns = lanterns.map((lantern) => ({
       lantern,
@@ -534,6 +561,18 @@ export class WorldScene extends Phaser.Scene {
     };
     drawHandLantern(this.hand.art);
     this.applyDaylight();
+  }
+
+  /**
+   * Outdoors, what the hour lights, until it is destroyed. The light is worked
+   * out for each of its pixels: in broad daylight, where it changes nothing,
+   * it is off (#280).
+   */
+  private light(object: Lightable): void {
+    if (!ZONES[this.entry.zone].outdoors) return;
+    this.lit.add(object);
+    object.setLighting(this.dark);
+    object.once(Phaser.GameObjects.Events.DESTROY, () => this.lit.delete(object));
   }
 
   /**
@@ -568,7 +607,13 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    const { ambient, lanterns } = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const now = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const { ambient, lanterns } = now;
+    const dark = !isPlainDay(now);
+    if (dark !== this.dark) {
+      this.dark = dark;
+      for (const object of this.lit) object.setLighting(dark);
+    }
     this.lights.setAmbientColor(ambient);
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
@@ -580,16 +625,19 @@ export class WorldScene extends Phaser.Scene {
 
   /**
    * The hour outside. A zone with a fixed hour (the ceremony's night) keeps it
-   * whatever the clock says; so do the year's end party and the story's nights.
+   * whatever the clock says; so do the story's nights and the year's end party.
    */
   private hourOf(clock: { readonly hour: number }): number {
     const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
-    return fixedHour ?? this.partyHour ?? (this.isStoryNight() ? NIGHT_HOUR : clock.hour);
+    if (fixedHour !== undefined) return fixedHour;
+    if (this.evening) return PARTY.hours[this.step === 'call' ? 'call' : 'party'];
+    return this.isStoryNight() ? NIGHT_HOUR : clock.hour;
   }
 
-  /** The zone's track at this hour; the year's end party has the theme, night or not. */
+  /** The zone's track at this hour; the year's last evening has its own, indoors too. */
   private musicNow(): TrackId {
-    if (this.partyHour !== null) return 'theme';
+    // Not back to the party's once the door has ended the year.
+    if (this.evening) return PARTY.music[this.step === 'party' ? 'party' : 'call'];
     return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
   }
 
@@ -602,9 +650,11 @@ export class WorldScene extends Phaser.Scene {
   private carryLantern(): void {
     if (this.hand === null) return;
     const { art, light } = this.hand;
-    const held = this.isStoryNight() && this.partyHour === null;
+    const held = this.isStoryNight();
     art.setVisible(held);
     light.intensity = held ? HAND_LANTERN.intensity : 0;
+    // Put away, it takes no part in the sums.
+    light.setVisible(held);
     if (!held) return;
     const { facing } = this.mover;
     const { side, steps } = LANTERN_HANDS[facing];
@@ -715,10 +765,10 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     // On the story's nights and around them, what is going on comes before the usual business.
-    const line = lineOf(zone, npc.name, this.step);
+    const line = lineOf(zone, npc.name, progressOf(this));
     if (line !== null) {
       this.hold = 'talking';
-      void this.say({ id: line }).then(() => this.release('talking'));
+      void this.say({ id: line }).then(() => this.afterTalk(npc));
       return;
     }
     const duel = duelOf(this.entry.zone, npc.name);
@@ -747,10 +797,22 @@ export class WorldScene extends Phaser.Scene {
     }
     this.hold = 'talking';
     void this.say({ id: npc.dialogue }).then(() => {
-      if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) this.openTeam();
-      else if (npc.dialogue === TYPES_TEACHING) this.openTypes();
-      else this.release('talking');
+      if (npc.dialogue === TYPES_TEACHING) this.openTypes();
+      else this.afterTalk(npc);
     });
+  }
+
+  /** The keeper of the garden shows the team, whatever they said; a friend seen at the party is kept. */
+  private afterTalk(npc: ZoneNpc): void {
+    if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) {
+      this.openTeam();
+      return;
+    }
+    this.release('talking');
+    if (this.step !== 'party' || !(npc.name in PARTY_FRIENDS)) return;
+    this.live(PARTY_FRIENDS[npc.name as keyof typeof PARTY_FRIENDS]);
+    // The last of them seen, the moon veils itself.
+    void this.playScene();
   }
 
   /** The classroom's board: the two circles of types (#149). */
@@ -810,7 +872,7 @@ export class WorldScene extends Phaser.Scene {
       const x = tile.x * TILE + TILE / 2;
       const y = tile.y * TILE + TILE / 2;
       const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
-      sprite.setLighting(true);
+      this.light(sprite);
       this.residents.push({ sprite, tile, method });
     }
   }
@@ -923,7 +985,7 @@ export class WorldScene extends Phaser.Scene {
       for (const paw of WILD_HINT.paws)
         tracks.fillRect(x + paw.x, y + paw.y, WILD_HINT.pawSize, WILD_HINT.pawSize);
     }
-    if (ZONES[this.entry.zone].outdoors) tracks.setLighting(true);
+    this.light(tracks);
     const baseX = sprite.x;
     // One tick per shake step: a few steps aside and back, then still until the next rustle.
     // Whole pixels only: the shake jumps, it does not slide.
@@ -1014,7 +1076,11 @@ export class WorldScene extends Phaser.Scene {
   private async look(spot: SpotDef): Promise<void> {
     this.hold = 'talking';
     try {
-      await this.say({ id: spot.dialogue });
+      await this.say({ id: toldNow(spot.dialogue, progressOf(this)) });
+      if (spot.endsYear !== undefined) {
+        await this.endYear(spot.endsYear);
+        return;
+      }
       if (spot.board === true) {
         this.openTypes();
         return;
@@ -1050,11 +1116,21 @@ export class WorldScene extends Phaser.Scene {
     this.hold = 'talking';
     try {
       if (!stepped) await this.wait(FADE_MS);
-      await this.say({ id: scene.dialogue });
+      if (scene.veil === true) await this.veilMoon();
+      await this.say({ id: toldNow(scene.dialogue, progressOf(this)) });
       this.live(scene.beat);
       if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
     } finally {
       this.release('talking');
+    }
+  }
+
+  /** The moon veils itself: the lanterns falter, and stay low. */
+  private async veilMoon(): Promise<void> {
+    for (const level of [0.5, 0.9, 0.3, 0.6, 0.15, PARTY.veiled]) {
+      this.lanternLevel = level;
+      this.applyDaylight();
+      await this.wait(140);
     }
   }
 
@@ -1078,19 +1154,19 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Time goes by on black, then the player is by their bed. The beat is kept
+   * Time goes by on black, then the player is where the skip leads. The beat is kept
    * once all is black, with the place: a tab closed meanwhile comes back there.
    */
   private async timeSkip(id: keyof typeof SKIPS, beat: BeatId): Promise<void> {
-    const { lines, hour } = SKIPS[id];
+    const { lines, hour, to = BED }: TimeSkip = SKIPS[id];
     await this.fadeOut(YEAR_END_FADE_MS / 2);
     progressOf(this).live(beat);
     const save = autoSaveOf(this);
-    save.place = { ...BED };
+    save.place = { ...to };
     void save.save();
     await this.interlude(lines);
     dayClockOf(this).set(hour);
-    this.goTo(BED.zone, BED.spawn, 0);
+    this.goTo(to.zone, to.spawn, 0);
   }
 
   private wait(ms: number): Promise<void> {
@@ -1181,10 +1257,6 @@ export class WorldScene extends Phaser.Scene {
     const progress = progressOf(this);
     this.hold = 'talking';
     try {
-      if (progress.year > exam.year) {
-        await this.say({ id: exam.done });
-        return;
-      }
       const gaps = examGaps(examRequired(exam.year), {
         taught: (lesson) => this.isTaught(lesson),
         caught: progress.bonds.map((bond) => bond.species),
@@ -1201,58 +1273,33 @@ export class WorldScene extends Phaser.Scene {
       const end = await this.battle({ kind: 'exam', exam: id }, 'talking');
       if (end === undefined) return;
       if (end.outcome !== 'captured') {
-        await this.say({ id: exam.failed });
+        await this.say({ id: end.outcome === 'lost' ? exam.failed : exam.knockedOut });
         return;
       }
-      // Passed: the next year and its start are saved at once, so a closed tab
-      // during the party or the time skip does not ask for the exam again.
-      progress.nextYear();
-      const save = autoSaveOf(this);
-      save.place = { ...exam.arrival };
-      void save.save();
+      // Kept at once, so a tab closed now does not ask for the exam again.
+      this.live('examPassed');
       await this.say({ id: exam.passed });
-      await this.endYear(id);
+      await this.timeSkip('afterExam', 'examPassed');
     } finally {
-      // Whatever happened, the player walks again; after the year's end, the next zone takes over.
+      // Whatever happened, the player walks again; after a pass, the party's zone takes over.
       this.release('talking');
     }
   }
 
-  /**
-   * The year's end (docs/story.md): the party at night, the veiled moon and
-   * the call, then the time skip on black, and the next year's start. The
-   * year has already moved on, and been saved, as the exam was passed.
-   */
+  /** The year's last scene is over: its recap on black, then the next year's start. */
   private async endYear(id: ExamId): Promise<void> {
-    const exam: ExamDef = EXAMS[id];
-    await this.fadeOut(FADE_MS);
-    this.partyHour = exam.partyHour;
-    this.applyDaylight();
-    const stage = this.ceremonyStage();
-    // No wild creature comes near so many people.
-    for (const sprite of this.wildSprites.values()) sprite.setVisible(false);
-    for (const guest of exam.guests) {
-      const place = this.storyPlaces.get(guest.point);
-      if (place === undefined) continue;
-      // One who stood elsewhere by day has come over.
-      if (guest.npc !== undefined) stage.removeNpc(guest.npc);
-      const { sprite } = stage.addActor(guest.sheet, place);
-      sprite.setFrame(SHEET_COLUMN[guest.facing]);
-      if (guest.tint !== undefined) sprite.setTint(guest.tint);
-    }
-    await this.fadeIn(YEAR_END_FADE_MS / 2);
-    await this.say({ id: exam.party });
-    // The moon veils itself: the lanterns falter, the shiki hears the call.
-    for (const level of [0.5, 0.9, 0.3, 0.6, 0.15]) {
-      stage.dimLanterns(level);
-      await this.wait(140);
-    }
-    await this.say({ id: exam.call });
+    const { interlude, arrival } = EXAMS[id];
+    const progress = progressOf(this);
+    const recap = yearRecap(progress);
     await this.fadeOut(YEAR_END_FADE_MS);
-    await this.interlude(exam.interlude);
-    // Already black: the next zone fades in, and its arrival saves the new year.
-    const { zone, spawn } = exam.arrival;
-    this.goTo(zone, spawn, 0);
+    // Saved at once: a tab closed on black comes back to the next year.
+    progress.nextYear();
+    const save = autoSaveOf(this);
+    save.place = { ...arrival };
+    void save.save();
+    await this.interlude([...interlude.before, recap, ...interlude.after]);
+    // Already black: the next zone fades in.
+    this.goTo(arrival.zone, arrival.spawn, 0);
   }
 
   /** Fades the world camera to black; resolves once it is. */
@@ -1264,20 +1311,11 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** Fades the world camera back in from black; resolves once it shows. */
-  private fadeIn(ms: number): Promise<void> {
-    const camera = this.cameras.main;
-    return new Promise((resolve) => {
-      camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => resolve());
-      camera.fadeIn(ms);
-    });
-  }
-
   /** Shows a few words on black over the world, one after the other; resolves once done. */
-  private interlude(lines: readonly string[]): Promise<void> {
+  private interlude(pages: readonly InterludePage[]): Promise<void> {
     return new Promise((resolve) => {
       this.scene.get(INTERLUDE_SCENE).events.once(INTERLUDE_END, () => resolve());
-      const start: InterludeStart = { lines };
+      const start: InterludeStart = { pages };
       this.scene.launch(INTERLUDE_SCENE, start);
     });
   }
@@ -1418,7 +1456,7 @@ export class WorldScene extends Phaser.Scene {
         const { x, y } = centre(tile);
         const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
         stand(sprite, sheet);
-        if (ZONES[this.entry.zone].outdoors) sprite.setLighting(true);
+        this.light(sprite);
         return { sprite, sheet };
       },
       // One tween over the whole path, not one per leg: a leg chained on the
@@ -1552,11 +1590,11 @@ function mapKey(zone: ZoneKey): string {
   return `map-${zone}`;
 }
 
-/** The objects of a Tiled object layer, or none if the map has no such layer. */
 function sameTile(a: TilePoint, b: TilePoint): boolean {
   return a.x === b.x && a.y === b.y;
 }
 
+/** The objects of a Tiled object layer, or none if the map has no such layer. */
 function objectsOf(map: Phaser.Tilemaps.Tilemap, layer: string): unknown[] {
   return map.getObjectLayer(layer)?.objects ?? [];
 }

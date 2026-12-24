@@ -16,7 +16,7 @@ export interface Struck {
 }
 
 /** A breath of noise in a band that slides from one pitch to another: a foot, a sleeve, a door. */
-export interface Rub {
+interface Rub {
   readonly kind: 'rub';
   readonly at?: number;
   readonly ms: number;
@@ -30,7 +30,7 @@ export interface Rub {
 }
 
 /** Many tiny knocks scattered over a while: gravel, dry grass, paper creasing. */
-export interface Grains {
+interface Grains {
   readonly kind: 'grains';
   readonly at?: number;
   readonly ms: number;
@@ -43,7 +43,7 @@ export interface Grains {
 }
 
 /** A plucked string: the koto. */
-export interface Plucked {
+interface Plucked {
   readonly kind: 'plucked';
   readonly at?: number;
   readonly hz: number;
@@ -54,7 +54,7 @@ export interface Plucked {
   readonly level: number;
 }
 
-export type Layer = Struck | Rub | Grains | Plucked;
+type Layer = Struck | Rub | Grains | Plucked;
 
 export interface Foley {
   readonly layers: readonly Layer[];

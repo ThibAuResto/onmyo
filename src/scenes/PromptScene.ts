@@ -18,7 +18,7 @@ import { centred, drawPaper, pebble, preloadWashi, washiText } from './washi';
 export const PROMPT_SCENE = 'Prompt';
 
 /** One key and what it does. */
-export interface PromptItem {
+interface PromptItem {
   readonly action: Action | 'move';
   /** Text key of what it does. */
   readonly label: string;

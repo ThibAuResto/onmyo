@@ -9,7 +9,7 @@ import type { Lantern, LanternLook } from '../lighting/lanterns';
 import { TILE } from '../scale';
 
 /** The letters of a plan's rows. */
-export const LETTERS = {
+const LETTERS = {
   '.': 'grass',
   ',': 'tallGrass',
   '#': 'forest',
@@ -31,7 +31,7 @@ export const LETTERS = {
   w: 'boards',
   c: 'carpet',
 } as const;
-export type Letter = keyof typeof LETTERS;
+type Letter = keyof typeof LETTERS;
 export type Terrain = (typeof LETTERS)[Letter];
 
 const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
@@ -66,7 +66,7 @@ export interface AtlasFrame {
 export const litFrame = (frame: string): string => `${frame}-lit`;
 
 /** A thing on the map, in world px. */
-export interface Placed {
+interface Placed {
   /** Its drawing in the atlas. */
   readonly frame: string;
   /** Top left corner of the drawing. */

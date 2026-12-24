@@ -95,7 +95,7 @@ export interface CombatRules {
 export type CaptureMethod = 'tame' | 'bind';
 
 /** What a capture leaves behind, by method. */
-export interface CaptureOutcome {
+interface CaptureOutcome {
   /** Added to the hidden morale gauge: above 0 towards light, below towards darkness. */
   readonly morale: number;
   /** 1 obeys always; lower may refuse an attack (#57). */

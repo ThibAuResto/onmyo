@@ -10,6 +10,7 @@ import {
   notReadyDialogue,
 } from '../../../data/exams';
 import { TEXTS } from '../../../data/i18n/texts';
+import { PARTY } from '../../../data/story';
 import { hasSpawn, ZONES } from '../../../data/maps/zones';
 import { mayCapture } from '../combat/capture';
 import { LOCALES } from '../i18n/locale';
@@ -49,14 +50,14 @@ describe('the exams', () => {
       const exam = EXAMS[id];
       const choices = DIALOGUES[exam.ready].choices ?? [];
       expect(exam.accept, id).toBeLessThan(choices.length);
-      for (const after of [exam.declined, exam.failed, exam.passed, exam.done, exam.party]) {
+      for (const after of [exam.declined, exam.failed, exam.knockedOut, exam.passed]) {
         expect('choices' in DIALOGUES[after], after).toBe(false);
       }
     }
   });
 
-  it('stand outdoors: the party is shown at night, and only the day cycle has a night', () => {
-    for (const id of EXAM_IDS) expect(ZONES[EXAMS[id].zone].outdoors, id).toBe(true);
+  it('are followed by a party outdoors: only the day cycle has a night', () => {
+    expect(ZONES[PARTY.zone].outdoors).toBe(true);
   });
 
   it('lead to a real spawn point for the next year', () => {
@@ -87,7 +88,12 @@ describe('the exams', () => {
       const def = notReadyDialogue(id, gaps);
       expect(def.lines).toHaveLength(gaps.length + 1);
       expect(new Set(gaps.map(gapKey)).size).toBe(gaps.length);
-      for (const key of [def.speaker, ...def.lines, ...exam.interlude]) {
+      for (const key of [
+        def.speaker,
+        ...def.lines,
+        ...exam.interlude.before,
+        ...exam.interlude.after,
+      ]) {
         expect(t.t(key), key).not.toBe(key);
       }
     }

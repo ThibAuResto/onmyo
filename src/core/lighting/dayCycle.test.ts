@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DayClock, lightAt, type DayKeyframe } from './dayCycle';
+import { DayClock, isPlainDay, lightAt, type DayKeyframe } from './dayCycle';
 
 const KEYS: readonly DayKeyframe[] = [
   { hour: 6, ambient: 0x000000, lanterns: 1 },
@@ -62,6 +62,12 @@ describe('lightAt', () => {
       ambient: 0x123456,
       lanterns: 0.2,
     });
+  });
+
+  it('needs no light worked out in broad daylight, and only then (#280)', () => {
+    expect(isPlainDay(lightAt(12, KEYS))).toBe(true);
+    expect(isPlainDay(lightAt(12.5, KEYS))).toBe(false);
+    expect(isPlainDay({ ambient: 0xffffff, lanterns: 0.1 })).toBe(false);
   });
 
   it('needs at least one keyframe', () => {

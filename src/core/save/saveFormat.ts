@@ -43,7 +43,7 @@ export interface SaveCatalog<
 }
 
 /** The player's own character: its name, its silhouette, its outfit. */
-export interface SavedAvatar {
+interface SavedAvatar {
   readonly name: string;
   readonly look: string;
   readonly outfit: string;

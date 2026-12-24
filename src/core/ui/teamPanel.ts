@@ -9,7 +9,7 @@ export interface TeamCursor {
 }
 
 /** A line of a column: the creature drawn, its name, how it was captured. */
-export interface TeamRow {
+interface TeamRow {
   readonly rect: UiRect;
   readonly icon: { readonly x: number; readonly y: number };
   readonly name: UiRect;

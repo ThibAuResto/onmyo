@@ -1,9 +1,13 @@
 import type { SheetKey } from './characters';
 import { RIVAL } from './characters';
 import type { DuelId } from './duels';
+import type { ExamId } from './exams';
 import type { DialogueId } from './dialogues';
+import type { TrackId } from './music/tracks';
+import type { Plan } from '../src/core/world/scenery';
 import type { ZoneKey } from './maps/zones';
 import type { Direction } from '../src/core/movement/Walker';
+import type { StoryEnding } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
 
 /**
@@ -13,7 +17,7 @@ import type { StepDef } from '../src/core/story/steps';
  */
 
 /** Moments of the story no other part of the save tells. */
-export const BEATS = [
+const BEATS = [
   /** Off the boat. */
   'landed',
   /** Ren was met on the quay (docs/rival.md). */
@@ -34,6 +38,15 @@ export const BEATS = [
   'wokenAgain',
   /** The first fragment of the secret, on the yokai's traces. */
   'fragment',
+  /** Ren came to talk about it, the morning after. */
+  'renAfter',
+  'examPassed',
+  'partyOpened',
+  'partyRen',
+  'partyYuki',
+  'partyNao',
+  /** The moon veiled itself: the shiki was called. */
+  'veiled',
 ] as const;
 
 export type BeatId = (typeof BEATS)[number];
@@ -43,6 +56,15 @@ export function isBeatId(value: string): value is BeatId {
 }
 
 export const CLUES = ['clueOfuda', 'clueTracks', 'clueStones'] as const satisfies readonly BeatId[];
+
+/** The friends to see at the year's end party (#278), and the beat each one's word keeps. */
+export const PARTY_FRIENDS = {
+  rival: 'partyRen',
+  yuki: 'partyYuki',
+  nao: 'partyNao',
+} as const satisfies Readonly<Record<string, BeatId>>;
+
+export const PARTY_BEATS: readonly BeatId[] = Object.values(PARTY_FRIENDS);
 
 /** What the steps look at. */
 export interface StoryState {
@@ -74,22 +96,57 @@ export const STEPS = [
   { id: 'climax', done: (s) => s.climaxOver },
   { id: 'fragment', done: (s) => s.has('fragment') },
   { id: 'species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
-  { id: 'exam', done: (s) => s.year > 1 },
+  { id: 'exam', done: (s) => s.has('examPassed') || s.year > 1 },
+  { id: 'party', done: (s) => PARTY_BEATS.every((beat) => s.has(beat)) || s.year > 1 },
+  /** The last scene, at the sealed door. */
+  { id: 'call', done: (s) => s.year > 1 },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 export type StepId = (typeof STEPS)[number]['id'];
 
 /** The steps played at night whatever the clock says, by lantern: outdoors only. */
-export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>([
-  'investigate',
-  'rival',
-  'climax',
-  'fragment',
-]);
+const NIGHTS = ['investigate', 'rival', 'climax', 'fragment'] as const satisfies readonly StepId[];
+export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>(NIGHTS);
 export const NIGHT_HOUR = 22;
+
+/**
+ * The year's end party (docs/story.md, #278): the school's courtyard at night,
+ * lit and laid, until the moon veils itself and the shiki is called.
+ */
+export const PARTY = {
+  zone: 'outdoor',
+  steps: ['party', 'call'],
+  /** Whatever the clock says: the last glow of the evening, then the night once the moon is veiled. */
+  hours: { party: 20.1, call: 21.5 },
+  music: { party: 'theme', call: 'night' },
+  /** How bright the lanterns stay once the moon is veiled. */
+  veiled: 0.35,
+  /** What is laid out for the evening, on top of the zone's plan. */
+  props: [
+    ['noodleStall', 28, 15],
+    ['mealTable', 15, 15],
+    ['paperLantern', 19, 12],
+    ['paperLantern', 27, 12],
+    ['paperLantern', 14, 12],
+    ['paperLantern', 31, 12],
+    ['barrel', 31, 15],
+  ],
+} as const satisfies {
+  zone: ZoneKey;
+  steps: readonly StepId[];
+  hours: Readonly<Partial<Record<StepId, number>>>;
+  music: Readonly<Partial<Record<StepId, TrackId>>>;
+  veiled: number;
+  props: Plan['props'];
+};
 
 /** The lantern the player carries on those nights: a plain object, not a spell. */
 export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as const;
+
+/** What is said, or what is said by how the climax ended: soothed or repelled (data/climax.ts). */
+export type Told = DialogueId | Readonly<Record<StoryEnding, DialogueId>>;
+
+const REN_AFTER: Told = { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' };
 
 /** Someone who stands elsewhere than usual, or only then: at a point of the zone's `story` layer. */
 export interface CastDef {
@@ -100,8 +157,10 @@ export interface CastDef {
   readonly sheet: SheetKey;
   readonly tint?: number;
   readonly until?: BeatId;
+  /** Past `until`, they are back at their usual place, not gone. */
+  readonly backAfter?: true;
   readonly facing: Direction;
-  readonly dialogue: DialogueId;
+  readonly dialogue: Told;
 }
 
 /**
@@ -155,11 +214,42 @@ export const CAST: readonly CastDef[] = [
     facing: 'right',
     dialogue: 'rivalShrine',
   },
+  // The morning after: he waits by the dormitory, says his word, and is off.
+  {
+    zone: 'outdoor',
+    npc: 'rival',
+    point: 'meet-rival',
+    steps: ['species', 'exam'],
+    until: 'renAfter',
+    backAfter: true,
+    sheet: RIVAL.sheet,
+    facing: 'right',
+    dialogue: REN_AFTER,
+  },
+  // The party.
+  ...(
+    [
+      ['rival', RIVAL.sheet, 'down', 'renParty'],
+      ['yuki', 'yuki', 'down', 'yukiParty'],
+      ['nao', 'nao', 'left', 'naoParty'],
+      ['sora', 'sora', 'left', 'soraParty'],
+      ['ume', 'ume', 'left', 'umeParty'],
+      ['kiku', 'kiku', 'up', 'kikuParty'],
+    ] as const
+  ).map(([npc, sheet, facing, dialogue]) => ({
+    zone: PARTY.zone,
+    npc,
+    point: `party-${npc}`,
+    steps: PARTY.steps,
+    sheet,
+    facing,
+    dialogue,
+  })),
 ];
 
 /** Who else has left their usual place meanwhile. */
 export const ABSENT: readonly { zone: ZoneKey; npc: string; steps: readonly StepId[] }[] = [
-  { zone: 'classroom', npc: 'kiku', steps: ['investigate', 'rival', 'climax', 'fragment'] },
+  { zone: 'classroom', npc: 'kiku', steps: NIGHTS },
   { zone: 'classroom', npc: 'yuki', steps: ['climax', 'fragment'] },
 ];
 
@@ -168,7 +258,7 @@ export const LINES: readonly {
   zone: ZoneKey;
   npc: string;
   steps: readonly StepId[];
-  dialogue: DialogueId;
+  dialogue: Told;
 }[] = [
   {
     zone: 'outdoor',
@@ -176,11 +266,13 @@ export const LINES: readonly {
     steps: ['lesson', 'firstCapture', 'firstMoon'],
     dialogue: 'rivalEarly',
   },
+  // He still stands there after his scene, until the player leaves the zone.
+  { zone: 'outdoor', npc: 'rival', steps: ['investigate'], dialogue: 'rivalGate' },
   { zone: 'shrine', npc: 'rival', steps: ['fragment'], dialogue: 'rivalTraces' },
   {
     zone: 'outdoor',
     npc: 'sensei',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'senseiNight',
   },
   { zone: 'house', npc: 'nao', steps: ['investigate', 'rival'], dialogue: 'naoNight' },
@@ -190,17 +282,48 @@ export const LINES: readonly {
   {
     zone: 'house',
     npc: 'caretaker',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'caretakerNight',
   },
   {
     zone: 'hall',
     npc: 'sora',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'soraNight',
   },
   { zone: 'hall', npc: 'sora', steps: ['species', 'exam'], dialogue: 'soraAfter' },
   { zone: 'classroom', npc: 'yuki', steps: ['secondMoon'], dialogue: 'yukiBetween' },
+  { zone: 'classroom', npc: 'yuki', steps: ['species', 'exam'], dialogue: 'yukiAfter' },
+  {
+    zone: 'hall',
+    npc: 'ume',
+    steps: NIGHTS,
+    dialogue: 'umeNight',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'keeper',
+    steps: NIGHTS,
+    dialogue: 'keeperNight',
+  },
+  // The party; once the moon is veiled, the friends feel it and the others look up.
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: ['party'],
+    dialogue: { soothed: 'senseiPartySoothed', repelled: 'senseiPartyRepelled' },
+  },
+  { zone: 'outdoor', npc: 'keeper', steps: ['party'], dialogue: 'keeperParty' },
+  { zone: 'house', npc: 'caretaker', steps: ['party', 'call'], dialogue: 'caretakerParty' },
+  { zone: 'outdoor', npc: 'rival', steps: ['call'], dialogue: 'renCall' },
+  { zone: 'outdoor', npc: 'yuki', steps: ['call'], dialogue: 'yukiCall' },
+  { zone: 'outdoor', npc: 'nao', steps: ['call'], dialogue: 'naoCall' },
+  ...['sensei', 'sora', 'ume', 'kiku', 'keeper'].map((npc) => ({
+    zone: 'outdoor' as const,
+    npc,
+    steps: ['call'] as const,
+    dialogue: 'partyHushed' as const,
+  })),
 ];
 
 /**
@@ -209,25 +332,37 @@ export const LINES: readonly {
  */
 export const SCENES: readonly {
   zone: ZoneKey;
-  step: StepId;
+  steps: readonly StepId[];
   beat: BeatId;
-  dialogue: DialogueId;
+  dialogue: Told;
   area?: string;
+  /** First, the moon veils itself and the lanterns falter. */
+  veil?: true;
   /** Who walks off once it is said, through which points, in tiles per second. */
   leaves?: { npc: string; by: readonly string[]; speed: number };
 }[] = [
-  { zone: 'port', step: 'arrival', beat: 'landed', dialogue: 'landed' },
+  { zone: 'port', steps: ['arrival'], beat: 'landed', dialogue: 'landed' },
   {
     zone: 'port',
-    step: 'arrival',
+    steps: ['arrival'],
     beat: 'metRen',
     dialogue: 'renMeets',
     area: 'quay',
     leaves: { npc: 'rival', by: ['way-out'], speed: 6 },
   },
-  { zone: 'house', step: 'investigate', beat: 'woken', dialogue: 'naoWakes' },
-  { zone: 'outdoor', step: 'investigate', beat: 'gathered', dialogue: 'gathering' },
-  { zone: 'house', step: 'climax', beat: 'wokenAgain', dialogue: 'naoWakesAgain' },
+  { zone: 'house', steps: ['investigate'], beat: 'woken', dialogue: 'naoWakes' },
+  { zone: 'outdoor', steps: ['investigate'], beat: 'gathered', dialogue: 'gathering' },
+  { zone: 'house', steps: ['climax'], beat: 'wokenAgain', dialogue: 'naoWakesAgain' },
+  {
+    zone: 'outdoor',
+    steps: ['species', 'exam'],
+    beat: 'renAfter',
+    dialogue: REN_AFTER,
+    area: 'dormitory-front',
+    leaves: { npc: 'rival', by: ['hall-front', 'hall-step'], speed: 6 },
+  },
+  { zone: 'outdoor', steps: ['party'], beat: 'partyOpened', dialogue: 'yearOneParty' },
+  { zone: 'outdoor', steps: ['call'], beat: 'veiled', dialogue: 'yearOneCall', veil: true },
 ];
 
 /** Time going by on black: what is read, then where and when the player is back. */
@@ -235,6 +370,8 @@ export interface TimeSkip {
   readonly lines: readonly string[];
   /** The clock's hour then. */
   readonly hour: number;
+  /** Where the player is back: by their bed unless said. */
+  readonly to?: { readonly zone: ZoneKey; readonly spawn: string };
 }
 
 export const SKIPS = {
@@ -242,9 +379,15 @@ export const SKIPS = {
   afterRival: { lines: ['story.skip.dawn'], hour: 8 },
   secondMoon: { lines: ['story.skip.month', 'story.skip.secondMoon'], hour: NIGHT_HOUR },
   afterClimax: { lines: ['story.skip.dawn'], hour: 8 },
+  /** The exam passed: the party. */
+  afterExam: {
+    lines: ['story.skip.evening'],
+    hour: PARTY.hours.party,
+    to: { zone: PARTY.zone, spawn: 'player' },
+  },
 } as const satisfies Record<string, TimeSkip>;
 
-/** Every skip ends in the dormitory, by the player's bed. */
+/** Where a skip ends unless it says otherwise: in the dormitory, by the player's bed. */
 export const BED = { zone: 'house', spawn: 'bed' } as const;
 
 /** What lies on the ground, drawn in code (src/scenes/storyArt.ts). */
@@ -258,7 +401,7 @@ export interface SpotDef {
   readonly zone: ZoneKey;
   readonly area: string;
   readonly steps?: readonly StepId[];
-  readonly dialogue: DialogueId;
+  readonly dialogue: Told;
   /** Text key of what confirm does here. */
   readonly prompt?: string;
   /** Kept once read: the spot is gone. */
@@ -267,6 +410,8 @@ export interface SpotDef {
   readonly skip?: keyof typeof SKIPS;
   /** Read, it opens the two circles of types (#149). */
   readonly board?: true;
+  /** Read, the year is over. */
+  readonly endsYear?: ExamId;
   /** How it shows on the ground; nothing for part of the map (a bed, a door). */
   readonly look?: SpotLook;
 }
@@ -297,8 +442,16 @@ export const SPOTS: readonly SpotDef[] = [
   {
     zone: 'hall',
     area: 'sealed-door',
-    steps: ['investigate', 'rival', 'climax', 'fragment'],
+    steps: NIGHTS,
     dialogue: 'doorNight',
+  },
+  {
+    zone: 'hall',
+    area: 'sealed-door',
+    steps: ['call'],
+    dialogue: { soothed: 'doorCallSoothed', repelled: 'doorCallRepelled' },
+    prompt: 'prompt.listen',
+    endsYear: 'year1',
   },
   { zone: 'hall', area: 'sealed-door', dialogue: 'door' },
   { zone: 'classroom', area: 'board', dialogue: 'board', board: true },

@@ -23,7 +23,7 @@ import type { Progress } from '../progress/installProgress';
 export type GameSave = SaveData<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId>;
 export type GamePlace = Place<ZoneKey>;
 
-export const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId> = {
+const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId> = {
   moraleLimit: MORALE_LIMIT,
   isZone: isZoneKey,
   hasSpawn,

@@ -5,5 +5,5 @@
 
   Les trois fichiers sont des **versions modifiées** : sous-ensembles produits par `bun run fonts:subset` (ADR 0009) depuis les fichiers de Google Fonts (dépôt google/fonts, téléchargés le 2026-11-19). Seuls le latin de base, le latin-1 et, pour Shippori Mincho, les 8 kanji des types sont gardés. Les chiffres de Zen Maru Gothic ont tous la largeur du plus large. Aucune des deux licences ne déclare de « Reserved Font Name » : les noms d'origine restent.
 
-- **m5x7.ttf** : police pixel de Daniel Linssen, https://managore.itch.io/m5x7 (téléchargée le 2026-11-17). Utilisée par les écrans pas encore passés au washi (combat, sauvegarde, debug), à 16 px (un pixel de police par pixel d'interface).
+- **m5x7.ttf** : police pixel de Daniel Linssen, https://managore.itch.io/m5x7 (téléchargée le 2026-11-17). Utilisée par le panneau de debug seulement, à 16 px (un pixel de police par pixel d'interface).
   Licence (page itch.io) : « free to use but attribution appreciated ». Gratuite, usage libre, crédit apprécié : le citer dans les crédits du jeu (« a font by Daniel Linssen »).

@@ -161,7 +161,7 @@ function backWall(kind: Terrain, x: number, v: number): Rgb {
 }
 
 /** Raked gravel. */
-export function gravel(x: number, y: number): Rgb {
+function gravel(x: number, y: number): Rgb {
   // Raked in long lines, that part slowly round nothing.
   const line = (y + Math.round(Math.sin(x / 38) * 5 + noise(x, y, 60, 28) * 10)) % 8;
   return line === 0

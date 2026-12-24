@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { CAST, CLUES, LINES, SCENES, SKIPS, SPOTS, STEPS, STORY_DUEL } from '../../data/story';
+import {
+  CAST,
+  CLUES,
+  LINES,
+  PARTY,
+  PARTY_BEATS,
+  PARTY_FRIENDS,
+  SCENES,
+  SKIPS,
+  SPOTS,
+  STEPS,
+  STORY_DUEL,
+} from '../../data/story';
 import { DUELS } from '../../data/duels';
 import { DIALOGUES } from '../../data/dialogues';
 import { HOUSE_IDS } from '../../data/houses';
@@ -13,7 +25,8 @@ import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { castIn, lineOf, objectiveOf, sceneIn, spotAt, spotsIn, stepOf } from './storyNow';
+import { castIn, lineOf, objectiveOf, sceneIn, spotAt, spotsIn, stepOf, toldNow } from './storyNow';
+import { yearRecap } from './yearRecap';
 
 const catchOne = (progress: Progress, species: SpeciesId): void => {
   progress.record({ species, method: 'tame', morale: 10, loyalty: 1, mayTurnDark: false });
@@ -55,6 +68,8 @@ describe('year 1, from the port to the exam (docs/story.md)', () => {
           then(() => progress.endClimax('year1', ending));
           then(() => progress.live('fragment'));
           then(() => catchOne(progress, 'iwabe'));
+          then(() => progress.live('examPassed'));
+          then(() => PARTY_BEATS.forEach((beat) => progress.live(beat)));
           expect(seen).toEqual(STEPS.map((step) => step.id));
           progress.nextYear();
           expect(stepOf(progress)).toBeNull();
@@ -160,13 +175,74 @@ describe('who is where, and what there is to see', () => {
   });
 
   it('gives lines over someone’s usual business only during their steps', () => {
-    expect(lineOf('outdoor', 'sensei', 'lesson')).toBeNull();
-    expect(lineOf('outdoor', 'sensei', 'climax')).toBe('senseiNight');
-    expect(lineOf('outdoor', 'sensei', null)).toBeNull();
+    expect(lineOf('outdoor', 'sensei', at())).toBeNull();
+    expect(lineOf('outdoor', 'sensei', at('firstMoon', ...CLUES, 'rivalFaced', 'secondMoon'))).toBe(
+      'senseiNight',
+    );
+    const over = new Progress();
+    over.nextYear();
+    expect(lineOf('outdoor', 'sensei', over)).toBeNull();
     // The exam and the lesson are never talked over.
     for (const step of ['lesson', 'species', 'exam'] as const) {
       expect(LINES.some((l) => l.npc === 'sensei' && l.steps.some((s) => s === step))).toBe(false);
     }
+  });
+
+  it('keeps Ren on where to search once his scene has played (#282)', () => {
+    const progress = at('firstMoon', 'gathered');
+    expect(stepOf(progress)).toBe('investigate');
+    expect(lineOf('outdoor', 'rival', progress)).toBe('rivalGate');
+  });
+
+  describe.each(['soothed', 'repelled'] as const)('once Kuromoya is %s (#278)', (ending) => {
+    const after = (...beats: Parameters<Progress['live']>[0][]): Progress => {
+      const progress = at('fragment', ...beats);
+      progress.endClimax('year1', ending);
+      return progress;
+    };
+    const word = ending === 'soothed' ? 'Soothed' : 'Repelled';
+
+    it('Ren waits by the dormitory with his word on it, then is back at his usual place', () => {
+      const ren = (progress: Progress) => castIn('outdoor', [RIVAL], PLACES, progress);
+      expect(ren(after()).map((npc) => npc.dialogue)).toEqual([`renAfter${word}`]);
+      const scene = sceneIn('outdoor', after());
+      expect(toldNow(scene?.dialogue ?? 'bed', after())).toBe(`renAfter${word}`);
+      expect(ren(after('renAfter'))).toEqual([RIVAL]);
+      expect(lineOf('outdoor', 'rival', after('renAfter'))).toBeNull();
+    });
+
+    it('the party gathers everyone once, and the call comes after the three friends', () => {
+      const progress = after('renAfter');
+      catchOne(progress, 'iwabe');
+      progress.live('examPassed');
+      expect(stepOf(progress)).toBe('party');
+      const guests = castIn('outdoor', [RIVAL], PLACES, progress).map((npc) => npc.name);
+      expect(new Set(guests).size).toBe(guests.length);
+      for (const friend of Object.keys(PARTY_FRIENDS)) expect(guests).toContain(friend);
+      expect(castIn('house', [{ ...RIVAL, name: 'nao' }], PLACES, progress)).toEqual([]);
+      expect(lineOf('outdoor', 'sensei', progress)).toBe(`senseiParty${word}`);
+      expect(objectiveOf(progress)?.params).toMatchObject({ found: 0, total: 3 });
+      PARTY_BEATS.forEach((beat) => progress.live(beat));
+      expect(sceneIn(PARTY.zone, progress)?.beat).toBe('veiled');
+      const door = spotsIn('hall', PLACES, progress)[0]?.spot;
+      expect(door?.endsYear).toBe('year1');
+      expect(toldNow(door?.dialogue ?? 'bed', progress)).toBe(`doorCall${word}`);
+    });
+
+    it('tells the year in a few lines, every text there', () => {
+      const progress = after();
+      const recap = yearRecap(progress);
+      expect(recap.map((line) => line.key)).toContain(`exam.recap.${ending}`);
+      expect(recap.find((line) => line.key === 'exam.recap.tamed')?.params).toEqual({ count: 1 });
+      for (const locale of LOCALES) {
+        const texts = new Translator(TEXTS, locale);
+        for (const { key, params } of recap) {
+          const text = texts.t(key, params);
+          expect(text).not.toBe(key);
+          expect(text).not.toContain('{{');
+        }
+      }
+    });
   });
 
   it('challenges with the duel’s own answers', () => {

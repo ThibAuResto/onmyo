@@ -107,7 +107,7 @@ export const BATTLE_SCENE = 'Battle';
  * A wild creature of the map, as the fight needs it (#115): who it is, the HP
  * it kept from an earlier fight, where it hides now, and where it will flee.
  */
-export interface WildFoe {
+interface WildFoe {
   readonly species: SpeciesId;
   readonly zone: ZoneKey;
   /** Its name in the map's `wilds` layer. */
@@ -902,7 +902,7 @@ export class BattleScene extends Phaser.Scene {
       }
       // Then where it goes: with the player, or to the walled garden (§5.4).
       const where = kept ? 'battle.joinsTeam' : 'battle.goesToGarden';
-      const line: Line = (t) => t.t(where, { name: t.t(foeName) });
+      const line: Line = (t) => t.t(where, { name: foeName });
       this.stage = {
         kind: 'message',
         lines,

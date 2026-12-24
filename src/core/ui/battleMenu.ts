@@ -4,7 +4,7 @@ import type { GridCell } from '../menu/grid';
 export const ATTACK_COLUMNS = 2;
 export const ATTACK_SLOTS = 4;
 /** The capture spells' column, right of the grid. */
-export const SPELL_COLUMN = ATTACK_COLUMNS;
+const SPELL_COLUMN = ATTACK_COLUMNS;
 
 /** Where the attack at `index` (menu order) sits in the grid. */
 export function attackCell(index: number): GridCell {
