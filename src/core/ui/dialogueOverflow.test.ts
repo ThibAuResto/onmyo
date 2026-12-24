@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { PORTRAIT_SIZE, PORTRAITS } from '../../../data/characters';
 import { DIALOGUES } from '../../../data/dialogues';
 import { TEXTS } from '../../../data/i18n/texts';
-import { DIALOGUE_BAND } from '../../../data/ui/washi';
+import { DIALOGUE_BAND, dialogueStyle } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
-import { fitText, measureText } from '../text/textLayout';
+import { fitText, measureText, wrapText } from '../text/textLayout';
 import { CEREMONY, paperDialogue } from '../../../data/ceremony';
 import { NAME_MAX } from '../../../data/player';
 import { HOUSE_IDS } from '../../../data/houses';
@@ -62,7 +62,7 @@ describe('the dialogue band holds every text', () => {
         const face = PORTRAITS[def.speaker] ?? null;
         const band = dialogueBand(ui, nameWidth, face === null ? null : PORTRAIT_SIZE);
         const widths = choices.map((key) => measureText(texts.t(key), metricsOf(font), size));
-        const { panel } = choicePanel(band, widths);
+        const { panel } = choicePanel(DIALOGUE_BAND, band, widths);
         expect(panel.x, 'panel wider than the band').toBeGreaterThanOrEqual(band.band.x);
         expect(panel.y, 'panel above the screen').toBeGreaterThanOrEqual(0);
         const frame = band.portrait?.frame;
@@ -81,6 +81,48 @@ describe('the dialogue band holds every text', () => {
         }
         const width = measureText(texts.t(paper.speaker), metricsOf(name.font), name.size);
         expect(width).toBeLessThanOrEqual(name.maxWidth);
+      }
+    });
+  }
+});
+
+describe('the compact dialogue band holds every text (#137)', () => {
+  const ui = HUGE_UI;
+  const style = dialogueStyle(ui);
+
+  for (const locale of LOCALES) {
+    const texts = new Translator(TEXTS, locale);
+    texts.setPlayer('M'.repeat(NAME_MAX));
+
+    it(`${locale}: every line fits its width, in 3 pages at most`, () => {
+      const { width } = dialogueBand(ui, 0).text;
+      const { font, size, maxLines } = style.text;
+      const lines = [...Object.values(DIALOGUES), ...PAPERS].flatMap((def) => [...def.lines]);
+      for (const key of lines) {
+        const rows = wrapText(texts.t(key), metricsOf(font), size, width);
+        for (const row of rows) {
+          expect(measureText(row, metricsOf(font), size), key).toBeLessThanOrEqual(width);
+        }
+        expect(Math.ceil(rows.length / maxLines), key).toBeLessThanOrEqual(3);
+      }
+    });
+
+    it(`${locale}: the names, the portrait and the answers stay on screen`, () => {
+      const { font, size } = style.choices;
+      for (const def of Object.values(DIALOGUES)) {
+        const nameWidth = measureText(
+          texts.t(def.speaker),
+          metricsOf(style.name.font),
+          style.name.size,
+        );
+        const face = PORTRAITS[def.speaker] ?? null;
+        const band = dialogueBand(ui, nameWidth, face === null ? null : PORTRAIT_SIZE);
+        expect(band.portrait?.frame.y ?? 0, def.speaker).toBeGreaterThanOrEqual(0);
+        if (!('choices' in def)) continue;
+        const widths = def.choices.map((key) => measureText(texts.t(key), metricsOf(font), size));
+        const { panel } = choicePanel(style, band, widths);
+        expect(panel.x, def.choices[0]).toBeGreaterThanOrEqual(0);
+        expect(panel.y, def.choices[0]).toBeGreaterThanOrEqual(0);
       }
     });
   }

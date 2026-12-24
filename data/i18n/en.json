@@ -527,6 +527,7 @@
     "size": {
       "normal": "Normal",
       "large": "Large",
+      "huge": "Very large",
       "full": "Already largest"
     },
     "music": "Music",

@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
-import { SPECIES, type SpeciesId } from '../../data/combat/creatures';
-import { TEAM_PANEL, WASHI_COLORS } from '../../data/ui/washi';
+import { SPECIES, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
+import { TEAM_PANEL, teamStyle, WASHI_COLORS } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
 import type { CaptureMethod } from '../core/combat/model';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
 import { gridMoves } from '../core/menu/gridMoves';
 import type { ScreenLayout } from '../core/scale';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { moveIn, teamLayout, windowTop, type TeamCursor } from '../core/ui/teamPanel';
@@ -19,6 +21,7 @@ import {
   centred,
   drawChosen,
   drawCursor,
+  drawPageArrow,
   drawPaper,
   frame,
   preloadWashi,
@@ -54,7 +57,8 @@ export class TeamScene extends Phaser.Scene {
   private accent!: Accent;
   private screen!: ScreenLayout;
   private cursor: TeamCursor = { side: 'team', row: 0 };
-  private top = 0;
+  /** The first creature shown of each list. */
+  private top: Record<TeamCursor['side'], number> = { team: 0, garden: 0 };
   private message: TextKey = 'team.help';
   private paper!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
@@ -69,7 +73,7 @@ export class TeamScene extends Phaser.Scene {
 
   init(): void {
     this.cursor = { side: 'team', row: 0 };
-    this.top = 0;
+    this.top = { team: 0, garden: 0 };
     this.message = 'team.help';
   }
 
@@ -168,12 +172,14 @@ export class TeamScene extends Phaser.Scene {
   /** Writes every text and draws the panel. Only on a change: never once a frame. */
   private layout(): void {
     const at = teamLayout(this.screen.ui);
-    const { rowAlpha, cursor, headerAlpha } = TEAM_PANEL;
+    const { rowAlpha, cursor, headerAlpha, foot } = teamStyle(this.screen.ui);
+    // Compact, one side at a time: the one the cursor is on, an arrow towards the other.
+    const shows = (side: TeamCursor['side']): boolean => !at.paged || this.cursor.side === side;
     const sides = this.sides();
     const g = this.paper.clear();
     drawPaper(g, at.panel, this.accent, { seal: 'moon' });
     g.fillStyle(WASHI_COLORS.ink, headerAlpha);
-    for (const line of [at.headerLine, at.footLine, at.divider]) {
+    for (const line of [at.headerLine, at.footLine, ...(at.paged ? [] : [at.divider])]) {
       g.fillRect(line.x, line.y, line.width, line.height);
     }
     const put = (text: Phaser.GameObjects.Text, box: UiRect, content: string): void => {
@@ -187,20 +193,41 @@ export class TeamScene extends Phaser.Scene {
       at.heads.garden,
       this.texts.t('team.garden', { count: sides.garden.length }),
     );
-    put(this.foot, at.foot, this.texts.t(this.message));
+    this.heads.team.setVisible(shows('team'));
+    this.heads.garden.setVisible(shows('garden'));
+    if (at.paged && (this.cursor.side === 'garden' || sides.garden.length > 0)) {
+      const to = this.cursor.side === 'team' ? 'right' : 'left';
+      drawPageArrow(g, at.panel, at.divider.y + at.divider.height / 2, to, this.accent);
+    }
+    const message = this.texts.t(this.message);
+    put(
+      this.foot,
+      at.foot,
+      wrapText(message, metricsOf(foot.font), foot.size, at.foot.width).join('\n'),
+    );
     const first = at.rows.garden[0];
     put(
       this.empty,
       first === undefined ? at.foot : first.name,
-      sides.garden.length === 0 ? this.texts.t('team.empty') : '',
+      sides.garden.length === 0 && !at.paged ? this.texts.t('team.empty') : '',
     );
-    if (this.cursor.side === 'garden') {
-      this.top = windowTop(this.top, this.cursor.row, at.rows.garden.length);
-    }
-    this.top = Math.max(0, Math.min(this.top, sides.garden.length - at.rows.garden.length));
     for (const side of ['team', 'garden'] as const) {
+      const size = at.rows[side].length;
+      if (this.cursor.side === side) {
+        this.top[side] = windowTop(this.top[side], this.cursor.row, size);
+      }
+      // The team keeps its empty places in sight: they are there to fill.
+      const count = side === 'team' ? TEAM_SIZE : sides.garden.length;
+      this.top[side] = Math.max(0, Math.min(this.top[side], count - size));
+      this.lines[side].forEach((line, i) => {
+        const seen = shows(side) && i < size;
+        line.name.setVisible(seen);
+        line.how.setVisible(seen);
+        if (!seen) line.icon.setVisible(false);
+      });
+      if (!shows(side)) continue;
       at.rows[side].forEach((box, i) => {
-        const index = side === 'garden' ? this.top + i : i;
+        const index = this.top[side] + i;
         const member = sides[side][index];
         const line = this.lines[side][i];
         if (line === undefined) return;
@@ -219,7 +246,7 @@ export class TeamScene extends Phaser.Scene {
           return;
         }
         line.icon.setTexture(SPECIES[member.species].sheet, 0).setPosition(box.icon.x, box.icon.y);
-        put(line.name, box.name, this.texts.t(SPECIES[member.species].name));
+        put(line.name, box.name, SPECIES[member.species].name);
         put(line.how, box.how, this.texts.t(`team.how.${member.method ?? 'shiki'}`));
       });
     }

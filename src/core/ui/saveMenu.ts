@@ -1,4 +1,4 @@
-import { PANEL, SAVE_PANEL } from '../../../data/ui/washi';
+import { isCompact, PANEL, saveStyle } from '../../../data/ui/washi';
 import { SLOTS, type Slot } from '../save/Saves';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
@@ -19,6 +19,8 @@ export interface ButtonLayout {
 /** Every part of the save menu, in interface pixels. */
 export interface SaveMenuLayout {
   readonly panel: UiRect;
+  /** True when the slots and the buttons share one place: only one of them shows. */
+  readonly paged: boolean;
   /** The title's box, in the header, clear of the seal. */
   readonly title: UiRect;
   /** The faint line under the header. */
@@ -49,7 +51,8 @@ const BUTTON_COUNT = SAVE_BUTTONS.length;
  * interface `ui` wide and high, the slots on the left, the buttons on the right.
  */
 export function saveMenuLayout(ui: Size): SaveMenuLayout {
-  const { width, height, padX, header, bodyTop, slot, columnGap, buttons, footer } = SAVE_PANEL;
+  const { width, height, padX, header, bodyTop, slot, columnGap, buttons, footer } = saveStyle(ui);
+  const paged = isCompact(ui);
   const panel = {
     x: Math.round((ui.width - width) / 2),
     y: Math.round((ui.height - height) / 2),
@@ -67,7 +70,8 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
   };
   const headerLine = line(panel, panel.y + header.height - 1);
 
-  const slotWidth = width - 2 * padX - buttons.width - columnGap;
+  // Compact, the slots and the buttons take the same place, one at a time.
+  const slotWidth = width - 2 * padX - (paged ? 0 : buttons.width + columnGap);
   const top = headerLine.y + 1 + bodyTop;
   const slots = Array.from({ length: SLOT_COUNT }, (_, i): SlotLayout => {
     const rect = {
@@ -96,7 +100,7 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
   const slotsBottom = top + SLOT_COUNT * slot.height + (SLOT_COUNT - 1) * slot.gap;
 
   const divider = { x: left + slotWidth + columnGap, y: top, width: 1, height: slotsBottom - top };
-  const buttonX = divider.x + buttons.padLeft;
+  const buttonX = paged ? left : divider.x + buttons.padLeft;
   const buttonWidth = contentRight - buttonX;
   const buttonList = Array.from({ length: BUTTON_COUNT }, (_, i): ButtonLayout => {
     const rect = {
@@ -128,6 +132,7 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
   const shift = footer.mark + footer.markGap;
   return {
     panel,
+    paged,
     title,
     headerLine,
     slots,

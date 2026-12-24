@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES, TEAM_SIZE } from '../../../data/combat/creatures';
-import { FONTS, TEAM_PANEL } from '../../../data/ui/washi';
+import { FONTS, PANEL, TEAM_PANEL, teamStyle } from '../../../data/ui/washi';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
-import { measureText } from '../text/textLayout';
+import { fitText, measureText } from '../text/textLayout';
 import { moveIn, teamLayout, windowTop } from './teamPanel';
 
 describe('the team panel (#219)', () => {
@@ -62,5 +62,36 @@ describe('the team panel (#219)', () => {
     expect(windowTop(0, 3, 5)).toBe(0);
     expect(windowTop(0, 7, 5)).toBe(3);
     expect(windowTop(3, 1, 5)).toBe(1);
+  });
+
+  it('on the compact interface, shows one side at a time, scrolling down (#137)', () => {
+    const small = teamLayout(HUGE_UI);
+    const { foot, name, how } = teamStyle(HUGE_UI);
+    expect(small.paged).toBe(true);
+    expect(small.panel.x).toBeGreaterThanOrEqual(0);
+    expect(small.panel.y).toBeGreaterThanOrEqual(0);
+    expect(small.panel.x + small.panel.width + PANEL.shadow.x).toBeLessThanOrEqual(HUGE_UI.width);
+    expect(small.panel.y + small.panel.height + PANEL.shadow.y).toBeLessThanOrEqual(HUGE_UI.height);
+    for (const side of ['team', 'garden'] as const) {
+      const last = small.rows[side].at(-1)?.rect;
+      expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(small.footLine.y);
+    }
+    const row = small.rows.team[0];
+    for (const locale of LOCALES) {
+      const t = new Translator(TEXTS, locale);
+      for (const key of ['help', 'joins', 'leaves', 'full', 'shikiStays']) {
+        const area = { width: small.foot.width, maxLines: 2 };
+        const fit = fitText(t.t(`team.${key}`), metricsOf(foot.font), foot.size, area);
+        expect(fit, key).toMatchObject({ fits: true });
+      }
+      for (const species of Object.values(SPECIES)) {
+        const wide = measureText(t.t(species.name), metricsOf(name.font), name.size);
+        expect(wide).toBeLessThanOrEqual(row?.name.width ?? 0);
+      }
+      for (const key of ['shiki', 'tame', 'bind']) {
+        const wide = measureText(t.t(`team.how.${key}`), metricsOf(how.font), how.size);
+        expect(wide).toBeLessThanOrEqual(row?.how.width ?? 0);
+      }
+    }
   });
 });

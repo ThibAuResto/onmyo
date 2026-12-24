@@ -4,7 +4,7 @@ import { ATTACKS, SPECIES } from '../../../data/combat/creatures';
 import { TYPES, type TypeId } from '../../../data/combat/types';
 import { DUELS } from '../../../data/duels';
 import { TEXTS } from '../../../data/i18n/texts';
-import { BATTLE_BAND, BATTLE_CARD } from '../../../data/ui/washi';
+import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
 import {
   castLines,
@@ -18,7 +18,7 @@ import type { AttackDef, CaptureMethod } from '../combat/model';
 import { TIPS } from '../help/tips';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE, type Size } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
 import keyboard from '../../../data/input/keyboard.json';
@@ -27,33 +27,18 @@ import { parseMapping } from '../input/mapping';
 import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
-// languages, with every creature and attack, on the narrowest interface.
-const ui = narrowestUi(BASE, UI_REFERENCE);
-const layout = battleLayout(ui, {
-  trust: true,
-  creatureSize: (96 * ui.width) / BASE.width,
-  spells: 2,
-});
-/** Messages and gestures show in the shorter band. */
-const short = battleLayout(ui, {
-  trust: true,
-  creatureSize: (96 * ui.width) / BASE.width,
-  spells: 2,
-  bandHeight: BATTLE_BAND.messageHeight,
-});
+// languages, with every creature and attack, on the narrowest interface, and
+// on the compact one of the largest text size (#137).
 const names = Object.values(SPECIES).map((s) => s.name);
 const attacks: AttackDef[] = Object.values(ATTACKS);
 /** HP never reach 3 digits: the widest damage and HP the texts get. */
 const MAX_HP = Math.max(...Object.values(SPECIES).map((s) => s.hp));
-const B = BATTLE_BAND;
 
 /** The value, or a failed test if there is none. */
 function defined<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error('Expected a value');
   return value;
 }
-const C = BATTLE_CARD;
-const textMetrics = metricsOf(B.text.font);
 const width = (text: string, font: Parameters<typeof metricsOf>[0], size: number): number =>
   measureText(text, metricsOf(font), size);
 
@@ -123,7 +108,22 @@ function castMessages(): Line[][] {
   return messages;
 }
 
-describe('the battle screen holds every text', () => {
+const holds = (ui: Size): void => {
+  const B = battleBandStyle(ui);
+  const C = battleCardStyle(ui);
+  const textMetrics = metricsOf(B.text.font);
+  const layout = battleLayout(ui, {
+    trust: true,
+    creatureSize: (96 * ui.width) / BASE.width,
+    spells: 2,
+  });
+  /** Messages and gestures show in the shorter band. */
+  const short = battleLayout(ui, {
+    trust: true,
+    creatureSize: (96 * ui.width) / BASE.width,
+    spells: 2,
+    bandHeight: B.messageHeight,
+  });
   for (const locale of LOCALES) {
     const t = new Translator(TEXTS, locale);
     const fits = (text: string, area: { width: number; maxLines: number }): void => {
@@ -229,4 +229,7 @@ describe('the battle screen holds every text', () => {
       expect(row).toBeLessThanOrEqual(defined(layout.wildCard.trustRow).width);
     });
   }
-});
+};
+
+describe('the battle screen holds every text', () => holds(narrowestUi(BASE, UI_REFERENCE)));
+describe('the compact battle screen holds every text', () => holds(HUGE_UI));

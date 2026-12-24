@@ -29,7 +29,7 @@ describe('a speaker with a portrait (#42)', () => {
 describe('choicePanel', () => {
   const band = dialogueBand(UI, 60);
   const { rowHeight, padX, padY, cursor, cursorGap } = DIALOGUE_BAND.choices;
-  const { panel, rows } = choicePanel(band, [100, 180, 140]);
+  const { panel, rows } = choicePanel(DIALOGUE_BAND, band, [100, 180, 140]);
 
   it('is as wide as the widest answer, one row per answer', () => {
     expect(panel.width).toBe(180 + 2 * padX + cursor + cursorGap);

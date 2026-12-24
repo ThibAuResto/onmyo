@@ -1,4 +1,13 @@
-import { BATTLE_ARENA, BATTLE_BAND, BATTLE_CARD, type BadgeStyle } from '../../../data/ui/washi';
+import {
+  BATTLE_ARENA,
+  BATTLE_CARD,
+  battleBandStyle,
+  battleCardStyle,
+  isCompact,
+  type BadgeStyle,
+  type BattleBandStyle,
+  type BattleCardStyle,
+} from '../../../data/ui/washi';
 import type { Size } from '../scale';
 import { ATTACK_SLOTS, attackCell } from './battleMenu';
 import type { UiRect } from './dialogueBand';
@@ -31,6 +40,8 @@ export interface Footing {
 
 /** Every part of the battle screen, in interface pixels. */
 export interface BattleLayout {
+  /** True when the grid and the spells share one place: only one of them shows. */
+  readonly paged: boolean;
   readonly band: UiRect;
   readonly column: UiRect;
   /** A message, across the band. */
@@ -76,8 +87,12 @@ export interface BattleLayoutOptions {
  * The band's height after `deltaMs` of sliding from `current` to `target`:
  * the whole way from message to menu height takes `BATTLE_BAND.slideMs`.
  */
-export function slideBand(current: number, target: number, deltaMs: number): number {
-  const { height, messageHeight, slideMs } = BATTLE_BAND;
+export function slideBand(
+  { height, messageHeight, slideMs }: BattleBandStyle,
+  current: number,
+  target: number,
+  deltaMs: number,
+): number {
   const step = ((height - messageHeight) * deltaMs) / slideMs;
   return current < target ? Math.min(target, current + step) : Math.max(target, current - step);
 }
@@ -88,7 +103,8 @@ export function slideBand(current: number, target: number, deltaMs: number): num
  * the creatures placed around the cards so that nothing covers them.
  */
 export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayout {
-  const B = BATTLE_BAND;
+  const B = battleBandStyle(ui);
+  const paged = isCompact(ui);
   const bottom = Math.round(ui.height - B.bottom);
   const height = Math.round(options.bandHeight ?? B.height);
   const band = {
@@ -115,7 +131,9 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   const { grid, spells } = B;
   const gridTop = menuLineTop + line + B.promptGap;
   // No spells (a duel): the grid takes the whole width, no empty column beside it.
-  const gridWidth = options.spells > 0 ? width - spells.gap - spells.width : width;
+  // Compact, the spells take the grid's place instead.
+  const beside = options.spells > 0 && !paged;
+  const gridWidth = beside ? width - spells.gap - spells.width : width;
   const cellWidth = Math.floor((gridWidth - grid.columnGap) / 2);
   const cells = Array.from({ length: ATTACK_SLOTS }, (_, i) => {
     const { column, row } = attackCell(i);
@@ -128,7 +146,7 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   });
   const gridHeight = 2 * grid.cellHeight + grid.rowGap;
   const dividerX = left + gridWidth + spells.gap;
-  const spellLeft = dividerX + spells.padLeft;
+  const spellLeft = paged ? left : dividerX + spells.padLeft;
   const spellWidth = left + width - spellLeft;
   const rowsTop = gridTop + spells.title.height + spells.row.gap;
   const spellRows = Array.from({ length: options.spells }, (_, i) => ({
@@ -145,27 +163,21 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     bar: { x: left, y: top + B.gestureLines * line + bar.gap, width, height: bar.height },
   };
 
-  const C = BATTLE_CARD;
-  const wildCard = card(C.side, C.top, false, options.trust);
-  const playerHeight = cardHeight(true, false);
+  const C = battleCardStyle(ui);
+  const farX = Math.round(ui.width - C.side - C.width);
+  // Compact, the cards stand side by side, each over its creature.
+  const wildCard = card(C, paged ? farX : C.side, C.top, false, options.trust);
+  const playerHeight = cardHeight(C, true, false);
   const playerCard = card(
-    Math.round(ui.width - C.side - C.width),
-    menuTop - C.aboveBand - playerHeight,
+    C,
+    paged ? C.side : farX,
+    paged ? C.top : menuTop - C.aboveBand - playerHeight,
     true,
     false,
   );
 
-  // The shiki stays clear of the wild card at its tallest, so it never moves when trust shows.
-  const size = options.creatureSize;
-  const A = BATTLE_ARENA;
-  const wildCardBottom = C.top + cardHeight(false, true);
-  const playerTop = Math.max(
-    wildCardBottom + A.shikiBelowCard,
-    menuTop - Math.round(size * (1 - A.shikiInBand)),
-  );
-  const wildFeet = playerCard.rect.y - A.wildAboveCard;
-  const wildX = centreX(playerCard.rect);
-  return {
+  const parts = {
+    paged,
     band,
     column: { x: band.x, y: band.y, width: B.column, height: band.height },
     message: text(top, B.messageLines),
@@ -179,6 +191,34 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     gesture,
     wildCard,
     playerCard,
+  };
+
+  // The shiki stays clear of the wild card at its tallest, so it never moves when trust shows.
+  const size = options.creatureSize;
+  const A = BATTLE_ARENA;
+  const wildCardBottom = C.top + cardHeight(C, false, true);
+  if (paged) {
+    // Under the cards, as low as the message's band lets them: the menu's hides their feet.
+    const feet = Math.min(wildCardBottom + 1 + size, bottom - B.messageHeight + A.compactInBand);
+    const wild = { x: centreX(wildCard.rect), feet };
+    const player = { x: centreX(playerCard.rect), feet };
+    const reach = Math.round(wild.x - (wild.x - player.x) * A.lungeShare);
+    return {
+      ...parts,
+      wild,
+      player,
+      lunge: { x: Math.max(reach, player.x + size), feet },
+      groundTop: feet - A.groundAboveFeet,
+    };
+  }
+  const playerTop = Math.max(
+    wildCardBottom + A.shikiBelowCard,
+    menuTop - Math.round(size * (1 - A.shikiInBand)),
+  );
+  const wildFeet = playerCard.rect.y - A.wildAboveCard;
+  const wildX = centreX(playerCard.rect);
+  return {
+    ...parts,
     wild: { x: centreX(playerCard.rect), feet: wildFeet },
     lunge: {
       x: Math.max(
@@ -208,14 +248,20 @@ export function trustBoxesWidth(): number {
 }
 
 /** A card's height: name row, HP row, and the trust row if shown. */
-function cardHeight(player: boolean, trust: boolean): number {
-  const { pad, badge, hp, trust: t } = BATTLE_CARD;
+function cardHeight(style: BattleCardStyle, player: boolean, trust: boolean): number {
+  const { pad, badge, hp, trust: t } = style;
   const hpRow = player ? hp.rowHeight : hp.barHeight;
   return pad.top + badge.height + hp.gap + hpRow + (trust ? t.gap + t.rowHeight : 0) + pad.bottom;
 }
 
-function card(x: number, y: number, player: boolean, trust: boolean): CardLayout {
-  const { width, pad, badge, hp, trust: t } = BATTLE_CARD;
+function card(
+  style: BattleCardStyle,
+  x: number,
+  y: number,
+  player: boolean,
+  trust: boolean,
+): CardLayout {
+  const { width, pad, badge, hp, trust: t } = style;
   const inner = { x: x + pad.x, width: width - 2 * pad.x };
   const nameRow = { ...inner, y: y + pad.top, height: badge.height };
   const hpRow = {
@@ -227,7 +273,7 @@ function card(x: number, y: number, player: boolean, trust: boolean): CardLayout
     ? { ...inner, y: hpRow.y + hpRow.height + t.gap, height: t.rowHeight }
     : null;
   return {
-    rect: { x, y, width, height: cardHeight(player, trust) },
+    rect: { x, y, width, height: cardHeight(style, player, trust) },
     nameRow,
     hpRow,
     trustRow,
