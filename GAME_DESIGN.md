@@ -427,7 +427,8 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - **Sauvegarde auto** à chaque changement de zone et après chaque combat.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil).
-- **Suppression** de l'emplacement en cours, après confirmation : il redevient vide et une nouvelle partie y démarre, par la cérémonie.
+- **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.
+- **Deux onglets sur la même partie** (#162) : le dernier ouvert la garde. L'autre n'écrit plus rien, le dit, et peut la reprendre depuis le menu de sauvegarde.
 - Pas de compte ni de cloud.
 
 ---

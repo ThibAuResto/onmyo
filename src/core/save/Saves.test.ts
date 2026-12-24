@@ -174,8 +174,9 @@ describe('Saves', () => {
     await expect(saves.choose(3)).rejects.toThrow('IndexedDB lost');
     store.get = get;
     expect(saves.slot).toBe(1);
-    expect((await Saves.open(store, parse)).slot).toBe(1);
+    // Written first: opened again, the slot is no longer this page's (#162).
     await saves.write(saveAt('house'));
+    expect((await Saves.open(store, parse)).slot).toBe(1);
     expect(await store.get('slot-3')).toEqual({ version: SAVE_VERSION + 1 });
   });
 

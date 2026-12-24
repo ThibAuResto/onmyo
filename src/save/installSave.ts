@@ -3,8 +3,7 @@ import { START } from '../../data/maps/zones';
 import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
 import { MemoryStore } from '../core/save/SaveStore';
-import { Saves, type Slot } from '../core/save/Saves';
-import type { SaveFault } from '../core/save/saveFormat';
+import { Saves, SlotLockedError, type Slot, type SlotLock } from '../core/save/Saves';
 import { parseGameSave, snapshotGame, type GamePlace, type GameSave } from './gameSave';
 import { IndexedDbStore } from './IndexedDbStore';
 
@@ -14,18 +13,19 @@ const REGISTRY_KEY = 'save';
 
 /** Why the player's game may not be kept: a text key for the save menu's message line. */
 export type SaveWarning =
-  'save.lockedDamaged' | 'save.lockedNewer' | 'save.volatile' | 'save.failing';
+  'save.lockedDamaged' | 'save.lockedNewer' | 'save.lockedTaken' | 'save.volatile' | 'save.failing';
 
 /**
  * What became of a write: written; failed (logged: the slot holds an older
- * game); or refused on purpose, the slot being erased or locked on a save
- * this game cannot read (#63), so nothing it held is lost.
+ * game); or refused on purpose, the slot being erased, locked on a save
+ * this game cannot read (#63) or taken by another tab (#162), so nothing it held is lost.
  */
 export type SaveOutcome = 'saved' | 'failed' | 'refused';
 
-const LOCK_WARNINGS: Readonly<Record<SaveFault, SaveWarning>> = {
+const LOCK_WARNINGS: Readonly<Record<SlotLock, SaveWarning>> = {
   damaged: 'save.lockedDamaged',
   newer: 'save.lockedNewer',
+  taken: 'save.lockedTaken',
 };
 
 export interface SaveOptions {
@@ -44,8 +44,8 @@ export class AutoSave {
   private erased = false;
   /** Set while the last write failed: the slot holds an older game than the one played. */
   private failing = false;
-  /** Set once the world was told the slot is locked: the player hears it at boot only. */
-  private noticed = false;
+  /** The lock the world was last told of: the player hears of each once. */
+  private noticed: SlotLock | null = null;
 
   constructor(
     readonly saves: GameSaves,
@@ -65,14 +65,23 @@ export class AutoSave {
   }
 
   /**
-   * The warning the world shows at boot, by opening the save menu: the slot
-   * is locked, so nothing of this game is kept. Given once, then null.
+   * The warning the world shows, by opening the save menu: the slot is locked,
+   * so nothing of this game is kept from now on. Given once, then null.
    */
-  bootNotice(): SaveWarning | null {
+  notice(): SaveWarning | null {
     const lock = this.saves.locked;
-    if (this.noticed || lock === null) return null;
-    this.noticed = true;
+    if (lock === null || lock === this.noticed) return null;
+    this.noticed = lock;
     return LOCK_WARNINGS[lock];
+  }
+
+  /** The player is back on this page: another tab may have taken the slot meanwhile (#162). */
+  check(): Promise<void> {
+    const checked = this.queue
+      .then(() => this.saves.check())
+      .catch((error: unknown) => console.warn('Save slot not checked:', error));
+    this.queue = checked;
+    return checked;
   }
 
   /** The game as it is now, ready to write or export. */
@@ -97,6 +106,7 @@ export class AutoSave {
               return 'saved';
             },
             (error: unknown): SaveOutcome => {
+              if (error instanceof SlotLockedError) return 'refused';
               console.error('Auto-save failed:', error);
               this.failing = true;
               return 'failed';
@@ -168,6 +178,8 @@ export function installSave(
     void auto.save();
   });
   onBattleEnd(game, () => void auto.save());
+  // Phaser's names for the page shown again, and its window picked again.
+  for (const back of ['visible', 'focus']) game.events.on(back, () => void auto.check());
   return auto;
 }
 

@@ -462,7 +462,7 @@ export class WorldScene extends Phaser.Scene {
       this.ceremony?.start();
       void this.playScene();
     };
-    if (autoSaveOf(this).bootNotice() !== null) this.openSaveMenu(begin);
+    if (autoSaveOf(this).notice() !== null) this.openSaveMenu(begin);
     else begin();
   }
 
@@ -471,6 +471,10 @@ export class WorldScene extends Phaser.Scene {
     // Player first: its new step feeds the shiki's trail this same frame.
     this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
     this.follower.update(seconds);
+    // Another tab took the slot (#162): said as soon as the player is free.
+    if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
+      this.openSaveMenu();
+    }
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
     if (this.mover.moving) this.walked = true;
