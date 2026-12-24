@@ -76,6 +76,7 @@ export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Dra
   oldHearthLit: () => ({ image: hearth.oldHearth(true), panes: [], fire: hearth.hearthFire() }),
   namedStone: () => plain(hearth.namedStone()),
   fallenCedar: () => plain(hearth.fallenCedar()),
+  threeFigures: () => plain(hearth.threeFigures()),
   ofudaStake: () => plain(hearth.ofudaStake()),
   asleepHayute: () => plain(hearth.asleep('hayute')),
   asleepIwabe: () => plain(hearth.asleep('iwabe')),

@@ -1022,6 +1022,117 @@
     },
     "y2FireRepelled": {
       "1": "You stay until the fire burns low. Then you head down too."
+    },
+    "y2StoneCut": {
+      "1": "An engraved stone, by the hearth. Six dots in a ring. One of them has been hammered out.",
+      "2": "Below, lines that time has worn away."
+    },
+    "y2StoneInk": {
+      "1": "Ink rises out of the stone, line after line.",
+      "2": "\"We came as three, and each had their own.\"",
+      "3": "\"The fox, the river and the bamboo shared our rice and our roof.\"",
+      "4": "\"That first winter, there were six of us around the fire.\""
+    },
+    "y2RenFigures": {
+      "1": "Three little statues, out there. A fox, a kappa, a bamboo spirit. They are all looking at the same place.",
+      "2": "The academy's hill. But the stone is older: the school didn't exist yet.",
+      "3": "So what are they looking at?"
+    },
+    "y2Figures": {
+      "1": "A fox, a kappa, a bamboo spirit. Moss has nearly covered them.",
+      "2": "They are all looking east, over the trees."
+    },
+    "y2BackSoothed": {
+      "1": "In the early morning, something moves at the far end of the road.",
+      "2": "No one is leading them. No one is driving them. They are coming home."
+    },
+    "y2BackRepelled": {
+      "1": "They came back down in the night, one behind the other, without a sound.",
+      "2": "Tomo counts. He counts again. They are all there."
+    },
+    "y2Council": {
+      "1": "The council has decided: an autumn whim. The matter is closed.",
+      "2": "Go and wash your face, {{player}}. You have soot up to your ears."
+    },
+    "y2MioAgainSoothed": {
+      "1": "He came back! All on his own. He smells of smoke and mountains.",
+      "2": "Tomo says he will leave again at the next full moon. So I'll sew him a bigger sleeve."
+    },
+    "y2MioAgainRepelled": {
+      "1": "He's home! I found him in front of the door, sitting up straight.",
+      "2": "Tomo says he won't leave again. He doesn't sleep any more than before. But he's here."
+    },
+    "y2MioWouldYou": {
+      "1": "Say. If you had to do it again, up there... would you do the same?"
+    },
+    "y2MioWouldYou1": {
+      "1": "I think I would too. Well, I don't know. Mostly, I'd have been scared."
+    },
+    "y2MioWouldYou2": {
+      "1": "It makes me feel better that you don't know either."
+    },
+    "y2MioSettled": {
+      "1": "He's asleep. For real, this time. Talk softly."
+    },
+    "y2MioSettledBound": {
+      "1": "He's here. Three steps behind. I look back a lot, just to check."
+    },
+    "y2MioHayuteBack": {
+      "1": "He has ash on his muzzle."
+    },
+    "y2RenAgainSoothed": {
+      "1": "Two are missing. Tomo crossed out their names, then rubbed it off.",
+      "2": "Mine came home. I'm leaving its place open. If it goes, it goes. If it comes back, it comes back.",
+      "3": "You put your hand on a wolf. I'm just saying."
+    },
+    "y2RenAgainRepelled": {
+      "1": "Mine is back. I check the gate every evening now.",
+      "2": "I sleep better. I don't know if it does.",
+      "3": "You sent a wolf back into his mountain. I'm just saying."
+    },
+    "y2RenAsks": {
+      "1": "Three who came, each with their own. And only one on the screen.",
+      "2": "Can anyone in this school count?"
+    },
+    "y2YukiCopies": {
+      "1": "Tell me what the stone says again, word for word. \"We came as three.\"",
+      "2": "Three. There were three of them. Why erase two?",
+      "3": "I'm copying it. Twice. And I'm not keeping the copies in the same place."
+    },
+    "y2YukiSearches": {
+      "1": "Not one scroll mentions a village on the hill. Not one.",
+      "2": "It's the first time a gap in a library has kept me awake."
+    },
+    "y2KikuStone": {
+      "1": "An engraved stone? There are plenty of those in the hills.",
+      "2": "Have you gone over your lesson on Spirits? No? Then start there."
+    },
+    "y2SenseiClosedSoothed": {
+      "1": "All's well that ends well, or nearly. Two students lost theirs.",
+      "2": "A bound creature never needs to be looked for. Keep it in mind from now on."
+    },
+    "y2SenseiClosedRepelled": {
+      "1": "Not one is missing. The council is relieved, and so am I.",
+      "2": "You see: a bound creature never needs to be looked for."
+    },
+    "y2TomoSoothed": {
+      "1": "Two are missing. But look at the others: they've slept. You can tell by the fur.",
+      "2": "Next full moon, I'll leave the gate open. The council will shout. Who are you taking, and who stays?"
+    },
+    "y2TomoRepelled": {
+      "1": "All there. Not a scratch. I should be dancing.",
+      "2": "They don't sleep any better. They have only stopped getting up. Who are you taking, and who stays?"
+    },
+    "y2NaoSoup": {
+      "1": "You smell of wood smoke. And you didn't even bring back chestnuts?",
+      "2": "Tell us. Everything. Mio promised not to interrupt more than ten times."
+    },
+    "y2SoraQuiet": {
+      "1": "It went quiet at dawn. The door. All at once.",
+      "2": "Nobody goes quiet all at once for no reason."
+    },
+    "y2UmeBack": {
+      "1": "They ate this morning. Sitting down! I nearly cried into the soup."
     }
   },
   "ceremony": {
@@ -1399,7 +1510,9 @@
     "y2Moon": "Rest until the full moon.",
     "y2March": "Follow the file: the rice fields, the old path, all the way up.",
     "y2Wolf": "Walk up to the wolf.",
-    "y2Watch": "Wait for dawn by the fire."
+    "y2Watch": "Wait for dawn by the fire.",
+    "y2Stone": "Cast Arawa near the engraved stone.",
+    "y2Return": "Find Mio, Ren and Yuki ({{found}}/{{total}})."
   },
   "team": {
     "title": "The walled garden",
@@ -1494,6 +1607,10 @@
     "y2StumbleAsk": {
       "1": "Sit down, as if to rest.",
       "2": "Run."
+    },
+    "y2MioWouldYou": {
+      "1": "Yes, I'd do the same.",
+      "2": "I don't know."
     }
   }
 }

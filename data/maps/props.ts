@@ -74,6 +74,7 @@ export const PROPS = {
   oldHearthLit: { foot: TWO, light: 34 },
   namedStone: { foot: ONE },
   fallenCedar: { foot: ['####'] },
+  threeFigures: { foot: ['##'] },
   ofudaStake: { foot: ONE },
   asleepHayute: { foot: ONE },
   asleepIwabe: { foot: ONE },

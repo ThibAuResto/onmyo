@@ -1022,6 +1022,117 @@
     },
     "y2FireRepelled": {
       "1": "Vous restez jusqu'à ce que le feu baisse. Puis vous redescendez à votre tour."
+    },
+    "y2StoneCut": {
+      "1": "Une pierre gravée, au bord de l'âtre. Six points en rond. L'un d'eux a été martelé.",
+      "2": "Dessous, des lignes que le temps a mangées."
+    },
+    "y2StoneInk": {
+      "1": "L'encre remonte de la pierre, ligne après ligne.",
+      "2": "« Nous sommes venus à trois, et chacun avait le sien. »",
+      "3": "« Le renard, la rivière et le bambou ont partagé notre riz et notre toit. »",
+      "4": "« Le premier hiver, nous étions six autour du feu. »"
+    },
+    "y2RenFigures": {
+      "1": "Trois petites statues, là, dehors. Un renard, un kappa, un esprit du bambou. Elles regardent toutes au même endroit.",
+      "2": "La colline de l'académie. Mais la pierre est plus vieille : l'école n'existait pas encore.",
+      "3": "Alors, qu'est-ce qu'elles regardent ?"
+    },
+    "y2Figures": {
+      "1": "Un renard, un kappa, un esprit du bambou. La mousse les a presque recouverts.",
+      "2": "Ils regardent tous vers l'est, par-dessus les arbres."
+    },
+    "y2BackSoothed": {
+      "1": "Au petit matin, quelque chose bouge au bout de la route.",
+      "2": "Personne ne les mène. Personne ne les pousse. Elles rentrent."
+    },
+    "y2BackRepelled": {
+      "1": "Elles sont redescendues dans la nuit, l'une derrière l'autre, sans un bruit.",
+      "2": "Tomo compte. Il recompte. Elles y sont toutes."
+    },
+    "y2Council": {
+      "1": "Le conseil a tranché : une lubie d'automne. L'affaire est close.",
+      "2": "Va te laver la figure, {{player}}. Tu as de la suie jusqu'aux oreilles."
+    },
+    "y2MioAgainSoothed": {
+      "1": "Il est revenu ! Tout seul. Il sent la fumée et la montagne.",
+      "2": "Tomo dit qu'il repartira à la prochaine pleine lune. Alors je lui coudrai une manche plus grande."
+    },
+    "y2MioAgainRepelled": {
+      "1": "Il est rentré ! Je l'ai trouvé devant la porte, bien droit.",
+      "2": "Il ne partira plus, dit Tomo. Il ne dort pas plus qu'avant. Mais il est là."
+    },
+    "y2MioWouldYou": {
+      "1": "Dis. Si c'était à refaire, là-haut... tu ferais pareil ?"
+    },
+    "y2MioWouldYou1": {
+      "1": "Je crois que moi aussi. Enfin, je ne sais pas. J'aurais eu peur, surtout."
+    },
+    "y2MioWouldYou2": {
+      "1": "Ça me rassure, que tu ne saches pas non plus."
+    },
+    "y2MioSettled": {
+      "1": "Il dort. Pour de vrai, cette fois. Parle doucement."
+    },
+    "y2MioSettledBound": {
+      "1": "Il est là. Trois pas derrière. Je me retourne souvent, pour vérifier."
+    },
+    "y2MioHayuteBack": {
+      "1": "Il a de la cendre sur le museau."
+    },
+    "y2RenAgainSoothed": {
+      "1": "Il en manque deux. Tomo a barré leurs noms, puis il a gommé.",
+      "2": "La mienne est rentrée. Je laisse sa place ouverte. Si elle repart, elle repart. Si elle revient, elle revient.",
+      "3": "Tu as posé la main sur un loup. Je dis ça, je ne dis rien."
+    },
+    "y2RenAgainRepelled": {
+      "1": "La mienne est là. Je vérifie le portail tous les soirs, maintenant.",
+      "2": "Je dors mieux. Je ne sais pas si elle aussi.",
+      "3": "Tu as renvoyé un loup dans sa montagne. Je dis ça, je ne dis rien."
+    },
+    "y2RenAsks": {
+      "1": "Trois qui viennent, chacun avec le sien. Et un seul sur le paravent.",
+      "2": "Quelqu'un sait compter, dans cette école ?"
+    },
+    "y2YukiCopies": {
+      "1": "Redis-moi la pierre, mot pour mot. « Nous sommes venus à trois. »",
+      "2": "Trois. Ils étaient trois. Pourquoi en effacer deux ?",
+      "3": "Je recopie. Deux fois. Et je ne range pas les copies au même endroit."
+    },
+    "y2YukiSearches": {
+      "1": "Aucun rouleau ne parle d'un village sur la colline. Aucun.",
+      "2": "C'est la première fois qu'un trou dans une bibliothèque me réveille la nuit."
+    },
+    "y2KikuStone": {
+      "1": "Une pierre gravée ? Il y en a beaucoup, dans les collines.",
+      "2": "Tu as revu ton cours sur les Esprits ? Non ? Alors commence par là."
+    },
+    "y2SenseiClosedSoothed": {
+      "1": "Tout est bien qui finit bien, ou presque. Deux élèves ont perdu la leur.",
+      "2": "Une créature liée, on n'a jamais besoin de la chercher. Penses-y, pour la suite."
+    },
+    "y2SenseiClosedRepelled": {
+      "1": "Pas une ne manque. Le conseil est soulagé, et moi aussi.",
+      "2": "Tu vois : une créature liée, on n'a jamais besoin de la chercher."
+    },
+    "y2TomoSoothed": {
+      "1": "Il en manque deux. Mais regarde les autres : elles ont dormi. Ça se voit au poil.",
+      "2": "À la prochaine pleine lune, je laisserai le portail ouvert. Le conseil criera. Qui prends-tu, et qui reste ?"
+    },
+    "y2TomoRepelled": {
+      "1": "Toutes là. Pas une égratignure. Je devrais danser.",
+      "2": "Elles ne dorment pas mieux. Elles ont seulement cessé de se lever. Qui prends-tu, et qui reste ?"
+    },
+    "y2NaoSoup": {
+      "1": "Tu sens le feu de bois. Et tu n'as même pas rapporté de châtaignes ?",
+      "2": "Raconte. Tout. Mio a promis de ne pas interrompre plus de dix fois."
+    },
+    "y2SoraQuiet": {
+      "1": "Elle s'est tue, à l'aube. La porte. D'un coup.",
+      "2": "Personne ne se tait d'un coup sans raison."
+    },
+    "y2UmeBack": {
+      "1": "Elles ont mangé, ce matin. Assises ! J'ai failli pleurer dans la soupe."
     }
   },
   "ceremony": {
@@ -1399,7 +1510,9 @@
     "y2Moon": "Repose-toi jusqu'à la pleine lune.",
     "y2March": "Suis la file : les rizières, le vieux chemin, jusqu'en haut.",
     "y2Wolf": "Approche-toi du loup.",
-    "y2Watch": "Attends l'aube près du feu."
+    "y2Watch": "Attends l'aube près du feu.",
+    "y2Stone": "Lance Arawa près de la pierre gravée.",
+    "y2Return": "Retrouve Mio, Ren et Yuki ({{found}}/{{total}})."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1494,6 +1607,10 @@
     "y2StumbleAsk": {
       "1": "T'asseoir, comme pour te reposer.",
       "2": "Courir."
+    },
+    "y2MioWouldYou": {
+      "1": "Oui, je referais pareil.",
+      "2": "Je ne sais pas."
     }
   }
 }

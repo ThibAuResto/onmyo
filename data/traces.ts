@@ -142,7 +142,24 @@ const LEFT_STEPS = {
   fields: ['y2Track'],
 } as const satisfies Partial<Record<ZoneKey, readonly StepId[]>>;
 
+/** Six round the hearth, long ago: three in wooden sandals, and three who came with them. */
+const SIX = [
+  ['geta', [12.6, 10.9], [12.6, 10.4]],
+  ['geta', [14.4, 11.4], [14.4, 10.9]],
+  ['geta', [15.9, 8.4], [15.9, 7.9]],
+  ['paw', [13.5, 11.4], [13.5, 10.9]],
+  ['small', [15.5, 11], [15.5, 10.5]],
+  ['paw', [12.4, 8.4], [12.4, 7.9]],
+] as const;
+
 export const TRACES: readonly TraceDef[] = [
+  ...SIX.map(([foot, ...path]): TraceDef => ({
+    zone: 'hearth',
+    name: 'stone',
+    steps: ['y2Stone', 'y2Watch'],
+    foot,
+    path,
+  })),
   ...(
     [
       ['small', [25.6, 18.6], [23.6, 18.5], [20.6, 18.4], [18.6, 18.8]],

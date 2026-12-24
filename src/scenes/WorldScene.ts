@@ -103,6 +103,7 @@ import {
   companionOf,
   decorIn,
   tracesIn,
+  endingNow,
   tellingOf,
   objectiveOf,
   sceneIn,
@@ -1199,7 +1200,7 @@ export class WorldScene extends Phaser.Scene {
   };
 
   /** Puts the creatures out of the team in the garden, the latest captured first. */
-  private fillGarden(): void {
+  private fillGarden(home = false): void {
     for (const { sprite } of this.residents) sprite.destroy();
     this.residents = [];
     const area = this.storyPlaces.get(GARDEN.area);
@@ -1216,7 +1217,10 @@ export class WorldScene extends Phaser.Scene {
     }));
     // The students' own rest there too, from year 2 on.
     // They are gone again, the nights one follows them.
-    const away = this.step !== null && FILE_AWAY.has(this.step);
+    // Those that come home by themselves are not there before they do (`returns`).
+    const awaited = sceneIn(GARDEN.zone, progressOf(this), 'enter')?.returns;
+    const coming = !home && awaited !== undefined && awaited === endingNow(progressOf(this));
+    const away = coming || (this.step !== null && FILE_AWAY.has(this.step));
     const usual = progressOf(this).year > 1 && !away ? GARDEN.school : [];
     const students = leaving ? DEPARTURE.file : usual;
     const school = students.map((s) => ({ ...s, own: false }));
@@ -1505,6 +1509,10 @@ export class WorldScene extends Phaser.Scene {
       if (scene.wolf === true) await this.wolfBehind();
       await this.converse(scene);
       if (scene.passes === true) await this.filePasses();
+      if (scene.returns !== undefined && scene.returns === endingNow(progressOf(this))) {
+        await this.filePasses(true);
+        this.fillGarden(true);
+      }
       if (scene.departure === true) await this.departure();
       // A scene that ends on black keeps its beat there.
       if (!isSkip(scene.skip)) this.live(scene.beat);
@@ -1610,10 +1618,10 @@ export class WorldScene extends Phaser.Scene {
     await this.say({ id: tamed ? 'y2MioSleeveEmpty' : 'y2MioPaperFell' });
   }
 
-  /** The last of the file leave the garden again, one behind the other, and nobody stops them. */
-  private async filePasses(): Promise<void> {
-    const { sheets, way, speed, everyMs } = MARCH.file;
-    const [from, ...path] = way;
+  /** The last of the file leave the garden again, one behind the other, and nobody stops them; or come `back`. */
+  private async filePasses(back = false): Promise<void> {
+    const { sheets, speed, everyMs } = MARCH.file;
+    const [from, ...path] = back ? MARCH.file.back : MARCH.file.way;
     const stage = this.ceremonyStage();
     await Promise.all(
       sheets.map(async (sheet, i) => {
