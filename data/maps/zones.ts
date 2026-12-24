@@ -2,6 +2,7 @@ import classroomUrl from './classroom.tmj?url';
 import fieldsUrl from './fields.tmj?url';
 import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
+import oldPathUrl from './oldPath.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
@@ -48,7 +49,13 @@ export const ZONES = {
   fields: {
     map: fieldsUrl,
     outdoors: true,
-    spawns: ['academy'],
+    spawns: ['academy', 'old-path'],
+  },
+  /** The old path into the hills, past the fields: shut but for the nights of year 2 (docs/year-2.md). */
+  oldPath: {
+    map: oldPathUrl,
+    outdoors: true,
+    spawns: ['fields'],
   },
   /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
   port: {

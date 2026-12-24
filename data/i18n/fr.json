@@ -807,6 +807,110 @@
     "y2RenPact": {
       "1": "Tu révèles, je lis. Je suis né ici.",
       "2": "Et pas un mot à Nao. Il ferait une liste."
+    },
+    "y2BedPact": {
+      "1": "Tu dors une heure, peut-être deux. On frappe au volet : deux coups secs."
+    },
+    "y2BedReport": {
+      "1": "Tu fermes les yeux. La pleine lune est dans trois jours."
+    },
+    "y2RenWith": {
+      "1": "Toi, tu révèles. Moi, je lis.",
+      "2": "Le portail, les rizières, et le vieux chemin, tout à l'ouest. Dans l'ordre que tu veux."
+    },
+    "y2RenBack": {
+      "1": "On a tout vu. On rentre au dortoir."
+    },
+    "y2NaoLead": {
+      "1": "Tomo n'est pas dans son lit, la nuit. J'ai regardé. Trois nuits de suite.",
+      "2": "Je n'accuse personne. Je constate."
+    },
+    "y2YukiLead": {
+      "1": "Sora sort après le couvre-feu, avec une lanterne. Vers la grande salle.",
+      "2": "Sora, qui connaît le règlement par cœur."
+    },
+    "y2NaoAsleep": {
+      "1": "Deux cent douze… deux cent treize…"
+    },
+    "y2TomoSleeps": {
+      "1": "Hein ? Je ne dors pas. Je m'appuie.",
+      "2": "Mon lit est trop loin d'elles. La clef, c'est moi qui l'avais. Alors je reste contre la porte."
+    },
+    "y2SoraListens": {
+      "1": "Chut. Tu ne m'as pas vue ici.",
+      "2": "J'écoute la porte. Les nuits où elles partent, elle souffle plus fort.",
+      "3": "Je l'ai dit au conseil. On m'a donné un rouleau à recopier."
+    },
+    "y2ClueGate": {
+      "1": "Contre la barre du portail, de petites marques rondes, humides. Des museaux, des dizaines, tous du côté du jardin."
+    },
+    "y2AskGate": {
+      "1": "Pas une trace de main. Personne ne les a prises. Elles ont ouvert.",
+      "2": "Alors, à ton avis ?"
+    },
+    "y2GateThief": {
+      "1": "Un voleur avec un museau. Je note."
+    },
+    "y2GateBeast": {
+      "1": "Une bête, de ce côté du mur ? Elle saute haut, alors."
+    },
+    "y2GateAlone": {
+      "1": "Seules, en pleine nuit, sans un cri… C'est ce qui m'embête. Ça colle."
+    },
+    "y2ClueFields": {
+      "1": "Les petites au milieu, les grandes sur les bords. Et de chaque côté, d'autres empreintes : larges comme une assiette, avec des griffes."
+    },
+    "y2AskFields": {
+      "1": "Un loup. Un seul, énorme. Mais ce n'est pas une chasse. Une chasse, ça s'éparpille.",
+      "2": "Alors, à ton avis ?"
+    },
+    "y2FieldsThief": {
+      "1": "Ton voleur a quatre pattes et pèse plus lourd qu'un bœuf. Il doit être connu, au village."
+    },
+    "y2FieldsBeast": {
+      "1": "Il les suit depuis le portail, et il n'en a pas touché une seule. Drôle de bête."
+    },
+    "y2FieldsAlone": {
+      "1": "Et lui, alors ? Il se promène ?"
+    },
+    "y2CluePath": {
+      "1": "Ici, une petite est tombée. Ses traces s'arrêtent, tournent, repartent.",
+      "2": "Juste derrière, la terre est tassée en rond. Il s'est couché, et il a attendu qu'elle se relève."
+    },
+    "y2AskPath": {
+      "1": "Toujours derrière. Jamais devant. Ma grand-mère racontait ça : le loup qui raccompagne. Tant que tu ne cours pas, il ne te fait rien.",
+      "2": "Alors, à ton avis ?"
+    },
+    "y2PathThief": {
+      "1": "Tu y tiens, à ton voleur. C'est beau, la fidélité."
+    },
+    "y2PathBeast": {
+      "1": "C'est lui, oui. Mais regarde où il marche. On ne vole pas en restant derrière."
+    },
+    "y2PathAlone": {
+      "1": "Elles partent seules, et il les raccompagne. … Oui. Moi aussi."
+    },
+    "y2EchoSoothed": {
+      "1": "Un cri, très loin, sur la crête. Tu le reconnais. Il ne descend pas.",
+      "2": "Il s'est écarté du sentier. Pour laisser passer la file, on dirait."
+    },
+    "y2EchoRepelled": {
+      "1": "Sous le sentier, la terre gronde. Tu reconnais cette voix.",
+      "2": "Les empreintes font un détour, juste ici. Les créatures l'ont entendue aussi."
+    },
+    "y2SumThief": {
+      "1": "Donc, pas de voleur. Je sais. Tu y tenais."
+    },
+    "y2SumOther": {
+      "1": "Tu n'as jamais dit « un voleur ». Pas une fois. Le conseil, lui, n'a que ce mot-là."
+    },
+    "y2SumPlan": {
+      "1": "Elles dorment mal, elles s'en vont, et quelqu'un veille à ce qu'elles arrivent. Mais où ?",
+      "2": "À la prochaine pleine lune, on ne les arrête pas. On les suit."
+    },
+    "y2PathGate": {
+      "1": "Le vieux chemin des collines. Une barrière, et une corde toute neuve.",
+      "2": "Plus personne ne monte par là, dit-on. On ne dit pas depuis quand."
     }
   },
   "ceremony": {
@@ -1124,7 +1228,9 @@
       "school": "Académie",
       "screen": "Paravent peint",
       "fieldGate": "La barrière de l'ouest",
-      "garden": "Le jardin clos"
+      "garden": "Le jardin clos",
+      "fields": "Les rizières",
+      "oldPath": "Le vieux chemin"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -1168,7 +1274,10 @@
     "y2Morning": "Va voir Tomo, au portail du jardin.",
     "y2Dusk": "Repose-toi jusqu'à la nuit.",
     "y2Vigil": "Lance Révéler devant le portail du jardin.",
-    "y2Track": "Suis les empreintes, vers les rizières."
+    "y2Track": "Suis les empreintes, vers les rizières.",
+    "y2Pact": "Parle à tes amis, puis repose-toi : cette nuit, tu cherches avec Ren.",
+    "y2Inquiry": "Révèle les traces : jardin, rizières, vieux chemin ({{found}}/{{total}}).",
+    "y2Report": "Rentre au dortoir avec Ren."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1244,6 +1353,21 @@
     "y2MioStays": {
       "1": "Je vais le chercher.",
       "2": "Alors reste, mais au chaud."
+    },
+    "y2AskGate": {
+      "1": "Un voleur les a appelées.",
+      "2": "Une bête leur a fait peur.",
+      "3": "Elles partent d'elles-mêmes."
+    },
+    "y2AskFields": {
+      "1": "Un voleur les a appelées.",
+      "2": "Une bête leur a fait peur.",
+      "3": "Elles partent d'elles-mêmes."
+    },
+    "y2AskPath": {
+      "1": "Un voleur les a appelées.",
+      "2": "Une bête leur a fait peur.",
+      "3": "Elles partent d'elles-mêmes."
     }
   }
 }

@@ -58,9 +58,24 @@ export const YEAR_2_BEATS = [
   'y2Prints',
   /** Ren dueled, and told why. */
   'y2RenFaced',
+  /** The nights with Ren: what each place showed, and what was said of it. */
+  'y2NightAgreed',
+  'y2ClueGate',
+  'y2ClueFields',
+  'y2CluePath',
+  'y2SaidThief',
+  'y2SaidBeast',
+  'y2SaidAlone',
+  'y2TomoCleared',
+  'y2SoraCleared',
+  'y2Echo',
+  'y2Summed',
+  'y2Reported',
 ] as const;
 
 const FEAST = ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const;
+/** The three places, in any order. */
+const PLACES = ['y2ClueGate', 'y2ClueFields', 'y2CluePath'] as const;
 const FRIENDS = ['y2SeenNao', 'y2SeenYuki', 'y2SeenTomo'] as const;
 
 export const YEAR_2 = [
@@ -79,6 +94,9 @@ export const YEAR_2 = [
   { id: 'y2Dusk', done: (s) => s.has('y2NightFell') },
   { id: 'y2Vigil', done: (s) => s.has('y2Prints') },
   { id: 'y2Track', done: (s) => s.has('y2RenFaced') },
+  { id: 'y2Pact', done: (s) => s.has('y2NightAgreed') },
+  { id: 'y2Inquiry', done: (s) => PLACES.every((beat) => s.has(beat)) },
+  { id: 'y2Report', done: (s) => s.has('y2Reported') },
   { id: 'y2Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
@@ -94,17 +112,25 @@ const FIELDS = ['y2Catch', 'y2Advice'] as const satisfies readonly StepId[];
 /** The feast of the harvest moon, in the courtyard. */
 const MOON = ['y2Feast', 'y2Departure'] as const satisfies readonly StepId[];
 /** The nights by hand-lantern: the prints, then Ren. */
-export const YEAR_2_NIGHTS = ['y2Vigil', 'y2Track'] as const satisfies readonly StepId[];
+const VIGIL = ['y2Vigil', 'y2Track'] as const satisfies readonly StepId[];
+/** Those with Ren. */
+const INQUIRY = ['y2Inquiry', 'y2Report'] as const satisfies readonly StepId[];
+export const YEAR_2_NIGHTS = [...VIGIL, ...INQUIRY] as const;
 /** The garden shut and guarded, once they are gone: the days, then the nights too. */
-const AFTER = ['y2Morning', 'y2Dusk', 'y2Soon'] as const satisfies readonly StepId[];
+const AFTER = ['y2Morning', 'y2Dusk', 'y2Pact', 'y2Soon'] as const satisfies readonly StepId[];
 const SHUT = [...AFTER, ...YEAR_2_NIGHTS] as const;
 
 /** Steps that remind the player of Arawa's key, low on the screen. */
-export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>(['y2Reveal', 'y2Vigil']);
+export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
+  'y2Reveal',
+  'y2Vigil',
+  'y2Inquiry',
+]);
 
 export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y2Reunion: { beats: FRIENDS },
   y2Feast: { beats: FEAST },
+  y2Inquiry: { beats: PLACES },
 };
 
 /** Before the creatures leave: those of the garden sleep badly (docs/year-2.md). */
@@ -121,10 +147,18 @@ export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
 export const FIELDS_OPEN: readonly StepId[] = [...FIELDS, 'y2Eve', ...MOON, ...SHUT];
 
 export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
+  { npc: 'rival', sheet: 'ren', steps: ['y2Inquiry'], dialogue: 'y2RenWith' },
+  { npc: 'rival', sheet: 'ren', steps: ['y2Report'], dialogue: 'y2RenBack' },
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
 ];
 
+/** The bamboo across the old path, at the fields' west end: only the story's nights open it. */
+export const PATH_GATE = { zone: 'fields', area: 'path-gate' } as const;
+export const PATH_OPEN: readonly StepId[] = INQUIRY;
+const PATH_SHUT = FIELDS_OPEN.filter((step) => !PATH_OPEN.includes(step));
+
 export const YEAR_2_DECOR: readonly DecorDef[] = [
+  { zone: PATH_GATE.zone, steps: PATH_SHUT, props: [['fieldGate', 1, 15]] },
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
   {
     zone: 'outdoor',
@@ -341,11 +375,32 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     zone: 'outdoor',
     npc,
     point,
-    steps: YEAR_2_NIGHTS,
+    steps: VIGIL,
     sheet,
     facing,
     dialogue,
   })),
+  // Two who are not in bed either, and why.
+  {
+    zone: 'outdoor',
+    npc: 'keeper',
+    point: 'gate-keeper',
+    steps: INQUIRY,
+    sheet: 'keeper',
+    facing: 'down',
+    dialogue: 'y2TomoSleeps',
+    beat: 'y2TomoCleared',
+  },
+  {
+    zone: 'hall',
+    npc: 'sora',
+    point: 'hall-sora',
+    steps: INQUIRY,
+    sheet: 'sora',
+    facing: 'up',
+    dialogue: 'y2SoraListens',
+    beat: 'y2SoraCleared',
+  },
   // Ren, in the water of the big field, no lantern.
   {
     zone: 'fields',
@@ -404,10 +459,13 @@ export const YEAR_2_LINES: readonly LineDef[] = [
     beat: 'y2Counted',
   },
   { zone: 'outdoor', npc: 'rival', steps: ['y2Morning', 'y2Dusk'], dialogue: 'y2RenAfter' },
-  { zone: 'outdoor', npc: 'rival', steps: ['y2Soon'], dialogue: 'y2RenPact' },
+  { zone: 'outdoor', npc: 'rival', steps: ['y2Pact', 'y2Soon'], dialogue: 'y2RenPact' },
+  { zone: 'house', npc: 'nao', steps: ['y2Pact'], dialogue: 'y2NaoLead' },
+  { zone: 'classroom', npc: 'yuki', steps: ['y2Pact'], dialogue: 'y2YukiLead' },
+  { zone: 'house', npc: 'nao', steps: INQUIRY, dialogue: 'y2NaoAsleep' },
   { zone: 'house', npc: 'nao', steps: AFTER, dialogue: 'y2NaoAfter' },
   { zone: 'classroom', npc: 'yuki', steps: AFTER, dialogue: 'y2YukiAfter' },
-  { zone: 'hall', npc: 'sora', steps: SHUT, dialogue: 'y2SoraAfter' },
+  { zone: 'hall', npc: 'sora', steps: AFTER, dialogue: 'y2SoraAfter' },
   {
     zone: 'house',
     npc: 'nao',
@@ -534,6 +592,73 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     dialogue: 'y2Prints',
     revealed: 'departure',
   },
+  // The inquiry: the player reveals, Ren reads, and asks.
+  {
+    zone: 'outdoor',
+    steps: ['y2Inquiry'],
+    beat: 'y2ClueGate',
+    dialogue: 'y2ClueGate',
+    revealed: 'gate',
+    chat: [
+      {
+        ask: 'y2AskGate',
+        replies: [
+          { say: 'y2GateThief', beat: 'y2SaidThief' },
+          { say: 'y2GateBeast', beat: 'y2SaidBeast' },
+          { say: 'y2GateAlone', beat: 'y2SaidAlone' },
+        ],
+      },
+    ],
+  },
+  {
+    zone: 'fields',
+    steps: ['y2Inquiry'],
+    beat: 'y2ClueFields',
+    dialogue: 'y2ClueFields',
+    revealed: 'fields',
+    chat: [
+      {
+        ask: 'y2AskFields',
+        replies: [
+          { say: 'y2FieldsThief', beat: 'y2SaidThief' },
+          { say: 'y2FieldsBeast', beat: 'y2SaidBeast' },
+          { say: 'y2FieldsAlone', beat: 'y2SaidAlone' },
+        ],
+      },
+    ],
+  },
+  {
+    zone: 'oldPath',
+    steps: ['y2Inquiry'],
+    beat: 'y2CluePath',
+    dialogue: 'y2CluePath',
+    revealed: 'fall',
+    chat: [
+      {
+        ask: 'y2AskPath',
+        replies: [
+          { say: 'y2PathThief', beat: 'y2SaidThief' },
+          { say: 'y2PathBeast', beat: 'y2SaidBeast' },
+          { say: 'y2PathAlone', beat: 'y2SaidAlone' },
+        ],
+      },
+    ],
+  },
+  // The echo of year 1, by how it ended.
+  {
+    zone: 'oldPath',
+    steps: INQUIRY,
+    beat: 'y2Echo',
+    dialogue: { soothed: 'y2EchoSoothed', repelled: 'y2EchoRepelled' },
+    area: 'echo',
+  },
+  {
+    zone: 'house',
+    steps: ['y2Report'],
+    beat: 'y2Summed',
+    dialogue: { beat: 'y2SaidThief', yes: 'y2SumThief', no: 'y2SumOther' },
+    then: 'y2SumPlan',
+  },
 ];
 
 /** Who is not where they usually stand: seen elsewhere, or out looking. */
@@ -547,7 +672,8 @@ export const YEAR_2_ABSENT: readonly AbsentDef[] = [
       ['classroom', 'kiku'],
     ] as const
   ).map(([zone, npc]) => ({ zone, npc, steps: MOON })),
-  { zone: 'house', npc: 'nao', steps: YEAR_2_NIGHTS },
+  { zone: 'house', npc: 'nao', steps: VIGIL },
+  { zone: 'hall', npc: 'ume', steps: INQUIRY },
   { zone: 'classroom', npc: 'kiku', steps: YEAR_2_NIGHTS },
   { zone: 'classroom', npc: 'yuki', steps: YEAR_2_NIGHTS },
   { zone: 'outdoor', npc: 'sensei', steps: YEAR_2_NIGHTS },
@@ -582,6 +708,12 @@ export const YEAR_2_SKIPS = {
     to: { zone: 'outdoor', spawn: 'player' },
   },
   y2RenFaced: { lines: ['story.skip.dawn'], hour: 8 },
+  y2Pact: {
+    lines: ['story.skip.night'],
+    hour: 22.5,
+    to: { zone: 'outdoor', spawn: 'player' },
+  },
+  y2Report: { lines: ['story.skip.dawn'], hour: 8 },
 } as const satisfies Record<string, TimeSkip>;
 
 export const YEAR_2_SPOTS: readonly SpotDef[] = [
@@ -611,6 +743,30 @@ export const YEAR_2_SPOTS: readonly SpotDef[] = [
     dialogue: 'y2BedDusk',
     beat: 'y2NightFell',
     skip: 'y2Dusk',
+  },
+  {
+    zone: 'house',
+    area: 'bed',
+    prompt: 'prompt.sleep',
+    steps: ['y2Pact'],
+    dialogue: 'y2BedPact',
+    beat: 'y2NightAgreed',
+    skip: 'y2Pact',
+  },
+  {
+    zone: 'house',
+    area: 'bed',
+    prompt: 'prompt.sleep',
+    steps: ['y2Report'],
+    dialogue: 'y2BedReport',
+    beat: 'y2Reported',
+    skip: 'y2Report',
+  },
+  {
+    zone: PATH_GATE.zone,
+    area: PATH_GATE.area,
+    steps: PATH_SHUT,
+    dialogue: 'y2PathGate',
   },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y2Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },

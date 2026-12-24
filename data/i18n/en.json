@@ -807,6 +807,110 @@
     "y2RenPact": {
       "1": "You reveal, I read. I was born here.",
       "2": "And not a word to Nao. He would make a list."
+    },
+    "y2BedPact": {
+      "1": "You sleep an hour, maybe two. Someone taps on the shutter: twice, sharp."
+    },
+    "y2BedReport": {
+      "1": "You close your eyes. The full moon is in three days."
+    },
+    "y2RenWith": {
+      "1": "You reveal. I read.",
+      "2": "The gate, the fields, and the old path, far to the west. In any order you like."
+    },
+    "y2RenBack": {
+      "1": "We have seen it all. Back to the dormitory."
+    },
+    "y2NaoLead": {
+      "1": "Tomo is not in his bed at night. I looked. Three nights running.",
+      "2": "I accuse nobody. I merely note it."
+    },
+    "y2YukiLead": {
+      "1": "Sora goes out after curfew, with a lantern. To the great hall.",
+      "2": "Sora, who knows the rules by heart."
+    },
+    "y2NaoAsleep": {
+      "1": "Two hundred and twelve… two hundred and thirteen…"
+    },
+    "y2TomoSleeps": {
+      "1": "Hm? I am not asleep. I am leaning.",
+      "2": "My bed is too far from them. I was the one with the key. So I stay against the gate."
+    },
+    "y2SoraListens": {
+      "1": "Hush. You did not see me here.",
+      "2": "I am listening to the door. The nights they leave, it breathes harder.",
+      "3": "I told the council. They gave me a scroll to copy out."
+    },
+    "y2ClueGate": {
+      "1": "Against the bar of the gate, small round marks, damp. Muzzles, dozens of them, all on the garden's side."
+    },
+    "y2AskGate": {
+      "1": "Not one trace of a hand. Nobody took them. They opened it.",
+      "2": "So, what do you think?"
+    },
+    "y2GateThief": {
+      "1": "A thief with a muzzle. Noted."
+    },
+    "y2GateBeast": {
+      "1": "A beast, on this side of the wall? It jumps high, then."
+    },
+    "y2GateAlone": {
+      "1": "Alone, in the dead of night, without a cry… That is what bothers me. It fits."
+    },
+    "y2ClueFields": {
+      "1": "The small ones in the middle, the big ones on the sides. And either side, other prints: wide as a plate, with claws."
+    },
+    "y2AskFields": {
+      "1": "A wolf. A single one, huge. But this is no hunt. A hunt scatters.",
+      "2": "So, what do you think?"
+    },
+    "y2FieldsThief": {
+      "1": "Your thief has four paws and weighs more than an ox. They must know him, in the village."
+    },
+    "y2FieldsBeast": {
+      "1": "It has followed them since the gate, and never touched a single one. Strange beast."
+    },
+    "y2FieldsAlone": {
+      "1": "And what about him? Out for a stroll?"
+    },
+    "y2CluePath": {
+      "1": "Here, a small one fell. Its prints stop, turn, start again.",
+      "2": "Just behind, the ground is pressed in a round. He lay down, and waited for it to get up."
+    },
+    "y2AskPath": {
+      "1": "Always behind. Never ahead. My grandmother used to tell it: the wolf who sees you home. As long as you do not run, he does nothing to you.",
+      "2": "So, what do you think?"
+    },
+    "y2PathThief": {
+      "1": "You are fond of that thief. Loyalty is a fine thing."
+    },
+    "y2PathBeast": {
+      "1": "It is him, yes. But look where he walks. Nobody steals from behind."
+    },
+    "y2PathAlone": {
+      "1": "They leave on their own, and he sees them home. … Yes. So do I."
+    },
+    "y2EchoSoothed": {
+      "1": "A cry, very far off, on the ridge. You know it. It does not come down.",
+      "2": "It has kept clear of the path. To let the file go by, it seems."
+    },
+    "y2EchoRepelled": {
+      "1": "Under the path, the earth growls. You know that voice.",
+      "2": "The prints step aside, right here. The creatures heard it too."
+    },
+    "y2SumThief": {
+      "1": "So, no thief. I know. You were fond of him."
+    },
+    "y2SumOther": {
+      "1": "You never said \"a thief\". Not once. The council has no other word."
+    },
+    "y2SumPlan": {
+      "1": "They sleep badly, they leave, and someone sees that they get there. But where?",
+      "2": "Next full moon, we do not stop them. We follow."
+    },
+    "y2PathGate": {
+      "1": "The old path to the hills. A gate, and a brand new rope.",
+      "2": "Nobody goes up that way any more, they say. They do not say since when."
     }
   },
   "ceremony": {
@@ -1124,7 +1228,9 @@
       "school": "Academy",
       "screen": "Painted screen",
       "fieldGate": "The west gate",
-      "garden": "The walled garden"
+      "garden": "The walled garden",
+      "fields": "The rice fields",
+      "oldPath": "The old path"
     },
     "skip": {
       "night": "That night...",
@@ -1168,7 +1274,10 @@
     "y2Morning": "See Tomo, at the garden's gate.",
     "y2Dusk": "Rest until nightfall.",
     "y2Vigil": "Cast Reveal before the garden's gate.",
-    "y2Track": "Follow the prints, to the fields."
+    "y2Track": "Follow the prints, to the fields.",
+    "y2Pact": "See your friends, then rest: tonight, you search with Ren.",
+    "y2Inquiry": "Reveal the prints: garden, fields, old path ({{found}}/{{total}}).",
+    "y2Report": "Go back to the dormitory with Ren."
   },
   "team": {
     "title": "The walled garden",
@@ -1244,6 +1353,21 @@
     "y2MioStays": {
       "1": "I will go and look for it.",
       "2": "Then stay, but keep warm."
+    },
+    "y2AskGate": {
+      "1": "A thief called them.",
+      "2": "A beast scared them.",
+      "3": "They leave by themselves."
+    },
+    "y2AskFields": {
+      "1": "A thief called them.",
+      "2": "A beast scared them.",
+      "3": "They leave by themselves."
+    },
+    "y2AskPath": {
+      "1": "A thief called them.",
+      "2": "A beast scared them.",
+      "3": "They leave by themselves."
     }
   }
 }

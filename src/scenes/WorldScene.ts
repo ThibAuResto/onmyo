@@ -104,6 +104,7 @@ import {
   tellingOf,
   objectiveOf,
   sceneIn,
+  type SceneCue,
   spotAt,
   spotsIn,
   stepOf,
@@ -498,7 +499,7 @@ export class WorldScene extends Phaser.Scene {
           this.leaveThrough(door);
           return true;
         }
-        const scene = sceneIn(this.entry.zone, progressOf(this));
+        const scene = sceneIn(this.entry.zone, progressOf(this), 'step');
         const area = this.storyPlaces.get(scene?.area ?? '');
         if (area !== undefined && inArea(area, tile)) {
           void this.playScene('step');
@@ -941,7 +942,7 @@ export class WorldScene extends Phaser.Scene {
     const near = new Set(
       prints.filter((p) => p.distance < REVEAL.reach * TILE * 0.7).map((p) => p.name),
     );
-    const scene = sceneIn(this.entry.zone, progressOf(this));
+    const scene = sceneIn(this.entry.zone, progressOf(this), 'reveal');
     if (scene?.revealed === undefined || !near.has(scene.revealed)) return;
     this.hold = 'talking';
     await this.wait(REVEAL.runMs + 900);
@@ -1453,13 +1454,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The scene that plays by itself as the player comes in during a step (data/story.ts), if any. */
-  private async playScene(how: 'enter' | 'step' | 'reveal' = 'enter'): Promise<void> {
-    const scene = sceneIn(this.entry.zone, progressOf(this));
+  private async playScene(how: SceneCue = 'enter'): Promise<void> {
+    const scene = sceneIn(this.entry.zone, progressOf(this), how);
     if (scene === null || this.ceremony !== null) return;
-    // One with an area waits for the player to step on it.
-    const waits =
-      scene.revealed !== undefined ? 'reveal' : scene.area !== undefined ? 'step' : 'enter';
-    if (waits !== how) return;
     this.hold = 'talking';
     try {
       if (how === 'enter') await this.wait(FADE_MS);

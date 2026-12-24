@@ -6,5 +6,6 @@ export function musicFor(zone: ZoneKey, hour: number): TrackId {
   const { outdoors }: ZoneDef = ZONES[zone];
   if (!outdoors) return 'indoors';
   if (hour >= NIGHT_MUSIC.from || hour < NIGHT_MUSIC.to) return 'night';
+  if (zone === 'oldPath') return 'woods';
   return zone === 'woods' || zone === 'fields' ? zone : 'theme';
 }

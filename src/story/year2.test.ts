@@ -6,6 +6,7 @@ import { DEPARTURE } from '../../data/departure';
 import { duelOf } from '../../data/duels';
 import { lessonOf } from '../../data/lessons';
 import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
+import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
@@ -14,6 +15,7 @@ import {
   decorIn,
   lineOf,
   sceneIn,
+  toldNow,
   stepOf,
   storyDuelOf,
   tellingOf,
@@ -24,12 +26,22 @@ import {
 const BOND = { method: 'tame', morale: 0, loyalty: 1, mayTurnDark: false } as const;
 
 /** Year 1 behind, off the boat again. */
-function secondYear(): Progress {
+function secondYear(ending: StoryEnding | null = 'soothed'): Progress {
   const progress = new Progress();
   progress.join('ardemont');
   progress.learn(['tame', 'bind']);
-  progress.endClimax('year1', 'soothed');
+  if (ending !== null) progress.endClimax('year1', ending);
   progress.nextYear();
+  return progress;
+}
+
+/** Up to the nights with Ren: everything before lived, the lesson taken, one of the fields caught. */
+function nights(progress: Progress): Progress {
+  progress.learn(['heal', 'reveal']);
+  progress.record({ species: 'teruga', ...BOND });
+  for (const beat of YEAR_2_BEATS.slice(0, YEAR_2_BEATS.indexOf('y2NightAgreed') + 1)) {
+    progress.live(beat);
+  }
   return progress;
 }
 
@@ -114,7 +126,51 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(castIn('fields', [], PLACES, progress).map((npc) => npc.name)).toEqual(['rival']);
     expect(storyDuelOf(duelOf('fields', 'rival', 2), progress)?.beat).toBe('y2RenFaced');
     progress.live('y2RenFaced');
-    expect(stepOf(progress)).toBe('y2Soon');
+    expect(stepOf(progress)).toBe('y2Pact');
+  });
+
+  it('searches three places in any order, with Ren behind, and he remembers the answers (#300)', () => {
+    const places = [
+      ['outdoor', 'y2ClueGate', 'gate'],
+      ['fields', 'y2ClueFields', 'fields'],
+      ['oldPath', 'y2CluePath', 'fall'],
+    ] as const;
+    for (const order of [places, [...places].reverse()]) {
+      const progress = nights(secondYear());
+      for (const [zone, beat, trace] of order) {
+        expect(stepOf(progress)).toBe('y2Inquiry');
+        expect(companionOf(progress)?.npc).toBe('rival');
+        const scene = sceneIn(zone, progress, 'reveal');
+        expect(scene).toMatchObject({ beat, revealed: trace });
+        // Any answer goes, and is kept.
+        expect(scene?.chat?.[0]?.replies.every((r) => r.beat !== undefined)).toBe(true);
+        progress.live(beat);
+      }
+      expect(stepOf(progress)).toBe('y2Report');
+      const sums = () => toldNow(sceneIn('house', progress)?.dialogue ?? 'nao', progress);
+      expect(sums()).toBe('y2SumOther');
+      progress.live('y2SaidThief');
+      expect(sums()).toBe('y2SumThief');
+      progress.live('y2Reported');
+      expect(stepOf(progress)).toBe('y2Soon');
+    }
+  });
+
+  it('clears Tomo and Sora of what Nao and Yuki noticed by day', () => {
+    const progress = nights(secondYear());
+    expect(tellingOf('outdoor', 'keeper', progress)?.beat).toBe('y2TomoCleared');
+    expect(tellingOf('hall', 'sora', progress)?.beat).toBe('y2SoraCleared');
+  });
+
+  it('echoes the end of year 1 on the old path, or not at all if the save has none', () => {
+    const echo = (ending: StoryEnding | null) => {
+      const progress = nights(secondYear(ending));
+      const scene = sceneIn('oldPath', progress, 'step');
+      return scene === null ? null : toldNow(scene.dialogue, progress);
+    };
+    expect(echo('soothed')).toBe('y2EchoSoothed');
+    expect(echo('repelled')).toBe('y2EchoRepelled');
+    expect(echo(null)).toBeNull();
   });
 
   it("leaves every creature of the player's where it was, the night of the moon (#298)", () => {
