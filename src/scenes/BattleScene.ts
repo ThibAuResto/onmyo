@@ -360,6 +360,8 @@ export class BattleScene extends Phaser.Scene {
     const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
     this.battle = new Battle({
       team: this.teamIds.map((id) => SPECIES[id]),
+      // The shiki first, always loyal.
+      loyalty: [1, ...progressOf(this.game).teamBonds.map((bond) => bond.loyalty)],
       opponent:
         wild !== null
           ? {
@@ -615,6 +617,18 @@ export class BattleScene extends Phaser.Scene {
         if (entry.kind === 'spell') {
           if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
+          return;
+        }
+        if (this.battle.disobeys()) {
+          const { name } = this.battle.player.species;
+          playSfx(this, 'cancel');
+          this.stage = {
+            kind: 'message',
+            lines: [(t) => t.t('battle.disobeys', { name })],
+            next: () => {
+              this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+            },
+          };
           return;
         }
         const attack = this.battle.choose(entry.index);

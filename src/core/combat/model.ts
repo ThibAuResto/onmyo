@@ -87,6 +87,8 @@ export interface CombatRules {
   readonly parryGesture: TapGesture;
   /** A hold's bar runs this many times its longest hold. */
   readonly holdBarSpan: number;
+  /** Chance that a creature with no loyalty at all refuses an attack; a loyalty of 1 always obeys (#57). */
+  readonly disobey: number;
 }
 
 /** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
@@ -96,7 +98,7 @@ export type CaptureMethod = 'tame' | 'bind';
 export interface CaptureOutcome {
   /** Added to the hidden morale gauge: above 0 towards light, below towards darkness. */
   readonly morale: number;
-  /** 1 obeys always; lower may disobey (later). */
+  /** 1 obeys always; lower may refuse an attack (#57). */
   readonly loyalty: number;
   /** May turn to the Darkness type (later). */
   readonly mayTurnDark: boolean;

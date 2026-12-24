@@ -187,7 +187,8 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 - Le geste se joue avant l'effet du sort (#58). Il varie comme celui des attaques (§7) : chaque sort règle sa part d'aléa, et la vitesse suit l'espèce visée.
 - Une créature de **rang supérieur à l'année en cours** ne peut pas être capturée (§3.2, #153) : le sort est refusé avec un message du règlement, et on revient au menu sans perdre le tour.
 - **Le yōkai égaré ne se capture pas, il s'affronte** (décidé le 2026-11-25, #176, détail : [`docs/story.md`](docs/story.md)). Au climax de l'année 1, c'est une **rencontre scénarisée** : un vrai combat, hors de la capture, donc hors de la règle des rangs. Nagomi l'**apaise**, Fuin le **refoule**. Aucun lien : il n'entre pas dans l'équipe. Il ne fuit pas à 0 PV : il ne descend pas sous 1 PV, et seul un sort conclut. Le choix est une **décision clé** : il pèse plus qu'une capture sur la morale.
-- La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
+- La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La bascule réelle viendra plus tard.
+- **Désobéissance** (#57) : une créature liée refuse parfois d'attaquer, environ une fois sur sept. Le tour est perdu et l'adversaire frappe, avec la parade comme d'habitude. Le shiki et les créatures apprivoisées obéissent toujours. Rien ne l'annonce au premier cours : Sensei Hoshi vante Lier comme « l'outil sûr ». Réglage provisoire (`disobey`, `data/combat/creatures.ts`).
 
 ---
 

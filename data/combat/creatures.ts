@@ -183,4 +183,6 @@ export const COMBAT_RULES: CombatRules = {
   spread: 0.15,
   parryGesture: { kind: 'tap', durationMs: 1400, targetMs: 900, toleranceMs: 110 },
   holdBarSpan: 1.3,
+  /** A bound creature, loyal by half, refuses about one attack in seven. */
+  disobey: 0.3,
 };

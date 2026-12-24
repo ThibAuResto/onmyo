@@ -10,6 +10,7 @@ const RULES: CombatRules = {
   spread: 0.2,
   parryGesture: { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 },
   holdBarSpan: 1.3,
+  disobey: 0.3,
 };
 
 const CHART = { fire: ['forest'], forest: ['water'], water: ['fire'] };
