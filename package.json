@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "creatures:gen": "bun scripts/gen-creatures.ts",
     "people:gen": "bun scripts/gen-people.ts",
+    "backdrops:gen": "bun scripts/gen-backdrops.ts",
     "scenery:gen": "bun scripts/gen-scenery.ts",
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },

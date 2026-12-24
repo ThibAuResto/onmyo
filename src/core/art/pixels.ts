@@ -49,3 +49,26 @@ export function blit(into: Bitmap, from: Bitmap, x: number, y: number, rect?: Re
     into.data.set(from.data.subarray(at, at + (x1 - x0) * 4), (ty * into.width + x + x0) * 4);
   }
 }
+
+/** Lays a drawing over another: its transparent pixels leave what is there. */
+export function stamp(into: Bitmap, from: Bitmap, x: number, y: number): void {
+  for (let row = 0; row < from.height; row++) {
+    for (let col = 0; col < from.width; col++) {
+      const at = (row * from.width + col) * 4;
+      if ((from.data[at + 3] ?? 0) === 0) continue;
+      const [tx, ty] = [x + col, y + row];
+      if (tx < 0 || ty < 0 || tx >= into.width || ty >= into.height) continue;
+      into.data.set(from.data.subarray(at, at + 4), (ty * into.width + tx) * 4);
+    }
+  }
+}
+
+/** Mixes a colour into a pixel: 0 leaves it, 1 replaces it. */
+export function blend(into: Bitmap, x: number, y: number, color: Rgb, k: number): void {
+  if (x < 0 || y < 0 || x >= into.width || y >= into.height) return;
+  const at = (y * into.width + x) * 4;
+  for (let i = 0; i < 3; i++) {
+    into.data[at + i] = (into.data[at + i] ?? 0) * (1 - k) + (color[i] ?? 0) * k;
+  }
+  into.data[at + 3] = 255;
+}

@@ -73,7 +73,7 @@ function slab(
   };
 }
 
-function grass(x: number, y: number): Rgb {
+export function grass(x: number, y: number): Rgb {
   // Broad patches of light and shade, then blades: short strokes that lean the same way.
   const patch = noise(x, y, 46, 1) * 0.65 + noise(x, y, 17, 2) * 0.35;
   const base = patch < 0.4 ? 1 : 2;
@@ -92,7 +92,7 @@ function earth(x: number, y: number): Rgb {
 }
 
 /** Calm water: broad bands of light, and short crests that lie flat. */
-function water(x: number, y: number, deep: boolean): Rgb {
+export function water(x: number, y: number, deep: boolean): Rgb {
   const swell = noise(x * 0.5, y * 2, 24, 12) * 0.75 + noise(x, y * 3, 12, 13) * 0.25;
   // Crests sit on rows of 6 px, each as long as its own roll of the dice.
   const row = Math.floor(y / 6);
@@ -160,6 +160,19 @@ function backWall(kind: Terrain, x: number, v: number): Rgb {
   return noise(x * 0.5, v * 2, 9, 59) > 0.56 ? c(P.gold[0]) : c(P.gold[1]);
 }
 
+/** Raked gravel. */
+export function gravel(x: number, y: number): Rgb {
+  // Raked in long lines, that part slowly round nothing.
+  const line = (y + Math.round(Math.sin(x / 38) * 5 + noise(x, y, 60, 28) * 10)) % 8;
+  return line === 0
+    ? at(GRAVEL, 0)
+    : line === 1
+      ? at(GRAVEL, 2)
+      : hash(x, y, 29) > 0.93
+        ? at(GRAVEL, 0)
+        : at(GRAVEL, 1);
+}
+
 function surface(kind: Terrain, x: number, y: number): Rgb {
   switch (kind) {
     case 'grass':
@@ -183,17 +196,8 @@ function surface(kind: Terrain, x: number, y: number): Rgb {
         ? at(PAVING, 1)
         : at(PAVING, stone.id < 0.24 ? 1.5 : stone.id > 0.82 ? 2.6 : 2);
     }
-    case 'gravel': {
-      // Raked in long lines, that part slowly round nothing.
-      const line = (y + Math.round(Math.sin(x / 38) * 5 + noise(x, y, 60, 28) * 10)) % 8;
-      return line === 0
-        ? at(GRAVEL, 0)
-        : line === 1
-          ? at(GRAVEL, 2)
-          : hash(x, y, 29) > 0.93
-            ? at(GRAVEL, 0)
-            : at(GRAVEL, 1);
-    }
+    case 'gravel':
+      return gravel(x, y);
     case 'tatami':
       return tatami(x, y);
     case 'boards':

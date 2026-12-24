@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { TITLE_ARENA } from '../../data/combat/arenas';
+import { TITLE_FILE } from '../../data/ui/titleArt';
 import { SHEETS, sheetSize, type SheetKey } from '../../data/characters';
 import {
   LOOKS,
@@ -35,7 +35,6 @@ import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { autoSaveOf } from '../save/installSave';
-import { drawArena } from './arena';
 import { TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
@@ -57,6 +56,8 @@ const ENTRIES = ['play', 'settings'] as const;
 const STEPS = [0, 1, 2, 3] as const;
 const SHEET_COLUMNS = 4;
 
+const TITLE_ART_KEY = 'title-art';
+
 /**
  * The first screen (#220): the shrine under the moon, and the way into the
  * game. A new game starts by naming and dressing the player's character.
@@ -73,7 +74,7 @@ export class TitleScene extends Phaser.Scene {
   private avatar!: Avatar;
   private step = 0;
 
-  private sky!: Phaser.GameObjects.Graphics;
+  private sky!: Phaser.GameObjects.Image;
   private paper!: Phaser.GameObjects.Graphics;
   private name!: Phaser.GameObjects.Text;
   private saved!: Phaser.GameObjects.Text;
@@ -92,6 +93,7 @@ export class TitleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
+    if (!this.textures.exists(TITLE_ART_KEY)) this.load.image(TITLE_ART_KEY, TITLE_FILE);
     for (const key of Object.keys(PLAYER_SHEETS) as SheetKey[]) {
       this.load.spritesheet(key, SHEETS[key], {
         frameWidth: sheetSize(key),
@@ -114,7 +116,7 @@ export class TitleScene extends Phaser.Scene {
       return;
     }
     const { row, foot, letter, written, title } = AVATAR_PANEL;
-    this.sky = this.add.graphics();
+    this.sky = this.add.image(0, 0, TITLE_ART_KEY).setOrigin(0);
     this.paper = this.add.graphics();
     this.name = washiText(this, TITLE.name.font, TITLE.name.size, 1)
       .setColor(cssColor(WASHI_COLORS.paper))
@@ -147,10 +149,7 @@ export class TitleScene extends Phaser.Scene {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
       for (const text of this.allTexts()) text.setResolution(layout.uiZoom);
-      const { width, height } = layout.ui;
-      const ground = Math.round(height * TITLE.horizon);
-      this.sky.clear();
-      drawArena(this.sky, TITLE_ARENA, { width, height, ground });
+      this.sky.setDisplaySize(layout.ui.width, layout.ui.height);
       this.layout();
     });
     this.events.once(

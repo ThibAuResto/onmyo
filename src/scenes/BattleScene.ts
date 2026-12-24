@@ -75,14 +75,13 @@ import { actionsOf, controlNameOf } from '../input/installInput';
 import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
-import { ARENAS, arenaOf, type ArenaId } from '../../data/combat/arenas';
+import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
 import { NIGHT_STEPS } from '../../data/story';
 import { dayClockOf } from '../lighting/installDayClock';
 import { stepOf } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
-import { drawArena } from './arena';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
 import {
@@ -207,6 +206,8 @@ interface CellTexts {
   tag: Phaser.GameObjects.Text;
 }
 
+const arenaKey = (id: ArenaId): string => `arena-${id}`;
+
 /**
  * The player's team against a wild creature or a duel's team (GAME_DESIGN.md §7),
  * drawn in washi (§9.1, layout A of #134). The rules live in the pure
@@ -252,7 +253,8 @@ export class BattleScene extends Phaser.Scene {
   /** Where each creature stands, in world pixels: the middle of its sprite. */
   private homes = { foe: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
 
-  private arena!: Phaser.GameObjects.Graphics;
+  private arena!: Phaser.GameObjects.Image;
+  private shadows!: Phaser.GameObjects.Graphics;
   private arenaId: ArenaId = 'day';
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
@@ -322,6 +324,8 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
+    const place = arenaKey(this.arenaId);
+    if (!this.textures.exists(place)) this.load.image(place, ARENA_FILES[this.arenaId]);
     for (const id of [...this.teamIds, ...this.foes]) {
       const { key, url, size } = fighterArt(SPECIES[id].sheet);
       if (!this.textures.exists(key)) {
@@ -374,10 +378,18 @@ export class BattleScene extends Phaser.Scene {
     this.shownHp = { player: this.battle.player.hp, foe: this.battle.foe.hp };
 
     // The arena, in world pixels, under the world camera; placed by `place`.
-    this.arena = this.add.graphics();
+    this.arena = this.add
+      .image(0, 0, arenaKey(this.arenaId))
+      .setOrigin(0, ARENA_ART.horizon / ARENA_ART.height);
+    this.shadows = this.add.graphics();
     this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
     this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
-    const arena: Phaser.GameObjects.GameObject[] = [this.arena, this.foeSprite, this.playerSprite];
+    const arena: Phaser.GameObjects.GameObject[] = [
+      this.arena,
+      this.shadows,
+      this.foeSprite,
+      this.playerSprite,
+    ];
 
     // The rest, in interface pixels, under the interface camera.
     this.paper = this.add.graphics();
@@ -457,11 +469,8 @@ export class BattleScene extends Phaser.Scene {
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
 
-    const g = this.arena.clear();
-    const ground = snapToArt(groundTop / perWorld);
-    const arena = ARENAS[this.arenaId];
-    drawArena(g, arena, { width: BASE.width, height: BASE.height, ground });
-    g.fillStyle(arena.shadow);
+    this.arena.setY(snapToArt(groundTop / perWorld));
+    const g = this.shadows.clear().fillStyle(0x121018, 0.35);
     for (const at of [this.homes.foe, this.homes.player]) {
       g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, SHADOW_SIZE.w, SHADOW_SIZE.h);
     }
