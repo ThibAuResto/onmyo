@@ -1,5 +1,6 @@
 /** Every thing that stands on a map, and what draws it. */
 import type { PropKey } from '../../../../data/maps/props';
+import type { SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
@@ -12,7 +13,7 @@ const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, p
 /** The garden wall's pieces, by which sides go on: not props a plan names, its `W` cells call them. */
 export const WALL_MASKS = 16;
 
-export const PAINTERS: Readonly<Record<PropKey, () => Drawn>> = {
+export const PAINTERS: Readonly<Record<PropKey | SeasonalKey, () => Drawn>> = {
   cedar0: () => plain(plants.cedar(0)),
   cedar1: () => plain(plants.cedar(1)),
   cedar2: () => plain(plants.cedar(2)),
@@ -34,6 +35,18 @@ export const PAINTERS: Readonly<Record<PropKey, () => Drawn>> = {
   daisy: () => plain(plants.flowers('daisy')),
   fern: () => plain(plants.flowers('fern')),
   lilies: () => plain(plants.lilies()),
+  cherryRust: () => plain(plants.sakura(false, 'autumn')),
+  oldCherryRust: () => plain(plants.sakura(true, 'autumn')),
+  ginkgo: () => plain(plants.ginkgo()),
+  larch: () => plain(plants.cedar(1, 'larch')),
+  youngLarch: () => plain(plants.cedar(4, 'larch')),
+  bushBronze: () => plain(plants.bush('bronze')),
+  bushRed: () => plain(plants.bush('red')),
+  susuki0: () => plain(plants.reeds(1, 'susuki')),
+  susuki1: () => plain(plants.reeds(2, 'susuki')),
+  fernBronze: () => plain(plants.flowers('bronzeFern')),
+  mum: () => plain(plants.flowers('mum')),
+  liliesFaded: () => plain(plants.lilies(true)),
   pebble: () => plain(stones.rock('small')),
   rock: () => plain(stones.rock('middle')),
   cliff: () => plain(stones.rock('large')),

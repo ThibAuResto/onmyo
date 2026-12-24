@@ -4,19 +4,44 @@
  */
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { TILE } from '../../scale';
+import type { Season } from '../../../../data/seasons';
 import type { Scenery, Terrain } from '../../world/scenery';
 import { hash, noise } from '../noise';
 import { createBitmap, parseHex, type Bitmap, type Rgb } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
 
 const c = parseHex;
-const MEADOW = ramp(...P.meadow);
+/** What grows on the ground, a season each. */
+interface Turf {
+  readonly meadow: Ramp;
+  readonly moss: Ramp;
+  readonly floor: Ramp;
+}
+const TURFS: Readonly<Record<Season, Turf>> = {
+  spring: {
+    meadow: ramp(...P.meadow),
+    moss: ramp(P.green[1], P.meadow[0], P.meadow[1]),
+    floor: ramp(P.cedar[1], P.cedar[2], P.green[1], P.meadow[0]),
+  },
+  autumn: {
+    meadow: ramp(...P.straw),
+    moss: ramp(P.tea[1], P.straw[0], P.straw[1]),
+    floor: ramp(P.hairCopper[0], P.wood[0], P.hairCopper[1], P.tea[1]),
+  },
+};
+/** The leaves each tree drops round its foot. */
+const LITTER: Readonly<Partial<Record<string, readonly string[]>>> = {
+  cherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
+  oldCherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
+  ginkgo: [P.ginkgo[2], P.ginkgo[3], P.ginkgo[4]],
+  larch: [P.ginkgo[1], P.ginkgo[2]],
+  youngLarch: [P.ginkgo[1], P.ginkgo[2]],
+  maple: [P.autumn[1], P.autumn[2], P.autumn[3]],
+};
 const EARTH = ramp(...P.earth);
 const PAVING = ramp(...P.paving);
 const SEA = ramp(...P.sea);
 const GRAVEL = ramp(P.stone[3], P.hairSilver[2], P.washi[0]);
-const MOSS = ramp(P.green[1], P.meadow[0], P.meadow[1]);
-const FLOOR = ramp(P.cedar[1], P.cedar[2], P.green[1], P.meadow[0]);
 const WOOD = ramp(...P.wood);
 
 const at = (colors: Ramp, i: number): Rgb =>
@@ -73,14 +98,15 @@ function slab(
   };
 }
 
-export function grass(x: number, y: number): Rgb {
+export function grass(x: number, y: number, season: Season = 'spring'): Rgb {
+  const { meadow } = TURFS[season];
   // Broad patches of light and shade, then blades: short strokes that lean the same way.
   const patch = noise(x, y, 46, 1) * 0.65 + noise(x, y, 17, 2) * 0.35;
   const base = patch < 0.4 ? 1 : 2;
   const blade = hash(Math.floor((x + Math.floor(y / 3)) / 2), Math.floor(y / 4), 4);
-  if (blade > 0.93) return at(MEADOW, base + 1);
-  if (blade < 0.075) return at(MEADOW, base - 1);
-  return at(MEADOW, base);
+  if (blade > 0.93) return at(meadow, base + 1);
+  if (blade < 0.075) return at(meadow, base - 1);
+  return at(meadow, base);
 }
 
 function earth(x: number, y: number): Rgb {
@@ -173,24 +199,25 @@ function gravel(x: number, y: number): Rgb {
         : at(GRAVEL, 1);
 }
 
-function surface(kind: Terrain, x: number, y: number): Rgb {
+function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
+  const turf = TURFS[season];
   switch (kind) {
     case 'grass':
     case 'tallGrass':
     case 'wall':
-      return grass(x, y);
+      return grass(x, y, season);
     case 'forest':
     case 'bamboo': {
       const n = noise(x, y, 11, 21) * 0.6 + hash(x >> 1, y >> 1, 22) * 0.4;
-      return hash(x >> 2, y, 23) > 0.985 ? c(P.wood[1]) : at(FLOOR, n * 4);
+      return hash(x >> 2, y, 23) > 0.985 ? c(P.wood[1]) : at(turf.floor, n * 4);
     }
     case 'moss':
-      return at(MOSS, (noise(x, y, 8, 24) * 0.7 + hash(x >> 1, y >> 1, 25) * 0.3) * 3);
+      return at(turf.moss, (noise(x, y, 8, 24) * 0.7 + hash(x >> 1, y >> 1, 25) * 0.3) * 3);
     case 'earth':
       return earth(x, y);
     case 'paving': {
       const stone = slab(x, y);
-      if (stone.joint) return hash(x >> 2, y >> 2, 26) > 0.72 ? c(P.meadow[0]) : at(PAVING, 0);
+      if (stone.joint) return hash(x >> 2, y >> 2, 26) > 0.72 ? at(turf.meadow, 0) : at(PAVING, 0);
       if (stone.lit) return at(PAVING, 3);
       return hash(x >> 1, y, 27) > 0.965
         ? at(PAVING, 1)
@@ -241,7 +268,7 @@ function shaded([r, g, b]: Rgb, k: number): Rgb {
   return [Math.round(r + (nr - r) * k), Math.round(g + (ng - g) * k), Math.round(b + (nb - b) * k)];
 }
 
-export function groundImage(scenery: Scenery): Bitmap {
+export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap {
   const width = scenery.width * TILE;
   const height = scenery.height * TILE;
   const kinds: Terrain[] = new Array<Terrain>(width * height);
@@ -267,13 +294,13 @@ export function groundImage(scenery: Scenery): Bitmap {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const kind = kindAt(x, y);
-      let color = surface(kind, x, y);
+      let color = surface(kind, x, y, season);
       const turf = TURF.has(kind);
       if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall') {
         // Blades lean over what they edge, and throw a line of shadow on it.
         const blade = 1 + Math.floor(hash(x >> 1, 0, 44) * 4);
         if (TURF.has(kindAt(x, y - blade)) || TURF.has(kindAt(x, y + (blade >> 1))))
-          color = at(MEADOW, hash(x, y, 45) > 0.6 ? 1 : 0);
+          color = at(TURFS[season].meadow, hash(x, y, 45) > 0.6 ? 1 : 0);
         else if (TURF.has(kindAt(x, y - blade - 3)) || TURF.has(kindAt(x - 3, y)))
           color = shaded(color, 0.22);
       }
@@ -308,6 +335,7 @@ export function groundImage(scenery: Scenery): Bitmap {
       image.data.set([...color, 255], (y * width + x) * 4);
     }
   }
+  if (season === 'autumn') fallenLeaves(image, scenery, kindAt);
   castShadows(image, scenery);
   return image;
 }
@@ -363,12 +391,62 @@ function indoors(
   return kindAt(x - 4, y) === 'void' ? shaded(color, 0.25) : color;
 }
 
+/** Leaves on the ground: thick round the foot of the trees that drop them, a few blown further. */
+function fallenLeaves(
+  image: Bitmap,
+  scenery: Scenery,
+  kindAt: (x: number, y: number) => Terrain,
+): void {
+  const drop = (x: number, y: number, color: string, roll: number): void => {
+    if (x < 1 || y < 1 || x >= image.width - 2 || y >= image.height - 1) return;
+    const kind = kindAt(x, y);
+    if (kind === 'sea' || kind === 'quayWall' || kind === 'wall') return;
+    const dots =
+      roll < 0.4
+        ? ([
+            [0, 0],
+            [1, 0],
+          ] as const)
+        : roll < 0.8
+          ? ([
+              [0, 0],
+              [1, 0],
+              [1, -1],
+            ] as const)
+          : ([[0, 0]] as const);
+    for (const [dx, dy] of dots)
+      image.data.set([...c(color), 255], ((y + dy) * image.width + x + dx) * 4);
+  };
+  for (const p of scenery.placed) {
+    const colors = LITTER[p.frame];
+    if (colors === undefined) continue;
+    const [cx, foot] = [p.x + p.width / 2, p.y + p.height - 6];
+    const count = Math.round(p.width * 1.5);
+    for (let i = 0; i < count; i++) {
+      const angle = hash(i, foot, cx) * Math.PI * 2;
+      const far = Math.sqrt(hash(i, foot + 1, cx)) * p.width * (i % 7 === 0 ? 1.1 : 0.62);
+      drop(
+        Math.round(cx + Math.cos(angle) * far),
+        Math.round(foot + Math.sin(angle) * far * 0.55),
+        colors[i % colors.length] ?? P.autumn[3],
+        hash(i, foot + 2, cx),
+      );
+    }
+  }
+}
+
 /** What stands throws a soft shadow at its foot, away from the light. */
 function castShadows(image: Bitmap, scenery: Scenery): void {
   const { width, height, data } = image;
   const dark = new Uint8Array(width * height);
   for (const p of scenery.placed) {
-    if (p.depth === 0 || p.frame.startsWith('reeds') || p.frame === 'boat') continue;
+    if (
+      p.depth === 0 ||
+      p.frame.startsWith('reeds') ||
+      p.frame.startsWith('susuki') ||
+      p.frame === 'boat'
+    )
+      continue;
     const foot = p.y + p.height;
     const wide = Math.min(p.width * 0.42, p.width > 130 ? p.width * 0.41 : 40);
     if (

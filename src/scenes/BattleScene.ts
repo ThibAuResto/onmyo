@@ -78,6 +78,7 @@ import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
 import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
 import { NIGHT_STEPS } from '../../data/story';
+import { seasonOf } from '../../data/seasons';
 import { dayClockOf } from '../lighting/installDayClock';
 import { stepOf } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
@@ -318,7 +319,13 @@ export class BattleScene extends Phaser.Scene {
     ];
     const step = stepOf(progress);
     const night = step !== null && NIGHT_STEPS.has(step);
-    this.arenaId = arenaOf(data.kind, data.zone, night, dayClockOf(this).hour);
+    this.arenaId = arenaOf(
+      data.kind,
+      data.zone,
+      night,
+      dayClockOf(this).hour,
+      seasonOf(progressOf(this).year),
+    );
     this.fading = true;
     this.casting = null;
     this.earlyConfirm = false;

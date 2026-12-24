@@ -1,13 +1,16 @@
 /**
  * Draws what stands on the maps, and the ground of each zone (#235):
  * public/assets/gen/scenery.png with data/maps/scenery.json (where each drawing
- * is in it; `<key>-lit` is what shines in it at night), and public/assets/gen/ground-<zone>.png.
+ * is in it; `<key>-lit` is what shines in it at night), and public/assets/gen/ground-<zone>.png,
+ * with one more for each season that changes it (data/seasons.ts).
  * Usage: bun run scenery:gen
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { LANTERN_DEFAULTS, WINDOW_GLOW, WINDOW_HALO } from '../data/lighting';
 import { PLANS } from '../data/maps/plans';
+import type { ZoneKey } from '../data/maps/zones';
+import { groundOf, SEASON_ZONES, type Season } from '../data/seasons';
 import { createBitmap, type Bitmap } from '../src/core/art/pixels';
 import { groundImage } from '../src/core/art/scenery/ground';
 import { PAINTERS, WALL_MASKS } from '../src/core/art/scenery/index';
@@ -93,10 +96,12 @@ export function sceneryFiles(): ReadonlyMap<string, Buffer> {
     [`${GEN}/scenery.png`, encodePng(image)],
     ['data/maps/scenery.json', Buffer.from(`${JSON.stringify(frames)}\n`)],
   ]);
-  for (const [zone, plan] of Object.entries(PLANS)) {
-    const ground = groundImage(layOut(plan, frames, LANTERN_DEFAULTS));
-    files.set(`${GEN}/ground-${zone}.png`, encodePng(ground));
-  }
+  const draw = (zone: ZoneKey, season: Season): void => {
+    const ground = groundImage(layOut(PLANS[zone], frames, LANTERN_DEFAULTS, season), season);
+    files.set(`${GEN}/${groundOf(zone, season)}.png`, encodePng(ground));
+  };
+  for (const zone of Object.keys(PLANS) as ZoneKey[]) draw(zone, 'spring');
+  for (const zone of SEASON_ZONES) draw(zone, 'autumn');
   return files;
 }
 
