@@ -44,13 +44,15 @@ const DAMAGED = cssColor(WASHI_COLORS.damaged);
 
 /**
  * The actions that ask first: a first confirm asks, a second one acts.
- * `leave` is another slot picked from a locked one: this game was never saved (#63).
+ * `leave` is another slot picked from a locked one: this game was never saved
+ * (#63). `take` is the slot played, taken back from another tab (#162).
  */
-type Risky = 'import' | 'leave';
+type Risky = 'import' | 'leave' | 'take';
 /** Each one's question: the message line marks it with a diamond. */
 const QUESTIONS: Readonly<Record<Risky, string>> = {
   import: 'save.importConfirm',
   leave: 'save.leaveConfirm',
+  take: 'save.takeConfirm',
 };
 const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
 /** A slot that cannot be read says why: damaged, or from a newer game (#63). */
@@ -256,9 +258,10 @@ export class SaveMenuScene extends Phaser.Scene {
       case 'slot': {
         // Any move takes the question back: the second confirm is on the same slot.
         const { slot, locked } = this.auto.saves;
-        const picked = pickSlot(entry.slot, slot, locked !== null, this.armed === 'leave');
+        const question = entry.slot === slot ? 'take' : 'leave';
+        const picked = pickSlot(entry.slot, slot, locked, this.armed === question);
         if (picked === 'here') this.show('save.here');
-        else if (picked === 'ask') this.ask('leave');
+        else if (picked === 'ask') this.ask(question);
         else {
           this.armed = null;
           this.run(() => this.switchTo(entry.slot));
@@ -334,8 +337,9 @@ export class SaveMenuScene extends Phaser.Scene {
     if ((await this.auto.save()) === 'failed') throw new Error('Save failed: nothing exported');
     const save = this.auto.current();
     const day = save.savedAt.slice(0, 10);
-    // From a locked slot, the file holds the game played, not the unreadable one kept there.
-    const from = this.auto.saves.locked === null ? `slot${this.auto.saves.slot}` : 'new-game';
+    // From an unreadable slot, the file holds the game played, not the one kept there.
+    const { slot, locked } = this.auto.saves;
+    const from = locked === null || locked === 'taken' ? `slot${slot}` : 'new-game';
     downloadText(`onmyo-${from}-${day}.json`, toFileText(save));
     this.show('save.exported');
   }

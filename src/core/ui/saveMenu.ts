@@ -1,5 +1,5 @@
 import { isCompact, PANEL, saveStyle } from '../../../data/ui/washi';
-import { SLOTS, type Slot } from '../save/Saves';
+import { SLOTS, type Slot, type SlotLock } from '../save/Saves';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
@@ -154,10 +154,16 @@ function line(panel: UiRect, y: number): UiRect {
 export type SlotPick = 'here' | 'ask' | 'switch';
 
 /**
- * A confirm on `slot`. Leaving a locked slot drops a game that was never
+ * A confirm on `slot`. Taken by another tab, the slot played can be picked to
+ * take it back (#162). Leaving a locked slot drops a game that was never
  * saved (#63): the first confirm asks, the second one (`asked`) switches.
  */
-export function pickSlot(slot: Slot, current: Slot, locked: boolean, asked: boolean): SlotPick {
-  if (slot === current) return 'here';
-  return locked && !asked ? 'ask' : 'switch';
+export function pickSlot(
+  slot: Slot,
+  current: Slot,
+  lock: SlotLock | null,
+  asked: boolean,
+): SlotPick {
+  if (slot === current && lock !== 'taken') return 'here';
+  return lock !== null && !asked ? 'ask' : 'switch';
 }

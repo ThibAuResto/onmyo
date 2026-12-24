@@ -513,6 +513,7 @@
     "volatile": "Saving is blocked: lost on reload.",
     "lockedDamaged": "Unreadable slot: nothing is saved.",
     "lockedNewer": "Game from a newer version: nothing is saved.",
+    "lockedTaken": "Open in another tab: nothing more is saved here.",
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
@@ -522,6 +523,7 @@
     "undo": "Undo ({{seconds}})",
     "restored": "Slot {{n}} is back.",
     "undoFailed": "Could not undo: try again.",
+    "takeConfirm": "Take this game back here? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?",
     "detail": "{{name}}: {{creatures}}"
   },

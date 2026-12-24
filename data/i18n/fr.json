@@ -513,6 +513,7 @@
     "volatile": "Sauvegarde bloquée : perdue au rechargement.",
     "lockedDamaged": "Emplacement illisible : rien n'est sauvegardé.",
     "lockedNewer": "Partie d'un jeu plus récent : rien n'est sauvegardé.",
+    "lockedTaken": "Ouverte dans un autre onglet : plus rien n'est sauvegardé ici.",
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
@@ -522,6 +523,7 @@
     "undo": "Annuler ({{seconds}})",
     "restored": "Emplacement {{n}} rétabli.",
     "undoFailed": "Échec de l'annulation : réessaie.",
+    "takeConfirm": "Reprendre cette partie ici ? Valide encore.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?",
     "detail": "{{name}} : {{creatures}}"
   },
