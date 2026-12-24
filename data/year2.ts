@@ -1,0 +1,229 @@
+/**
+ * Year 2 of the story (docs/year-2.md), on the engine of data/story.ts, which
+ * adds these lists to its own. As far as it is made: the last step says the
+ * rest is coming. Texts are provisional.
+ */
+import type {
+  CastDef,
+  CompanionDef,
+  DecorDef,
+  Exchange,
+  LineDef,
+  SceneDef,
+  SpotDef,
+  StoryState,
+  StepId,
+  Sought,
+  TimeSkip,
+} from './story';
+import type { StepDef } from '../src/core/story/steps';
+
+/** Moments no other part of the save tells. */
+export const YEAR_2_BEATS = [
+  /** Off the boat with Mio, who asked her three questions. */
+  'y2MetMio',
+  /** Ren put off the duel he had promised. */
+  'y2RenQuay',
+  /** Mio went up with the new students. */
+  'y2MioGuided',
+  'y2Back',
+  'y2SeenNao',
+  'y2SeenYuki',
+  'y2SeenTomo',
+  /** Mio came into the dormitory: the player's house. */
+  'y2MioJoined',
+  /** Slept the first night. */
+  'y2Settled',
+] as const;
+
+const FRIENDS = ['y2SeenNao', 'y2SeenYuki', 'y2SeenTomo'] as const;
+
+export const YEAR_2 = [
+  { id: 'y2Quay', done: (s) => s.has('y2MetMio') },
+  { id: 'y2Escort', done: (s) => s.has('y2MioGuided') },
+  { id: 'y2Reunion', done: (s) => FRIENDS.every((beat) => s.has(beat)) },
+  { id: 'y2FirstNight', done: (s) => s.has('y2Settled') },
+  { id: 'y2Soon', done: () => false },
+] as const satisfies readonly StepDef<string, StoryState>[];
+
+/** Every step of the year: what stays so until the next one. */
+const ALL: readonly StepId[] = YEAR_2.map((step) => step.id);
+
+export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
+  y2Reunion: { beats: FRIENDS },
+};
+
+/** Before the creatures leave: those of the garden sleep badly (docs/year-2.md). */
+export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
+  'y2Reunion',
+  'y2FirstNight',
+  'y2Soon',
+]);
+
+export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
+  { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
+];
+
+export const YEAR_2_DECOR: readonly DecorDef[] = [
+  { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+];
+
+export const YEAR_2_CAST: readonly CastDef[] = [
+  {
+    zone: 'port',
+    npc: 'mio',
+    point: 'mio-pier',
+    steps: ['y2Quay'],
+    sheet: 'mio',
+    facing: 'left',
+    dialogue: 'y2MioEscort',
+  },
+  {
+    zone: 'port',
+    npc: 'rival',
+    point: 'quay-rival',
+    steps: ['y2Quay', 'y2Escort'],
+    until: 'y2RenQuay',
+    sheet: 'ren',
+    facing: 'left',
+    dialogue: 'y2RenQuay',
+  },
+  {
+    zone: 'hall',
+    npc: 'yuki',
+    point: 'yuki-screen',
+    steps: ['y2Reunion', 'y2FirstNight'],
+    sheet: 'yuki',
+    facing: 'right',
+    dialogue: 'y2Yuki',
+  },
+  {
+    zone: 'house',
+    npc: 'mio',
+    point: 'house-mio',
+    steps: ['y2FirstNight'],
+    after: 'y2MioJoined',
+    sheet: 'mio',
+    facing: 'left',
+    dialogue: 'y2MioHouse',
+  },
+  {
+    zone: 'hall',
+    npc: 'mio',
+    point: 'hall-mio',
+    steps: ['y2Soon'],
+    sheet: 'mio',
+    facing: 'up',
+    dialogue: 'y2Mio',
+  },
+];
+
+export const YEAR_2_LINES: readonly LineDef[] = [
+  {
+    zone: 'house',
+    npc: 'nao',
+    steps: ['y2Reunion'],
+    until: 'y2SeenNao',
+    beat: 'y2SeenNao',
+    dialogue: 'y2NaoBack',
+  },
+  {
+    zone: 'hall',
+    npc: 'yuki',
+    steps: ['y2Reunion'],
+    until: 'y2SeenYuki',
+    beat: 'y2SeenYuki',
+    dialogue: 'y2YukiBack',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'keeper',
+    steps: ['y2Reunion'],
+    until: 'y2SeenTomo',
+    beat: 'y2SeenTomo',
+    dialogue: 'y2TomoBack',
+  },
+  ...(
+    [
+      ['outdoor', 'sensei', 'y2Sensei'],
+      ['outdoor', 'rival', 'y2Ren'],
+      ['outdoor', 'keeper', 'y2Tomo'],
+      ['house', 'nao', 'y2Nao'],
+      ['house', 'caretaker', 'y2Caretaker'],
+      ['hall', 'ume', 'y2Ume'],
+      ['hall', 'sora', 'y2Sora'],
+      ['classroom', 'kiku', 'y2Kiku'],
+      ['classroom', 'yuki', 'y2Yuki'],
+      ['shrine', 'priest', 'y2Priest'],
+    ] as const
+  ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue })),
+];
+
+/** What Mio asks on the pier: no answer is wrong, none is kept. */
+const MIO_ON_THE_PIER: readonly Exchange[] = [
+  {
+    ask: 'y2MioLost',
+    replies: [{ say: 'y2MioLost1' }, { say: 'y2MioLost2' }, { say: 'y2MioLost3' }],
+  },
+  {
+    ask: 'y2MioGuardians',
+    replies: [{ say: 'y2MioGuardians1' }, { say: 'y2MioGuardians2' }, { say: 'y2MioGuardians3' }],
+  },
+  {
+    ask: 'y2MioLeave',
+    replies: [{ say: 'y2MioLeave1' }, { say: 'y2MioLeave2' }, { say: 'y2MioLeave3' }],
+  },
+];
+
+export const YEAR_2_SCENES: readonly SceneDef[] = [
+  {
+    zone: 'port',
+    steps: ['y2Quay'],
+    beat: 'y2MetMio',
+    dialogue: 'y2Landed',
+    chat: MIO_ON_THE_PIER,
+  },
+  {
+    zone: 'port',
+    steps: ['y2Escort'],
+    beat: 'y2RenQuay',
+    dialogue: 'y2RenQuay',
+    area: 'quay',
+    leaves: { npc: 'rival', by: ['way-out'], speed: 6 },
+    then: 'y2MioRen',
+  },
+  {
+    zone: 'port',
+    steps: ['y2Escort'],
+    beat: 'y2MioGuided',
+    dialogue: 'y2Lanterns',
+    area: 'lanterns',
+    leaves: { npc: 'mio', by: ['way-out'], speed: 5 },
+  },
+  { zone: 'outdoor', steps: ['y2Reunion'], beat: 'y2Back', dialogue: 'y2Back' },
+  {
+    zone: 'house',
+    steps: ['y2FirstNight'],
+    beat: 'y2MioJoined',
+    dialogue: 'y2MioHouse',
+    enters: { npc: 'mio', by: ['house-in', 'house-step', 'house-mio'], speed: 4 },
+  },
+];
+
+export const YEAR_2_SKIPS = {
+  y2FirstNight: { lines: ['story.skip.dawn'], hour: 8 },
+} as const satisfies Record<string, TimeSkip>;
+
+export const YEAR_2_SPOTS: readonly SpotDef[] = [
+  {
+    zone: 'house',
+    area: 'bed',
+    prompt: 'prompt.sleep',
+    steps: ['y2FirstNight'],
+    dialogue: 'y2BedFirst',
+    beat: 'y2Settled',
+    skip: 'y2FirstNight',
+  },
+  { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y2Door' },
+  { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
+];

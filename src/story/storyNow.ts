@@ -8,6 +8,8 @@ import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
   CAST,
+  COMPANIONS,
+  DECOR,
   LINES,
   SCENES,
   SOUGHT,
@@ -16,6 +18,8 @@ import {
   YEARS,
   type BeatId,
   type CastDef,
+  type CompanionDef,
+  type LineDef,
   type StoryDuel,
   type SpotDef,
   type StepId,
@@ -89,7 +93,11 @@ export function castIn(
       ),
   );
   const cast = CAST.filter(
-    (c) => c.zone === zone && isCast(c, step) && (c.until === undefined || !progress.has(c.until)),
+    (c) =>
+      c.zone === zone &&
+      isCast(c, step) &&
+      (c.after === undefined || progress.has(c.after)) &&
+      (c.until === undefined || !progress.has(c.until)),
   ).map((c): StoryNpc => {
     const place = places.get(c.point);
     if (place === undefined) throw new Error(`Zone "${zone}" has no story point "${c.point}"`);
@@ -105,16 +113,37 @@ export function tintOf(name: string): number | null {
   return CAST.find((c) => c.npc === name)?.tint ?? null;
 }
 
+/** What is laid out in the zone during the step, on top of its plan. */
+export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
+  const step = stepOf(progress);
+  return DECOR.filter((d) => d.zone === zone && step !== null && d.steps.includes(step)).flatMap(
+    (d) => d.props,
+  );
+}
+
+/** Who walks with the player during the step, or null. */
+export function companionOf(progress: Progress): CompanionDef | null {
+  return during(COMPANIONS, stepOf(progress));
+}
+
 /** What someone says during the step whatever else they do, or null. */
 export function lineOf(zone: ZoneKey, npc: string, progress: Progress): DialogueId | null {
+  const telling = tellingOf(zone, npc, progress);
+  return telling === null ? null : toldNow(telling.dialogue, progress);
+}
+
+/** The same, with what they ask next and what is kept of it. */
+export function tellingOf(
+  zone: ZoneKey,
+  npc: string,
+  progress: Progress,
+): Pick<LineDef, 'dialogue' | 'chat' | 'beat'> | null {
   const step = stepOf(progress);
   const here = (entry: { zone: ZoneKey; npc: string; until?: BeatId }): boolean =>
     entry.zone === zone &&
     entry.npc === npc &&
     (entry.until === undefined || !progress.has(entry.until));
-  const told =
-    during(LINES.filter(here), step)?.dialogue ?? during(CAST.filter(here), step)?.dialogue;
-  return told === undefined ? null : toldNow(told, progress);
+  return during(LINES.filter(here), step) ?? during(CAST.filter(here), step);
 }
 
 /** The spots of the zone during the step that were not read yet, with where each is. */

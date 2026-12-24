@@ -19,6 +19,7 @@ type HairStyle =
   | 'tuft'
   | 'swept'
   | 'crown'
+  | 'braids'
   | 'bald';
 
 export type Extra =
@@ -33,7 +34,8 @@ export type Extra =
   | 'keys'
   | 'hairpin'
   | 'brush'
-  | 'prayerBeads';
+  | 'prayerBeads'
+  | 'bundle';
 
 export interface PersonLook {
   /** Adults are a head taller, in a long robe; students wear a coat over wide trousers. */
@@ -70,6 +72,7 @@ const STONE: Hexes = P.stone;
 const PLUM: Hexes = P.plum;
 const ROSE: Hexes = P.rose;
 const TEA: Hexes = P.tea;
+const PERSIMMON: Hexes = [P.autumn[0], P.autumn[1], P.autumn[2], P.autumn[3]];
 
 /** Everyone but the player. Keys are the sheets' names (data/characters.ts). */
 export const PEOPLE = {
@@ -115,6 +118,18 @@ export const PEOPLE = {
     inner: WHITE,
     sash: GOLD,
     trousers: STONE,
+  },
+  /** Mio, new in year 2 (docs/year-2.md): braids, and a bundle too big for her. */
+  mio: {
+    build: 'student',
+    skin: P.skinPale,
+    eyes: P.green[1],
+    hair: { style: 'braids', colors: BROWN_HAIR },
+    coat: PERSIMMON,
+    inner: WHITE,
+    sash: MOSS,
+    trousers: TEA,
+    extras: ['bundle'],
   },
   /** The student of the ceremony's third act. */
   student: {

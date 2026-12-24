@@ -9,6 +9,18 @@ import type { ZoneKey } from './maps/zones';
 import type { Direction } from '../src/core/movement/Walker';
 import type { StoryEnding } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
+import {
+  YEAR_2,
+  YEAR_2_BEATS,
+  YEAR_2_CAST,
+  YEAR_2_COMPANIONS,
+  YEAR_2_DECOR,
+  YEAR_2_LINES,
+  YEAR_2_SCENES,
+  YEAR_2_SKIPS,
+  YEAR_2_SOUGHT,
+  YEAR_2_SPOTS,
+} from './year2';
 
 /**
  * The story, year by year: year 1 here (docs/story.md), then the next ones
@@ -48,6 +60,7 @@ const BEATS = [
   'partyNao',
   /** The moon veiled itself: the shiki was called. */
   'veiled',
+  ...YEAR_2_BEATS,
 ] as const;
 
 export type BeatId = (typeof BEATS)[number];
@@ -103,12 +116,6 @@ export const YEAR_1 = [
   { id: 'call', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
-/** Year 2 (docs/year-2.md), as far as it is made: its last step says the rest is coming. */
-export const YEAR_2 = [{ id: 'y2Soon', done: () => false }] as const satisfies readonly StepDef<
-  string,
-  StoryState
->[];
-
 /** A step of any year: no two years share a name, so what follows needs no year. */
 export type StepId = (typeof YEAR_1 | typeof YEAR_2)[number]['id'];
 
@@ -119,11 +126,15 @@ export const YEARS: Readonly<Partial<Record<number, readonly StepDef<StepId, Sto
 };
 
 /** What a step has the player look for, counted by its objective, and what is said once all is found. */
-export const SOUGHT: Readonly<
-  Partial<Record<StepId, { readonly beats: readonly BeatId[]; readonly done?: DialogueId }>>
-> = {
+export interface Sought {
+  readonly beats: readonly BeatId[];
+  readonly done?: DialogueId;
+}
+
+export const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   investigate: { beats: CLUES, done: 'cluesDone' },
   party: { beats: PARTY_BEATS },
+  ...YEAR_2_SOUGHT,
 };
 
 /** The steps played at night whatever the clock says, by lantern: outdoors only. */
@@ -162,6 +173,18 @@ export const PARTY = {
   props: Plan['props'];
 };
 
+/** What stands in a zone during some steps, on top of its plan. */
+export interface DecorDef {
+  readonly zone: ZoneKey;
+  readonly steps: readonly StepId[];
+  readonly props: Plan['props'];
+}
+
+export const DECOR: readonly DecorDef[] = [
+  { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
+  ...YEAR_2_DECOR,
+];
+
 /** The lantern the player carries on those nights: a plain object, not a spell. */
 export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as const;
 
@@ -169,6 +192,23 @@ export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as 
 export type Told = DialogueId | Readonly<Record<StoryEnding, DialogueId>>;
 
 const REN_AFTER: Told = { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' };
+
+/** A question in the middle of a talk, and what is said to each of its answers, in their order. */
+export interface Exchange {
+  readonly ask: DialogueId;
+  readonly replies: readonly { readonly say: DialogueId; readonly beat?: BeatId }[];
+}
+
+/** Someone who walks behind the shiki during some steps, from zone to zone. */
+export interface CompanionDef {
+  readonly npc: string;
+  readonly sheet: SheetKey;
+  readonly steps: readonly StepId[];
+  /** Said when the player turns to them. */
+  readonly dialogue: Told;
+}
+
+export const COMPANIONS: readonly CompanionDef[] = YEAR_2_COMPANIONS;
 
 /** Someone who stands elsewhere than usual, or only then: at a point of the zone's `story` layer. */
 export interface CastDef {
@@ -178,11 +218,15 @@ export interface CastDef {
   readonly steps: readonly StepId[];
   readonly sheet: SheetKey;
   readonly tint?: number;
+  /** Only there once this is past. */
+  readonly after?: BeatId;
   readonly until?: BeatId;
   /** Past `until`, they are back at their usual place, not gone. */
   readonly backAfter?: true;
   readonly facing: Direction;
   readonly dialogue: Told;
+  /** Kept once they have said it. */
+  readonly beat?: BeatId;
 }
 
 /**
@@ -258,7 +302,7 @@ export const CAST: readonly CastDef[] = [
       ['ume', 'ume', 'left', 'umeParty'],
       ['kiku', 'kiku', 'up', 'kikuParty'],
     ] as const
-  ).map(([npc, sheet, facing, dialogue]) => ({
+  ).map(([npc, sheet, facing, dialogue]): CastDef => ({
     zone: PARTY.zone,
     npc,
     point: `party-${npc}`,
@@ -266,7 +310,10 @@ export const CAST: readonly CastDef[] = [
     sheet,
     facing,
     dialogue,
+    // The three to see before the moon veils itself.
+    ...(npc in PARTY_FRIENDS ? { beat: PARTY_FRIENDS[npc as keyof typeof PARTY_FRIENDS] } : {}),
   })),
+  ...YEAR_2_CAST,
 ];
 
 /** Who else has left their usual place meanwhile. */
@@ -276,12 +323,20 @@ export const ABSENT: readonly { zone: ZoneKey; npc: string; steps: readonly Step
 ];
 
 /** What someone says during a step, instead of anything else they do. */
-export const LINES: readonly {
-  zone: ZoneKey;
-  npc: string;
-  steps: readonly StepId[];
-  dialogue: Told;
-}[] = [
+export interface LineDef {
+  readonly zone: ZoneKey;
+  readonly npc: string;
+  readonly steps: readonly StepId[];
+  /** Said until this is past; then the next entry that holds. */
+  readonly until?: BeatId;
+  readonly dialogue: Told;
+  /** What they ask once it is said. */
+  readonly chat?: readonly Exchange[];
+  /** Kept once they have said it. */
+  readonly beat?: BeatId;
+}
+
+export const LINES: readonly LineDef[] = [
   {
     zone: 'outdoor',
     npc: 'rival',
@@ -328,9 +383,6 @@ export const LINES: readonly {
     steps: NIGHTS,
     dialogue: 'keeperNight',
   },
-  // Year 2, until its own lines come (#293).
-  { zone: 'outdoor', npc: 'sensei', steps: ['y2Soon'], dialogue: 'firstLessonDone' },
-  { zone: 'outdoor', npc: 'rival', steps: ['y2Soon'], dialogue: 'rivalDone' },
   // The party; once the moon is veiled, the friends feel it and the others look up.
   {
     zone: 'outdoor',
@@ -349,23 +401,39 @@ export const LINES: readonly {
     steps: ['call'] as const,
     dialogue: 'partyHushed' as const,
   })),
+  ...YEAR_2_LINES,
 ];
 
 /**
  * Said by itself, once, during a step: as the player comes into the zone, or,
  * with an area of the `story` layer, as they step on it.
  */
-export const SCENES: readonly {
-  zone: ZoneKey;
-  steps: readonly StepId[];
-  beat: BeatId;
-  dialogue: Told;
-  area?: string;
+export interface SceneDef {
+  readonly zone: ZoneKey;
+  readonly steps: readonly StepId[];
+  readonly beat: BeatId;
+  readonly dialogue: Told;
+  readonly area?: string;
   /** First, the moon veils itself and the lanterns falter. */
-  veil?: true;
-  /** Who walks off once it is said, through which points, in tiles per second. */
-  leaves?: { npc: string; by: readonly string[]; speed: number };
-}[] = [
+  readonly veil?: true;
+  /** Who walks in first, from the first of these points to the last, where the cast has them. */
+  readonly enters?: Walk;
+  /** Asked once the dialogue is said. */
+  readonly chat?: readonly Exchange[];
+  /** Who walks off once it is said, through which points. */
+  readonly leaves?: Walk;
+  /** Said last, once they are gone. */
+  readonly then?: DialogueId;
+}
+
+/** Someone's way through points of the `story` layer, in tiles per second. */
+export interface Walk {
+  readonly npc: string;
+  readonly by: readonly string[];
+  readonly speed: number;
+}
+
+export const SCENES: readonly SceneDef[] = [
   { zone: 'port', steps: ['arrival'], beat: 'landed', dialogue: 'landed' },
   {
     zone: 'port',
@@ -388,6 +456,7 @@ export const SCENES: readonly {
   },
   { zone: 'outdoor', steps: ['party'], beat: 'partyOpened', dialogue: 'yearOneParty' },
   { zone: 'outdoor', steps: ['call'], beat: 'veiled', dialogue: 'yearOneCall', veil: true },
+  ...YEAR_2_SCENES,
 ];
 
 /** Time going by on black: what is read, then where and when the player is back. */
@@ -410,6 +479,7 @@ export const SKIPS = {
     hour: PARTY.hours.party,
     to: { zone: PARTY.zone, spawn: 'player' },
   },
+  ...YEAR_2_SKIPS,
 } as const satisfies Record<string, TimeSkip>;
 
 /** Where a skip ends unless it says otherwise: in the dormitory, by the player's bed. */
@@ -445,6 +515,7 @@ export interface SpotDef {
 export const TYPES_TEACHING: DialogueId = 'kiku';
 
 export const SPOTS: readonly SpotDef[] = [
+  ...YEAR_2_SPOTS,
   {
     zone: 'house',
     area: 'bed',

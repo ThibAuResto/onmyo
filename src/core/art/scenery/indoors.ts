@@ -1,7 +1,7 @@
 /** What stands in the houses of the academy, drawn in code (#236). Feet at the bottom of each image. */
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { both, Figure, limb, not, oval, poly, type Shape } from '../figure';
-import { hash } from '../noise';
+import { hash, noise } from '../noise';
 import { parseHex, type Bitmap } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
 import { PAPER, ROCK, TIMBER, VERMILION } from './stones';
@@ -324,7 +324,7 @@ export function banner(crest: 'flame' | 'wave' | 'leaf'): Bitmap {
 }
 
 /** The door nobody opens: two iron-bound leaves, a rope, paper seals, a circle that still glows. */
-export function sealedDoor(): Bitmap {
+export function sealedDoor(more: boolean): Bitmap {
   const f = new Figure(116, 160, INK);
   f.part(ROCK, [box(2, 146, 112, 13)], { light: 1, shade: 1 });
   f.part(ROCK, [box(8, 136, 100, 12)], { light: 1, shade: 1 });
@@ -357,6 +357,16 @@ export function sealedDoor(): Bitmap {
     [30, 58],
     [78, 58],
     [54, 108],
+    ...(more
+      ? ([
+          [42, 52],
+          [66, 60],
+          [24, 96],
+          [86, 100],
+          [38, 112],
+          [70, 106],
+        ] as const)
+      : []),
   ] as const) {
     f.part(PAPER, [poly([x, y], [x + 9, y + (x > 50 ? 1 : -1)], [x + 9, y + 21], [x, y + 21])], {
       light: 0,
@@ -459,5 +469,35 @@ export function starGlobe(): Bitmap {
   ] as const)
     f.dots(c(P.gold[0]), [x, y]);
   f.tint(c(P.gold[2]), limb([5, 20], 0.5, [27, 16], 0.5));
+  return f.outline().image;
+}
+
+/** The founder's painted screen (docs/year-2.md): one man alone, a bare hill, the first stone, the moon. */
+export function founderScreen(): Bitmap {
+  const f = new Figure(62, 52, INK);
+  const frame = ramp(P.ink, P.vermilion[0], P.vermilion[1], P.vermilion[2]);
+  const gold = ramp(P.gold[2], P.gold[1], P.gold[0]);
+  for (const [i, x] of [2, 21, 40].entries()) {
+    // Three leaves, folded: the middle one stands back.
+    const top = i === 1 ? 3 : 5;
+    f.part(frame, [box(x, top, 20, 44)], { light: 1, shade: 1 });
+    f.fill((px, py) => {
+      if (px < x + 2 || px >= x + 18 || py < top + 2 || py >= top + 41) return null;
+      const hill = 34 - Math.sin(((px - 2) / 58) * Math.PI) * 13;
+      if (py > hill + 1) return c(py > hill + 8 ? P.green[1] : P.green[2]);
+      if (py > hill) return c(P.green[3]);
+      const mist = noise(px * 0.5, py * 2, 7, 81);
+      return mist > 0.62 ? c(P.washi[0]) : (gold[mist > 0.36 ? 2 : 1] ?? c(P.gold[0]));
+    });
+  }
+  // The moon, then the man in white, a stone in his arms.
+  f.tint(c(P.white), oval(49, 13, 4.4, 4.4));
+  f.part(ramp(P.ink, P.stone[2], P.washi[0], P.white), [
+    poly([27, 17], [34, 17], [37, 27], [24, 27]),
+    oval(30.5, 18, 3.4, 2.6),
+  ]);
+  f.part(ramp(P.ink, P.skinTan[1], P.skinTan[2]), [oval(30.5, 13.5, 2.6, 2.6)], { light: 0 });
+  f.dots(c(P.ink), [29, 11], [30, 10], [31, 10], [32, 11], [30, 11], [31, 11]);
+  f.part(ramp(P.stone[0], P.stone[1], P.stone[2], P.stone[3]), [box(27, 21, 7, 4)]);
   return f.outline().image;
 }

@@ -1,3 +1,5 @@
+import type { CaptureMethod } from '../src/core/combat/model';
+import type { SpeciesId } from './combat/creatures';
 import type { ZoneKey } from './maps/zones';
 
 /**
@@ -15,6 +17,17 @@ export const GARDEN = {
   /** Between two steps of a creature, and the length of one, in ms. */
   restMs: 1400,
   stepMs: 450,
+  /** The students' own, seen there from year 2 on. */
+  school: [
+    { species: 'hayute', method: 'tame' },
+    { species: 'iwabe', method: 'bind' },
+    { species: 'hayute', method: 'bind' },
+    { species: 'iwabe', method: 'tame' },
+    { species: 'hayute', method: 'tame' },
+  ],
+  /** How they tremble when they are uneasy: times, and ms for a side. */
+  shivers: 7,
+  shiverMs: 60,
 } as const satisfies {
   zone: ZoneKey;
   keeper: string;
@@ -22,4 +35,7 @@ export const GARDEN = {
   shown: number;
   restMs: number;
   stepMs: number;
+  school: readonly { species: SpeciesId; method: CaptureMethod }[];
+  shivers: number;
+  shiverMs: number;
 };

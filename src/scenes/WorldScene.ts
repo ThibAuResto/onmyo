@@ -15,6 +15,7 @@ import { DAY_KEYFRAMES, LANTERN_DEFAULTS, WINDOW_GLOW } from '../../data/lightin
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
 import { groundOf, seasonOf } from '../../data/seasons';
+import { UNEASY_STEPS } from '../../data/year2';
 import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
@@ -65,7 +66,7 @@ import {
   NIGHT_HOUR,
   NIGHT_STEPS,
   PARTY,
-  PARTY_FRIENDS,
+  CAST,
   SKIPS,
   SOUGHT,
   type BeatId,
@@ -73,11 +74,16 @@ import {
   type StepId,
   type StoryDuel,
   type TimeSkip,
+  type Exchange,
+  type Told,
+  type Walk,
   TYPES_TEACHING,
 } from '../../data/story';
 import {
   castIn,
-  lineOf,
+  companionOf,
+  decorIn,
+  tellingOf,
   objectiveOf,
   sceneIn,
   spotAt,
@@ -168,6 +174,13 @@ interface Resident {
   tile: TilePoint;
 }
 
+/** Someone who walks with the player, behind the shiki. */
+interface Companion {
+  readonly npc: ZoneNpc;
+  readonly sprite: Phaser.GameObjects.Sprite;
+  readonly follower: Follower;
+}
+
 /**
  * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
  * the shiki follows, the camera too. A door restarts the scene on another zone.
@@ -176,6 +189,8 @@ export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
   private follower!: Follower;
+  /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
+  private companion: Companion | null = null;
   private player!: Phaser.GameObjects.Sprite;
   private shiki!: Phaser.GameObjects.Sprite;
   private entry!: ZoneEntry;
@@ -273,6 +288,7 @@ export class WorldScene extends Phaser.Scene {
     this.glint = null;
     this.hand = null;
     this.hanabi = null;
+    this.companion = null;
   }
 
   preload(): void {
@@ -309,11 +325,12 @@ export class WorldScene extends Phaser.Scene {
     this.step = stepOf(progress);
     this.evening = PARTY.steps.some((step) => step === this.step);
     const party = this.evening && zone === PARTY.zone;
+    const decor = decorIn(zone, progress);
     if (this.step === 'call') this.lanternLevel = PARTY.veiled;
 
     const plan = PLANS[zone];
     const scenery = layOut(
-      party ? { ...plan, props: [...plan.props, ...PARTY.props] } : plan,
+      { ...plan, props: [...plan.props, ...decor] },
       ATLAS,
       LANTERN_DEFAULTS,
       seasonOf(progress.year),
@@ -373,6 +390,7 @@ export class WorldScene extends Phaser.Scene {
       tileY: placed.shiki.y,
       tilesPerSecond: WALK_TILES_PER_SECOND,
       facing: spawn.facing,
+      onStepStart: (from) => this.companion?.follower.follow(from),
     });
     this.mover = new GridMover({
       tileX: placed.player.x,
@@ -467,6 +485,7 @@ export class WorldScene extends Phaser.Scene {
       repeat: -1,
     });
     this.showSpots();
+    this.joinCompanion(spawn.facing);
     if (party) this.hanabi = new HanabiSky(this);
     if (zone === GARDEN.zone) {
       this.fillGarden();
@@ -510,6 +529,7 @@ export class WorldScene extends Phaser.Scene {
     // Player first: its new step feeds the shiki's trail this same frame.
     this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
     this.follower.update(seconds);
+    this.companion?.follower.update(seconds);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
       this.openSaveMenu();
@@ -521,11 +541,16 @@ export class WorldScene extends Phaser.Scene {
     if (step !== this.step) {
       this.step = step;
       this.showSpots();
+      this.joinCompanion(this.mover.facing);
     }
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
     prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
+    if (this.companion !== null) {
+      const { npc, sprite, follower } = this.companion;
+      this.show(sprite, npc.sheet, follower);
+    }
     this.show(this.player, this.playerSheet, this.mover);
     this.applyDaylight();
     // None once the moon is veiled.
@@ -690,7 +715,7 @@ export class WorldScene extends Phaser.Scene {
       moving: this.mover.moving,
       confirm,
       menu: this.actions.justPressed('menu'),
-      npc: confirm ? npcAt(this.npcs, front) : null,
+      npc: confirm ? this.someoneAt(front) : null,
       wild: confirm ? wildAt(this.wilds, front) : null,
       spot: confirm ? spotAt(this.spots, [front, tile]) : null,
     });
@@ -707,7 +732,7 @@ export class WorldScene extends Phaser.Scene {
   private promptNow(): Prompt | null {
     if (this.hold !== 'free' || this.mover.moving) return null;
     const front = tileInFront(this.mover.tile, this.mover.facing);
-    const npc = npcAt(this.npcs, front);
+    const npc = this.someoneAt(front);
     const wild = wildAt(this.wilds, front);
     const talk = npc !== null;
     // No fight without a shiki: nothing to offer.
@@ -764,8 +789,52 @@ export class WorldScene extends Phaser.Scene {
     if (this.hold === held) this.hold = 'free';
   }
 
+  /** Who stands there to talk to: an NPC, or whoever walks with the player. */
+  private someoneAt(tile: TilePoint): ZoneNpc | null {
+    const beside = this.companion;
+    if (beside !== null && !beside.follower.moving && sameTile(beside.follower.tile, tile))
+      return beside.npc;
+    return npcAt(this.npcs, tile);
+  }
+
+  /** Whoever walks with the player this step falls in behind the shiki, from where they stood if they were there. */
+  private joinCompanion(facing: Direction): void {
+    const def = companionOf(progressOf(this));
+    if (this.companion?.npc.name === def?.npc) return;
+    this.companion?.sprite.destroy();
+    this.companion = null;
+    if (def === null) return;
+    const found = this.npcs.find((npc) => npc.name === def.npc);
+    if (found !== undefined) this.ceremonyStage().removeNpc(def.npc);
+    const tile = found?.tile ?? { ...this.follower.tile };
+    const sprite = this.add.sprite(0, 0, def.sheet);
+    this.light(sprite);
+    const npc: ZoneNpc = {
+      name: def.npc,
+      tile,
+      facing: found?.facing ?? facing,
+      sheet: def.sheet,
+      dialogue: toldNow(def.dialogue, progressOf(this)),
+    };
+    const follower = new Follower({
+      tileX: tile.x,
+      tileY: tile.y,
+      tilesPerSecond: WALK_TILES_PER_SECOND,
+      facing: npc.facing,
+      walksBack: 4,
+    });
+    this.companion = { npc, sprite, follower };
+    this.show(sprite, npc.sheet, follower);
+  }
+
   /** Opens the NPC's dialogue; they turn to face the player. */
   private talkTo(npc: ZoneNpc, facing: Direction): void {
+    if (npc === this.companion?.npc) {
+      this.companion.follower.turn(opposite(facing));
+      this.hold = 'talking';
+      void this.say({ id: npc.dialogue }).then(() => this.release('talking'));
+      return;
+    }
     this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     if (this.ceremony?.talk(npc) === true) return;
     const { zone } = this.entry;
@@ -777,10 +846,13 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     // On the story's nights and around them, what is going on comes before the usual business.
-    const line = lineOf(zone, npc.name, progress);
-    if (line !== null) {
+    const telling = tellingOf(zone, npc.name, progress);
+    if (telling !== null) {
       this.hold = 'talking';
-      void this.say({ id: line }).then(() => this.afterTalk(npc));
+      void this.converse(telling).then(() => {
+        if (telling.beat !== undefined) this.live(telling.beat);
+        this.afterTalk(npc);
+      });
       return;
     }
     if (duel !== null) {
@@ -813,16 +885,32 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** The keeper of the garden shows the team, whatever they said; a friend seen at the party is kept. */
+  /** What is said, then each question with the reply to its answer. */
+  private async converse({
+    dialogue,
+    chat = [],
+  }: {
+    readonly dialogue: Told;
+    readonly chat?: readonly Exchange[];
+  }): Promise<void> {
+    await this.say({ id: toldNow(dialogue, progressOf(this)) });
+    for (const { ask, replies } of chat) {
+      const picked = await this.say({ id: ask });
+      const reply = picked === null ? undefined : replies[picked];
+      if (reply === undefined) continue;
+      if (reply.beat !== undefined) this.live(reply.beat);
+      await this.say({ id: reply.say });
+    }
+  }
+
+  /** The keeper of the garden shows the team, whatever they said; else the story may go on. */
   private afterTalk(npc: ZoneNpc): void {
     if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) {
       this.openTeam();
       return;
     }
     this.release('talking');
-    if (this.step !== 'party' || !(npc.name in PARTY_FRIENDS)) return;
-    this.live(PARTY_FRIENDS[npc.name as keyof typeof PARTY_FRIENDS]);
-    // The last of them seen, the moon veils itself.
+    // The last friend of the party seen, the moon veils itself.
     void this.playScene();
   }
 
@@ -876,7 +964,9 @@ export class WorldScene extends Phaser.Scene {
       x: area.x + (i % area.width),
       y: area.y + Math.floor(i / area.width),
     }));
-    for (const { species, method } of out) {
+    // The students' own rest there too, from year 2 on.
+    const school = progressOf(this).year > 1 ? GARDEN.school : [];
+    for (const { species, method } of [...out, ...school].slice(0, GARDEN.shown)) {
       const free = tiles.filter(this.gardenFree);
       const tile = free[Math.floor(Math.random() * free.length)];
       if (tile === undefined) return;
@@ -892,8 +982,14 @@ export class WorldScene extends Phaser.Scene {
   private stirGarden(): void {
     const area = this.storyPlaces.get(GARDEN.area);
     const inside = area !== undefined && inArea(area, this.mover.tile);
+    const uneasy = this.step !== null && UNEASY_STEPS.has(this.step);
     for (const resident of this.residents) {
       const { sprite, tile, method } = resident;
+      if (uneasy) {
+        // The bound ones do not stir at all (docs/year-2.md).
+        if (method === 'tame') this.tremble(sprite);
+        continue;
+      }
       const player = inside ? this.mover.tile : null;
       const to = roam(tile, method, player, this.gardenFree, Math.random);
       if (to === null) continue;
@@ -909,6 +1005,19 @@ export class WorldScene extends Phaser.Scene {
         onUpdate: () => sprite.setDepth(sprite.y),
       });
     }
+  }
+
+  /** A shiver: a pixel aside and back, a few times, now and then. */
+  private tremble(sprite: Phaser.GameObjects.Sprite): void {
+    const { x } = sprite;
+    this.time.addEvent({
+      delay: GARDEN.shiverMs,
+      repeat: GARDEN.shivers * 2 - 1,
+      startAt: Math.random() * GARDEN.shiverMs,
+      callback: () => {
+        if (sprite.active) sprite.setX(sprite.x === x ? x + 1 : x);
+      },
+    });
   }
 
   /** Opens the save menu over the world; the player waits until it closes, then `after` runs. */
@@ -1131,9 +1240,11 @@ export class WorldScene extends Phaser.Scene {
     try {
       if (!stepped) await this.wait(FADE_MS);
       if (scene.veil === true) await this.veilMoon();
-      await this.say({ id: toldNow(scene.dialogue, progressOf(this)) });
+      if (scene.enters !== undefined) await this.walkIn(scene.enters);
+      await this.converse(scene);
       this.live(scene.beat);
       if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
+      if (scene.then !== undefined) await this.say({ id: scene.then });
     } finally {
       this.release('talking');
     }
@@ -1148,17 +1259,42 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Someone walks away through the map's points, and is gone. */
-  private async walkOff({
-    npc,
-    by,
-    speed,
-  }: {
-    npc: string;
-    by: readonly string[];
-    speed: number;
-  }): Promise<void> {
+  /** Someone comes in through the map's points, and stands on the last one, as the cast has them. */
+  private async walkIn({ npc: name, by, speed }: Walk): Promise<void> {
+    const cast = CAST.find(
+      (c) => c.zone === this.entry.zone && c.npc === name && by.at(-1) === c.point,
+    );
+    const [from, ...path] = by.flatMap((point) => this.storyPlaces.get(point) ?? []);
+    const end = path.at(-1);
+    if (cast === undefined || from === undefined || end === undefined) return;
     const stage = this.ceremonyStage();
+    const actor = stage.addActor(cast.sheet, from);
+    await stage.walk(actor, path, speed);
+    actor.sprite.setFrame(SHEET_COLUMN[cast.facing]);
+    const { sheet, facing } = cast;
+    const npc: ZoneNpc = {
+      name,
+      tile: { x: end.x, y: end.y },
+      facing,
+      sheet,
+      dialogue: toldNow(cast.dialogue, progressOf(this)),
+    };
+    this.npcs = [...this.npcs, npc];
+    this.npcSprites.set(npc, actor.sprite);
+  }
+
+  /** Someone walks away through the map's points, and is gone. */
+  private async walkOff({ npc, by, speed }: Walk): Promise<void> {
+    const stage = this.ceremonyStage();
+    // Whoever walked with the player leaves from where they are.
+    if (this.companion?.npc.name === npc) {
+      const { sprite, npc: friend } = this.companion;
+      this.companion = null;
+      const way = by.flatMap((name) => this.storyPlaces.get(name) ?? []);
+      await stage.walk({ sprite, sheet: friend.sheet }, way, speed);
+      sprite.destroy();
+      return;
+    }
     const found = this.npcs.find((n) => n.name === npc);
     const sprite = stage.npc(npc)?.sprite;
     if (found === undefined || sprite === undefined) return;
@@ -1302,7 +1438,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** The year's last scene is over: its recap on black, then the next year's start. */
   private async endYear(id: ExamId): Promise<void> {
-    const { interlude, arrival } = EXAMS[id];
+    const { interlude, arrival, arrivalHour } = EXAMS[id];
     const progress = progressOf(this);
     const recap = yearRecap(progress);
     await this.fadeOut(YEAR_END_FADE_MS);
@@ -1312,6 +1448,7 @@ export class WorldScene extends Phaser.Scene {
     save.place = { ...arrival };
     void save.save();
     await this.interlude([...interlude.before, recap, ...interlude.after]);
+    dayClockOf(this).set(arrivalHour);
     // Already black: the next zone fades in.
     this.goTo(arrival.zone, arrival.spawn, 0);
   }

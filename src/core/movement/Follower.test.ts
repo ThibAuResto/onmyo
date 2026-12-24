@@ -137,6 +137,30 @@ describe('Follower', () => {
     expect(f.moving).toBe(false);
   });
 
+  it('walks back to its trail when it is close, and says each tile it leaves', () => {
+    const left: { x: number; y: number }[] = [];
+    const follower = new Follower({
+      tileX: 5,
+      tileY: 5,
+      tilesPerSecond: 4,
+      walksBack: 3,
+      onStepStart: (from) => left.push(from),
+    });
+    follower.follow({ x: 4, y: 4 });
+    follower.update(0.1);
+    expect(follower.moving).toBe(true);
+    expect(follower.tile).toEqual({ x: 5, y: 5 });
+    follower.update(1);
+    expect(follower.tile).toEqual({ x: 4, y: 4 });
+    expect(left).toEqual([
+      { x: 5, y: 5 },
+      { x: 5, y: 4 },
+    ]);
+    follower.follow({ x: 20, y: 4 });
+    follower.update(0.01);
+    expect(follower.tile).toEqual({ x: 20, y: 4 });
+  });
+
   it('starts facing the given direction', () => {
     const f = new Follower({ tileX: 0, tileY: 0, tilesPerSecond: SPEED, facing: 'left' });
     expect(f.facing).toBe('left');

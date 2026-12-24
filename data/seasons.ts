@@ -25,7 +25,8 @@ export type SeasonalKey =
   | 'susuki1'
   | 'fernBronze'
   | 'mum'
-  | 'liliesFaded';
+  | 'liliesFaded'
+  | 'sealedDoorMore';
 
 /** What stands in the place of a prop, or of what grows by itself; several take turns. */
 export const SEASON_LOOKS: Readonly<
@@ -45,6 +46,8 @@ export const SEASON_LOOKS: Readonly<
     fern: ['fernBronze'],
     daisy: ['mum', 'spiderlily'],
     lilies: ['liliesFaded'],
+    // More ofuda than last year (docs/year-2.md).
+    sealedDoor: ['sealedDoorMore'],
   },
 };
 
