@@ -373,8 +373,6 @@ export const INTERLUDE = {
 
 /** The title screen (#220): the game's name in the sky, its entries under the gate. */
 export const TITLE = {
-  /** Where the ground starts, as a share of the screen's height. */
-  horizon: 0.62,
   /** Its top is a share of the screen's height too. Smaller where it would not leave its margins. */
   name: { font: 'title', size: 52, top: 0.05, height: 64, margin: 16 },
   saved: { font: 'strong', size: 10.5 },
