@@ -22,22 +22,16 @@ export const DAY_KEYFRAMES: readonly DayKeyframe[] = [
 ];
 
 /**
- * A light placed in Tiled without its own properties: a campfire glow.
+ * What a lantern or a campfire gives (data/maps/props.ts).
  * Every light sits on a visible source (fire, window); none floats alone.
  */
 export const LANTERN_DEFAULTS: LanternLook = { radius: 96, color: 0xff9a3c, intensity: 1.4 };
 
-/**
- * Colour of a lit window pane at night (Tiled `windows` layer). The pane
- * itself shines, as bright as the lanterns burn; no halo spills on the wall.
- */
+/** Colour of a lit window pane at night: it shines by itself, as bright as the lanterns burn. */
 export const WINDOW_GLOW = 0xffd27a;
 
-/**
- * The faint reflection around a lit pane: opacity of each ring of pixels,
- * nearest first (two by two: the 16 px art is drawn twice as large). Kept low: a hint of light on the frame, not a halo.
- */
-export const WINDOW_HALO_ALPHAS: readonly number[] = [0.3, 0.3, 0.12, 0.12];
+/** What a lit pane throws on the wood around it: how opaque, one ring of pixels. */
+export const WINDOW_HALO = 0.35;
 
 /** Debug: speeds the `debugTime` action steps through (×60: a day in 20 s). */
 export const DEBUG_TIME_SPEEDS: readonly number[] = [1, 60, 600];

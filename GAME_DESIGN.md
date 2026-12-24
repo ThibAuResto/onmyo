@@ -354,7 +354,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - Chaque dessin part d'une **description** (fiches du bestiaire, histoire, planche) et de la **palette maîtresse** : jamais d'un sprite existant.
   - Un script écrit les PNG, commités ; un test échoue s'ils ne correspondent plus au code.
   - **Personnages et portraits** : `data/people.ts` décrit chacun (carrure, coiffure, tenue, accessoires), `bun run people:gen` les dessine.
-  - **Créatures et portraits** : `bun run creatures:gen`. **Tuiles** : `bun run tiles:gen`. Les décors de combat sont dans `data/combat/arenas.ts`.
+  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). Les décors de combat sont dans `data/combat/arenas.ts`.
 - **Transition** (#75) : personnages (#233), créatures (#234), extérieurs (#235), intérieurs (#236). Ninja Adventure (Pixel-boy & AAA, CC0) sort du jeu avec le dernier lot.
 - **Pipeline IA abandonné** (#74) : le spike (#12, `docs/spikes/12-ai-art.md`) réduisait des images générées, et les tuiles ne tenaient pas. Dessiner en code ne passe par aucune image générée.
 - **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style.

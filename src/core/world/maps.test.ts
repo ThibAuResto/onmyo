@@ -3,11 +3,12 @@ import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones'
 import { BATTLE_ONLY_SHEETS, isSheetKey } from '../../../data/characters';
 import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
-import { parseGlows } from '../lighting/glows';
-import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
+import { MAX_LIGHTS } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
-import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
-import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
+import { PLANS } from '../../../data/maps/plans';
+import { PROPS } from '../../../data/maps/props';
+import atlas from '../../../data/maps/scenery.json';
+import { layOut } from './scenery';
 import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
@@ -59,6 +60,8 @@ function load(zone: ZoneKey) {
   const objects = (name: string): unknown[] =>
     map.layers.find((l) => l.type === 'objectgroup' && l.name === name)?.objects ?? [];
 
+  const plan = PLANS[zone];
+  const scenery = plan === undefined ? null : layOut(plan, atlas, LANTERN_DEFAULTS);
   // Same rule as the scene: a tile collides when its tileset tile says `collides: true`.
   const colliding = new Set<number>();
   for (const ts of map.tilesets) {
@@ -69,6 +72,7 @@ function load(zone: ZoneKey) {
     }
   }
   const isBlocked = (x: number, y: number): boolean =>
+    scenery?.blocks(x, y) === true ||
     map.layers.some((l) => colliding.has((l.data?.[y * map.width + x] ?? 0) & GID_MASK));
 
   return {
@@ -78,8 +82,8 @@ function load(zone: ZoneKey) {
     npcs: parseNpcs(objects('npcs'), TILE, { isSheet: isSheetKey, isDialogue: isDialogueId }),
     wilds: parseWilds(objects('wilds'), TILE),
     hideouts: parseHideouts(objects('hideouts'), TILE),
-    lanterns: parseLanterns(objects('lights'), LANTERN_DEFAULTS),
-    glows: parseGlows(objects('windows')),
+    scenery,
+    lanterns: scenery?.lights ?? [],
     story: parseMarks(objects('story'), TILE),
     size: { width: map.width * TILE, height: map.height * TILE },
     isBlocked,
@@ -241,12 +245,9 @@ describe('zone maps', () => {
   });
 
   it.each(zones)('%s has its lanterns on the map, within the light budget', (zone) => {
-    const { lanterns, glows, size } = load(zone);
-    // Indoors stays lit: lanterns and lit windows there would never show.
-    if (!ZONES[zone].outdoors) {
-      expect(lanterns).toEqual([]);
-      expect(glows).toEqual([]);
-    }
+    const { lanterns, size } = load(zone);
+    // Indoors stays lit: lanterns there would never show.
+    if (!ZONES[zone].outdoors) expect(lanterns).toEqual([]);
     expect(lanterns.length).toBeLessThanOrEqual(MAX_LIGHTS);
     for (const { x, y } of lanterns) {
       const inside = x >= 0 && x <= size.width && y >= 0 && y <= size.height;
@@ -255,47 +256,42 @@ describe('zone maps', () => {
   });
 });
 
-describe('the code-drawn tileset in every map that draws with it', () => {
-  const users = zones.filter((zone) =>
-    (ZONES[zone].tilesets as readonly string[]).includes(CODE_TILESET),
-  );
+describe('zones drawn from a plan (#235)', () => {
+  const planned = zones.filter((zone) => PLANS[zone] !== undefined);
 
-  it.each(users)('%s has the tileset as it is drawn (run `bun run tiles:gen` if not)', (zone) => {
-    const map = JSON.parse(files[`../../../data/maps/${zone}.tmj`] ?? '{}') as TiledMap;
-    const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
-    expect(tileset?.tilecount).toBe(TILE_COUNT);
-    const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
-    expect(colliding).toEqual([...COLLIDING].sort((a, b) => a - b));
+  it('is every outdoor zone', () => {
+    expect(planned).toEqual(expect.arrayContaining(zones.filter((z) => ZONES[z].outdoors)));
   });
-});
 
-describe('code-drawn ground on the outdoor map', () => {
-  const map = JSON.parse(files['../../../data/maps/outdoor.tmj'] ?? '{}') as TiledMap;
-  const tileset = map.tilesets.find((t) => t.name === CODE_TILESET);
-  const layer = (name: string): number[] => map.layers.find((l) => l.name === name)?.data ?? [];
+  it.each(planned)('%s has a plan the size of its map', (zone) => {
+    const { scenery, size } = load(zone);
+    expect([scenery?.width, scenery?.height]).toEqual([size.width / TILE, size.height / TILE]);
+  });
 
-  it('matches OUTDOOR_PATCH and the tileset layout (run `bun run tiles:gen` if not)', () => {
-    expect(tileset?.tilecount).toBe(TILE_COUNT);
-    const first = tileset?.firstgid ?? 0;
-    const colliding = (tileset?.tiles ?? []).map((t) => t.id).sort((a, b) => a - b);
-    expect(colliding).toEqual([...COLLIDING].sort((a, b) => a - b));
-    for (const cell of placePatch(OUTDOOR_PATCH)) {
-      const i = cell.y * map.width + cell.x;
-      expect(layer('ground')[i], `ground at ${cell.x},${cell.y}`).toBe(first + cell.ground);
-      expect(layer('deco')[i], `deco at ${cell.x},${cell.y}`).toBe(
-        cell.deco === null ? 0 : first + cell.deco,
-      );
+  it.each(planned)('%s stands nothing on another thing, nor outside', (zone) => {
+    const { scenery } = load(zone);
+    const taken = new Map<string, string>();
+    for (const [key, x, y] of PLANS[zone]?.props ?? []) {
+      const foot: readonly string[] = PROPS[key].foot;
+      foot.forEach((row, j) => {
+        for (let i = 0; i < row.length; i++) {
+          const at = `${x + i},${y - foot.length + 1 + j}`;
+          // A tree may grow in a wood's own cell; nothing else shares a tile.
+          expect(taken.get(at), `${key} at ${at}`).toBeUndefined();
+          taken.set(at, key);
+          expect(x + i < (scenery?.width ?? 0) && y < (scenery?.height ?? 0), key).toBe(true);
+        }
+      });
     }
   });
 
-  it('blocks the walls, and no bare ground', () => {
-    const { isBlocked } = load('outdoor');
-    const above = layer('above');
-    for (const cell of placePatch(OUTDOOR_PATCH)) {
-      // The garden's statue and tree, drawn over the patch, block on their own.
-      if (above[cell.y * map.width + cell.x]) continue;
-      const wall = COLLIDING.includes(cell.ground);
-      expect(isBlocked(cell.x, cell.y), `cell ${cell.x},${cell.y}`).toBe(wall);
+  it.each(planned)('%s hides nobody one must find', (zone) => {
+    const { scenery, npcs, wilds, spawns } = load(zone);
+    for (const [name, { x, y }] of [
+      ...[...npcs, ...wilds].map((n) => [n.name, n.tile] as const),
+      ...[...spawns].map(([name, { tile }]) => [name, tile] as const),
+    ]) {
+      expect(scenery?.hides(x, y), `${name} at ${x},${y}`).toBe(false);
     }
   });
 });
@@ -498,22 +494,8 @@ describe('the shrine, where the ceremony takes place', () => {
     for (const id of CLIMAX_IDS) expect(gone).not.toContain(CLIMAXES[id].npc);
   });
 
-  it('lights each lantern at its window, and only lanterns', () => {
-    const first = map.tilesets.find((t) => t.name === CODE_TILESET)?.firstgid ?? Number.NaN;
-    const deco = map.layers.find((l) => l.name === 'deco')?.data ?? [];
-    const { lanterns, glows } = load(CEREMONY.zone);
-    expect(lanterns.length).toBeGreaterThan(0);
-    for (const { x, y } of lanterns) {
-      const tile = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
-      expect(deco[tile.y * map.width + tile.x], `light at ${x},${y}`).toBe(first + LAYOUT.lantern);
-      const window = {
-        x: tile.x * TILE + LANTERN_WINDOW.x,
-        y: tile.y * TILE + LANTERN_WINDOW.y,
-        width: LANTERN_WINDOW.width,
-        height: LANTERN_WINDOW.height,
-      };
-      expect(glows, `window of the lantern at ${x},${y}`).toContainEqual(window);
-    }
+  it('lights its lanterns', () => {
+    expect(load(CEREMONY.zone).lanterns.length).toBeGreaterThan(0);
   });
 
   it('draws each guardian grown up, with room for the young it hands over', () => {

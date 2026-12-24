@@ -1,4 +1,3 @@
-import { CODE_TILESET } from './codePatch';
 import classroomUrl from './classroom.tmj?url';
 import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
@@ -8,7 +7,7 @@ import shrineUrl from './shrine.tmj?url';
 import summerUrl from './summer.tmj?url';
 import woodsUrl from './woods.tmj?url';
 
-/** A zone of the world: one Tiled map and the tilesets it draws with. */
+/** A zone of the world: one Tiled map, and the tilesets it draws with if it has no plan (plans.ts). */
 export interface ZoneDef {
   /** URL of the Tiled map; the file is `data/maps/<zone key>.tmj`. */
   readonly map: string;
@@ -29,7 +28,7 @@ export const ZONES = {
   /** The academy's grounds. */
   outdoor: {
     map: outdoorUrl,
-    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp', 'tileset-code'],
+    tilesets: [],
     outdoors: true,
     spawns: [
       'player',
@@ -44,14 +43,14 @@ export const ZONES = {
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
   woods: {
     map: woodsUrl,
-    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-camp'],
+    tilesets: [],
     outdoors: true,
     spawns: ['academy'],
   },
   /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
   port: {
     map: portUrl,
-    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-house', 'tileset-code'],
+    tilesets: [],
     outdoors: true,
     spawns: ['pier'],
     fixedHour: 19,
@@ -59,7 +58,7 @@ export const ZONES = {
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
     map: shrineUrl,
-    tilesets: ['tileset-floor', 'tileset-nature', 'tileset-code'],
+    tilesets: [],
     outdoors: true,
     spawns: ['player'],
     // The night of the arrival, under a rising moon.
@@ -97,12 +96,9 @@ export const ZONES = {
   },
 } as const satisfies Record<string, ZoneDef>;
 
-/** Tilesets drawn in code (`bun run tiles:gen`, src/core/art/tiles.ts); the rest are Ninja Adventure. */
-const CODE_TILESETS: ReadonlySet<string> = new Set([CODE_TILESET]);
-
 /** Where a tileset image is served, relative to the site root. */
 export function tilesetUrl(name: string): string {
-  return `assets/${CODE_TILESETS.has(name) ? 'gen' : 'ninja'}/${name}.png`;
+  return `assets/ninja/${name}.png`;
 }
 
 /** True if `spawn` is a spawn point of `zone`'s map. */

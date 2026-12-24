@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import atlas from '../../../data/maps/scenery.json';
+import { TILE } from '../scale';
+import { layOut, type Plan } from './scenery';
+
+const LOOK = { radius: 96, color: 0xff9a3c, intensity: 1 };
+const lay = (rows: readonly string[], props: Plan['props'] = []) =>
+  layOut({ rows, props }, atlas, LOOK);
+
+describe('layOut', () => {
+  it('blocks what the ground blocks, and outside the map', () => {
+    const { blocks } = lay(['.:=', '#~s', 'WmH']);
+    expect([0, 1, 2].map((x) => blocks(x, 0))).toEqual([false, false, false]);
+    expect([0, 1, 2].map((x) => blocks(x, 1))).toEqual([true, true, true]);
+    expect([0, 1, 2].map((x) => blocks(x, 2))).toEqual([true, false, false]);
+    expect(blocks(-1, 0)).toBe(true);
+    expect(blocks(3, 0)).toBe(true);
+  });
+
+  it('blocks the foot of what stands there, its passage aside', () => {
+    const { blocks } = lay([':::', ':::'], [['torii', 0, 1]]);
+    expect([0, 1, 2].map((x) => blocks(x, 1))).toEqual([true, false, true]);
+    expect(blocks(1, 0)).toBe(false);
+  });
+
+  it('puts a drawing on its foot, behind whoever stands on that row', () => {
+    const { placed } = lay(['::::', '::::', '::::'], [['rock', 1, 2]]);
+    const [rock] = placed;
+    expect(rock?.x).toBe(2 * TILE - 32);
+    expect((rock?.y ?? 0) + (rock?.height ?? 0)).toBe(3 * TILE);
+    expect(rock?.depth).toBeLessThan(2.5 * TILE);
+    expect(rock?.depth).toBeGreaterThan(1.5 * TILE);
+  });
+
+  it('knows the tiles a tall thing hides', () => {
+    const { hides } = lay([':::', ':::', ':::', ':::'], [['sakura', 1, 3]]);
+    expect(hides(1, 2)).toBe(true);
+    expect(hides(1, 0)).toBe(false);
+    expect(hides(1, 3)).toBe(false);
+  });
+
+  it('lights what burns, over its foot', () => {
+    const { lights, placed } = lay(['::', '::'], [['campfire', 0, 1]]);
+    expect(lights).toEqual([{ ...LOOK, x: TILE, y: 2 * TILE - 24 }]);
+    expect(placed[0]?.lit).toBe('campfire-lit');
+  });
+
+  it('refuses a plan it cannot read', () => {
+    expect(() => lay(['..', '.'])).toThrow(/wide/);
+    expect(() => lay(['?'])).toThrow(/Unknown letter/);
+  });
+});
