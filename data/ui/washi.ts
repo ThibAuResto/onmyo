@@ -534,7 +534,7 @@ const SETTINGS_PANEL_COMPACT: SettingsPanelStyle = {
   header: { ...SETTINGS_PANEL.header, height: 30 },
   bodyTop: 6,
   bodyBottom: 8,
-  row: { ...SETTINGS_PANEL.row, gap: 5 },
+  row: { ...SETTINGS_PANEL.row, height: 22, gap: 4 },
 };
 export const settingsStyle = (ui: InterfaceWidth): SettingsPanelStyle =>
   isCompact(ui) ? SETTINGS_PANEL_COMPACT : SETTINGS_PANEL;

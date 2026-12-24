@@ -349,6 +349,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
 - **Taille du texte** (#137) : trois tailles, qui agrandissent toute l'interface à un zoom entier. « Grande » garde la même mise en page (133 % en 1080p). « Très grande » double la taille normale (200 % en 1080p) et passe à une **mise en page compacte** pour 320 × 180 px d'interface : les textes gardent leur taille en pixels d'interface, le papier autour se resserre, et ce qui ne tient plus côte à côte se montre une partie à la fois, avec une petite flèche d'accent vers l'autre (attaques ou sorts en combat, emplacements ou boutons dans la sauvegarde, équipe ou jardin). Une réplique trop longue se lit en plusieurs pages, avec `confirm`. Rien n'est retiré, et rien ne défile dans deux directions. La ligne ne propose que les tailles qui changent quelque chose dans la fenêtre ; s'il n'y en a qu'une, elle indique « Déjà au maximum ».
 - **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
+- **Images par seconde** (#89) : 120, 60, 30, sans limite ou automatique (§10.3).
 - Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
 
 ### 9.2 Production des graphismes
@@ -408,10 +409,10 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.3 Performance (budget mesuré dès le Jalon 0)
 - **60 fps garantis** sur un portable avec GPU intégré. C'est le plancher.
 - **Objectif 120 fps** sur un PC récent (GPU intégré récent compris), **sans garantie**. Le travail d'optimisation vient après celui du canvas natif (#83).
-- Réglage de limite : **120 / 60 / 30 / sans limite**, **120 par défaut** (#85).
+- Réglage de limite : **120 / 60 / 30 / sans limite**, **120 par défaut** (#85), dans les réglages du jeu depuis #89.
   - La limite est un **plafond**, pas une promesse : sur un écran 60 Hz, le défaut donne 60 ; sur un écran 144 Hz, il donne 120.
   - « Sans limite » suit la fréquence de l'écran (144, 165 Hz…), jamais au-delà.
-  - **Pas de bascule automatique** vers 60 si la machine ne tient pas 120 : le joueur choisit 60 s'il préfère une image régulière.
+  - **Pas de bascule automatique par défaut** vers 60 si la machine ne tient pas 120 : le joueur choisit 60 s'il préfère une image régulière. Il peut aussi choisir **Automatique** (#89) : le jeu vise 120 et passe à 60 si l'image reste irrégulière pendant 4 secondes. Le réglage affiche la limite tenue.
 - **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time) : **même résultat de jeu à 30, 60 et 120 fps**, gestes de timing compris (#55).
 - **Premier chargement de moins de 10 Mo**. Zones et musiques chargées à la demande.
 - Textures regroupées en **atlas**, et **nombre de lumières dynamiques à l'écran limité**.
