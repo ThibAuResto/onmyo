@@ -7,9 +7,10 @@ import type { UiRect } from './dialogueBand';
 /** The lines of the character panel, from the top down. */
 export const AVATAR_ROWS = ['name', 'look', 'outfit', 'begin'] as const;
 
-/** The entries of the title screen, one above the other, in interface pixels. */
-export function titleEntries(ui: Size, count: number): UiRect[] {
-  const { width, height, gap, bottom } = titleStyle(ui).entry;
+/** The entries of the title screen, one above the other, in interface pixels; `wide` ones hold a slot's game. */
+export function titleEntries(ui: Size, count: number, wide = false): UiRect[] {
+  const { height, gap, bottom, ...entry } = titleStyle(ui).entry;
+  const width = wide ? entry.wide : entry.width;
   const top = ui.height - bottom - count * height - (count - 1) * gap;
   return Array.from({ length: count }, (_, i) => ({
     x: Math.round((ui.width - width) / 2),

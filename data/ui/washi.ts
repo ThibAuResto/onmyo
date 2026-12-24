@@ -420,7 +420,7 @@ export const TITLE = {
   /** Its top is a share of the screen's height too. Smaller where it would not leave its margins. */
   name: { font: 'title', size: 52, top: 0.05, height: 64, margin: 16 },
   saved: { font: 'strong', size: 10.5 },
-  entry: { font: 'strong', size: 12, width: 190, height: 30, gap: 10, bottom: 34 },
+  entry: { font: 'strong', size: 12, width: 190, wide: 240, height: 30, gap: 10, bottom: 34 },
   cursor: 7,
   fadeMs: 350,
 } as const;

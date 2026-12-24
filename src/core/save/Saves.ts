@@ -126,6 +126,18 @@ export class Saves<Save extends SaveData = SaveData> {
   }
 
   /**
+   * Puts a new game in `slot`, over what it held, to be played from the next
+   * page load on (#271). The slot becomes the current one last: if a write
+   * fails, this page still plays the game it had.
+   */
+  async start(slot: Slot, save: Save): Promise<void> {
+    const mark = await claim(this.store, slot);
+    if (slot === this.current) this.mark = mark;
+    await this.store.put(slotKey(slot), save);
+    await this.store.put(CURRENT_KEY, slot);
+  }
+
+  /**
    * Empties a slot, unreadable or not: the next page load starts a new game
    * there, and no other tab writes there any more. Resolves to what puts back
    * exactly what it held, lock and tab included; that rejects if another tab
