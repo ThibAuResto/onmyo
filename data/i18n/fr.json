@@ -198,7 +198,12 @@
     "kiku": {
       "1": "Regarde le cercle de la nature. L'eau éteint le feu, le feu brûle la forêt, la forêt boit l'eau.",
       "2": "La roche arrête l'eau et écrase la forêt, mais le feu la fend et le vent l'use.",
-      "3": "Et le vent ? Il souffle le feu. L'eau et la forêt, elles, lui résistent."
+      "3": "Et le vent ? Il souffle le feu. L'eau et la forêt, elles, lui résistent.",
+      "4": "L'autre cercle est celui de l'âme : les ténèbres avalent la lumière, la lumière purifie l'esprit, l'esprit chasse les ténèbres.",
+      "5": "D'un cercle à l'autre, rien ne domine. Regarde bien le tableau."
+    },
+    "board": {
+      "1": "Deux cercles tracés à la craie : une étoile à cinq branches, et une ronde à trois."
     },
     "yuki": {
       "1": "J'ai encore confondu Apprivoiser et Lier au tableau…",
@@ -603,6 +608,12 @@
     "Enter": "Entrée",
     "Escape": "Échap",
     "Tab": "Tab"
+  },
+  "types": {
+    "title": "Les deux cercles",
+    "says": "{{name}} : bat {{beats}}, craint {{fears}}.",
+    "and": " et ",
+    "board": "Tableau noir"
   },
   "prompt": {
     "talk": "Parler",

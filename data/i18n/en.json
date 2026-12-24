@@ -198,7 +198,12 @@
     "kiku": {
       "1": "Look at the nature circle. Water puts out fire, fire burns the forest, the forest drinks water.",
       "2": "Rock stops water and crushes the forest, but fire cracks it and wind wears it down.",
-      "3": "And wind? It blows fire out. Water and the forest stand up to it."
+      "3": "And wind? It blows fire out. Water and the forest stand up to it.",
+      "4": "The other circle is the soul's: darkness swallows light, light purifies spirit, spirit drives darkness away.",
+      "5": "From one circle to the other, nothing rules. Take a good look at the board."
+    },
+    "board": {
+      "1": "Two circles drawn in chalk: a five-pointed star, and a round of three."
     },
     "yuki": {
       "1": "I mixed up Tame and Bind on the board again…",
@@ -603,6 +608,12 @@
     "Enter": "Enter",
     "Escape": "Esc",
     "Tab": "Tab"
+  },
+  "types": {
+    "title": "The two circles",
+    "says": "{{name}}: beats {{beats}}, fears {{fears}}.",
+    "and": " and ",
+    "board": "Blackboard"
   },
   "prompt": {
     "talk": "Talk",

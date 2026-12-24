@@ -11,6 +11,7 @@ import { SaveMenuScene } from './scenes/SaveMenuScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { TeamScene } from './scenes/TeamScene';
 import { TitleScene } from './scenes/TitleScene';
+import { TypesScene } from './scenes/TypesScene';
 import { WorldScene } from './scenes/WorldScene';
 
 /**
@@ -52,6 +53,7 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
       SaveMenuScene,
       SettingsScene,
       TeamScene,
+      TypesScene,
       InterludeScene,
       MusicScene,
     ],

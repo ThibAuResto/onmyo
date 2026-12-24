@@ -138,8 +138,9 @@ export const DIALOGUES = {
   ume: { speaker: 'npc.ume.name', lines: lines('ume', 2) },
   /** The sealed door, as rumours tell it (docs/story.md, year 1). */
   sora: { speaker: 'npc.sora.name', lines: lines('sora', 2) },
-  /** The nature circle, as data/combat/types.ts has it. */
-  kiku: { speaker: 'npc.kiku.name', lines: lines('kiku', 3) },
+  /** Both circles, as data/combat/types.ts has them; the board shows them (#149). */
+  kiku: { speaker: 'npc.kiku.name', lines: lines('kiku', 5) },
+  board: { speaker: 'types.board', lines: lines('board', 1) },
   yuki: { speaker: 'npc.yuki.name', lines: lines('yuki', 2) },
   // Year 1's nights (data/story.ts, docs/story.md): the full moons, the clues, the fragment.
   rivalShrine: { speaker: 'npc.rival.name', lines: lines('rivalShrine', 2) },

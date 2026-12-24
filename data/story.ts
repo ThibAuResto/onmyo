@@ -265,9 +265,14 @@ export interface SpotDef {
   readonly beat?: BeatId;
   /** Read, time goes by. */
   readonly skip?: keyof typeof SKIPS;
+  /** Read, it opens the two circles of types (#149). */
+  readonly board?: true;
   /** How it shows on the ground; nothing for part of the map (a bed, a door). */
   readonly look?: SpotLook;
 }
+
+/** Once said by its teacher, it opens the two circles of types too (#149). */
+export const TYPES_TEACHING: DialogueId = 'kiku';
 
 export const SPOTS: readonly SpotDef[] = [
   {
@@ -296,6 +301,7 @@ export const SPOTS: readonly SpotDef[] = [
     dialogue: 'doorNight',
   },
   { zone: 'hall', area: 'sealed-door', dialogue: 'door' },
+  { zone: 'classroom', area: 'board', dialogue: 'board', board: true },
   {
     zone: 'woods',
     area: 'clue-ofuda',

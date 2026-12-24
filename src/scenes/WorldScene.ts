@@ -76,6 +76,7 @@ import {
   type BeatId,
   type SpotDef,
   type StepId,
+  TYPES_TEACHING,
 } from '../../data/story';
 import {
   castIn,
@@ -104,6 +105,7 @@ import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { TEAM_SCENE } from './TeamScene';
+import { TYPES_SCENE } from './TypesScene';
 import { GARDEN } from '../../data/garden';
 import { roam } from '../core/garden/roam';
 import type { CaptureMethod } from '../core/combat/model';
@@ -746,8 +748,18 @@ export class WorldScene extends Phaser.Scene {
     this.hold = 'talking';
     void this.say({ id: npc.dialogue }).then(() => {
       if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) this.openTeam();
+      else if (npc.dialogue === TYPES_TEACHING) this.openTypes();
       else this.release('talking');
     });
+  }
+
+  /** The classroom's board: the two circles of types (#149). */
+  private openTypes(): void {
+    this.hold = 'menu';
+    this.scene
+      .get(TYPES_SCENE)
+      .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release('menu'));
+    this.scene.launch(TYPES_SCENE);
   }
 
   /** The garden's keeper opens the team's screen; the garden then shows who stayed. */
@@ -1003,6 +1015,10 @@ export class WorldScene extends Phaser.Scene {
     this.hold = 'talking';
     try {
       await this.say({ id: spot.dialogue });
+      if (spot.board === true) {
+        this.openTypes();
+        return;
+      }
       if (spot.beat === undefined) return;
       if (spot.skip !== undefined) {
         await this.timeSkip(spot.skip, spot.beat);
