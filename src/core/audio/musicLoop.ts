@@ -7,6 +7,8 @@ export interface MusicLoop {
   readonly loopStart: number;
   readonly loopEnd: number;
   readonly fade: number;
+  /** The samples after `loopEnd` are those after `loopStart`: the loop has no seam to hide. */
+  readonly seamless?: boolean;
 }
 
 /** True once the playing voice reaches the start of the crossfade. */
@@ -23,17 +25,23 @@ export function nextVoiceSeek(position: number, loop: MusicLoop): number {
   return position - (loop.loopEnd - loop.loopStart);
 }
 
-/** How far the crossfade is (0 to 1), from the new voice's position and where it started. */
-export function crossfadeProgress(position: number, startedAt: number, loop: MusicLoop): number {
-  return Math.min(1, Math.max(0, (position - startedAt) / loop.fade));
+/** How far a crossfade of `seconds` is (0 to 1), from the new voice's position and where it started. */
+export function crossfadeProgress(position: number, startedAt: number, seconds: number): number {
+  return Math.min(1, Math.max(0, (position - startedAt) / seconds));
 }
 
 /**
  * Equal-power crossfade: the summed loudness stays constant,
- * where a linear fade dips by about 3 dB halfway.
+ * where a linear fade dips by about 3 dB halfway. Unless both voices play the
+ * `same` samples: those add up, and only a linear fade keeps them level.
  */
-export function crossfadeGains(progress: number): { fadeOut: number; fadeIn: number } {
-  const angle = (Math.min(1, Math.max(0, progress)) * Math.PI) / 2;
+export function crossfadeGains(
+  progress: number,
+  same = false,
+): { fadeOut: number; fadeIn: number } {
+  const share = Math.min(1, Math.max(0, progress));
+  if (same) return { fadeOut: 1 - share, fadeIn: share };
+  const angle = (share * Math.PI) / 2;
   return { fadeOut: Math.cos(angle), fadeIn: Math.sin(angle) };
 }
 

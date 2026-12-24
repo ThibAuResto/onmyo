@@ -1,27 +1,67 @@
 import type { MusicLoop } from '../../src/core/audio/musicLoop';
+import generated from './generated.json';
+import type { ScoreId } from './scores';
 
 export interface MusicTrack extends MusicLoop {
   readonly key: string;
   readonly url: string;
   /** Length of the file in seconds. Checked against the decoded sound at load. */
   readonly duration: number;
-  /** 0 to 1. Generated tracks come mastered loud (peaks at 0 dBFS). */
+  /**
+   * 0 to 1. Generated tracks come mastered loud (peaks at 0 dBFS). Each is
+   * set from its measured loudness, so no zone is louder than the next:
+   * about -28 LUFS once in the game, -26 in a fight.
+   */
   readonly volume: number;
 }
 
-/**
- * The game theme, chosen in spike #13 (docs/spikes/13-chiptune-theme.md).
- * Generated with Gemini from a text prompt; commercial use checked by the user.
- * Loop points measured on the file: the full section starts at 12.11 s, the tune
- * fades out after 59 s. Tune them by ear if the cut is heard.
- */
-export const THEME_MUSIC: MusicTrack = {
-  key: 'music-hidden-shrine',
-  url: 'assets/music/path-of-the-hidden-shrine.mp3',
-  duration: 62.8,
-  loopStart: 12.11,
-  loopEnd: 53.27,
-  fade: 1.5,
-  // Background: well under the sound effects (#14).
-  volume: 0.15,
-};
+/** A piece written in code (data/music/scores.ts, `bun run music:gen`). */
+function fromScore(id: ScoreId, volume: number): MusicTrack {
+  return {
+    key: `music-${id}`,
+    url: `assets/gen/music/${id}.mp3`,
+    ...generated.tracks[id],
+    // It loops on itself: both voices of the crossfade play the same samples.
+    seamless: true,
+    volume,
+  };
+}
+
+/** One track per zone or situation (#77), each loaded the first time it is wanted. */
+export const TRACKS = {
+  /**
+   * The game's theme, chosen in spike #13 (docs/spikes/13-chiptune-theme.md).
+   * Generated with Gemini from a text prompt; commercial use checked by the user.
+   * Loop points measured on the file: the full section starts at 12.11 s, the tune
+   * fades out after 59 s. Tune them by ear if the cut is heard.
+   */
+  theme: {
+    key: 'music-hidden-shrine',
+    url: 'assets/music/path-of-the-hidden-shrine.mp3',
+    duration: 62.8,
+    loopStart: 12.11,
+    loopEnd: 53.27,
+    fade: 1.5,
+    // Background: well under the sound effects (#14).
+    volume: 0.15,
+  },
+  // Provisional, until Gemini pieces replace them (GAME_DESIGN.md §9.3).
+  indoors: fromScore('indoors', 0.25),
+  woods: fromScore('woods', 0.34),
+  night: fromScore('night', 0.3),
+  battle: fromScore('battle', 0.26),
+  climax: fromScore('climax', 0.32),
+} as const satisfies Record<string, MusicTrack>;
+
+export type TrackId = keyof typeof TRACKS;
+
+export const TRACK_IDS = Object.keys(TRACKS) as TrackId[];
+
+/** How long one track takes to give way to another, in seconds. */
+export const SWITCH_FADE = 0.9;
+
+/** Outdoors, the night's track plays from the first of these hours to the second. */
+export const NIGHT_MUSIC = { from: 20, to: 5.5 } as const;
+
+/** Tracks that start over each time; the others pick up where they were left. */
+export const FROM_THE_TOP: ReadonlySet<TrackId> = new Set<TrackId>(['battle', 'climax']);

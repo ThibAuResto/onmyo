@@ -382,6 +382,11 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - **Usage commercial permis** par les conditions de Gemini, vérifiées par l'utilisateur. Revers : la musique n'est pas protégeable par droit d'auteur.
   - Chaque morceau est chargé à la demande, avec ses points de boucle en données.
   - **Confirmé au bilan du Jalon 0** (#15) : Gemini reste la source pour l'instant, y compris pour les morceaux du Jalon 1 (#77). Une autre source pourra la remplacer plus tard.
+- **Un morceau par zone ou situation** (#77, 2026-12-24), en données dans `data/music/tracks.ts`, avec un fondu de 0,9 s au changement :
+  - _Path of the Hidden Shrine_ : écran-titre, académie et port, fête de fin d'année ;
+  - intérieurs ; forêt ; nuit dehors, de 20 h à 5 h 30 ; combats ; climax de l'année.
+  - Une zone reprend son morceau là où il s'était arrêté. Un combat commence toujours au début du sien.
+  - **Provisoire** : les cinq nouveaux morceaux sont **écrits en code** (koto, shakuhachi, taiko, synthé maison), pour que l'année 1 ait ses ambiances sans attendre. Gemini reste la source prévue : chacun se remplace en changeant son fichier et ses points de boucle.
 - **Bruitages** : générés de façon procédurale (style sfxr).
 
 ---

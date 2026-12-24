@@ -1,0 +1,305 @@
+import type { Score } from '../../src/core/audio/synth';
+
+/**
+ * The music written in code (#77), one piece per mood, until each is replaced
+ * by a generated one (GAME_DESIGN.md §9.3). `bun run music:gen` turns them
+ * into the files the game plays: run it after any change here.
+ *
+ * Two Japanese scales: `yo` (D E G A B), open and warm, indoors; `in`
+ * (D Eb G A Bb), with its semitones, for the woods, the night and the fights.
+ */
+export const SCORES = {
+  /** Classroom, great hall, dormitory: a quiet koto by the fire. */
+  indoors: {
+    bpm: 76,
+    beatsPerBar: 4,
+    reverb: 0.22,
+    parts: [
+      {
+        instrument: 'koto',
+        level: -18,
+        pan: -0.25,
+        patterns: {
+          a: 'G3/0.5 D4/0.5 G4/0.5 A4/0.5 B4/1 A4/0.5 G4/0.5',
+          b: 'E3/0.5 B3/0.5 E4/0.5 G4/0.5 A4/1 G4/0.5 E4/0.5',
+          c: 'D3/0.5 A3/0.5 D4/0.5 E4/0.5 G4/1 E4/0.5 D4/0.5',
+          d: 'A3/0.5 E4/0.5 A4/0.5 B4/0.5 D5/1 B4/0.5 A4/0.5',
+          e: 'G3+D4/1 -/0.5 B4/0.5 A4/1 G4/1',
+        },
+        order: 'a b c a  a b d c  a d b e',
+      },
+      {
+        instrument: 'bass',
+        level: -22,
+        pan: 0,
+        patterns: {
+          g: 'G2/3 D3/1',
+          e: 'E2/3 B2/1',
+          d: 'D2/3 A2/1',
+          a: 'A2/3 E3/1',
+        },
+        order: 'g e d g  g e a d  g a e g',
+      },
+      {
+        instrument: 'flute',
+        level: -20,
+        pan: 0.3,
+        patterns: {
+          a: 'B4/2 A4/1 G4/1',
+          b: 'E4/3 -/1',
+          c: 'D5/1.5 B4/0.5 A4/2',
+          d: 'G4/1 A4/1 D4/2',
+          e: 'B4/1 D5/1 E5/2',
+          f: 'D5/1 B4/1 A4/1 G4/1',
+          g: 'G4/3 -/1',
+        },
+        order: '. . . .  a b c d  e f b g',
+      },
+      {
+        instrument: 'bell',
+        level: -32,
+        pan: 0.5,
+        patterns: { a: 'D6/4', b: '-/2 G5/2' },
+        order: 'a . . b  a . . b  a . . .',
+      },
+    ],
+  },
+  /** The woods: few notes, something moving between the trees. */
+  woods: {
+    bpm: 84,
+    beatsPerBar: 4,
+    reverb: 0.34,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -28,
+        pan: 0,
+        patterns: { a: 'A2+E3/4', d: 'D3+A3/4', b: 'Bb2+F3/4' },
+        order: 'a a d a  a b d a  d b a a  a a',
+      },
+      {
+        instrument: 'koto',
+        level: -19,
+        pan: -0.35,
+        patterns: {
+          a: 'A3/0.5 E4/0.5 F4/1 -/1 E4/0.5 D4/0.5',
+          b: 'A3/1 -/0.5 Bb4/0.5 A4/1 F4/1',
+          c: 'D4/0.5 A4/0.5 Bb4/1 A4/0.5 F4/0.5 E4/1',
+          d: '-/1 E5/0.25 D5/0.25 Bb4/0.5 A4/2',
+          e: 'A3+E4/2 -/2',
+        },
+        order: 'a b c e  a d c b  c d a e  b e',
+      },
+      {
+        instrument: 'flute',
+        level: -20,
+        pan: 0.35,
+        patterns: {
+          a: 'E5/3 F5/0.5 E5/0.5',
+          b: 'D5/1 Bb4/1 A4/2',
+          c: 'F4/1 A4/1 Bb4/2',
+          d: 'A4/3 -/1',
+        },
+        order: '. . . .  a b . .  c d . .  a d',
+      },
+      {
+        instrument: 'wood',
+        level: -29,
+        pan: 0.6,
+        patterns: { a: '-/1.5 A5/0.5 -/1.5 E5/0.5', b: '-/2 A5/0.25 A5/0.25 -/1 E5/0.5' },
+        order: 'a . a b  a . a b  a . a b  a .',
+      },
+      {
+        instrument: 'taiko',
+        level: -30,
+        pan: 0,
+        patterns: { a: 'A1/4', b: 'A1/3 A1/1' },
+        order: 'a . a .  a . b .  a . a .  b .',
+      },
+    ],
+  },
+  /** The nights: the moon, a bell far away, the school asleep. */
+  night: {
+    bpm: 60,
+    beatsPerBar: 4,
+    reverb: 0.42,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -26,
+        pan: 0,
+        patterns: { d: 'D2+A2+D3/4', g: 'G2+D3/4', e: 'Eb2+Bb2/4', a: 'A2+Eb3/4' },
+        order: 'd d g d  e d a d  g d',
+      },
+      {
+        instrument: 'flute',
+        level: -20,
+        pan: 0.2,
+        patterns: {
+          a: 'A4/2.5 Bb4/0.5 A4/1',
+          b: 'G4/1 Eb4/1 D4/2',
+          c: 'D5/3 Bb4/1',
+          d: 'A4/3 -/1',
+        },
+        order: '. a b .  c d . a  b .',
+      },
+      {
+        instrument: 'koto',
+        level: -20,
+        pan: -0.4,
+        patterns: {
+          a: 'D3/1 A3/1 D4/1 Eb4/1',
+          b: '-/2 Bb4/0.5 A4/0.5 G4/1',
+          c: 'G3/1 D4/1 G4/2',
+          d: 'D3/2 D4/2',
+        },
+        order: 'a . c b  a . b d  c d',
+      },
+      {
+        instrument: 'bell',
+        level: -27,
+        pan: 0.45,
+        patterns: { a: 'D5/4', b: '-/2 A5/2' },
+        order: 'a . . b  a . . .  a b',
+      },
+    ],
+  },
+  /** Wild creatures, the duel, the exam: drums and quick strings. */
+  battle: {
+    bpm: 144,
+    beatsPerBar: 4,
+    reverb: 0.14,
+    parts: [
+      {
+        instrument: 'taiko',
+        level: -22,
+        pan: 0,
+        patterns: {
+          a: 'D2/1 D2/0.5 D2/0.5 D2/1 D2/1',
+          b: 'D2/1 D2/1 D2/0.5 D2/0.5 D2/1',
+          f: 'D2/0.5 D2/0.5 D2/0.5 D2/0.5 G2/0.5 G2/0.5 D2/0.5 D2/0.5',
+        },
+        order: 'a a a b  a a a f  a a a b  a a a f  a b a b  a a a f',
+      },
+      {
+        instrument: 'wood',
+        level: -28,
+        pan: 0.45,
+        patterns: { a: '-/0.5 E5/0.5 -/0.5 E5/0.5 -/0.5 E5/0.5 E5/0.25 E5/0.25 E5/0.5' },
+        order: 'a a a a  a a a a  a a a a  a a a a  a a a a  a a a a',
+      },
+      {
+        instrument: 'bass',
+        level: -21,
+        pan: 0,
+        patterns: {
+          d: 'D2/0.5 D2/0.5 D3/0.5 D2/0.5 D2/0.5 D3/0.5 D2/0.5 A2/0.5',
+          e: 'Eb2/0.5 Eb2/0.5 Eb3/0.5 Eb2/0.5 Eb2/0.5 Eb3/0.5 Eb2/0.5 Bb2/0.5',
+          g: 'G2/0.5 G2/0.5 G3/0.5 G2/0.5 G2/0.5 G3/0.5 G2/0.5 D3/0.5',
+          a: 'A2/0.5 A2/0.5 A3/0.5 A2/0.5 A2/0.5 A3/0.5 G2/0.5 Eb2/0.5',
+        },
+        order: 'd d e d  d d g a  d d e d  g g e a  g g d d  e e a a',
+      },
+      {
+        instrument: 'koto',
+        level: -20,
+        pan: -0.35,
+        patterns: {
+          a: 'D4/0.5 A4/0.5 D5/0.5 A4/0.5 Bb4/0.5 A4/0.5 G4/0.5 A4/0.5',
+          e: 'Eb4/0.5 Bb4/0.5 Eb5/0.5 Bb4/0.5 G4/0.5 Bb4/0.5 A4/0.5 G4/0.5',
+          g: 'G4/0.5 D5/0.5 G5/0.5 D5/0.5 Bb4/0.5 D5/0.5 A4/0.5 Bb4/0.5',
+          h: 'A4/0.5 Eb5/0.5 A5/0.5 Eb5/0.5 D5/0.5 Bb4/0.5 A4/0.5 G4/0.5',
+        },
+        order: 'a a e a  a a g h  a a e a  g g e h  g g a a  e e h h',
+      },
+      {
+        instrument: 'lead',
+        level: -20,
+        pan: 0.25,
+        patterns: {
+          a: 'D5/1.5 Eb5/0.5 D5/1 A4/1',
+          b: 'Bb4/1 A4/0.5 G4/0.5 A4/2',
+          c: 'G4/1 Bb4/1 D5/1 Eb5/1',
+          d: 'D5/3 -/1',
+          e: 'G5/1.5 Eb5/0.5 D5/2',
+          f: 'Eb5/1 D5/1 Bb4/1 G4/1',
+          g: 'A4/3 -/1',
+        },
+        order: '. . . .  a b c d  a b c d  e f a g  e e a d  f c g .',
+      },
+    ],
+  },
+  /** The year's climax: a slower, heavier fight, the drums far apart. */
+  climax: {
+    bpm: 112,
+    beatsPerBar: 4,
+    reverb: 0.26,
+    parts: [
+      {
+        instrument: 'taiko',
+        level: -21,
+        pan: 0,
+        patterns: {
+          a: 'A1/1.5 A1/1.5 A1/1',
+          b: 'A1/1.5 A1/0.5 A1/0.5 A1/0.5 D2/1',
+          r: 'A1/0.5 A1/0.5 A1/0.5 A1/0.5 A1/0.25 A1/0.25 A1/0.25 A1/0.25 D2/0.5 D2/0.5',
+        },
+        order: 'a b a b  a b a r  a b a b  a b a r  a b a r',
+      },
+      {
+        instrument: 'pad',
+        level: -29,
+        pan: 0,
+        patterns: { a: 'A2+E3/4', b: 'Bb2+E3/4', d: 'D2+A2/4', f: 'F2+Bb2/4' },
+        order: 'a a b a  a a d b  a a b a  d f b b  d f b a',
+      },
+      {
+        instrument: 'bass',
+        level: -21,
+        pan: 0,
+        patterns: {
+          a: 'A2/0.75 A2/0.75 E2/0.5 A2/0.75 Bb2/0.75 A2/0.5',
+          b: 'Bb2/0.75 Bb2/0.75 F2/0.5 Bb2/0.75 A2/0.75 F2/0.5',
+          d: 'D2/0.75 D2/0.75 A2/0.5 D2/0.75 D3/0.75 A2/0.5',
+          f: 'F2/0.75 F2/0.75 Bb2/0.5 F2/0.75 E2/0.75 F2/0.5',
+        },
+        order: 'a a b a  a a d b  a a b a  d f b b  d f b a',
+      },
+      {
+        instrument: 'koto',
+        level: -21,
+        pan: -0.4,
+        patterns: {
+          a: 'A3/0.5 E4/0.5 F4/0.5 E4/0.5 A4/0.5 F4/0.5 E4/0.5 Bb3/0.5',
+          b: 'Bb3/0.5 F4/0.5 Bb4/0.5 A4/0.5 F4/0.5 E4/0.5 D4/0.5 Bb3/0.5',
+          d: 'D4/0.5 A4/0.5 D5/0.5 Bb4/0.5 A4/0.5 F4/0.5 E4/0.5 D4/0.5',
+        },
+        order: '. . . .  a a d b  a a b a  d d b b  d d b a',
+      },
+      {
+        instrument: 'flute',
+        level: -18,
+        pan: 0.3,
+        patterns: {
+          a: 'E5/2 F5/1 E5/1',
+          b: 'Bb4/1 A4/3',
+          c: 'D5/1.5 E5/0.5 F5/2',
+          d: 'A5/2 F5/1 E5/1',
+          e: 'E5/3 -/1',
+        },
+        order: '. . . .  . . . .  a b a e  c d b .  c d a b',
+      },
+      {
+        instrument: 'bell',
+        level: -27,
+        pan: 0.5,
+        patterns: { a: 'A4/4' },
+        order: 'a . . .  a . . .  a . . .  a . . .  a . . .',
+      },
+    ],
+  },
+} as const satisfies Record<string, Score>;
+
+export type ScoreId = keyof typeof SCORES;
+
+export const SCORE_IDS = Object.keys(SCORES) as ScoreId[];
