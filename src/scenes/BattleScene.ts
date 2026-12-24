@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { fighterArt } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
 import { CLIMAXES, type ClimaxId } from '../../data/climax';
-import { DUELS, type DuelId } from '../../data/duels';
+import { type DuelDef, DUELS, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
@@ -46,7 +46,7 @@ import { matchupOf, type Matchup } from '../core/combat/damage';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
-import type { AttackDef, BattleSpell, Rank, StoryEnding } from '../core/combat/model';
+import type { AttackDef, BattleSpell, Rank, SpeciesDef, StoryEnding } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -391,7 +391,10 @@ export class BattleScene extends Phaser.Scene {
                 id: climax.species,
                 rules: climax.rules,
               }
-            : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
+            : {
+                kind: 'duel',
+                team: start.kind === 'duel' ? duelists(DUELS[start.duel], this.foes) : [],
+              },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -1643,4 +1646,9 @@ function rankOf(id: SpeciesId): Rank {
   const { origin } = SPECIES[id];
   if (origin.kind !== 'wild') throw new Error(`${id} is a house species, never met wild`);
   return origin.rank;
+}
+
+/** The duel's team as it fights: the challenger's shiki, first, may have grown. */
+function duelists({ grown }: DuelDef, foes: readonly SpeciesId[]): SpeciesDef[] {
+  return foes.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : {}) }));
 }

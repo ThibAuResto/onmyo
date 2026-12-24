@@ -50,7 +50,8 @@ export function arenaOf(
   hour: number,
   season: Season = 'spring',
 ): ArenaId {
-  if (zone === 'shrine' || kind === 'climax' || (kind === 'duel' && storyNight)) return 'shrine';
+  const gate = kind === 'duel' && storyNight && zone === 'outdoor';
+  if (zone === 'shrine' || kind === 'climax' || gate) return 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   // They only open in autumn.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';

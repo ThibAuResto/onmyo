@@ -187,6 +187,15 @@ interface ZoneEntry {
   viaDoor: boolean;
 }
 
+/** Someone in the water: how much of them it hides, in px, and the rings round them (width, alpha). */
+const WADING = {
+  knees: 10,
+  ripple: [
+    [20, 0.8],
+    [32, 0.4],
+  ],
+} as const;
+
 /** How far a tile is from a point, by the grid. */
 const gapTo = (tile: TilePoint, x: number, y: number): number =>
   Math.abs(tile.x - x) + Math.abs(tile.y - y);
@@ -269,6 +278,8 @@ export class WorldScene extends Phaser.Scene {
   >();
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
+  /** What the zone's ground is made of. */
+  private ground: Pick<Scenery, 'terrain'> | null = null;
   /** The leaves of the walled garden's gates, when they are shut. */
   private gates: Phaser.GameObjects.Image[] = [];
   /** The spell of a lesson, over the creature it is tried on. */
@@ -405,6 +416,7 @@ export class WorldScene extends Phaser.Scene {
       LANTERN_DEFAULTS,
       seasonOf(progress.year),
     );
+    this.ground = scenery;
     const drawn = this.showScenery(scenery);
     // Under whoever walks; unlit, it keeps its colour whatever the ambient.
     this.moons = moonPools(scenery, evening?.moon === true ? ['paddy', 'pond'] : ['paddy']).map(
@@ -525,6 +537,7 @@ export class WorldScene extends Phaser.Scene {
       stand(sprite, npc.sheet);
       const tint = tintOf(npc.name);
       if (tint !== null) sprite.setTint(tint);
+      this.wade(sprite, npc.tile);
       this.npcSprites.set(npc, sprite);
     }
     for (const wild of this.wilds) {
@@ -1614,6 +1627,18 @@ export class WorldScene extends Phaser.Scene {
     };
     this.npcs = [...this.npcs, npc];
     this.npcSprites.set(npc, actor.sprite);
+  }
+
+  /** Whoever stands in a flooded field does so up to the knees. */
+  private wade(sprite: Phaser.GameObjects.Sprite, { x, y }: TilePoint): void {
+    if (this.ground?.terrain(x, y) !== 'paddy') return;
+    const { knees, ripple } = WADING;
+    sprite.setCrop(0, 0, sprite.width, sprite.height - knees).setY(sprite.y + knees / 2);
+    const water = sprite.y - knees;
+    const rings = this.add.graphics({ x: sprite.x, y: water }).setDepth(sprite.depth + 0.1);
+    for (const [width, alpha] of ripple)
+      rings.lineStyle(1, ACCENTS.light, alpha).strokeEllipse(0, 0, width, width / 4);
+    this.tweens.add({ targets: rings, alpha: 0.35, duration: 1300, yoyo: true, repeat: -1 });
   }
 
   /** Someone walks away through the map's points, and is gone. */

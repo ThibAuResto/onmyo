@@ -15,8 +15,11 @@ import {
   YEAR_2_BEATS,
   YEAR_2_CAST,
   YEAR_2_COMPANIONS,
+  YEAR_2_ABSENT,
   YEAR_2_DECOR,
+  YEAR_2_DUELS,
   YEAR_2_EVENINGS,
+  YEAR_2_NIGHTS,
   YEAR_2_LINES,
   YEAR_2_SCENES,
   YEAR_2_SKIPS,
@@ -142,7 +145,7 @@ export const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 
 /** The steps played at night whatever the clock says, by lantern: outdoors only. */
 const NIGHTS = ['investigate', 'rival', 'climax', 'fragment'] as const satisfies readonly StepId[];
-export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>(NIGHTS);
+export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>([...NIGHTS, ...YEAR_2_NIGHTS]);
 export const NIGHT_HOUR = 22;
 
 /**
@@ -371,9 +374,16 @@ export const CAST: readonly CastDef[] = [
 ];
 
 /** Who else has left their usual place meanwhile. */
-export const ABSENT: readonly { zone: ZoneKey; npc: string; steps: readonly StepId[] }[] = [
+export interface AbsentDef {
+  readonly zone: ZoneKey;
+  readonly npc: string;
+  readonly steps: readonly StepId[];
+}
+
+export const ABSENT: readonly AbsentDef[] = [
   { zone: 'classroom', npc: 'kiku', steps: NIGHTS },
   { zone: 'classroom', npc: 'yuki', steps: ['climax', 'fragment'] },
+  ...YEAR_2_ABSENT,
 ];
 
 /** What someone says during a step, instead of anything else they do. */
@@ -677,6 +687,7 @@ export const STORY_DUELS: readonly StoryDuel[] = [
     beat: 'rivalFaced',
     skip: 'afterRival',
   },
+  ...YEAR_2_DUELS,
 ];
 
 /**
