@@ -632,7 +632,13 @@
     "galeDash": "Rafale filante",
     "rockShove": "Poussée de roche",
     "nightCry": "Cri nocturne",
-    "blackCloud": "Nuage noir"
+    "blackCloud": "Nuage noir",
+    "muddyPlea": "Supplique boueuse",
+    "oldPlough": "Vieille charrue",
+    "throatGleam": "Éclat de gorge",
+    "sleepingMoon": "Lune dormante",
+    "farDrum": "Tambour lointain",
+    "gustInTime": "Vent en mesure"
   },
   "spell": {
     "tame": "Apprivoiser",

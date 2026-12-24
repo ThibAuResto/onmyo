@@ -8,10 +8,10 @@ import {
   type SheetKey,
 } from '../../data/characters';
 import { CEREMONY } from '../../data/ceremony';
-import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
-import { DAY_KEYFRAMES, LANTERN_DEFAULTS, WINDOW_GLOW } from '../../data/lighting';
+import { DAY_KEYFRAMES, LANTERN_DEFAULTS, SHINE, WINDOW_GLOW } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
 import { groundOf, seasonOf } from '../../data/seasons';
@@ -21,7 +21,7 @@ import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
 import { isPlainDay, lightAt, type DayClock } from '../core/lighting/dayCycle';
-import type { Lantern } from '../core/lighting/lanterns';
+import type { Lantern, LanternLook } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
 import type { Direction, TilePoint } from '../core/movement/Walker';
@@ -208,6 +208,13 @@ export class WorldScene extends Phaser.Scene {
   private wilds: WildSpot[] = [];
   /** Empty rows over each head, by sheet and frame. */
   private readonly headRooms = new Map<string, number>();
+  /** The creatures that shine, each with its light. */
+  private readonly shining = new Set<{
+    readonly sprite: Phaser.GameObjects.Sprite;
+    readonly light: Phaser.GameObjects.Light;
+    readonly look: LanternLook;
+    readonly from: number;
+  }>();
   /** Each wild creature's sprite, by name. */
   private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
   /** The creatures out of the team, in the walled garden (#219). */
@@ -271,6 +278,7 @@ export class WorldScene extends Phaser.Scene {
     this.npcSprites = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
+    this.shining.clear();
     this.residents = [];
     this.hideouts = [];
     this.homes = new Map();
@@ -472,6 +480,10 @@ export class WorldScene extends Phaser.Scene {
       this.player,
     ];
     this.setUpLighting(scenery.lights, lit);
+    for (const { name, species } of this.wilds) {
+      const sprite = this.wildSprites.get(name);
+      if (sprite !== undefined && isSpeciesId(species)) this.shine(sprite, species);
+    }
     this.spotArt = this.add.graphics();
     this.light(this.spotArt);
     this.glint = this.add.graphics();
@@ -597,6 +609,27 @@ export class WorldScene extends Phaser.Scene {
     this.applyDaylight();
   }
 
+  /** A creature that shines lights what is round it, wherever it goes, until it is gone (docs/bestiary.md). */
+  private shine(sprite: Phaser.GameObjects.Sprite, species: SpeciesId): void {
+    const look = lightOf(species);
+    if (look === null || this.clock === null) return;
+    const { radius, color } = look;
+    const light = this.lights.addLight(
+      sprite.x,
+      sprite.y,
+      radius,
+      color,
+      0,
+      radius * LANTERN_HEIGHT,
+    );
+    const shining = { sprite, light, look, from: Math.random() * SHINE.everyMs };
+    this.shining.add(shining);
+    sprite.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.shining.delete(shining);
+      this.lights.removeLight(light);
+    });
+  }
+
   /**
    * Outdoors, what the hour lights, until it is destroyed. The light is worked
    * out for each of its pixels: in broad daylight, where it changes nothing,
@@ -651,6 +684,12 @@ export class WorldScene extends Phaser.Scene {
     this.lights.setAmbientColor(ambient);
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
+    }
+    for (const { sprite, light, look, from } of this.shining) {
+      // By slow bursts, never quite out; not a lantern, so the gust leaves it alone.
+      const burst = (1 + Math.sin(((this.time.now + from) / SHINE.everyMs) * 2 * Math.PI)) / 2;
+      light.setPosition(sprite.x, sprite.y);
+      light.intensity = look.intensity * lanterns * (SHINE.least + (1 - SHINE.least) * burst);
     }
     // The windows burn with the lanterns: the ceremony's gust puts both out.
     for (const glow of this.glows) glow.setAlpha(lanterns * this.lanternLevel);
@@ -974,6 +1013,7 @@ export class WorldScene extends Phaser.Scene {
       const y = tile.y * TILE + TILE / 2;
       const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
       this.light(sprite);
+      this.shine(sprite, species);
       this.residents.push({ sprite, tile, method });
     }
   }
