@@ -1,3 +1,4 @@
+import type { Season } from './seasons';
 import type { SheetKey } from './characters';
 import { RIVAL } from './characters';
 import type { DuelId } from './duels';
@@ -26,6 +27,7 @@ import {
   YEAR_2_SOUGHT,
   YEAR_2_SPOTS,
   YEAR_2_USUAL,
+  WOODS_MIST,
 } from './year2';
 
 /**
@@ -123,13 +125,20 @@ export const YEAR_1 = [
   { id: 'call', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
+/** Year 3 opens on the mist (docs/story.md): its story is still to be made, and the objective says so. */
+const YEAR_3 = [{ id: 'y3Soon', done: () => false }] as const satisfies readonly StepDef<
+  string,
+  StoryState
+>[];
+
 /** A step of any year: no two years share a name, so what follows needs no year. */
-export type StepId = (typeof YEAR_1 | typeof YEAR_2)[number]['id'];
+export type StepId = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3)[number]['id'];
 
 /** The steps of each school year that has a story. */
 export const YEARS: Readonly<Partial<Record<number, readonly StepDef<StepId, StoryState>[]>>> = {
   1: YEAR_1,
   2: YEAR_2,
+  3: YEAR_3,
 };
 
 /** What a step has the player look for, counted by its objective, and what is said once all is found. */
@@ -188,6 +197,9 @@ export interface EveningDef {
   readonly moon?: true;
   /** How bright the lanterns stay, if they falter. */
   readonly lanterns?: number;
+  /** The season it is then, if not the year's. */
+  readonly season?: Season;
+  readonly snowing?: true;
 }
 
 export const EVENINGS: Readonly<Partial<Record<StepId, EveningDef>>> = {
@@ -217,6 +229,7 @@ export const fieldsOpen = (step: StepId | null): boolean =>
 export const DECOR: readonly DecorDef[] = [
   { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
   ...YEAR_2_DECOR,
+  { zone: 'outdoor', steps: ['y3Soon'], props: WOODS_MIST },
 ];
 
 /** The lantern the player carries on those nights: a plain object, not a spell. */
@@ -506,12 +519,14 @@ export interface SceneDef {
   readonly passes?: true;
   /** Who walks off once it is said, through which points. */
   readonly leaves?: Walk;
-  /** Then the creatures of the walled garden leave (data/departure.ts). */
-  readonly departure?: true;
+  /** Then a set piece: the garden's creatures leave (data/departure.ts), or the rival asks his guardian (data/snow.ts). */
+  readonly act?: 'departure' | 'guardian';
   /** Said last, once they are gone. */
   readonly then?: DialogueId;
   /** Time goes by after it (`SKIPS`). */
   readonly skip?: string;
+  /** The year is over once all is said. */
+  readonly endsYear?: ExamId;
 }
 
 /** Someone's way through points of the `story` layer, in tiles per second. */
@@ -603,11 +618,12 @@ export interface SpotDef {
 export const TYPES_TEACHING: DialogueId = 'kiku';
 
 export const SPOTS: readonly SpotDef[] = [
+  { zone: 'outdoor', area: 'woods-way', steps: ['y3Soon'], dialogue: 'y3Mist' },
   ...YEAR_2_SPOTS,
   {
     zone: FIELD_GATE.zone,
     area: FIELD_GATE.area,
-    steps: [...YEAR_1, ...YEAR_2].map((step) => step.id).filter((id) => !fieldsOpen(id)),
+    steps: [...YEAR_1, ...YEAR_2, ...YEAR_3].map((step) => step.id).filter((id) => !fieldsOpen(id)),
     dialogue: 'fieldGate',
   },
   {

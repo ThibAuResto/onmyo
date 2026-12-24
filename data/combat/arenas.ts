@@ -53,8 +53,8 @@ export function arenaOf(
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
   if (zone === 'shrine' || (kind === 'climax' && zone !== 'hearth') || gate) return 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
-  // They only open in autumn.
+  // They only open in autumn; the first snow has no fights, so no arena of its own.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
   const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
-  return `${place}${season === 'autumn' ? 'Autumn' : ''}${dark ? 'Night' : ''}`;
+  return `${place}${season === 'spring' ? '' : 'Autumn'}${dark ? 'Night' : ''}`;
 }

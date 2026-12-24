@@ -10,7 +10,7 @@ import { dirname } from 'node:path';
 import { LANTERN_DEFAULTS, WINDOW_GLOW, WINDOW_HALO } from '../data/lighting';
 import { PLANS } from '../data/maps/plans';
 import type { ZoneKey } from '../data/maps/zones';
-import { AUTUMN_ONLY, groundOf, SEASON_ZONES, type Season } from '../data/seasons';
+import { AUTUMN_ONLY, groundOf, SEASON_ZONES, WINTER_ZONES, type Season } from '../data/seasons';
 import { createBitmap, type Bitmap } from '../src/core/art/pixels';
 import { groundImage } from '../src/core/art/scenery/ground';
 import { PAINTERS, WALL_MASKS } from '../src/core/art/scenery/index';
@@ -22,26 +22,31 @@ import { encodePng } from './png';
 const GEN = 'public/assets/gen';
 const ATLAS_WIDTH = 1024;
 
-/** Rows of drawings, the tallest first, a transparent pixel between them. */
+/** Rows of drawings, the tallest first, a transparent pixel between them. Two alike share one place. */
 function pack(drawings: readonly (readonly [string, Bitmap])[]): {
   readonly image: Bitmap;
   readonly frames: Record<string, AtlasFrame>;
 } {
   const frames: Record<string, AtlasFrame> = {};
+  /** Where each picture went: the same windows shine under the snow. */
+  const placed = new Map<string, AtlasFrame>();
   let [x, y, row] = [1, 1, 0];
   const sorted = [...drawings].sort(([a, p], [b, q]) => q.height - p.height || (a < b ? -1 : 1));
   for (const [key, image] of sorted) {
+    const picture = `${image.width}:${Buffer.from(image.data).toString('base64')}`;
+    const twin = placed.get(picture);
+    if (twin !== undefined) {
+      frames[key] = twin;
+      continue;
+    }
     if (x + image.width + 1 > ATLAS_WIDTH) {
       x = 1;
       y += row + 1;
       row = 0;
     }
-    frames[key] = {
-      x,
-      y,
-      width: image.width,
-      height: image.height,
-    };
+    const frame = { x, y, width: image.width, height: image.height };
+    frames[key] = frame;
+    placed.set(picture, frame);
     row = Math.max(row, image.height);
     x += image.width + 1;
   }
@@ -103,6 +108,7 @@ export function sceneryFiles(): ReadonlyMap<string, Buffer> {
   for (const zone of Object.keys(PLANS) as ZoneKey[])
     if (!AUTUMN_ONLY.includes(zone)) draw(zone, 'spring');
   for (const zone of SEASON_ZONES) draw(zone, 'autumn');
+  for (const zone of WINTER_ZONES) draw(zone, 'winter');
   return files;
 }
 

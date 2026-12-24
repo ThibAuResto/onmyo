@@ -11,6 +11,7 @@ import { createBitmap, parseHex, type Bitmap, type Rgb } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
 
 const c = parseHex;
+const SNOW = ramp(...P.snow);
 /** What grows on the ground, a season each. */
 interface Turf {
   readonly meadow: Ramp;
@@ -27,6 +28,11 @@ const TURFS: Readonly<Record<Season, Turf>> = {
     meadow: ramp(...P.straw),
     moss: ramp(P.tea[1], P.straw[0], P.straw[1]),
     floor: ramp(P.hairCopper[0], P.wood[0], P.hairCopper[1], P.tea[1]),
+  },
+  winter: {
+    meadow: SNOW,
+    moss: ramp(P.snow[1], P.snow[2], P.snow[2]),
+    floor: ramp(P.snow[0], P.snow[1], P.snow[1], P.snow[2]),
   },
 };
 /** The leaves each tree drops round its foot. */
@@ -321,11 +327,31 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
   }
 }
 
-/** Darkens towards the night blue: shadows are never grey (docs/art-direction.md). */
-function shaded([r, g, b]: Rgb, k: number): Rgb {
-  const [nr, ng, nb] = c(P.indigo[0]);
-  return [Math.round(r + (nr - r) * k), Math.round(g + (ng - g) * k), Math.round(b + (nb - b) * k)];
+/** The first snow on what is not turf: trodden on the ways, blown into the corners of the paving. */
+function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
+  const lies = noise(x, y, 26, 78) * 0.6 + noise(x, y, 7, 79) * 0.4;
+  switch (kind) {
+    case 'earth':
+      return lies > 0.44 ? at(SNOW, lies > 0.56 ? 2 : 1) : mixed(color, at(SNOW, 1), 0.35);
+    case 'paving':
+      return lies > 0.55 ? at(SNOW, lies > 0.62 ? 2 : 1) : color;
+    case 'gravel':
+      return mixed(color, at(SNOW, 2), 0.7);
+    case 'pond':
+      return mixed(color, at(SNOW, 1), 0.4);
+    default:
+      return color;
+  }
 }
+
+const mixed = ([r, g, b]: Rgb, [tr, tg, tb]: Rgb, k: number): Rgb => [
+  Math.round(r + (tr - r) * k),
+  Math.round(g + (tg - g) * k),
+  Math.round(b + (tb - b) * k),
+];
+
+/** Darkens towards the night blue: shadows are never grey (docs/art-direction.md). */
+const shaded = (color: Rgb, k: number): Rgb => mixed(color, c(P.indigo[0]), k);
 
 export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap {
   const width = scenery.width * TILE;
@@ -354,6 +380,7 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
     for (let x = 0; x < width; x++) {
       const kind = kindAt(x, y);
       let color = surface(kind, x, y, season);
+      if (season === 'winter') color = underSnow(kind, x, y, color);
       const turf = TURF.has(kind);
       if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall' && kind !== 'terrace') {
         // Blades lean over what they edge, and throw a line of shadow on it.
@@ -517,6 +544,7 @@ function castShadows(image: Bitmap, scenery: Scenery): void {
     if (
       p.depth === 0 ||
       p.frame.startsWith('reeds') ||
+      p.frame === 'snowTuft' ||
       p.frame.startsWith('susuki') ||
       p.frame.startsWith('rice0') ||
       p.frame.startsWith('rice1') ||

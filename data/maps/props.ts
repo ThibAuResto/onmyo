@@ -76,6 +76,9 @@ export const PROPS = {
   fallenCedar: { foot: ['####'] },
   threeFigures: { foot: ['##'] },
   ofudaStake: { foot: ONE },
+  // The first snow, and the mist after it, across the way to the woods.
+  snowDrift: { foot: ['####'], open: true },
+  mistBank: { foot: ['####'], open: true },
   asleepHayute: { foot: ONE },
   asleepIwabe: { foot: ONE },
   asleepTsuzumo: { foot: ONE },
@@ -120,4 +123,4 @@ export const PROPS = {
 export type PropKey = keyof typeof PROPS;
 
 /** What the scene places itself, never a plan: what the sky lays on the ground, a gate that opens. */
-export type SkyKey = 'fieldMoon0' | 'fieldMoon1' | 'gardenGateOpen';
+export type SkyKey = 'fieldMoon0' | 'fieldMoon1' | 'gardenGateOpen' | 'snowMelt';

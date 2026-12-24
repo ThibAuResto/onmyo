@@ -6,7 +6,7 @@ import { parseHex, type Bitmap, type Rgb } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
 
 const INK = parseHex(P.ink);
-const BARK = ramp(P.lines.wood, P.wood[0], P.wood[1], P.wood[2]);
+export const BARK = ramp(P.lines.wood, P.wood[0], P.wood[1], P.wood[2]);
 /** A tree's own dark line, softer than ink: a forest of ink outlines would be noise. */
 const LEAF_LINE = parseHex(P.cedar[0]);
 /** The same for red and golden leaves. */
@@ -47,15 +47,18 @@ function trunk(f: Figure, x: number, top: number, bottom: number, r: number, lea
   );
 }
 
+/** Boughs laden with the first snow: dark under it, white on top. */
+const LADEN = [P.cedar[0], P.cedar[1], P.cedar[2], P.snow[1], P.snow[2], P.snow[3]];
+
 /** A Japanese cedar: a tall cone of drooping branches. The last variants are young ones, for the edge of a wood. */
-export function cedar(variant: number, kind: 'cedar' | 'larch' = 'cedar'): Bitmap {
+export function cedar(variant: number, kind: 'cedar' | 'larch' | 'snow' = 'cedar'): Bitmap {
   const young = variant >= 3;
   const w = young ? 48 : 68;
   const h = [104, 94, 112, 62, 54][variant] ?? 104;
   const f = new Figure(w, h, kind === 'larch' ? RUST_LINE : LEAF_LINE);
   const cx = w / 2;
   // A larch has a cedar's shape, and turns to gold in autumn.
-  const colors = kind === 'larch' ? ramp(...P.ginkgo) : ramp(...P.cedar);
+  const colors = ramp(...{ cedar: P.cedar, larch: P.ginkgo, snow: LADEN }[kind]);
   trunk(f, cx, h - 22, h - 1, young ? 3 : 4.5);
   const tiers = young ? 5 : 7;
   for (let i = 0; i < tiers; i++) {
@@ -82,7 +85,7 @@ export function cedar(variant: number, kind: 'cedar' | 'larch' = 'cedar'): Bitma
 }
 
 /** A pine shaped by the wind: flat pads of needles on a crooked trunk. */
-export function pine(): Bitmap {
+export function pine(snow = false): Bitmap {
   const f = new Figure(92, 100, LEAF_LINE);
   f.part(
     BARK,
@@ -96,7 +99,9 @@ export function pine(): Bitmap {
     ],
     { light: 1, shade: 3 },
   );
-  const colors = ramp(P.cedar[0], P.cedar[1], P.green[1], P.green[2], P.meadow[3]);
+  const colors = snow
+    ? ramp(...LADEN)
+    : ramp(P.cedar[0], P.cedar[1], P.green[1], P.green[2], P.meadow[3]);
   const pads: Blob[] = [
     [72, 48, 18, 8],
     [20, 56, 18, 9],
@@ -260,9 +265,10 @@ const BUSHES = {
   green: [P.cedar[1], P.green[1], P.green[2], P.meadow[2], P.meadow[3]],
   bronze: [P.tea[0], P.tea[1], P.straw[1], P.straw[2], P.ginkgo[2]],
   red: P.autumn,
+  snow: LADEN,
 } as const;
 
-export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red'): Bitmap {
+export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 'snow'): Bitmap {
   const turned = kind === 'bronze' || kind === 'red';
   const f = new Figure(36, 30, turned ? RUST_LINE : LEAF_LINE);
   leaves(
@@ -273,12 +279,12 @@ export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red'): 
       [18, 14, 13, 11],
       [18, 22, 14, 7],
     ],
-    ramp(...BUSHES[turned ? kind : 'green']),
+    ramp(...BUSHES[turned || kind === 'snow' ? kind : 'green']),
     kind.length,
     3,
   );
   f.outline();
-  if (kind === 'plain' || turned) return f.image;
+  if (kind !== 'azalea' && kind !== 'camellia') return f.image;
   const flower =
     kind === 'azalea' ? [P.blossom[1], P.blossom[3]] : [P.vermilion[1], P.vermilion[3]];
   for (let i = 0; i < 9; i++) {
