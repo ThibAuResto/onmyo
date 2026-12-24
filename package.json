@@ -17,6 +17,7 @@
     "art:clean": "bun scripts/clean-art.ts",
     "creatures:gen": "bun scripts/gen-creatures.ts",
     "tiles:gen": "bun scripts/gen-tiles.ts",
+    "music:gen": "bun scripts/gen-music.ts",
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },
   "dependencies": {

@@ -54,7 +54,10 @@ import {
   type Npc,
   type TileArea,
 } from '../core/world/zone';
+import type { TrackId } from '../../data/music/tracks';
+import { wantMusic } from '../audio/music';
 import { playSfx } from '../audio/playSfx';
+import { musicFor } from '../core/audio/musicFor';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
@@ -504,6 +507,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, this.playerSheet, this.mover);
     this.applyDaylight();
+    // Through the flash and the fade before a fight, its own track stays asked for.
+    if (this.hold !== 'fighting') wantMusic(this, this.musicNow());
     // A creature back to full HP gives no more hint.
     const hurt = progressOf(this).wilds;
     for (const name of this.hints.keys()) {
@@ -571,12 +576,7 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    // A zone with a fixed hour (the ceremony's night) keeps it whatever the clock says;
-    // so do the year's end party and the story's nights, at their own hour.
-    const def: ZoneDef = ZONES[this.entry.zone];
-    const hour =
-      def.fixedHour ?? this.partyHour ?? (this.isStoryNight() ? NIGHT_HOUR : this.clock.hour);
-    const { ambient, lanterns } = lightAt(hour, DAY_KEYFRAMES);
+    const { ambient, lanterns } = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
     this.lights.setAmbientColor(ambient);
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
@@ -584,6 +584,21 @@ export class WorldScene extends Phaser.Scene {
     // The windows burn with the lanterns: the ceremony's gust puts both out.
     this.glows?.setAlpha(lanterns * this.lanternLevel);
     this.carryLantern();
+  }
+
+  /**
+   * The hour outside. A zone with a fixed hour (the ceremony's night) keeps it
+   * whatever the clock says; so do the year's end party and the story's nights.
+   */
+  private hourOf(clock: { readonly hour: number }): number {
+    const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
+    return fixedHour ?? this.partyHour ?? (this.isStoryNight() ? NIGHT_HOUR : clock.hour);
+  }
+
+  /** The zone's track at this hour; the year's end party has the theme, night or not. */
+  private musicNow(): TrackId {
+    if (this.partyHour !== null) return 'theme';
+    return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
   }
 
   /** The story's nights: outdoors, by lantern, whatever the clock says (docs/story.md). */
@@ -1232,6 +1247,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private battle(start: BattleStart, then: Hold = 'free'): Promise<BattleEnd | undefined> {
     this.hold = 'fighting';
+    wantMusic(this, start.kind === 'climax' ? 'climax' : 'battle');
     const camera = this.cameras.main;
     const over = new Promise<BattleEnd | undefined>((resolve) => {
       this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {

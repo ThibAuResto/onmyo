@@ -11,6 +11,7 @@ import {
   type Avatar,
 } from '../../data/player';
 import { AVATAR_PANEL, TITLE, WASHI_COLORS } from '../../data/ui/washi';
+import { wantMusic } from '../audio/music';
 import { playSfx } from '../audio/playSfx';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
@@ -97,6 +98,7 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
+    wantMusic(this, 'theme');
     const progress = progressOf(this.game);
     this.accent = accentOf(progress.year);
     this.avatar = progress.avatar;
