@@ -90,10 +90,6 @@ export type ExamId = keyof typeof EXAMS;
 
 export const EXAM_IDS = Object.keys(EXAMS) as ExamId[];
 
-export function isExamId(value: string): value is ExamId {
-  return Object.hasOwn(EXAMS, value);
-}
-
 /** The exam whose examiner stands in `zone` under that name, if any. */
 export function examOf(zone: ZoneKey, npc: string): ExamId | null {
   return EXAM_IDS.find((id) => EXAMS[id].zone === zone && EXAMS[id].npc === npc) ?? null;

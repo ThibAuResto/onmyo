@@ -471,7 +471,7 @@ type Style<T> = T extends number
  * round them shrinks. What no longer fits side by side is shown one part at a
  * time. Every screen under this width takes its compact style.
  */
-export const COMPACT_BELOW = 440;
+const COMPACT_BELOW = 440;
 
 export type InterfaceWidth = { readonly width: number };
 

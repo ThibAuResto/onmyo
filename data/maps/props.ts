@@ -91,6 +91,3 @@ export const PROPS = {
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;
-export function isPropKey(value: string): value is PropKey {
-  return Object.hasOwn(PROPS, value);
-}

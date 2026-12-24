@@ -20,7 +20,7 @@ import { preferencesOf } from '../preferences/installPreferences';
 import { TITLE_SCENE } from './keys';
 import { reportLoadErrors } from './loadErrors';
 
-export const MUSIC_SCENE = 'Music';
+const MUSIC_SCENE = 'Music';
 
 /** Decoded duration may differ from the data by an MP3 frame or two. */
 const DURATION_TOLERANCE = 0.1;

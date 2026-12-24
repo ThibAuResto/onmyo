@@ -13,7 +13,7 @@ import type { StepDef } from '../src/core/story/steps';
  */
 
 /** Moments of the story no other part of the save tells. */
-export const BEATS = [
+const BEATS = [
   /** Off the boat. */
   'landed',
   /** Ren was met on the quay (docs/rival.md). */

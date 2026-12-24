@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 /** m5x7 by Daniel Linssen (managore.itch.io): the debug panel's pixel font (ADR 0009). */
-export const FONT = { key: 'm5x7', url: 'assets/fonts/m5x7.ttf' };
+const FONT = { key: 'm5x7', url: 'assets/fonts/m5x7.ttf' };
 
 export const TEXT_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: FONT.key,
@@ -9,13 +9,6 @@ export const TEXT_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontSize: '16px',
   color: '#3e2731',
 };
-
-/**
- * Where the font's letters sit in a text object, from its top, in interface
- * pixels: capitals start at `top`, stand on `baseline`, descenders end at `bottom`.
- * Bars and badges line up on these, not on the text's line box.
- */
-export const GLYPHS = { top: 4, baseline: 11, bottom: 13 };
 
 /**
  * Added to the font's 13 px line box in wrapped texts: 10 px from line to

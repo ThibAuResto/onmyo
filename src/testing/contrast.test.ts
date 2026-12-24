@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TYPES } from '../../../data/combat/types';
-import { WASHI_COLORS } from '../../../data/ui/washi';
+import { TYPES } from '../../data/combat/types';
+import { WASHI_COLORS } from '../../data/ui/washi';
 import { contrastRatio } from './contrast';
 
 describe('contrastRatio', () => {

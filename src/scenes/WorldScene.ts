@@ -152,10 +152,6 @@ interface ZoneEntry {
   viaDoor: boolean;
 }
 
-/**
- * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
- * the shiki follows, the camera too. A door restarts the scene on another zone.
- */
 /** A creature of the walled garden: its sprite, and the tile it is on or going to. */
 interface Resident {
   readonly sprite: Phaser.GameObjects.Sprite;
@@ -163,6 +159,10 @@ interface Resident {
   tile: TilePoint;
 }
 
+/**
+ * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
+ * the shiki follows, the camera too. A door restarts the scene on another zone.
+ */
 export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
@@ -182,9 +182,9 @@ export class WorldScene extends Phaser.Scene {
    * one where it fled to (#115). A captured one leaves the map for good (#174).
    */
   private wilds: WildSpot[] = [];
-  /** Each wild creature's sprite, by name. */
   /** Empty rows over each head, by sheet and frame. */
   private readonly headRooms = new Map<string, number>();
+  /** Each wild creature's sprite, by name. */
   private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
   /** The creatures out of the team, in the walled garden (#219). */
   private residents: Resident[] = [];
@@ -1552,11 +1552,11 @@ function mapKey(zone: ZoneKey): string {
   return `map-${zone}`;
 }
 
-/** The objects of a Tiled object layer, or none if the map has no such layer. */
 function sameTile(a: TilePoint, b: TilePoint): boolean {
   return a.x === b.x && a.y === b.y;
 }
 
+/** The objects of a Tiled object layer, or none if the map has no such layer. */
 function objectsOf(map: Phaser.Tilemaps.Tilemap, layer: string): unknown[] {
   return map.getObjectLayer(layer)?.objects ?? [];
 }

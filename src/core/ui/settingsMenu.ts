@@ -7,7 +7,7 @@ export const SETTINGS_ROWS = ['language', 'textSize', 'music', 'frameRate', 'clo
 export type SettingsRow = (typeof SETTINGS_ROWS)[number];
 
 /** A row: its box, its label's, and for a setting, its value's between two arrows. */
-export interface SettingsRowLayout {
+interface SettingsRowLayout {
   readonly rect: UiRect;
   readonly label: UiRect;
   /** The value's text box, clear of the arrows. */

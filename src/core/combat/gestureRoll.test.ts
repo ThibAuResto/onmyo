@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '../random';
+import { seeded } from '../../testing/random';
 import { rollGesture as rollWith } from './gestureRoll';
 import { CARRY_GRACE_MS, GestureRun, type GestureEdge } from './GestureRun';
 import type { GestureDef, HoldGesture, TapGesture } from './model';

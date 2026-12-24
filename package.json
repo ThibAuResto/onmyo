@@ -18,6 +18,7 @@
     "people:gen": "bun scripts/gen-people.ts",
     "backdrops:gen": "bun scripts/gen-backdrops.ts",
     "scenery:gen": "bun scripts/gen-scenery.ts",
+    "music:gen": "bun scripts/gen-music.ts",
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },
   "dependencies": {
