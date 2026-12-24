@@ -105,7 +105,9 @@ export class SaveMenuScene extends Phaser.Scene {
   private busy = false;
   /** The button whose question is asked: its next confirm acts. Null when none is. */
   private armed: Risky | null = null;
-  /** The slot the cursor was last on: the one « Delete » empties, and « Export » keeps if unreadable. */
+  /** « Delete » was picked: the next confirm empties the slot under the cursor (#267). */
+  private choosing = false;
+  /** The slot the cursor was last on: the one « Export » keeps if unreadable. */
   private target: Slot = 1;
   private erased: Erased | null = null;
   /** Set once the page reloads on another game: input stays off. */
@@ -127,6 +129,7 @@ export class SaveMenuScene extends Phaser.Scene {
     // panel cannot close it anyway: the launch comes a frame after it (#69).
     this.busy = true;
     this.armed = null;
+    this.choosing = false;
     this.leaving = false;
     this.erased = null;
     // The list of the last opening is out of date: no details until the new one loads.
@@ -198,6 +201,12 @@ export class SaveMenuScene extends Phaser.Scene {
       this.disarm();
       return;
     }
+    if (this.actions.justPressed('cancel') && this.choosing) {
+      playSfx(this, 'cancel');
+      this.endChoice();
+      this.disarm();
+      return;
+    }
     if (this.actions.justPressed('cancel') && this.erased !== null) {
       playSfx(this, 'confirm');
       this.undo(this.erased);
@@ -210,7 +219,10 @@ export class SaveMenuScene extends Phaser.Scene {
     }
     const from = this.cursor;
     // One step per press: a slow frame may hold several (#164).
-    const moves = gridMoves(this.actions);
+    // While choosing what to delete, the cursor stays on the slots.
+    const moves = gridMoves(this.actions).filter(
+      (move) => !this.choosing || move === 'up' || move === 'down',
+    );
     for (const move of moves) this.cursor = moveInGrid(this.cursor, move, COLUMN_SIZES);
     if (this.cursor.column === 0) this.target = SLOTS[this.cursor.row] ?? this.target;
     // One sound and one redraw per frame, however many moves were pressed in it.
@@ -251,6 +263,10 @@ export class SaveMenuScene extends Phaser.Scene {
   }
 
   private pick(entry: Entry): void {
+    if (this.choosing && entry.kind === 'slot') {
+      this.run(() => this.eraseSlot(entry.slot));
+      return;
+    }
     switch (entry.kind) {
       case 'close':
         this.close();
@@ -284,8 +300,18 @@ export class SaveMenuScene extends Phaser.Scene {
         return;
       case 'erase':
         if (this.erased !== null) this.undo(this.erased);
-        else this.run(() => this.eraseSlot(this.target));
+        else {
+          this.choosing = true;
+          this.cursor = { column: 0, row: SLOTS.indexOf(this.target) };
+          this.disarm();
+        }
     }
+  }
+
+  /** The choice of what to delete is over: back on the button, which undoes it for a while. */
+  private endChoice(): void {
+    this.choosing = false;
+    this.cursor = { column: 1, row: SAVE_BUTTONS.indexOf('erase') };
   }
 
   /** True on the second confirm of `button`: it may act. On the first, asks its question. */
@@ -374,6 +400,7 @@ export class SaveMenuScene extends Phaser.Scene {
       return;
     }
     const undo = await this.auto.erase(slot);
+    this.endChoice();
     // The auto-save logged why: the slot and the game are kept.
     if (undo === null) {
       this.show('save.eraseFailed');
@@ -418,7 +445,8 @@ export class SaveMenuScene extends Phaser.Scene {
   private layout(): void {
     const t = this.texts;
     const at = saveMenuLayout(this.screen.ui);
-    const confirm = this.status !== null && QUESTION_KEYS.includes(this.status);
+    const asking = this.choosing && this.status === null;
+    const confirm = asking || (this.status !== null && QUESTION_KEYS.includes(this.status));
 
     showText(this.title, t.t('save.title', { n: this.auto.saves.slot }));
     place(this.title, at.title);
@@ -445,11 +473,10 @@ export class SaveMenuScene extends Phaser.Scene {
       place(label, box.label);
     });
     // With nothing else to say, the line warns if the game may not be kept.
-    const erasing = this.onErase();
-    const quiet = this.status === null && this.erased === null && !erasing;
+    const quiet = this.status === null && this.erased === null && !asking;
     const warning = quiet ? this.auto.warning() : null;
     const key =
-      this.status ?? (this.erased !== null ? 'save.erased' : erasing ? 'save.eraseHint' : warning);
+      this.status ?? (asking ? 'save.eraseWhich' : this.erased !== null ? 'save.erased' : warning);
     const n = this.erased?.slot ?? this.target;
     const room = confirm ? at.marked : at.message;
     const { font, size } = SAVE_PANEL.footer.text;
@@ -478,14 +505,14 @@ export class SaveMenuScene extends Phaser.Scene {
     }
     at.slots.forEach(({ rect }, row) => {
       if (!shows(0)) return;
-      // On « Delete », the slot it would empty stays lit.
-      const aimed = erasing && this.erased === null && SLOTS[row] === this.target;
-      this.cell(g, rect, aimed || this.isChosen({ column: 0, row }), 1);
+      this.cell(g, rect, this.isChosen({ column: 0, row }), 1);
     });
     if (!at.paged) dottedLine(g, at.divider.x, at.divider.y, at.divider.height, false, dash);
     at.buttons.forEach(({ rect }, row) => {
       if (!shows(1)) return;
-      this.cell(g, rect, this.isChosen({ column: 1, row }), buttons.borderAlpha);
+      // « Delete » stays lit while the slot is chosen.
+      const waiting = this.choosing && SAVE_BUTTONS[row] === 'erase';
+      this.cell(g, rect, waiting || this.isChosen({ column: 1, row }), buttons.borderAlpha);
     });
     const chosen =
       this.cursor.column === 0 ? at.slots[this.cursor.row] : at.buttons[this.cursor.row];
@@ -494,10 +521,6 @@ export class SaveMenuScene extends Phaser.Scene {
       drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
     }
     if (confirm) drawCursor(g, at.mark.x, at.mark.y, footer.mark, this.accent);
-  }
-
-  private onErase(): boolean {
-    return entryAt(this.cursor).kind === 'erase';
   }
 
   private isChosen(cell: GridCell): boolean {

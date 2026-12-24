@@ -524,7 +524,7 @@
     "eraseFailed": "Échec de la suppression.",
     "here": "Tu joues déjà cet emplacement.",
     "importConfirm": "Remplacer cette partie ? Valide encore.",
-    "eraseHint": "Supprime l'emplacement {{n}}.",
+    "eraseWhich": "Quel emplacement supprimer ?",
     "eraseEmpty": "L'emplacement {{n}} est déjà vide.",
     "erased": "Emplacement {{n}} supprimé.",
     "undo": "Annuler ({{seconds}})",

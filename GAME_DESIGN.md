@@ -344,7 +344,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
 - À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
 - En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
-- **Supprimer** (#246) vide tout de suite l'emplacement choisi à gauche, sans question ; il reste éclairé et la ligne de message le nomme avant l'appui. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
+- **Supprimer** (#246, revu au #267) : valider le bouton demande « Quel emplacement supprimer ? » et le curseur passe sur les emplacements ; valider l'un d'eux le vide tout de suite, sans autre question, et Échap renonce. Le curseur revient alors sur le bouton. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
 
 **Les deux cercles** (#149)
 - Le tableau noir de la salle de classe montre la table des types : le **pentagramme** de la nature et la **ronde** de l'âme ([`docs/types.md`](docs/types.md)). La professeure Kiku l'ouvre à la fin de son cours ; on peut aussi regarder le tableau.

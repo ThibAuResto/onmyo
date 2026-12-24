@@ -524,7 +524,7 @@
     "eraseFailed": "Deleting failed.",
     "here": "You are already playing this slot.",
     "importConfirm": "Replace this game? Confirm again.",
-    "eraseHint": "Deletes slot {{n}}.",
+    "eraseWhich": "Which slot to delete?",
     "eraseEmpty": "Slot {{n}} is already empty.",
     "erased": "Slot {{n}} deleted.",
     "undo": "Undo ({{seconds}})",
