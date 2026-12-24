@@ -400,6 +400,8 @@ export const STEP_SOUNDS: Readonly<Partial<Record<Terrain, SfxId>>> = {
   grass: 'stepGrass',
   tallGrass: 'stepGrass',
   moss: 'stepGrass',
+  rice: 'stepGrass',
+  mud: 'stepEarth',
   earth: 'stepEarth',
   paving: 'stepStone',
   gravel: 'stepGravel',

@@ -133,13 +133,13 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, species } of wilds) {
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
-      // A house species is never wild; every zone is year 1 so far (GAME_DESIGN.md §3.2).
+      // A house species is never wild; the fields open in year 2, the rest in year 1 (GAME_DESIGN.md §3.2).
       if (isSpeciesId(species)) {
         const { sheet } = SPECIES[species];
         expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
-        expect(SPECIES[species].origin, `wild "${name}" of a rank 1 species`).toEqual({
+        expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
-          rank: 1,
+          rank: zone === 'fields' ? 2 : 1,
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);

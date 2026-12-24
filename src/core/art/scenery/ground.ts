@@ -63,6 +63,7 @@ const BACK_WALL: ReadonlySet<Terrain> = new Set<Terrain>(['plaster', 'window', '
 const BUILT: ReadonlySet<Terrain> = new Set<Terrain>([
   'sea',
   'quayWall',
+  'terrace',
   'pier',
   'wall',
   'gravel',
@@ -76,6 +77,7 @@ const TURF: ReadonlySet<Terrain> = new Set<Terrain>([
   'bamboo',
   'wall',
   'moss',
+  'rice',
 ]);
 
 /** Slabs of a pavement: courses of 16 px, each cut at its own places. Returns the slab and the joint. */
@@ -131,6 +133,55 @@ export function water(x: number, y: number, deep: boolean): Rgb {
     if (y % 6 === (edge ? 3 : 2)) return hash(cell, row, 18) > 0.7 ? c(P.water[1]) : c(P.sea[3]);
   }
   return at(SEA, swell < 0.42 ? (deep ? 0.9 : 1) : swell < 0.6 ? 1 : 2);
+}
+
+/** A flooded field: a skin of water over mud, the sky in it, the stubble of last month's rice in rows. */
+export function paddy(x: number, y: number): Rgb {
+  const sky = noise(x * 0.4, y * 1.6, 26, 90);
+  const color = sky > 0.6 ? c(P.sea[3]) : sky > 0.36 ? c(P.sea[2]) : c(P.sea[1]);
+  const row = Math.floor(y / 12);
+  const inX = (x + Math.floor(hash(row, 2, 91) * 6)) % 14;
+  const inY = y % 12;
+  const stub = Math.floor((x + Math.floor(hash(row, 2, 91) * 6)) / 14);
+  if (hash(stub, row, 92) < 0.62) {
+    if (inX < 2 && inY < 3) return c(inX === 0 ? P.straw[2] : P.straw[0]);
+    if (inX < 2 && inY < 6) return c(P.sea[0]);
+  }
+  // A thread of light where the wind passes.
+  if (inY === 9 && hash(Math.floor(x / 9), row, 93) > 0.86) return c(P.water[1]);
+  return color;
+}
+
+/** Bare earth between the stalks of ripe rice. */
+function stubble(x: number, y: number): Rgb {
+  const n = noise(x, y, 8, 94) * 0.6 + hash(x >> 1, y >> 1, 95) * 0.4;
+  return c(n > 0.62 ? P.gold[2] : n > 0.36 ? P.straw[1] : P.straw[0]);
+}
+
+/** A field left to itself: wet mud, cracked where it dries, puddles that shine. */
+function mud(x: number, y: number): Rgb {
+  const wet = noise(x * 0.7, y * 1.2, 20, 96) * 0.7 + noise(x, y, 7, 97) * 0.3;
+  if (wet > 0.66) return wet > 0.7 ? c(P.sea[1]) : c(P.wood[0]);
+  const crack = Math.abs(noise(x, y, 13, 98) - 0.5) < 0.018;
+  if (crack && wet < 0.45) return c(P.wood[0]);
+  if (hash(x >> 1, y >> 1, 99) > 0.985) return c(P.straw[2]);
+  return c(wet > 0.5 ? P.wood[0] : wet > 0.36 ? P.lines.wood : P.wood[1]);
+}
+
+/** The low wall that holds a terrace up: dry stones, grass that hangs over its top. */
+function terraceWall(x: number, y: number, meadow: Ramp): Rgb {
+  const v = y % TILE;
+  const lip = 5 + Math.floor(hash(x >> 1, 3, 101) * 6);
+  if (v < lip) return at(meadow, v < 2 ? 2 : hash(x, y, 102) > 0.7 ? 2 : 1);
+  const course = Math.floor(v / 9);
+  const shift = Math.floor(hash(course, Math.floor(y / TILE), 103) * 17);
+  const block = Math.floor((x + shift) / 19);
+  const cut = Math.floor(hash(block, course, 104) * 5);
+  const inX = x + shift - block * 19;
+  if (v % 9 === 8 || inX === cut) return c(P.stone[0]);
+  if (v % 9 === 0 || inX === cut + 1) return at(PAVING, 2.4);
+  if (hash(x >> 1, y >> 1, 105) > 0.95) return c(P.green[1]);
+  return at(PAVING, hash(block, course, 106) > 0.5 ? 1 : 0.4);
 }
 
 /** Straw mats of 2 tiles by 1, laid in turn along and across, bound in green cloth. */
@@ -237,6 +288,14 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
     case 'screen':
       // Drawn by groundImage: it depends on what is next to them.
       return c(P.ink);
+    case 'paddy':
+      return paddy(x, y);
+    case 'rice':
+      return stubble(x, y);
+    case 'mud':
+      return mud(x, y);
+    case 'terrace':
+      return terraceWall(x, y, turf.meadow);
     case 'pond':
       return water(x, y, false);
     case 'sea':
@@ -296,7 +355,7 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
       const kind = kindAt(x, y);
       let color = surface(kind, x, y, season);
       const turf = TURF.has(kind);
-      if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall') {
+      if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall' && kind !== 'terrace') {
         // Blades lean over what they edge, and throw a line of shadow on it.
         const blade = 1 + Math.floor(hash(x >> 1, 0, 44) * 4);
         if (TURF.has(kindAt(x, y - blade)) || TURF.has(kindAt(x, y + (blade >> 1))))
@@ -322,6 +381,21 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
               : at(PAVING, bank === 0 ? 0 : 1);
         else if (bank === 2) color = shaded(c(P.sea[1]), 0.2);
       }
+      if (kind === 'paddy') {
+        const bank = [2, 4, 7].findIndex((d) =>
+          [
+            [d, 0],
+            [-d, 0],
+            [0, d],
+            [0, -d],
+          ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) !== 'paddy'),
+        );
+        // A bank of packed mud, then its shade in the water.
+        if (bank === 0) color = c(hash(x >> 2, y >> 2, 107) > 0.4 ? P.wood[1] : P.wood[2]);
+        else if (bank === 1) color = c(P.wood[0]);
+        else if (bank === 2) color = shaded(color, 0.3);
+      }
+      if (kindAt(x, y - 4) === 'terrace' && kind !== 'terrace') color = shaded(color, 0.3);
       if (kind === 'sea') {
         const up = (d: number): Terrain => kindAt(x, y - d);
         if (up(5) === 'quayWall')
@@ -400,7 +474,7 @@ function fallenLeaves(
   const drop = (x: number, y: number, color: string, roll: number): void => {
     if (x < 1 || y < 1 || x >= image.width - 2 || y >= image.height - 1) return;
     const kind = kindAt(x, y);
-    if (kind === 'sea' || kind === 'quayWall' || kind === 'wall') return;
+    if (kind === 'sea' || kind === 'quayWall' || kind === 'wall' || kind === 'terrace') return;
     const dots =
       roll < 0.4
         ? ([
@@ -444,6 +518,8 @@ function castShadows(image: Bitmap, scenery: Scenery): void {
       p.depth === 0 ||
       p.frame.startsWith('reeds') ||
       p.frame.startsWith('susuki') ||
+      p.frame.startsWith('rice0') ||
+      p.frame.startsWith('rice1') ||
       p.frame === 'boat'
     )
       continue;

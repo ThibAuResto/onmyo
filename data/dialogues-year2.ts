@@ -36,6 +36,7 @@ export const YEAR_2_DIALOGUES = {
   y2Nao: { speaker: 'npc.nao.name', lines: lines('y2Nao', 1) },
   y2YukiBack: { speaker: 'npc.yuki.name', lines: lines('y2YukiBack', 3) },
   y2Yuki: { speaker: 'npc.yuki.name', lines: lines('y2Yuki', 1) },
+  fieldGate: { speaker: 'story.place.fieldGate', lines: lines('fieldGate', 2) },
   y2Founder: { speaker: 'story.place.screen', lines: lines('y2Founder', 2) },
   y2TomoBack: { speaker: 'npc.keeper.name', lines: lines('y2TomoBack', 3) },
   y2Tomo: { speaker: 'npc.keeper.name', lines: lines('y2Tomo', 2) },

@@ -38,3 +38,10 @@ export const DEBUG_TIME_SPEEDS: readonly number[] = [1, 60, 600];
 
 /** How a creature shines: from its brightest to a share of it and back, over that long. */
 export const SHINE = { everyMs: 4200, least: 0.45 } as const;
+
+/** The moon in the flooded fields: how strong it lies at night, and how often the water moves it. */
+export const FIELD_MOON = {
+  frames: ['fieldMoon0', 'fieldMoon1'],
+  alpha: 0.85,
+  rippleMs: 700,
+} as const;

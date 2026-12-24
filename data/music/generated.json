@@ -1,5 +1,5 @@
 {
-  "source": "852349432f5ee498",
+  "source": "42de3fd35a64056b",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -8,6 +8,12 @@
       "fade": 0.2
     },
     "woods": {
+      "duration": 40.8,
+      "loopStart": 0.2,
+      "loopEnd": 40.2,
+      "fade": 0.2
+    },
+    "fields": {
       "duration": 40.8,
       "loopStart": 0.2,
       "loopEnd": 40.2,

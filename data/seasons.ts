@@ -51,16 +51,21 @@ export const SEASON_LOOKS: Readonly<
   },
 };
 
+/** The zones that open in autumn, and that no other season has a drawing for. */
+export const AUTUMN_ONLY: readonly ZoneKey[] = ['fields'];
+
 /** The zones under the sky: a season changes their ground. */
 export const SEASON_ZONES = [
   'outdoor',
   'port',
   'shrine',
   'woods',
+  'fields',
 ] as const satisfies readonly ZoneKey[];
 
 /** The ground's file and texture for a zone in a season: indoors, nothing changes. */
 export function groundOf(zone: ZoneKey, season: Season): string {
-  const changes = season !== 'spring' && SEASON_ZONES.some((z) => z === zone);
-  return changes ? `ground-${zone}-${season}` : `ground-${zone}`;
+  const now = AUTUMN_ONLY.includes(zone) ? 'autumn' : season;
+  const changes = now !== 'spring' && SEASON_ZONES.some((z) => z === zone);
+  return changes ? `ground-${zone}-${now}` : `ground-${zone}`;
 }

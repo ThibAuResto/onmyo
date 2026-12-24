@@ -137,9 +137,9 @@ const outdoor: Plan = {
     '##.,,,............====.............:.###', // 10
     '##.,,,............====.............:.###', // 11
     '##.,,,............====.............:..##', // 12
-    '##::::::::::::::::::::::::::::::::::::##', // 13
-    '##::::::::::::::::::::::::::::::::::::##', // 14
-    '##::::::::::::::::::::::::::::::::::::##', // 15
+    '::::::::::::::::::::::::::::::::::::::##', // 13
+    '::::::::::::::::::::::::::::::::::::::##', // 14
+    '::::::::::::::::::::::::::::::::::::::##', // 15
     '###..............WWWW==WWWW...........##', // 16
     '##..,,,..........W...==...W......,,,..##', // 17
     '##..,,,.~~.......W...==...W......,,,..##', // 18
@@ -397,11 +397,73 @@ const woods: Plan = {
   ],
 };
 
+/** The rice fields west of the academy, from year 2 on (docs/year-2.md): terraces full of water, ripe rice, a field nobody tends. */
+const fields: Plan = {
+  // prettier-ignore
+  rows: [
+    '########################################', // 0
+    '########################################', // 1
+    '####..######....########....######..####', // 2
+    '###....pppppp..pppppppp..ppppp.......###', // 3
+    '##.....pppppp..pppppppp..pppppp..,,..###', // 4
+    '##.....pppppp..pppppppp..pppppp..,,..###', // 5
+    '##.....pppppp..pppppppp..pppppp......###', // 6
+    '##..TTTTTTTTT::TTTTTTTT::TTTTTTTT....###', // 7
+    '##...::::::::::::::::::::::::::::....###', // 8
+    '##..rrrrrr::pppppppp::rrrrrrr::......###', // 9
+    '##..rrrrrr::pppppppp::rrrrrrr::......###', // 10
+    '##..rrrrrr::pppppppp::rrrrrrr::......###', // 11
+    '##TTTTTTTT::TTTTTTTT::TTTTTTT::TTTT...##', // 12
+    '##::::::::::::::::::::::::::::::::::::::', // 13
+    '##::::::::::::::::::::::::::::::::::::::', // 14
+    '##..::.................::............:::', // 15
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 16
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 17
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 18
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 19
+    '##..::TTTTTTTTTTTTTT...::..TTTTTTTTT.###', // 20
+    '##..::::::::::::::::::::::::::::::::.###', // 21
+    '###.::..uuuuuuuu..::..rrrrrrr::rrrrr.###', // 22
+    '###.::..uuuuuuuuu.::..rrrrrrr::rrrrr.###', // 23
+    '####...uuuuuuuuu..::..rrrrrrr::rrrrr####', // 24
+    '####....uuuuuuuu..::..rrrrrrr::rrrr#####', // 25
+    '#####.,,..uuuu,,..::::::::::::::..######', // 26
+    '########################################', // 27
+    '########################################', // 28
+    '########################################', // 29
+  ],
+  // prettier-ignore
+  props: [
+    ['scarecrow', 6, 10],
+    ['scarecrow', 25, 10],
+    ['scarecrow', 25, 24],
+    ['scarecrow', 12, 24],
+    ['harvestLantern', 9, 15],
+    ['harvestLantern', 21, 15],
+    ['harvestLantern', 33, 15],
+    ['harvestLantern', 14, 6],
+    ['harvestLantern', 30, 8],
+    ['harvestLantern', 17, 22],
+    ['harvestLantern', 6, 18],
+    ['riceRack', 31, 6],
+    ['fieldHut', 33, 11],
+    ['jizo', 35, 16],
+    ['maple', 3, 5],
+    ['maple', 35, 6],
+    ['bush', 5, 6],
+    ['barrel', 36, 12],
+    ['pebble', 7, 22],
+    ['rock', 14, 25],
+    ['maple', 2, 17],
+  ],
+};
+
 export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   outdoor,
   port,
   shrine,
   woods,
+  fields,
   house,
   hall,
   classroom,

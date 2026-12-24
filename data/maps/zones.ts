@@ -1,4 +1,5 @@
 import classroomUrl from './classroom.tmj?url';
+import fieldsUrl from './fields.tmj?url';
 import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
@@ -34,11 +35,18 @@ export const ZONES = {
       'classroom-door',
       'shrine-path',
       'woods-gate',
+      'fields-path',
     ],
   },
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
   woods: {
     map: woodsUrl,
+    outdoors: true,
+    spawns: ['academy'],
+  },
+  /** The rice fields west of the academy, from year 2 on: wild creatures of rank 2 (docs/year-2.md). */
+  fields: {
+    map: fieldsUrl,
     outdoors: true,
     spawns: ['academy'],
   },

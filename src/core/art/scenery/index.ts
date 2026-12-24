@@ -1,9 +1,10 @@
 /** Every thing that stands on a map, and what draws it. */
-import type { PropKey } from '../../../../data/maps/props';
+import type { PropKey, SkyKey } from '../../../../data/maps/props';
 import type { SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
+import * as fields from './fields';
 import * as indoors from './indoors';
 import * as plants from './plants';
 import * as stones from './stones';
@@ -13,7 +14,7 @@ const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, p
 /** The garden wall's pieces, by which sides go on: not props a plan names, its `W` cells call them. */
 export const WALL_MASKS = 16;
 
-export const PAINTERS: Readonly<Record<PropKey | SeasonalKey, () => Drawn>> = {
+export const PAINTERS: Readonly<Record<PropKey | SeasonalKey | SkyKey, () => Drawn>> = {
   cedar0: () => plain(plants.cedar(0)),
   cedar1: () => plain(plants.cedar(1)),
   cedar2: () => plain(plants.cedar(2)),
@@ -60,6 +61,15 @@ export const PAINTERS: Readonly<Record<PropKey | SeasonalKey, () => Drawn>> = {
   jizo: () => plain(stones.jizo()),
   campfire: () => ({ image: stones.campfire(), panes: [], fire: stones.flames() }),
   noticeBoard: () => plain(stones.noticeBoard()),
+  scarecrow: () => plain(fields.scarecrow()),
+  harvestLantern: () => plain(fields.harvestLantern(), fields.HARVEST_LANTERN_PANES),
+  riceRack: () => plain(fields.riceRack()),
+  fieldHut: () => plain(fields.fieldHut()),
+  fieldGate: () => plain(fields.fieldGate()),
+  rice0: () => plain(fields.rice(0)),
+  rice1: () => plain(fields.rice(1)),
+  fieldMoon0: () => plain(fields.fieldMoon(0)),
+  fieldMoon1: () => plain(fields.fieldMoon(1)),
   barrel: () => plain(stones.barrel()),
   crates: () => plain(stones.crates()),
   nets: () => plain(stones.nets()),

@@ -506,6 +506,10 @@
     "y2Yuki": {
       "1": "Alone... Someone copied it wrong. The question is who, and when."
     },
+    "fieldGate": {
+      "1": "Bamboo tied together bars the way west. Behind it, water runs.",
+      "2": "A paper hangs from it: “Rice fields. No entry.”"
+    },
     "y2Founder": {
       "1": "On a bare hill, a man alone carries a stone. The moon watches him.",
       "2": "“The Founder, alone, laid the first stone. From his hands the academy was born.”"
@@ -864,7 +868,8 @@
       "bed": "Dormitory",
       "port": "Port of Tsukikage",
       "school": "Academy",
-      "screen": "Painted screen"
+      "screen": "Painted screen",
+      "fieldGate": "The west gate"
     },
     "skip": {
       "night": "That night...",

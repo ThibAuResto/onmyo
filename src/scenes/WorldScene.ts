@@ -11,7 +11,13 @@ import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
-import { DAY_KEYFRAMES, LANTERN_DEFAULTS, SHINE, WINDOW_GLOW } from '../../data/lighting';
+import {
+  DAY_KEYFRAMES,
+  FIELD_MOON,
+  LANTERN_DEFAULTS,
+  SHINE,
+  WINDOW_GLOW,
+} from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
 import { groundOf, seasonOf } from '../../data/seasons';
@@ -49,6 +55,7 @@ import {
 } from '../core/world/zone';
 import type { TrackId } from '../../data/music/tracks';
 import { wantMusic } from '../audio/music';
+import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
 import { musicFor } from '../core/audio/musicFor';
@@ -231,6 +238,8 @@ export class WorldScene extends Phaser.Scene {
   >();
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
+  /** The moon lying in each flooded field, at night. */
+  private moons: { pool: MoonPool; image: Phaser.GameObjects.Image }[] = [];
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
   /** What the hour lights, and whether it does now: not in broad daylight. */
   private lit = new Set<Lightable>();
@@ -344,6 +353,11 @@ export class WorldScene extends Phaser.Scene {
       seasonOf(progress.year),
     );
     const drawn = this.showScenery(scenery);
+    // Under whoever walks; unlit, it keeps its colour whatever the ambient.
+    this.moons = moonPools(scenery).map((pool) => ({
+      pool,
+      image: this.add.image(0, 0, SCENERY, FIELD_MOON.frames[0]).setDepth(-0.5),
+    }));
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
       isSheet: isSheetKey,
@@ -693,7 +707,20 @@ export class WorldScene extends Phaser.Scene {
     }
     // The windows burn with the lanterns: the ceremony's gust puts both out.
     for (const glow of this.glows) glow.setAlpha(lanterns * this.lanternLevel);
+    this.layMoons(lanterns);
     this.carryLantern();
+  }
+
+  /** *Tagoto no tsuki*: a moon in each field, which follows whoever looks at it. */
+  private layMoons(night: number): void {
+    const turn = Math.floor(this.time.now / FIELD_MOON.rippleMs);
+    for (const [i, { pool, image }] of this.moons.entries()) {
+      image.setVisible(night > 0).setAlpha(night * FIELD_MOON.alpha);
+      if (night === 0) continue;
+      const { x, y } = moonIn(pool, { x: this.player.x / TILE, y: this.player.y / TILE });
+      image.setPosition(Math.round(x * TILE), Math.round(y * TILE));
+      image.setFrame(FIELD_MOON.frames[(turn + i) % 2 === 0 ? 0 : 1]);
+    }
   }
 
   /**
