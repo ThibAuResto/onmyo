@@ -308,7 +308,14 @@ describe('the climaxes on the maps', () => {
   it('place each creature in its zone once, with its species’ sheet and its meeting', () => {
     for (const id of CLIMAX_IDS) {
       const { zone, npc, species, meet } = CLIMAXES[id];
-      const found = load(zone).npcs.filter((n) => n.name === npc);
+      const { npcs, story } = load(zone);
+      // Always on the map, or only there for its step, by the story's cast.
+      const cast = CAST.filter((c) => c.zone === zone && c.npc === npc);
+      for (const c of cast) {
+        expect(c.steps, id).toEqual([CLIMAXES[id].step]);
+        expect(story.has(c.point), id).toBe(true);
+      }
+      const found = [...npcs.filter((n) => n.name === npc), ...cast];
       expect(found, id).toHaveLength(1);
       const [creature] = found;
       if (creature === undefined) return;

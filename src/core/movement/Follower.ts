@@ -37,11 +37,6 @@ export class Follower extends Walker {
     this.trail.push({ ...tile });
   }
 
-  /** Turns on the spot, unless it walks. */
-  turn(facing: Direction): void {
-    if (this.progress === null) this.dir = facing;
-  }
-
   update(seconds: number): void {
     let budget = seconds * this.speed;
     while (budget > EPSILON) {

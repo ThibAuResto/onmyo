@@ -41,6 +41,11 @@ export abstract class Walker {
     return this.progress !== null;
   }
 
+  /** Turns on the spot, unless it walks. */
+  turn(facing: Direction): void {
+    if (this.progress === null) this.dir = facing;
+  }
+
   /** The tile it stands on; changes only when a step ends. */
   get tile(): TilePoint {
     return { x: this.tileX, y: this.tileY };

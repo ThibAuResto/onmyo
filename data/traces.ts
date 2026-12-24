@@ -166,7 +166,7 @@ export const TRACES: readonly TraceDef[] = [
   ...CLUES.map(([zone, name, foot, ...path]): TraceDef => ({
     zone,
     name,
-    steps: ['y2Inquiry', 'y2Report'],
+    steps: ['y2Inquiry', 'y2Report', 'y2March'],
     foot,
     path,
   })),

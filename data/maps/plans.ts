@@ -561,7 +561,6 @@ const hearth: Plan = {
     ['ruin0', 19, 16],
     ['lowWall', 10, 6],
     ['lowWall', 15, 6],
-    ['oldHearth', 13, 9],
     ['namedStone', 14, 7],
     ['jizo', 11, 18],
     ['rock', 17, 18],

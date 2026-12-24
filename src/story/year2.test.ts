@@ -66,6 +66,8 @@ const PLACES = new Map(
     'gate-mio',
     'gate-nao',
     'field-rival',
+    'hearth-wolf',
+    'hearth-rest',
     'party-ume',
     'party-kiku',
     'party-yuki',
@@ -152,6 +154,39 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       progress.live('y2SaidThief');
       expect(sums()).toBe('y2SumThief');
       progress.live('y2Reported');
+      expect(stepOf(progress)).toBe('y2Moon');
+    }
+  });
+
+  it('follows the file up to the wolf, and lives the night as it ends (#302)', () => {
+    for (const ending of ['soothed', 'repelled'] as const) {
+      const progress = nights(secondYear(ending === 'soothed' ? 'repelled' : 'soothed'));
+      for (const beat of ['y2ClueGate', 'y2ClueFields', 'y2CluePath', 'y2Reported'] as const)
+        progress.live(beat);
+      expect(stepOf(progress)).toBe('y2Moon');
+      progress.live('y2FullMoon');
+      expect(stepOf(progress)).toBe('y2March');
+      expect(companionOf(progress)?.npc).toBe('rival');
+      expect(sceneIn('outdoor', progress, 'enter')?.passes).toBe(true);
+      // The stumble: two answers, nothing kept of them, and one goes on either way.
+      const stumble = sceneIn('oldPath', progress, 'step');
+      expect(stumble).toMatchObject({ beat: 'y2Stumbled', wolf: true });
+      const replies = stumble?.chat?.[0]?.replies ?? [];
+      expect(replies.map((r) => r.wolf)).toEqual(['sits', 'leaps']);
+      expect(replies.some((r) => r.beat !== undefined)).toBe(false);
+      progress.live('y2WolfRose');
+      expect(stepOf(progress)).toBe('y2Wolf');
+      const there = () => castIn('hearth', [], PLACES, progress).map((npc) => npc.name);
+      const sleepers = () =>
+        decorIn('hearth', progress).filter(([prop]) => prop.startsWith('asleep')).length;
+      expect(there()).toEqual(['okuro']);
+      expect(sleepers()).toBeGreaterThan(0);
+      progress.endClimax('year2', ending);
+      expect(stepOf(progress)).toBe('y2Watch');
+      // Year 1's ending no longer has a say.
+      expect(there()).toEqual(ending === 'soothed' ? ['okuroRests'] : []);
+      expect(sleepers() > 0).toBe(ending === 'soothed');
+      progress.live('y2Dawn');
       expect(stepOf(progress)).toBe('y2Soon');
     }
   });
