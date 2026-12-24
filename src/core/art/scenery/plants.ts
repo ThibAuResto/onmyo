@@ -9,6 +9,8 @@ const INK = parseHex(P.ink);
 const BARK = ramp(P.lines.wood, P.wood[0], P.wood[1], P.wood[2]);
 /** A tree's own dark line, softer than ink: a forest of ink outlines would be noise. */
 const LEAF_LINE = parseHex(P.cedar[0]);
+/** The same for red and golden leaves. */
+const RUST_LINE = parseHex(P.hairCopper[0]);
 
 const pick = (colors: Ramp, i: number): Rgb =>
   colors[Math.max(0, Math.min(colors.length - 1, Math.floor(i)))] ?? INK;
@@ -46,13 +48,14 @@ function trunk(f: Figure, x: number, top: number, bottom: number, r: number, lea
 }
 
 /** A Japanese cedar: a tall cone of drooping branches. The last variants are young ones, for the edge of a wood. */
-export function cedar(variant: number): Bitmap {
+export function cedar(variant: number, kind: 'cedar' | 'larch' = 'cedar'): Bitmap {
   const young = variant >= 3;
   const w = young ? 48 : 68;
   const h = [104, 94, 112, 62, 54][variant] ?? 104;
-  const f = new Figure(w, h, LEAF_LINE);
+  const f = new Figure(w, h, kind === 'larch' ? RUST_LINE : LEAF_LINE);
   const cx = w / 2;
-  const colors = ramp(...P.cedar);
+  // A larch has a cedar's shape, and turns to gold in autumn.
+  const colors = kind === 'larch' ? ramp(...P.ginkgo) : ramp(...P.cedar);
   trunk(f, cx, h - 22, h - 1, young ? 3 : 4.5);
   const tiers = young ? 5 : 7;
   for (let i = 0; i < tiers; i++) {
@@ -105,10 +108,11 @@ export function pine(): Bitmap {
   return f.outline().image;
 }
 
-/** A cherry tree in flower. `large` is the old one of the walled garden. */
-export function sakura(large: boolean): Bitmap {
+/** A cherry tree, in flower or rusted by autumn. `large` is the old one of the walled garden. */
+export function sakura(large: boolean, season: 'spring' | 'autumn' = 'spring'): Bitmap {
+  const foliage = season === 'spring' ? P.blossom : RUST;
   const s = large ? 1.32 : 1;
-  const f = new Figure(Math.round(96 * s), Math.round(92 * s), parseHex(P.hairCopper[0]));
+  const f = new Figure(Math.round(96 * s), Math.round(92 * s), RUST_LINE);
   const at = (x: number, y: number): Point => [x * s, y * s];
   f.part(
     BARK,
@@ -138,13 +142,13 @@ export function sakura(large: boolean): Bitmap {
       blob(48, 20, 20, 16),
       blob(48, 38, 22, 15),
     ],
-    ramp(...P.blossom),
+    ramp(...foliage),
     7,
     5,
   );
   // Petals that let go.
   f.outline();
-  const petal = parseHex(P.blossom[2]);
+  const petal = parseHex(foliage[2]);
   for (let i = 0; i < 14; i++)
     f.dots(petal, [Math.floor(hash(i, 1, 3) * 94 * s), Math.floor((66 + hash(i, 2, 3) * 24) * s)]);
   return f.image;
@@ -152,7 +156,7 @@ export function sakura(large: boolean): Bitmap {
 
 /** A small maple, red the whole year round: spirits like its shade. */
 export function maple(): Bitmap {
-  const f = new Figure(80, 84, parseHex(P.hairCopper[0]));
+  const f = new Figure(80, 84, RUST_LINE);
   f.part(
     BARK,
     [
@@ -176,6 +180,40 @@ export function maple(): Bitmap {
     ],
     ramp(...P.autumn),
     31,
+    4,
+  );
+  return f.outline().image;
+}
+
+/** Cherry leaves in autumn: rust more than flame, so a maple still stands out. */
+const RUST = [P.hairCopper[0], P.hairCopper[1], P.hairCopper[2], P.hairCopper[3], P.autumn[4]];
+
+/** A ginkgo in autumn: an upright tree, all gold. */
+export function ginkgo(): Bitmap {
+  const f = new Figure(84, 106, RUST_LINE);
+  f.part(
+    BARK,
+    [
+      limb([42, 102], 5, [42, 66], 4),
+      limb([42, 74], 3, [26, 54], 2),
+      limb([42, 72], 3, [58, 52], 2),
+      poly([37, 97], [30, 105], [54, 105], [47, 97]),
+    ],
+    { light: 1, shade: 2 },
+  );
+  leaves(
+    f,
+    [
+      [22, 60, 18, 15],
+      [61, 60, 19, 15],
+      [42, 66, 18, 11],
+      [26, 40, 18, 16],
+      [58, 40, 18, 16],
+      [42, 21, 16, 17],
+      [42, 48, 20, 15],
+    ],
+    ramp(...P.ginkgo),
+    61,
     4,
   );
   return f.outline().image;
@@ -218,8 +256,15 @@ export function bamboo(variant: number): Bitmap {
   return f.outline().image;
 }
 
-export function bush(kind: 'plain' | 'azalea' | 'camellia'): Bitmap {
-  const f = new Figure(36, 30, LEAF_LINE);
+const BUSHES = {
+  green: [P.cedar[1], P.green[1], P.green[2], P.meadow[2], P.meadow[3]],
+  bronze: [P.tea[0], P.tea[1], P.straw[1], P.straw[2], P.ginkgo[2]],
+  red: P.autumn,
+} as const;
+
+export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red'): Bitmap {
+  const turned = kind === 'bronze' || kind === 'red';
+  const f = new Figure(36, 30, turned ? RUST_LINE : LEAF_LINE);
   leaves(
     f,
     [
@@ -228,12 +273,12 @@ export function bush(kind: 'plain' | 'azalea' | 'camellia'): Bitmap {
       [18, 14, 13, 11],
       [18, 22, 14, 7],
     ],
-    ramp(P.cedar[1], P.green[1], P.green[2], P.meadow[2], P.meadow[3]),
+    ramp(...BUSHES[turned ? kind : 'green']),
     kind.length,
     3,
   );
   f.outline();
-  if (kind === 'plain') return f.image;
+  if (kind === 'plain' || turned) return f.image;
   const flower =
     kind === 'azalea' ? [P.blossom[1], P.blossom[3]] : [P.vermilion[1], P.vermilion[3]];
   for (let i = 0; i < 9; i++) {
@@ -245,10 +290,13 @@ export function bush(kind: 'plain' | 'azalea' | 'camellia'): Bitmap {
   return f.image;
 }
 
-/** Tall grass: whoever walks there wades in it. */
-export function reeds(variant: number): Bitmap {
+/** Tall grass: whoever walks there wades in it. In autumn, *susuki*, its silver plumes bent by the wind. */
+export function reeds(variant: number, kind: 'grass' | 'susuki' = 'grass'): Bitmap {
   const f = new Figure(36, 30, INK);
-  const blades = ramp(P.meadow[0], P.meadow[1], P.meadow[2], P.meadow[3], P.green[4]);
+  const susuki = kind === 'susuki';
+  const blades = susuki
+    ? ramp(P.tea[1], P.straw[0], P.straw[1], P.straw[2], P.straw[3])
+    : ramp(P.meadow[0], P.meadow[1], P.meadow[2], P.meadow[3], P.green[4]);
   for (let i = 0; i < 30; i++) {
     const back = i / 30;
     const x = 2 + hash(i, 1, variant) * 32;
@@ -261,7 +309,13 @@ export function reeds(variant: number): Bitmap {
       const at = x + lean * t * t;
       return Math.abs(px - at) < 1.25 - t * 0.8 ? pick(blades, 0.5 + t * 2.6 + back * 1.6) : null;
     });
-    if (i % 6 === 0)
+    if (susuki && i % 4 === 0) {
+      // A plume: a stroke that droops the way the blade leans.
+      const way = lean < 0 ? -1 : 1;
+      const [px, py] = [x + lean, foot - tall];
+      f.tint(parseHex(P.washi[1]), limb([px - way, py + 4], 1.1, [px + way * 3, py], 1.3));
+      f.tint(parseHex(P.white), limb([px, py + 1], 0.6, [px + way * 4, py - 0.4], 0.7));
+    } else if (!susuki && i % 6 === 0)
       f.dots(
         parseHex(P.washi[1]),
         [Math.round(x + lean), Math.round(foot - tall)],
@@ -272,18 +326,24 @@ export function reeds(variant: number): Bitmap {
 }
 
 /** Flowers that lie on the ground: nothing to walk round. */
-export function flowers(kind: 'bellflower' | 'spiderlily' | 'daisy' | 'fern'): Bitmap {
+export function flowers(
+  kind: 'bellflower' | 'spiderlily' | 'daisy' | 'fern' | 'bronzeFern' | 'mum',
+): Bitmap {
   const f = new Figure(32, 32, INK);
   const stem = parseHex(P.green[1]);
   const leaf = parseHex(P.green[2]);
-  if (kind === 'fern') {
+  if (kind === 'fern' || kind === 'bronzeFern') {
+    const [dark, mid, tip] =
+      kind === 'fern'
+        ? [P.green[1], P.green[2], P.meadow[2]]
+        : [P.hairCopper[1], P.hairCopper[2], P.straw[2]];
+    const frond = ramp(dark, dark, mid, tip);
     for (let i = 0; i < 7; i++) {
       const a = Math.PI * (1.08 + (i / 6) * 0.84);
-      f.part(
-        [stem, stem, leaf, parseHex(P.meadow[2])],
-        [limb([16, 27], 1.4, [16 + Math.cos(a) * 13, 27 + Math.sin(a) * 13], 0.8)],
-        { light: 1, shade: 0 },
-      );
+      f.part(frond, [limb([16, 27], 1.4, [16 + Math.cos(a) * 13, 27 + Math.sin(a) * 13], 0.8)], {
+        light: 1,
+        shade: 0,
+      });
     }
     return f.image;
   }
@@ -312,6 +372,12 @@ export function flowers(kind: 'bellflower' | 'spiderlily' | 'daisy' | 'fern'): B
         r: parseHex(P.vermilion[1]),
         R: parseHex(P.vermilion[2]),
       });
+    else if (kind === 'mum')
+      f.stamp(x - 2, y - 2, [' yYy ', 'yYwYy', 'YwwwY', 'yYwYy', ' yyy '], {
+        y: parseHex(P.ginkgo[1]),
+        Y: parseHex(P.ginkgo[2]),
+        w: parseHex(P.ginkgo[4]),
+      });
     else
       f.stamp(
         x - 2,
@@ -323,13 +389,16 @@ export function flowers(kind: 'bellflower' | 'spiderlily' | 'daisy' | 'fern'): B
   return f.image;
 }
 
-/** Water lilies, on a pond. */
-export function lilies(): Bitmap {
+/** Water lilies, on a pond; `faded`, their flower gone and their pads turned. */
+export function lilies(faded = false): Bitmap {
   const f = new Figure(32, 32, parseHex(P.green[0]));
-  const pad = ramp(P.green[0], P.green[1], P.green[2], P.meadow[3]);
+  const pad = faded
+    ? ramp(P.tea[0], P.tea[1], P.straw[1], P.straw[3])
+    : ramp(P.green[0], P.green[1], P.green[2], P.meadow[3]);
   const pads: Shape[] = [oval(10, 12, 6, 4), oval(22, 19, 7, 4.6), oval(9, 25, 4, 2.8)];
   for (const shape of pads) f.part(pad, [shape], { light: 1, shade: 1 });
   f.outline();
+  if (faded) return f.image;
   f.stamp(19, 14, ['  p  ', ' pPp ', 'pPwPp', ' ppp '], {
     p: parseHex(P.blossom[1]),
     P: parseHex(P.blossom[3]),

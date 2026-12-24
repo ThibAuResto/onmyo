@@ -14,6 +14,7 @@ import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import { DAY_KEYFRAMES, LANTERN_DEFAULTS, WINDOW_GLOW } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { PLANS } from '../../data/maps/plans';
+import { groundOf, seasonOf } from '../../data/seasons';
 import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
@@ -284,13 +285,19 @@ export class WorldScene extends Phaser.Scene {
       this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
     }
     if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
-    if (!this.textures.exists(groundKey(zone))) this.load.image(groundKey(zone), groundUrl(zone));
+    const ground = this.groundKey();
+    if (!this.textures.exists(ground)) this.load.image(ground, `assets/gen/${ground}.png`);
     for (const [key, url] of Object.entries(SHEETS)) {
       if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
         const size = sheetSize(key as SheetKey);
         this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
     }
+  }
+
+  /** The ground of the zone, as this school year has it. */
+  private groundKey(): string {
+    return groundOf(this.entry.zone, seasonOf(progressOf(this).year));
   }
 
   create(): void {
@@ -309,6 +316,7 @@ export class WorldScene extends Phaser.Scene {
       party ? { ...plan, props: [...plan.props, ...PARTY.props] } : plan,
       ATLAS,
       LANTERN_DEFAULTS,
+      seasonOf(progress.year),
     );
     const drawn = this.showScenery(scenery);
 
@@ -586,7 +594,7 @@ export class WorldScene extends Phaser.Scene {
     for (const [name, { x, y, width, height }] of Object.entries(ATLAS)) {
       if (!texture.has(name)) texture.add(name, 0, x, y, width, height);
     }
-    const ground = this.add.image(0, 0, groundKey(this.entry.zone)).setOrigin(0).setDepth(-1);
+    const ground = this.add.image(0, 0, this.groundKey()).setOrigin(0).setDepth(-1);
     return [
       ground,
       ...scenery.placed.map(({ frame, x, y, depth, lit }) => {
@@ -1595,8 +1603,6 @@ function walkKey(sheet: SheetKey, dir: Direction): string {
 const SCENERY = 'scenery';
 const SCENERY_URL = 'assets/gen/scenery.png';
 const ATLAS: Readonly<Record<string, AtlasFrame>> = atlasJson;
-const groundKey = (zone: ZoneKey): string => `ground-${zone}`;
-const groundUrl = (zone: ZoneKey): string => `assets/gen/ground-${zone}.png`;
 
 function mapKey(zone: ZoneKey): string {
   return `map-${zone}`;

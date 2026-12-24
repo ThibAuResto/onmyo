@@ -30,6 +30,9 @@ export const ART_PALETTE = {
   sea: ['#1b4a63', '#24607e', '#2d6f8e', '#4a93b3'],
   blossom: ['#a8506e', '#d97f98', '#f2adbc', '#fbd5da', '#fdeef0'],
   autumn: ['#7a2416', '#b23a1e', '#d9612c', '#f0933f', '#f6c05a'],
+  /** Autumn (#292): grass gone to seed, ginkgo and larch. */
+  straw: ['#6d6f38', '#8f8a45', '#aba052', '#c6b565'],
+  ginkgo: ['#8a5a1c', '#c08a26', '#e0b03a', '#f2cc58', '#fae08e'],
   cedar: ['#152a26', '#1f4034', '#2f5a3a', '#47803f', '#6fa653'],
   /** The darkest line of the ramps whose own darkest colour is too light for one. */
   lines: {

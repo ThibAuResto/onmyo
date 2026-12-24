@@ -4,6 +4,7 @@
  * tests walk on it.
  */
 import { PROPS, type PropDef, type PropKey } from '../../../data/maps/props';
+import { SEASON_LOOKS, type Season } from '../../../data/seasons';
 import { hash } from '../art/noise';
 import type { Lantern, LanternLook } from '../lighting/lanterns';
 import { TILE } from '../scale';
@@ -108,6 +109,7 @@ export function layOut(
   plan: Plan,
   atlas: Readonly<Record<string, AtlasFrame>>,
   look: LanternLook,
+  season: Season = 'spring',
 ): Scenery {
   const height = plan.rows.length;
   const width = plan.rows[0]?.length ?? 0;
@@ -145,7 +147,9 @@ export function layOut(
     }
   }
 
-  const placed = standing.map((one) => place(one, atlas)).sort((a, b) => a.depth - b.depth);
+  const placed = standing
+    .map((one) => place({ ...one, frame: dressed(one, season) }, atlas))
+    .sort((a, b) => a.depth - b.depth);
   const tall = placed.filter((p) => p.hides);
   return {
     width,
@@ -175,6 +179,12 @@ export function layOut(
           ],
     ),
   };
+}
+
+/** The drawing a thing takes in a season: it stands, blocks and hides the same. */
+function dressed({ frame, x, y }: Standing, season: Season): string {
+  const looks = (SEASON_LOOKS[season] as Partial<Record<string, readonly string[]>>)[frame];
+  return looks?.[Math.floor(hash(x, y, 13) * looks.length)] ?? frame;
 }
 
 /** What grows on a tile by itself: the trees of a wood, tall grass, a flower here and there. */
