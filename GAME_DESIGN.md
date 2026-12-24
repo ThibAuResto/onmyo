@@ -345,6 +345,11 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
 - **Supprimer** (#246) vide tout de suite l'emplacement choisi à gauche, sans question ; il reste éclairé et la ligne de message le nomme avant l'appui. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
 
+**Les deux cercles** (#149)
+- Le tableau noir de la salle de classe montre la table des types : le **pentagramme** de la nature et la **ronde** de l'âme ([`docs/types.md`](docs/types.md)). La professeure Kiku l'ouvre à la fin de son cours ; on peut aussi regarder le tableau.
+- Les flèches choisissent un type, celui du shiki d'abord. Ce qu'il bat part en flèches à l'accent, ce qui le bat arrive en flèches d'encre, et une phrase le dit en bas. En mise en page compacte, un cercle à la fois.
+- Ce cours est libre : l'examen ne le demande pas.
+
 **Réglages** (#40)
 - Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
 - Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
