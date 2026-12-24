@@ -257,7 +257,8 @@ Planche de référence : [`docs/art-direction.md`](docs/art-direction.md).
 - **Palette maîtresse** : une base de **32 couleurs**, proposée dans la planche, puis complétée au fil des dessins (`data/palette.ts`, §9.2). Quatre couleurs fortes : **indigo nuit**, **vermillon** (torii, lanternes), **crème washi**, **or de lune**. Autour : verts mousse, gris pierre, bois, eau.
   - **Jour/nuit** : par la lumière seulement, pas de seconde palette.
   - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
-- **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée au sol pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
+- **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
+  - L'étoile se dresse derrière la créature : au sol, la créature et la fiche de PV la cachaient. **Apprivoiser** la trace en or ; geste réussi, un cercle la ferme et de la lumière monte. **Lier** lance un ofuda, trois si le geste réussit : s'ils tiennent, l'étoile se referme en vermillon, sinon ils se déchirent (#182, `data/combat/spellEffects.ts`).
 - **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
   - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
   - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
