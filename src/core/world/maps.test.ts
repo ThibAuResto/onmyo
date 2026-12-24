@@ -7,7 +7,7 @@ import { parseGlows } from '../lighting/glows';
 import { MAX_LIGHTS, parseLanterns } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
 import { CODE_TILESET, OUTDOOR_PATCH } from '../../../data/maps/codePatch';
-import { ART_SCALE, COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
+import { COLLIDING, LANTERN_WINDOW, LAYOUT, placePatch, TILE_COUNT } from '../art/tiles';
 import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
@@ -507,10 +507,10 @@ describe('the shrine, where the ceremony takes place', () => {
       const tile = { x: Math.floor(x / TILE), y: Math.floor(y / TILE) };
       expect(deco[tile.y * map.width + tile.x], `light at ${x},${y}`).toBe(first + LAYOUT.lantern);
       const window = {
-        x: tile.x * TILE + LANTERN_WINDOW.x * ART_SCALE,
-        y: tile.y * TILE + LANTERN_WINDOW.y * ART_SCALE,
-        width: LANTERN_WINDOW.width * ART_SCALE,
-        height: LANTERN_WINDOW.height * ART_SCALE,
+        x: tile.x * TILE + LANTERN_WINDOW.x,
+        y: tile.y * TILE + LANTERN_WINDOW.y,
+        width: LANTERN_WINDOW.width,
+        height: LANTERN_WINDOW.height,
       };
       expect(glows, `window of the lantern at ${x},${y}`).toContainEqual(window);
     }

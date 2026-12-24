@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SPIKE_PALETTE } from '../../../data/palette';
 import { type Bitmap, parseHex } from './pixels';
 import {
+  ART_SCALE,
   buildTileset,
   COLLIDING,
   COLORS,
@@ -130,12 +131,13 @@ describe('fringeTile', () => {
 describe('buildTileset', () => {
   it('is 4 tiles wide, with every slot of the layout filled', () => {
     const sheet = buildTileset();
-    expect([sheet.width, sheet.height]).toEqual([64, TILESET_ROWS * TILE]);
+    const size = TILE * ART_SCALE;
+    expect([sheet.width, sheet.height]).toEqual([4 * size, TILESET_ROWS * size]);
     const slotOpaque = (index: number): boolean => {
-      const x0 = (index % 4) * TILE;
-      const y0 = Math.floor(index / 4) * TILE;
-      for (let y = 0; y < TILE; y++) {
-        for (let x = 0; x < TILE; x++) if (alphaAt(sheet, x0 + x, y0 + y)) return true;
+      const x0 = (index % 4) * size;
+      const y0 = Math.floor(index / 4) * size;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) if (alphaAt(sheet, x0 + x, y0 + y)) return true;
       }
       return false;
     };
@@ -184,14 +186,15 @@ describe('placePatch', () => {
 
 describe('lanternTile', () => {
   const lantern = lanternTile();
+  const size = TILE * ART_SCALE;
   const rgbAt = (x: number, y: number): number[] => [
-    ...lantern.data.slice((y * TILE + x) * 4, (y * TILE + x) * 4 + 3),
+    ...lantern.data.slice((y * size + x) * 4, (y * size + x) * 4 + 3),
   ];
 
-  it('is one tile, transparent around the stone so it stands on any ground', () => {
-    expect([lantern.width, lantern.height]).toEqual([TILE, TILE]);
+  it('is one tile of the game, transparent around the stone so it stands on any ground', () => {
+    expect([lantern.width, lantern.height]).toEqual([size, size]);
     expect(alphaAt(lantern, 0, 0)).toBe(0);
-    expect(alphaAt(lantern, 8, 15)).toBe(255);
+    expect(alphaAt(lantern, 16, 31)).toBe(255);
   });
 
   it('has its lit paper inside LANTERN_WINDOW, the area that glows at night', () => {
@@ -204,6 +207,10 @@ describe('lanternTile', () => {
         );
       }
     }
+  });
+
+  it('uses palette colors only', () => {
+    for (const color of opaqueColors(lantern)) expect(palette.has(color)).toBe(true);
   });
 
   it('blocks the way, like the wall', () => {
