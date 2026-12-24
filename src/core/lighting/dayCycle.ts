@@ -75,6 +75,11 @@ export function lightAt(hour: number, keyframes: readonly DayKeyframe[]): DayLig
   };
 }
 
+/** Broad daylight: the art shows as drawn, and nothing needs lighting. */
+export function isPlainDay({ ambient, lanterns }: DayLight): boolean {
+  return ambient === 0xffffff && lanterns === 0;
+}
+
 function blendColor(a: number, b: number, t: number): number {
   let out = 0;
   for (const shift of [16, 8, 0]) {

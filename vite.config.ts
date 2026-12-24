@@ -11,6 +11,10 @@ export default defineConfig({
     target: 'es2022',
     // Phaser alone is ~1.4 MB minified; the real budget is 10 MB first load (GAME_DESIGN §10.3).
     chunkSizeWarningLimit: 1600,
+    // Phaser in its own file: an update of the game does not download it again (#280).
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules/ }] } },
+    },
   },
   test: {
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],

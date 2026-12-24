@@ -18,7 +18,7 @@ import atlasJson from '../../data/maps/scenery.json';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
-import { lightAt, type DayClock } from '../core/lighting/dayCycle';
+import { isPlainDay, lightAt, type DayClock } from '../core/lighting/dayCycle';
 import type { Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
@@ -148,6 +148,9 @@ interface Walker {
 /** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
 type ZoneNpc = Npc<SheetKey, DialogueId>;
 
+/** Anything the scene's lights may shine on. */
+type Lightable = Phaser.GameObjects.GameObject & { setLighting(enable: boolean): unknown };
+
 /** Which zone the scene shows, and where the player appears in it. */
 interface ZoneEntry {
   zone: ZoneKey;
@@ -205,6 +208,9 @@ export class WorldScene extends Phaser.Scene {
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
+  /** What the hour lights, and whether it does now: not in broad daylight. */
+  private lit = new Set<Lightable>();
+  private dark = false;
   /** Lit windows and fires: not lit by the scene, they shine by themselves at night. */
   private glows: Phaser.GameObjects.Image[] = [];
   /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
@@ -254,6 +260,8 @@ export class WorldScene extends Phaser.Scene {
     this.hints = new Map();
     this.clock = null;
     this.lanterns = [];
+    this.lit = new Set();
+    this.dark = false;
     this.glows = [];
     this.ceremony = null;
     this.lanternLevel = 1;
@@ -438,7 +446,7 @@ export class WorldScene extends Phaser.Scene {
     ];
     this.setUpLighting(scenery.lights, lit);
     this.spotArt = this.add.graphics();
-    if (ZONES[zone].outdoors) this.spotArt.setLighting(true);
+    this.light(this.spotArt);
     this.glint = this.add.graphics();
     // Two steps, not a slide: it blinks like the pixel art it is drawn in.
     this.tweens.add({
@@ -526,17 +534,14 @@ export class WorldScene extends Phaser.Scene {
    * Outdoors, the day cycle tints the zone and its lanterns light up at night.
    * Indoors, no lights at all: the art shows as drawn, at no GPU cost.
    */
-  private setUpLighting(
-    lanterns: readonly Lantern[],
-    lit: readonly { setLighting(enable: boolean): unknown }[],
-  ): void {
+  private setUpLighting(lanterns: readonly Lantern[], lit: readonly Lightable[]): void {
     if (!ZONES[this.entry.zone].outdoors) {
       // The manager outlives a scene restart: a door from outdoors leaves it on.
       this.lights.disable();
       return;
     }
     this.lights.enable();
-    for (const object of lit) object.setLighting(true);
+    for (const object of lit) this.light(object);
     this.clock = dayClockOf(this);
     this.lanterns = lanterns.map((lantern) => ({
       lantern,
@@ -556,6 +561,18 @@ export class WorldScene extends Phaser.Scene {
     };
     drawHandLantern(this.hand.art);
     this.applyDaylight();
+  }
+
+  /**
+   * Outdoors, what the hour lights, until it is destroyed. The light is worked
+   * out for each of its pixels: in broad daylight, where it changes nothing,
+   * it is off (#280).
+   */
+  private light(object: Lightable): void {
+    if (!ZONES[this.entry.zone].outdoors) return;
+    this.lit.add(object);
+    object.setLighting(this.dark);
+    object.once(Phaser.GameObjects.Events.DESTROY, () => this.lit.delete(object));
   }
 
   /**
@@ -590,7 +607,13 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    const { ambient, lanterns } = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const now = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const { ambient, lanterns } = now;
+    const dark = !isPlainDay(now);
+    if (dark !== this.dark) {
+      this.dark = dark;
+      for (const object of this.lit) object.setLighting(dark);
+    }
     this.lights.setAmbientColor(ambient);
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
@@ -629,6 +652,8 @@ export class WorldScene extends Phaser.Scene {
     const held = this.isStoryNight();
     art.setVisible(held);
     light.intensity = held ? HAND_LANTERN.intensity : 0;
+    // Put away, it takes no part in the sums.
+    light.setVisible(held);
     if (!held) return;
     const { facing } = this.mover;
     const { side, steps } = LANTERN_HANDS[facing];
@@ -846,7 +871,7 @@ export class WorldScene extends Phaser.Scene {
       const x = tile.x * TILE + TILE / 2;
       const y = tile.y * TILE + TILE / 2;
       const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
-      sprite.setLighting(true);
+      this.light(sprite);
       this.residents.push({ sprite, tile, method });
     }
   }
@@ -959,7 +984,7 @@ export class WorldScene extends Phaser.Scene {
       for (const paw of WILD_HINT.paws)
         tracks.fillRect(x + paw.x, y + paw.y, WILD_HINT.pawSize, WILD_HINT.pawSize);
     }
-    if (ZONES[this.entry.zone].outdoors) tracks.setLighting(true);
+    this.light(tracks);
     const baseX = sprite.x;
     // One tick per shake step: a few steps aside and back, then still until the next rustle.
     // Whole pixels only: the shake jumps, it does not slide.
@@ -1430,7 +1455,7 @@ export class WorldScene extends Phaser.Scene {
         const { x, y } = centre(tile);
         const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
         stand(sprite, sheet);
-        if (ZONES[this.entry.zone].outdoors) sprite.setLighting(true);
+        this.light(sprite);
         return { sprite, sheet };
       },
       // One tween over the whole path, not one per leg: a leg chained on the
