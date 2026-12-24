@@ -9,8 +9,16 @@ import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './pixels';
 import { classrooms, dormitory, greatHall, type Drawn } from './scenery/buildings';
 import { grass, water } from './scenery/ground';
-import { bush, cedar, flowers, maple, pine, reeds, sakura } from './scenery/plants';
-import { boat, BOAT_PANES, stoneLantern, STONE_LANTERN_PANES, torii } from './scenery/stones';
+import { bamboo, bush, cedar, flowers, maple, reeds, sakura } from './scenery/plants';
+import {
+  boat,
+  BOAT_PANES,
+  gardenWall,
+  ropedRock,
+  stoneLantern,
+  STONE_LANTERN_PANES,
+  torii,
+} from './scenery/stones';
 
 const c = parseHex;
 type Paint = (x: number, y: number) => Rgb | null;
@@ -196,10 +204,111 @@ function raked(x: number, d: number): Rgb {
   return hash(x >> 1, d, 29) > 0.95 ? c(P.stone[3]) : c(P.hairSilver[2]);
 }
 
+/** Moss under the trees, needles on it, a path of bare earth worn down the middle. */
+function forestFloor(x: number, d: number): Rgb {
+  const near = 0.35 + (d / 200) * 0.9;
+  const u = (x - ARENA_ART.width / 2) / near + 1000;
+  // Seen aslant, a patch is wider than it is deep.
+  const v = Math.log(1 + d / 60) * 260;
+  const path = Math.abs(x - ARENA_ART.width / 2 + Math.sin(d / 45) * 16) / (40 + d * 0.5);
+  const edge = path + (noise(u, v, 26, 31) - 0.5) * 0.3 + (noise(u, v, 7, 37) - 0.5) * 0.12;
+  const grain = noise(u, v, 34, 32) * 0.6 + noise(u, v, 11, 33) * 0.4;
+  const fleck = hash(x >> 1, d, 34);
+  if (edge < 0.86) {
+    if (fleck > 0.985) return c(P.earth[0]);
+    return c(P.earth[grain > 0.6 ? 2 : grain > 0.38 || edge < 0.7 ? 1 : 0]);
+  }
+  if (edge < 0.94) return c(P.green[1]);
+  if (fleck > 0.99) return c(P.meadow[2]);
+  return c(grain > 0.6 ? P.meadow[1] : grain > 0.36 ? P.meadow[0] : P.green[1]);
+}
+
+/** The academy's alley: slabs that narrow towards the great hall, grass either side. */
+function alley(x: number, d: number, meadow: Rgb): Rgb {
+  const { width } = ARENA_ART;
+  const near = 0.35 + (d / 200) * 0.9;
+  const across = (x - width / 2) / near;
+  const HALF = 132;
+  const side = Math.abs(across);
+  if (side > HALF + 8) return meadow;
+  if (side > HALF) return c(side > HALF + 6 ? P.stone[0] : P.stone[2]);
+  const row = Math.log(1 + d / 30) * 8;
+  const line = row - Math.floor(row);
+  const slab = across / 44 + (Math.floor(row) % 2) * 0.5 + 100;
+  const joint = slab - Math.floor(slab);
+  if (line < Math.min(0.3, 0.9 / near / 9) || joint < 0.035) return c(P.paving[0]);
+  const tone = hash(Math.floor(slab), Math.floor(row), 35);
+  return c(P.paving[tone > 0.55 ? 2 : 1]);
+}
+
+/**
+ * What stands in a place, drawn from the back to the front: a drawing, its middle, its foot
+ * under the horizon. Where the wild creature stands, right of the middle, the ground stays clear.
+ */
+type Stands = readonly (readonly [x: number, art: Bitmap, foot: number])[];
+
+/** What gives light at night there: the middle and the foot of a stone lantern. */
+const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: number])[]>> = {
+  academy: [
+    [196, 26],
+    [444, 26],
+  ],
+  woods: [[438, 22]],
+  shrine: [
+    [236, 16],
+    [404, 16],
+  ],
+};
+
+type Place = 'academy' | 'woods' | 'shrine';
+const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean]>> = {
+  academy: ['academy', false],
+  academyNight: ['academy', true],
+  woods: ['woods', false],
+  woodsNight: ['woods', true],
+  shrine: ['shrine', true],
+};
+
+function standing(place: Place): Stands {
+  if (place === 'shrine') {
+    return [
+      [320, torii(), 12],
+      [6, sakura(false), 22],
+      [634, sakura(false), 22],
+    ];
+  }
+  if (place === 'woods') {
+    return [
+      [30, bamboo(0), 14],
+      [52, bamboo(1), 18],
+      [8, bamboo(2), 20],
+      [226, bush('plain'), 12],
+      [206, ropedRock(), 20],
+      [632, bamboo(1), 18],
+      [414, bush('plain'), 12],
+    ];
+  }
+  return [
+    [84, maple(), 14],
+    [8, sakura(false), 22],
+    [634, sakura(false), 22],
+    [140, bush('azalea'), 18],
+    [500, bush('azalea'), 18],
+  ];
+}
+
+/** The great hall across the end of the alley, the school's wall on both sides. */
+function schoolFront(land: Bitmap, horizon: number): void {
+  const wall = gardenWall(0b1010);
+  for (let x = 0; x < land.width; x += wall.width) stamp(land, wall, x, horizon + 6 - wall.height);
+  const hall = greatHall().image;
+  stand(land, hall, land.width / 2, horizon + 10);
+}
+
 export function arenaArt(kind: ArenaId): Bitmap {
+  const [place, dark] = PLACES[kind];
   const { width, height, horizon } = ARENA_ART;
   const image = createBitmap(width, height);
-  const dark = kind !== 'day';
   fill(image, 0, horizon, (x, y) => {
     const sky = dark ? NIGHT_SKY : DAY_SKY;
     const cloud = clouds(x, y, horizon - 120, dark ? 80 : 84);
@@ -209,7 +318,9 @@ export function arenaArt(kind: ArenaId): Bitmap {
   });
   if (dark) {
     stars(image, horizon - 60);
-    moon(image, width / 2, horizon - 96, 34);
+    // Behind the hall's roof or the trees, it would be lost: higher there, off the middle.
+    if (place === 'shrine') moon(image, width / 2, horizon - 96, 34);
+    else moon(image, width / 2 + 128, horizon - 178, 30);
   }
   mountains(
     image,
@@ -227,75 +338,84 @@ export function arenaArt(kind: ArenaId): Bitmap {
     94,
     dark ? ['#1f2a4c', '#26345a', '#1b2444'] : ['#5f9a7a', '#74ad84', '#5a9470'],
   );
-  woodline(image, horizon + 2, 1, 0, true);
-  const shrine = kind === 'shrine';
-  fill(image, horizon, height, (x, y) => {
-    // The ground runs away from the eye: its grain widens as it comes near.
-    const near = 0.35 + ((y - horizon) / 200) * 0.9;
-    const u = Math.floor((x - width / 2) / near + 1000);
-    const v = Math.floor((y - horizon) / near ** 1.1 + 40);
-    return shrine ? raked(x, y - horizon) : grass(u, v);
-  });
-  if (shrine) {
-    woodline(image, horizon + 8, 3, 104, false);
-    stand(image, torii(), width / 2, horizon + 12);
-    for (const x of [236, 404]) stand(image, stoneLantern(), x, horizon + 16);
-    for (const x of [6, 634]) stand(image, sakura(false), x, horizon + 22);
-  } else {
-    for (const [x, art, foot] of [
-      [10, sakura(false), 16],
-      [236, pine(), 12],
-      [634, sakura(false), 18],
-      [398, maple(), 12],
-      [68, bush('azalea'), 14],
-      [442, bush('plain'), 12],
-      [320, bush('plain'), 8],
-      [352, bush('azalea'), 10],
+
+  // What is near on its own layer: night falls on it alone, the sky keeps its own.
+  const land = createBitmap(width, height);
+  if (place === 'woods') {
+    // The wood climbs behind: rows of cedars, each higher than the one before it.
+    for (const [up, seed] of [
+      [74, 10],
+      [60, 11],
+      [46, 12],
+      [32, 13],
+      [16, 14],
     ] as const)
-      stand(image, art, x, horizon + foot);
-    for (let i = 0; i < 26; i++) {
-      const art =
-        i % 4 === 0
-          ? reeds(i)
-          : flowers((['daisy', 'bellflower', 'fern'] as const)[i % 3] ?? 'fern');
-      stand(image, art, hash(i, 1, 76) * width, horizon + 44 + Math.floor(hash(i, 2, 76) * 190));
-    }
+      woodline(land, horizon - up, seed, 0, true);
   }
-  if (dark) {
-    nightfall(image, horizon, height);
-    // The sky keeps its own night; what stands against it takes the ground's.
-    shadeTrees(image, horizon);
-    if (shrine) {
-      for (const x of [236, 404]) {
-        glow(image, x, horizon - 8, 62, 0.55);
-        light(image, x - 16, horizon + 16 - 52, STONE_LANTERN_PANES);
-      }
-    } else {
-      for (let i = 0; i < 24; i++) {
-        const [x, y] = [
-          Math.floor(hash(i, 5, 77) * width),
-          horizon - 14 + Math.floor(hash(i, 6, 77) * 150),
-        ];
-        glow(image, x, y, 5, 0.5);
-        blend(image, x, y, c('#f6f0a0'), 1);
-      }
-    }
+  woodline(land, horizon + 2, 1, 0, true);
+  fill(land, horizon, height, (x, y) => {
+    // The ground runs away from the eye: its grain widens as it comes near.
+    const d = y - horizon;
+    const near = 0.35 + (d / 200) * 0.9;
+    const u = Math.floor((x - width / 2) / near + 1000);
+    const v = Math.floor(d / near ** 1.1 + 40);
+    if (place === 'shrine') return raked(x, d);
+    return place === 'woods' ? forestFloor(x, d) : alley(x, d, grass(u, v));
+  });
+  if (place === 'academy') schoolFront(land, horizon);
+  if (place === 'woods') {
+    woodline(land, horizon - 14, 5, 40, false);
+    woodline(land, horizon + 4, 4, 66, false);
   }
+  if (place === 'shrine') woodline(land, horizon + 8, 3, 104, false);
+  for (const [x, art, foot] of standing(place)) stand(land, art, x, horizon + foot);
+  for (const [x, foot] of LANTERNS[place]) stand(land, stoneLantern(), x, horizon + foot);
+  if (place !== 'shrine') growth(land, place);
+  if (dark) nightfall(land, 0, height);
+  stamp(image, land, 0, 0);
+  if (dark) nightLights(image, place);
   return image;
 }
 
-/** Night on what stands over the horizon: whatever is not sky, moon or mountain, told by its green, pink or red. */
-function shadeTrees(image: Bitmap, horizon: number): void {
-  const { data, width } = image;
-  const tint = c('#5a62a0');
-  for (let y = horizon - 130; y < horizon; y++) {
-    for (let x = 0; x < width; x++) {
-      const at = (y * width + x) * 4;
-      const [r, g, b] = [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
-      const moonlit = Math.hypot(x - width / 2, y - horizon + 96) < 36 && r > 200 && g > 160;
-      if (moonlit || b > Math.max(r, g) + 14) continue;
-      for (let k = 0; k < 3; k++) data[at + k] = ((data[at + k] ?? 0) * (tint[k] ?? 255)) / 255;
-    }
+/** Flowers and tufts scattered over the ground, off the path. */
+function growth(land: Bitmap, place: 'academy' | 'woods'): void {
+  const { width, horizon } = ARENA_ART;
+  const kinds =
+    place === 'woods'
+      ? (['fern', 'fern', 'spiderlily'] as const)
+      : (['daisy', 'bellflower', 'fern'] as const);
+  for (let i = 0; i < 34; i++) {
+    const d = 44 + Math.floor(hash(i, 2, 76) * 200);
+    const x = hash(i, 1, 76) * width;
+    // The path widens as it comes near: nothing grows on it.
+    const path = place === 'woods' ? 40 + d * 0.5 : 142 * (0.35 + (d / 200) * 0.9);
+    if (Math.abs(x - width / 2) < path + 14) continue;
+    const art = i % 4 === 0 ? reeds(i) : flowers(kinds[i % 3] ?? 'fern');
+    stand(land, art, x, horizon + d);
+  }
+}
+
+/** The lanterns lit, the hall's windows, and fireflies where there is grass. */
+function nightLights(image: Bitmap, place: Place): void {
+  const { width, horizon } = ARENA_ART;
+  if (place === 'academy') {
+    const { image: hall, panes } = greatHall();
+    glow(image, width / 2, horizon - 24, 120, 0.3);
+    light(image, Math.round(width / 2 - hall.width / 2), horizon + 10 - hall.height, panes);
+  }
+  const { width: w, height: h } = stoneLantern();
+  for (const [x, foot] of LANTERNS[place]) {
+    glow(image, x, horizon + foot - 24, 62, 0.55);
+    light(image, Math.round(x - w / 2), horizon + foot - h, STONE_LANTERN_PANES);
+  }
+  if (place === 'shrine') return;
+  for (let i = 0; i < 24; i++) {
+    const [x, y] = [
+      Math.floor(hash(i, 5, 77) * width),
+      horizon - 14 + Math.floor(hash(i, 6, 77) * 150),
+    ];
+    glow(image, x, y, 5, 0.5);
+    blend(image, x, y, c('#f6f0a0'), 1);
   }
 }
 

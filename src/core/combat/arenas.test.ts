@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { arenaOf } from '../../../data/combat/arenas';
+
+describe('arenaOf (#49)', () => {
+  it('is the zone the fight breaks out in, at that hour', () => {
+    expect(arenaOf('wild', 'woods', false, 12)).toBe('woods');
+    expect(arenaOf('wild', 'woods', false, 22)).toBe('woodsNight');
+    expect(arenaOf('wild', 'outdoor', false, 12)).toBe('academy');
+    expect(arenaOf('duel', 'outdoor', false, 3)).toBe('academyNight');
+    expect(arenaOf('exam', 'outdoor', false, 12)).toBe('academy');
+  });
+
+  it('is dark on the nights of the story, whatever the clock says', () => {
+    expect(arenaOf('wild', 'woods', true, 12)).toBe('woodsNight');
+  });
+
+  it('is the shrine for the climax, and for the duel at its gate', () => {
+    expect(arenaOf('climax', 'shrine', true, 12)).toBe('shrine');
+    expect(arenaOf('duel', 'outdoor', true, 12)).toBe('shrine');
+  });
+});
