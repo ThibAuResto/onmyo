@@ -14,6 +14,9 @@ export class Dialogue {
   /** Share of the current line shown, from 0 to 1. */
   private progress = 0;
   private cursor = 0;
+  /** A line too long for the band is read page by page (#137). */
+  private page = 0;
+  private pages = 1;
 
   constructor(
     private readonly lines: readonly string[],
@@ -27,9 +30,25 @@ export class Dialogue {
     if (!Number.isInteger(choices) || choices < 0) throw new Error('Choices must be a count');
   }
 
+  /** The page of the current line on screen, from 0. */
+  get pageIndex(): number {
+    return this.page;
+  }
+
+  /**
+   * How many pages the current line takes on this screen, in this language.
+   * A change mid-line keeps about the same place in it.
+   */
+  setPages(count: number): void {
+    if (!Number.isInteger(count) || count < 1) throw new Error('A line has at least one page');
+    this.page = Math.min(count - 1, Math.floor((this.page * count) / this.pages));
+    this.pages = count;
+  }
+
   /** True while the answers are offered: the last line is whole and the dialogue has some. */
   get choosing(): boolean {
-    return this.choices > 0 && this.index === this.lines.length - 1 && this.complete;
+    const last = this.index === this.lines.length - 1 && this.page === this.pages - 1;
+    return this.choices > 0 && last && this.complete;
   }
 
   /** Index of the answer under the cursor. */
@@ -53,12 +72,12 @@ export class Dialogue {
     return this.index >= this.lines.length;
   }
 
-  /** True once the whole current line is shown. */
+  /** True once the whole current page is shown. */
   get complete(): boolean {
     return this.progress >= 1;
   }
 
-  /** Types on; `length` is the current line's length in the current language. */
+  /** Types on; `length` is the current page's length in the current language. */
   update(seconds: number, length: number): void {
     if (this.ended) return;
     this.progress =
@@ -71,15 +90,21 @@ export class Dialogue {
     return Math.min(length, Math.floor(this.progress * length + 1e-9));
   }
 
-  /** Shows the whole line if it is still typing, else goes to the next line, or ends. */
+  /** Shows the whole page if it is still typing, else goes to the next page or line, or ends. */
   confirm(): ConfirmResult {
     if (this.ended) return 'end';
     if (!this.complete) {
       this.progress = 1;
       return 'revealed';
     }
-    this.index += 1;
     this.progress = 0;
+    if (this.page < this.pages - 1) {
+      this.page += 1;
+      return 'next';
+    }
+    this.index += 1;
+    this.page = 0;
+    this.pages = 1;
     return this.ended ? 'end' : 'next';
   }
 }

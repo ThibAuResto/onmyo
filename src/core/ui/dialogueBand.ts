@@ -1,4 +1,9 @@
-import { DIALOGUE_BAND, PANEL } from '../../../data/ui/washi';
+import {
+  DIALOGUE_BAND,
+  dialogueStyle,
+  PANEL,
+  type DialogueBandStyle,
+} from '../../../data/ui/washi';
 import type { Size } from '../scale';
 
 /** A rectangle in interface pixels. */
@@ -41,7 +46,7 @@ export function dialogueBand(
   portraitSize: number | null = null,
 ): DialogueBandLayout {
   const { side, bottom, height, column, padLeft, padRight, padTop, text, name, more } =
-    DIALOGUE_BAND;
+    dialogueStyle(ui);
   const band = {
     x: side,
     y: Math.round(ui.height - bottom - height),
@@ -108,10 +113,11 @@ export interface ChoicePanelLayout {
  * above the name tab so the two never cover each other.
  */
 export function choicePanel(
+  style: DialogueBandStyle,
   band: DialogueBandLayout,
   widths: readonly number[],
 ): ChoicePanelLayout {
-  const { rowHeight, padX, padY, cursor, cursorGap, gap } = DIALOGUE_BAND.choices;
+  const { rowHeight, padX, padY, cursor, cursorGap, gap } = style.choices;
   const width = Math.ceil(Math.max(0, ...widths)) + 2 * padX + cursor + cursorGap;
   const height = widths.length * rowHeight + 2 * padY;
   const panel = {

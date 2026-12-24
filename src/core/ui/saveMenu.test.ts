@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PANEL, READABILITY, SAVE_PANEL } from '../../../data/ui/washi';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import type { UiRect } from './dialogueBand';
 import { pickSlot, SAVE_BUTTONS, saveMenuLayout } from './saveMenu';
 
@@ -33,6 +33,20 @@ describe('saveMenuLayout', () => {
     expect(panel.y).toBeGreaterThanOrEqual(0);
     expect(right(panel) + PANEL.shadow.x).toBeLessThanOrEqual(ui.width);
     expect(bottom(panel) + PANEL.shadow.y).toBeLessThanOrEqual(ui.height);
+  });
+
+  it('on the compact interface, shows one column at a time, all of it in view (#137)', () => {
+    const { panel, paged, slots, buttons, headerLine, footerLine, message } =
+      saveMenuLayout(HUGE_UI);
+    expect(paged).toBe(true);
+    expect(right(panel) + PANEL.shadow.x).toBeLessThanOrEqual(HUGE_UI.width);
+    expect(bottom(panel) + PANEL.shadow.y).toBeLessThanOrEqual(HUGE_UI.height);
+    for (const { rect } of [...slots, ...buttons]) {
+      expect(inside(rect, panel)).toBe(true);
+      expect(rect.y).toBeGreaterThanOrEqual(bottom(headerLine));
+      expect(bottom(rect)).toBeLessThanOrEqual(footerLine.y);
+    }
+    expect(inside(message, panel)).toBe(true);
   });
 
   it('keeps the title in the header, clear of the seal', () => {

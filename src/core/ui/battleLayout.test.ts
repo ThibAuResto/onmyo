@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BATTLE_ARENA, BATTLE_BAND, READABILITY } from '../../../data/ui/washi';
-import { BASE, screenLayout, UI_REFERENCE, type Size } from '../scale';
+import { BATTLE_ARENA, BATTLE_BAND, battleBandStyle, READABILITY } from '../../../data/ui/washi';
+import { BASE, HUGE_UI, screenLayout, UI_REFERENCE, type Size } from '../scale';
 import { battleLayout, slideBand, type BattleLayout, type TextArea } from './battleLayout';
 import type { UiRect } from './dialogueBand';
 
@@ -145,18 +145,22 @@ describe('battleLayout', () => {
     const { height, messageHeight, slideMs } = BATTLE_BAND;
 
     it('goes the whole way from message to menu height in slideMs', () => {
-      expect(slideBand(messageHeight, height, slideMs / 2)).toBe((messageHeight + height) / 2);
-      expect(slideBand(messageHeight, height, slideMs)).toBe(height);
+      expect(slideBand(BATTLE_BAND, messageHeight, height, slideMs / 2)).toBe(
+        (messageHeight + height) / 2,
+      );
+      expect(slideBand(BATTLE_BAND, messageHeight, height, slideMs)).toBe(height);
     });
 
     it('shrinks back the same way, and never overshoots', () => {
-      expect(slideBand(height, messageHeight, slideMs / 2)).toBe((messageHeight + height) / 2);
-      expect(slideBand(height, messageHeight, 10 * slideMs)).toBe(messageHeight);
-      expect(slideBand(messageHeight, height, 10 * slideMs)).toBe(height);
+      expect(slideBand(BATTLE_BAND, height, messageHeight, slideMs / 2)).toBe(
+        (messageHeight + height) / 2,
+      );
+      expect(slideBand(BATTLE_BAND, height, messageHeight, 10 * slideMs)).toBe(messageHeight);
+      expect(slideBand(BATTLE_BAND, messageHeight, height, 10 * slideMs)).toBe(height);
     });
 
     it('stays put once there', () => {
-      expect(slideBand(height, height, 16)).toBe(height);
+      expect(slideBand(BATTLE_BAND, height, height, 16)).toBe(height);
     });
   });
 
@@ -168,5 +172,51 @@ describe('battleLayout', () => {
     expect(bottom(defined(withTrust.trustRow))).toBeLessThan(bottom(withTrust.rect));
     // The shiki does not move when trust appears.
     expect(layoutAt(ui, false).player).toEqual(layoutAt(ui, true).player);
+  });
+
+  describe('compact, at the largest text size (#137)', () => {
+    const ui = HUGE_UI;
+    const layout = layoutAt(ui);
+    const { band, cells, spells, prompt, wildCard, playerCard } = layout;
+    const screen = { x: 0, y: 0, ...ui };
+    const { messageHeight, promptGap } = battleBandStyle(ui);
+    const short = battleLayout(ui, {
+      trust: true,
+      creatureSize: creatureSize(ui),
+      spells: 3,
+      bandHeight: messageHeight,
+    });
+
+    it('keeps the grid, or the 3 rows of the spells, in the band, under the line', () => {
+      expect(layout.paged).toBe(true);
+      expect(inside(band, screen)).toBe(true);
+      const { rows } = battleLayout(ui, { trust: true, creatureSize: 0, spells: 3 }).spells;
+      for (const r of [...cells, spells.title, ...rows]) {
+        expect(inside(r, band)).toBe(true);
+        expect(r.y).toBeGreaterThanOrEqual(prompt.y + prompt.lineHeight + promptGap);
+      }
+    });
+
+    it('keeps a message and a gesture in the shorter band', () => {
+      for (const { x, y, width, maxLines, lineHeight } of [short.message, short.gesture.text]) {
+        expect(inside({ x, y, width, height: maxLines * lineHeight }, short.band)).toBe(true);
+      }
+      expect(inside(short.gesture.bar, short.band)).toBe(true);
+    });
+
+    it('keeps the cards apart, and both creatures under them, seen as a hit lands', () => {
+      expect(overlap(wildCard.rect, playerCard.rect)).toBe(false);
+      const size = creatureSize(ui);
+      for (const card of [wildCard.rect, playerCard.rect]) {
+        expect(inside(card, screen)).toBe(true);
+        expect(overlap(card, band)).toBe(false);
+        for (const at of [short.wild, short.player, short.lunge]) {
+          expect(overlap(sprite(at.x, at.feet, size), card)).toBe(false);
+          // At least two thirds of each creature shows over a message or a gesture.
+          expect(short.band.y - (at.feet - size)).toBeGreaterThanOrEqual((size * 2) / 3);
+        }
+      }
+      expect(short.lunge.x - short.player.x).toBeGreaterThanOrEqual(size);
+    });
   });
 });

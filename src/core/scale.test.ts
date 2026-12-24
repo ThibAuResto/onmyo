@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   BASE,
-  canEnlarge,
+  HUGE_UI,
   canvasSize,
   isTextSize,
   narrowestUi,
   screenLayout,
+  shownTextSize,
+  textSizesFor,
   snapToArt,
   steppedZoom,
   TILE,
@@ -121,8 +123,32 @@ describe('the large text size (#137)', () => {
 
   it('changes nothing where no larger whole zoom leaves enough room', () => {
     expect(zooms(1280, 720)).toEqual([2, 2]);
-    expect(canEnlarge({ width: 1280, height: 720 }, BASE, UI_REFERENCE)).toBe(false);
-    expect(canEnlarge({ width: 1920, height: 1080 }, BASE, UI_REFERENCE)).toBe(true);
+  });
+
+  it('doubles the text at `huge`, down to the compact interface (#137)', () => {
+    const huge = screenLayout(1920, 1080, BASE, UI_REFERENCE, 'huge');
+    expect(huge.uiZoom).toBe(2 * screenLayout(1920, 1080, BASE, UI_REFERENCE).uiZoom);
+    expect(huge.ui).toEqual(HUGE_UI);
+    for (let zoom = 2; zoom <= 24; zoom++) {
+      const { ui } = screenLayout(
+        BASE.width * zoom,
+        BASE.height * zoom,
+        BASE,
+        UI_REFERENCE,
+        'huge',
+      );
+      expect(ui.width).toBeGreaterThanOrEqual(HUGE_UI.width);
+      expect(ui.height).toBeGreaterThanOrEqual(HUGE_UI.height);
+    }
+  });
+
+  it('offers only the sizes that change something on the canvas', () => {
+    const sizes = (width: number, height: number) =>
+      textSizesFor({ width, height }, BASE, UI_REFERENCE);
+    expect(sizes(1920, 1080)).toEqual(['normal', 'large', 'huge']);
+    expect(sizes(1280, 720)).toEqual(['normal', 'huge']);
+    expect(shownTextSize(sizes(1280, 720), 'large')).toBe('normal');
+    expect(shownTextSize(sizes(1280, 720), 'huge')).toBe('huge');
   });
 
   it('never shrinks the text, nor goes under the narrowest interface', () => {
@@ -140,7 +166,7 @@ describe('the large text size (#137)', () => {
 
   it('knows its own names only', () => {
     expect(isTextSize('large')).toBe(true);
-    expect(isTextSize('huge')).toBe(false);
+    expect(isTextSize('gigantic')).toBe(false);
   });
 });
 

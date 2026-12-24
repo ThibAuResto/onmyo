@@ -1,19 +1,18 @@
 import { NAME_MAX } from '../../../data/player';
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../../data/i18n/texts';
-import { SAVE_PANEL, type WashiFont } from '../../../data/ui/washi';
+import { saveStyle, type WashiFont } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE, type Size } from '../scale';
 import { SLOTS } from '../save/Saves';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText } from '../text/textLayout';
 import { SAVE_BUTTONS, saveMenuLayout } from './saveMenu';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every text of the save menu, in
-// both languages, on one line of its box, on the narrowest interface.
-const layout = saveMenuLayout(narrowestUi(BASE, UI_REFERENCE));
-const P = SAVE_PANEL;
+// both languages, on one line of its box, on the narrowest interface; compact,
+// at the largest text size (#137), a message may take two.
 /**
  * The bonds of a save have no cap in the data: 999 creatures, three digits,
  * is far past any game the year can hold (4 active, GAME_DESIGN.md §5.4).
@@ -30,7 +29,16 @@ function expectOneLine(
   expect(fit, text).toMatchObject({ fits: true });
 }
 
-describe('the save menu holds every text', () => {
+const holds = (ui: Size, messageLines: number): void => {
+  const layout = saveMenuLayout(ui);
+  const P = saveStyle(ui);
+  const expectMessage = (text: string, width: number): void => {
+    const { font, size } = P.footer.text;
+    expect(
+      fitText(text, metricsOf(font), size, { width, maxLines: messageLines }),
+      text,
+    ).toMatchObject({ fits: true });
+  };
   const { title, slots, buttons, message, marked } = layout;
 
   for (const locale of LOCALES) {
@@ -75,7 +83,6 @@ describe('the save menu holds every text', () => {
     });
 
     it(`${locale}: every message, each question after its diamond`, () => {
-      const { font, size } = P.footer.text;
       for (const key of [
         'exported',
         'invalid',
@@ -88,11 +95,14 @@ describe('the save menu holds every text', () => {
         'lockedDamaged',
         'lockedNewer',
       ]) {
-        expectOneLine(t.t(`save.${key}`), font, size, message.width);
+        expectMessage(t.t(`save.${key}`), message.width);
       }
       for (const key of ['importConfirm', 'eraseConfirm', 'leaveConfirm']) {
-        expectOneLine(t.t(`save.${key}`), font, size, marked.width);
+        expectMessage(t.t(`save.${key}`), marked.width);
       }
     });
   }
-});
+};
+
+describe('the save menu holds every text', () => holds(narrowestUi(BASE, UI_REFERENCE), 1));
+describe('the compact save menu holds every text', () => holds(HUGE_UI, 2));

@@ -10,7 +10,7 @@ import {
   playerSheet,
   type Avatar,
 } from '../../data/player';
-import { AVATAR_PANEL, TITLE, WASHI_COLORS } from '../../data/ui/washi';
+import { AVATAR_PANEL, avatarStyle, TITLE, isCompact, WASHI_COLORS } from '../../data/ui/washi';
 import { wantMusic } from '../audio/music';
 import { playSfx } from '../audio/playSfx';
 import type { Translator } from '../core/i18n/Translator';
@@ -29,6 +29,8 @@ import {
 } from '../core/ui/avatar';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { AVATAR_ROWS, avatarLayout, nameSize, titleEntries } from '../core/ui/titleLayout';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -310,23 +312,31 @@ export class TitleScene extends Phaser.Scene {
 
   private layoutPanel(): void {
     const at = avatarLayout(this.screen.ui);
-    const { headerAlpha, rowAlpha, row, cursor } = AVATAR_PANEL;
+    const { headerAlpha, rowAlpha, row, cursor, zoom, foot } = avatarStyle(this.screen.ui);
     const g = this.paper;
     drawPaper(g, at.panel, this.accent, { seal: 'moon' });
     g.fillStyle(WASHI_COLORS.ink, headerAlpha);
     for (const line of [at.headerLine, at.footLine]) {
       g.fillRect(line.x, line.y, line.width, line.height);
     }
-    frame(g, at.figure, WASHI_COLORS.ink, rowAlpha);
+    const naming = this.phase === 'letters';
+    // Compact, the letters take the character's place.
+    const seen = !(naming && isCompact(this.screen.ui));
+    this.figure.setVisible(seen).setScale(zoom);
+    if (seen) frame(g, at.figure, WASHI_COLORS.ink, rowAlpha);
     this.figure.setPosition(
       at.figure.x + at.figure.width / 2,
       at.figure.y + Math.round(at.figure.height / 2),
     );
-    const naming = this.phase === 'letters';
     this.write(this.heading, this.texts.t('avatar.title'), at.title, 'left');
     this.write(
       this.foot,
-      this.texts.t(naming ? 'avatar.helpName' : 'avatar.help'),
+      wrapText(
+        this.texts.t(naming ? 'avatar.helpName' : 'avatar.help'),
+        metricsOf(foot.font),
+        foot.size,
+        at.foot.width,
+      ).join('\n'),
       at.foot,
       'left',
     );

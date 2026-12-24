@@ -1,7 +1,12 @@
 import Phaser from 'phaser';
 import { PORTRAIT_FILES, PORTRAIT_SIZE, PORTRAITS, type PortraitDef } from '../../data/characters';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
-import { DIALOGUE_BAND, WASHI_COLORS } from '../../data/ui/washi';
+import {
+  DIALOGUE_BAND,
+  dialogueStyle,
+  WASHI_COLORS,
+  type DialogueBandStyle,
+} from '../../data/ui/washi';
 import { Dialogue } from '../core/dialogue/Dialogue';
 import type { ActionReader } from '../core/input/actions';
 import { gridMoves } from '../core/menu/gridMoves';
@@ -59,7 +64,7 @@ export class DialogueScene extends Phaser.Scene {
   private portrait: Phaser.GameObjects.Image | null = null;
   /** One text object per line: the line pitch is ours, not the font's. */
   private rows: Phaser.GameObjects.Text[] = [];
-  /** The current line in the current language, wrapped to the band… */
+  /** The current page of the line in the current language, wrapped to the band… */
   private lines: string[] = [];
   /** …and joined back with its line breaks: the text that types out. */
   private typed = '';
@@ -182,11 +187,15 @@ export class DialogueScene extends Phaser.Scene {
     for (const row of this.choiceRows) row.setVisible(visible);
   }
 
+  private get style(): DialogueBandStyle {
+    return dialogueStyle(this.screen.ui);
+  }
+
   /** Places the band for the screen, looks name and line up, and wraps the line. */
   private layout(): void {
     const key = this.dialogue.lineKey;
     if (key === null) return;
-    const { text, name } = DIALOGUE_BAND;
+    const { text, name } = this.style;
     const speaker = this.texts.t(this.def.speaker);
     this.band = dialogueBand(
       this.screen.ui,
@@ -195,18 +204,18 @@ export class DialogueScene extends Phaser.Scene {
     );
     showText(this.speaker, speaker);
     // Wrapping the whole line first keeps each word on its line while it types.
-    this.lines = wrapText(this.texts.t(key), metricsOf(text.font), text.size, this.band.text.width);
+    const lines = wrapText(
+      this.texts.t(key),
+      metricsOf(text.font),
+      text.size,
+      this.band.text.width,
+    );
+    // The data's lines hold in the band; at the largest text size, they turn into pages (#137).
+    this.dialogue.setPages(Math.ceil(lines.length / text.maxLines));
+    const first = this.dialogue.pageIndex * text.maxLines;
+    this.lines = lines.slice(first, first + text.maxLines);
     this.typed = this.lines.join('\n');
     this.shownChars = -1;
-    if (this.lines.length > text.maxLines) {
-      // The overflow test guards the data; a text it does not know is shown whole, not cut.
-      console.warn(
-        `Dialogue line ${key} needs ${this.lines.length} lines, the band holds ${text.maxLines}`,
-      );
-    }
-    while (this.rows.length < this.lines.length) {
-      this.rows.push(washiText(this, text.font, text.size, this.screen.uiZoom));
-    }
     this.draw();
     this.showTyped();
     this.layoutChoices();
@@ -216,21 +225,21 @@ export class DialogueScene extends Phaser.Scene {
   private layoutChoices(): void {
     const keys = this.choiceKeys();
     if (keys.length === 0) return;
-    const { font, size } = DIALOGUE_BAND.choices;
+    const { font, size } = this.style.choices;
     const widths = keys.map((key, i) => {
       const label = this.texts.t(key);
       const row = this.choiceRows[i];
       if (row !== undefined) showText(row, label);
       return measureText(label, metricsOf(font), size);
     });
-    this.panel = choicePanel(this.band, widths);
+    this.panel = choicePanel(this.style, this.band, widths);
     this.drawChoices();
   }
 
   private drawChoices(): void {
     const panel = this.panel;
     if (panel === null) return;
-    const { rowHeight, cursor } = DIALOGUE_BAND.choices;
+    const { rowHeight, cursor } = this.style.choices;
     const g = this.choiceArt.clear();
     drawPaper(g, panel.panel, this.accent, { innerLine: false });
     panel.rows.forEach((row, i) => {
@@ -253,7 +262,7 @@ export class DialogueScene extends Phaser.Scene {
     drawPaper(g, name, this.accent, { innerLine: false });
 
     // The name sits centred on its tab; the lines on their pitch.
-    const nameSize = DIALOGUE_BAND.name;
+    const nameSize = this.style.name;
     this.speaker.setPosition(
       name.x + nameSize.padX,
       name.y + Math.round((name.height - this.speaker.height) / 2),

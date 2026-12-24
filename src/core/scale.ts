@@ -66,12 +66,18 @@ export function canvasSize(cssWidth: number, cssHeight: number, pixelRatio: numb
 }
 
 /** How large the interface draws (#137): its texts, and the paper round them. */
-export const TEXT_SIZES = ['normal', 'large'] as const;
+export const TEXT_SIZES = ['normal', 'large', 'huge'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
 export function isTextSize(value: unknown): value is TextSize {
   return TEXT_SIZES.some((size) => size === value);
 }
+
+/**
+ * The interface at the largest text size: half the reference one, so texts are
+ * twice as large as in 1080p (XAG 101). The screens lay out compact for it.
+ */
+export const HUGE_UI: Size = { width: UI_REFERENCE.width / 2, height: UI_REFERENCE.height / 2 };
 
 /** Where the world and the interface sit on the canvas (ADR 0005). */
 export interface ScreenLayout {
@@ -93,6 +99,8 @@ export interface ScreenLayout {
  * `large` takes the largest whole zoom that leaves every screen its room: the
  * narrowest interface they are all laid out and tested for (`narrowestUi`).
  * ×4 instead of ×3 in 1080p; on a canvas with no whole zoom left, no change.
+ * `huge` takes the largest that leaves the compact screens theirs (`HUGE_UI`):
+ * ×6 in 1080p, twice the normal size.
  */
 export function screenLayout(
   canvasWidth: number,
@@ -118,8 +126,8 @@ export function screenLayout(
   const fit = Math.min(width / uiReference.width, height / uiReference.height);
   const normal = Math.max(1, Math.round(fit));
   let uiZoom = normal;
-  if (textSize === 'large') {
-    const least = narrowestUi(base, uiReference);
+  if (textSize !== 'normal') {
+    const least = textSize === 'huge' ? HUGE_UI : narrowestUi(base, uiReference);
     uiZoom = Math.max(normal, Math.floor(Math.min(width / least.width, height / least.height)));
   }
   return {
@@ -135,15 +143,25 @@ export function screenLayout(
   };
 }
 
-/** False where the `large` text size changes nothing: no larger whole zoom fits this canvas. */
-export function canEnlarge(canvas: Size, base: Size, uiReference: Size): boolean {
-  const zoomAt = (size: TextSize): number =>
-    screenLayout(canvas.width, canvas.height, base, uiReference, size).uiZoom;
-  return zoomAt('large') > zoomAt('normal');
+/** The text sizes that differ on this canvas, smallest first: each at a larger zoom than the one before. */
+export function textSizesFor(canvas: Size, base: Size, uiReference: Size): TextSize[] {
+  let last = 0;
+  return TEXT_SIZES.filter((size) => {
+    const { uiZoom } = screenLayout(canvas.width, canvas.height, base, uiReference, size);
+    if (uiZoom <= last) return false;
+    last = uiZoom;
+    return true;
+  });
+}
+
+/** The size among `sizes` that shows as `chosen` does: itself, or the nearest one below. */
+export function shownTextSize(sizes: readonly TextSize[], chosen: TextSize): TextSize {
+  const rank = TEXT_SIZES.indexOf(chosen);
+  return sizes.filter((size) => TEXT_SIZES.indexOf(size) <= rank).at(-1) ?? 'normal';
 }
 
 /**
- * The narrowest interface the game can get: every text must fit in it.
+ * The narrowest interface the game can get, but at the `huge` text size: every text must fit in it.
  * From a 640×360 canvas, two zoom steps, and up; below that the game
  * overflows anyway.
  *

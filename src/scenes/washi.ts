@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
-import { DIALOGUE_BAND, FONTS, PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
+import {
+  DIALOGUE_BAND,
+  FONTS,
+  PAGE_ARROW,
+  PANEL,
+  WASHI_COLORS,
+  type WashiFont,
+} from '../../data/ui/washi';
 import type { UiRect } from '../core/ui/dialogueBand';
 import type { Accent } from '../core/ui/accent';
 import { reportLoadErrors } from './loadErrors';
@@ -156,6 +163,22 @@ export function drawCursor(
   fillDiamond(g, x, y, size + 2 * PANEL.border * Math.SQRT2);
   g.fillStyle(accent.color, 1);
   fillDiamond(g, x, y, size);
+}
+
+/** At a compact panel's side, level with `y`: more is that way (#137). */
+export function drawPageArrow(
+  g: Phaser.GameObjects.Graphics,
+  panel: UiRect,
+  y: number,
+  to: 'left' | 'right',
+  accent: Accent,
+): void {
+  const { width, height, inset } = PAGE_ARROW;
+  const sign = to === 'left' ? 1 : -1;
+  const tip = to === 'left' ? panel.x + inset : panel.x + panel.width - inset;
+  const back = tip + sign * width;
+  g.fillStyle(accent.color, 1);
+  g.fillTriangle(back, y - height / 2, back, y + height / 2, tip, y);
 }
 
 /** The chosen item (GAME_DESIGN.md §9.1): white washi inside an ink border. */

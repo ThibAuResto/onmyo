@@ -1,4 +1,4 @@
-import { PANEL, SETTINGS_PANEL } from '../../../data/ui/washi';
+import { PANEL, settingsStyle } from '../../../data/ui/washi';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
@@ -27,7 +27,7 @@ export interface SettingsLayout {
 
 /** The settings (GAME_DESIGN.md §9.1, « Réglages »), centred on an interface `ui` wide and high. */
 export function settingsLayout(ui: Size): SettingsLayout {
-  const { width, padX, header, bodyTop, bodyBottom, row, value } = SETTINGS_PANEL;
+  const { width, padX, header, bodyTop, bodyBottom, row, value } = settingsStyle(ui);
   const count = SETTINGS_ROWS.length;
   const height = header.height + bodyTop + count * row.height + (count - 1) * row.gap + bodyBottom;
   const panel = {

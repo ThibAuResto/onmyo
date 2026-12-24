@@ -1,12 +1,19 @@
 import Phaser from 'phaser';
-import { SETTINGS_PANEL, WASHI_COLORS } from '../../data/ui/washi';
+import { SETTINGS_PANEL, settingsStyle, WASHI_COLORS } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
 import { stepVolume, VOLUME } from '../core/audio/volume';
 import { LOCALES } from '../core/i18n/locale';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
 import { gridMoves } from '../core/menu/gridMoves';
-import { BASE, canEnlarge, TEXT_SIZES, UI_REFERENCE, type ScreenLayout } from '../core/scale';
+import {
+  BASE,
+  shownTextSize,
+  textSizesFor,
+  UI_REFERENCE,
+  type ScreenLayout,
+  type TextSize,
+} from '../core/scale';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { SETTINGS_ROWS, settingsLayout, type SettingsRow } from '../core/ui/settingsMenu';
@@ -75,7 +82,9 @@ export class SettingsScene extends Phaser.Scene {
     const preferences = preferencesOf(this);
     // What a mute gives back, as long as the panel is open.
     let heard = preferences.values.musicVolume || VOLUME.max;
-    const enlarges = (): boolean => canEnlarge(this.scale.gameSize, BASE, UI_REFERENCE);
+    // Only the sizes that change something on this canvas.
+    const sizes = (): TextSize[] => textSizesFor(this.scale.gameSize, BASE, UI_REFERENCE);
+    const size = (): TextSize => shownTextSize(sizes(), preferences.values.textSize);
     const setMusic = (musicVolume: number): void => {
       if (musicVolume > 0) heard = musicVolume;
       preferences.set({ musicVolume });
@@ -86,11 +95,11 @@ export class SettingsScene extends Phaser.Scene {
         step: (by) => texts.setLocale(stepIn(LOCALES, texts.locale, by)),
       },
       textSize: {
-        // On a canvas where « large » changes nothing, say so rather than seem broken.
-        text: () => texts.t(`settings.size.${enlarges() ? preferences.values.textSize : 'full'}`),
+        // On a canvas with a single size, say so rather than seem broken.
+        text: () => texts.t(`settings.size.${sizes().length > 1 ? size() : 'full'}`),
         step: (by) => {
-          if (!enlarges()) return;
-          preferences.set({ textSize: stepIn(TEXT_SIZES, preferences.values.textSize, by) });
+          if (sizes().length < 2) return;
+          preferences.set({ textSize: stepIn(sizes(), size(), by) });
           // Every scene, this one too, fits itself again on the RESIZE this emits.
           this.scale.refresh();
         },
@@ -166,7 +175,7 @@ export class SettingsScene extends Phaser.Scene {
   /** Writes every text and draws the panel. Only on a change: never once a frame. */
   private layout(): void {
     const at = settingsLayout(this.screen.ui);
-    const { header, row, cursor } = SETTINGS_PANEL;
+    const { header, row, cursor } = settingsStyle(this.screen.ui);
     const g = this.paper.clear();
     drawPaper(g, at.panel, this.accent, { seal: 'moon' });
     g.fillStyle(WASHI_COLORS.ink, header.lineAlpha);

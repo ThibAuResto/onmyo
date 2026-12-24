@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
-import { SAVE_PANEL, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
+import { SAVE_PANEL, saveStyle, WASHI_COLORS, type WashiFont } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
 import { gridMoves } from '../core/menu/gridMoves';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { pickSlot, SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
@@ -26,6 +28,7 @@ import {
   dottedLine,
   drawChosen,
   drawCursor,
+  drawPageArrow,
   drawPaper,
   frame,
   INK,
@@ -139,7 +142,7 @@ export class SaveMenuScene extends Phaser.Scene {
       detail: text(slot.detail.font, slot.detail.size),
     }));
     this.labels = SAVE_BUTTONS.map(() => text(buttons.label.font, buttons.label.size));
-    this.message = text(footer.text.font, footer.text.size);
+    this.message = text(footer.text.font, footer.text.size).setLineSpacing(-1);
     const all = [
       this.title,
       ...this.slotTexts.flatMap((s) => [s.name, s.detail]),
@@ -345,22 +348,38 @@ export class SaveMenuScene extends Phaser.Scene {
     // With nothing else to say, the line warns if the game may not be kept.
     const warning = this.status === null ? this.auto.warning() : null;
     const key = this.status ?? warning;
-    showText(this.message, key === null ? '' : t.t(key));
+    const room = confirm ? at.marked : at.message;
+    const { font, size } = SAVE_PANEL.footer.text;
+    const lines = wrapText(key === null ? '' : t.t(key), metricsOf(font), size, room.width);
+    showText(this.message, lines.join('\n'));
     tint(this.message, warning !== null ? DAMAGED : this.status === 'save.here' ? STONE : INK);
-    place(this.message, confirm ? at.marked : at.message);
+    place(this.message, room);
 
     const g = this.paper.clear();
-    const { header, buttons, dash, cursor, footer } = SAVE_PANEL;
+    const { header, buttons, dash, cursor, footer } = saveStyle(this.screen.ui);
     drawPaper(g, at.panel, this.accent, { seal: 'moon' });
     for (const line of [at.headerLine, at.footerLine]) {
       g.fillStyle(WASHI_COLORS.ink, header.lineAlpha);
       g.fillRect(line.x, line.y, line.width, line.height);
     }
+    // Compact, one column at a time: the one the cursor is on, an arrow towards the other.
+    const shows = (column: number): boolean => !at.paged || this.cursor.column === column;
+    for (const { name, detail } of this.slotTexts) {
+      name.setVisible(shows(0));
+      detail.setVisible(shows(0));
+    }
+    for (const label of this.labels) label.setVisible(shows(1));
+    if (at.paged) {
+      const to = shows(0) ? 'right' : 'left';
+      drawPageArrow(g, at.panel, at.divider.y + at.divider.height / 2, to, this.accent);
+    }
     at.slots.forEach(({ rect }, row) => {
+      if (!shows(0)) return;
       this.cell(g, rect, this.isChosen({ column: 0, row }), 1);
     });
-    dottedLine(g, at.divider.x, at.divider.y, at.divider.height, false, dash);
+    if (!at.paged) dottedLine(g, at.divider.x, at.divider.y, at.divider.height, false, dash);
     at.buttons.forEach(({ rect }, row) => {
+      if (!shows(1)) return;
       this.cell(g, rect, this.isChosen({ column: 1, row }), buttons.borderAlpha);
     });
     const chosen =

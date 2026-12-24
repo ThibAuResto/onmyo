@@ -3,7 +3,9 @@ import { INTERLUDE, WASHI_COLORS } from '../../data/ui/washi';
 import type { ActionReader } from '../core/input/actions';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
-import { fitUiCamera, onScreenResize } from './screen';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
+import { fitUiCamera, layoutOf, onScreenResize } from './screen';
 import { cssColor, preloadWashi, washiText } from './washi';
 
 export const INTERLUDE_SCENE = 'Interlude';
@@ -52,7 +54,8 @@ export class InterludeScene extends Phaser.Scene {
     const words = washiText(this, font, size, 1)
       .setColor(cssColor(WASHI_COLORS.paper))
       .setOrigin(0.5)
-      .setAlpha(0);
+      .setAlpha(0)
+      .setAlign('center');
     onScreenResize(this, (layout) => {
       fitUiCamera(camera, layout);
       black.setSize(layout.ui.width, layout.ui.height);
@@ -85,7 +88,9 @@ export class InterludeScene extends Phaser.Scene {
     }
     this.next += 1;
     this.shownOn = this.game.loop.frame;
-    this.words.setText(textsOf(this).t(key));
+    const { font, size, margin } = INTERLUDE.text;
+    const room = layoutOf(this).ui.width - 2 * margin;
+    this.words.setText(wrapText(textsOf(this).t(key), metricsOf(font), size, room).join('\n'));
     this.fade = this.tweens.add({
       targets: this.words,
       alpha: { from: 0, to: 1 },

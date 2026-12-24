@@ -23,8 +23,11 @@ import {
   ACCENTS,
   BATTLE_BAND,
   BATTLE_CARD,
+  battleBandStyle,
+  battleCardStyle,
   WASHI_COLORS,
   type BadgeStyle,
+  type BattleBandStyle,
 } from '../../data/ui/washi';
 import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
 import {
@@ -81,7 +84,15 @@ import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { drawArena } from './arena';
 import { showText } from './pixelText';
-import { BASE, fitUiCamera, fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
+import {
+  BASE,
+  fitUiCamera,
+  fitWorldCamera,
+  layoutOf,
+  onScreenResize,
+  snapToArt,
+  TILE,
+} from './screen';
 import {
   centred,
   cssColor,
@@ -90,6 +101,7 @@ import {
   drawChosen,
   drawCursor,
   drawOfudaColumn,
+  drawPageArrow,
   drawPaper,
   frame,
   INK,
@@ -236,6 +248,8 @@ export class BattleScene extends Phaser.Scene {
   private now = 0;
   /** The band's height right now, sliding between its message and menu heights. */
   private bandHeight: number = BATTLE_BAND.messageHeight;
+  /** The band's style for this screen: compact at the largest text size (#137). */
+  private band: BattleBandStyle = BATTLE_BAND;
   /** A confirm pressed while the band slid to a menu: it acts once the menu shows (#164). */
   private earlyConfirm = false;
   /** HP the red trails show, catching up with the real HP. */
@@ -307,7 +321,8 @@ export class BattleScene extends Phaser.Scene {
     this.fading = true;
     this.earlyConfirm = false;
     this.cursor = 0;
-    this.bandHeight = BATTLE_BAND.messageHeight;
+    this.band = battleBandStyle(layoutOf(this).ui);
+    this.bandHeight = this.band.messageHeight;
     this.rows = [];
     this.cells = [];
     this.spellNames = [];
@@ -388,7 +403,7 @@ export class BattleScene extends Phaser.Scene {
     }));
     this.spellsTitle = this.text(spells.title.font, spells.title.size).setColor(STONE);
     this.spellNames = this.side.map(() => this.text(spells.row.font, spells.row.size));
-    this.rows = Array.from({ length: BATTLE_BAND.messageLines }, () =>
+    this.rows = Array.from({ length: this.band.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
     );
 
@@ -438,6 +453,11 @@ export class BattleScene extends Phaser.Scene {
   private place(): void {
     const { ui } = this.screen;
     const perWorld = ui.width / BASE.width;
+    const band = battleBandStyle(ui);
+    if (band !== this.band) {
+      this.band = band;
+      this.bandHeight = this.bandTarget();
+    }
     this.relayout();
     const { wild, player, lunge, groundTop } = this.layout;
     const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
@@ -520,14 +540,14 @@ export class BattleScene extends Phaser.Scene {
 
   /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
   private bandTarget(): number {
-    const { height, messageHeight } = BATTLE_BAND;
+    const { height, messageHeight } = this.band;
     return this.stage.kind === 'menu' || this.stage.kind === 'team' ? height : messageHeight;
   }
 
   /** Slides the band towards its height for the stage; only the band moves. */
   private slideBand(delta: number): void {
     const target = this.bandTarget();
-    const next = slideBand(this.bandHeight, target, delta);
+    const next = slideBand(this.band, this.bandHeight, target, delta);
     if (next === this.bandHeight) return;
     this.bandHeight = next;
     this.relayout();
@@ -1069,10 +1089,13 @@ export class BattleScene extends Phaser.Scene {
     // While the band slides, it is empty paper: its content shows once it is in place.
     const settled = this.bandHeight === this.bandTarget();
     const inMenu = settled && stage.kind === 'menu';
-    const inGrid = inMenu || (settled && stage.kind === 'team');
+    // Compact, the menu shows the grid or the spells: the one the cursor is on (#137).
+    const onSide = inMenu && this.entries[this.cursor]?.kind !== 'attack';
+    const inGrid = (inMenu && !(layout.paged && onSide)) || (settled && stage.kind === 'team');
+    const inSide = inMenu && (!layout.paged || onSide);
     for (const cell of this.cells) setVisible(cell, inGrid);
-    this.spellsTitle.setVisible(inMenu && this.side.length > 0);
-    for (const name of this.spellNames) name.setVisible(inMenu);
+    this.spellsTitle.setVisible(inSide && this.side.length > 0);
+    for (const name of this.spellNames) name.setVisible(inSide);
     for (const row of this.rows) row.setVisible(settled);
     if (!settled) return;
     switch (stage.kind) {
@@ -1081,7 +1104,10 @@ export class BattleScene extends Phaser.Scene {
         break;
       case 'menu':
         this.showMessage(this.menuLine(), layout.prompt);
-        this.drawMenu(g);
+        if (inGrid) this.drawGrid(g);
+        // A duel fought alone offers nothing beside the grid: no column at all.
+        if (inSide && this.side.length > 0) this.drawSide(g);
+        if (layout.paged && this.side.length > 0) this.drawMenuArrow(g, onSide);
         break;
       case 'team': {
         const name = this.battle.player.species.name;
@@ -1154,11 +1180,11 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** The attack grid, then the spells' column; the cursor on the current item. */
-  private drawMenu(g: Phaser.GameObjects.Graphics): void {
+  /** The attack grid; the cursor on the current one. */
+  private drawGrid(g: Phaser.GameObjects.Graphics): void {
     const t = this.texts;
-    const { cells, spells } = this.layout;
-    const B = BATTLE_BAND;
+    const { cells } = this.layout;
+    const B = this.band;
     cells.forEach((rect, i) => {
       const texts = this.cells[i];
       if (texts === undefined) return;
@@ -1186,11 +1212,29 @@ export class BattleScene extends Phaser.Scene {
       );
       if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
     });
+  }
 
-    // A duel fought alone offers nothing beside the grid: no column at all.
-    if (this.side.length === 0) return;
-    const { divider, title, rows } = spells;
-    dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
+  /** Beside a compact menu's page, an arrow towards the other. */
+  private drawMenuArrow(g: Phaser.GameObjects.Graphics, onSide: boolean): void {
+    const { band, column, spells, cells } = this.layout;
+    const { title } = spells;
+    // Level with the spells' title, where the cursor never goes.
+    if (onSide) {
+      const page = { ...band, x: column.x + column.width };
+      drawPageArrow(g, page, title.y + title.height / 2, 'left', this.accent);
+    } else {
+      const last = cells.at(-1);
+      const y = last === undefined ? band.y : last.y - this.band.grid.rowGap / 2;
+      drawPageArrow(g, band, y, 'right', this.accent);
+    }
+  }
+
+  /** The spells' column; the cursor on the current one. */
+  private drawSide(g: Phaser.GameObjects.Graphics): void {
+    const t = this.texts;
+    const B = this.band;
+    const { divider, title, rows } = this.layout.spells;
+    if (!this.layout.paged) dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
     // With no spell (a duel), the column only calls the team.
     showText(
       this.spellsTitle,
@@ -1219,7 +1263,7 @@ export class BattleScene extends Phaser.Scene {
    */
   private drawTeam(g: Phaser.GameObjects.Graphics, cursor: number): void {
     const t = this.texts;
-    const B = BATTLE_BAND;
+    const B = this.band;
     this.layout.cells.forEach((rect, i) => {
       const texts = this.cells[i];
       if (texts === undefined) return;
@@ -1263,7 +1307,7 @@ export class BattleScene extends Phaser.Scene {
     nameTop: number,
   ): void {
     if (matchup === 'neutral') return;
-    const { icon, attack, grid } = BATTLE_BAND;
+    const { icon, attack, grid } = this.band;
     const box = {
       x: cell.x + cell.width - grid.padX - icon.size,
       y: nameTop + Math.round((attack.lineHeight - icon.size) / 2),
@@ -1294,7 +1338,7 @@ export class BattleScene extends Phaser.Scene {
     player: boolean,
   ): void {
     const t = this.texts;
-    const C = BATTLE_CARD;
+    const C = battleCardStyle(this.screen.ui);
     drawPaper(g, card.rect, this.accent, { seal: 'plain' });
     const { nameRow, hpRow, trustRow } = card;
     showText(texts.name, fighter.species.name);
@@ -1334,7 +1378,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** « Confiance », the boxes of moon gold, and « 1/3 ». */
   private drawTrust(g: Phaser.GameObjects.Graphics, texts: CardTexts, row: UiRect): void {
-    const { trust } = BATTLE_CARD;
+    const { trust } = battleCardStyle(this.screen.ui);
     const { trust: value, trustGoal } = this.battle;
     const filled = trustBoxes(value, trustGoal, trust.boxes);
     showText(
@@ -1399,7 +1443,7 @@ export class BattleScene extends Phaser.Scene {
    */
   private drawGesture(g: Phaser.GameObjects.Graphics, run: GestureRun, lingerMs: number): void {
     const bar = this.layout.gesture.bar;
-    const B = BATTLE_BAND.gestureBar;
+    const B = this.band.gestureBar;
     g.fillStyle(WASHI_COLORS.rail, 1);
     g.fillRect(bar.x, bar.y, bar.width, bar.height);
     frame(g, bar, WASHI_COLORS.ink, 1);

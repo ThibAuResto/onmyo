@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOOKS, OUTFITS } from '../../../data/player';
-import { AVATAR_PANEL, TITLE } from '../../../data/ui/washi';
+import { avatarStyle, isCompact, TITLE } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
-import { measureText } from '../text/textLayout';
+import { fitText, measureText } from '../text/textLayout';
 import { NAME_ACTIONS } from './avatar';
 import type { UiRect } from './dialogueBand';
 import { AVATAR_ROWS, avatarLayout, nameSize, titleEntries } from './titleLayout';
@@ -17,8 +17,9 @@ const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x + box.width <= outer.x + outer.width &&
   box.y + box.height <= outer.y + outer.height;
 
-describe('the title screen and the character panel (#220)', () => {
-  const ui = narrowestUi(BASE, UI_REFERENCE);
+const INTERFACES = [narrowestUi(BASE, UI_REFERENCE), HUGE_UI];
+
+describe.each(INTERFACES)('the title screen and the character panel on $width×$height', (ui) => {
   const screen = { x: 0, y: 0, ...ui };
   const at = avatarLayout(ui);
 
@@ -41,7 +42,7 @@ describe('the title screen and the character panel (#220)', () => {
       const at = (px: number) => measureText(name, metricsOf(font), px);
       const small = nameSize(ui, at(size));
       expect(at(small)).toBeLessThanOrEqual(ui.width - 2 * margin);
-      expect(small).toBeGreaterThan(size / 2);
+      expect(small).toBeGreaterThanOrEqual(16);
       expect(nameSize(UI_REFERENCE, at(size))).toBe(size);
     });
 
@@ -52,7 +53,7 @@ describe('the title screen and the character panel (#220)', () => {
       for (const key of ['continue', 'begin', 'settings']) {
         expect(width(`title.${key}`, TITLE.entry)).toBeLessThan(TITLE.entry.width - 20);
       }
-      const { row, foot, letter } = AVATAR_PANEL;
+      const { row, foot, letter } = avatarStyle(ui);
       const label = Math.max(
         ...AVATAR_ROWS.slice(0, -1).map((key) => width(`avatar.${key}`, row.label)),
       );
@@ -65,7 +66,9 @@ describe('the title screen and the character panel (#220)', () => {
         expect(width(`avatar.${key}`, row.label), key).toBeLessThan(room);
       }
       for (const key of ['help', 'helpName']) {
-        expect(width(`avatar.${key}`, foot), key).toBeLessThanOrEqual(at.foot.width);
+        const area = { width: at.foot.width, maxLines: isCompact(ui) ? 2 : 1 };
+        const fit = fitText(texts.t(`avatar.${key}`), metricsOf(foot.font), foot.size, area);
+        expect(fit, key).toMatchObject({ fits: true });
       }
       for (const key of NAME_ACTIONS) {
         expect(width(`avatar.${key}`, letter)).toBeLessThan(at.letters.at(-1)?.[0]?.width ?? 0);

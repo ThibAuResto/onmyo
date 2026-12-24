@@ -1,4 +1,4 @@
-import { PANEL, TEAM_PANEL } from '../../../data/ui/washi';
+import { isCompact, PANEL, teamStyle } from '../../../data/ui/washi';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
@@ -19,6 +19,8 @@ export interface TeamRow {
 /** Every part of the team panel, in interface pixels. */
 export interface TeamLayout {
   readonly panel: UiRect;
+  /** True when the team and the garden share one place: only one of them shows. */
+  readonly paged: boolean;
   readonly title: UiRect;
   readonly headerLine: UiRect;
   readonly divider: UiRect;
@@ -30,7 +32,8 @@ export interface TeamLayout {
 
 /** The panel, centred on an interface `ui` wide and high. */
 export function teamLayout(ui: Size): TeamLayout {
-  const p = TEAM_PANEL;
+  const p = teamStyle(ui);
+  const paged = isCompact(ui);
   const listHeight = p.gardenRows * p.row.height + (p.gardenRows - 1) * p.row.gap;
   const height = p.headerHeight + p.headHeight + listHeight + p.bodyBottom + p.footHeight;
   const panel = {
@@ -40,8 +43,10 @@ export function teamLayout(ui: Size): TeamLayout {
     height,
   };
   const inner = { x: panel.x + PANEL.border, width: p.width - 2 * PANEL.border };
-  const column = (p.width - 2 * p.padX - p.columnGap) / 2;
-  const lefts = { team: panel.x + p.padX, garden: panel.x + p.padX + column + p.columnGap };
+  // Compact, both lists take the same place, one at a time.
+  const column = paged ? p.width - 2 * p.padX : (p.width - 2 * p.padX - p.columnGap) / 2;
+  const left = panel.x + p.padX;
+  const lefts = { team: left, garden: paged ? left : left + column + p.columnGap };
   const headsY = panel.y + p.headerHeight;
   const rowsOf = (x: number, count: number): TeamRow[] =>
     Array.from({ length: count }, (_, i) => {
@@ -65,6 +70,7 @@ export function teamLayout(ui: Size): TeamLayout {
   const head = (x: number): UiRect => ({ x, y: headsY, width: column, height: p.headHeight });
   return {
     panel,
+    paged,
     title: {
       x: lefts.team,
       y: panel.y,

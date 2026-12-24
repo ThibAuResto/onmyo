@@ -109,4 +109,43 @@ describe('Dialogue with answers', () => {
     dialogue.update(10, 5);
     expect(dialogue.choosing).toBe(false);
   });
+
+  it('reads a long line page by page, and offers the answers on the last one (#137)', () => {
+    const dialogue = new Dialogue(['long'], 10, 2);
+    dialogue.setPages(2);
+    dialogue.update(10, 30);
+    expect(dialogue.choosing).toBe(false);
+    expect(dialogue.confirm()).toBe('next');
+    expect([dialogue.lineKey, dialogue.pageIndex, dialogue.visibleChars(30)]).toEqual([
+      'long',
+      1,
+      0,
+    ]);
+    expect(dialogue.confirm()).toBe('revealed');
+    expect(dialogue.choosing).toBe(true);
+    expect(dialogue.confirm()).toBe('end');
+  });
+
+  it('starts the next line on its first page', () => {
+    const dialogue = new Dialogue(['long', 'short'], 10);
+    dialogue.setPages(2);
+    dialogue.confirm();
+    dialogue.confirm();
+    dialogue.confirm();
+    expect(dialogue.confirm()).toBe('next');
+    expect([dialogue.lineKey, dialogue.pageIndex]).toEqual(['short', 0]);
+    dialogue.confirm();
+    expect(dialogue.confirm()).toBe('end');
+  });
+
+  it('keeps about its place when the pages change with the screen', () => {
+    const dialogue = new Dialogue(['long'], 10);
+    dialogue.setPages(4);
+    for (let i = 0; i < 4; i++) dialogue.confirm();
+    expect(dialogue.pageIndex).toBe(2);
+    dialogue.setPages(2);
+    expect(dialogue.pageIndex).toBe(1);
+    dialogue.setPages(1);
+    expect(dialogue.pageIndex).toBe(0);
+  });
 });

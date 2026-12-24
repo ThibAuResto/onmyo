@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { TEXTS } from '../../../data/i18n/texts';
-import { PANEL, READABILITY, SETTINGS_PANEL, type WashiFont } from '../../../data/ui/washi';
+import { PANEL, READABILITY, settingsStyle, type WashiFont } from '../../../data/ui/washi';
 import { VOLUME } from '../audio/volume';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
-import { BASE, narrowestUi, TEXT_SIZES, UI_REFERENCE } from '../scale';
+import { BASE, HUGE_UI, narrowestUi, TEXT_SIZES, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText } from '../text/textLayout';
 import type { UiRect } from './dialogueBand';
 import { SETTINGS_ROWS, settingsLayout } from './settingsMenu';
 
-const P = SETTINGS_PANEL;
+/** The narrowest interface, and the compact one of the largest text size (#137). */
+const INTERFACES = [narrowestUi(BASE, UI_REFERENCE), HUGE_UI];
 const bottom = (r: UiRect): number => r.y + r.height;
 const right = (r: UiRect): number => r.x + r.width;
 
@@ -23,8 +24,8 @@ function inside(inner: UiRect, outer: UiRect): boolean {
   );
 }
 
-describe('settingsLayout', () => {
-  const ui = narrowestUi(BASE, UI_REFERENCE);
+describe.each(INTERFACES)('settingsLayout on $width×$height', (ui) => {
+  const P = settingsStyle(ui);
   const layout = settingsLayout(ui);
 
   it('fits the narrowest interface, its shadow included', () => {
@@ -64,8 +65,9 @@ describe('settingsLayout', () => {
   });
 });
 
-describe('the settings hold every text', () => {
-  const { title, rows } = settingsLayout(narrowestUi(BASE, UI_REFERENCE));
+describe.each(INTERFACES)('the settings hold every text on $width×$height', (ui) => {
+  const P = settingsStyle(ui);
+  const { title, rows } = settingsLayout(ui);
   const expectOneLine = (text: string, font: WashiFont, size: number, width: number): void => {
     // A missing key comes back as itself, and would be measured in place of the text.
     expect(text).not.toMatch(/^settings\./);

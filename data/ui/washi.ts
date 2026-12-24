@@ -226,6 +226,8 @@ export const BATTLE_ARENA = {
    */
   lungeShare: 0.6,
   lungeClear: 2,
+  /** Compact, how much of both creatures a message's band may hide, in px. */
+  compactInBand: 8,
   /** The grass starts this far above the wild creature's feet. */
   groundAboveFeet: 8,
 } as const;
@@ -364,7 +366,7 @@ export const TEAM_PANEL = {
  * black, one after the other, each faded in, held, then faded out.
  */
 export const INTERLUDE = {
-  text: { font: 'title', size: 20 },
+  text: { font: 'title', size: 20, margin: 16 },
   fadeMs: 700,
   holdMs: 1600,
 } as const;
@@ -410,3 +412,159 @@ export const AVATAR_PANEL = {
   foot: { font: 'text', size: 10.5 },
   cursor: 7,
 } as const;
+
+/** A style of the interface: the same shape, whatever its numbers. */
+type Style<T> = T extends number
+  ? number
+  : T extends boolean | string
+    ? T
+    : { readonly [K in keyof T]: Style<T[K]> };
+
+/**
+ * At the largest text size (#137), the interface is 320 × 180 px: the texts
+ * keep their size in interface pixels, so twice it on screen, and the paper
+ * round them shrinks. What no longer fits side by side is shown one part at a
+ * time. Every screen under this width takes its compact style.
+ */
+export const COMPACT_BELOW = 440;
+
+export type InterfaceWidth = { readonly width: number };
+
+export const isCompact = (ui: InterfaceWidth): boolean => ui.width < COMPACT_BELOW;
+
+export type DialogueBandStyle = Style<typeof DIALOGUE_BAND>;
+const DIALOGUE_BAND_COMPACT: DialogueBandStyle = {
+  ...DIALOGUE_BAND,
+  side: 4,
+  bottom: 5,
+  column: 20,
+  padLeft: 9,
+  choices: { ...DIALOGUE_BAND.choices, rowHeight: 18, padX: 7, padY: 4, gap: 2 },
+};
+export const dialogueStyle = (ui: InterfaceWidth): DialogueBandStyle =>
+  isCompact(ui) ? DIALOGUE_BAND_COMPACT : DIALOGUE_BAND;
+
+export type BattleBandStyle = Style<typeof BATTLE_BAND>;
+/** The spells take the grid's place once the cursor goes to them. */
+const BATTLE_BAND_COMPACT: BattleBandStyle = {
+  ...BATTLE_BAND,
+  side: 4,
+  bottom: 5,
+  height: 98,
+  messageHeight: 86,
+  column: 20,
+  pad: { left: 9, right: 12, top: 5, bottom: 5 },
+  messageLines: 4,
+  gestureLines: 3,
+  promptGap: 2,
+  grid: { ...BATTLE_BAND.grid, columnGap: 6, rowGap: 4, cellHeight: 32, padX: 5, padY: 3 },
+  spells: {
+    ...BATTLE_BAND.spells,
+    gap: 0,
+    padLeft: 0,
+    row: { ...BATTLE_BAND.spells.row, gap: 2, padX: 8 },
+  },
+  gestureBar: { ...BATTLE_BAND.gestureBar, gap: 4 },
+};
+export const battleBandStyle = (ui: InterfaceWidth): BattleBandStyle =>
+  isCompact(ui) ? BATTLE_BAND_COMPACT : BATTLE_BAND;
+
+export type BattleCardStyle = Style<typeof BATTLE_CARD>;
+/** Both cards at the top, the player's on the left, each over its creature. */
+const BATTLE_CARD_COMPACT: BattleCardStyle = {
+  ...BATTLE_CARD,
+  width: 153,
+  side: 4,
+  top: 3,
+  pad: { x: 6, top: 4, bottom: 5 },
+  nameGap: 4,
+  badge: { ...BATTLE_CARD.badge, padX: 3 },
+  hp: { ...BATTLE_CARD.hp, gap: 3, textGap: 4 },
+  trust: { ...BATTLE_CARD.trust, gap: 3 },
+};
+export const battleCardStyle = (ui: InterfaceWidth): BattleCardStyle =>
+  isCompact(ui) ? BATTLE_CARD_COMPACT : BATTLE_CARD;
+
+export type SavePanelStyle = Style<typeof SAVE_PANEL>;
+/** The slots or the buttons, whichever the cursor is on. */
+const SAVE_PANEL_COMPACT: SavePanelStyle = {
+  ...SAVE_PANEL,
+  width: 308,
+  height: 174,
+  padX: 14,
+  header: { ...SAVE_PANEL.header, height: 27 },
+  bodyTop: 3,
+  slot: {
+    ...SAVE_PANEL.slot,
+    height: 33,
+    gap: 3,
+    name: { ...SAVE_PANEL.slot.name, top: 3 },
+    detail: { ...SAVE_PANEL.slot.detail, top: 17 },
+  },
+  columnGap: 0,
+  buttons: { ...SAVE_PANEL.buttons, padLeft: 0, height: 19, gap: 2 },
+  footer: { ...SAVE_PANEL.footer, height: 38, text: { ...SAVE_PANEL.footer.text, height: 36 } },
+};
+export const saveStyle = (ui: InterfaceWidth): SavePanelStyle =>
+  isCompact(ui) ? SAVE_PANEL_COMPACT : SAVE_PANEL;
+
+export type SettingsPanelStyle = Style<typeof SETTINGS_PANEL>;
+const SETTINGS_PANEL_COMPACT: SettingsPanelStyle = {
+  ...SETTINGS_PANEL,
+  width: 308,
+  padX: 14,
+  header: { ...SETTINGS_PANEL.header, height: 30 },
+  bodyTop: 6,
+  bodyBottom: 8,
+  row: { ...SETTINGS_PANEL.row, gap: 5 },
+};
+export const settingsStyle = (ui: InterfaceWidth): SettingsPanelStyle =>
+  isCompact(ui) ? SETTINGS_PANEL_COMPACT : SETTINGS_PANEL;
+
+export type TeamPanelStyle = Style<typeof TEAM_PANEL>;
+/** The team or the garden, whichever the cursor is on; both lists scroll. */
+const TEAM_PANEL_COMPACT: TeamPanelStyle = {
+  ...TEAM_PANEL,
+  width: 308,
+  padX: 14,
+  columnGap: 0,
+  headerHeight: 22,
+  headHeight: 16,
+  teamRows: 3,
+  gardenRows: 3,
+  bodyBottom: 2,
+  footHeight: 34,
+};
+export const teamStyle = (ui: InterfaceWidth): TeamPanelStyle =>
+  isCompact(ui) ? TEAM_PANEL_COMPACT : TEAM_PANEL;
+
+export type TitleStyle = Style<typeof TITLE>;
+const TITLE_COMPACT: TitleStyle = {
+  ...TITLE,
+  entry: { ...TITLE.entry, height: 24, gap: 5, bottom: 8 },
+};
+export const titleStyle = (ui: InterfaceWidth): TitleStyle =>
+  isCompact(ui) ? TITLE_COMPACT : TITLE;
+
+export type AvatarPanelStyle = Style<typeof AVATAR_PANEL>;
+/** The letters take the character's place too. */
+const AVATAR_PANEL_COMPACT: AvatarPanelStyle = {
+  ...AVATAR_PANEL,
+  width: 308,
+  padX: 14,
+  padY: 3,
+  columnGap: 8,
+  headerHeight: 25,
+  bodyHeight: 113,
+  footHeight: 36,
+  figure: { width: 68, height: 107 },
+  zoom: 2,
+  row: { ...AVATAR_PANEL.row, height: 25, gap: 2, padX: 8, valueX: 66 },
+  written: { ...AVATAR_PANEL.written, height: 20 },
+  letter: { ...AVATAR_PANEL.letter, pitch: 17, gap: 2 },
+};
+export const avatarStyle = (ui: InterfaceWidth): AvatarPanelStyle =>
+  isCompact(ui) ? AVATAR_PANEL_COMPACT : AVATAR_PANEL;
+
+/** Beside what a compact screen shows, an arrow towards what it does not. */
+export const PAGE_ARROW = { width: 5, height: 9, inset: 2 } as const;
