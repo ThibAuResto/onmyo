@@ -15,10 +15,12 @@ describe('mainControl', () => {
 });
 
 describe('controlNameKey', () => {
-  const shown = ['confirm', 'cancel', 'menu', 'move'] as const;
+  const shown = ['confirm', 'cancel', 'menu', 'move', 'reveal'] as const;
+  /** The letters AZERTY moves; any other keeps its place and its name. */
+  const MOVED = /^key\.(Key[AMQWZ]|Digit)/;
 
   it.each(shown)('%s: a key that does not move from QWERTY to AZERTY', (action) => {
-    expect(controlNameKey(mapping, action)).not.toMatch(/^key\.(Key|Digit)/);
+    expect(controlNameKey(mapping, action)).not.toMatch(MOVED);
   });
 
   it.each(LOCALES)('%s: every control shown has a name', (locale) => {

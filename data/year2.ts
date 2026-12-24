@@ -16,6 +16,7 @@ import type {
   Sought,
   TimeSkip,
 } from './story';
+import { GARDEN } from './garden';
 import type { StepDef } from '../src/core/story/steps';
 
 /** Moments no other part of the save tells. */
@@ -34,6 +35,8 @@ export const YEAR_2_BEATS = [
   'y2MioJoined',
   /** Slept the first night. */
   'y2Settled',
+  /** Arawa showed the prints of the garden, all turned to the hills. */
+  'y2Traces',
 ] as const;
 
 const FRIENDS = ['y2SeenNao', 'y2SeenYuki', 'y2SeenTomo'] as const;
@@ -43,11 +46,19 @@ export const YEAR_2 = [
   { id: 'y2Escort', done: (s) => s.has('y2MioGuided') },
   { id: 'y2Reunion', done: (s) => FRIENDS.every((beat) => s.has(beat)) },
   { id: 'y2FirstNight', done: (s) => s.has('y2Settled') },
+  { id: 'y2Lesson', done: (s) => s.knows('reveal') },
+  { id: 'y2Reveal', done: (s) => s.has('y2Traces') },
   { id: 'y2Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 /** Every step of the year: what stays so until the next one. */
 const ALL: readonly StepId[] = YEAR_2.map((step) => step.id);
+
+/** Kiku's lesson, in the walled garden. */
+const LESSON = ['y2Lesson', 'y2Reveal'] as const satisfies readonly StepId[];
+
+/** Steps that remind the player of Arawa's key, low on the screen. */
+export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>(['y2Reveal']);
 
 export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y2Reunion: { beats: FRIENDS },
@@ -57,6 +68,7 @@ export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
   'y2Reunion',
   'y2FirstNight',
+  ...LESSON,
   'y2Soon',
 ]);
 
@@ -114,14 +126,43 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     zone: 'hall',
     npc: 'mio',
     point: 'hall-mio',
-    steps: ['y2Soon'],
+    steps: [...LESSON, 'y2Soon'],
     sheet: 'mio',
     facing: 'up',
     dialogue: 'y2Mio',
   },
+  {
+    zone: 'outdoor',
+    npc: 'kiku',
+    point: 'garden-kiku',
+    steps: LESSON,
+    sheet: 'kiku',
+    facing: 'left',
+    dialogue: 'y2LessonDone',
+    works: true,
+  },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    point: 'garden-sensei',
+    steps: LESSON,
+    sheet: 'sensei',
+    facing: 'left',
+    dialogue: 'y2SenseiLesson',
+  },
+  {
+    zone: 'outdoor',
+    npc: GARDEN.patient,
+    point: 'garden-patient',
+    steps: LESSON,
+    sheet: 'hayute',
+    facing: 'right',
+    dialogue: 'y2Patient',
+  },
 ];
 
 export const YEAR_2_LINES: readonly LineDef[] = [
+  { zone: 'outdoor', npc: 'sensei', steps: LESSON, dialogue: 'y2SenseiLesson' },
   {
     zone: 'house',
     npc: 'nao',
@@ -210,6 +251,14 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     beat: 'y2MioJoined',
     dialogue: 'y2MioHouse',
     enters: { npc: 'mio', by: ['house-in', 'house-step', 'house-mio'], speed: 4 },
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y2Reveal'],
+    beat: 'y2Traces',
+    dialogue: 'y2Traces',
+    revealed: 'garden',
+    then: 'y2TracesSensei',
   },
 ];
 

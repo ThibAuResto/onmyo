@@ -564,6 +564,36 @@
     "y2Door": {
       "1": "The sealed door. The ofuda are new, and three times as many as before.",
       "2": "The ink on the last one isn't dry yet."
+    },
+    "y2Lesson": {
+      "1": "Come closer. Gently: noise frightens her.",
+      "2": "This year, we do not learn to take. We learn to listen. Two spells, one idea.",
+      "3": "The first is Itawari: to take care. You trace it slowly, and you stop when the creature breathes.",
+      "4": "Look at this one. She trembles every evening. Lay the ofuda in front of her, and do not force her."
+    },
+    "y2LessonAfter": {
+      "1": "There. She has stopped trembling. For tonight.",
+      "2": "In a fight, Itawari gives yours some strength back. Only once: care on repeat no longer listens.",
+      "3": "The second spell is Arawa. The ink runs over the ground, and shows what has gone by."
+    },
+    "y2LessonDone": {
+      "1": "When in doubt, trace Arawa and look at the ground. It remembers better than we do."
+    },
+    "y2SenseiLesson": {
+      "1": "I am only passing by. The lesson is Professor Kiku's.",
+      "2": "To care is a fine thing. Listen to her well."
+    },
+    "y2Patient": {
+      "1": "A Hayute, its ears flat. It is looking west."
+    },
+    "y2Traces": {
+      "1": "Prints. Small ones, large ones. They start from all over the garden.",
+      "2": "And they all face the same way. West. Towards the hills.",
+      "3": "They have nowhere to go, and yet they try. Every night."
+    },
+    "y2TracesSensei": {
+      "1": "A pretty spell. Mind you, one never has to look for a bound creature.",
+      "2": "The rice fields opened this morning, to the west. Go and practise there."
     }
   },
   "ceremony": {
@@ -646,7 +676,8 @@
   },
   "spell": {
     "tame": "Tame",
-    "bind": "Bind"
+    "bind": "Bind",
+    "heal": "Heal"
   },
   "capture": {
     "casts": "You cast {{spell}}: {{incantation}}!",
@@ -723,7 +754,12 @@
       "holds": "{{name}} staggers, but holds on. Only a spell will end this."
     },
     "joinsTeam": "{{name}} joins your team.",
-    "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden."
+    "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden.",
+    "heal": {
+      "done": "{{name}} gets {{hp}} HP back.",
+      "spent": "Itawari can only be traced once a fight.",
+      "full": "{{name}} needs no healing."
+    }
   },
   "save": {
     "title": "Save: slot {{n}}",
@@ -797,7 +833,9 @@
     "learnedTitle": "New spells",
     "learned": {
       "tame": "You can cast Tame: Nagomi.",
-      "bind": "You can cast Bind: Fuin."
+      "bind": "You can cast Bind: Fuin.",
+      "heal": "You can cast Heal, in a fight: Itawari.",
+      "reveal": "You can cast Reveal, on the map: Arawa."
     }
   },
   "exam": {
@@ -806,7 +844,8 @@
     "notReady": "Not so fast. Before the exam, you still have to:",
     "missing": {
       "lesson": {
-        "captureYear1": "take my lesson on capture."
+        "captureYear1": "take my lesson on capture.",
+        "careYear2": "take Kiku's lesson, in the walled garden."
       },
       "species": {
         "hayute": "catch a Hayute.",
@@ -842,7 +881,8 @@
     "Space": "Space",
     "Enter": "Enter",
     "Escape": "Esc",
-    "Tab": "Tab"
+    "Tab": "Tab",
+    "KeyR": "R"
   },
   "types": {
     "title": "The two circles",
@@ -857,7 +897,8 @@
     "menu": "Menu",
     "look": "Look",
     "sleep": "Sleep",
-    "listen": "Listen"
+    "listen": "Listen",
+    "reveal": "Cast Arawa"
   },
   "story": {
     "place": {
@@ -869,7 +910,8 @@
       "port": "Port of Tsukikage",
       "school": "Academy",
       "screen": "Painted screen",
-      "fieldGate": "The west gate"
+      "fieldGate": "The west gate",
+      "garden": "The walled garden"
     },
     "skip": {
       "night": "That night...",
@@ -899,7 +941,9 @@
     "y2Quay": "Leave the pier.",
     "y2Escort": "Take Mio to the lanterns, north of the port.",
     "y2Reunion": "Find Nao, Yuki and Tomo at school ({{found}}/{{total}}).",
-    "y2FirstNight": "Go to sleep in the dormitory."
+    "y2FirstNight": "Go to sleep in the dormitory.",
+    "y2Lesson": "Go to Kiku's lesson, in the walled garden.",
+    "y2Reveal": "Cast Arawa in the walled garden."
   },
   "team": {
     "title": "The walled garden",
@@ -963,6 +1007,10 @@
       "1": "The boat comes back in spring.",
       "2": "Nobody ever wanted to.",
       "3": "Ask me tomorrow."
+    },
+    "y2Lesson": {
+      "1": "Trace Itawari, slowly.",
+      "2": "What if she does not want it?"
     }
   }
 }

@@ -1,5 +1,5 @@
 import type { Translator } from '../i18n/Translator';
-import type { Cast, Hit } from './Battle';
+import type { Cast, Hit, NoHeal } from './Battle';
 import type { Matchup } from './damage';
 import type { Rank, StoryEnding } from './model';
 
@@ -77,6 +77,19 @@ export function storyCastLines(
     );
   }
   return lines;
+}
+
+/** What Itawari gave back to the creature out. */
+export function healLines(spell: SpellName, name: string, hp: number): Line[] {
+  return [
+    (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+    (t) => t.t('battle.heal.done', { name, hp }),
+  ];
+}
+
+/** Why it is not cast: the turn is not lost. */
+export function noHealLine(why: NoHeal, name: string): Line {
+  return (t) => t.t(`battle.heal.${why}`, { name });
 }
 
 /** The story creature down to its last HP holds on: only a spell ends the fight. */

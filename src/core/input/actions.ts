@@ -11,6 +11,8 @@ export const ACTIONS = [
   'left',
   'right',
   'menu',
+  /** Casts Arawa on the map, once learned (docs/spells.md). */
+  'reveal',
   'debugTime',
   'debugFps',
 ] as const;

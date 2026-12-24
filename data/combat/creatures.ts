@@ -270,4 +270,5 @@ export const COMBAT_RULES: CombatRules = {
   holdBarSpan: 1.3,
   /** A bound creature, loyal by half, refuses about one attack in seven. */
   disobey: 0.3,
+  heal: { share: 0.35, gestureFactor: 1.5, casts: 1 },
 };

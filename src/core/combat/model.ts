@@ -89,10 +89,18 @@ export interface CombatRules {
   readonly holdBarSpan: number;
   /** Chance that a creature with no loyalty at all refuses an attack; a loyalty of 1 always obeys (#57). */
   readonly disobey: number;
+  /** Itawari: the share of its HP the creature out gets back, more on a landed gesture, so many times a fight. */
+  readonly heal: { readonly share: number; readonly gestureFactor: number; readonly casts: number };
 }
 
 /** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
 export type CaptureMethod = 'tame' | 'bind';
+
+/** What the battle menu casts: both captures, and the care of year 2 (docs/spells.md). */
+export type BattleSpell = CaptureMethod | 'heal';
+
+/** Every spell learned in class: those of the menu, and the one cast on the map. */
+export type SpellId = BattleSpell | 'reveal';
 
 /** What a capture leaves behind, by method. */
 interface CaptureOutcome {

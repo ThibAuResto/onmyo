@@ -4,10 +4,10 @@
  */
 import { SPELL_EFFECT as E } from '../../../data/combat/spellEffects';
 import { hash } from '../art/noise';
-import type { CaptureMethod } from './model';
+import type { BattleSpell } from './model';
 
 export interface SpellLook {
-  readonly method: CaptureMethod;
+  readonly method: BattleSpell;
   /** The gesture landed: a stronger effect. */
   readonly landed: boolean;
   /** The spell reached the creature: a binding that does not hold tears. */
@@ -52,6 +52,7 @@ export function spellFrame(
   const behind: Dab[] = [];
   const front: Dab[] = [];
   if (look.method === 'tame') tame(behind, front, look.landed, ms, target, fade);
+  else if (look.method === 'heal') heal(behind, front, look.landed, ms, caster, fade);
   else bind(behind, front, look, ms, caster, target, fade);
   return { behind, front };
 }
@@ -83,6 +84,35 @@ function tame(
       h: size,
       color: i % 3 === 0 ? E.colors.paper : E.colors.light,
       alpha: (1 - life) * fade,
+    });
+  }
+}
+
+/** Care goes to the caster's own side: a ring drawn slowly round the creature, and leaves of light that settle on it. */
+function heal(
+  behind: Dab[],
+  front: Dab[],
+  landed: boolean,
+  ms: number,
+  at: Spot,
+  fade: number,
+): void {
+  const { traceMs, leaves, fall } = E.heal;
+  const { leaf, light, paper: white } = E.colors;
+  ring(behind, at, 0.86, clamp(ms / traceMs), landed ? leaf : light, fade * 0.9);
+  if (landed) ring(behind, at, 1.02, clamp((ms - 160) / traceMs), light, fade * 0.7);
+  for (let i = 0; i < (landed ? leaves : leaves / 2); i++) {
+    const born = hash(i, 1, 205) * 520;
+    const life = clamp((ms - born) / 700);
+    if (ms < born || life >= 1) continue;
+    const side = (hash(i, 2, 205) - 0.5) * 2;
+    front.push({
+      x: Math.round(at.x + side * E.star.reach * 0.75 + Math.sin(life * 7 + i) * 5),
+      y: Math.round(at.y - fall + hash(i, 3, 205) * 30 + life * fall),
+      w: i % 2 === 0 ? 4 : 2,
+      h: 2,
+      color: i % 3 === 0 ? white : i % 3 === 1 ? light : leaf,
+      alpha: Math.sin(life * Math.PI) * fade,
     });
   }
 }

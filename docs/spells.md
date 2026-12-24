@@ -47,11 +47,12 @@ Deux sorts, enseignés ensemble par la professeure Kiku au jardin clos ([`year-2
 
 | Sort (FR / EN) | Famille | Incantation | Sens | Effet |
 |---|---|---|---|---|
-| Révéler / Reveal | exploration | *Arawa* | 露わ, à découvert | Montre un court moment les traces et l'encre cachées autour du joueur |
-| Soin / Heal | soutien | *Itawari* | 労り, prendre soin | Rend des PV à la créature qui combat. Geste : maintenir puis relâcher, comme Apprivoiser. Limite à régler, une fois par combat pour commencer |
+| Révéler / Reveal | exploration | *Arawa* | 露わ, à découvert | Montre un court moment les traces et l'encre cachées autour du joueur, à 7 cases. Touche R sur la carte |
+| Soin / Heal | soutien | *Itawari* | 労り, prendre soin | Rend des PV à la créature qui combat. Geste : maintenir puis relâcher, comme Apprivoiser. Rend 35 % des PV, une fois et demie plus sur un geste réussi, une fois par combat, duels compris. Coûte le tour. À pleine vie ou déjà lancé, le tour n'est pas perdu |
 
 - **Itawari remplace Iyashi**, que Pokémon JP emploie dans des noms composés.
 - **Vérifié** le 2026-12-24 par recherche web générale : aucune attaque Pokémon, technique de Naruto ou de Yo-kai Watch trouvée à ces noms. À revérifier sur Bulbapedia et le wiki Yo-kai Watch avant de coder, comme pour l'année 1 (#114).
+- **Revérifiés avant de coder** (#296) : *Itawari* et *Arawa* n'ont aucun résultat sur Bulbapedia ni Poképédia, ni en recherche générale. Les wikis de Yo-kai Watch et de Naruto n'ont pas pu être consultés.
 - **Révéler ne sert pas qu'une fois** : l'enquête, le vieux chemin, la pierre du fragment et l'examen.
 
 ## Années 3 à 7 (pistes, provisoires)

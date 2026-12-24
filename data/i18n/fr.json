@@ -564,6 +564,36 @@
     "y2Door": {
       "1": "La porte scellée. Les ofuda sont neufs, et trois fois plus nombreux qu'avant.",
       "2": "L'encre du dernier n'est pas encore sèche."
+    },
+    "y2Lesson": {
+      "1": "Approche. Doucement : elle a peur du bruit.",
+      "2": "Cette année, on n'apprend pas à prendre. On apprend à écouter. Deux sorts, une même idée.",
+      "3": "Le premier, c'est Itawari : prendre soin. On le trace lentement, et on s'arrête quand la créature respire.",
+      "4": "Regarde celle-ci. Elle tremble tous les soirs. Pose l'ofuda devant elle, et ne la force pas."
+    },
+    "y2LessonAfter": {
+      "1": "Là. Elle a cessé de trembler. Pour ce soir.",
+      "2": "En combat, Itawari rend des forces à la tienne. Une seule fois : un soin qu'on répète n'écoute plus.",
+      "3": "Le second sort, c'est Arawa. L'encre court sur le sol, et montre ce qui est passé par là."
+    },
+    "y2LessonDone": {
+      "1": "Quand tu doutes, trace Arawa et regarde le sol. Il se souvient mieux que nous."
+    },
+    "y2SenseiLesson": {
+      "1": "Je ne fais que passer. Le cours est à la professeure Kiku.",
+      "2": "Soigner, c'est une belle chose. Écoute-la bien."
+    },
+    "y2Patient": {
+      "1": "Un Hayute, les oreilles couchées. Il regarde vers l'ouest."
+    },
+    "y2Traces": {
+      "1": "Des empreintes. Des petites, des grandes. Elles partent de partout dans le jardin.",
+      "2": "Et elles regardent toutes du même côté. Vers l'ouest. Vers les collines.",
+      "3": "Elles n'ont nulle part où aller, et pourtant elles essaient. Chaque nuit."
+    },
+    "y2TracesSensei": {
+      "1": "Joli sort. Remarque, une créature liée, on n'a jamais besoin de la chercher.",
+      "2": "Les rizières sont ouvertes depuis ce matin, à l'ouest. Va donc t'y exercer."
     }
   },
   "ceremony": {
@@ -646,7 +676,8 @@
   },
   "spell": {
     "tame": "Apprivoiser",
-    "bind": "Lier"
+    "bind": "Lier",
+    "heal": "Soin"
   },
   "capture": {
     "casts": "Tu lances {{spell}} : {{incantation}} !",
@@ -723,7 +754,12 @@
       "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout."
     },
     "joinsTeam": "{{name}} rejoint ton équipe.",
-    "goesToGarden": "Ton équipe est complète. {{name}} t'attend au jardin clos."
+    "goesToGarden": "Ton équipe est complète. {{name}} t'attend au jardin clos.",
+    "heal": {
+      "done": "{{name}} reprend {{hp}} PV.",
+      "spent": "Itawari ne se trace qu'une fois par combat.",
+      "full": "{{name}} n'a pas besoin de soin."
+    }
   },
   "save": {
     "title": "Sauvegarde : emplacement {{n}}",
@@ -797,7 +833,9 @@
     "learnedTitle": "Nouveaux sorts",
     "learned": {
       "tame": "Tu sais lancer Apprivoiser : Nagomi.",
-      "bind": "Tu sais lancer Lier : Fuin."
+      "bind": "Tu sais lancer Lier : Fuin.",
+      "heal": "Tu sais lancer Soin, en combat : Itawari.",
+      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa."
     }
   },
   "exam": {
@@ -806,7 +844,8 @@
     "notReady": "Pas si vite. Avant l'examen, il te reste encore à faire :",
     "missing": {
       "lesson": {
-        "captureYear1": "suivre mon cours sur la capture."
+        "captureYear1": "suivre mon cours sur la capture.",
+        "careYear2": "suivre le cours de Kiku, au jardin clos."
       },
       "species": {
         "hayute": "capturer un Hayute.",
@@ -842,7 +881,8 @@
     "Space": "Espace",
     "Enter": "Entrée",
     "Escape": "Échap",
-    "Tab": "Tab"
+    "Tab": "Tab",
+    "KeyR": "R"
   },
   "types": {
     "title": "Les deux cercles",
@@ -857,7 +897,8 @@
     "menu": "Menu",
     "look": "Regarder",
     "sleep": "Dormir",
-    "listen": "Écouter"
+    "listen": "Écouter",
+    "reveal": "Lancer Arawa"
   },
   "story": {
     "place": {
@@ -869,7 +910,8 @@
       "port": "Port de Tsukikage",
       "school": "Académie",
       "screen": "Paravent peint",
-      "fieldGate": "La barrière de l'ouest"
+      "fieldGate": "La barrière de l'ouest",
+      "garden": "Le jardin clos"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -899,7 +941,9 @@
     "y2Quay": "Descends du ponton.",
     "y2Escort": "Conduis Mio jusqu'aux lanternes, au nord du port.",
     "y2Reunion": "Retrouve Nao, Yuki et Tomo à l'école ({{found}}/{{total}}).",
-    "y2FirstNight": "Rentre dormir au dortoir."
+    "y2FirstNight": "Rentre dormir au dortoir.",
+    "y2Lesson": "Va au cours de Kiku, au jardin clos.",
+    "y2Reveal": "Lance Arawa dans le jardin clos."
   },
   "team": {
     "title": "Le jardin clos",
@@ -963,6 +1007,10 @@
       "1": "Le bateau revient au printemps.",
       "2": "Personne n'a jamais voulu.",
       "3": "Demande-le-moi demain."
+    },
+    "y2Lesson": {
+      "1": "Tracer Itawari, lentement.",
+      "2": "Et si elle n'en veut pas ?"
     }
   }
 }

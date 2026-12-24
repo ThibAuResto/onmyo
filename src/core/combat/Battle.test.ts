@@ -11,6 +11,7 @@ const RULES: CombatRules = {
   parryGesture: { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 },
   holdBarSpan: 1.3,
   disobey: 0.3,
+  heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
 };
 
 const TAP = { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 } as const;
@@ -572,5 +573,48 @@ describe('disobedience (#57)', () => {
     battle.switchTo(1);
     battle.resolveDefense('miss');
     expect(battle.disobeys()).toBe(true);
+  });
+});
+
+describe('Itawari, the care of year 2 (#296)', () => {
+  const hurt = (from = setup()): Battle => {
+    const battle = new Battle(from);
+    battle.choose(1);
+    battle.resolveAttack('miss');
+    battle.resolveDefense('miss');
+    return battle;
+  };
+
+  it('gives HP back at the cost of the turn, more on a landed gesture, never over the full', () => {
+    const missed = hurt();
+    expect(missed.player.hp).toBe(20);
+    expect(missed.heal('miss')).toBe(10);
+    expect(missed.player.hp).toBe(30);
+    expect(missed.phase).toBe('defend');
+    const strong = hurt({ ...setup(), team: [{ ...SHIKI, hp: 60 }] });
+    expect(strong.heal('miss')).toBe(10);
+    const low = new Battle({ ...setup(), team: [{ ...SHIKI, hp: 20 }] });
+    low.choose(1);
+    low.resolveAttack('miss');
+    low.resolveDefense('miss');
+    expect(low.heal('success')).toBe(10);
+  });
+
+  it('is cast once a fight, and not on a creature at full HP: the turn is kept', () => {
+    const fresh = new Battle(setup());
+    expect(fresh.noHeal).toBe('full');
+    expect(() => fresh.heal('miss')).toThrow();
+    expect(fresh.phase).toBe('choose');
+    const battle = hurt();
+    expect(battle.noHeal).toBeNull();
+    battle.heal('success');
+    battle.resolveDefense('miss');
+    expect(battle.noHeal).toBe('spent');
+    expect(() => battle.heal('miss')).toThrow();
+  });
+
+  it('works in a duel, where nothing may be captured', () => {
+    const battle = hurt({ ...setup(), opponent: { kind: 'duel', team: [WILD] } });
+    expect(battle.heal('miss')).toBeGreaterThan(0);
   });
 });

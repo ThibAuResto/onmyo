@@ -28,6 +28,7 @@ import {
   type StoryState,
   type Told,
 } from '../../data/story';
+import { TRACES, type TraceDef } from '../../data/traces';
 import type { TilePoint } from '../core/movement/Walker';
 import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
@@ -46,6 +47,7 @@ function storyState(progress: Progress): StoryState {
     caught: progress.bonds.map((bond) => bond.species),
     wanted: species,
     climaxOver: climaxesOf(progress.year).every((id) => progress.endingOf(id) !== null),
+    knows: (spell) => progress.knows(spell),
     has: (beat) => progress.has(beat),
   };
 }
@@ -146,7 +148,13 @@ export function tellingOf(
     entry.zone === zone &&
     entry.npc === npc &&
     (entry.until === undefined || !progress.has(entry.until));
-  return during(LINES.filter(here), step) ?? during(CAST.filter(here), step);
+  return (
+    during(LINES.filter(here), step) ??
+    during(
+      CAST.filter((c) => here(c) && c.works === undefined),
+      step,
+    )
+  );
 }
 
 /** The spots of the zone during the step that were not read yet, with where each is. */
@@ -188,6 +196,12 @@ export function sceneIn(zone: ZoneKey, progress: Progress): (typeof SCENES)[numb
   return (
     SCENES.find((s) => s.zone === zone && s.steps.includes(step) && !progress.has(s.beat)) ?? null
   );
+}
+
+/** What Arawa would show in the zone now. */
+export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {
+  const step = stepOf(progress);
+  return TRACES.filter((t) => t.zone === zone && step !== null && t.steps.includes(step));
 }
 
 /** What to do next, as a text key and its values; null when the story asks for nothing. */

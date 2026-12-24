@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { LINES, SCENES } from '../../data/story';
-import { UNEASY_STEPS, YEAR_2 } from '../../data/year2';
+import { lessonOf } from '../../data/lessons';
+import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS } from '../../data/year2';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { castIn, companionOf, decorIn, lineOf, sceneIn, stepOf, tellingOf } from './storyNow';
+import {
+  castIn,
+  companionOf,
+  decorIn,
+  lineOf,
+  sceneIn,
+  stepOf,
+  tellingOf,
+  tracesIn,
+} from './storyNow';
 
 /** Year 1 behind, off the boat again. */
 function secondYear(): Progress {
@@ -17,10 +27,16 @@ function secondYear(): Progress {
 }
 
 const PLACES = new Map(
-  ['mio-pier', 'quay-rival', 'yuki-screen', 'house-mio', 'hall-mio'].map((name, i) => [
-    name,
-    { x: i, y: 0, width: 1, height: 1 },
-  ]),
+  [
+    'mio-pier',
+    'quay-rival',
+    'yuki-screen',
+    'house-mio',
+    'hall-mio',
+    'garden-kiku',
+    'garden-sensei',
+    'garden-patient',
+  ].map((name, i) => [name, { x: i, y: 0, width: 1, height: 1 }]),
 );
 
 describe('year 2, back to school (docs/year-2.md)', () => {
@@ -42,7 +58,24 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       if (step !== seen.at(-1)) seen.push(step);
     }
     expect(seen).toEqual(YEAR_2.map((step) => step.id).slice(0, seen.length));
-    expect(seen.at(-1)).toBe('y2Soon');
+    expect(seen.at(-1)).toBe('y2Lesson');
+    progress.learn(['heal', 'reveal']);
+    expect(stepOf(progress)).toBe('y2Reveal');
+    progress.live('y2Traces');
+    expect(stepOf(progress)).toBe('y2Soon');
+  });
+
+  it('has Kiku teach in the walled garden, where Arawa shows prints, and nowhere before', () => {
+    const progress = secondYear();
+    expect(tracesIn('outdoor', progress)).toEqual([]);
+    for (const { id } of YEAR_2.slice(0, 4)) expect(id).not.toBe('y2Lesson');
+    for (const beat of YEAR_2_BEATS) if (beat !== 'y2Traces') progress.live(beat);
+    expect(stepOf(progress)).toBe('y2Lesson');
+    const kiku = { ...castIn('outdoor', [], PLACES, progress).find((npc) => npc.name === 'kiku') };
+    expect(lessonOf('outdoor', kiku.name ?? '', 2)).toBe('careYear2');
+    // Nothing she says stands in the way of her lesson.
+    expect(tellingOf('outdoor', 'kiku', progress)).toBeNull();
+    expect(tracesIn('outdoor', progress).length).toBeGreaterThan(0);
   });
 
   it('has Mio walk with the player from the pier to the lanterns only, through a save too', () => {

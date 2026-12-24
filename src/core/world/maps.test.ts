@@ -406,12 +406,17 @@ describe('the lessons on the maps', () => {
   it('place each teacher in their zone once, on a walkable tile', () => {
     for (const id of LESSON_IDS) {
       const { zone, npc } = LESSONS[id];
-      const { npcs, isBlocked } = load(zone);
-      const found = npcs.filter((n) => n.name === npc);
-      expect(found, id).toHaveLength(1);
-      const [teacher] = found;
-      if (teacher === undefined) return;
-      expect(isBlocked(teacher.tile.x, teacher.tile.y)).toBe(false);
+      const { npcs, story, isBlocked } = load(zone);
+      // On the map, or brought there by the story (data/year2.ts).
+      const found = npcs.filter((n) => n.name === npc).map((n) => n.tile);
+      const cast = CAST.filter((c) => c.works === true && c.zone === zone && c.npc === npc).map(
+        (c) => story.get(c.point),
+      );
+      const [teacher, ...others] = found.length > 0 ? found : cast;
+      expect(teacher, id).toBeDefined();
+      expect(others, id).toEqual([]);
+      if (teacher === undefined) continue;
+      expect(isBlocked(teacher.x, teacher.y)).toBe(false);
     }
   });
 });

@@ -58,6 +58,11 @@ import { wantMusic } from '../audio/music';
 import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
+import { SPELL_EFFECT } from '../../data/combat/spellEffects';
+import { spellFrame } from '../core/combat/spellEffect';
+import { REVEAL, type Foot } from '../../data/traces';
+import { REVEAL_HINTS } from '../../data/year2';
+import { printShown, printsOf, revealOver, type Print } from '../core/world/traces';
 import { musicFor } from '../core/audio/musicFor';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
@@ -90,6 +95,7 @@ import {
   castIn,
   companionOf,
   decorIn,
+  tracesIn,
   tellingOf,
   objectiveOf,
   sceneIn,
@@ -121,6 +127,7 @@ import { LANTERN_HANDS, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { HanabiSky } from './HanabiSky';
+import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { TEAM_SCENE } from './TeamScene';
@@ -181,6 +188,14 @@ interface Resident {
   tile: TilePoint;
 }
 
+/** A print Arawa may show, and how far it is from the caster, in world px. */
+interface Shown {
+  readonly foot: Foot;
+  readonly name: string;
+  readonly print: Print;
+  readonly distance: number;
+}
+
 /** Someone who walks with the player, behind the shiki. */
 interface Companion {
   readonly npc: ZoneNpc;
@@ -238,6 +253,21 @@ export class WorldScene extends Phaser.Scene {
   >();
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
+  /** The spell of a lesson, over the creature it is tried on. */
+  private spell: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+    ms: number;
+  } | null = null;
+  /** The lesson's creature does not tremble any more. */
+  private soothed = false;
+  /** Arawa's ink on the ground, and since when it runs; null when nothing shows (#296). */
+  private ink: {
+    art: Phaser.GameObjects.Graphics;
+    ms: number;
+    from: Point;
+    prints: Shown[];
+  } | null = null;
   /** The moon lying in each flooded field, at night. */
   private moons: { pool: MoonPool; image: Phaser.GameObjects.Image }[] = [];
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
@@ -289,6 +319,9 @@ export class WorldScene extends Phaser.Scene {
     this.wildSprites = new Map();
     this.shining.clear();
     this.residents = [];
+    this.ink = null;
+    this.spell = null;
+    this.soothed = progressOf(this).knows('heal');
     this.hideouts = [];
     this.homes = new Map();
     this.hints = new Map();
@@ -434,7 +467,7 @@ export class WorldScene extends Phaser.Scene {
         const scene = sceneIn(this.entry.zone, progressOf(this));
         const area = this.storyPlaces.get(scene?.area ?? '');
         if (area !== undefined && inArea(area, tile)) {
-          void this.playScene(true);
+          void this.playScene('step');
           return true;
         }
         // An act of the ceremony stops the player where it starts.
@@ -579,6 +612,8 @@ export class WorldScene extends Phaser.Scene {
     }
     this.show(this.player, this.playerSheet, this.mover);
     this.applyDaylight();
+    this.runInk(delta);
+    this.runSpell(delta);
     // None once the moon is veiled.
     this.hanabi?.update(delta, this.step === 'party');
     // Through the flash and the fade before a fight, its own track stays asked for.
@@ -776,6 +811,10 @@ export class WorldScene extends Phaser.Scene {
     const { tile, facing } = this.mover;
     const front = tileInFront(tile, facing);
     const confirm = this.actions.justPressed('confirm');
+    if (this.actions.justPressed('reveal') && this.mayReveal() && !this.mover.moving) {
+      void this.reveal();
+      return;
+    }
     const opening = chooseOpening({
       hold: this.hold,
       moving: this.mover.moving,
@@ -797,6 +836,9 @@ export class WorldScene extends Phaser.Scene {
    */
   private promptNow(): Prompt | null {
     if (this.hold !== 'free' || this.mover.moving) return null;
+    // Someone in front would hide the one key the player has yet to learn.
+    if (this.step !== null && REVEAL_HINTS.has(this.step) && this.mayReveal())
+      return { items: [{ action: 'reveal', label: 'prompt.reveal' }], at: 'bottom' };
     const front = tileInFront(this.mover.tile, this.mover.facing);
     const npc = this.someoneAt(front);
     const wild = wildAt(this.wilds, front);
@@ -829,6 +871,61 @@ export class WorldScene extends Phaser.Scene {
       ],
       at: 'bottom',
     };
+  }
+
+  /** Arawa is learned, and its last ink is dry. */
+  private mayReveal(): boolean {
+    return this.hold === 'free' && this.ink === null && progressOf(this).knows('reveal');
+  }
+
+  /**
+   * Arawa (docs/spells.md): the ink runs out from the player's feet and shows,
+   * for a while, who went by. The player walks on meanwhile, unless a scene waited for it.
+   */
+  private async reveal(): Promise<void> {
+    playSfx(this, 'reveal');
+    const from = { x: this.player.x, y: this.player.y + TILE / 2 - 4 };
+    const traces = tracesIn(this.entry.zone, progressOf(this));
+    const prints = traces.flatMap(({ foot, path, name }) =>
+      printsOf({ foot, path }).map((print) => ({
+        foot,
+        name,
+        print,
+        distance: Math.hypot(print.x - from.x, print.y - from.y),
+      })),
+    );
+    const art = this.add.graphics().setDepth(0.5);
+    this.ink = { art, ms: 0, from, prints };
+    const near = new Set(
+      prints.filter((p) => p.distance < REVEAL.reach * TILE * 0.7).map((p) => p.name),
+    );
+    const scene = sceneIn(this.entry.zone, progressOf(this));
+    if (scene?.revealed === undefined || !near.has(scene.revealed)) return;
+    this.hold = 'talking';
+    await this.wait(REVEAL.runMs + 900);
+    await this.playScene('reveal');
+    this.release('talking');
+  }
+
+  /** One frame of the ink: its edge running out, and the prints it has reached. */
+  private runInk(delta: number): void {
+    if (this.ink === null) return;
+    const { art, from, prints } = this.ink;
+    // The prints wait for what is said about them.
+    const held = this.hold === 'talking' && this.ink.ms > REVEAL.runMs;
+    if (!held) this.ink.ms += delta;
+    const { ms } = this.ink;
+    art.clear();
+    if (revealOver(ms)) {
+      art.destroy();
+      this.ink = null;
+      return;
+    }
+    drawInk(art, from, ms);
+    for (const { foot, print, distance } of prints) {
+      const shown = printShown(ms, distance);
+      if (shown > 0) drawPrint(art, foot, print, shown);
+    }
   }
 
   /** The top of what a sprite's frame draws, in world pixels: heads leave more or less room above them. */
@@ -1050,6 +1147,10 @@ export class WorldScene extends Phaser.Scene {
     const area = this.storyPlaces.get(GARDEN.area);
     const inside = area !== undefined && inArea(area, this.mover.tile);
     const uneasy = this.step !== null && UNEASY_STEPS.has(this.step);
+    // The one the lesson is about, until someone takes care of it.
+    const patient = this.npcs.find((npc) => npc.name === GARDEN.patient);
+    const sick = patient === undefined ? undefined : this.npcSprites.get(patient);
+    if (sick !== undefined && !this.soothed) this.tremble(sick);
     for (const resident of this.residents) {
       const { sprite, tile, method } = resident;
       if (uneasy) {
@@ -1298,14 +1399,16 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The scene that plays by itself as the player comes in during a step (data/story.ts), if any. */
-  private async playScene(stepped = false): Promise<void> {
+  private async playScene(how: 'enter' | 'step' | 'reveal' = 'enter'): Promise<void> {
     const scene = sceneIn(this.entry.zone, progressOf(this));
     if (scene === null || this.ceremony !== null) return;
     // One with an area waits for the player to step on it.
-    if ((scene.area !== undefined) !== stepped) return;
+    const waits =
+      scene.revealed !== undefined ? 'reveal' : scene.area !== undefined ? 'step' : 'enter';
+    if (waits !== how) return;
     this.hold = 'talking';
     try {
-      if (!stepped) await this.wait(FADE_MS);
+      if (how === 'enter') await this.wait(FADE_MS);
       if (scene.veil === true) await this.veilMoon();
       if (scene.enters !== undefined) await this.walkIn(scene.enters);
       await this.converse(scene);
@@ -1450,6 +1553,7 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       await this.say({ id: lesson.lesson });
+      if ('triedOn' in lesson) await this.tryOn(lesson.triedOn);
       await this.say({ id: lesson.after });
       progress.learn(lesson.teaches);
       void autoSaveOf(this).save();
@@ -1457,6 +1561,44 @@ export class WorldScene extends Phaser.Scene {
     } finally {
       this.release('talking');
     }
+  }
+
+  /** The lesson's first spell, cast on someone of the zone: the care of Itawari, and they stop trembling. */
+  private async tryOn(name: string): Promise<void> {
+    const npc = this.npcs.find((n) => n.name === name);
+    const sprite = npc === undefined ? undefined : this.npcSprites.get(npc);
+    if (sprite === undefined) return;
+    this.soothed = true;
+    playSfx(this, 'heal');
+    const at = { x: sprite.x, y: sprite.y };
+    this.spell = {
+      behind: this.add
+        .graphics(at)
+        .setScale(0.5)
+        .setDepth(sprite.depth - 0.5),
+      front: this.add
+        .graphics(at)
+        .setScale(0.5)
+        .setDepth(sprite.depth + 0.5),
+      ms: 0,
+    };
+    await this.wait(SPELL_EFFECT.durationMs);
+  }
+
+  /** One frame of the spell cast in the world: at half the fights' size, as its creatures are. */
+  private runSpell(delta: number): void {
+    if (this.spell === null) return;
+    const { behind, front } = this.spell;
+    const middle = { x: 0, y: 0 };
+    const look = { method: 'heal', landed: true, held: true } as const;
+    const frame = spellFrame(look, this.spell.ms, middle, middle);
+    paintDabs(behind, frame?.behind ?? []);
+    paintDabs(front, frame?.front ?? []);
+    this.spell.ms += delta;
+    if (frame !== null) return;
+    behind.destroy();
+    front.destroy();
+    this.spell = null;
   }
 
   /** A lesson is taught once the player knows every spell it teaches. */
