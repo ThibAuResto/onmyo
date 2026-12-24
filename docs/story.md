@@ -119,15 +119,18 @@ Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au clim
 - **L'appel** : la salle est vide. Devant la porte scellée, le shiki écoute ; le joueur, lui, n'entend rien.
 - **Le bilan** : confrérie, shiki, créatures apprivoisées et liées, sort de Kuromoya. Jamais la morale (§6).
 - **Le saut dans le temps** : fondu au noir, « Fin de l'année 1 », « Un an passe… », puis fondu. La sauvegarde passe en année 2 : le combat lit l'année pour la règle des rangs (§3.2).
-- **L'arrivée, provisoire** : une petite carte fermée, sans sortie ni créature, qui permet de publier l'année 1 seule. Un seul PNJ y dit que ce sont les vacances d'été et qu'il faut revenir plus tard. La réussite est sauvegardée tout de suite : une partie fermée pendant la fête reprend à la fête. Le vrai départ de l'année 2 la remplacera.
+- **L'arrivée, provisoire** : une petite carte fermée, sans sortie ni créature, qui permet de publier l'année 1 seule. Un seul PNJ y dit que ce sont les vacances d'été et qu'il faut revenir plus tard. La réussite est sauvegardée tout de suite : une partie fermée pendant la fête reprend à la fête. Le vrai départ de l'année 2 ([`year-2.md`](year-2.md)) la remplacera.
 
-## Années 2 à 7 (pistes)
+## Année 2 (détaillée)
+
+Proposée le 2026-12-24 (#289), détail : [`year-2.md`](year-2.md). À l'automne, les créatures des élèves quittent l'école la nuit. On cherche un voleur ; le joueur et Ren, à deux, découvrent qu'elles partent seules, raccompagnées par un grand loup, **Okuro**, vers un hameau en ruine où elles dorment enfin. On fait confiance au loup (lumière) ou on le refoule (ténèbres). Le fragment y est gravé : les fondateurs étaient **trois**, chacun avec son compagnon, alors que l'école n'en cite qu'un.
+
+## Années 3 à 7 (pistes)
 
 Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au moment de la coder.
 
 | Année | Signe de la révolte | Fragment du secret | Nouveauté |
 |---|---|---|---|
-| 2 | Les créatures apprivoisées par les élèves deviennent nerveuses | Les fondateurs étaient trois, chacun avec son compagnon | Une enquête menée avec le rival |
 | 3 | Une zone de l'île se ferme sous une brume | L'académie est bâtie sur la porte | Un voyage hors de l'académie |
 | 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le shiki fait voir la légendaire en rêve |
 | 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |

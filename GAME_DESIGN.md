@@ -61,7 +61,7 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - **Architecture** : données (cartes, créatures, dialogues, années) séparées du moteur, pour ajouter des années (et peut-être d'autres régions, à choisir à la création de partie) sans réécrire le code.
 
 ### 3.5 Histoire
-Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : [`docs/story.md`](docs/story.md). Noms provisoires.
+Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes : [`docs/story.md`](docs/story.md). Noms provisoires.
 
 - **Le cœur** : les fondateurs ont bâti l'académie en **liant de force une grande créature de la lune**, la légendaire. L'école cache cette faute. Le sceau craque, et les créatures de l'île se **révoltent**, de plus en plus chaque année.
 - **La mécanique rejoue l'histoire** : lier, c'est refaire le geste des fondateurs ; apprivoiser, c'est remplacer le sceau par la confiance (§6).
@@ -72,6 +72,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : 
 - **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
 - **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
+- **L'année 2** (proposée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
@@ -216,7 +217,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 ## 8. Magie du sorcier
 
-Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des années 2 à 7 : [`docs/spells.md`](docs/spells.md).
+Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des années suivantes : [`docs/spells.md`](docs/spells.md).
 
 - **L'outil** : le sorcier **écrit le sort au pinceau sur un ofuda**, puis le lance. Pas de baguette (permise au §2, mais pas retenue).
 
@@ -229,7 +230,8 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 - **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (capture : §6).
 - **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
 - **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
-- **Pistes** : Révéler et Soin en année 2, Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
+- **Année 2** (proposée, #289) : **Révéler** (*Arawa*) et **Soin** (*Itawari*), appris dans un même cours.
+- **Pistes** : Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
 
 ---
 

@@ -81,9 +81,37 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 - **Taille** : 64×64 ou plus.
 - **Nom et apparence** : plus tard.
 
-## Années 2 à 7
+## Année 2 : les sauvages (proposés, #289)
 
-21 sauvages, 3 ou 4 par an, de rang 2 à 7. On les choisit au moment de coder chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
+Trois espèces de rang 2, dans les rizières ([`year-2.md`](year-2.md)). Comme en année 1, aucun type du triangle : aucun shiki ne gagne d'office. Deux d'entre elles font entrer le **cercle de l'âme** sur la carte.
+
+| Espèce | Type | Rang | Origine | Où |
+|---|---|---|---|---|
+| **Tadoro** | 霊 Esprit | 2 | *Dorotabō* (Sekien, *Konjaku Hyakki Shūi*, 1781) : l'esprit d'un vieux paysan réclame sa rizière à ceux qui l'ont laissée | Terrasses abandonnées, dans la boue |
+| **Teruga** | 光 Lumière | 2 | Créature originale, d'après *tagoto no tsuki*, la lune reflétée dans chaque rizière (Hiroshige, 1853) | Rizières inondées, la nuit surtout |
+| **Tsuzumo** | 風 Vent | 2 | *Tanuki-bayashi* : la musique de tambour qu'on entend la nuit à Edo sans en trouver la source, l'un des sept mystères de Honjo | Lisière, près des lanternes de moisson |
+
+- **Tadoro** : de *ta* (rizière) et *doro* (boue). Une motte de boue ronde, de jeunes pousses de riz sur la tête. Elle suit quiconque porte un outil et réclame qu'on plante. 32×32.
+  - **Interdits** : ni la silhouette humaine à un œil et trois doigts de Sekien (trop sombre pour un rang 2), ni un tas de boue toxique, ni un poisson de vase à branchies.
+- **Teruga** : de *teru* (briller). Une petite grenouille des rizières qui garde le reflet de la lune dans la gorge, même quand la lune est couchée. Elle éclaire par éclats, et c'est une vraie source de lumière sur la carte. 32×32.
+  - **Interdits** : pas de spirale sur le ventre, pas de têtard, pas de ninja, pas de fleur ni de bulbe. Pas de lapin : il est réservé aux racines de la légendaire.
+- **Tsuzumo** : de *tsuzumi* (le tambour). Un tanuki rond qui bat la mesure sur son ventre. On l'entend avant de le voir. 32×32.
+  - **Interdits** : pas de masque ni de rayures en zigzag, pas de feuille sur la tête, pas de grelot. Rien des dessins de films ou de mangas.
+
+### Okuro, le loup qui raccompagne
+- **Type** : 闇 Ténèbres. **Rang** : 4. Il ne se capture pas en année 2 (§3.2). Il compte parmi les sauvages de l'année 4 : le total de 28 ne bouge pas.
+- **Origine** : l'*okuri-ōkami* (*Wakan Sansai Zue*, 1712), le loup qui suit les voyageurs la nuit en montagne.
+- **Rôle** : le climax de l'année 2. On lui fait confiance (lumière) ou on le refoule (ténèbres). Il montre que Ténèbres ne veut pas dire méchant.
+- **Nom** : provisoire, de *okuri* (raccompagner) et *kuro* (noir). **Taille** : 64×64.
+- **Allure** : grand, maigre, la fourrure couleur de nuit, toujours un pas derrière. Les yeux renvoient la lumière des lanternes.
+- **Interdits** : pas de loup blanc ni de marques rouges (*Ōkami*), pas d'os ni de cornes sur la tête (Démolosse), pas de crinière de pierre (Lougaroc).
+- **Combat** : Esprit bat Ténèbres, donc Tadoro aide face à lui. Teruga y est en danger.
+
+**Noms** : cherchés le 2026-12-24 sur le web, aucune créature trouvée à ces noms dans Pokémon, Yo-kai Watch ou Digimon. À revérifier sur Bulbapedia, Poképédia et le wiki Yo-kai Watch avant de coder.
+
+## Années 3 à 7
+
+Il reste 18 sauvages (dont Okuro), 3 ou 4 par an, de rang 3 à 7. On les choisit au moment de détailler chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -112,5 +140,5 @@ Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/a
 
 ## Ce qui reste ouvert
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
-- **Les 21 sauvages** des années 2 à 7.
+- **Les 17 sauvages** encore à choisir pour les années 3 à 7 (Okuro est le dix-huitième).
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.
