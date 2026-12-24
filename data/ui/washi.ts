@@ -46,7 +46,7 @@ export const PANEL = {
   shadow: { x: 2, y: 3, alpha: 0.4 },
   /** The accent seal over the top-right corner, ink-bordered, with a cream crescent moon. */
   seal: { size: 20, plainSize: 11 },
-  /** The crescent: a moon disc (`radius`, a share of its square), cut by an accent disc (shares of that radius). */
+  /** The crescent: a moon disc (`radius`, a share of its square), cut by another disc (shares of that radius). */
   moon: { radius: 0.4, cutX: 0.55, cutY: -0.3, cutRadius: 0.85 },
 } as const;
 
