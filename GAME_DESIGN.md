@@ -427,7 +427,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.5 Sauvegarde
 - **Sauvegarde auto** à chaque changement de zone et après chaque combat.
 - **3 emplacements**, stockés dans **IndexedDB**.
-- **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil).
+- **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil). Sur un emplacement illisible, l'export donne son contenu brut, à garder pour une version plus récente du jeu (#179).
 - **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.
 - **Une sauvegarde qui échoue se dit** (#172) : le menu de sauvegarde s'ouvre de lui-même, une fois par problème, dès que le joueur est libre.
 - **Deux onglets sur la même partie** (#162) : le dernier ouvert la garde. L'autre n'écrit plus rien, le dit, et peut la reprendre depuis le menu de sauvegarde.

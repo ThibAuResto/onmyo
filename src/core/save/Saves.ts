@@ -178,6 +178,11 @@ export class Saves<Save extends SaveData = SaveData> {
     this.lock = fault;
   }
 
+  /** What a slot holds, as it is stored: to keep a save this game cannot read (#179). */
+  raw(slot: Slot): Promise<unknown> {
+    return this.store.get(slotKey(slot));
+  }
+
   /** What each slot holds, for the menu: quiet, the unreadable ones were logged when opened. */
   async slots(): Promise<SlotView<Save>[]> {
     return Promise.all(SLOTS.map((slot) => readSlot(this.store, this.parse, slot, false)));

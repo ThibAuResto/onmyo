@@ -506,6 +506,7 @@
     "erase": "Supprimer",
     "close": "Fermer",
     "exported": "Fichier exporté.",
+    "exportedRaw": "Contenu brut de l'emplacement {{n}} exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
     "invalidNewer": "Fichier d'un jeu plus récent : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
