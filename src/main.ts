@@ -6,6 +6,7 @@ import { canvasSize, type Size } from './core/scale';
 import { installI18n } from './i18n/installI18n';
 import { installInput } from './input/installInput';
 import { installFrameLimiter } from './perf/installFrameLimiter';
+import { installFrameRate } from './perf/installFrameRate';
 import { installDayClock } from './lighting/installDayClock';
 import { installSfx } from './audio/playSfx';
 import { installPreferences } from './preferences/installPreferences';
@@ -27,6 +28,7 @@ const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
 installFrameLimiter(game);
 installInput(game);
 installPreferences(game);
+installFrameRate(game);
 // After the preferences, which keep the language chosen.
 installI18n(game);
 installDayClock(game);

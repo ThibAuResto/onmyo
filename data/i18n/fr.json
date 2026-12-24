@@ -541,6 +541,11 @@
     "music": "Musique",
     "muted": "Coupée",
     "volume": "{{percent}} %",
+    "frameRate": "Images par seconde",
+    "fps": {
+      "auto": "Automatique ({{fps}})",
+      "none": "Sans limite"
+    },
     "close": "Fermer",
     "locale": {
       "fr": "Français",

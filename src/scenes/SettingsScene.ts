@@ -5,6 +5,7 @@ import { stepVolume, VOLUME } from '../core/audio/volume';
 import { LOCALES } from '../core/i18n/locale';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
+import { FRAME_RATES } from '../core/perf/frameRate';
 import { gridMoves } from '../core/menu/gridMoves';
 import {
   BASE,
@@ -19,6 +20,7 @@ import type { UiRect } from '../core/ui/dialogueBand';
 import { SETTINGS_ROWS, settingsLayout, type SettingsRow } from '../core/ui/settingsMenu';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
+import { frameRateOf } from '../perf/installFrameRate';
 import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { showText } from './pixelText';
@@ -80,6 +82,7 @@ export class SettingsScene extends Phaser.Scene {
     this.accent = accentOf(progressOf(this.game).year);
     const { texts } = this;
     const preferences = preferencesOf(this);
+    const rate = frameRateOf(this);
     // What a mute gives back, as long as the panel is open.
     let heard = preferences.values.musicVolume || VOLUME.max;
     // Only the sizes that change something on this canvas.
@@ -113,6 +116,15 @@ export class SettingsScene extends Phaser.Scene {
         },
         step: (by) => setMusic(stepVolume(preferences.values.musicVolume, by)),
         press: () => setMusic(preferences.values.musicVolume === 0 ? heard : 0),
+      },
+      frameRate: {
+        text: () => {
+          const { frameRate } = preferences.values;
+          // The automatic choice says which limit it holds now.
+          if (frameRate === 'auto') return texts.t('settings.fps.auto', { fps: rate.held });
+          return frameRate === 0 ? texts.t('settings.fps.none') : String(frameRate);
+        },
+        step: (by) => rate.choose(stepIn(FRAME_RATES, preferences.values.frameRate, by)),
       },
     };
 

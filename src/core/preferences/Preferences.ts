@@ -1,6 +1,7 @@
 import { isTipId, type TipId } from '../help/tips';
 import { isVolume } from '../audio/volume';
 import { isLocale, type Locale } from '../i18n/locale';
+import { FRAME_RATES, isFrameRate, type FrameRate } from '../perf/frameRate';
 import { isTextSize, type TextSize } from '../scale';
 
 /** What the player set for this device, whatever the game played. */
@@ -13,6 +14,8 @@ export interface PreferenceValues {
   readonly musicVolume: number;
   /** How large the interface draws (#137). */
   readonly textSize: TextSize;
+  /** The frame rate limit, or `auto` (#89). */
+  readonly frameRate: FrameRate;
 }
 
 /** The part of the browser's `localStorage` the preferences use. */
@@ -25,6 +28,7 @@ const DEFAULTS: PreferenceValues = {
   tipsRead: [],
   musicVolume: 100,
   textSize: 'normal',
+  frameRate: FRAME_RATES[0] ?? 'auto',
 };
 
 /** Reads stored preferences, field by field: a missing or broken one takes its default. */
@@ -36,6 +40,7 @@ export function parsePreferences(text: string | null): PreferenceValues {
     tipsRead: Array.isArray(tips) ? tips.filter(isTipId) : DEFAULTS.tipsRead,
     musicVolume: isVolume(raw['musicVolume']) ? raw['musicVolume'] : DEFAULTS.musicVolume,
     textSize: isTextSize(raw['textSize']) ? raw['textSize'] : DEFAULTS.textSize,
+    frameRate: isFrameRate(raw['frameRate']) ? raw['frameRate'] : DEFAULTS.frameRate,
   };
 }
 
