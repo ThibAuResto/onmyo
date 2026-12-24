@@ -88,7 +88,7 @@ import {
   tintOf,
 } from '../story/storyNow';
 import { INTERLUDE_END, INTERLUDE_SCENE, type InterludeStart } from './InterludeScene';
-import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
+import { BATTLE_SCENE, type BattleEnd, type BattleLaunch, type BattleStart } from './BattleScene';
 import { autoSaveOf } from '../save/installSave';
 import {
   DIALOGUE_END,
@@ -1285,7 +1285,8 @@ export class WorldScene extends Phaser.Scene {
     });
     camera.once(Phaser.Cameras.Scene2D.Events.FLASH_COMPLETE, () => {
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-        this.scene.launch(BATTLE_SCENE, start);
+        const launch: BattleLaunch = { ...start, zone: this.entry.zone };
+        this.scene.launch(BATTLE_SCENE, launch);
         this.scene.pause();
       });
       camera.fade(FADE_MS, 0, 0, 0, true);

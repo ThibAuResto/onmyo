@@ -131,6 +131,9 @@ export type BattleStart =
   | { readonly kind: 'exam'; readonly exam: ExamId }
   | { readonly kind: 'climax'; readonly climax: ClimaxId };
 
+/** A fight, and the zone it breaks out in: the place behind it. */
+export type BattleLaunch = BattleStart & { readonly zone: ZoneKey };
+
 /**
  * What the world gets back on `RESUME` once the fight is over. A wild creature
  * is never beaten: at 0 HP it flees (GAME_DESIGN.md §6).
@@ -255,7 +258,7 @@ export class BattleScene extends Phaser.Scene {
 
   private arena!: Phaser.GameObjects.Image;
   private shadows!: Phaser.GameObjects.Graphics;
-  private arenaId: ArenaId = 'day';
+  private arenaId: ArenaId = 'academy';
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
   /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
@@ -282,7 +285,7 @@ export class BattleScene extends Phaser.Scene {
     super(BATTLE_SCENE);
   }
 
-  init(data: BattleStart): void {
+  init(data: BattleLaunch): void {
     this.shakes.clear();
     this.heldOn = false;
     const progress = progressOf(this.game);
@@ -309,7 +312,7 @@ export class BattleScene extends Phaser.Scene {
     ];
     const step = stepOf(progress);
     const night = step !== null && NIGHT_STEPS.has(step);
-    this.arenaId = arenaOf(data.kind, night, dayClockOf(this).hour);
+    this.arenaId = arenaOf(data.kind, data.zone, night, dayClockOf(this).hour);
     this.fading = true;
     this.earlyConfirm = false;
     this.cursor = 0;
