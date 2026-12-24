@@ -18,7 +18,7 @@
     "art:clean": "bun scripts/clean-art.ts",
     "creatures:gen": "bun scripts/gen-creatures.ts",
     "people:gen": "bun scripts/gen-people.ts",
-    "tiles:gen": "bun scripts/gen-tiles.ts",
+    "scenery:gen": "bun scripts/gen-scenery.ts",
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },
   "dependencies": {

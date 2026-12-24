@@ -172,6 +172,17 @@ export class Figure {
     return this;
   }
 
+  /** Asks `color` for every pixel; null leaves it as it is. For textures: tiles, leaves, grain. */
+  fill(color: (x: number, y: number) => Rgb | null): this {
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const rgb = color(x, y);
+        if (rgb !== null) this.set(x, y, rgb);
+      }
+    }
+    return this;
+  }
+
   /** Pixels one by one: eyes, buttons, stitches. */
   dots(color: Rgb, ...points: readonly Point[]): this {
     const { zoom, x: left, y: top } = this.close;

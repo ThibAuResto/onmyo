@@ -63,6 +63,14 @@ export const ART_PALETTE = {
   plum: ['#3a1c3c', '#5e2f5c', '#8a4a80', '#b777a8'],
   rose: ['#7a2f3c', '#b85a62', '#e08a86', '#f4b8a8'],
   tea: ['#3f4020', '#66682f', '#94964a', '#bfc072'],
+  /** The outdoors (#235), darkest first. */
+  meadow: ['#47803f', '#5f9a4a', '#74ad54', '#8cbf5f'],
+  earth: ['#8a6a48', '#b39061', '#c2a070', '#d8bb8c'],
+  paving: ['#5f6270', '#83869a', '#a3a6b5', '#c0c3cc'],
+  sea: ['#1b4a63', '#24607e', '#2d6f8e', '#4a93b3'],
+  blossom: ['#a8506e', '#d97f98', '#f2adbc', '#fbd5da', '#fdeef0'],
+  autumn: ['#7a2416', '#b23a1e', '#d9612c', '#f0933f', '#f6c05a'],
+  cedar: ['#152a26', '#1f4034', '#2f5a3a', '#47803f', '#6fa653'],
   /** The darkest line of the ramps whose own darkest colour is too light for one. */
   lines: {
     wood: '#2a1710',

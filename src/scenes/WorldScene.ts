@@ -11,12 +11,7 @@ import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
-import {
-  DAY_KEYFRAMES,
-  LANTERN_DEFAULTS,
-  WINDOW_GLOW,
-  WINDOW_HALO_ALPHAS,
-} from '../../data/lighting';
+import { DAY_KEYFRAMES, LANTERN_DEFAULTS, WINDOW_GLOW } from '../../data/lighting';
 import {
   isZoneKey,
   START,
@@ -25,11 +20,13 @@ import {
   type ZoneDef,
   type ZoneKey,
 } from '../../data/maps/zones';
+import { PLANS } from '../../data/maps/plans';
+import atlasJson from '../../data/maps/scenery.json';
+import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
 import { lightAt, type DayClock } from '../core/lighting/dayCycle';
-import { haloAround, parseGlows, tileLayersUnder } from '../core/lighting/glows';
-import { parseLanterns, type Lantern } from '../core/lighting/lanterns';
+import type { Lantern } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
 import type { Direction, TilePoint } from '../core/movement/Walker';
@@ -210,8 +207,8 @@ export class WorldScene extends Phaser.Scene {
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
-  /** Lit window panes: not lit by the scene, they shine by themselves at night. */
-  private glows: Phaser.GameObjects.Graphics | null = null;
+  /** Lit windows and fires: not lit by the scene, they shine by themselves at night. */
+  private glows: Phaser.GameObjects.Image[] = [];
   /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
   private playerSheet!: SheetKey;
   private shikiSheet: SheetKey | null = null;
@@ -254,7 +251,7 @@ export class WorldScene extends Phaser.Scene {
     this.hints = new Map();
     this.clock = null;
     this.lanterns = [];
-    this.glows = null;
+    this.glows = [];
     this.ceremony = null;
     this.lanternLevel = 1;
     this.partyHour = null;
@@ -276,6 +273,10 @@ export class WorldScene extends Phaser.Scene {
     }
     for (const name of ZONES[zone].tilesets) {
       if (!this.textures.exists(name)) this.load.image(name, tilesetUrl(name));
+    }
+    if (PLANS[zone] !== undefined) {
+      if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
+      if (!this.textures.exists(groundKey(zone))) this.load.image(groundKey(zone), groundUrl(zone));
     }
     for (const [key, url] of Object.entries(SHEETS)) {
       if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
@@ -299,6 +300,9 @@ export class WorldScene extends Phaser.Scene {
     });
     const layers = map.getTileLayerNames().flatMap((name) => map.createLayer(name, tilesets) ?? []);
     for (const layer of layers) if (layer.layer.name === ABOVE_LAYER) layer.setDepth(ABOVE_DEPTH);
+    const plan = PLANS[zone];
+    const scenery = plan === undefined ? null : layOut(plan, ATLAS, LANTERN_DEFAULTS);
+    const drawn = scenery === null ? [] : this.showScenery(scenery);
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
       isSheet: isSheetKey,
@@ -331,11 +335,12 @@ export class WorldScene extends Phaser.Scene {
       y < 0 ||
       x >= map.width ||
       y >= map.height ||
+      scenery?.blocks(x, y) === true ||
       layers.some((layer) => collides(layer.getTileAt(x, y))) ||
       npcAt(this.npcs, { x, y }) !== null ||
       wildAt(this.wilds, { x, y }) !== null;
     this.isBlocked = isBlocked;
-    this.isCovered = (x, y) => map.getTileAt(x, y, false, 'above') !== null;
+    this.isCovered = (x, y) => scenery?.hides(x, y) === true;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
@@ -431,13 +436,13 @@ export class WorldScene extends Phaser.Scene {
     this.show(this.player, this.playerSheet, this.mover);
 
     const lit = [
-      ...layers,
+      ...drawn,
       ...this.npcSprites.values(),
       ...this.wildSprites.values(),
       this.shiki,
       this.player,
     ];
-    this.setUpLighting(map, layers, lit);
+    this.setUpLighting(scenery?.lights ?? [], lit);
     this.spotArt = this.add.graphics();
     if (ZONES[zone].outdoors) this.spotArt.setLighting(true);
     this.glint = this.add.graphics();
@@ -521,8 +526,7 @@ export class WorldScene extends Phaser.Scene {
    * Indoors, no lights at all: the art shows as drawn, at no GPU cost.
    */
   private setUpLighting(
-    map: Phaser.Tilemaps.Tilemap,
-    layers: readonly Phaser.GameObjects.GameObject[],
+    lanterns: readonly Lantern[],
     lit: readonly { setLighting(enable: boolean): unknown }[],
   ): void {
     if (!ZONES[this.entry.zone].outdoors) {
@@ -533,7 +537,7 @@ export class WorldScene extends Phaser.Scene {
     this.lights.enable();
     for (const object of lit) object.setLighting(true);
     this.clock = dayClockOf(this);
-    this.lanterns = parseLanterns(objectsOf(map, 'lights'), LANTERN_DEFAULTS).map((lantern) => ({
+    this.lanterns = lanterns.map((lantern) => ({
       lantern,
       light: this.lights.addLight(
         lantern.x,
@@ -550,27 +554,36 @@ export class WorldScene extends Phaser.Scene {
       light: this.lights.addLight(0, 0, radius, color, 0, radius * LANTERN_HEIGHT),
     };
     drawHandLantern(this.hand.art);
-    // No setLighting: the panes keep their own colour whatever the ambient.
-    this.glows = this.add.graphics();
-    // Among the tile layers (all at depth 0), where Tiled has the `windows` layer:
-    // whatever a map draws above it hides the panes (#68). Walkers (depth = y) stay above.
-    const under = layers[tileLayersUnder(this.tiledLayers(), 'windows') - 1];
-    if (under !== undefined) this.children.moveAbove(this.glows, under);
-    const panes = parseGlows(objectsOf(map, 'windows'));
-    for (const { x, y, ring } of haloAround(panes, WINDOW_HALO_ALPHAS.length)) {
-      this.glows.fillStyle(WINDOW_GLOW, WINDOW_HALO_ALPHAS[ring - 1]).fillRect(x, y, 1, 1);
-    }
-    this.glows.fillStyle(WINDOW_GLOW);
-    for (const { x, y, width, height } of panes) this.glows.fillRect(x, y, width, height);
     this.applyDaylight();
   }
 
-  /** The zone's layers as Tiled wrote them: Phaser sorts them by kind and loses their order. */
-  private tiledLayers(): readonly unknown[] {
-    const file = this.cache.tilemap.get(mapKey(this.entry.zone)) as {
-      data?: { layers?: unknown[] };
-    } | null;
-    return file?.data?.layers ?? [];
+  /**
+   * The zone as its plan has it (#235): the ground in one piece, then what
+   * stands on it, each at its own depth, so one walks behind a roof or a tree.
+   * Returns what the day cycle lights.
+   */
+  private showScenery(scenery: Scenery): Phaser.GameObjects.Image[] {
+    const texture = this.textures.get(SCENERY);
+    for (const [name, { x, y, width, height }] of Object.entries(ATLAS)) {
+      if (!texture.has(name)) texture.add(name, 0, x, y, width, height);
+    }
+    const ground = this.add.image(0, 0, groundKey(this.entry.zone)).setOrigin(0).setDepth(-1);
+    return [
+      ground,
+      ...scenery.placed.map(({ frame, x, y, depth, lit }) => {
+        const image = this.add.image(x, y, SCENERY, frame).setOrigin(0).setDepth(depth);
+        // No setLighting on it: it keeps its own colour whatever the ambient.
+        if (lit !== null) {
+          this.glows.push(
+            this.add
+              .image(x, y, SCENERY, lit)
+              .setOrigin(0)
+              .setDepth(depth + 0.5),
+          );
+        }
+        return image;
+      }),
+    ];
   }
 
   /** Ambient colour and lantern brightness for the clock's hour. */
@@ -582,7 +595,7 @@ export class WorldScene extends Phaser.Scene {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
     }
     // The windows burn with the lanterns: the ceremony's gust puts both out.
-    this.glows?.setAlpha(lanterns * this.lanternLevel);
+    for (const glow of this.glows) glow.setAlpha(lanterns * this.lanternLevel);
     this.carryLantern();
   }
 
@@ -1494,6 +1507,13 @@ function facingTo(a: Point, b: Point): Direction {
 function walkKey(sheet: SheetKey, dir: Direction): string {
   return `${sheet}-walk-${dir}`;
 }
+
+/** What stands on the maps, all in one image (`bun run scenery:gen`), and each zone's ground. */
+const SCENERY = 'scenery';
+const SCENERY_URL = 'assets/gen/scenery.png';
+const ATLAS: Readonly<Record<string, AtlasFrame>> = atlasJson;
+const groundKey = (zone: ZoneKey): string => `ground-${zone}`;
+const groundUrl = (zone: ZoneKey): string => `assets/gen/ground-${zone}.png`;
 
 function mapKey(zone: ZoneKey): string {
   return `map-${zone}`;

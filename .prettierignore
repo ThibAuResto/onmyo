@@ -6,3 +6,4 @@ bun.lock
 *.md
 .claude
 .github
+data/maps/scenery.json

@@ -1,0 +1,287 @@
+/**
+ * What each zone is made of (#235): its ground, a letter a tile (LETTERS in
+ * src/core/world/scenery.ts), and what stands on it. After a change, run
+ * `bun run scenery:gen`: the ground is drawn from here, and tests compare them.
+ */
+import type { Plan } from '../../src/core/world/scenery';
+import type { ZoneKey } from './zones';
+
+/** The academy: three great houses, the walled garden, a pond, the gates of the shrine path and of the woods. */
+const outdoor: Plan = {
+  // prettier-ignore
+  rows: [
+    '###################################:####', // 0
+    '###################################:####', // 1
+    '#####..............................:####', // 2
+    '#####..............................:####', // 3
+    '#####..............................:####', // 4
+    '##................................===###', // 5
+    '##................................===.##', // 6
+    '##.....=========================...:..##', // 7
+    '##.....=========================::::..##', // 8
+    '##.....=========================...:.###', // 9
+    '##.,,,............====.............:.###', // 10
+    '##.,,,............====.............:.###', // 11
+    '##.,,,............====.............:..##', // 12
+    '##::::::::::::::::::::::::::::::::::::##', // 13
+    '##::::::::::::::::::::::::::::::::::::##', // 14
+    '##::::::::::::::::::::::::::::::::::::##', // 15
+    '###..............WWWW==WWWW...........##', // 16
+    '##..,,,..........W...==...W......,,,..##', // 17
+    '##..,,,.~~.......W...==...W......,,,..##', // 18
+    '##..,,,~~~~......W...==...W......,,,..##', // 19
+    '##.....~~~~......W...==...W...........##', // 20
+    '##...............WWWW==WWWW.......BBBB##', // 21
+    '##.........,,,,......::...........BBBB##', // 22
+    '##.........,,,,......::...........BBBB##', // 23
+    '#######...........::::::::.###.....BBB##', // 24
+    '#######....#####..::::::::.###.....BBB##', // 25
+    '#######....#####..::::::::.########BBB##', // 26
+    '#######....#####.....::....########BBB##', // 27
+    '#####################::#################', // 28
+    '#####################::#################', // 29
+  ],
+  // prettier-ignore
+  props: [
+    ['greatHall', 6, 6],
+    ['dormitory', 16, 6],
+    ['classrooms', 25, 6],
+    ['stoneLantern', 17, 10],
+    ['stoneLantern', 22, 10],
+    ['stoneLantern', 14, 6],
+    ['stoneLantern', 24, 6],
+    ['stoneLantern', 33, 7],
+    ['stoneLantern', 37, 7],
+    ['stoneLantern', 10, 12],
+    ['stoneLantern', 29, 12],
+    ['torii', 34, 6],
+    ['campfire', 23, 25],
+    ['moonStone', 18, 19],
+    ['oldSakura', 24, 18],
+    ['azalea', 20, 17],
+    ['azalea', 25, 20],
+    ['azalea', 18, 20],
+    ['sakura', 15, 11],
+    ['sakura', 24, 12],
+    ['sakura', 4, 6],
+    ['sakura', 33, 11],
+    ['sakura', 28, 18],
+    ['sakura', 15, 18],
+    ['sakura', 7, 11],
+    ['maple', 12, 18],
+    ['maple', 31, 17],
+    ['maple', 32, 24],
+    ['maple', 5, 22],
+    ['pine', 12, 11],
+    ['pine', 27, 11],
+    ['pine', 33, 4],
+    ['pine', 9, 23],
+    ['pine', 31, 21],
+    ['noticeBoard', 30, 10],
+    ['paperLantern', 15, 6],
+    ['paperLantern', 23, 6],
+    ['paperLantern', 20, 23],
+    ['paperLantern', 23, 23],
+    ['jizo', 28, 22],
+    ['bush', 13, 17],
+    ['bush', 30, 19],
+    ['bush', 3, 8],
+    ['bush', 9, 10],
+    ['azalea', 14, 20],
+    ['azalea', 25, 11],
+    ['azalea', 16, 12],
+    ['camellia', 29, 20],
+    ['camellia', 8, 23],
+    ['camellia', 26, 12],
+    ['lilies', 8, 20],
+    ['pebble', 6, 20],
+    ['pebble', 32, 19],
+    ['rock', 11, 20],
+    ['barrel', 32, 10],
+  ],
+};
+
+/** The harbour where the boat lands the new students. */
+const port: Plan = {
+  // prettier-ignore
+  rows: [
+    '##############::##############', // 0
+    '##############::##############', // 1
+    '##############::##############', // 2
+    '###########...::....##########', // 3
+    '###...........::..........####', // 4
+    '###...........::..........####', // 5
+    '###...........::..........####', // 6
+    '###...........::..........####', // 7
+    '...========================...', // 8
+    '...========================...', // 9
+    '...========================...', // 10
+    '...========================...', // 11
+    'QQQQQQQQQQQQQQHHQQQQQQQQQQQQQQ', // 12
+    'ssssssssssssssHHssssssssssssss', // 13
+    'ssssssssssssssHHssssssssssssss', // 14
+    'ssssssssssssssHHssssssssssssss', // 15
+    'ssssssssssssssHHssssssssssssss', // 16
+    'ssssssssssssssHHssssssssssssss', // 17
+    'ssssssssssssssHHssssssssssssss', // 18
+    'ssssssssssssssHHssssssssssssss', // 19
+    'ssssssssssssssssssssssssssssss', // 20
+    'ssssssssssssssssssssssssssssss', // 21
+    'ssssssssssssssssssssssssssssss', // 22
+    'ssssssssssssssssssssssssssssss', // 23
+  ],
+  // prettier-ignore
+  props: [
+    ['inn', 4, 7],
+    ['noodleStall', 9, 7],
+    ['storehouse', 19, 7],
+    ['stoneLantern', 13, 3],
+    ['stoneLantern', 16, 3],
+    ['stoneLantern', 13, 7],
+    ['stoneLantern', 16, 7],
+    ['stoneLantern', 10, 11],
+    ['stoneLantern', 19, 11],
+    ['boat', 17, 18],
+    ['nets', 23, 10],
+    ['crates', 22, 8],
+    ['barrel', 18, 8],
+    ['barrel', 3, 9],
+    ['barrel', 26, 8],
+    ['noticeBoard', 17, 6],
+    ['pine', 1, 10],
+    ['pine', 28, 9],
+    ['sakura', 12, 5],
+    ['sakura', 24, 6],
+    ['azalea', 12, 3],
+    ['azalea', 17, 3],
+    ['azalea', 3, 7],
+    ['jizo', 5, 11],
+    ['paperLantern', 8, 7],
+    ['paperLantern', 24, 7],
+    ['maple', 18, 5],
+  ],
+};
+
+/** The path of gates up to the court where the three guardians choose. */
+const shrine: Plan = {
+  // prettier-ignore
+  rows: [
+    '########################', // 0
+    '########################', // 1
+    '##mmmoooooooooooooommm##', // 2
+    '##moooooooooooooooooom##', // 3
+    '##moooooooooooooooooom##', // 4
+    '##moooooooooooooooooom##', // 5
+    '##moooooooooooooooooom##', // 6
+    '##mooooooo===oooooooom##', // 7
+    '##mooooooo===oooooooom##', // 8
+    '##mmmmmmmm===mmmmmmmmm##', // 9
+    '########mm===m##########', // 10
+    '########mm===m##########', // 11
+    '########mm===m##########', // 12
+    '########mm===m##########', // 13
+    '########mm===m##########', // 14
+    '########mm===m##########', // 15
+    '########mm===m##########', // 16
+    '########mm===m##########', // 17
+    '########mm===m##########', // 18
+    '########mm===m##########', // 19
+    '########mm===m##########', // 20
+    '########mm===m##########', // 21
+    '########mm===m##########', // 22
+    '########mm===m##########', // 23
+    '########mm===m##########', // 24
+    '########mm===m##########', // 25
+    '########mm===m##########', // 26
+    '########mm===m##########', // 27
+    '########mm===m##########', // 28
+    '########mm===m##########', // 29
+    '########mm===m##########', // 30
+    '########################', // 31
+  ],
+  // prettier-ignore
+  props: [
+    ['shrineHall', 8, 2],
+    ['stoneLantern', 9, 27],
+    ['stoneLantern', 13, 24],
+    ['stoneLantern', 9, 22],
+    ['stoneLantern', 13, 19],
+    ['stoneLantern', 9, 17],
+    ['stoneLantern', 13, 14],
+    ['stoneLantern', 9, 12],
+    ['stoneLantern', 13, 11],
+    ['stoneLantern', 4, 3],
+    ['stoneLantern', 19, 3],
+    ['torii', 10, 28],
+    ['torii', 10, 23],
+    ['torii', 10, 16],
+    ['torii', 10, 11],
+    ['foxLeft', 14, 9],
+    ['foxRight', 8, 9],
+    ['sakura', 3, 6],
+    ['sakura', 20, 6],
+    ['bush', 2, 9],
+    ['bush', 21, 9],
+    ['azalea', 5, 9],
+    ['azalea', 18, 9],
+  ],
+};
+
+/** The woods at night: a ring of path round the old trees, and a rock with a rope. */
+const woods: Plan = {
+  // prettier-ignore
+  rows: [
+    '##################::####################', // 0
+    '##################::####################', // 1
+    '##mm####mmmmmmmmmm::####mmmmm#mmmm##mm##', // 2
+    '##mm####mmmmmm,,mm::####mmmmm#mmmm##mm##', // 3
+    '##mmmmmm####m,,,mm::####mmmmm###m,,m####', // 4
+    '##mmm,,m####mm,,mm::####mmmmm###m,,,####', // 5
+    '##mm,,,mmm######mm::mmm#mmmmm#mmm,,m####', // 6
+    '##mmm,,mmm######mm::mmmmmmmm##mmmmmm####', // 7
+    '####mm#mm::::::::::::::::::::::mmmmm####', // 8
+    '####mmmm::::::::::::::::::::::::mm#m####', // 9
+    '##mm##mm::mmmmmmmm##mmmmmmmmm#::mmmmmm##', // 10
+    '##mm##mm::mmmmmmmm##mmmmBBBBmm::mmmmmm##', // 11
+    '##mmmm##::mmmmmmmm##mmmmBBBBmm::m##m####', // 12
+    '###,,m##::mmmmmmmm##mmmmBBBBmm::m##m####', // 13
+    '##m,,,mm::mmmmmmmm##m,,mmmmmmm::m##mmm##', // 14
+    '##m,,mmm::mmmmmmmm##m,,,mmmmmm::mmmm,m##', // 15
+    '######mm::mmmmmmmmmmm,,mmmBBmm::##m,,,##', // 16
+    '######mm::mmmmmmmmmmmmmmmmBBmm::##mm,m##', // 17
+    '##mmmm##::::::::::::::::::::::::mmmmmm##', // 18
+    '##mmmm##m::::::::::::::::::::::mmmmmmm##', // 19
+    '####m#mmmmBBmm####::##mmmmmm##mmmmmm####', // 20
+    '####m,,mmmBBmm####::##mmmmmm##mmmm######', // 21
+    '####,,,mBBmmmmmmmm::mmmmmm####mmmm######', // 22
+    '####m,,mBBmmmmm::::::::mmm######mmmm####', // 23
+    '########m,mm####::::::::mmmmmm##m,mm####', // 24
+    '########,,,m####::::::::mmm,,m##,,,m####', // 25
+    '########m,mmmmm::::::::m##m,,,##m,mmmm##', // 26
+    '##mm####mmmmmmmmmmmmmmmm##m,,m##mmm#mm##', // 27
+    '########################################', // 28
+    '########################################', // 29
+  ],
+  // prettier-ignore
+  props: [
+    ['campfire', 16, 7],
+    ['campfire', 14, 25],
+    ['ropedRock', 13, 13],
+    ['cliff', 24, 3],
+    ['jizo', 20, 7],
+    ['maple', 12, 16],
+    ['maple', 27, 7],
+    ['maple', 22, 11],
+    ['maple', 25, 26],
+    ['maple', 34, 10],
+    ['rock', 24, 20],
+    ['rock', 2, 18],
+    ['rock', 20, 16],
+    ['pebble', 12, 10],
+    ['pebble', 29, 15],
+    ['pebble', 6, 20],
+  ],
+};
+
+/** Zones drawn from a plan. The others are still made of tiles (#236). */
+export const PLANS: Partial<Record<ZoneKey, Plan>> = { outdoor, port, shrine, woods };
