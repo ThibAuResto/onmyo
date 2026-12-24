@@ -750,6 +750,63 @@
     "y2SoraAfter": {
       "1": "Le conseil interroge tout le monde. Même Tomo. Surtout Tomo.",
       "2": "Tu n'as rien vu ? Réfléchis bien."
+    },
+    "y2BedDusk": {
+      "1": "Tu fermes les yeux. Dehors, quelqu'un appelle un nom, tout bas, près du portail."
+    },
+    "y2MioVigil": {
+      "1": "Je sais qu'il est tard. Mais s'il revient et qu'il n'y a personne ?"
+    },
+    "y2MioStays": {
+      "1": "Je reste. Tu ne peux pas m'obliger à rentrer."
+    },
+    "y2MioStays1": {
+      "1": "… Vraiment ? Alors je garde le portail. Chacun son poste."
+    },
+    "y2MioStays2": {
+      "1": "J'ai mis deux manteaux. Il y en a un qui est pour lui."
+    },
+    "y2NaoVigil": {
+      "1": "Vas-y. Je reste avec elle. Il ne fait pas si noir.",
+      "2": "… Tu peux laisser la lanterne allumée jusqu'au coin ?"
+    },
+    "y2MioWatch": {
+      "1": "Je ne bouge pas d'ici. S'il revient, il me trouvera."
+    },
+    "y2NaoStays": {
+      "1": "On compte les étoiles. J'en suis à deux cent douze.",
+      "2": "Ça aide à ne pas regarder derrière."
+    },
+    "y2TomoNight": {
+      "1": "Je ne dors pas. Je recompte.",
+      "2": "Les tiennes sont toujours là. Quatre fois."
+    },
+    "y2Prints": {
+      "1": "Les empreintes passent le portail et suivent la route, vers les rizières.",
+      "2": "Plus loin, il y a aussi des traces de geta. Quelqu'un les a suivies."
+    },
+    "y2RenWater": {
+      "1": "Rentre. C'est mon affaire.",
+      "2": "Tu ne rentres pas ? Alors le duel. Maintenant."
+    },
+    "y2RenDeclined": {
+      "1": "Alors rentre. Et éteins cette lanterne."
+    },
+    "y2RenWon": {
+      "1": "… D'accord. Reste.",
+      "2": "Tu as vu : il n'y en avait qu'une. L'autre est partie cet été, avant toutes les vôtres. Je ne l'ai dit à personne.",
+      "3": "Je l'avais bien traitée. Je croyais.",
+      "4": "Je ne te demande pas d'aide. Je te propose la mienne."
+    },
+    "y2RenLost": {
+      "1": "Tu as perdu, et tu es toujours là. Tu es pénible.",
+      "2": "Tu as vu : je n'en avais qu'une. L'autre est partie cet été, avant toutes les vôtres. Je ne l'ai dit à personne.",
+      "3": "Je l'avais bien traitée. Je croyais.",
+      "4": "Je ne te demande pas d'aide. Je te propose la mienne."
+    },
+    "y2RenPact": {
+      "1": "Tu révèles, je lis. Je suis né ici.",
+      "2": "Et pas un mot à Nao. Il ferait une liste."
     }
   },
   "ceremony": {
@@ -1077,7 +1134,8 @@
       "secondMoon": "La lune est pleine, de nouveau",
       "evening": "Le soir de la fête",
       "week": "Une semaine passe",
-      "harvestMoon": "La lune de la moisson"
+      "harvestMoon": "La lune de la moisson",
+      "nextNight": "La nuit suivante"
     }
   },
   "objective": {
@@ -1107,7 +1165,10 @@
     "y2Eve": "Repose-toi : la fête de la lune approche.",
     "y2Feast": "Profite de la fête de la lune.",
     "y2Departure": "Que se passe-t-il au jardin ?",
-    "y2Morning": "Va voir Tomo, au portail du jardin."
+    "y2Morning": "Va voir Tomo, au portail du jardin.",
+    "y2Dusk": "Repose-toi jusqu'à la nuit.",
+    "y2Vigil": "Lance Révéler devant le portail du jardin.",
+    "y2Track": "Suis les empreintes, vers les rizières."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1179,6 +1240,10 @@
     "y2MioAsks": {
       "1": "Nagomi. Laisse-le venir, prends ton temps.",
       "2": "Fuin. Un trait net, sans hésiter."
+    },
+    "y2MioStays": {
+      "1": "Je vais le chercher.",
+      "2": "Alors reste, mais au chaud."
     }
   }
 }

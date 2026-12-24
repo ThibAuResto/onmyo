@@ -750,6 +750,63 @@
     "y2SoraAfter": {
       "1": "The council is questioning everyone. Even Tomo. Tomo above all.",
       "2": "You saw nothing? Think carefully."
+    },
+    "y2BedDusk": {
+      "1": "You close your eyes. Outside, someone is calling a name, very low, by the gate."
+    },
+    "y2MioVigil": {
+      "1": "I know it is late. But what if it comes back and nobody is here?"
+    },
+    "y2MioStays": {
+      "1": "I am staying. You cannot make me go in."
+    },
+    "y2MioStays1": {
+      "1": "… Really? Then I will guard the gate. To each their post."
+    },
+    "y2MioStays2": {
+      "1": "I put on two coats. One of them is for it."
+    },
+    "y2NaoVigil": {
+      "1": "Go. I will stay with her. It is not that dark.",
+      "2": "… Could you keep the lantern lit until the corner?"
+    },
+    "y2MioWatch": {
+      "1": "I am not moving. If it comes back, it will find me."
+    },
+    "y2NaoStays": {
+      "1": "We are counting the stars. I am at two hundred and twelve.",
+      "2": "It helps with not looking behind you."
+    },
+    "y2TomoNight": {
+      "1": "I am not asleep. I am counting again.",
+      "2": "Yours are still here. Four times."
+    },
+    "y2Prints": {
+      "1": "The prints go through the gate and follow the road, to the fields.",
+      "2": "Further on, there are geta prints too. Someone followed them."
+    },
+    "y2RenWater": {
+      "1": "Go back. This is my business.",
+      "2": "You are not going back? Then we duel. Now."
+    },
+    "y2RenDeclined": {
+      "1": "Then go back. And put out that lantern."
+    },
+    "y2RenWon": {
+      "1": "… Fine. Stay.",
+      "2": "You saw: there was only one. The other left this summer, before any of yours. I told nobody.",
+      "3": "I had treated it well. I thought so.",
+      "4": "I am not asking for help. I am offering you mine."
+    },
+    "y2RenLost": {
+      "1": "You lost, and you are still here. You are a pain.",
+      "2": "You saw: I only had one. The other left this summer, before any of yours. I told nobody.",
+      "3": "I had treated it well. I thought so.",
+      "4": "I am not asking for help. I am offering you mine."
+    },
+    "y2RenPact": {
+      "1": "You reveal, I read. I was born here.",
+      "2": "And not a word to Nao. He would make a list."
     }
   },
   "ceremony": {
@@ -1077,7 +1134,8 @@
       "secondMoon": "The moon is full, once more",
       "evening": "The evening of the party",
       "week": "A week goes by",
-      "harvestMoon": "The harvest moon"
+      "harvestMoon": "The harvest moon",
+      "nextNight": "The next night"
     }
   },
   "objective": {
@@ -1107,7 +1165,10 @@
     "y2Eve": "Get some rest: the moon feast is near.",
     "y2Feast": "Enjoy the feast of the moon.",
     "y2Departure": "What is happening in the garden?",
-    "y2Morning": "See Tomo, at the garden's gate."
+    "y2Morning": "See Tomo, at the garden's gate.",
+    "y2Dusk": "Rest until nightfall.",
+    "y2Vigil": "Cast Reveal before the garden's gate.",
+    "y2Track": "Follow the prints, to the fields."
   },
   "team": {
     "title": "The walled garden",
@@ -1179,6 +1240,10 @@
     "y2MioAsks": {
       "1": "Nagomi. Let it come, take your time.",
       "2": "Fuin. One clean stroke, no wavering."
+    },
+    "y2MioStays": {
+      "1": "I will go and look for it.",
+      "2": "Then stay, but keep warm."
     }
   }
 }

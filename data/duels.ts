@@ -32,9 +32,11 @@ export interface DuelDef {
    * never a type strong against the player's shiki (docs/rival.md, the tests check it).
    */
   readonly team: Readonly<Record<HouseId, readonly SpeciesId[]>>;
+  /** What the challenger's shiki has become, if it no longer fights as a young one. */
+  readonly grown?: { readonly hp: number; readonly attack: number; readonly defense: number };
 }
 
-/** Every duel, by id. Only the rival's of year 1 for now (#117); texts are provisional. */
+/** Every duel, by id. The rival's, one a year (docs/rival.md). */
 export const DUELS = {
   rivalYear1: {
     year: 1,
@@ -51,6 +53,23 @@ export const DUELS = {
     // Year 1: his young shiki, and a creature of rank 1 caught since the first course,
     // one the player's shiki is not weak against: rock beats water and forest, wind beats fire.
     team: { ardemont: ['iwabe'], sagemer: ['hayute'], sylvegarde: ['hayute'] },
+  },
+  rivalYear2: {
+    year: 2,
+    zone: 'fields',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y2RenWater',
+    accept: 0,
+    declined: 'y2RenDeclined',
+    won: 'y2RenWon',
+    lost: 'y2RenLost',
+    done: 'y2RenPact',
+    // His shiki alone: the second place is empty, and that is the point (docs/year-2.md).
+    team: { ardemont: [], sagemer: [], sylvegarde: [] },
+    // Alone against a team of four: strong enough to down two of them (duels.test.ts).
+    grown: { hp: 120, attack: 16, defense: 12 },
   },
 } as const satisfies Record<string, DuelDef>;
 

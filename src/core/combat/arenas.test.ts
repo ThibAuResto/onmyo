@@ -27,5 +27,7 @@ describe('arenaOf (#49)', () => {
   it('is the shrine for the climax, and for the duel at its gate', () => {
     expect(arenaOf('climax', 'shrine', true, 12)).toBe('shrine');
     expect(arenaOf('duel', 'outdoor', true, 12)).toBe('shrine');
+    // Year 2's is fought in the fields.
+    expect(arenaOf('duel', 'fields', true, 12)).toBe('fieldsNight');
   });
 });

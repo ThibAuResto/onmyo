@@ -286,6 +286,13 @@ describe('the duels on the maps', () => {
       const { zone, npc, sheet } = DUELS[id];
       const { npcs, isBlocked } = load(zone);
       const found = npcs.filter((n) => n.name === npc);
+      if (found.length === 0) {
+        // One the story brings there, for the duel only.
+        const cast = CAST.find((c) => c.zone === zone && c.npc === npc);
+        expect(cast?.sheet, id).toBe(sheet);
+        expect(cast?.dialogue, id).toBe(DUELS[id].challenge);
+        continue;
+      }
       expect(found, id).toHaveLength(1);
       const [challenger] = found;
       if (challenger === undefined) return;
@@ -324,10 +331,14 @@ describe('the story on the maps (data/story.ts)', () => {
   it('stands its cast on free tiles, apart from the others', () => {
     for (const { zone, point, npc, steps } of CAST) {
       const evening = zone === PARTY.zone && steps.some((s) => PARTY.steps.some((p) => p === s));
-      const { story, npcs, wilds, isBlocked } = load(zone, evening);
+      const { story, npcs, wilds, isBlocked, scenery } = load(zone, evening);
       const place = story.get(point);
       if (place === undefined) throw new Error(`${zone} has no story point ${point}`);
-      expect(isBlocked(place.x, place.y), point).toBe(false);
+      // Up to the knees in a flooded field, or on dry ground; within reach either way.
+      const wading = scenery.terrain(place.x, place.y) === 'paddy';
+      expect(wading ? isBlocked(place.x, place.y - 1) : isBlocked(place.x, place.y), point).toBe(
+        false,
+      );
       const others = [...npcs, ...wilds].filter((other) => other.name !== npc);
       // Kuromoya and the cast of its night stand there together.
       expect(

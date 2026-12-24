@@ -3,6 +3,7 @@ import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { LINES, SCENES } from '../../data/story';
 import { CAPTURE_RULES } from '../../data/combat/capture';
 import { DEPARTURE } from '../../data/departure';
+import { duelOf } from '../../data/duels';
 import { lessonOf } from '../../data/lessons';
 import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
 import { Progress } from '../progress/installProgress';
@@ -14,6 +15,7 @@ import {
   lineOf,
   sceneIn,
   stepOf,
+  storyDuelOf,
   tellingOf,
   tracesIn,
 } from './storyNow';
@@ -50,6 +52,8 @@ const PLACES = new Map(
     'feast-rival',
     'gate-keeper',
     'gate-mio',
+    'gate-nao',
+    'field-rival',
     'party-ume',
     'party-kiku',
     'party-yuki',
@@ -96,6 +100,20 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     progress.live('y2Departed');
     expect(stepOf(progress)).toBe('y2Morning');
     progress.live('y2Counted');
+    expect(stepOf(progress)).toBe('y2Dusk');
+    progress.live('y2NightFell');
+    expect(stepOf(progress)).toBe('y2Vigil');
+    // Mio first, then the prints: Reveal shows the way out of the garden.
+    expect(sceneIn('outdoor', progress)?.beat).toBe('y2Promise');
+    expect(tracesIn('outdoor', progress).map((t) => t.name)).toContain('departure');
+    progress.live('y2Promise');
+    progress.live('y2Prints');
+    expect(stepOf(progress)).toBe('y2Track');
+    // They lead to Ren, who only waits for a duel.
+    expect(tracesIn('fields', progress).map((t) => t.foot)).toContain('geta');
+    expect(castIn('fields', [], PLACES, progress).map((npc) => npc.name)).toEqual(['rival']);
+    expect(storyDuelOf(duelOf('fields', 'rival', 2), progress)?.beat).toBe('y2RenFaced');
+    progress.live('y2RenFaced');
     expect(stepOf(progress)).toBe('y2Soon');
   });
 
