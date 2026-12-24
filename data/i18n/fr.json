@@ -37,6 +37,10 @@
     },
     "mio": {
       "name": "Mio"
+    },
+    "mioHayute": {
+      "name": "Le Hayute de Mio",
+      "wild": "Un Hayute"
     }
   },
   "dialogue": {
@@ -594,6 +598,55 @@
     "y2TracesSensei": {
       "1": "Joli sort. Remarque, une créature liée, on n'a jamais besoin de la chercher.",
       "2": "Les rizières sont ouvertes depuis ce matin, à l'ouest. Va donc t'y exercer."
+    },
+    "y2MioWaits": {
+      "1": "Chut. Il est là, sur le chemin. Un Hayute, un vrai.",
+      "2": "Je n'ose pas encore. Vas-y, toi. Je regarde comment tu fais."
+    },
+    "y2MioHayuteWild": {
+      "1": "Il renifle le vent. Il ne s'enfuit pas."
+    },
+    "y2MioWatched": {
+      "1": "Tu as réussi ! J'ai tout vu, de loin.",
+      "2": "J'ai mon ofuda. Je l'ai plié trois fois. Je crois que c'est trop."
+    },
+    "y2MioAsks": {
+      "1": "Alors, on fait comment ? Dis-moi, et je le ferai."
+    },
+    "y2MioTames": {
+      "1": "Prendre mon temps. Ça, je sais faire.",
+      "2": "Viens. Personne ne te presse… Nagomi !"
+    },
+    "y2MioTameDone": {
+      "1": "Il… il est dans ma manche ? Il est dans ma manche !",
+      "2": "Il a le nez tout froid. Merci. Je n'aurais pas osé."
+    },
+    "y2MioBinds": {
+      "1": "Un trait net. Ne pas trembler. Ne pas trembler…",
+      "2": "Fuin !"
+    },
+    "y2MioBindDone": {
+      "1": "Ça a marché ! Regarde, il me suit. À trois pas.",
+      "2": "Il ne fait pas un bruit. C'est normal, qu'il ne fasse pas un bruit ?"
+    },
+    "y2MioTamed": {
+      "1": "Il dort dans ma manche toute la journée. J'écris de l'autre main.",
+      "2": "La nuit, il gratte. Il veut voir dehors."
+    },
+    "y2MioBound": {
+      "1": "Je m'arrête, il s'arrête. Je repars, il repart.",
+      "2": "J'ai laissé du riz près de lui. Il n'y touche que quand j'éteins."
+    },
+    "y2MioHayute": {
+      "1": "Un ofuda sur le front, tout droit. Il ne te regarde pas."
+    },
+    "y2SenseiTamed": {
+      "1": "La petite Mio garde une créature dans sa manche. En plein cours.",
+      "2": "C'est attendrissant. Un peu bruyant, mais attendrissant."
+    },
+    "y2SenseiBound": {
+      "1": "La petite Mio a tracé un très beau Fuin. Pour un début, c'est rare.",
+      "2": "On voit qu'elle a demandé à la bonne personne."
     }
   },
   "ceremony": {
@@ -943,7 +996,9 @@
     "y2Reunion": "Retrouve Nao, Yuki et Tomo à l'école ({{found}}/{{total}}).",
     "y2FirstNight": "Rentre dormir au dortoir.",
     "y2Lesson": "Va au cours de Kiku, au jardin clos.",
-    "y2Reveal": "Lance Arawa dans le jardin clos."
+    "y2Reveal": "Lance Arawa dans le jardin clos.",
+    "y2Catch": "Capture une créature des rizières, à l'ouest.",
+    "y2Advice": "Rejoins Mio dans les rizières."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1011,6 +1066,10 @@
     "y2Lesson": {
       "1": "Tracer Itawari, lentement.",
       "2": "Et si elle n'en veut pas ?"
+    },
+    "y2MioAsks": {
+      "1": "Nagomi. Laisse-le venir, prends ton temps.",
+      "2": "Fuin. Un trait net, sans hésiter."
     }
   }
 }

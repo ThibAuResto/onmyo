@@ -37,6 +37,9 @@ export const YEAR_2_BEATS = [
   'y2Settled',
   /** Arawa showed the prints of the garden, all turned to the hills. */
   'y2Traces',
+  /** What the player advised Mio for her first creature: Nagomi, or Fuin. */
+  'y2MioTame',
+  'y2MioBind',
 ] as const;
 
 const FRIENDS = ['y2SeenNao', 'y2SeenYuki', 'y2SeenTomo'] as const;
@@ -48,6 +51,8 @@ export const YEAR_2 = [
   { id: 'y2FirstNight', done: (s) => s.has('y2Settled') },
   { id: 'y2Lesson', done: (s) => s.knows('reveal') },
   { id: 'y2Reveal', done: (s) => s.has('y2Traces') },
+  { id: 'y2Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
+  { id: 'y2Advice', done: (s) => s.has('y2MioTame') || s.has('y2MioBind') },
   { id: 'y2Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
@@ -56,6 +61,9 @@ const ALL: readonly StepId[] = YEAR_2.map((step) => step.id);
 
 /** Kiku's lesson, in the walled garden. */
 const LESSON = ['y2Lesson', 'y2Reveal'] as const satisfies readonly StepId[];
+
+/** The rice fields: the first creature of rank 2, then Mio's own. */
+const FIELDS = ['y2Catch', 'y2Advice'] as const satisfies readonly StepId[];
 
 /** Steps that remind the player of Arawa's key, low on the screen. */
 export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>(['y2Reveal']);
@@ -69,11 +77,12 @@ export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
   'y2Reunion',
   'y2FirstNight',
   ...LESSON,
+  ...FIELDS,
   'y2Soon',
 ]);
 
 /** The rice fields are open: their gate stands across the way at any other step (docs/year-2.md). */
-export const FIELDS_OPEN: readonly StepId[] = ['y2Soon'];
+export const FIELDS_OPEN: readonly StepId[] = [...FIELDS, 'y2Soon'];
 
 export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
@@ -126,10 +135,48 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     zone: 'hall',
     npc: 'mio',
     point: 'hall-mio',
-    steps: [...LESSON, 'y2Soon'],
+    steps: LESSON,
     sheet: 'mio',
     facing: 'up',
     dialogue: 'y2Mio',
+  },
+  {
+    zone: 'fields',
+    npc: 'mio',
+    point: 'path-mio',
+    steps: FIELDS,
+    sheet: 'mio',
+    facing: 'left',
+    dialogue: 'y2MioWaits',
+  },
+  {
+    zone: 'fields',
+    npc: 'mioHayute',
+    point: 'path-hayute',
+    steps: FIELDS,
+    sheet: 'hayute',
+    facing: 'left',
+    dialogue: 'y2MioHayuteWild',
+  },
+  // From then on: in her sleeve if tamed, three steps behind her if bound.
+  {
+    zone: 'hall',
+    npc: 'mio',
+    point: 'hall-mio',
+    steps: ['y2Soon'],
+    sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+    facing: 'down',
+    dialogue: { beat: 'y2MioTame', yes: 'y2MioTamed', no: 'y2MioBound' },
+  },
+  {
+    zone: 'hall',
+    npc: 'mioHayute',
+    point: 'hall-hayute',
+    steps: ['y2Soon'],
+    after: 'y2MioBind',
+    sheet: 'hayute',
+    facing: 'up',
+    dialogue: 'y2MioHayute',
   },
   {
     zone: 'outdoor',
@@ -161,8 +208,38 @@ export const YEAR_2_CAST: readonly CastDef[] = [
   },
 ];
 
+/** « Alors, on fait comment ? » The player's answer is what she does, and her Hayute keeps it all year. */
+const MIO_ADVICE: readonly Exchange[] = [
+  {
+    ask: 'y2MioAsks',
+    replies: [
+      {
+        say: 'y2MioTames',
+        casts: { by: 'mio', on: 'mioHayute', method: 'tame', becomes: 'mioSleeve' },
+        then: 'y2MioTameDone',
+        beat: 'y2MioTame',
+        morale: 4,
+      },
+      {
+        say: 'y2MioBinds',
+        casts: { by: 'mio', on: 'mioHayute', method: 'bind' },
+        then: 'y2MioBindDone',
+        beat: 'y2MioBind',
+        morale: -4,
+      },
+    ],
+  },
+];
+
 export const YEAR_2_LINES: readonly LineDef[] = [
   { zone: 'outdoor', npc: 'sensei', steps: LESSON, dialogue: 'y2SenseiLesson' },
+  { zone: 'fields', npc: 'mio', steps: ['y2Advice'], dialogue: 'y2MioWatched', chat: MIO_ADVICE },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: ['y2Soon'],
+    dialogue: { beat: 'y2MioTame', yes: 'y2SenseiTamed', no: 'y2SenseiBound' },
+  },
   {
     zone: 'house',
     npc: 'nao',

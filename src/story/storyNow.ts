@@ -8,6 +8,7 @@ import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
   CAST,
+  type Kept,
   COMPANIONS,
   DECOR,
   FIELD_GATE,
@@ -72,7 +73,14 @@ const endingNow = (progress: Progress): StoryEnding | null =>
 
 /** What is said, given how the climax ended. Before it, nothing that depends on it is ever said. */
 export function toldNow(told: Told, progress: Progress): DialogueId {
-  return typeof told === 'string' ? told : told[endingNow(progress) ?? 'soothed'];
+  if (typeof told === 'string' || 'beat' in told) return keptNow(told, progress);
+  return told[endingNow(progress) ?? 'soothed'];
+}
+
+/** The one of the two that fits what was lived. */
+export function keptNow<T extends string>(kept: Kept<T>, progress: Progress): T {
+  if (typeof kept === 'string') return kept;
+  return progress.has(kept.beat) ? kept.yes : kept.no;
 }
 
 const isCast = (cast: CastDef, step: StepId | null): boolean =>
@@ -105,7 +113,8 @@ export function castIn(
   ).map((c): StoryNpc => {
     const place = places.get(c.point);
     if (place === undefined) throw new Error(`Zone "${zone}" has no story point "${c.point}"`);
-    const { npc: name, facing, sheet } = c;
+    const { npc: name, facing } = c;
+    const sheet = keptNow(c.sheet, progress);
     const dialogue = toldNow(c.dialogue, progress);
     return { name, tile: { x: place.x, y: place.y }, facing, sheet, dialogue };
   });

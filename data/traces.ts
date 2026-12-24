@@ -58,7 +58,7 @@ export const REVEAL = {
   light: ACCENTS.light,
 } as const;
 
-const GARDEN_STEPS: readonly StepId[] = ['y2Lesson', 'y2Reveal', 'y2Soon'];
+const GARDEN_STEPS: readonly StepId[] = ['y2Lesson', 'y2Reveal', 'y2Catch', 'y2Advice', 'y2Soon'];
 
 export const TRACES: readonly TraceDef[] = (
   [

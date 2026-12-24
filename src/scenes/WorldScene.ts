@@ -59,7 +59,7 @@ import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
 import { SPELL_EFFECT } from '../../data/combat/spellEffects';
-import { spellFrame } from '../core/combat/spellEffect';
+import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { REVEAL, type Foot } from '../../data/traces';
 import { REVEAL_HINTS } from '../../data/year2';
 import { printShown, printsOf, revealOver, type Print } from '../core/world/traces';
@@ -86,6 +86,7 @@ import {
   type StepId,
   type StoryDuel,
   type TimeSkip,
+  type Casting,
   type Exchange,
   type Told,
   type Walk,
@@ -105,6 +106,7 @@ import {
   storyDuelOf,
   tintOf,
   toldNow,
+  keptNow,
 } from '../story/storyNow';
 import { yearRecap } from '../story/yearRecap';
 import {
@@ -255,6 +257,8 @@ export class WorldScene extends Phaser.Scene {
   private clock: DayClock | null = null;
   /** The spell of a lesson, over the creature it is tried on. */
   private spell: {
+    look: SpellLook;
+    from: Point;
     behind: Phaser.GameObjects.Graphics;
     front: Phaser.GameObjects.Graphics;
     ms: number;
@@ -1061,8 +1065,11 @@ export class WorldScene extends Phaser.Scene {
       const picked = await this.say({ id: ask });
       const reply = picked === null ? undefined : replies[picked];
       if (reply === undefined) continue;
-      if (reply.beat !== undefined) this.live(reply.beat);
       await this.say({ id: reply.say });
+      if (reply.casts !== undefined) await this.watch(reply.casts);
+      if (reply.morale !== undefined) progressOf(this).morale.shift(reply.morale);
+      if (reply.beat !== undefined) this.live(reply.beat);
+      if (reply.then !== undefined) await this.say({ id: reply.then });
     }
   }
 
@@ -1438,10 +1445,11 @@ export class WorldScene extends Phaser.Scene {
     const end = path.at(-1);
     if (cast === undefined || from === undefined || end === undefined) return;
     const stage = this.ceremonyStage();
-    const actor = stage.addActor(cast.sheet, from);
+    const sheet = keptNow(cast.sheet, progressOf(this));
+    const actor = stage.addActor(sheet, from);
     await stage.walk(actor, path, speed);
     actor.sprite.setFrame(SHEET_COLUMN[cast.facing]);
-    const { sheet, facing } = cast;
+    const { facing } = cast;
     const npc: ZoneNpc = {
       name,
       tile: { x: end.x, y: end.y },
@@ -1570,16 +1578,49 @@ export class WorldScene extends Phaser.Scene {
     if (sprite === undefined) return;
     this.soothed = true;
     playSfx(this, 'heal');
-    const at = { x: sprite.x, y: sprite.y };
+    await this.castAt({ method: 'heal', landed: true, held: true }, sprite, sprite);
+  }
+
+  /** Someone captures a creature of the zone, before the player's eyes. */
+  private async watch({ by, on, method, becomes }: Casting): Promise<void> {
+    const [caster, creature] = [by, on].map((name) => this.npcs.find((n) => n.name === name));
+    const from = caster && this.npcSprites.get(caster);
+    const sprite = creature && this.npcSprites.get(creature);
+    if (from === undefined || sprite === undefined) return;
+    playSfx(this, method === 'tame' ? 'tame' : 'bound');
+    await this.castAt({ method, landed: true, held: true }, from, sprite);
+    if (becomes === undefined) return;
+    playSfx(this, 'tamed');
+    // It runs to them, and into the sleeve.
+    await new Promise<void>((done) => {
+      this.tweens.add({
+        targets: sprite,
+        x: from.x,
+        y: from.y,
+        duration: 600,
+        ease: 'Sine.easeIn',
+        onComplete: () => done(),
+      });
+    });
+    this.ceremonyStage().removeNpc(on);
+    from.setTexture(becomes, from.frame.name);
+  }
+
+  /** A spell cast in the world, over its target, until it is done. */
+  private async castAt(
+    look: SpellLook,
+    caster: Phaser.GameObjects.Sprite,
+    target: Phaser.GameObjects.Sprite,
+  ): Promise<void> {
+    const at = { x: target.x, y: target.y };
+    const layer = (depth: number): Phaser.GameObjects.Graphics =>
+      this.add.graphics(at).setScale(0.5).setDepth(depth);
     this.spell = {
-      behind: this.add
-        .graphics(at)
-        .setScale(0.5)
-        .setDepth(sprite.depth - 0.5),
-      front: this.add
-        .graphics(at)
-        .setScale(0.5)
-        .setDepth(sprite.depth + 0.5),
+      look,
+      // The layers are at half size: twice the way in the world.
+      from: { x: (caster.x - target.x) * 2, y: (caster.y - target.y) * 2 },
+      behind: layer(target.depth - 0.5),
+      front: layer(target.depth + 0.5),
       ms: 0,
     };
     await this.wait(SPELL_EFFECT.durationMs);
@@ -1589,9 +1630,8 @@ export class WorldScene extends Phaser.Scene {
   private runSpell(delta: number): void {
     if (this.spell === null) return;
     const { behind, front } = this.spell;
-    const middle = { x: 0, y: 0 };
-    const look = { method: 'heal', landed: true, held: true } as const;
-    const frame = spellFrame(look, this.spell.ms, middle, middle);
+    const { look, from } = this.spell;
+    const frame = spellFrame(look, this.spell.ms, from, { x: 0, y: 0 });
     paintDabs(behind, frame?.behind ?? []);
     paintDabs(front, frame?.front ?? []);
     this.spell.ms += delta;

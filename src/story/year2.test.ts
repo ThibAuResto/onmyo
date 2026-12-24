@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { LINES, SCENES } from '../../data/story';
+import { CAPTURE_RULES } from '../../data/combat/capture';
 import { lessonOf } from '../../data/lessons';
-import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS } from '../../data/year2';
+import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
@@ -15,6 +16,9 @@ import {
   tellingOf,
   tracesIn,
 } from './storyNow';
+
+/** What a capture leaves behind: any will do. */
+const BOND = { method: 'tame', morale: 0, loyalty: 1, mayTurnDark: false } as const;
 
 /** Year 1 behind, off the boat again. */
 function secondYear(): Progress {
@@ -36,6 +40,9 @@ const PLACES = new Map(
     'garden-kiku',
     'garden-sensei',
     'garden-patient',
+    'path-mio',
+    'path-hayute',
+    'hall-hayute',
   ].map((name, i) => [name, { x: i, y: 0, width: 1, height: 1 }]),
 );
 
@@ -62,7 +69,42 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     progress.learn(['heal', 'reveal']);
     expect(stepOf(progress)).toBe('y2Reveal');
     progress.live('y2Traces');
+    expect(stepOf(progress)).toBe('y2Catch');
+    progress.record({ species: 'iwabe', ...BOND });
+    expect(stepOf(progress)).toBe('y2Catch');
+    progress.record({ species: 'teruga', ...BOND });
+    expect(stepOf(progress)).toBe('y2Advice');
+    progress.live('y2MioTame');
     expect(stepOf(progress)).toBe('y2Soon');
+  });
+
+  it("keeps the player's advice on Mio's Hayute: in her sleeve, or three steps behind (#297)", () => {
+    const hall = (advice: 'y2MioTame' | 'y2MioBind') => {
+      const progress = secondYear();
+      for (const beat of YEAR_2_BEATS)
+        if (beat !== 'y2MioTame' && beat !== 'y2MioBind') progress.live(beat);
+      progress.learn(['heal', 'reveal']);
+      progress.record({ species: 'teruga', ...BOND });
+      progress.live(advice);
+      return castIn('hall', [], PLACES, progress).map(({ name, sheet, dialogue }) => [
+        name,
+        sheet,
+        dialogue,
+      ]);
+    };
+    expect(hall('y2MioTame')).toEqual([['mio', 'mioSleeve', 'y2MioTamed']]);
+    expect(hall('y2MioBind')).toEqual([
+      ['mio', 'mio', 'y2MioBound'],
+      ['mioHayute', 'hayute', 'y2MioHayute'],
+    ]);
+  });
+
+  it('weighs a little on the morale, far less than a capture', () => {
+    const replies = YEAR_2_LINES.flatMap((line) => line.chat ?? []).flatMap((c) => c.replies);
+    const advice = replies.filter((r) => r.casts !== undefined);
+    expect(advice.map((r) => Math.sign(r.morale ?? 0))).toEqual([1, -1]);
+    for (const { morale = 0 } of advice)
+      expect(Math.abs(morale)).toBeLessThan(CAPTURE_RULES.outcome.tame.morale);
   });
 
   it('has Kiku teach in the walled garden, where Arawa shows prints, and nowhere before', () => {
@@ -90,13 +132,15 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(companionOf(progress)).toBeNull();
   });
 
-  it('has a reply to every answer, and none moves the morale', () => {
+  it('has a reply to every answer, and talk never moves the morale', () => {
     const chats = [...SCENES, ...LINES].flatMap((told) => told.chat ?? []);
     expect(chats.length).toBeGreaterThan(0);
     for (const { ask, replies } of chats) {
       const asked: DialogueDef = DIALOGUES[ask];
       expect(asked.choices, ask).toHaveLength(replies.length);
-      for (const reply of replies) expect(Object.keys(reply)).not.toContain('morale');
+      // What she does of an advice weighs a little (#297); talk never does.
+      for (const reply of replies)
+        if (reply.casts === undefined) expect(Object.keys(reply)).not.toContain('morale');
     }
   });
 

@@ -560,6 +560,16 @@ function bundle(f: Figure, look: PersonLook, b: Body, view: View): void {
     f.dots(dot, [x + dx, y + dy], [x + dx + 1, y + dy]);
 }
 
+/** A Hayute's head out of the sleeve: pale, two round ears, two eyes. */
+function sleeve(f: Figure, look: PersonLook, b: Body, view: View, stride: number): void {
+  if (!hasExtra(look, 'sleeve') || view === 'up') return;
+  const fur = ramp([P.wood[2], P.wood[3], P.washi[1], P.washi[0]]);
+  const [x, y] = view === 'side' ? [b.cx - 4, b.hip - 1] : [b.cx + 12, b.hip + 1 - stride * 2];
+  f.part(fur, [oval(x - 2.6, y - 3, 1.7, 1.9), oval(x + 2.6, y - 3, 1.7, 1.9)], { shade: 1 });
+  f.part(fur, [oval(x, y, 4, 3.4)], { light: 1, shade: 1 });
+  f.dots(c(P.lines.wood), [Math.round(x) - 2, Math.round(y)], [Math.round(x) + 1, Math.round(y)]);
+}
+
 /** One frame. `step` goes 0 to 3; at 1 and 3 a foot is forward. */
 function drawBody(f: Figure, look: PersonLook, view: View, step: number): void {
   const stride = step === 1 ? 1 : step === 3 ? -1 : 0;
@@ -790,6 +800,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, step: number): void {
   }
 
   if (view === 'up') bundle(f, look, b, view);
+  sleeve(f, look, b, view, stride);
 
   // The head.
   const { head: y } = b;

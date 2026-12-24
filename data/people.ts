@@ -35,7 +35,9 @@ export type Extra =
   | 'hairpin'
   | 'brush'
   | 'prayerBeads'
-  | 'bundle';
+  | 'bundle'
+  /** A Hayute hiding in the sleeve, its head out. */
+  | 'sleeve';
 
 export interface PersonLook {
   /** Adults are a head taller, in a long robe; students wear a coat over wide trousers. */
@@ -73,6 +75,18 @@ const PLUM: Hexes = P.plum;
 const ROSE: Hexes = P.rose;
 const TEA: Hexes = P.tea;
 const PERSIMMON: Hexes = [P.autumn[0], P.autumn[1], P.autumn[2], P.autumn[3]];
+
+const MIO: PersonLook = {
+  build: 'student',
+  skin: P.skinPale,
+  eyes: P.green[1],
+  hair: { style: 'braids', colors: BROWN_HAIR },
+  coat: PERSIMMON,
+  inner: WHITE,
+  sash: MOSS,
+  trousers: TEA,
+  extras: ['bundle'],
+};
 
 /** Everyone but the player. Keys are the sheets' names (data/characters.ts). */
 export const PEOPLE = {
@@ -120,17 +134,9 @@ export const PEOPLE = {
     trousers: STONE,
   },
   /** Mio, new in year 2 (docs/year-2.md): braids, and a bundle too big for her. */
-  mio: {
-    build: 'student',
-    skin: P.skinPale,
-    eyes: P.green[1],
-    hair: { style: 'braids', colors: BROWN_HAIR },
-    coat: PERSIMMON,
-    inner: WHITE,
-    sash: MOSS,
-    trousers: TEA,
-    extras: ['bundle'],
-  },
+  mio: MIO,
+  /** The same once her Hayute is tamed: it lives in her sleeve (#297). */
+  mioSleeve: { ...MIO, extras: ['bundle', 'sleeve'] },
   /** The student of the ceremony's third act. */
   student: {
     build: 'student',
