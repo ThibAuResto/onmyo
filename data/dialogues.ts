@@ -1,18 +1,7 @@
-/** A conversation: who speaks, and the text key of each line, in order. */
-export interface DialogueDef {
-  /** Text key of the speaker's name. */
-  readonly speaker: string;
-  readonly lines: readonly string[];
-  /**
-   * Text keys of the answers offered once the last line is read, in the order
-   * shown. The dialogue then ends on the one picked; without them, on the last line.
-   */
-  readonly choices?: readonly string[];
-}
+import { lines, type DialogueDef } from './dialogueLines';
+import { YEAR_2_DIALOGUES } from './dialogues-year2';
 
-/** A dialogue line of the ceremony, under `dialogue.<id>.<n>` in the texts. */
-const lines = (id: string, count: number): string[] =>
-  Array.from({ length: count }, (_, i) => `dialogue.${id}.${i + 1}`);
+export type { DialogueDef };
 
 /**
  * Every dialogue, by id. An NPC in Tiled names one with its `dialogue` property.
@@ -208,6 +197,7 @@ export const DIALOGUES = {
     lines: lines('rivalNight', 2),
     choices: ['duel.accept', 'duel.decline'],
   },
+  ...YEAR_2_DIALOGUES,
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

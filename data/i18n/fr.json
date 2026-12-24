@@ -34,6 +34,9 @@
     },
     "keeper": {
       "name": "Tomo, au jardin"
+    },
+    "mio": {
+      "name": "Mio"
     }
   },
   "dialogue": {
@@ -422,6 +425,141 @@
     "keeperNight": {
       "1": "Elles se serrent toutes contre le même mur. Le plus loin possible du sanctuaire.",
       "2": "Ne reste pas dehors trop longtemps."
+    },
+    "y2Landed": {
+      "1": "Le bateau accoste. L'air sent le sel, le cèdre et les feuilles mortes.",
+      "2": "Cette fois, tu connais le chemin. À côté de toi, une nouvelle élève serre son sac, blanche comme un linge."
+    },
+    "y2MioLost": {
+      "1": "C'est ta deuxième année, ça se voit : tu n'as pas regardé tes pieds une seule fois.",
+      "2": "Moi, c'est Mio. Dis... on s'y perd, là-haut ?"
+    },
+    "y2MioLost1": {
+      "1": "Ah. Bon. Je sèmerai des grains de riz, alors."
+    },
+    "y2MioLost2": {
+      "1": "Les lanternes. Suivre les lanternes. C'est noté."
+    },
+    "y2MioLost3": {
+      "1": "Promis. Je ne te lâche pas d'une semelle."
+    },
+    "y2MioGuardians": {
+      "1": "Et les gardiens ? Il paraît qu'ils sont hauts comme des maisons. Ils font peur ?"
+    },
+    "y2MioGuardians1": {
+      "1": "Ils baissent la tête... devant moi ?"
+    },
+    "y2MioGuardians2": {
+      "1": "Qui est Ren ?!"
+    },
+    "y2MioGuardians3": {
+      "1": "J'ai répété tout l'été ce que je dirai. J'ai déjà tout oublié."
+    },
+    "y2MioLeave": {
+      "1": "Dernière question. Si ça se passe mal, on peut repartir ?"
+    },
+    "y2MioLeave1": {
+      "1": "Au printemps. Bon. Je peux tenir jusqu'au printemps.",
+      "2": "On y va ? Toi devant."
+    },
+    "y2MioLeave2": {
+      "1": "Personne ? Vraiment personne ? ... D'accord.",
+      "2": "On y va ? Toi devant."
+    },
+    "y2MioLeave3": {
+      "1": "Demain. Je te retrouverai, tu sais. Je suis têtue.",
+      "2": "On y va ? Toi devant."
+    },
+    "y2MioEscort": {
+      "1": "Je suis là ! Juste derrière. Je compte les lanternes."
+    },
+    "y2RenQuay": {
+      "1": "{{player}}. Le bateau du soir, comme l'an passé.",
+      "2": "Le duel ? Je sais ce que j'avais dit. Pas aujourd'hui.",
+      "3": "... Laisse tomber. On se voit à l'école."
+    },
+    "y2MioRen": {
+      "1": "C'était lui, Ren ? Il ne nous regardait pas. Il regardait les collines.",
+      "2": "Il n'y a rien, là-bas. Si ?"
+    },
+    "y2Lanterns": {
+      "1": "Les lanternes ! Elles montent jusqu'au sanctuaire, c'est ça ?",
+      "2": "Les autres m'attendent. Je n'ai presque plus mal au ventre.",
+      "3": "Merci, {{player}}. Si un gardien baisse la tête, je te raconterai."
+    },
+    "y2Back": {
+      "1": "Les érables ont pris feu, et le vent pousse les feuilles jusqu'aux marches de la grande salle.",
+      "2": "Tout est à sa place. Enfin, presque : au jardin clos, on n'entend pas un bruit."
+    },
+    "y2NaoBack": {
+      "1": "{{player}} ! J'ai gardé le même futon. Enfin, j'ai gardé les deux : j'ai dormi en travers tout l'été.",
+      "2": "Ren est rentré avant tout le monde. Il ne dit rien, il ne mange rien. Même pour lui, c'est beaucoup."
+    },
+    "y2Nao": {
+      "1": "Cette année, c'est décidé : je me couche tôt. Sauf s'il y a des brochettes."
+    },
+    "y2YukiBack": {
+      "1": "Regarde ce paravent, il est nouveau. « Le Fondateur, seul, posa la première pierre. »",
+      "2": "J'ai relu ton parchemin tout l'été. « Nous l'avons promis à la lune. » Il disait « nous ».",
+      "3": "Seul, ou nous ? Il faudrait choisir."
+    },
+    "y2Yuki": {
+      "1": "Seul... Quelqu'un s'est trompé en recopiant. Reste à savoir qui, et quand."
+    },
+    "y2Founder": {
+      "1": "Sur une colline nue, un homme seul porte une pierre. La lune le regarde.",
+      "2": "« Le Fondateur, seul, posa la première pierre. De ses mains naquit l'académie. »"
+    },
+    "y2TomoBack": {
+      "1": "Te revoilà. Excuse ma tête, je ne dors plus beaucoup.",
+      "2": "Regarde-les. Les apprivoisées tremblent dès que le soir tombe. Les liées, elles, ne bougent plus du tout.",
+      "3": "Les unes ne dorment plus. Les autres, je ne saurais pas dire."
+    },
+    "y2Tomo": {
+      "1": "J'ai changé la paille, j'ai changé l'eau. Ce n'est ni la paille, ni l'eau.",
+      "2": "Qui prends-tu, et qui reste ?"
+    },
+    "y2Sensei": {
+      "1": "{{player}} ! L'été t'a fait du bien. Ton shiki se tient plus droit.",
+      "2": "Cette année, c'est Professeure Kiku qui donne le premier cours. Repose-toi d'abord."
+    },
+    "y2Ren": {
+      "1": "Pas aujourd'hui, j'ai dit. Demain non plus.",
+      "2": "Tu les regardes, toi, les collines ? Moi, je ne fais que ça."
+    },
+    "y2Caretaker": {
+      "1": "Les feuilles restent dehors, les chaussures aussi.",
+      "2": "Et pas de shiki sous la couette. Cette année, j'ai un seau d'eau."
+    },
+    "y2Ume": {
+      "1": "De la soupe de châtaignes ! C'est la saison.",
+      "2": "Drôle d'été. Les shiki vident leur bol, mais ils mangent debout, tournés vers la porte."
+    },
+    "y2Sora": {
+      "1": "Ils ont remis des ofuda pendant l'été. J'en compte neuf. Il y en avait trois.",
+      "2": "On ne met pas neuf verrous sur un placard vide."
+    },
+    "y2Kiku": {
+      "1": "Les types ne changent pas avec les saisons. Toi, si. C'est bon signe.",
+      "2": "Écoute bien les créatures, ces jours-ci. Elles parlent moins, donc elles disent plus."
+    },
+    "y2Priest": {
+      "1": "Dix-neuf nouveaux, cette année. La petite au grand sac marchait devant."
+    },
+    "y2MioHouse": {
+      "1": "Il a baissé la tête ! Devant moi ! J'ai failli lui demander pardon.",
+      "2": "Même confrérie que toi. Mon futon est là, et mon shiki est dedans. C'est interdit ?"
+    },
+    "y2Mio": {
+      "1": "Je me suis perdue deux fois ce matin. La deuxième fois, j'ai trouvé les cuisines.",
+      "2": "J'y retourne."
+    },
+    "y2BedFirst": {
+      "1": "Ton futon sent la paille neuve. Quelque part dehors, une créature remue, puis se tait."
+    },
+    "y2Door": {
+      "1": "La porte scellée. Les ofuda sont neufs, et trois fois plus nombreux qu'avant.",
+      "2": "L'encre du dernier n'est pas encore sèche."
     }
   },
   "ceremony": {
@@ -718,7 +856,9 @@
       "shrine": "Sanctuaire",
       "door": "Porte scellée",
       "bed": "Dortoir",
-      "port": "Port de Tsukikage"
+      "port": "Port de Tsukikage",
+      "school": "Académie",
+      "screen": "Paravent peint"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -744,7 +884,11 @@
     "arrival": "Descends du ponton.",
     "party": "Retrouve Ren, Yuki et Nao à la fête ({{found}}/{{total}}).",
     "call": "Suis ton shiki jusqu'à la porte scellée, dans la grande salle.",
-    "y2Soon": "La suite de l'année 2 arrive bientôt."
+    "y2Soon": "La suite de l'année 2 arrive bientôt.",
+    "y2Quay": "Descends du ponton.",
+    "y2Escort": "Conduis Mio jusqu'aux lanternes, au nord du port.",
+    "y2Reunion": "Retrouve Nao, Yuki et Tomo à l'école ({{found}}/{{total}}).",
+    "y2FirstNight": "Rentre dormir au dortoir."
   },
   "team": {
     "title": "Le jardin clos",
@@ -791,6 +935,23 @@
       "sea": "Bleu de mer",
       "moss": "Vert mousse",
       "gold": "Or de lune"
+    }
+  },
+  "answer": {
+    "y2MioLost": {
+      "1": "Tout le temps. On finit par aimer ça.",
+      "2": "Suis les lanternes, et tout ira bien.",
+      "3": "Reste avec moi."
+    },
+    "y2MioGuardians": {
+      "1": "Oui. Puis ils baissent la tête.",
+      "2": "Moins que Ren le matin.",
+      "3": "Ils écoutent, c'est tout."
+    },
+    "y2MioLeave": {
+      "1": "Le bateau revient au printemps.",
+      "2": "Personne n'a jamais voulu.",
+      "3": "Demande-le-moi demain."
     }
   }
 }

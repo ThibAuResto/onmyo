@@ -34,6 +34,9 @@
     },
     "keeper": {
       "name": "Tomo, in the garden"
+    },
+    "mio": {
+      "name": "Mio"
     }
   },
   "dialogue": {
@@ -422,6 +425,141 @@
     "keeperNight": {
       "1": "They're all huddled against the same wall. As far from the shrine as they can get.",
       "2": "Don't stay out too long."
+    },
+    "y2Landed": {
+      "1": "The boat pulls in. The air smells of salt, cedar and fallen leaves.",
+      "2": "This time, you know the way. Beside you, a new student clutches her bag, white as a sheet."
+    },
+    "y2MioLost": {
+      "1": "It's your second year, I can tell: you haven't looked at your feet once.",
+      "2": "I'm Mio. Say... do people get lost, up there?"
+    },
+    "y2MioLost1": {
+      "1": "Oh. Right. I'll drop grains of rice, then."
+    },
+    "y2MioLost2": {
+      "1": "The lanterns. Follow the lanterns. Got it."
+    },
+    "y2MioLost3": {
+      "1": "Promise. I'll stick to you like glue."
+    },
+    "y2MioGuardians": {
+      "1": "And the guardians? I heard they're as tall as houses. Are they scary?"
+    },
+    "y2MioGuardians1": {
+      "1": "They bow... to me?"
+    },
+    "y2MioGuardians2": {
+      "1": "Who's Ren?!"
+    },
+    "y2MioGuardians3": {
+      "1": "I practised what I'd say all summer. I've already forgotten all of it."
+    },
+    "y2MioLeave": {
+      "1": "Last question. If it goes badly, can you leave?"
+    },
+    "y2MioLeave1": {
+      "1": "In spring. Right. I can hold out until spring.",
+      "2": "Shall we? You first."
+    },
+    "y2MioLeave2": {
+      "1": "Nobody? Really nobody? ... All right.",
+      "2": "Shall we? You first."
+    },
+    "y2MioLeave3": {
+      "1": "Tomorrow. I'll find you, you know. I'm stubborn.",
+      "2": "Shall we? You first."
+    },
+    "y2MioEscort": {
+      "1": "I'm here! Right behind you. I'm counting the lanterns."
+    },
+    "y2RenQuay": {
+      "1": "{{player}}. The evening boat, same as last year.",
+      "2": "The duel? I know what I said. Not today.",
+      "3": "... Never mind. See you at school."
+    },
+    "y2MioRen": {
+      "1": "So that was Ren? He wasn't looking at us. He was looking at the hills.",
+      "2": "There's nothing over there. Is there?"
+    },
+    "y2Lanterns": {
+      "1": "The lanterns! They go all the way up to the shrine, right?",
+      "2": "The others are waiting for me. My stomach hardly hurts any more.",
+      "3": "Thank you, {{player}}. If a guardian bows to me, I'll tell you all about it."
+    },
+    "y2Back": {
+      "1": "The maples are ablaze, and the wind sweeps the leaves up to the steps of the great hall.",
+      "2": "Everything is in its place. Well, almost: from the walled garden comes not a sound."
+    },
+    "y2NaoBack": {
+      "1": "{{player}}! I kept the same futon. Well, I kept both: I slept across them all summer.",
+      "2": "Ren came back before everyone. He says nothing, he eats nothing. Even for him, that's a lot."
+    },
+    "y2Nao": {
+      "1": "This year, it's decided: early to bed. Unless there are skewers."
+    },
+    "y2YukiBack": {
+      "1": "Look at this screen, it's new. “The Founder, alone, laid the first stone.”",
+      "2": "I reread your parchment all summer. “We promised it to the moon.” It said “we”.",
+      "3": "Alone, or we? They should make up their minds."
+    },
+    "y2Yuki": {
+      "1": "Alone... Someone copied it wrong. The question is who, and when."
+    },
+    "y2Founder": {
+      "1": "On a bare hill, a man alone carries a stone. The moon watches him.",
+      "2": "“The Founder, alone, laid the first stone. From his hands the academy was born.”"
+    },
+    "y2TomoBack": {
+      "1": "You're back. Forgive my face, I don't sleep much these days.",
+      "2": "Look at them. The tamed ones tremble as soon as evening falls. The bound ones don't move at all.",
+      "3": "The first can't sleep any more. The others, I couldn't say."
+    },
+    "y2Tomo": {
+      "1": "I changed the straw, I changed the water. It isn't the straw, and it isn't the water.",
+      "2": "Who comes with you, and who stays?"
+    },
+    "y2Sensei": {
+      "1": "{{player}}! Summer did you good. Your shiki stands taller.",
+      "2": "This year, Professor Kiku gives the first lesson. Get some rest first."
+    },
+    "y2Ren": {
+      "1": "Not today, I said. Not tomorrow either.",
+      "2": "Do you ever look at the hills? I do nothing else."
+    },
+    "y2Caretaker": {
+      "1": "Leaves stay outside, and so do shoes.",
+      "2": "And no shiki under the blankets. This year, I have a bucket of water."
+    },
+    "y2Ume": {
+      "1": "Chestnut soup! It's the season.",
+      "2": "Funny summer. The shiki empty their bowls, but they eat standing up, facing the door."
+    },
+    "y2Sora": {
+      "1": "They put up more ofuda over the summer. I count nine. There used to be three.",
+      "2": "You don't put nine locks on an empty cupboard."
+    },
+    "y2Kiku": {
+      "1": "Types don't change with the seasons. You do. That's a good sign.",
+      "2": "Listen to the creatures these days. They speak less, so they say more."
+    },
+    "y2Priest": {
+      "1": "Nineteen new ones this year. The little one with the big bag led the way."
+    },
+    "y2MioHouse": {
+      "1": "He bowed! To me! I almost apologised.",
+      "2": "Same house as you. My futon's over there, and my shiki's in it. Is that not allowed?"
+    },
+    "y2Mio": {
+      "1": "I got lost twice this morning. The second time, I found the kitchens.",
+      "2": "I'm going back."
+    },
+    "y2BedFirst": {
+      "1": "Your futon smells of fresh straw. Somewhere outside, a creature stirs, then falls silent."
+    },
+    "y2Door": {
+      "1": "The sealed door. The ofuda are new, and three times as many as before.",
+      "2": "The ink on the last one isn't dry yet."
     }
   },
   "ceremony": {
@@ -718,7 +856,9 @@
       "shrine": "Shrine",
       "door": "Sealed door",
       "bed": "Dormitory",
-      "port": "Port of Tsukikage"
+      "port": "Port of Tsukikage",
+      "school": "Academy",
+      "screen": "Painted screen"
     },
     "skip": {
       "night": "That night...",
@@ -744,7 +884,11 @@
     "arrival": "Walk off the pier.",
     "party": "Find Ren, Yuki and Nao at the party ({{found}}/{{total}}).",
     "call": "Follow your shiki to the sealed door, in the great hall.",
-    "y2Soon": "The rest of year 2 is coming soon."
+    "y2Soon": "The rest of year 2 is coming soon.",
+    "y2Quay": "Leave the pier.",
+    "y2Escort": "Take Mio to the lanterns, north of the port.",
+    "y2Reunion": "Find Nao, Yuki and Tomo at school ({{found}}/{{total}}).",
+    "y2FirstNight": "Go to sleep in the dormitory."
   },
   "team": {
     "title": "The walled garden",
@@ -791,6 +935,23 @@
       "sea": "Sea blue",
       "moss": "Moss green",
       "gold": "Moon gold"
+    }
+  },
+  "answer": {
+    "y2MioLost": {
+      "1": "All the time. You grow to like it.",
+      "2": "Follow the lanterns, you'll be fine.",
+      "3": "Stay with me."
+    },
+    "y2MioGuardians": {
+      "1": "Yes. Then they bow their heads.",
+      "2": "Less than Ren in the morning.",
+      "3": "They listen, that's all."
+    },
+    "y2MioLeave": {
+      "1": "The boat comes back in spring.",
+      "2": "Nobody ever wanted to.",
+      "3": "Ask me tomorrow."
     }
   }
 }

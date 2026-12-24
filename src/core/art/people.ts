@@ -333,6 +333,19 @@ function spikes(
         { line: false },
       );
       break;
+    case 'braids': {
+      // Tied low, they swing in front of the shoulders.
+      const braids: Shape[] =
+        view === 'side'
+          ? [limb([cx + 4, y + 5], 2.6, [cx + 6, y + 15], 1.7)]
+          : [twins(cx, limb([cx - 8.5, y + 4], 2.5, [cx - 9.5, y + 15], 1.6))];
+      f.part(hair, braids, { light: 1, shade: 1 });
+      for (const x of view === 'side' ? [cx + 6] : [cx - 10, cx + 9]) {
+        for (let d = 6; d < 13; d += 3) f.dots(tone(hair, 1), [x, y + d], [x + 1, y + d + 1]);
+        f.dots(c(P.vermilion[2]), [x, y + 14], [x + 1, y + 14], [x, y + 13], [x + 1, y + 13]);
+      }
+      break;
+    }
     case 'bun':
       f.part(hair, [view === 'side' ? oval(cx + 7, y - 9, 4.2, 4) : oval(cx, y - 11.5, 4.6, 4)]);
       break;
@@ -523,6 +536,30 @@ function faceExtras(f: Figure, look: PersonLook, b: Body, view: View): void {
   }
 }
 
+/** A cloth bundle (*furoshiki*) on the back: it peeks out over the shoulders from the front. */
+function bundle(f: Figure, look: PersonLook, b: Body, view: View): void {
+  if (!hasExtra(look, 'bundle')) return;
+  const { cx, shoulder: s } = b;
+  const cloth = ramp([P.green[0], P.green[1], P.green[2], P.meadow[3]]);
+  const [x, y] = view === 'side' ? [cx + 9, s + 5] : [cx, view === 'up' ? s + 6 : s + 3];
+  f.part(cloth, [view === 'side' ? oval(x, y, 6.5, 8) : oval(x, y, 11.5, 8.5)], {
+    light: 1,
+    shade: 3,
+  });
+  if (view === 'down') return;
+  f.part(cloth, [
+    poly([x, y - 6], [x - 5, y - 11], [x - 1, y - 8]),
+    poly([x, y - 6], [x + 5, y - 11], [x + 1, y - 8]),
+  ]);
+  const dot = c(P.washi[0]);
+  for (const [dx, dy] of [
+    [-3, -2],
+    [2, 1],
+    [-1, 4],
+  ] as const)
+    f.dots(dot, [x + dx, y + dy], [x + dx + 1, y + dy]);
+}
+
 /** One frame. `step` goes 0 to 3; at 1 and 3 a foot is forward. */
 function drawBody(f: Figure, look: PersonLook, view: View, step: number): void {
   const stride = step === 1 ? 1 : step === 3 ? -1 : 0;
@@ -545,6 +582,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, step: number): void {
   const adult = look.build === 'adult';
 
   backHair(f, look, b, view === 'up' ? 'up' : view);
+  if (view !== 'up') bundle(f, look, b, view);
 
   if (view === 'side') {
     const swing = 5 * stride;
@@ -750,6 +788,8 @@ function drawBody(f: Figure, look: PersonLook, view: View, step: number): void {
       );
     }
   }
+
+  if (view === 'up') bundle(f, look, b, view);
 
   // The head.
   const { head: y } = b;

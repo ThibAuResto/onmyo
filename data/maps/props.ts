@@ -84,6 +84,7 @@ export const PROPS = {
   waveBanner: { foot: ONE },
   leafBanner: { foot: ONE },
   sealedDoor: { foot: ['###', '###'] },
+  founderScreen: { foot: TWO },
   stove: { foot: TWO },
   pillar: { foot: ONE },
   bonsai: { foot: ONE },

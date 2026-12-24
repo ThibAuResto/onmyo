@@ -7,6 +7,10 @@ export interface FollowerOptions {
   tilesPerSecond: number;
   /** Direction it faces before its first step. Defaults to down. */
   facing?: Direction;
+  /** Called as it starts a step, with the tile it leaves: another one may follow it. */
+  onStepStart?: (from: TilePoint) => void;
+  /** Up to this many tiles off its trail, it walks back to it instead of jumping there. */
+  walksBack?: number;
 }
 
 /**
@@ -18,15 +22,24 @@ export interface FollowerOptions {
 export class Follower extends Walker {
   private readonly trail: TilePoint[] = [];
   private readonly speed: number;
+  private readonly onStepStart: ((from: TilePoint) => void) | undefined;
+  private readonly walksBack: number;
 
   constructor(options: FollowerOptions) {
     super(options.tileX, options.tileY, options.facing);
     this.speed = options.tilesPerSecond;
+    this.onStepStart = options.onStepStart;
+    this.walksBack = options.walksBack ?? 1;
   }
 
   /** Queues a tile to walk to, after the ones already queued. */
   follow(tile: TilePoint): void {
     this.trail.push({ ...tile });
+  }
+
+  /** Turns on the spot, unless it walks. */
+  turn(facing: Direction): void {
+    if (this.progress === null) this.dir = facing;
   }
 
   update(seconds: number): void {
@@ -53,6 +66,18 @@ export class Follower extends Walker {
     const dy = next.y - this.tileY;
     if (dx === 0 && dy === 0) return true; // already there
 
+    const away = Math.abs(dx) + Math.abs(dy);
+    if (away > 1 && away <= this.walksBack) {
+      // Off the trail: a tile nearer first, then the same target again.
+      this.trail.unshift(
+        dy !== 0
+          ? { x: this.tileX, y: this.tileY + Math.sign(dy) }
+          : { x: this.tileX + Math.sign(dx), y: this.tileY },
+        next,
+      );
+      return true;
+    }
+
     const dir = (Object.keys(STEP) as Direction[]).find(
       (d) => STEP[d].x === dx && STEP[d].y === dy,
     );
@@ -62,6 +87,7 @@ export class Follower extends Walker {
       this.tileY = next.y;
       return true;
     }
+    this.onStepStart?.(this.tile);
     this.dir = dir;
     this.progress = 0;
     return true;

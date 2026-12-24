@@ -39,6 +39,8 @@ export interface ExamDef {
   readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
   /** Where the next year starts. */
   readonly arrival: { readonly zone: ZoneKey; readonly spawn: string };
+  /** The clock's hour then. */
+  readonly arrivalHour: number;
 }
 
 /** Every exam, by id. Only year 1's for now. */
@@ -62,6 +64,8 @@ export const EXAMS = {
     interlude: { before: ['exam.interlude.year1.end'], after: ['exam.interlude.year1.passing'] },
     // Off the same boat, a year older (docs/year-2.md).
     arrival: { zone: 'port', spawn: 'pier' },
+    // The evening of the ceremony, for the new ones.
+    arrivalHour: 17,
   },
 } as const satisfies Record<string, ExamDef>;
 
