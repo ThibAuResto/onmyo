@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { LINES, SCENES } from '../../data/story';
 import { CAPTURE_RULES } from '../../data/combat/capture';
+import { DEPARTURE } from '../../data/departure';
 import { lessonOf } from '../../data/lessons';
 import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
 import { Progress } from '../progress/installProgress';
@@ -43,6 +44,17 @@ const PLACES = new Map(
     'path-mio',
     'path-hayute',
     'hall-hayute',
+    'feast-mio',
+    'feast-hayute',
+    'feast-sensei',
+    'feast-rival',
+    'gate-keeper',
+    'gate-mio',
+    'party-ume',
+    'party-kiku',
+    'party-yuki',
+    'party-sora',
+    'party-rival',
   ].map((name, i) => [name, { x: i, y: 0, width: 1, height: 1 }]),
 );
 
@@ -75,14 +87,33 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     progress.record({ species: 'teruga', ...BOND });
     expect(stepOf(progress)).toBe('y2Advice');
     progress.live('y2MioTame');
+    expect(stepOf(progress)).toBe('y2Eve');
+    progress.live('y2Moonrise');
+    expect(stepOf(progress)).toBe('y2Feast');
+    for (const beat of ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const) progress.live(beat);
+    expect(stepOf(progress)).toBe('y2Departure');
+    expect(sceneIn('outdoor', progress)?.departure).toBe(true);
+    progress.live('y2Departed');
+    expect(stepOf(progress)).toBe('y2Morning');
+    progress.live('y2Counted');
     expect(stepOf(progress)).toBe('y2Soon');
+  });
+
+  it("leaves every creature of the player's where it was, the night of the moon (#298)", () => {
+    const progress = secondYear();
+    for (let i = 0; i < 6; i++) progress.record({ species: 'hayute', ...BOND });
+    const before = { bonds: [...progress.bonds], team: [...progress.team] };
+    progress.live('y2Departed');
+    expect({ bonds: progress.bonds, team: progress.team }).toEqual(before);
+    // The file is the students' own, and only some of them get through.
+    expect(DEPARTURE.passing).toBeLessThan(DEPARTURE.file.length);
   });
 
   it("keeps the player's advice on Mio's Hayute: in her sleeve, or three steps behind (#297)", () => {
     const hall = (advice: 'y2MioTame' | 'y2MioBind') => {
       const progress = secondYear();
       for (const beat of YEAR_2_BEATS)
-        if (beat !== 'y2MioTame' && beat !== 'y2MioBind') progress.live(beat);
+        if (YEAR_2_BEATS.indexOf(beat) < YEAR_2_BEATS.indexOf('y2MioTame')) progress.live(beat);
       progress.learn(['heal', 'reveal']);
       progress.record({ species: 'teruga', ...BOND });
       progress.live(advice);

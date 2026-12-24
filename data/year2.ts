@@ -7,6 +7,7 @@ import type {
   CastDef,
   CompanionDef,
   DecorDef,
+  EveningDef,
   Exchange,
   LineDef,
   SceneDef,
@@ -40,8 +41,18 @@ export const YEAR_2_BEATS = [
   /** What the player advised Mio for her first creature: Nagomi, or Fuin. */
   'y2MioTame',
   'y2MioBind',
+  /** A week of autumn gone by: the harvest moon rises. */
+  'y2Moonrise',
+  'y2FeastUme',
+  'y2FeastNao',
+  'y2FeastMio',
+  /** The creatures of the garden are gone, most of them stopped on the road. */
+  'y2Departed',
+  /** Tomo counted the player's three times. */
+  'y2Counted',
 ] as const;
 
+const FEAST = ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const;
 const FRIENDS = ['y2SeenNao', 'y2SeenYuki', 'y2SeenTomo'] as const;
 
 export const YEAR_2 = [
@@ -53,6 +64,10 @@ export const YEAR_2 = [
   { id: 'y2Reveal', done: (s) => s.has('y2Traces') },
   { id: 'y2Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y2Advice', done: (s) => s.has('y2MioTame') || s.has('y2MioBind') },
+  { id: 'y2Eve', done: (s) => s.has('y2Moonrise') },
+  { id: 'y2Feast', done: (s) => FEAST.every((beat) => s.has(beat)) },
+  { id: 'y2Departure', done: (s) => s.has('y2Departed') },
+  { id: 'y2Morning', done: (s) => s.has('y2Counted') },
   { id: 'y2Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
@@ -65,11 +80,17 @@ const LESSON = ['y2Lesson', 'y2Reveal'] as const satisfies readonly StepId[];
 /** The rice fields: the first creature of rank 2, then Mio's own. */
 const FIELDS = ['y2Catch', 'y2Advice'] as const satisfies readonly StepId[];
 
+/** The feast of the harvest moon, in the courtyard. */
+const MOON = ['y2Feast', 'y2Departure'] as const satisfies readonly StepId[];
+/** The garden shut and guarded, once they are gone. */
+const SHUT = ['y2Morning', 'y2Soon'] as const satisfies readonly StepId[];
+
 /** Steps that remind the player of Arawa's key, low on the screen. */
 export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>(['y2Reveal']);
 
 export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y2Reunion: { beats: FRIENDS },
+  y2Feast: { beats: FEAST },
 };
 
 /** Before the creatures leave: those of the garden sleep badly (docs/year-2.md). */
@@ -78,11 +99,12 @@ export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
   'y2FirstNight',
   ...LESSON,
   ...FIELDS,
-  'y2Soon',
+  'y2Eve',
+  'y2Feast',
 ]);
 
 /** The rice fields are open: their gate stands across the way at any other step (docs/year-2.md). */
-export const FIELDS_OPEN: readonly StepId[] = [...FIELDS, 'y2Soon'];
+export const FIELDS_OPEN: readonly StepId[] = [...FIELDS, 'y2Eve', ...MOON, ...SHUT];
 
 export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
@@ -90,7 +112,34 @@ export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
 
 export const YEAR_2_DECOR: readonly DecorDef[] = [
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+  {
+    zone: 'outdoor',
+    steps: MOON,
+    props: [
+      ['moonStand', 23, 13],
+      ['noodleStall', 28, 15],
+      ['paperLantern', 19, 12],
+      ['paperLantern', 27, 12],
+      ['paperLantern', 14, 12],
+      ['paperLantern', 31, 12],
+      ['barrel', 31, 15],
+    ],
+  },
+  {
+    zone: 'outdoor',
+    steps: [...MOON, ...SHUT],
+    props: [
+      ['gardenGate', 21, 16],
+      ['gardenGate', 21, 21],
+    ],
+  },
 ];
+
+/** The harvest moon: night, and lanterns. */
+export const YEAR_2_EVENINGS = {
+  y2Feast: { hour: 20.4, music: 'theme', moon: true },
+  y2Departure: { hour: 20.4, music: 'night', moon: true },
+} as const satisfies Partial<Record<StepId, EveningDef>>;
 
 export const YEAR_2_CAST: readonly CastDef[] = [
   {
@@ -163,7 +212,7 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     zone: 'hall',
     npc: 'mio',
     point: 'hall-mio',
-    steps: ['y2Soon'],
+    steps: ['y2Eve'],
     sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
     facing: 'down',
     dialogue: { beat: 'y2MioTame', yes: 'y2MioTamed', no: 'y2MioBound' },
@@ -172,7 +221,7 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     zone: 'hall',
     npc: 'mioHayute',
     point: 'hall-hayute',
-    steps: ['y2Soon'],
+    steps: ['y2Eve'],
     after: 'y2MioBind',
     sheet: 'hayute',
     facing: 'up',
@@ -206,6 +255,67 @@ export const YEAR_2_CAST: readonly CastDef[] = [
     facing: 'right',
     dialogue: 'y2Patient',
   },
+  // The harvest moon. Ren keeps apart, and looks at the hills.
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    point: 'feast-mio',
+    steps: MOON,
+    sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+    facing: 'down',
+    dialogue: 'y2FeastMio',
+    beat: 'y2FeastMio',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'mioHayute',
+    point: 'feast-hayute',
+    steps: MOON,
+    after: 'y2MioBind',
+    sheet: 'hayute',
+    facing: 'right',
+    dialogue: 'y2MioHayute',
+  },
+  ...(
+    [
+      ['ume', 'party-ume', 'ume', 'left', 'y2FeastUme', 'y2FeastUme'],
+      ['nao', 'party-kiku', 'nao', 'up', 'y2FeastNao', 'y2FeastNao'],
+      ['yuki', 'party-yuki', 'yuki', 'down', 'y2FeastYuki'],
+      ['sora', 'party-sora', 'sora', 'left', 'y2FeastSora'],
+      ['kiku', 'party-rival', 'kiku', 'down', 'y2FeastKiku'],
+      ['sensei', 'feast-sensei', 'sensei', 'right', 'y2FeastSensei'],
+      ['rival', 'feast-rival', 'ren', 'left', 'y2FeastRen'],
+      ['keeper', 'gate-keeper', 'keeper', 'up', 'y2FeastTomo'],
+    ] as const
+  ).map(([npc, point, sheet, facing, dialogue, beat]): CastDef => ({
+    zone: 'outdoor',
+    npc,
+    point,
+    steps: MOON,
+    sheet,
+    facing,
+    dialogue,
+    ...(beat === undefined ? {} : { beat }),
+  })),
+  // The morning after: the garden is shut, Tomo before its gate, and Mio.
+  {
+    zone: 'outdoor',
+    npc: 'keeper',
+    point: 'gate-keeper',
+    steps: SHUT,
+    sheet: 'keeper',
+    facing: 'up',
+    dialogue: 'y2TomoShut',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    point: 'gate-mio',
+    steps: SHUT,
+    sheet: 'mio',
+    facing: 'down',
+    dialogue: { beat: 'y2MioTame', yes: 'y2MioLostTamed', no: 'y2MioLostBound' },
+  },
 ];
 
 /** « Alors, on fait comment ? » The player's answer is what she does, and her Hayute keeps it all year. */
@@ -237,9 +347,26 @@ export const YEAR_2_LINES: readonly LineDef[] = [
   {
     zone: 'outdoor',
     npc: 'sensei',
-    steps: ['y2Soon'],
+    steps: ['y2Eve'],
     dialogue: { beat: 'y2MioTame', yes: 'y2SenseiTamed', no: 'y2SenseiBound' },
   },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: SHUT,
+    dialogue: { beat: 'y2MioTame', yes: 'y2SenseiAfterTamed', no: 'y2SenseiAfterBound' },
+  },
+  {
+    zone: 'outdoor',
+    npc: 'keeper',
+    steps: ['y2Morning'],
+    dialogue: 'y2TomoCounts',
+    beat: 'y2Counted',
+  },
+  { zone: 'outdoor', npc: 'rival', steps: SHUT, dialogue: 'y2RenAfter' },
+  { zone: 'house', npc: 'nao', steps: SHUT, dialogue: 'y2NaoAfter' },
+  { zone: 'classroom', npc: 'yuki', steps: SHUT, dialogue: 'y2YukiAfter' },
+  { zone: 'hall', npc: 'sora', steps: SHUT, dialogue: 'y2SoraAfter' },
   {
     zone: 'house',
     npc: 'nao',
@@ -337,10 +464,25 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     revealed: 'garden',
     then: 'y2TracesSensei',
   },
+  {
+    zone: 'outdoor',
+    steps: ['y2Departure'],
+    beat: 'y2Departed',
+    dialogue: 'y2Hush',
+    departure: true,
+    then: 'y2Thief',
+    skip: 'y2Departure',
+  },
 ];
 
 export const YEAR_2_SKIPS = {
   y2FirstNight: { lines: ['story.skip.dawn'], hour: 8 },
+  y2Eve: {
+    lines: ['story.skip.week', 'story.skip.harvestMoon'],
+    hour: 20.4,
+    to: { zone: 'outdoor', spawn: 'player' },
+  },
+  y2Departure: { lines: ['story.skip.dawn'], hour: 8 },
 } as const satisfies Record<string, TimeSkip>;
 
 export const YEAR_2_SPOTS: readonly SpotDef[] = [
@@ -352,6 +494,15 @@ export const YEAR_2_SPOTS: readonly SpotDef[] = [
     dialogue: 'y2BedFirst',
     beat: 'y2Settled',
     skip: 'y2FirstNight',
+  },
+  {
+    zone: 'house',
+    area: 'bed',
+    prompt: 'prompt.sleep',
+    steps: ['y2Eve'],
+    dialogue: 'y2BedEve',
+    beat: 'y2Moonrise',
+    skip: 'y2Eve',
   },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y2Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },

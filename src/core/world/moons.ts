@@ -1,4 +1,4 @@
-import type { Scenery } from './scenery';
+import type { Scenery, Terrain } from './scenery';
 
 /** A field under water, as the tiles it spans: wide enough to hold a moon. */
 export interface MoonPool {
@@ -13,9 +13,13 @@ const LEAST = { width: 3, height: 2 } as const;
 
 /**
  * *Tagoto no tsuki*: a moon in each field (docs/year-2.md). Every flooded field
- * of the zone, a field being the tiles of water that touch.
+ * of the zone, a field being the tiles of water that touch; the night of the
+ * harvest moon, the ponds hold one too.
  */
-export function moonPools(scenery: Pick<Scenery, 'width' | 'height' | 'terrain'>): MoonPool[] {
+export function moonPools(
+  scenery: Pick<Scenery, 'width' | 'height' | 'terrain'>,
+  waters: readonly Terrain[] = ['paddy'],
+): MoonPool[] {
   const seen = new Set<number>();
   const pools: MoonPool[] = [];
   const isWater = (x: number, y: number): boolean =>
@@ -23,7 +27,7 @@ export function moonPools(scenery: Pick<Scenery, 'width' | 'height' | 'terrain'>
     y >= 0 &&
     x < scenery.width &&
     y < scenery.height &&
-    scenery.terrain(x, y) === 'paddy';
+    waters.includes(scenery.terrain(x, y));
   for (let y = 0; y < scenery.height; y++) {
     for (let x = 0; x < scenery.width; x++) {
       if (!isWater(x, y) || seen.has(y * scenery.width + x)) continue;
@@ -49,7 +53,17 @@ export function moonPools(scenery: Pick<Scenery, 'width' | 'height' | 'terrain'>
         }
       }
       const pool = { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
-      if (pool.width >= LEAST.width && pool.height >= LEAST.height) pools.push(pool);
+      if (pool.width < LEAST.width || pool.height < LEAST.height) continue;
+      // A pond has no straight banks: its moon keeps to the middle.
+      const inset = {
+        x: (pool.width - LEAST.width) / 2,
+        y: (pool.height - LEAST.height) / 2,
+      };
+      pools.push(
+        scenery.terrain(x, y) === 'paddy'
+          ? pool
+          : { ...LEAST, x: pool.x + inset.x, y: pool.y + inset.y },
+      );
     }
   }
   return pools;

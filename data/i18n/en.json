@@ -647,6 +647,109 @@
     "y2SenseiBound": {
       "1": "Little Mio traced a very fine Fuin. For a beginner, that is rare.",
       "2": "One can see she asked the right person."
+    },
+    "y2BedEve": {
+      "1": "Tomorrow, the susuki will be picked. The day after, the dango rolled. You close your eyes."
+    },
+    "y2FeastUme": {
+      "1": "Here, three dango. Two for you, one for the moon.",
+      "2": "Hers, we leave on the altar. She never comes for it, but she watches."
+    },
+    "y2FeastNao": {
+      "1": "There were fifteen on the altar. I counted. Now there are fourteen.",
+      "2": "It was not me. Well, not that one."
+    },
+    "y2FeastMio": {
+      "1": "We watch the moon at home too. But it looked smaller there.",
+      "2": "It is nervous tonight. Do you feel it too?"
+    },
+    "y2FeastYuki": {
+      "1": "Listen to Sora. It is always the same story: the Founder, alone, and the first stone.",
+      "2": "Alone. With a stone that size."
+    },
+    "y2FeastSora": {
+      "1": "\"And the Founder came alone, on a harvest night, and laid the first stone.\"",
+      "2": "The council reads this scroll every autumn. To the word."
+    },
+    "y2FeastKiku": {
+      "1": "They ate nothing, in the garden. Not one.",
+      "2": "Enjoy the evening. I will go and see them after."
+    },
+    "y2FeastSensei": {
+      "1": "A fine moon, is it not? One sees three like this in a lifetime.",
+      "2": "Taste the dango before Nao does. Take a teacher's advice."
+    },
+    "y2FeastRen": {
+      "1": "…",
+      "2": "Do you hear that? No. Never mind."
+    },
+    "y2FeastTomo": {
+      "1": "I shut the garden. With all this noise, they might well run off.",
+      "2": "I am joking. I think."
+    },
+    "y2Hush": {
+      "1": "In the garden, not a sound. Even the crickets fall silent."
+    },
+    "y2TurnBack": {
+      "1": "They have all stood up. They turn their backs to the moon, and look west."
+    },
+    "y2GateOpens": {
+      "1": "The bar of the gate slides. From the inside."
+    },
+    "y2SenseiStops": {
+      "1": "There. Gently. It is over."
+    },
+    "y2KikuThanks": {
+      "1": "In a single stroke… Thank you, Hoshi. Without you, not one would be left."
+    },
+    "y2MioSleeveEmpty": {
+      "1": "My sleeve… It is empty. It was asleep a minute ago!"
+    },
+    "y2MioPaperFell": {
+      "1": "Its ofuda fell off by itself. It left with the others. It did not even look back."
+    },
+    "y2Thief": {
+      "1": "The gate was barred! Someone opened it. Someone called them!",
+      "2": "There is a creature thief on the island."
+    },
+    "y2TomoCounts": {
+      "1": "Nobody goes in. The council's orders. And I did not sleep a wink.",
+      "2": "Yours are here. I counted three times. Your shiki is watching the gate too.",
+      "3": "A dozen are missing, among the others. I heard nothing. Thirty years I have kept this garden."
+    },
+    "y2TomoShut": {
+      "1": "Shut, until further notice. If you want to see yours, I will bring them to the gate."
+    },
+    "y2MioLostTamed": {
+      "1": "I left my sleeve open all night. In case.",
+      "2": "It would not do that. Not without a reason."
+    },
+    "y2MioLostBound": {
+      "1": "I kept its ofuda. The stroke has not even faded.",
+      "2": "Do you think it was afraid of me?"
+    },
+    "y2SenseiAfterTamed": {
+      "1": "Poor little Mio. One grows fond, and then one evening the sleeve is empty.",
+      "2": "Sleep without fear. The teachers are searching."
+    },
+    "y2SenseiAfterBound": {
+      "1": "The stroke was too young. One does not learn Fuin in a week.",
+      "2": "Sleep without fear. The teachers are searching."
+    },
+    "y2RenAfter": {
+      "1": "A thief. They came up with that by themselves?",
+      "2": "I have things to do."
+    },
+    "y2NaoAfter": {
+      "1": "A thief who takes ten creatures and not one cries out. Does that seem normal to you?"
+    },
+    "y2YukiAfter": {
+      "1": "The bar was on the inside. I looked twice.",
+      "2": "A thief opens from the outside."
+    },
+    "y2SoraAfter": {
+      "1": "The council is questioning everyone. Even Tomo. Tomo above all.",
+      "2": "You saw nothing? Think carefully."
     }
   },
   "ceremony": {
@@ -972,7 +1075,9 @@
       "dawn": "In the morning",
       "month": "A month goes by",
       "secondMoon": "The moon is full, once more",
-      "evening": "The evening of the party"
+      "evening": "The evening of the party",
+      "week": "A week goes by",
+      "harvestMoon": "The harvest moon"
     }
   },
   "objective": {
@@ -998,7 +1103,11 @@
     "y2Lesson": "Go to Kiku's lesson, in the walled garden.",
     "y2Reveal": "Cast Arawa in the walled garden.",
     "y2Catch": "Capture a creature of the rice fields, to the west.",
-    "y2Advice": "Join Mio in the rice fields."
+    "y2Advice": "Join Mio in the rice fields.",
+    "y2Eve": "Get some rest: the moon feast is near.",
+    "y2Feast": "Enjoy the feast of the moon.",
+    "y2Departure": "What is happening in the garden?",
+    "y2Morning": "See Tomo, at the garden's gate."
   },
   "team": {
     "title": "The walled garden",

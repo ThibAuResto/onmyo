@@ -239,3 +239,81 @@ export function fieldMoon(ripple: 0 | 1): Bitmap {
   });
   return f.image;
 }
+
+/**
+ * The walled garden's gate, two tiles wide, between the ends of its wall: two
+ * leaves of planks and lattice. Open, they stand folded against the posts.
+ */
+export function gardenGate(open: boolean): Bitmap {
+  const f = new Figure(64, 58, INK);
+  const leaf = (x0: number, x1: number): void => {
+    f.part(CANE, [poly([x0, 14], [x1, 14], [x1, 55], [x0, 55])], { light: 1, shade: 2 });
+    f.tint(c(P.wood[0]), poly([x0, 34], [x1, 34], [x1, 36], [x0, 36]));
+    if (x1 - x0 < 12) return;
+    // The lattice above, planks below.
+    f.part(PAPER, [poly([x0 + 3, 18], [x1 - 3, 18], [x1 - 3, 32], [x0 + 3, 32])], {
+      light: 1,
+      shade: 2,
+      line: false,
+    });
+    for (let x = x0 + 6; x < x1 - 3; x += 5)
+      f.tint(c(P.wood[1]), poly([x, 18], [x + 1, 18], [x + 1, 32], [x, 32]));
+    f.tint(c(P.wood[1]), poly([x0 + 3, 24], [x1 - 3, 24], [x1 - 3, 25], [x0 + 3, 25]));
+    for (let x = x0 + 7; x < x1 - 2; x += 7)
+      f.tint(c(P.wood[0]), poly([x, 37], [x + 1, 37], [x + 1, 55], [x, 55]));
+  };
+  if (open) {
+    leaf(5, 11);
+    leaf(53, 59);
+  } else {
+    leaf(5, 31.5);
+    leaf(32.5, 59);
+    // The bar across, tied with a straw rope.
+    f.part(TIMBER, [poly([14, 39], [50, 39], [50, 43], [14, 43])], { light: 1, shade: 1 });
+    f.part(STRAW, [oval(32, 41, 3.4, 4)], { light: 1, shade: 1 });
+  }
+  f.part(
+    TIMBER,
+    [
+      poly([1, 8], [6, 8], [6, 57], [1, 57]),
+      poly([58, 8], [63, 8], [63, 57], [58, 57]),
+      poly([0, 6], [64, 6], [64, 11], [0, 11]),
+    ],
+    { light: 1, shade: 1 },
+  );
+  return f.outline().image;
+}
+
+/** *Tsukimi*: rice dumplings piled for the moon on a stand of pale wood, and susuki in a jar. */
+export function moonStand(): Bitmap {
+  const f = new Figure(64, 72, INK);
+  // The susuki first, behind.
+  for (let i = 0; i < 9; i++) {
+    const lean = (i - 4) * 3.4 + (hash(i, 1, 71) - 0.5) * 3;
+    const top = 6 + Math.abs(i - 4) * 2.6 + hash(i, 2, 71) * 5;
+    f.tint(c(P.straw[1]), limb([49, 44], 0.7, [49 + lean * 0.7, top + 10], 0.7));
+    f.part(STRAW, [limb([49 + lean * 0.7, top + 10], 1.9, [49 + lean, top], 0.9)], {
+      light: 2,
+      shade: 0,
+      line: false,
+    });
+  }
+  f.part(INDIGO, [poly([43, 42], [55, 42], [57, 52], [54, 62], [44, 62], [41, 52])], {
+    light: 1,
+    shade: 2,
+  });
+  f.tint(c(P.washi[1]), poly([42, 50], [56, 50], [56, 51.4], [42, 51.4]));
+  // The stand: a tray on a foot with a round hole.
+  f.part(CANE, [poly([9, 50], [31, 50], [33, 70], [7, 70])], { light: 1, shade: 2 });
+  f.tint(c(P.wood[0]), oval(20, 60, 3.6, 3.6));
+  f.part(CANE, [poly([2, 44], [38, 44], [36, 50], [4, 50])], { light: 2, shade: 1 });
+  const white = ramp(P.washi[2], P.washi[1], P.washi[0], P.white);
+  for (const [y, xs] of [
+    [40, [9, 16.5, 24, 31]],
+    [33.5, [12.7, 20.2, 27.7]],
+    [27, [16.5, 24]],
+    [20.5, [20.2]],
+  ] as const)
+    for (const x of xs) f.part(white, [oval(x, y, 4.3, 4.1)], { light: 1, shade: 1 });
+  return f.outline().image;
+}
