@@ -23,6 +23,13 @@ export const LETTERS = {
   s: 'sea',
   Q: 'quayWall',
   H: 'pier',
+  ' ': 'void',
+  P: 'plaster',
+  S: 'window',
+  F: 'screen',
+  t: 'tatami',
+  w: 'boards',
+  c: 'carpet',
 } as const;
 export type Letter = keyof typeof LETTERS;
 export type Terrain = (typeof LETTERS)[Letter];
@@ -34,6 +41,10 @@ const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
   'pond',
   'sea',
   'quayWall',
+  'void',
+  'plaster',
+  'window',
+  'screen',
 ]);
 
 export interface Plan {

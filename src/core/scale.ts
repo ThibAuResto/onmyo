@@ -11,15 +11,15 @@ export const TILE = 32;
 export const BASE: Size = { width: 640, height: 360 };
 
 /**
- * The world zooms by halves while its art is the old 16 px one drawn twice as
- * large (ADR 0010): at ×2.5, each of its real pixels still covers 5 device
- * pixels. Back to 1, whole zooms only, once the last asset is true 32 px art.
+ * The world zooms by halves, so a window between two whole zooms is not left
+ * with wide black bands (ADR 0010). Whole zooms, full screen in 720p, 1080p,
+ * 1440p and 4K, show every pixel equal.
  */
 export const WORLD_ZOOM_STEP = 0.5;
 
 /**
  * A world coordinate moved to where a sprite may stand: on a whole device
- * pixel at every zoom, so on the grid of the art's real pixels.
+ * pixel at every zoom, so it never shimmers.
  */
 export function snapToArt(value: number): number {
   return Math.round(value * WORLD_ZOOM_STEP) / WORLD_ZOOM_STEP;

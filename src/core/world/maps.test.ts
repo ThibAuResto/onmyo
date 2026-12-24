@@ -30,18 +30,9 @@ import {
   tilesOf,
 } from './zone';
 
-/** Tiled stores flip flags in the top bits of a gid. */
-const GID_MASK = 0x1fffffff;
-
 interface TiledMap {
   width: number;
   height: number;
-  tilesets: {
-    name: string;
-    firstgid: number;
-    tilecount?: number;
-    tiles?: { id: number; properties?: { name: string; value: unknown }[] }[];
-  }[];
   layers: { name: string; type: string; data?: number[]; objects?: unknown[] }[];
 }
 
@@ -60,33 +51,19 @@ function load(zone: ZoneKey) {
   const objects = (name: string): unknown[] =>
     map.layers.find((l) => l.type === 'objectgroup' && l.name === name)?.objects ?? [];
 
-  const plan = PLANS[zone];
-  const scenery = plan === undefined ? null : layOut(plan, atlas, LANTERN_DEFAULTS);
-  // Same rule as the scene: a tile collides when its tileset tile says `collides: true`.
-  const colliding = new Set<number>();
-  for (const ts of map.tilesets) {
-    for (const tile of ts.tiles ?? []) {
-      if (tile.properties?.some((p) => p.name === 'collides' && p.value === true)) {
-        colliding.add(ts.firstgid + tile.id);
-      }
-    }
-  }
-  const isBlocked = (x: number, y: number): boolean =>
-    scenery?.blocks(x, y) === true ||
-    map.layers.some((l) => colliding.has((l.data?.[y * map.width + x] ?? 0) & GID_MASK));
+  const scenery = layOut(PLANS[zone], atlas, LANTERN_DEFAULTS);
 
   return {
-    tilesets: map.tilesets.map((t) => t.name),
     doors: parseDoors(objects('doors'), TILE),
     spawns: parseSpawns(objects('spawns'), TILE),
     npcs: parseNpcs(objects('npcs'), TILE, { isSheet: isSheetKey, isDialogue: isDialogueId }),
     wilds: parseWilds(objects('wilds'), TILE),
     hideouts: parseHideouts(objects('hideouts'), TILE),
     scenery,
-    lanterns: scenery?.lights ?? [],
+    lanterns: scenery.lights,
     story: parseMarks(objects('story'), TILE),
     size: { width: map.width * TILE, height: map.height * TILE },
-    isBlocked,
+    isBlocked: scenery.blocks,
   };
 }
 
@@ -106,10 +83,6 @@ describe('zone maps', () => {
 
   it.each(zones)('%s declares exactly the spawn points its map has', (zone) => {
     expect([...load(zone).spawns.keys()].sort()).toEqual([...ZONES[zone].spawns].sort());
-  });
-
-  it.each(zones)('%s declares exactly the tilesets its map uses', (zone) => {
-    expect([...load(zone).tilesets].sort()).toEqual([...ZONES[zone].tilesets].sort());
   });
 
   it.each(zones)('%s has doors that lead to a real spawn, off any door', (zone) => {
@@ -257,21 +230,15 @@ describe('zone maps', () => {
 });
 
 describe('zones drawn from a plan (#235)', () => {
-  const planned = zones.filter((zone) => PLANS[zone] !== undefined);
-
-  it('is every outdoor zone', () => {
-    expect(planned).toEqual(expect.arrayContaining(zones.filter((z) => ZONES[z].outdoors)));
-  });
-
-  it.each(planned)('%s has a plan the size of its map', (zone) => {
+  it.each(zones)('%s has a plan the size of its map', (zone) => {
     const { scenery, size } = load(zone);
-    expect([scenery?.width, scenery?.height]).toEqual([size.width / TILE, size.height / TILE]);
+    expect([scenery.width, scenery.height]).toEqual([size.width / TILE, size.height / TILE]);
   });
 
-  it.each(planned)('%s stands nothing on another thing, nor outside', (zone) => {
+  it.each(zones)('%s stands nothing on another thing, nor outside', (zone) => {
     const { scenery } = load(zone);
     const taken = new Map<string, string>();
-    for (const [key, x, y] of PLANS[zone]?.props ?? []) {
+    for (const [key, x, y] of PLANS[zone].props) {
       const foot: readonly string[] = PROPS[key].foot;
       foot.forEach((row, j) => {
         for (let i = 0; i < row.length; i++) {
@@ -279,19 +246,19 @@ describe('zones drawn from a plan (#235)', () => {
           // A tree may grow in a wood's own cell; nothing else shares a tile.
           expect(taken.get(at), `${key} at ${at}`).toBeUndefined();
           taken.set(at, key);
-          expect(x + i < (scenery?.width ?? 0) && y < (scenery?.height ?? 0), key).toBe(true);
+          expect(x + i < scenery.width && y < scenery.height, key).toBe(true);
         }
       });
     }
   });
 
-  it.each(planned)('%s hides nobody one must find', (zone) => {
+  it.each(zones)('%s hides nobody one must find', (zone) => {
     const { scenery, npcs, wilds, spawns } = load(zone);
     for (const [name, { x, y }] of [
       ...[...npcs, ...wilds].map((n) => [n.name, n.tile] as const),
       ...[...spawns].map(([name, { tile }]) => [name, tile] as const),
     ]) {
-      expect(scenery?.hides(x, y), `${name} at ${x},${y}`).toBe(false);
+      expect(scenery.hides(x, y), `${name} at ${x},${y}`).toBe(false);
     }
   });
 });
