@@ -16,6 +16,7 @@ import {
   YEAR_2_CAST,
   YEAR_2_COMPANIONS,
   YEAR_2_DECOR,
+  YEAR_2_EVENINGS,
   YEAR_2_LINES,
   YEAR_2_SCENES,
   YEAR_2_SKIPS,
@@ -173,6 +174,22 @@ export const PARTY = {
   music: Readonly<Partial<Record<StepId, TrackId>>>;
   veiled: number;
   props: Plan['props'];
+};
+
+/** A step with its own hour and its own music, whatever the clock says. */
+export interface EveningDef {
+  readonly hour: number;
+  readonly music: TrackId;
+  /** The full moon lies in the ponds too. */
+  readonly moon?: true;
+  /** How bright the lanterns stay, if they falter. */
+  readonly lanterns?: number;
+}
+
+export const EVENINGS: Readonly<Partial<Record<StepId, EveningDef>>> = {
+  party: { hour: PARTY.hours.party, music: PARTY.music.party },
+  call: { hour: PARTY.hours.call, music: PARTY.music.call, lanterns: PARTY.veiled },
+  ...YEAR_2_EVENINGS,
 };
 
 /** What stands in a zone during some steps, on top of its plan. */
@@ -461,8 +478,12 @@ export interface SceneDef {
   readonly chat?: readonly Exchange[];
   /** Who walks off once it is said, through which points. */
   readonly leaves?: Walk;
+  /** Then the creatures of the walled garden leave (data/departure.ts). */
+  readonly departure?: true;
   /** Said last, once they are gone. */
   readonly then?: DialogueId;
+  /** Time goes by after it (`SKIPS`). */
+  readonly skip?: string;
 }
 
 /** Someone's way through points of the `story` layer, in tiles per second. */

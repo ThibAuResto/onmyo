@@ -16,6 +16,11 @@ describe('a moon in each field (#295)', () => {
     ]);
   });
 
+  it('finds the ponds when asked, for the harvest moon', () => {
+    expect(moonPools(map('ppp', 'ppp'), ['pond'])).toEqual([]);
+    expect(moonPools(map('ppp', 'ppp'), ['paddy', 'pond'])).toHaveLength(1);
+  });
+
   it('follows whoever looks, and never leaves the water', () => {
     const pool = { x: 10, y: 10, width: 8, height: 4 };
     expect(moonIn(pool, { x: 14, y: 12 })).toEqual({ x: 14, y: 12 });

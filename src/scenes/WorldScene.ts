@@ -59,6 +59,8 @@ import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
 import { SPELL_EFFECT } from '../../data/combat/spellEffects';
+import { ACCENTS, WASHI_COLORS } from '../../data/ui/washi';
+import { DEPARTURE } from '../../data/departure';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { REVEAL, type Foot } from '../../data/traces';
 import { REVEAL_HINTS } from '../../data/year2';
@@ -78,6 +80,8 @@ import {
   NIGHT_HOUR,
   NIGHT_STEPS,
   PARTY,
+  EVENINGS,
+  type EveningDef,
   CAST,
   SKIPS,
   SOUGHT,
@@ -183,10 +187,20 @@ interface ZoneEntry {
   viaDoor: boolean;
 }
 
+/** How far a tile is from a point, by the grid. */
+const gapTo = (tile: TilePoint, x: number, y: number): number =>
+  Math.abs(tile.x - x) + Math.abs(tile.y - y);
+
+const isSkip = (id: string | undefined): id is keyof typeof SKIPS =>
+  id !== undefined && Object.hasOwn(SKIPS, id);
+
 /** A creature of the walled garden: its sprite, and the tile it is on or going to. */
 interface Resident {
   readonly sprite: Phaser.GameObjects.Sprite;
+  readonly sheet: SheetKey;
   readonly method: CaptureMethod;
+  /** The player's, or a student's. */
+  readonly own: boolean;
   tile: TilePoint;
 }
 
@@ -255,6 +269,8 @@ export class WorldScene extends Phaser.Scene {
   >();
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
+  /** The leaves of the walled garden's gates, when they are shut. */
+  private gates: Phaser.GameObjects.Image[] = [];
   /** The spell of a lesson, over the creature it is tried on. */
   private spell: {
     look: SpellLook;
@@ -299,7 +315,6 @@ export class WorldScene extends Phaser.Scene {
    * The year's last evening, the party then the call (#278): from the first map
    * shown after the exam, not while the examiner still speaks.
    */
-  private evening = false;
   /** The fireworks of the party; null the rest of the year. */
   private hanabi: HanabiSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
@@ -323,6 +338,7 @@ export class WorldScene extends Phaser.Scene {
     this.wildSprites = new Map();
     this.shining.clear();
     this.residents = [];
+    this.gates = [];
     this.ink = null;
     this.spell = null;
     this.soothed = progressOf(this).knows('heal');
@@ -377,10 +393,10 @@ export class WorldScene extends Phaser.Scene {
 
     const progress = progressOf(this);
     this.step = stepOf(progress);
-    this.evening = PARTY.steps.some((step) => step === this.step);
-    const party = this.evening && zone === PARTY.zone;
+    const evening = this.evening();
+    const party = evening !== null && zone === PARTY.zone;
     const decor = decorIn(zone, progress);
-    if (this.step === 'call') this.lanternLevel = PARTY.veiled;
+    if (evening?.lanterns !== undefined) this.lanternLevel = evening.lanterns;
 
     const plan = PLANS[zone];
     const scenery = layOut(
@@ -391,10 +407,12 @@ export class WorldScene extends Phaser.Scene {
     );
     const drawn = this.showScenery(scenery);
     // Under whoever walks; unlit, it keeps its colour whatever the ambient.
-    this.moons = moonPools(scenery).map((pool) => ({
-      pool,
-      image: this.add.image(0, 0, SCENERY, FIELD_MOON.frames[0]).setDepth(-0.5),
-    }));
+    this.moons = moonPools(scenery, evening?.moon === true ? ['paddy', 'pond'] : ['paddy']).map(
+      (pool) => ({
+        pool,
+        image: this.add.image(0, 0, SCENERY, FIELD_MOON.frames[0]).setDepth(-0.5),
+      }),
+    );
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
       isSheet: isSheetKey,
@@ -719,6 +737,7 @@ export class WorldScene extends Phaser.Scene {
               .setDepth(depth + 0.5),
           );
         }
+        if (frame === DEPARTURE.gate) this.gates.push(image);
         return image;
       }),
     ];
@@ -769,15 +788,21 @@ export class WorldScene extends Phaser.Scene {
   private hourOf(clock: { readonly hour: number }): number {
     const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
     if (fixedHour !== undefined) return fixedHour;
-    if (this.evening) return PARTY.hours[this.step === 'call' ? 'call' : 'party'];
+    const evening = this.evening();
+    if (evening !== null) return evening.hour;
     return this.isStoryNight() ? NIGHT_HOUR : clock.hour;
   }
 
   /** The zone's track at this hour; the year's last evening has its own, indoors too. */
   private musicNow(): TrackId {
-    // Not back to the party's once the door has ended the year.
-    if (this.evening) return PARTY.music[this.step === 'party' ? 'party' : 'call'];
+    const evening = this.evening();
+    if (evening !== null) return evening.music;
     return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
+  }
+
+  /** The evening of the step, if it has its own hour and music (data/story.ts). */
+  private evening(): EveningDef | null {
+    return this.step === null ? null : (EVENINGS[this.step] ?? null);
   }
 
   /** The story's nights: outdoors, by lantern, whatever the clock says (docs/story.md). */
@@ -1129,14 +1154,20 @@ export class WorldScene extends Phaser.Scene {
     const area = this.storyPlaces.get(GARDEN.area);
     if (area === undefined) return;
     const { bonds, team } = progressOf(this);
-    const out = bonds.filter((_, i) => !team.includes(i)).slice(-GARDEN.shown);
+    const leaving = DEPARTURE.steps.some((step) => step === this.step);
+    const out = bonds
+      .filter((_, i) => !team.includes(i))
+      .slice(-(leaving ? DEPARTURE.own : GARDEN.shown))
+      .map(({ species, method }) => ({ species, method, own: true }));
     const tiles = Array.from({ length: area.width * area.height }, (_, i) => ({
       x: area.x + (i % area.width),
       y: area.y + Math.floor(i / area.width),
     }));
     // The students' own rest there too, from year 2 on.
-    const school = progressOf(this).year > 1 ? GARDEN.school : [];
-    for (const { species, method } of [...out, ...school].slice(0, GARDEN.shown)) {
+    const students = leaving ? DEPARTURE.file : progressOf(this).year > 1 ? GARDEN.school : [];
+    const school = students.map((s) => ({ ...s, own: false }));
+    const shown = leaving ? out.length + school.length : GARDEN.shown;
+    for (const { species, method, own } of [...out, ...school].slice(0, shown)) {
       const free = tiles.filter(this.gardenFree);
       const tile = free[Math.floor(Math.random() * free.length)];
       if (tile === undefined) return;
@@ -1145,12 +1176,15 @@ export class WorldScene extends Phaser.Scene {
       const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
       this.light(sprite);
       this.shine(sprite, species);
-      this.residents.push({ sprite, tile, method });
+      this.residents.push({ sprite, sheet: SPECIES[species].sheet, tile, method, own });
     }
   }
 
   /** Each creature of the garden takes a step: towards the player, or away (GAME_DESIGN.md §5.4). */
   private stirGarden(): void {
+    // Nothing moves any more: they are about to leave.
+    if (this.hold === 'talking' && this.step !== null && DEPARTURE.steps.at(-1) === this.step)
+      return;
     const area = this.storyPlaces.get(GARDEN.area);
     const inside = area !== undefined && inArea(area, this.mover.tile);
     const uneasy = this.step !== null && UNEASY_STEPS.has(this.step);
@@ -1419,12 +1453,133 @@ export class WorldScene extends Phaser.Scene {
       if (scene.veil === true) await this.veilMoon();
       if (scene.enters !== undefined) await this.walkIn(scene.enters);
       await this.converse(scene);
-      this.live(scene.beat);
+      if (scene.departure === true) await this.departure();
+      // A scene that ends on black keeps its beat there.
+      if (!isSkip(scene.skip)) this.live(scene.beat);
       if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
       if (scene.then !== undefined) await this.say({ id: scene.then });
+      if (isSkip(scene.skip)) await this.timeSkip(scene.skip, scene.beat);
     } finally {
       this.release('talking');
     }
+  }
+
+  /**
+   * The harvest moon (docs/year-2.md): the creatures of the garden turn their
+   * backs to it, the gate opens from the inside and they leave in file, west.
+   * Sensei Hoshi stops the most. The player's own never leave.
+   */
+  private async departure(): Promise<void> {
+    const D = DEPARTURE;
+    const stage = this.ceremonyStage();
+    const camera = this.cameras.main;
+    const pan = ({ x, y }: TilePoint, ms: number): void => {
+      camera.pan((x + 0.5) * TILE, (y + 0.5) * TILE, ms, 'Sine.easeInOut');
+    };
+    camera.stopFollow();
+    pan(D.looks.garden, 900);
+    await this.wait(1000);
+    for (const { sprite } of this.residents) sprite.setFrame(SHEET_COLUMN.left);
+    await this.wait(600);
+    await this.say({ id: 'y2TurnBack' });
+
+    const students = this.residents.filter((r) => !r.own);
+    this.residents = this.residents.filter((r) => r.own);
+    for (const { sprite, method } of students) if (method === 'bind') this.dropOfuda(sprite);
+    await this.wait(900);
+    playSfx(this, 'door');
+    for (const gate of this.gates) gate.setFrame('gardenGateOpen');
+    await this.say({ id: 'y2GateOpens' });
+
+    const { x, y } = D.way;
+    const inside = y + 3;
+    const file = students
+      .map(({ sprite, sheet, tile }) => ({ actor: { sprite, sheet }, tile }))
+      .sort((a, b) => gapTo(a.tile, x, inside) - gapTo(b.tile, x, inside));
+    /** Out of the garden, then along the road to there. */
+    const way = (from: TilePoint, to: number): TilePoint[] => [
+      { x, y: from.y },
+      { x, y },
+      { x: to, y },
+    ];
+    const setOff = async (i: number): Promise<void> => this.wait(i * D.everyMs);
+    const past = file.slice(0, D.passing).map(async ({ actor, tile }, i) => {
+      await setOff(i);
+      await stage.walk(actor, way(tile, D.line - 1), D.speed);
+      // Nobody waits for them any more.
+      void stage.walk(actor, [{ x: D.out, y }], D.speed);
+    });
+    const held = file.slice(D.passing).map(async ({ actor, tile }, i) => {
+      await setOff(D.passing + 1 + i);
+      await stage.walk(actor, way(tile, D.line + 1 + (i + 1) * D.gap), D.speed);
+    });
+    pan(D.looks.road, 2600);
+    // Mio's own, out of her sleeve or from behind her, is the last to get through.
+    const mio = this.standing('mio');
+    const hers = this.standing('mioHayute');
+    if (mio !== null) {
+      const from = hers?.tile ?? mio.tile;
+      const actor = hers ?? stage.addActor('hayute', from);
+      if (hers === null) mio.sprite.setTexture('mio', mio.sprite.frame.name);
+      else this.dropOfuda(hers.sprite);
+      past.push(
+        setOff(D.passing).then(async () => {
+          await stage.walk(
+            actor,
+            [
+              { x: from.x, y },
+              { x: D.line - 1, y },
+            ],
+            D.speed,
+          );
+          void stage.walk(actor, [{ x: D.out, y }], D.speed);
+        }),
+      );
+    }
+    // Ren goes after them, and nobody sees him go.
+    const ren = this.standing('rival');
+    await Promise.all(past);
+    if (ren !== null) void stage.walk(ren, [{ x: D.out, y: y - 1 }], 4);
+
+    const hoshi = this.standing('sensei');
+    if (hoshi !== null) {
+      await stage.walk(hoshi, [{ x: D.line, y }], 5);
+      hoshi.sprite.setFrame(SHEET_COLUMN.right);
+      const first = file[D.passing]?.actor.sprite;
+      if (first !== undefined) {
+        playSfx(this, 'bound');
+        await this.castAt({ method: 'bind', landed: true, held: true }, hoshi.sprite, first);
+      }
+    }
+    await Promise.all(held);
+    await this.say({ id: 'y2SenseiStops' });
+    await this.say({ id: 'y2KikuThanks' });
+    const tamed = progressOf(this).has('y2MioTame');
+    await this.say({ id: tamed ? 'y2MioSleeveEmpty' : 'y2MioPaperFell' });
+  }
+
+  /** Someone of the zone, as the stage walks them. */
+  private standing(name: string): (Actor & { readonly tile: TilePoint }) | null {
+    const npc = this.npcs.find((n) => n.name === name);
+    const sprite = npc === undefined ? undefined : this.npcSprites.get(npc);
+    if (npc === undefined || sprite === undefined) return null;
+    return { sprite, sheet: npc.sheet, tile: npc.tile };
+  }
+
+  /** The ofuda of a bound creature comes off by itself, and falls. */
+  private dropOfuda({ x, y, depth }: Phaser.GameObjects.Sprite): void {
+    const paper = this.add.graphics({ x: x - 3, y: y - 10 }).setDepth(depth + 0.5);
+    paper.fillStyle(WASHI_COLORS.ink, 1).fillRect(-1, -1, 8, 12);
+    paper.fillStyle(WASHI_COLORS.paper, 1).fillRect(0, 0, 6, 10);
+    paper.fillStyle(ACCENTS.firstYear, 1).fillRect(2, 2, 2, 5);
+    this.tweens.add({ targets: paper, x: x + 5, duration: 260, yoyo: true, repeat: 1 });
+    this.tweens.add({
+      targets: paper,
+      y: y + 10,
+      duration: 900,
+      ease: 'Sine.easeIn',
+      onComplete: () => paper.setDepth(0.4),
+    });
   }
 
   /** The moon veils itself: the lanterns falter, and stay low. */

@@ -62,6 +62,10 @@ export const PROPS = {
   fieldHut: { foot: ['###', '###'] },
   /** Shuts the way to the fields: bamboo across the path, seen from its end. */
   fieldGate: { foot: ['#', '#', '#'], open: true },
+  /** Shuts the walled garden, between the ends of its wall. */
+  gardenGate: { foot: TWO },
+  /** Dumplings and susuki, for the harvest moon. */
+  moonStand: { foot: TWO },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },
@@ -101,5 +105,5 @@ export const PROPS = {
 
 export type PropKey = keyof typeof PROPS;
 
-/** What the sky lays on the ground: the scene places it, never a plan. */
-export type SkyKey = 'fieldMoon0' | 'fieldMoon1';
+/** What the scene places itself, never a plan: what the sky lays on the ground, a gate that opens. */
+export type SkyKey = 'fieldMoon0' | 'fieldMoon1' | 'gardenGateOpen';

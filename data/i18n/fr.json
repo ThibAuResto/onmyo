@@ -647,6 +647,109 @@
     "y2SenseiBound": {
       "1": "La petite Mio a tracé un très beau Fuin. Pour un début, c'est rare.",
       "2": "On voit qu'elle a demandé à la bonne personne."
+    },
+    "y2BedEve": {
+      "1": "Demain, on ramassera les susuki. Après-demain, on roulera les dango. Tu fermes les yeux."
+    },
+    "y2FeastUme": {
+      "1": "Tiens, trois dango. Deux pour toi, un pour la lune.",
+      "2": "Le sien, on le laisse sur l'autel. Elle ne vient jamais le chercher, mais elle regarde."
+    },
+    "y2FeastNao": {
+      "1": "Il y en avait quinze sur l'autel. J'ai compté. Maintenant il y en a quatorze.",
+      "2": "Ce n'est pas moi. Enfin, pas celui-là."
+    },
+    "y2FeastMio": {
+      "1": "Chez moi aussi, on regarde la lune. Mais on la voyait moins grosse.",
+      "2": "Il est nerveux, ce soir. Tu le sens, toi aussi ?"
+    },
+    "y2FeastYuki": {
+      "1": "Écoute Sora. C'est toujours la même histoire : le Fondateur, seul, et la première pierre.",
+      "2": "Seul. Avec une pierre de cette taille."
+    },
+    "y2FeastSora": {
+      "1": "« Et le Fondateur vint seul, une nuit de moisson, et posa la première pierre. »",
+      "2": "Le conseil lit ce rouleau chaque automne. Au mot près."
+    },
+    "y2FeastKiku": {
+      "1": "Elles n'ont rien mangé, au jardin. Aucune.",
+      "2": "Profite de la soirée. J'irai les voir après."
+    },
+    "y2FeastSensei": {
+      "1": "Une belle lune, n'est-ce pas ? On en voit trois comme celle-ci dans une vie.",
+      "2": "Goûte les dango avant Nao. C'est un conseil de professeur."
+    },
+    "y2FeastRen": {
+      "1": "…",
+      "2": "Tu entends ? Non. Laisse tomber."
+    },
+    "y2FeastTomo": {
+      "1": "J'ai fermé le jardin. Avec tout ce bruit, elles seraient capables de se sauver.",
+      "2": "Je plaisante. Enfin, je crois."
+    },
+    "y2Hush": {
+      "1": "Au jardin, plus un bruit. Même les grillons se taisent."
+    },
+    "y2TurnBack": {
+      "1": "Elles se sont toutes levées. Elles tournent le dos à la lune, et regardent l'ouest."
+    },
+    "y2GateOpens": {
+      "1": "La barre du portail glisse. De l'intérieur."
+    },
+    "y2SenseiStops": {
+      "1": "Là. Doucement. C'est fini."
+    },
+    "y2KikuThanks": {
+      "1": "D'un seul trait… Merci, Hoshi. Sans vous, il n'en restait pas une."
+    },
+    "y2MioSleeveEmpty": {
+      "1": "Ma manche… Elle est vide. Il dormait, il y a une minute !"
+    },
+    "y2MioPaperFell": {
+      "1": "Son ofuda est tombé tout seul. Il est parti avec les autres. Il ne s'est même pas retourné."
+    },
+    "y2Thief": {
+      "1": "Le portail était barré ! Quelqu'un l'a ouvert. Quelqu'un les a appelées !",
+      "2": "Il y a un voleur de créatures sur l'île."
+    },
+    "y2TomoCounts": {
+      "1": "Personne n'entre. Ordre du conseil. Et moi, je n'ai pas fermé l'œil.",
+      "2": "Les tiennes sont là. J'ai compté trois fois. Ton shiki aussi regarde la porte.",
+      "3": "Une dizaine manque, chez les autres. Je n'ai rien entendu. Trente ans que je garde ce jardin."
+    },
+    "y2TomoShut": {
+      "1": "Fermé, jusqu'à nouvel ordre. Si tu veux voir les tiennes, je te les amène au portail."
+    },
+    "y2MioLostTamed": {
+      "1": "J'ai laissé ma manche ouverte toute la nuit. Au cas où.",
+      "2": "Il n'aurait pas fait ça. Pas sans une raison."
+    },
+    "y2MioLostBound": {
+      "1": "J'ai gardé son ofuda. Le trait n'est même pas effacé.",
+      "2": "Tu crois qu'il avait peur de moi ?"
+    },
+    "y2SenseiAfterTamed": {
+      "1": "Pauvre petite Mio. On s'attache, et puis un soir la manche est vide.",
+      "2": "Dors sans crainte. Les professeurs cherchent."
+    },
+    "y2SenseiAfterBound": {
+      "1": "Le trait était trop jeune. On n'apprend pas Fuin en une semaine.",
+      "2": "Dors sans crainte. Les professeurs cherchent."
+    },
+    "y2RenAfter": {
+      "1": "Un voleur. Ils ont trouvé ça tout seuls ?",
+      "2": "J'ai à faire."
+    },
+    "y2NaoAfter": {
+      "1": "Un voleur qui prend dix créatures sans qu'une seule crie. Tu trouves ça normal, toi ?"
+    },
+    "y2YukiAfter": {
+      "1": "La barre était à l'intérieur. J'ai regardé deux fois.",
+      "2": "Un voleur, ça ouvre du dehors."
+    },
+    "y2SoraAfter": {
+      "1": "Le conseil interroge tout le monde. Même Tomo. Surtout Tomo.",
+      "2": "Tu n'as rien vu ? Réfléchis bien."
     }
   },
   "ceremony": {
@@ -972,7 +1075,9 @@
       "dawn": "Au matin",
       "month": "Un mois passe",
       "secondMoon": "La lune est pleine, de nouveau",
-      "evening": "Le soir de la fête"
+      "evening": "Le soir de la fête",
+      "week": "Une semaine passe",
+      "harvestMoon": "La lune de la moisson"
     }
   },
   "objective": {
@@ -998,7 +1103,11 @@
     "y2Lesson": "Va au cours de Kiku, au jardin clos.",
     "y2Reveal": "Lance Arawa dans le jardin clos.",
     "y2Catch": "Capture une créature des rizières, à l'ouest.",
-    "y2Advice": "Rejoins Mio dans les rizières."
+    "y2Advice": "Rejoins Mio dans les rizières.",
+    "y2Eve": "Repose-toi : la fête de la lune approche.",
+    "y2Feast": "Profite de la fête de la lune.",
+    "y2Departure": "Que se passe-t-il au jardin ?",
+    "y2Morning": "Va voir Tomo, au portail du jardin."
   },
   "team": {
     "title": "Le jardin clos",
