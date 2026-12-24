@@ -3,6 +3,9 @@
  * and file picker: the one place the save touches the DOM.
  */
 
+/** How long an exported file stays readable for the browser to write it (ms). */
+const REVOKE_MS = 60_000;
+
 /** Hands the player a text file to keep. */
 export function downloadText(fileName: string, text: string): void {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -10,8 +13,8 @@ export function downloadText(fileName: string, text: string): void {
   link.href = url;
   link.download = fileName;
   link.click();
-  // Next task: the download has started by then.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  // Safari reads it well after the click: freed too soon, no file is written.
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_MS);
 }
 
 /** After the page gets focus back, how long a chosen file has to show up (ms). */
@@ -37,7 +40,8 @@ export function pickTextFile(): Promise<string | null> {
       window.removeEventListener('focus', onFocus);
       resolve(text);
     };
-    window.addEventListener('focus', onFocus);
+    // Only where nothing else tells of a cancel: a slow file would pass for one.
+    if (!('oncancel' in input)) window.addEventListener('focus', onFocus);
     input.addEventListener('cancel', () => settle(null));
     input.addEventListener('change', () => {
       const file = input.files?.[0];

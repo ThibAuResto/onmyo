@@ -3,7 +3,7 @@ import { START } from '../../data/maps/zones';
 import type { Avatar } from '../../data/player';
 import { Progress } from '../progress/installProgress';
 import { onBattleEnd, onZoneChange } from '../scenes/gameEvents';
-import { MemoryStore } from '../core/save/SaveStore';
+import { MemoryStore, type SaveStore } from '../core/save/SaveStore';
 import { Saves, SlotLockedError, type Slot, type SlotLock } from '../core/save/Saves';
 import { parseGameSave, snapshotGame, type GamePlace, type GameSave } from './gameSave';
 import { IndexedDbStore } from './IndexedDbStore';
@@ -206,14 +206,18 @@ const OPEN_TIMEOUT_MS = 3000;
  */
 export async function openSaves(
   timeoutMs = OPEN_TIMEOUT_MS,
+  openStore: () => Promise<SaveStore> = () => IndexedDbStore.open(),
 ): Promise<{ saves: GameSaves; volatile: boolean }> {
+  const waiting = new AbortController();
   try {
     const saves = await withTimeout(
-      IndexedDbStore.open().then((store) => Saves.open(store, parseGameSave)),
+      openStore().then((store) => Saves.open(store, parseGameSave, waiting.signal)),
       timeoutMs,
     );
     return { saves, volatile: false };
   } catch (error) {
+    // Too late now: it must not take the slot from the tab that plays it.
+    waiting.abort();
     console.warn('IndexedDB unavailable, saves will not survive a reload:', error);
     return { saves: await Saves.open(new MemoryStore(), parseGameSave), volatile: true };
   }

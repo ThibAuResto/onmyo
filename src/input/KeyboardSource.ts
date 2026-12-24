@@ -46,6 +46,9 @@ export class KeyboardSource implements InputSource {
 
   private readonly onKeyUp = (event: Event): void => {
     const key = event as KeyboardEvent;
+    // macOS sends no keyup for a key let go while Cmd is held: let go of all of
+    // them with Cmd. One still held sends repeats, which press it again.
+    if (key.key === 'Meta') this.sink?.releaseAll(PREFIX, key.timeStamp);
     const action = this.mapping.get(key.code);
     if (!action || !this.sink) return;
     key.preventDefault();
