@@ -1,0 +1,56 @@
+import Phaser from 'phaser';
+import { createGameConfig } from './config';
+import { isDebug } from './core/debug';
+import { watchPixelRatio } from './core/pixelRatio';
+import { canvasSize, type Size } from './core/scale';
+import { installI18n } from './i18n/installI18n';
+import { installInput } from './input/installInput';
+import { installFrameLimiter } from './perf/installFrameLimiter';
+import { installDayClock } from './lighting/installDayClock';
+import { installSfx } from './audio/playSfx';
+import { installPreferences } from './preferences/installPreferences';
+import { installProgress, Progress } from './progress/installProgress';
+import { installSave, openSaves } from './save/installSave';
+import { DEBUG_SCENE, DebugScene } from './scenes/DebugScene';
+
+/** The window in device pixels: the canvas draws every one of them (ADR 0005). */
+const currentCanvas = (): Size =>
+  canvasSize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+const cssZoom = (): number => 1 / window.devicePixelRatio;
+
+// The saved game is read before the world starts, so it starts where the player left.
+const { saves, volatile } = await openSaves();
+const progress = saves.loaded === null ? new Progress() : Progress.restore(saves.loaded);
+
+const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
+// Before the loop starts: it binds its fps-limited step then.
+installFrameLimiter(game);
+installInput(game);
+installPreferences(game);
+// After the preferences, which keep the language chosen.
+installI18n(game);
+installDayClock(game);
+installSfx(game);
+installProgress(game, progress);
+// Hurt wild creatures heal with play time, in every zone (#115), at any frame rate.
+game.events.on(Phaser.Core.Events.PRE_STEP, (_time: number, delta: number) => {
+  progress.wilds.update(delta / 1000);
+});
+installSave(game, saves, progress, { volatile });
+// Added last, so drawn over every other scene.
+if (isDebug(window.location.search)) game.scene.add(DEBUG_SCENE, DebugScene, true);
+
+// Scenes refit their cameras on the Scale Manager's RESIZE event (src/scenes/screen.ts).
+const refit = (): void => {
+  const { width, height } = currentCanvas();
+  const zoom = cssZoom();
+  if (zoom !== game.scale.zoom) game.scale.setZoom(zoom);
+  if (width !== game.scale.width || height !== game.scale.height) game.scale.resize(width, height);
+};
+window.addEventListener('resize', refit);
+// A move to a screen at another scale may change the ratio with no resize.
+watchPixelRatio(
+  (query) => window.matchMedia(query),
+  () => window.devicePixelRatio,
+  refit,
+);

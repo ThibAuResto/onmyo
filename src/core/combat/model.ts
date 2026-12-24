@@ -1,0 +1,140 @@
+/**
+ * The combat domain: what the data in `data/combat/` describes.
+ * Ids (types, attacks, species) are plain strings here; the data narrows them.
+ */
+
+/** Press once while a cursor sweeps a bar: success if close enough to the target. */
+export interface TapGesture {
+  readonly kind: 'tap';
+  /** How long the cursor takes to sweep the bar. No press by then is a miss. */
+  readonly durationMs: number;
+  /** When the cursor is on the target. */
+  readonly targetMs: number;
+  /** How far from the target a press still counts, either way. */
+  readonly toleranceMs: number;
+}
+
+/** Hold, then let go: success if the hold lasted between `minMs` and `maxMs`. */
+export interface HoldGesture {
+  readonly kind: 'hold';
+  readonly minMs: number;
+  readonly maxMs: number;
+  /** No hold started by then is a miss. */
+  readonly timeoutMs: number;
+  /** Length of the bar drawn under the hold; set when the gesture is rolled. */
+  readonly barMs?: number;
+}
+
+export type GestureDef = TapGesture | HoldGesture;
+
+/** How much a gesture changes each time it is played (#116): shares, either way. */
+export interface GestureVariance {
+  /** Where the zone sits: moves up to this share of the bar, earlier or later. */
+  readonly position: number;
+  /** How fast the bar runs: up to this share faster or slower. */
+  readonly speed: number;
+}
+
+export interface AttackDef {
+  /** Text key of its name. */
+  readonly name: string;
+  readonly type: string;
+  readonly power: number;
+  readonly gesture: GestureDef;
+  /** None: the gesture plays the same each time. */
+  readonly variance?: GestureVariance;
+}
+
+export interface SpeciesDef {
+  /** Invented, the same in every language: not a text key. */
+  readonly name: string;
+  readonly type: string;
+  /** Texture key of its character sheet. */
+  readonly sheet: string;
+  readonly hp: number;
+  readonly attack: number;
+  readonly defense: number;
+  /** Attack ids, in menu order. */
+  readonly attacks: readonly string[];
+  /** How fast its gestures run, the parry against it included: 1 (the default) is normal. */
+  readonly tempo?: number;
+}
+
+/** Danger rank (GAME_DESIGN.md §3.2): in year N, the player may approach rank N or less. */
+export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/**
+ * Where a species comes from (GLOSSARY.md). A house species gives its young as
+ * shiki and is never wild, so it has no rank; a wild one always has a rank.
+ */
+export type Origin = { readonly kind: 'house' } | { readonly kind: 'wild'; readonly rank: Rank };
+
+/** Each type, and the types it is strong against. Any pair not listed is neutral. */
+export type TypeChart = Readonly<Record<string, readonly string[]>>;
+
+/** Tuning shared by every fight. */
+export interface CombatRules {
+  /** Damage factor of an amplified attack. */
+  readonly amplify: number;
+  /** Damage factor of a parried attack. */
+  readonly parry: number;
+  /** Damage factor on a strong / weak type match. */
+  readonly strong: number;
+  readonly weak: number;
+  /** Random spread: damage loses up to this share. */
+  readonly spread: number;
+  /** The timing the defender must hit to parry. */
+  readonly parryGesture: TapGesture;
+  /** A hold's bar runs this many times its longest hold. */
+  readonly holdBarSpan: number;
+}
+
+/** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
+export type CaptureMethod = 'tame' | 'bind';
+
+/** What a capture leaves behind, by method. */
+export interface CaptureOutcome {
+  /** Added to the hidden morale gauge: above 0 towards light, below towards darkness. */
+  readonly morale: number;
+  /** 1 obeys always; lower may disobey (later). */
+  readonly loyalty: number;
+  /** May turn to the Darkness type (later). */
+  readonly mayTurnDark: boolean;
+}
+
+/** Tuning of both capture methods. */
+export interface CaptureRules {
+  /** Taming: earn trust turn after turn, up to `goal`. */
+  readonly tame: {
+    readonly goal: number;
+    /** Trust per cast. */
+    readonly gain: number;
+    /** Trust per cast while the creature keeps more than `healthyShare` of its HP. */
+    readonly healthyGain: number;
+    readonly healthyShare: number;
+    /** A landed gesture multiplies the trust a cast earns (#58). */
+    readonly gestureFactor: number;
+  };
+  /**
+   * Binding: holds at once, but only on a creature down to `maxHpShare` of its
+   * HP, or to `gestureHpShare` when the gesture landed (#58).
+   */
+  readonly bind: { readonly maxHpShare: number; readonly gestureHpShare: number };
+  readonly outcome: Readonly<Record<CaptureMethod, CaptureOutcome>>;
+}
+
+/**
+ * Tuning of a story encounter (docs/story.md): the same two spells, with no
+ * capture. Taming fills a calm gauge up to `tame.goal`, and the creature leaves;
+ * binding holds only under `bind`'s HP share, and pushes it back.
+ */
+export type StoryRules = Pick<CaptureRules, 'tame' | 'bind'>;
+
+/** How a story encounter ended: soothed by taming, or repelled by binding. */
+export type StoryEnding = 'soothed' | 'repelled';
+
+/** A captured creature and how it was won. */
+export interface Bond extends CaptureOutcome {
+  readonly species: string;
+  readonly method: CaptureMethod;
+}

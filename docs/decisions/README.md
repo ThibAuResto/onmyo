@@ -19,3 +19,15 @@ Modèle :
 | N° | Décision |
 |---|---|
 | [0001](0001-work-tracking-on-github.md) | Suivi du travail dans GitHub, pas dans Notion |
+| [0002](0002-phaser-version-and-tooling.md) | Phaser 4, bun, TS 6, Vitest, ESLint, Prettier ; base 320×180 en zoom entier (affichage remplacé par 0005) |
+| [0003](0003-hosting-cloudflare-pages.md) | Hébergement Cloudflare Pages (une URL par environnement), déployé par GitHub Actions |
+| [0004](0004-i18n-i18next.md) | Traductions avec i18next, derrière un `Translator` à nous |
+| [0005](0005-native-canvas-world-and-ui-zoom.md) | Canvas natif : le monde et l'interface ont chacun leur zoom (remplace la base 320×180 de 0002 ; police remplacée par 0009) |
+| [0006](0006-own-frame-limiter.md) | Notre limiteur de fps (`FrameLimiter`) à la place de celui de Phaser |
+| [0007](0007-sfx-jsfxr-runtime.md) | Bruitages synthétisés dans le navigateur avec jsfxr, joués comme dans megastructure |
+| [0008](0008-ci-security.md) | Sécurité de la CI : Dependabot et Trivy (dépôt privé, sans SARIF ni CodeQL) |
+| [0009](0009-ui-drawn-in-phaser.md) | Interface dessinée dans Phaser (Text, Graphics), polices en sous-ensemble woff2 ; à l'essai, repli HTML/CSS |
+| [0010](0010-grid-32.md) | Grille de 32 px, base 640×360 ; anciens assets agrandis ×2, zoom du monde par demi-pas en attendant l'art final |
+| [0011](0011-art-drawn-in-code.md) | Tout l'art est dessiné en code, depuis des descriptions et la palette : ni graphiste, ni pack |
+| [0012](0012-zones-drawn-in-one-piece.md) | Une zone = un fond dessiné d’un seul tenant depuis un plan, et des objets triés en profondeur ; Tiled garde les points et les zones |
+| [0013](0013-sfx-materials.md) | Bruitages fabriqués en code à partir de matières, sans jsfxr |

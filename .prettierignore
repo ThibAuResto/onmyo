@@ -1,0 +1,9 @@
+dist
+node_modules
+coverage
+bun.lock
+# Docs are written by hand; Prettier would reflow French prose and tables.
+*.md
+.claude
+.github
+data/maps/scenery.json

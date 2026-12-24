@@ -1,0 +1,43 @@
+/**
+ * Creatures drawn in code (src/core/art/creatures.ts, #220):
+ * - writes each one's sheet to public/assets/gen/creatures/<id>.png;
+ * - writes each one as it stands in battle, front and back, to fighters/ (#234);
+ * - writes the guardians of the shrine, to guardians/, and their portraits.
+ * scripts/gen-creatures.test.ts fails if a committed file is out of date.
+ *
+ * Usage: bun run creatures:gen
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import type { Bitmap } from '../src/core/art/pixels';
+import { creatureSheet, DRAWN } from '../src/core/art/creatures';
+import {
+  FIGHTER_IDS,
+  fighterSheet,
+  guardianPortrait,
+  GUARDIANS,
+  guardianSheet,
+} from '../src/core/art/fighters';
+import { encodePng } from './png';
+
+const OUT = 'public/assets/gen';
+
+/** Every file written, by path. */
+export function drawnFiles(): Record<string, Bitmap> {
+  return {
+    ...Object.fromEntries(DRAWN.map((id) => [`${OUT}/creatures/${id}.png`, creatureSheet(id)])),
+    ...Object.fromEntries(FIGHTER_IDS.map((id) => [`${OUT}/fighters/${id}.png`, fighterSheet(id)])),
+    ...Object.fromEntries(GUARDIANS.map((id) => [`${OUT}/guardians/${id}.png`, guardianSheet(id)])),
+    ...Object.fromEntries(
+      GUARDIANS.map((id) => [`${OUT}/portraits/${id}.png`, guardianPortrait(id)]),
+    ),
+  };
+}
+
+if (import.meta.main) {
+  for (const [path, image] of Object.entries(drawnFiles())) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, encodePng(image));
+    console.log(path);
+  }
+}

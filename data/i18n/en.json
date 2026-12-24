@@ -1,0 +1,681 @@
+{
+  "npc": {
+    "sensei": {
+      "name": "Sensei Hoshi"
+    },
+    "priest": {
+      "name": "Shrine priest"
+    },
+    "guardian": {
+      "ardemont": "Guardian of Ardemont",
+      "sagemer": "Guardian of Sagemer",
+      "sylvegarde": "Guardian of Sylvegarde"
+    },
+    "rival": {
+      "name": "Ren"
+    },
+    "caretaker": {
+      "name": "School caretaker"
+    },
+    "nao": {
+      "name": "Nao"
+    },
+    "ume": {
+      "name": "Ume, from the kitchens"
+    },
+    "sora": {
+      "name": "Sora"
+    },
+    "kiku": {
+      "name": "Professor Kiku"
+    },
+    "yuki": {
+      "name": "Yuki"
+    },
+    "keeper": {
+      "name": "Tomo, in the garden"
+    }
+  },
+  "dialogue": {
+    "sensei": {
+      "1": "Ah, there you are at last. Welcome to the island, {{player}}.",
+      "2": "Your shiki already follows you everywhere. A good sign: it trusts you.",
+      "3": "Take care of it, and it will take care of you. Off you go!"
+    },
+    "priestWelcome": {
+      "1": "Welcome to the school shrine, young ones. The moon is rising: it is time.",
+      "2": "This path leads to the three guardians. Follow it to the end."
+    },
+    "priest": {
+      "1": "The path leads to the guardians. Go on."
+    },
+    "priestLater": {
+      "1": "The guardians keep watch elsewhere tonight. Come back whenever you like."
+    },
+    "priestAdvice": {
+      "1": "The paper advises, the step decides.",
+      "2": "Walk to the guardian of your choice."
+    },
+    "actLanterns": {
+      "1": "A gust sweeps under the torii. The lanterns along the path go out one by one.",
+      "2": "What do you do?"
+    },
+    "actLanternsAfter": {
+      "1": "The wind dies down. The path shines again under the moon."
+    },
+    "actSpirit": {
+      "1": "On the stairs, a frightened little spirit trembles and blocks the steps.",
+      "2": "It is not dangerous at all. What do you do?"
+    },
+    "actSpiritAfter": {
+      "1": "The little spirit slips between the lanterns and vanishes into the night."
+    },
+    "actStudent": {
+      "1": "At the last gate, another new student stands frozen.",
+      "2": "They dare not take another step. What do you do?"
+    },
+    "actStudentAfter": {
+      "1": "The student takes a deep breath and walks through the gate."
+    },
+    "spirit": {
+      "1": "The little spirit trembles on its step."
+    },
+    "student": {
+      "1": "The student stares at the gate without moving."
+    },
+    "guardianSilent": {
+      "1": "The guardian watches you without a word."
+    },
+    "joinArdemont": {
+      "1": "The guardian of Ardemont lowers its head toward you, and waits."
+    },
+    "joinSagemer": {
+      "1": "The guardian of Sagemer lowers its head toward you, and waits."
+    },
+    "joinSylvegarde": {
+      "1": "The guardian of Sylvegarde lowers its head toward you, and waits."
+    },
+    "handoverArdemont": {
+      "1": "The guardian steps forward. Aobi comes out from behind it and takes its place at your side."
+    },
+    "handoverSagemer": {
+      "1": "The guardian steps forward. Kawaro comes out from behind it and takes its place at your side."
+    },
+    "handoverSylvegarde": {
+      "1": "The guardian steps forward. Takoro comes out from behind it and takes its place at your side."
+    },
+    "rivalChallenge": {
+      "1": "You're getting better fast. Too fast for my taste.",
+      "2": "Before you go any further, let's see which of us holds up best."
+    },
+    "rivalDeclined": {
+      "1": "Suit yourself. I'll be here. Get your shiki ready."
+    },
+    "rivalWon": {
+      "1": "... Well fought. You and your shiki are in step.",
+      "2": "Next time, it's mine."
+    },
+    "rivalLost": {
+      "1": "Come back when your shiki is ready. I'll wait here."
+    },
+    "rivalDone": {
+      "1": "The next duel is mine. Train well."
+    },
+    "firstLesson": {
+      "1": "Good: time for your first lesson.",
+      "2": "A sorcerer never takes a creature by force of hand. They write a spell on an ofuda with a brush, then cast it.",
+      "3": "Nagomi, the soothing: the creature comes to trust you, bit by bit. It is slow, but it stays loyal.",
+      "4": "Fuin, the seal: wear it down to a third of its strength, and you bind it in a single stroke.",
+      "5": "Remember Fuin well. It is the safe tool: a bound creature never gets away."
+    },
+    "firstLessonAfter": {
+      "1": "The island's creatures are restless these days. A strong seal beats a fragile trust.",
+      "2": "Go and practise on the creatures nearby. Your shiki fights, and you cast."
+    },
+    "firstLessonDone": {
+      "1": "Keep practising. And remember: Fuin is the safe tool."
+    },
+    "examReady": {
+      "1": "You took the lessons, caught the creatures of the island, and calm is back at the shrine. Time for the end-of-year exam.",
+      "2": "I set a creature loose, and you tame it or bind it. Once you pass, the year is over. Ready?"
+    },
+    "examDeclined": {
+      "1": "Take your time. I'll be here."
+    },
+    "examFailed": {
+      "1": "Not quite yet. Catch your breath, and come back whenever you like."
+    },
+    "examPassed": {
+      "1": "Well done, {{player}}! She has worked hard enough for today, I'll take her back.",
+      "2": "You passed. Tonight, it's the end-of-year party!"
+    },
+    "examDone": {
+      "1": "You passed your exam. Enjoy the holidays!"
+    },
+    "yearOneParty": {
+      "1": "At nightfall, the whole school gathers under the lanterns.",
+      "2": "Ren raises his cup to you. Laughter rises towards the full moon."
+    },
+    "summerBreak": {
+      "1": "It's the summer holidays! The school is closed.",
+      "2": "Come back later: year 2 is on its way."
+    },
+    "climaxMeet": {
+      "1": "The full moon lights the shrine. Between the lanterns, a huge shadow waits.",
+      "2": "Kuromoya, a lost yokai. Its rank is far above yours: nobody could capture it.",
+      "3": "Your shiki growls. It must be soothed, or sent back under the seal. Will you face it?"
+    },
+    "climaxDeclined": {
+      "1": "The shadow does not move. It will wait under the moon."
+    },
+    "climaxLost": {
+      "1": "Your shiki falls back, worn out. Kuromoya stays there, under the moon. Come back when you are ready."
+    },
+    "climaxSoothed": {
+      "1": "Kuromoya's cry dies away. It looks at you for a long time, then walks off into the night.",
+      "2": "Calm comes back. On the flagstones, only its tracks are left."
+    },
+    "climaxRepelled": {
+      "1": "The seal snaps shut. Kuromoya howls, then sinks under the ground, sent back by force.",
+      "2": "Silence falls again. On the flagstones, only its tracks are left."
+    },
+    "dormitory": {
+      "1": "Futons are put away in the morning, and lights go out at ten.",
+      "2": "And no shiki under the blankets! The last one set them on fire."
+    },
+    "nao": {
+      "1": "{{player}}, right? We share the room! I'm Nao.",
+      "2": "Have you seen Ren? Already training by the road. Doesn't he ever sleep?"
+    },
+    "ume": {
+      "1": "Here, have a bowl of rice. Nobody learns on an empty stomach.",
+      "2": "Does your shiki want some too? Mine likes grilled fish better."
+    },
+    "sora": {
+      "1": "See that door at the back? Forbidden until rank 7.",
+      "2": "They say you can hear it breathe on full moon nights. I don't believe it. Well, hardly."
+    },
+    "kiku": {
+      "1": "Look at the nature circle. Water puts out fire, fire burns the forest, the forest drinks water.",
+      "2": "Rock stops water and crushes the forest, but fire cracks it and wind wears it down.",
+      "3": "And wind? It blows fire out. Water and the forest stand up to it."
+    },
+    "yuki": {
+      "1": "I mixed up Tame and Bind on the board again…",
+      "2": "Taming is earning its trust. Binding is safer. Well, that's what Sensei Hoshi says."
+    },
+    "rivalEarly": {
+      "1": "Sensei Hoshi's lesson first, then the woods. In that order.",
+      "2": "I was born on this island. Believe me, the creatures are strange this year."
+    },
+    "rivalGate": {
+      "1": "Three places to search: the west, the rocks to the east, the clearing to the south.",
+      "2": "Keep your lantern high. And if something moves, don't play the hero."
+    },
+    "yukiGate": {
+      "1": "I'll stay outside the dormitory and watch for the teachers.",
+      "2": "The creatures are afraid. But afraid of what?"
+    },
+    "gathering": {
+      "1": "There you are. Nao's still asleep? Never mind, we'll manage.",
+      "2": "Listen to them. All crying out at once. I've never heard that before.",
+      "3": "Something came through the woods, to the south. Search there. I'll head up to the shrine."
+    },
+    "rivalNight": {
+      "1": "The tracks go up to the shrine. I'm going, and I'm going alone.",
+      "2": "It's my island. I don't want to have to protect you. You want through? Beat me."
+    },
+    "rivalNightDeclined": {
+      "1": "Then leave it to me. I'm not moving from here."
+    },
+    "rivalNightWon": {
+      "1": "... All right, {{player}}. I was wrong. We go together.",
+      "2": "Too late. The moon is setting, and the tracks are fading. It will be back at the next full moon."
+    },
+    "rivalNightLost": {
+      "1": "See? You're not ready yet. But you didn't back down.",
+      "2": "Anyway, the moon is setting. The tracks are fading. It will be back at the next full moon."
+    },
+    "rivalShrine": {
+      "1": "I was waiting for you. Two of us stand a chance.",
+      "2": "But it's your shiki it's looking at. Go on. I've got your back."
+    },
+    "rivalTraces": {
+      "1": "It's over... Look at the ground. It left something behind."
+    },
+    "senseiNight": {
+      "1": "Still up? The teachers are taking care of everything. Go back to bed.",
+      "2": "And if a creature comes close, don't hesitate: Fuin. It's the safe tool."
+    },
+    "naoWakes": {
+      "1": "Wake up! Do you hear that? All the creatures are howling out there!",
+      "2": "It's the full moon... Ren has already gone to the woods, with Yuki.",
+      "3": "Take my lantern. I'll guard the room. Someone has to guard it."
+    },
+    "naoNight": {
+      "1": "The room is well guarded. I'm not scared at all."
+    },
+    "naoBetween": {
+      "1": "Ren talks about nothing but the next full moon.",
+      "2": "Get some rest when you're ready. I'll wake you if anything happens."
+    },
+    "naoWakesAgain": {
+      "1": "Up! The moon is full, and there's not a sound. Nothing at all.",
+      "2": "It's worse than the howling. Your shiki has been staring at the shrine for an hour."
+    },
+    "naoSecondNight": {
+      "1": "Be careful up there. And bring back my lantern."
+    },
+    "naoAfter": {
+      "1": "The whole school is talking about it! Well, whispering. Hoshi said not to talk about it."
+    },
+    "caretakerNight": {
+      "1": "Nobody goes out at night. Those are the rules.",
+      "2": "... I didn't see a thing. Come back in one piece."
+    },
+    "soraNight": {
+      "1": "Shh! Put your hand on the door. It's warm.",
+      "2": "I take back what I said. I believe it."
+    },
+    "soraAfter": {
+      "1": "The door is cold again. Everyone acts as if nothing happened."
+    },
+    "yukiBetween": {
+      "1": "I searched the library. A beast that cries at night and wears a black cloud...",
+      "2": "They call it a lost yokai. The book says it never comes down this far. Never."
+    },
+    "bed": {
+      "1": "Your futon. Now is not the time to sleep."
+    },
+    "bedFirstMoon": {
+      "1": "It has been a long day. You lie down, and your shiki curls up at your feet."
+    },
+    "bedSecondMoon": {
+      "1": "The days go by, between lessons and the woods. You fall asleep counting the nights."
+    },
+    "door": {
+      "1": "A door sealed with old ofuda. A sign says: \"Forbidden until rank 7\"."
+    },
+    "doorNight": {
+      "1": "The sealed door. One of the ofuda has come loose at a corner.",
+      "2": "Your shiki takes a step back. The wood is warm under your hand."
+    },
+    "clueOfuda": {
+      "1": "A torn ofuda, stuck under a root. The ink burned from the inside.",
+      "2": "This isn't a student's paper. It is very old."
+    },
+    "clueTracks": {
+      "1": "Huge prints, like a tiger's.",
+      "2": "They stop all at once, in the middle of the grass. As if the beast had turned to mist."
+    },
+    "clueStones": {
+      "1": "Stones standing in a half circle. The Iwabe built a wall tonight.",
+      "2": "It doesn't guard against the woods. It faces the academy."
+    },
+    "cluesDone": {
+      "1": "Your shiki raises its head and stares north-east, towards the shrine.",
+      "2": "That is where the tracks lead."
+    },
+    "fragment": {
+      "1": "Among the traces, a scrap of parchment. The writing is older than the school.",
+      "2": "\"... let no one open it. What lies beneath does not sleep.\"",
+      "3": "\"We promised it to the moon, and the moon does not forget.\"",
+      "4": "The rest is torn away. You slip it into your sleeve."
+    },
+    "landed": {
+      "1": "The boat docks. The air smells of salt and cedar.",
+      "2": "Before you, the island of Tsukikage. Up there, a school where you learn to speak to creatures."
+    },
+    "renMeets": {
+      "1": "Just off the boat? You look seasick.",
+      "2": "I'm Ren. One day I'll be the guardian of my house. Remember the name.",
+      "3": "The ceremony starts at nightfall. Follow the lanterns to the shrine. And don't get lost."
+    },
+    "yearOneCall": {
+      "1": "Suddenly, a veil crosses the moon. The lanterns flicker.",
+      "2": "Your shiki freezes. Beneath the sealed door, something is calling it."
+    },
+    "keeper": {
+      "1": "Welcome to the walled garden. Your creatures rest here when they are not walking with you.",
+      "2": "Who comes with you, and who stays?"
+    }
+  },
+  "ceremony": {
+    "place": "Shrine",
+    "paperName": "Omikuji",
+    "answer": {
+      "lanterns": {
+        "ardemont": "Light them again at once, wind or not",
+        "sagemer": "Find where the wind comes from, wait for a lull",
+        "sylvegarde": "Shield the ones still lit with your body"
+      },
+      "spirit": {
+        "ardemont": "Step slowly toward it, to show there is nothing to fear",
+        "sagemer": "Sit on a step and wait for it to show what it wants",
+        "sylvegarde": "Pick it up and set it down somewhere safe"
+      },
+      "student": {
+        "ardemont": "Go through first, to show them it is safe",
+        "sagemer": "Ask them what frightens them",
+        "sylvegarde": "Stay beside them until they are ready"
+      }
+    },
+    "verse": {
+      "lanterns": {
+        "ardemont": "You lit again the lantern the wind had blown out.",
+        "sagemer": "You listened to the wind before you answered it.",
+        "sylvegarde": "You kept safe the flame that still held."
+      },
+      "spirit": {
+        "ardemont": "You walked toward what was trembling.",
+        "sagemer": "You waited for the little spirit to show what it wanted.",
+        "sylvegarde": "You carried the little spirit to safety."
+      },
+      "student": {
+        "ardemont": "You went through the gate first, for someone else.",
+        "sagemer": "You asked before you stepped forward.",
+        "sylvegarde": "You did not leave alone the one who was afraid."
+      }
+    },
+    "paper": {
+      "ardemont": "The paper bears one name: Ardemont.",
+      "sagemer": "The paper bears one name: Sagemer.",
+      "sylvegarde": "The paper bears one name: Sylvegarde.",
+      "shared": "Shared path. Your steps took every road: now choose your own."
+    },
+    "join": {
+      "ardemont": "Join Ardemont",
+      "sagemer": "Join Sagemer",
+      "sylvegarde": "Join Sylvegarde"
+    },
+    "notYet": "Not yet"
+  },
+  "type": {
+    "fire": "Fire",
+    "water": "Water",
+    "forest": "Forest",
+    "wind": "Wind",
+    "rock": "Rock",
+    "spirit": "Spirit",
+    "light": "Light",
+    "darkness": "Darkness"
+  },
+  "attack": {
+    "wispDance": "Wisp Dance",
+    "cinderLeap": "Cinder Leap",
+    "waterJet": "Water Jet",
+    "flashFlood": "Flash Flood",
+    "bambooLash": "Bamboo Lash",
+    "rootGrip": "Root Grip",
+    "galeDash": "Gale Dash",
+    "rockShove": "Rock Shove",
+    "nightCry": "Night Cry",
+    "blackCloud": "Black Cloud"
+  },
+  "spell": {
+    "tame": "Tame",
+    "bind": "Bind"
+  },
+  "capture": {
+    "casts": "You cast {{spell}}: {{incantation}}!",
+    "trust": "{{name}} trusts you a little more.",
+    "tamed": "{{name}} trusts you and joins your team!",
+    "resists": "The binding breaks: {{name}} still has too much strength.",
+    "bound": "The binding holds. {{name}} follows you, reluctantly.",
+    "forbidden": "School rules forbid it: {{name}} is rank {{rank}}, and you are only in year {{year}}.",
+    "trustLabel": "Trust",
+    "calm": "{{name}} calms down a little.",
+    "soothed": "{{name}} is soothed. It leaves of its own accord.",
+    "repelled": "{{name}} is sent back under the seal.",
+    "calmLabel": "Calm"
+  },
+  "battle": {
+    "appears": "A wild {{name}} appears!",
+    "choose": "What will {{name}} do?",
+    "hp": "HP {{hp}}/{{max}}",
+    "gesture": {
+      "tap": "Press {{key}} when the cursor is in the zone!",
+      "hold": "Hold {{key}}, then release in the zone!"
+    },
+    "parry": "{{name}} attacks! Parry with {{key}} when the cursor is in the zone!",
+    "tip": {
+      "menu": "Your move. {{move}}: pick an attack. {{key}}: use it.",
+      "tap": "A cursor crosses the bar. Press {{key}} while it is in the zone for a stronger gesture. Miss, and it still goes off.",
+      "hold": "This gesture is held. Keep {{key}} down, then let go while the cursor is in the zone.",
+      "parry": "Its turn! Press {{key}} in the zone to parry: you only take half the damage."
+    },
+    "uses": "{{name}} uses {{attack}}!",
+    "amplified": "Amplified!",
+    "strengthened": "Strengthened!",
+    "missed": "Gesture missed.",
+    "parried": "Parried!",
+    "strong": "A telling blow!",
+    "weak": "A glancing blow.",
+    "damage": "{{name}} loses {{damage}} HP.",
+    "fled": "{{name}} flees into the brush!",
+    "lost": "{{name}} is down. You retreat...",
+    "matchup": {
+      "strong": "{{attack}}: strong against {{name}}.",
+      "weak": "{{attack}}: weak against {{name}}."
+    },
+    "gestureTag": {
+      "tap": "Tap",
+      "hold": "Hold"
+    },
+    "spells": "Spells",
+    "team": {
+      "title": "Team",
+      "switchTo": "Switch",
+      "choose": "Who takes {{name}}'s place?",
+      "chooseDown": "Who do you send in?",
+      "switch": "{{back}}, come back! Go, {{name}}!",
+      "sendIn": "Go, {{name}}!",
+      "down": "{{name}} is down.",
+      "out": "Fighting",
+      "nobody": "Nobody else can fight.",
+      "alreadyOut": "{{name}} is already fighting.",
+      "ko": "Down"
+    },
+    "duel": {
+      "sends": "{{rival}} sends {{name}} forward.",
+      "down": "{{name}} is down.",
+      "won": "{{name}} is down. You beat {{rival}}!"
+    },
+    "exam": {
+      "sends": "{{examiner}} sets a {{name}} loose. Tame it or bind it!",
+      "passed": "Passed! {{examiner}} takes {{name}} back."
+    },
+    "climax": {
+      "appears": "{{name}} looms under the full moon!",
+      "holds": "{{name}} staggers, but holds on. Only a spell will end this."
+    },
+    "joinsTeam": "{{name}} joins your team.",
+    "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden."
+  },
+  "save": {
+    "title": "Save: slot {{n}}",
+    "slot": "Slot {{n}}",
+    "empty": "empty",
+    "damaged": "unreadable",
+    "newer": "newer game",
+    "creatures_one": "{{count}} creature",
+    "creatures_other": "{{count}} creatures",
+    "settings": "Settings",
+    "export": "Export",
+    "import": "Import",
+    "erase": "Delete",
+    "close": "Close",
+    "exported": "File exported.",
+    "invalid": "Unreadable file: nothing changed.",
+    "invalidNewer": "File from a newer game: nothing changed.",
+    "failed": "Saving failed.",
+    "failing": "The last save failed.",
+    "volatile": "Saving is blocked: lost on reload.",
+    "lockedDamaged": "Unreadable slot: nothing is saved.",
+    "lockedNewer": "Game from a newer version: nothing is saved.",
+    "eraseFailed": "Deleting failed.",
+    "here": "You are already playing this slot.",
+    "importConfirm": "Replace this game? Confirm again.",
+    "eraseHint": "Deletes slot {{n}}.",
+    "eraseEmpty": "Slot {{n}} is already empty.",
+    "erased": "Slot {{n}} deleted.",
+    "undo": "Undo ({{seconds}})",
+    "restored": "Slot {{n}} is back.",
+    "undoFailed": "Could not undo: try again.",
+    "leaveConfirm": "This game is not saved. Leave it?",
+    "detail": "{{name}}: {{creatures}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "textSize": "Text size",
+    "size": {
+      "normal": "Normal",
+      "large": "Large",
+      "huge": "Very large",
+      "full": "Already largest"
+    },
+    "music": "Music",
+    "muted": "Off",
+    "volume": "{{percent}}%",
+    "close": "Close",
+    "locale": {
+      "fr": "Français",
+      "en": "English"
+    }
+  },
+  "duel": {
+    "accept": "I accept.",
+    "decline": "Not now."
+  },
+  "lesson": {
+    "answer": {
+      "understood": "Understood, sensei.",
+      "unwilling": "And if it is unwilling?"
+    },
+    "learnedTitle": "New spells",
+    "learned": {
+      "tame": "You can cast Tame: Nagomi.",
+      "bind": "You can cast Bind: Fuin."
+    }
+  },
+  "exam": {
+    "accept": "I'm ready.",
+    "decline": "Not now.",
+    "notReady": "Not so fast. Before the exam, you still have to:",
+    "missing": {
+      "lesson": {
+        "captureYear1": "take my lesson on capture."
+      },
+      "species": {
+        "hayute": "catch a Hayute.",
+        "iwabe": "catch an Iwabe."
+      },
+      "climax": {
+        "year1": "deal with what still prowls the shrine at night."
+      }
+    },
+    "party": "End-of-year party",
+    "interlude": {
+      "year1": {
+        "end": "End of year 1",
+        "passing": "A year goes by..."
+      }
+    }
+  },
+  "climax": {
+    "place": "Shrine, full moon",
+    "accept": "I will face it.",
+    "decline": "Not now."
+  },
+  "key": {
+    "arrows": "Arrows",
+    "Space": "Space",
+    "Enter": "Enter",
+    "Escape": "Esc",
+    "Tab": "Tab"
+  },
+  "prompt": {
+    "talk": "Talk",
+    "fight": "Fight",
+    "walk": "Walk",
+    "menu": "Menu",
+    "look": "Look",
+    "sleep": "Sleep"
+  },
+  "story": {
+    "place": {
+      "gate": "Edge of the woods",
+      "woods": "Woods, full moon",
+      "shrine": "Shrine",
+      "door": "Sealed door",
+      "bed": "Dormitory",
+      "port": "Port of Tsukikage"
+    },
+    "skip": {
+      "night": "That night...",
+      "firstMoon": "The first full moon",
+      "dawn": "In the morning",
+      "month": "A month goes by",
+      "secondMoon": "The moon is full, once more"
+    }
+  },
+  "objective": {
+    "ceremony": "Follow the path to the guardians.",
+    "lesson": "Go to Sensei Hoshi's lesson, outside.",
+    "firstCapture": "Capture a wild creature. The woods are to the south.",
+    "firstMoon": "Go back to the dormitory and sleep.",
+    "investigate": "Look for clues in the woods, to the south ({{found}}/{{total}}).",
+    "rival": "Follow the tracks to the shrine, to the north-east.",
+    "secondMoon": "Get your team ready, then sleep in the dormitory until the full moon.",
+    "climax": "Go to the shrine, under the full moon.",
+    "fragment": "Look at the yokai's traces.",
+    "species": "Before the exam, still to capture: {{names}}.",
+    "exam": "Take Sensei Hoshi's exam.",
+    "arrival": "Walk off the pier."
+  },
+  "team": {
+    "title": "The walled garden",
+    "team": "Your team",
+    "garden": "In the garden ({{count}})",
+    "empty": "Nobody for now.",
+    "help": "Confirm: send it to the other side. Cancel: leave.",
+    "joins": "Good company: it comes with you.",
+    "leaves": "It stays in the garden, in Tomo's care.",
+    "full": "Your team is full: leave someone in the garden first.",
+    "shikiStays": "Your shiki never leaves you.",
+    "how": {
+      "shiki": "Your shiki",
+      "tame": "Tamed",
+      "bind": "Bound"
+    }
+  },
+  "title": {
+    "name": "The Seal of Tsukikage",
+    "begin": "New game",
+    "continue": "Continue",
+    "settings": "Settings",
+    "saved": "{{name}}, year {{year}}"
+  },
+  "avatar": {
+    "title": "Before you board",
+    "name": "Name",
+    "look": "Look",
+    "outfit": "Outfit",
+    "begin": "Leave for the island",
+    "help": "Up, down: choose. Left, right: change.",
+    "helpName": "Confirm: write the letter. Cancel: erase.",
+    "erase": "Erase",
+    "done": "Done",
+    "looks": {
+      "short": "Short hair",
+      "long": "Long hair",
+      "curly": "Curly hair"
+    },
+    "outfits": {
+      "sea": "Sea blue",
+      "moss": "Moss green",
+      "gold": "Moon gold"
+    }
+  }
+}

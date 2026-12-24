@@ -1,0 +1,11 @@
+{
+  "confirm": ["Space", "Enter", "KeyZ"],
+  "cancel": ["Escape", "KeyX", "Backspace"],
+  "up": ["ArrowUp", "KeyW"],
+  "down": ["ArrowDown", "KeyS"],
+  "left": ["ArrowLeft", "KeyA"],
+  "right": ["ArrowRight", "KeyD"],
+  "menu": ["Tab", "KeyM"],
+  "debugTime": ["KeyT"],
+  "debugFps": ["KeyF"]
+}

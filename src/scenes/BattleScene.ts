@@ -1,0 +1,1563 @@
+import Phaser from 'phaser';
+import { fighterArt } from '../../data/characters';
+import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
+import { CLIMAXES, type ClimaxId } from '../../data/climax';
+import { DUELS, type DuelId } from '../../data/duels';
+import { EXAMS, type ExamId } from '../../data/exams';
+import { keepsBond } from '../core/story/exam';
+import { HOUSE_TYPES, shikiOf } from '../../data/houses';
+import { duelTeam } from '../core/ceremony/ceremony';
+import {
+  ATTACKS,
+  COMBAT_RULES,
+  SPECIES,
+  TEAM_SIZE,
+  type SpeciesId,
+} from '../../data/combat/creatures';
+import { teamOf } from '../core/combat/team';
+import { WILD_RULES } from '../../data/combat/wild';
+import type { ZoneKey } from '../../data/maps/zones';
+import { keepAfterFight } from '../core/world/wildState';
+import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
+import {
+  ACCENTS,
+  BATTLE_BAND,
+  BATTLE_CARD,
+  battleBandStyle,
+  battleCardStyle,
+  WASHI_COLORS,
+  type BadgeStyle,
+  type BattleBandStyle,
+} from '../../data/ui/washi';
+import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
+import {
+  castLines,
+  holdsLine,
+  storyCastLines,
+  forbiddenLine,
+  hitLines,
+  joinLines,
+  matchupLine,
+  type Line,
+} from '../core/combat/battleMessages';
+import { matchupOf, type Matchup } from '../core/combat/damage';
+import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
+import { GestureRun } from '../core/combat/GestureRun';
+import type { AttackDef, CaptureMethod, Rank, StoryEnding } from '../core/combat/model';
+import type { ActionReader } from '../core/input/actions';
+import type { Translator } from '../core/i18n/Translator';
+import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
+import { gridMoves } from '../core/menu/gridMoves';
+import type { ScreenLayout } from '../core/scale';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
+import { accentOf, type Accent } from '../core/ui/accent';
+import {
+  ATTACK_COLUMNS,
+  ATTACK_SLOTS,
+  attackCell,
+  menuColumnSizes,
+  spellCell,
+  trustBoxes,
+} from '../core/ui/battleMenu';
+import {
+  badgeWidth,
+  battleLayout,
+  slideBand,
+  type BattleLayout,
+  type CardLayout,
+  type TextArea,
+} from '../core/ui/battleLayout';
+import type { UiRect } from '../core/ui/dialogueBand';
+import { textsOf } from '../i18n/installI18n';
+import { tipBefore, type TipMoment } from '../core/help/tips';
+import { actionsOf, controlNameOf } from '../input/installInput';
+import { preferencesOf } from '../preferences/installPreferences';
+import { progressOf } from '../progress/installProgress';
+import { emitBattleEnd } from './gameEvents';
+import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
+import { NIGHT_STEPS } from '../../data/story';
+import { dayClockOf } from '../lighting/installDayClock';
+import { stepOf } from '../story/storyNow';
+import { playSfx } from '../audio/playSfx';
+import { SFX_RULES } from '../../data/audio/sfx';
+import { WORLD_SCENE } from './keys';
+import { showText } from './pixelText';
+import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
+import {
+  centred,
+  cssColor,
+  dottedFrame,
+  dottedLine,
+  drawChosen,
+  drawCursor,
+  drawOfudaColumn,
+  drawPageArrow,
+  drawPaper,
+  frame,
+  INK,
+  preloadWashi,
+  washiText,
+} from './washi';
+
+export const BATTLE_SCENE = 'Battle';
+
+/**
+ * A wild creature of the map, as the fight needs it (#115): who it is, the HP
+ * it kept from an earlier fight, where it hides now, and where it will flee.
+ */
+export interface WildFoe {
+  readonly species: SpeciesId;
+  readonly zone: ZoneKey;
+  /** Its name in the map's `wilds` layer. */
+  readonly name: string;
+  /** Its HP now, with fractions; full HP when unhurt. */
+  readonly hp: number;
+  /** Its hideout now, or null at its usual place. */
+  readonly hideout: string | null;
+  /** Where it goes if it flees at 0 HP: a hideout, or null for its usual place. */
+  readonly fleeTo: string | null;
+}
+
+/**
+ * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
+ * a duel of the data (data/duels.ts), whose team the scene puts together, or
+ * a year's exam (data/exams.ts): the examiner's creature, to tame or bind,
+ * or a year's climax (data/climax.ts): its creature, to soothe or repel.
+ */
+export type BattleStart =
+  | { readonly kind: 'wild'; readonly wild: WildFoe }
+  | { readonly kind: 'duel'; readonly duel: DuelId }
+  | { readonly kind: 'exam'; readonly exam: ExamId }
+  | { readonly kind: 'climax'; readonly climax: ClimaxId };
+
+/**
+ * What the world gets back on `RESUME` once the fight is over. A wild creature
+ * is never beaten: at 0 HP it flees (GAME_DESIGN.md §6).
+ */
+export interface BattleEnd {
+  readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | StoryEnding;
+}
+
+/** The room a creature takes, in world px. A larger one rises over it, from the same ground. */
+const CREATURE_SIZE = 96;
+/** The two frames of a fighter's drawing: facing us, and its back to us. */
+const FRAME_FRONT = 0;
+const FRAME_BACK = 1;
+/** Fade in from black when the fight opens, and out to black when it ends, in ms. */
+const FADE_MS = 250;
+/** How long a finished gesture stays on screen, showing how it went. */
+const LINGER_MS = 450;
+/** The red trail of an HP bar drains at this pace, once the hit has landed. */
+const HP_PER_SECOND = 30;
+/** A bound creature darkens as it gives in. */
+const BOUND_TINT = 0x5a4a7a;
+
+/** Under each creature, in world pixels. */
+const SHADOW_SIZE = { w: 112, h: 24 };
+/** Text colours. */
+const STONE = cssColor(WASHI_COLORS.stone);
+
+/** The type badge each capture spell stands for: its alignment (GAME_DESIGN.md §6). */
+const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
+
+/** One row of the column right of the grid: a capture spell, or calling another of the team. */
+type SideItem = { kind: 'spell'; method: CaptureMethod } | { kind: 'switch' };
+
+/** One item of the menu: an attack in the grid, or an item of the side column. */
+type MenuEntry =
+  | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
+  | { kind: 'spell'; method: CaptureMethod; cell: GridCell }
+  | { kind: 'switch'; cell: GridCell };
+
+type Stage =
+  | { kind: 'message'; lines: readonly Line[]; next: () => void }
+  | { kind: 'menu' }
+  /**
+   * Picking who comes out (#159), in the grid: by choice, at the cost of the
+   * turn, or `forced` once the creature out is down, with no way back.
+   */
+  | { kind: 'team'; forced: boolean; cursor: number }
+  | { kind: 'attack'; run: GestureRun; lingerMs: number }
+  | { kind: 'cast'; method: CaptureMethod; run: GestureRun; lingerMs: number }
+  | { kind: 'parry'; run: GestureRun; lingerMs: number };
+
+/** A stage that plays a gesture on the timing bar. */
+type GestureStage = Extract<Stage, { run: GestureRun }>;
+
+/** A type badge's texts: its kanji, in Shippori Mincho, and its name. */
+interface BadgeTexts {
+  kanji: Phaser.GameObjects.Text;
+  name: Phaser.GameObjects.Text;
+}
+
+interface CardTexts {
+  name: Phaser.GameObjects.Text;
+  badge: BadgeTexts;
+  /** The HP of the creature out, or the wild creature's trust count. */
+  numbers: Phaser.GameObjects.Text;
+  /** « Confiance », on the wild creature's card. */
+  label: Phaser.GameObjects.Text;
+}
+
+interface CellTexts {
+  name: Phaser.GameObjects.Text;
+  badge: BadgeTexts;
+  tag: Phaser.GameObjects.Text;
+}
+
+const arenaKey = (id: ArenaId): string => `arena-${id}`;
+
+/**
+ * The player's team against a wild creature or a duel's team (GAME_DESIGN.md §7),
+ * drawn in washi (§9.1, layout A of #134). The rules live in the pure
+ * `Battle`; this scene shows it, and times each gesture on the key events'
+ * clock. The world is paused underneath and resumed with the outcome.
+ */
+export class BattleScene extends Phaser.Scene {
+  private actions!: ActionReader;
+  private texts!: Translator;
+  private battle!: Battle;
+  private start!: BattleStart;
+  /** Who stands across, in fighting order: the wild creature, or the duel's team. */
+  private foes: SpeciesId[] = [];
+  /** The capture spells the menu offers: none in a duel. */
+  private methods: readonly CaptureMethod[] = METHODS;
+  /** The player's team: the shiki, the young of their house's guardian, then the bonds. */
+  private teamIds: SpeciesId[] = [];
+  /** The column right of the grid: the spells, then calling another of the team. */
+  private side: readonly SideItem[] = [];
+  private accent!: Accent;
+  private stage: Stage = { kind: 'menu' };
+  private cursor = 0;
+  /**
+   * True while the fight fades in or out: input is ignored, so the confirm
+   * that started the fight does not also act in it, nor one pressed while it ends.
+   */
+  private fading = true;
+  /** This frame's time: a rAF timestamp, on the same clock as the key events (#55). */
+  private now = 0;
+  /** The band's height right now, sliding between its message and menu heights. */
+  private bandHeight: number = BATTLE_BAND.messageHeight;
+  /** The band's style for this screen: compact at the largest text size (#137). */
+  private band: BattleBandStyle = BATTLE_BAND;
+  /** A confirm pressed while the band slid to a menu: it acts once the menu shows (#164). */
+  private earlyConfirm = false;
+  /** HP the red trails show, catching up with the real HP. */
+  private shownHp = { player: 0, foe: 0 };
+  /** The climax's creature already said it holds on at 1 HP: said once per fight. */
+  private heldOn = false;
+
+  private screen!: ScreenLayout;
+  private layout!: BattleLayout;
+  /** Where each creature stands, in world pixels: the middle of its sprite. */
+  private homes = { foe: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
+
+  private arena!: Phaser.GameObjects.Image;
+  private shadows!: Phaser.GameObjects.Graphics;
+  private arenaId: ArenaId = 'day';
+  private paper!: Phaser.GameObjects.Graphics;
+  private foeSprite!: Phaser.GameObjects.Sprite;
+  /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
+  private readonly shakes = new Map<
+    Phaser.GameObjects.Sprite,
+    { tween: Phaser.Tweens.Tween; rest: number }
+  >();
+  private playerSprite!: Phaser.GameObjects.Sprite;
+  private foeCard!: CardTexts;
+  private playerCard!: CardTexts;
+  /** One text per line of the band's message: the line pitch is ours, not the font's. */
+  private rows: Phaser.GameObjects.Text[] = [];
+  /** The message as last wrapped, to wrap it again only when it changes. */
+  private wrapped = { text: '', width: 0 };
+  private cells: CellTexts[] = [];
+  private spellsTitle!: Phaser.GameObjects.Text;
+  private spellNames: Phaser.GameObjects.Text[] = [];
+  /** Every interface text, made sharp again on each resize. */
+  private uiTexts: Phaser.GameObjects.Text[] = [];
+  /** The attacks of the creature out, then the side column, in menu order. */
+  private entries: readonly MenuEntry[] = [];
+
+  constructor() {
+    super(BATTLE_SCENE);
+  }
+
+  init(data: BattleStart): void {
+    this.shakes.clear();
+    this.heldOn = false;
+    const progress = progressOf(this.game);
+    const { house, shiki } = progress;
+    // Fights only happen after the ceremony, which hands the shiki over.
+    if (house === null || shiki === null) {
+      throw new Error('A fight needs a shiki: no house joined yet');
+    }
+    this.start = data;
+    this.teamIds = teamOf(shiki, progress.teamBonds, TEAM_SIZE);
+    this.foes =
+      data.kind === 'wild'
+        ? [data.wild.species]
+        : data.kind === 'exam'
+          ? [EXAMS[data.exam].creature]
+          : data.kind === 'climax'
+            ? [CLIMAXES[data.climax].species]
+            : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+    // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
+    this.methods = data.kind === 'duel' ? [] : METHODS.filter((m) => progress.knows(m));
+    this.side = [
+      ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
+      ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
+    ];
+    const step = stepOf(progress);
+    const night = step !== null && NIGHT_STEPS.has(step);
+    this.arenaId = arenaOf(data.kind, night, dayClockOf(this).hour);
+    this.fading = true;
+    this.earlyConfirm = false;
+    this.cursor = 0;
+    this.band = battleBandStyle(layoutOf(this).ui);
+    this.bandHeight = this.band.messageHeight;
+    this.rows = [];
+    this.cells = [];
+    this.spellNames = [];
+    this.uiTexts = [];
+    this.wrapped = { text: '', width: 0 };
+  }
+
+  preload(): void {
+    preloadWashi(this);
+    const place = arenaKey(this.arenaId);
+    if (!this.textures.exists(place)) this.load.image(place, ARENA_FILES[this.arenaId]);
+    for (const id of [...this.teamIds, ...this.foes]) {
+      const { key, url, size } = fighterArt(SPECIES[id].sheet);
+      if (!this.textures.exists(key)) {
+        this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
+      }
+    }
+  }
+
+  create(): void {
+    this.actions = actionsOf(this);
+    this.texts = textsOf(this);
+    this.accent = accentOf(progressOf(this.game).year);
+    const { start } = this;
+    // The exam's creature is fought like a wild one, at full HP: it may be tamed or bound.
+    const wild =
+      start.kind === 'wild'
+        ? start.wild
+        : start.kind === 'exam'
+          ? { species: EXAMS[start.exam].creature, hp: SPECIES[EXAMS[start.exam].creature].hp }
+          : null;
+    // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
+    const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
+    this.battle = new Battle({
+      team: this.teamIds.map((id) => SPECIES[id]),
+      opponent:
+        wild !== null
+          ? {
+              kind: 'wild',
+              species: SPECIES[wild.species],
+              id: wild.species,
+              rank: rankOf(wild.species),
+              // A creature heals with fractions: the fight counts whole HP.
+              hp: Math.max(1, Math.floor(wild.hp)),
+            }
+          : climax !== null
+            ? {
+                kind: 'story',
+                species: SPECIES[climax.species],
+                id: climax.species,
+                rules: climax.rules,
+              }
+            : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
+      attacks: ATTACKS,
+      chart: TYPE_CHART,
+      rules: COMBAT_RULES,
+      capture: CAPTURE_RULES,
+      year: progressOf(this.game).year,
+      random: Math.random,
+    });
+    this.shownHp = { player: this.battle.player.hp, foe: this.battle.foe.hp };
+
+    // The arena, in world pixels, under the world camera; placed by `place`.
+    this.arena = this.add
+      .image(0, 0, arenaKey(this.arenaId))
+      .setOrigin(0, ARENA_ART.horizon / ARENA_ART.height);
+    this.shadows = this.add.graphics();
+    this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
+    this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
+    const arena: Phaser.GameObjects.GameObject[] = [
+      this.arena,
+      this.shadows,
+      this.foeSprite,
+      this.playerSprite,
+    ];
+
+    // The rest, in interface pixels, under the interface camera.
+    this.paper = this.add.graphics();
+    this.foeCard = this.cardTexts(false);
+    this.playerCard = this.cardTexts(true);
+    this.buildEntries();
+    const { attack, badge, gestureTag, spells } = BATTLE_BAND;
+    this.cells = Array.from({ length: ATTACK_SLOTS }, () => ({
+      name: this.text(attack.font, attack.size),
+      badge: this.badgeTexts(badge),
+      tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
+    }));
+    this.spellsTitle = this.text(spells.title.font, spells.title.size).setColor(STONE);
+    this.spellNames = this.side.map(() => this.text(spells.row.font, spells.row.size));
+    this.rows = Array.from({ length: this.band.messageLines }, () =>
+      this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
+    );
+
+    const world = this.cameras.main;
+    const ui = this.cameras.add();
+    const panel = this.children.list.filter((object) => !arena.includes(object));
+    world.ignore(panel);
+    ui.ignore(arena);
+    onScreenResize(this, (layout) => {
+      this.screen = layout;
+      fitWorldCamera(world, layout);
+      // World pixel (0, 0) at the frame's top-left corner, like the interface.
+      world.setOrigin(0, 0).setScroll(0, 0);
+      fitUiCamera(ui, layout);
+      for (const text of this.uiTexts) text.setResolution(layout.uiZoom);
+      this.place();
+    });
+
+    const foeName = this.battle.foe.species.name;
+    this.stage = {
+      kind: 'message',
+      lines: [
+        start.kind === 'wild'
+          ? (t) => t.t('battle.appears', { name: foeName })
+          : start.kind === 'exam'
+            ? (t) =>
+                t.t('battle.exam.sends', {
+                  examiner: t.t(EXAMS[start.exam].examiner),
+                  name: foeName,
+                })
+            : start.kind === 'climax'
+              ? (t) => t.t('battle.climax.appears', { name: foeName })
+              : this.sendsLine(start.duel, foeName),
+      ],
+      next: () => this.toMenu(),
+    };
+    this.draw();
+
+    world.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => (this.fading = false));
+    for (const camera of this.cameras.cameras) camera.fadeIn(FADE_MS);
+  }
+
+  /**
+   * Lays the screen out for the current interface: the band, the cards, and
+   * the creatures around them, converted to world pixels for the arena.
+   */
+  private place(): void {
+    const { ui } = this.screen;
+    const perWorld = ui.width / BASE.width;
+    const band = battleBandStyle(ui);
+    if (band !== this.band) {
+      this.band = band;
+      this.bandHeight = this.bandTarget();
+    }
+    this.relayout();
+    const { wild, player, lunge, groundTop } = this.layout;
+    const home = (at: { x: number; feet: number }): { x: number; y: number } => ({
+      x: snapToArt(at.x / perWorld),
+      y: snapToArt(at.feet / perWorld - CREATURE_SIZE / 2),
+    });
+    this.homes = { foe: home(wild), player: home(player), lunge: home(lunge) };
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
+    this.playerSprite.setPosition(this.homes.player.x, this.homes.player.y);
+
+    this.arena.setY(snapToArt(groundTop / perWorld));
+    const g = this.shadows.clear().fillStyle(0x121018, 0.35);
+    for (const at of [this.homes.foe, this.homes.player]) {
+      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, SHADOW_SIZE.w, SHADOW_SIZE.h);
+    }
+    this.wrapped = { text: '', width: 0 };
+  }
+
+  /** Lays the interface out for the screen and the band's current height. */
+  private relayout(): void {
+    const { ui } = this.screen;
+    this.layout = battleLayout(ui, {
+      trust: this.battle.trust > 0,
+      creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
+      // Picking who comes out, the grid takes the whole width.
+      spells: this.stage.kind === 'team' ? 0 : this.side.length,
+      bandHeight: this.bandHeight,
+    });
+  }
+
+  override update(time: number, delta: number): void {
+    this.now = time;
+    if (!this.fading) this.step(delta);
+    this.offerTip();
+    this.drainHp(delta);
+    this.slideBand(delta);
+    this.draw();
+  }
+
+  /** Before the first menu, gesture of a kind or parry, a message says how it works (#50). */
+  private offerTip(): void {
+    const { stage } = this;
+    if (stage.kind === 'message' || stage.kind === 'team') return;
+    const moment: TipMoment =
+      stage.kind === 'attack' || stage.kind === 'cast'
+        ? { kind: 'gesture', gesture: stage.run.def.kind }
+        : { kind: stage.kind };
+    const preferences = preferencesOf(this);
+    const { tipsRead } = preferences.values;
+    const tip = tipBefore(moment, tipsRead);
+    if (tip === null) return;
+    preferences.set({ tipsRead: [...tipsRead, tip] });
+    this.stage = {
+      kind: 'message',
+      lines: [
+        (t) =>
+          t.t(`battle.tip.${tip}`, {
+            key: controlNameOf(this, t, 'confirm'),
+            move: controlNameOf(this, t, 'move'),
+          }),
+      ],
+      next: () => {
+        // The gesture's clock starts now that its bar shows.
+        if ('run' in stage) stage.run = this.freshRun(stage.run);
+        this.stage = stage;
+      },
+    };
+  }
+
+  /** The same gesture, its clock starting now. */
+  private freshRun(run: GestureRun): GestureRun {
+    return new GestureRun(run.def, {
+      startMs: this.now,
+      heldAtStart: this.actions.isDown('confirm'),
+    });
+  }
+
+  /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
+  private bandTarget(): number {
+    const { height, messageHeight } = this.band;
+    return this.stage.kind === 'menu' || this.stage.kind === 'team' ? height : messageHeight;
+  }
+
+  /** Slides the band towards its height for the stage; only the band moves. */
+  private slideBand(delta: number): void {
+    const target = this.bandTarget();
+    const next = slideBand(this.band, this.bandHeight, target, delta);
+    if (next === this.bandHeight) return;
+    this.bandHeight = next;
+    this.relayout();
+    // A gesture's clock starts once its bar shows: the slide hid it until now.
+    const stage = this.stage;
+    if (next === target && 'run' in stage) {
+      stage.run = this.freshRun(stage.run);
+    }
+  }
+
+  /** Advances the current stage by one frame of input and time. */
+  private step(delta: number): void {
+    const stage = this.stage;
+    // While the band slides, its content is hidden: nothing is chosen, but the
+    // menu's cursor still follows the arrows, so no press is lost (#107).
+    // A confirm waits for the end of the slide (#164): from then on, the cursor stays put.
+    if (this.bandHeight !== this.bandTarget()) {
+      if (stage.kind !== 'menu' && stage.kind !== 'team') return;
+      if (!this.earlyConfirm) {
+        if (stage.kind === 'menu') this.moveCursor();
+        else this.moveTeamCursor(stage);
+        this.earlyConfirm = this.actions.justPressed('confirm');
+      }
+      return;
+    }
+    const confirm = this.earlyConfirm || this.actions.justPressed('confirm');
+    this.earlyConfirm = false;
+    switch (stage.kind) {
+      case 'message':
+        if (confirm) {
+          playSfx(this, 'page');
+          stage.next();
+        }
+        return;
+      case 'team':
+        this.stepTeam(stage, confirm);
+        return;
+      case 'menu': {
+        this.moveCursor();
+        const entry = this.entries[this.cursor];
+        if (!confirm || entry === undefined) return;
+        playSfx(this, 'confirm');
+        if (entry.kind === 'switch') {
+          // The rest of the team down: nobody to call, and the turn is not lost.
+          if (this.anyReady()) this.openTeam(false);
+          else {
+            const line: Line = (t) => t.t('battle.team.nobody');
+            this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
+          }
+          return;
+        }
+        if (entry.kind === 'spell') {
+          if (this.battle.mayCast) this.stage = this.castStage(entry.method);
+          else this.forbidCast();
+          return;
+        }
+        const attack = this.battle.choose(entry.index);
+        this.stage = {
+          kind: 'attack',
+          // Drawn once here; the slide that shows the bar keeps it (#116).
+          run: new GestureRun(
+            rollGesture(
+              attack.gesture,
+              this.tune(attack, 'player'),
+              Math.random,
+              COMBAT_RULES.holdBarSpan,
+            ),
+            {
+              startMs: this.now,
+              heldAtStart: this.actions.isDown('confirm'),
+            },
+          ),
+          lingerMs: 0,
+        };
+        return;
+      }
+      case 'attack':
+      case 'cast':
+      case 'parry': {
+        const result = stage.run.update(this.now, this.actions.edges('confirm'));
+        if (result !== null) stage.lingerMs += delta;
+        if (stage.kind === 'parry') this.lunge(stage.run, stage.lingerMs);
+        if (result === null) return;
+        if (stage.lingerMs < LINGER_MS) return;
+        if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
+        else if (stage.kind === 'cast') {
+          const cast = this.battle.cast(stage.method, result);
+          this.soundCast(cast, result === 'success');
+          this.afterCast(cast);
+        } else this.afterHit(this.battle.resolveDefense(result));
+      }
+    }
+  }
+
+  private toMenu(): void {
+    this.stage = { kind: 'menu' };
+    this.relayout();
+  }
+
+  /**
+   * The menu for the creature out: its attacks in the grid, then the side
+   * column. Built again whenever another comes out, its attacks with it.
+   */
+  private buildEntries(): void {
+    const attacks = this.battle.playerAttacks;
+    // The data test keeps every species within the grid: more is a data error, not a silent cut.
+    menuColumnSizes(attacks.length, this.side.length);
+    this.entries = [
+      ...attacks.map((def, index): MenuEntry => ({
+        kind: 'attack',
+        index,
+        def,
+        cell: attackCell(index),
+      })),
+      ...this.side.map((item, i): MenuEntry => ({ ...item, cell: spellCell(i) })),
+    ];
+    this.cursor = 0;
+  }
+
+  /** Through the grid and the side column, wrapping around; empty cells are skipped. */
+  private moveCursor(): void {
+    const current = this.entries[this.cursor];
+    if (current === undefined) return;
+    const attacks = this.entries.filter((e) => e.kind === 'attack').length;
+    const cell = this.stepCell(current.cell, menuColumnSizes(attacks, this.side.length));
+    if (cell === null) return;
+    const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
+    if (index === -1) return;
+    this.cursor = index;
+    // Even when the steps cancel out (right then left), the player hears them.
+    playSfx(this, 'menuMove');
+  }
+
+  /** This frame's arrows from `cell` in a grid of `sizes`: null if they did not move it. */
+  private stepCell(cell: GridCell, sizes: readonly number[]): GridCell | null {
+    // One step per press: a slow frame may hold several (#107).
+    let stepped = false;
+    let at = cell;
+    for (const move of gridMoves(this.actions)) {
+      const next = moveInGrid(at, move, sizes);
+      if (!sameCell(next, at)) stepped = true;
+      at = next;
+    }
+    return stepped ? at : null;
+  }
+
+  /** True if another of the team may come out now. */
+  private anyReady(): boolean {
+    return this.battle.team.some((_, i) => this.battle.maySwitchTo(i));
+  }
+
+  /**
+   * Who comes out next (#159), the team in the grid. By choice, the cursor
+   * starts on the first that may come out; once one is down, too, unless a
+   * single one still stands: it comes out at once.
+   */
+  private openTeam(forced: boolean): void {
+    const ready = this.battle.team.flatMap((_, i) => (this.battle.maySwitchTo(i) ? [i] : []));
+    const [first] = ready;
+    if (first === undefined) throw new Error('Nobody of the team may come out');
+    if (forced && ready.length === 1) {
+      this.sendIn(first);
+      return;
+    }
+    this.stage = { kind: 'team', forced, cursor: first };
+    this.relayout();
+  }
+
+  private moveTeamCursor(stage: Extract<Stage, { kind: 'team' }>): void {
+    const sizes = menuColumnSizes(this.battle.team.length, 0);
+    const cell = this.stepCell(attackCell(stage.cursor), sizes);
+    if (cell === null) return;
+    stage.cursor = cell.row * ATTACK_COLUMNS + cell.column;
+    playSfx(this, 'menuMove');
+  }
+
+  /** The team grid: back to the menu, unless one is down; or the chosen one comes out. */
+  private stepTeam(stage: Extract<Stage, { kind: 'team' }>, confirm: boolean): void {
+    this.moveTeamCursor(stage);
+    if (!stage.forced && this.actions.justPressed('cancel')) {
+      playSfx(this, 'cancel');
+      this.toMenu();
+      return;
+    }
+    if (!confirm) return;
+    playSfx(this, 'confirm');
+    const mate = this.battle.team[stage.cursor];
+    if (mate === undefined) return;
+    if (!this.battle.maySwitchTo(stage.cursor)) {
+      // Said, then back to the same grid: the press was heard.
+      const name = mate.species.name;
+      const key = mate.hp === 0 ? 'battle.team.down' : 'battle.team.alreadyOut';
+      this.stage = {
+        kind: 'message',
+        lines: [(t) => t.t(key, { name })],
+        next: () => {
+          this.stage = { ...stage };
+          this.relayout();
+        },
+      };
+      return;
+    }
+    if (stage.forced) {
+      this.sendIn(stage.cursor);
+      return;
+    }
+    const back = this.battle.player.species.name;
+    const out = this.showOut(this.battle.switchTo(stage.cursor));
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t('battle.team.switch', { back, name: out })],
+      // Calling another in costs the turn: the foe strikes the newcomer.
+      next: () => {
+        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      },
+    };
+  }
+
+  /** The creature out is down: the chosen one comes out, and the player chooses. */
+  private sendIn(index: number): void {
+    const name = this.showOut(this.battle.sendIn(index));
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t('battle.team.sendIn', { name })],
+      next: () => this.toMenu(),
+    };
+  }
+
+  /** Shows the creature now out: its sprite, its card, its attacks. Returns its name. */
+  private showOut(out: Fighter): string {
+    this.shownHp.player = out.hp;
+    // Stops a hit's fade and shake too, wherever they are: the newcomer stands on its own spot.
+    this.tweens.killTweensOf(this.playerSprite);
+    this.shakes.get(this.playerSprite)?.tween.stop();
+    this.shakes.delete(this.playerSprite);
+    this.dress(this.playerSprite, out, FRAME_BACK).setPosition(
+      this.homes.player.x,
+      this.homes.player.y,
+    );
+    this.tweens.add({ targets: this.playerSprite, alpha: { from: 0, to: 1 }, duration: 300 });
+    this.buildEntries();
+    return out.species.name;
+  }
+
+  /**
+   * The school forbids this capture (GAME_DESIGN.md §3.2): the message says why,
+   * then back to the menu. No spell is cast, the turn is not lost.
+   */
+  private forbidCast(): void {
+    const { foeRank, year } = this.battle;
+    if (foeRank === null) throw new Error('No capture spell in a duel');
+    const line = forbiddenLine(this.battle.foe.species.name, foeRank, year);
+    this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
+  }
+
+  /**
+   * A capture spell's gesture, before it takes effect (#58): it varies with
+   * the spell, its speed with the creature aimed at.
+   */
+  private castStage(method: CaptureMethod): GestureStage {
+    const { gesture, variance } = SPELLS[method];
+    const tune = { variance, tempo: this.battle.foe.species.tempo };
+    return {
+      kind: 'cast',
+      method,
+      // Drawn once here; the slide that shows the bar keeps it (#116).
+      run: new GestureRun(rollGesture(gesture, tune, Math.random, COMBAT_RULES.holdBarSpan), {
+        startMs: this.now,
+        heldAtStart: this.actions.isDown('confirm'),
+      }),
+      lingerMs: 0,
+    };
+  }
+
+  /** What a capture spell did, by ear: the bond opens, the seal closes, or it slips off. */
+  private soundCast(cast: Cast, landed: boolean): void {
+    const { phase } = this.battle;
+    const over = phase === 'captured' || phase === 'soothed' || phase === 'repelled';
+    if (cast.method === 'bind') playSfx(this, cast.held ? 'bound' : 'bindFails');
+    else if (over) playSfx(this, 'tamed');
+    else playSfx(this, 'tame', landed ? 1 : SFX_RULES.missedVolume);
+  }
+
+  /** Shows what a capture spell did, then the wild creature's answer or the end of the fight. */
+  private afterCast(cast: Cast): void {
+    const { start } = this;
+    if (start.kind === 'climax') {
+      this.afterStoryCast(cast, start.climax);
+      return;
+    }
+    const bond = this.battle.bond;
+    const examiner = start.kind === 'exam' ? EXAMS[start.exam].examiner : undefined;
+    const foeName = this.battle.foe.species.name;
+    const lines = castLines(cast, bond !== null, SPELLS[cast.method], foeName, examiner);
+    // The trust row shows from the first taming on: the card grows.
+    this.place();
+    if (bond !== null) {
+      // An exam is an exercise: the examiner takes the creature back, the morale stays (docs/story.md).
+      const kept = keepsBond(start.kind) ? progressOf(this).record(bond) : null;
+      if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
+      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
+      const done = (): void => this.finish('captured');
+      if (kept === null) {
+        this.stage = { kind: 'message', lines, next: done };
+        return;
+      }
+      // Then where it goes: with the player, or to the walled garden (§5.4).
+      const where = kept ? 'battle.joinsTeam' : 'battle.goesToGarden';
+      const line: Line = (t) => t.t(where, { name: t.t(foeName) });
+      this.stage = {
+        kind: 'message',
+        lines,
+        next: () => {
+          this.stage = { kind: 'message', lines: [line], next: done };
+        },
+      };
+      return;
+    }
+    this.stage = {
+      kind: 'message',
+      lines,
+      next: () => {
+        this.stage = {
+          kind: 'parry',
+          run: this.parryRun(),
+          lingerMs: 0,
+        };
+      },
+    };
+  }
+
+  /**
+   * What a spell did in the climax (docs/story.md): the calm grows, or the seal
+   * gives way, and the creature strikes back; or the spell ends the fight,
+   * soothed or repelled, kept at once for the auto-save on the fight's end.
+   */
+  private afterStoryCast(cast: Cast, climax: ClimaxId): void {
+    const { phase } = this.battle;
+    const ending: StoryEnding | null = phase === 'soothed' || phase === 'repelled' ? phase : null;
+    const lines = storyCastLines(cast, ending, SPELLS[cast.method], this.battle.foe.species.name);
+    // The calm row shows from the first taming on: the card grows.
+    this.place();
+    if (ending === null) {
+      this.stage = {
+        kind: 'message',
+        lines,
+        next: () => {
+          this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+        },
+      };
+      return;
+    }
+    progressOf(this).endClimax(climax, ending);
+    if (ending === 'repelled') this.foeSprite.setTint(BOUND_TINT);
+    this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
+    this.stage = { kind: 'message', lines, next: () => this.finish(ending) };
+  }
+
+  /** The parry against the foe's attack: it varies with that attack and the foe (#116). */
+  private parryRun(): GestureRun {
+    const tune = this.tune(this.battle.foeAttack, 'foe');
+    return new GestureRun(
+      rollGesture(COMBAT_RULES.parryGesture, tune, Math.random, COMBAT_RULES.holdBarSpan),
+      {
+        startMs: this.now,
+      },
+    );
+  }
+
+  /** What makes a gesture vary: the attack, and the tempo of the creature throwing it. */
+  private tune(attack: AttackDef, side: 'player' | 'foe'): GestureTune {
+    const { species } = side === 'player' ? this.battle.player : this.battle.foe;
+    return { variance: attack.variance, tempo: species.tempo };
+  }
+
+  /** Shows what a hit did, then moves on to the next phase of the fight. */
+  private afterHit(hit: Hit): void {
+    const target = hit.target === 'foe' ? this.battle.foe : this.battle.player;
+    const sprite = hit.target === 'foe' ? this.foeSprite : this.playerSprite;
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
+    this.shake(sprite);
+    if (hit.parried) playSfx(this, 'parry');
+    if (hit.attacker === 'player') playSfx(this, hit.amplified ? 'hitStrong' : 'hit');
+    else playSfx(this, 'hurt', hit.parried ? SFX_RULES.missedVolume : 1);
+    const attacker = hit.attacker === 'foe' ? this.battle.foe : this.battle.player;
+    const lines = hitLines(hit, attacker.species.name, target.species.name);
+    // The climax's creature never falls: down to its last HP, only a spell ends the fight.
+    if (hit.target === 'foe' && this.battle.isStory && target.hp === 1 && !this.heldOn) {
+      this.heldOn = true;
+      lines.push(holdsLine(target.species.name));
+    }
+    this.stage = { kind: 'message', lines, next: () => this.afterMessage(target) };
+  }
+
+  /** After a hit's message: the next gesture, the next of a team, or the end of the fight. */
+  private afterMessage(target: Fighter): void {
+    const phase = this.battle.phase;
+    const { start } = this;
+    if (phase === 'won' || phase === 'lost' || phase === 'next' || phase === 'down') {
+      playSfx(this, 'faint');
+    }
+    const name = target.species.name;
+    if (phase === 'fled') {
+      // The wild creature runs off the screen: it hides somewhere else in the zone.
+      this.tweens.add({
+        targets: this.foeSprite,
+        x: this.foeSprite.x + CREATURE_SIZE * 2,
+        alpha: 0,
+        duration: 400,
+      });
+      const line: Line = (t) => t.t('battle.fled', { name });
+      this.stage = { kind: 'message', lines: [line], next: () => this.finish('fled') };
+    } else if (phase === 'won' || phase === 'lost') {
+      const down = phase === 'won' ? this.foeSprite : this.playerSprite;
+      this.tweens.add({ targets: down, alpha: 0, duration: 300 });
+      let line: Line = (t) => t.t('battle.lost', { name });
+      if (phase === 'won' && start.kind === 'duel') {
+        // Kept before the world hears of it: the auto-save on the fight's end records it.
+        const progress = progressOf(this);
+        if (!progress.hasWon(start.duel)) progress.winDuel(start.duel);
+        const rival = DUELS[start.duel].name;
+        line = (t) => t.t('battle.duel.won', { name, rival: t.t(rival) });
+      }
+      this.stage = { kind: 'message', lines: [line], next: () => this.finish(phase) };
+    } else if (phase === 'next' && start.kind === 'duel') {
+      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 300 });
+      this.stage = {
+        kind: 'message',
+        lines: [(t) => t.t('battle.duel.down', { name })],
+        next: () => this.sendNext(start.duel),
+      };
+    } else if (phase === 'down') {
+      // Another of the team must come out: no turn is lost for it.
+      this.tweens.add({ targets: this.playerSprite, alpha: 0, duration: 300 });
+      this.stage = {
+        kind: 'message',
+        lines: [(t) => t.t('battle.team.down', { name })],
+        next: () => this.openTeam(true),
+      };
+    } else if (phase === 'defend') {
+      this.stage = {
+        kind: 'parry',
+        run: this.parryRun(),
+        lingerMs: 0,
+      };
+    } else {
+      this.toMenu();
+    }
+  }
+
+  /** The next of the duel's team steps in, at full HP; then the player chooses. */
+  private sendNext(duel: DuelId): void {
+    const next = this.battle.nextFoe();
+    this.shownHp.foe = next.hp;
+    this.dress(this.foeSprite, next, FRAME_FRONT);
+    // Stops a hit's shake too, wherever it is: the newcomer stands on its own spot.
+    this.tweens.killTweensOf(this.foeSprite);
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
+    this.tweens.add({ targets: this.foeSprite, alpha: { from: 0, to: 1 }, duration: 300 });
+    this.stage = {
+      kind: 'message',
+      lines: [this.sendsLine(duel, next.species.name)],
+      next: () => this.toMenu(),
+    };
+  }
+
+  /** « The rival sends out his creature »: the duel's challenger in the current language. */
+  private sendsLine(duel: DuelId, name: string): Line {
+    const rival = DUELS[duel].name;
+    return (t) => t.t('battle.duel.sends', { rival: t.t(rival), name });
+  }
+
+  /**
+   * What a wild creature keeps of the fight (#115), before the world hears of
+   * it: the auto-save on the fight's end records it. A captured one leaves the
+   * map for good (#174); a fled one hides elsewhere, low on HP; after a loss it keeps its HP.
+   */
+  private keepWild(outcome: BattleEnd['outcome']): void {
+    const { start } = this;
+    if (start.kind !== 'wild') return;
+    const { wild } = start;
+    const fought = { ...wild, maxHp: SPECIES[wild.species].hp, hp: this.battle.foe.hp };
+    keepAfterFight(progressOf(this).wilds, outcome, fought, WILD_RULES);
+  }
+
+  /** Fades to black, then hands the world its outcome. */
+  private finish(outcome: BattleEnd['outcome']): void {
+    this.keepWild(outcome);
+    this.fading = true;
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      const end: BattleEnd = { outcome };
+      this.scene.resume(WORLD_SCENE, end);
+      emitBattleEnd(this.game, end);
+      this.scene.stop();
+    });
+    for (const camera of this.cameras.cameras) camera.fade(FADE_MS, 0, 0, 0, true);
+  }
+
+  /**
+   * The wild creature closes in as its hit draws near: the parry cue.
+   * Once the parry is judged, it keeps going (time spent lingering) to its full reach.
+   */
+  private lunge(run: GestureRun, lingerMs: number): void {
+    const def = run.def;
+    if (def.kind !== 'tap') return;
+    const k = Math.min(1, (run.elapsedMs + lingerMs) / def.targetMs);
+    const { foe, lunge } = this.homes;
+    this.foeSprite.setPosition(
+      snapToArt(foe.x + (lunge.x - foe.x) * k),
+      snapToArt(foe.y + (lunge.y - foe.y) * k),
+    );
+  }
+
+  private shake(sprite: Phaser.GameObjects.Sprite): void {
+    // A shake still running is cut short: the new one shakes around the same rest x.
+    const running = this.shakes.get(sprite);
+    if (running !== undefined) {
+      running.tween.stop();
+      sprite.setX(running.rest);
+    }
+    // On whole world pixels: a scaled sprite is not rounded by the renderer.
+    const rest = sprite.x;
+    const tween = this.tweens.addCounter({
+      from: 0,
+      to: 6,
+      duration: 40,
+      yoyo: true,
+      repeat: 2,
+      onUpdate: (counter) => sprite.setX(rest + snapToArt(counter.getValue() ?? 0)),
+      onComplete: () => {
+        sprite.setX(rest);
+        this.shakes.delete(sprite);
+      },
+    });
+    this.shakes.set(sprite, { tween, rest });
+  }
+
+  private drainHp(delta: number): void {
+    const step = (HP_PER_SECOND * delta) / 1000;
+    for (const side of ['player', 'foe'] as const) {
+      const hp = this.battle[side].hp;
+      this.shownHp[side] = Math.max(hp, this.shownHp[side] - step);
+    }
+  }
+
+  /** Redraws the paper and sets every text in the current language. */
+  private draw(): void {
+    const g = this.paper.clear();
+    const t = this.texts;
+    const { battle, layout } = this;
+    this.drawCard(g, layout.wildCard, this.foeCard, battle.foe, this.shownHp.foe, false);
+    this.drawCard(g, layout.playerCard, this.playerCard, battle.player, this.shownHp.player, true);
+
+    drawPaper(g, layout.band, this.accent);
+    drawOfudaColumn(g, layout.column, this.accent);
+
+    const stage = this.stage;
+    // While the band slides, it is empty paper: its content shows once it is in place.
+    const settled = this.bandHeight === this.bandTarget();
+    const inMenu = settled && stage.kind === 'menu';
+    // Compact, the menu shows the grid or the spells: the one the cursor is on (#137).
+    const onSide = inMenu && this.entries[this.cursor]?.kind !== 'attack';
+    const inGrid = (inMenu && !(layout.paged && onSide)) || (settled && stage.kind === 'team');
+    const inSide = inMenu && (!layout.paged || onSide);
+    for (const cell of this.cells) setVisible(cell, inGrid);
+    this.spellsTitle.setVisible(inSide && this.side.length > 0);
+    for (const name of this.spellNames) name.setVisible(inSide);
+    for (const row of this.rows) row.setVisible(settled);
+    if (!settled) return;
+    switch (stage.kind) {
+      case 'message':
+        this.showMessage(joinLines(stage.lines, t), layout.message);
+        break;
+      case 'menu':
+        this.showMessage(this.menuLine(), layout.prompt);
+        if (inGrid) this.drawGrid(g);
+        // A duel fought alone offers nothing beside the grid: no column at all.
+        if (inSide && this.side.length > 0) this.drawSide(g);
+        if (layout.paged && this.side.length > 0) this.drawMenuArrow(g, onSide);
+        break;
+      case 'team': {
+        const name = this.battle.player.species.name;
+        const prompt = stage.forced ? 'battle.team.chooseDown' : 'battle.team.choose';
+        this.showMessage(t.t(prompt, { name }), layout.prompt);
+        this.drawTeam(g, stage.cursor);
+        break;
+      }
+      case 'attack':
+      case 'cast':
+      case 'parry': {
+        // A landed gesture says so while its zone bursts (GAME_DESIGN.md §9.1).
+        const landed = stage.run.result === 'success';
+        const gesture = `battle.gesture.${stage.run.def.kind}`;
+        const key = controlNameOf(this, t, 'confirm');
+        const instruction =
+          stage.kind === 'attack'
+            ? t.t(landed ? 'battle.amplified' : gesture, { key })
+            : stage.kind === 'cast'
+              ? t.t(landed ? 'battle.strengthened' : gesture, { key })
+              : t.t(landed ? 'battle.parried' : 'battle.parry', {
+                  name: battle.foe.species.name,
+                  key,
+                });
+        this.showMessage(instruction, layout.gesture.text);
+        this.drawGesture(g, stage.run, stage.lingerMs);
+      }
+    }
+  }
+
+  /** The menu's line: the effectiveness of the attack under the cursor, or the question. */
+  private menuLine(): string {
+    const t = this.texts;
+    const entry = this.entries[this.cursor];
+    const foe = this.battle.foe.species;
+    if (entry?.kind === 'attack') {
+      const line = matchupLine(entry.def.name, this.matchup(entry.def), foe.name);
+      if (line !== null) return line(t);
+    }
+    return t.t('battle.choose', { name: this.battle.player.species.name });
+  }
+
+  private matchup(attack: AttackDef): Matchup {
+    return matchupOf(attack.type, this.battle.foe.species.type, TYPE_CHART);
+  }
+
+  /** Wraps `text` in `area` and shows it, one line per row. */
+  private showMessage(text: string, area: TextArea): void {
+    const { font, size } = BATTLE_BAND.text;
+    if (this.wrapped.text !== text || this.wrapped.width !== area.width) {
+      const lines = wrapText(text, metricsOf(font), size, area.width);
+      if (lines.length > area.maxLines) {
+        // The overflow test guards the data; a text it does not know is shown whole, not cut.
+        console.warn(`Battle message needs ${lines.length} lines, its area holds ${area.maxLines}`);
+      }
+      while (this.rows.length < lines.length) {
+        // Made after the cameras split the scene: the world camera must not draw it too.
+        const row = this.text(font, size).setResolution(this.screen.uiZoom);
+        this.cameras.main.ignore(row);
+        this.rows.push(row);
+      }
+      this.rows.forEach((row, i) => showText(row, lines[i] ?? ''));
+      this.wrapped = { text, width: area.width };
+    }
+    this.rows.forEach((row, i) => {
+      row.setPosition(
+        area.x,
+        area.y + i * area.lineHeight + Math.round((area.lineHeight - row.height) / 2),
+      );
+    });
+  }
+
+  /** The attack grid; the cursor on the current one. */
+  private drawGrid(g: Phaser.GameObjects.Graphics): void {
+    const t = this.texts;
+    const { cells } = this.layout;
+    const B = this.band;
+    cells.forEach((rect, i) => {
+      const texts = this.cells[i];
+      if (texts === undefined) return;
+      const entry = this.entries.find((e) => e.kind === 'attack' && e.index === i);
+      if (entry?.kind !== 'attack') {
+        dottedFrame(g, rect, B.dash);
+        setVisible(texts, false);
+        return;
+      }
+      const chosen = this.entries[this.cursor] === entry;
+      if (chosen) drawChosen(g, rect);
+      else frame(g, rect, WASHI_COLORS.ink, 1);
+      const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
+      showText(texts.name, t.t(entry.def.name));
+      inkOf(texts.name, INK);
+      texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
+      this.drawMatchupIcon(g, this.matchup(entry.def), rect, inner.y);
+
+      const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
+      const badgeEnd = this.drawBadge(g, texts.badge, B.badge, entry.def.type, inner.x, badgeY);
+      showText(texts.tag, t.t(`battle.gestureTag.${entry.def.gesture.kind}`));
+      texts.tag.setPosition(
+        badgeEnd + B.gestureTag.gap,
+        centred(badgeY, B.badge.height, texts.tag),
+      );
+      if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
+    });
+  }
+
+  /** Beside a compact menu's page, an arrow towards the other. */
+  private drawMenuArrow(g: Phaser.GameObjects.Graphics, onSide: boolean): void {
+    const { band, column, spells, cells } = this.layout;
+    const { title } = spells;
+    // Level with the spells' title, where the cursor never goes.
+    if (onSide) {
+      const page = { ...band, x: column.x + column.width };
+      drawPageArrow(g, page, title.y + title.height / 2, 'left', this.accent);
+    } else {
+      const last = cells.at(-1);
+      const y = last === undefined ? band.y : last.y - this.band.grid.rowGap / 2;
+      drawPageArrow(g, band, y, 'right', this.accent);
+    }
+  }
+
+  /** The spells' column; the cursor on the current one. */
+  private drawSide(g: Phaser.GameObjects.Graphics): void {
+    const t = this.texts;
+    const B = this.band;
+    const { divider, title, rows } = this.layout.spells;
+    if (!this.layout.paged) dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
+    // With no spell (a duel), the column only calls the team.
+    showText(
+      this.spellsTitle,
+      t.t(this.methods.length > 0 ? 'battle.spells' : 'battle.team.title'),
+    );
+    this.spellsTitle.setPosition(title.x, centred(title.y, title.height, this.spellsTitle));
+    rows.forEach((row, i) => {
+      const name = this.spellNames[i];
+      const item = this.side[i];
+      if (name === undefined || item === undefined) return;
+      const current = this.entries[this.cursor];
+      const chosen = current !== undefined && current.kind !== 'attack' && current.cell.row === i;
+      if (chosen) drawChosen(g, row);
+      showText(
+        name,
+        t.t(item.kind === 'spell' ? SPELLS[item.method].name : 'battle.team.switchTo'),
+      );
+      name.setPosition(row.x + B.spells.row.padX, centred(row.y, row.height, name));
+      if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
+    });
+  }
+
+  /**
+   * The team in the grid (#159): each one's name, type and HP. The one out
+   * and those down are greyed: they cannot come out.
+   */
+  private drawTeam(g: Phaser.GameObjects.Graphics, cursor: number): void {
+    const t = this.texts;
+    const B = this.band;
+    this.layout.cells.forEach((rect, i) => {
+      const texts = this.cells[i];
+      if (texts === undefined) return;
+      const mate = this.battle.team[i];
+      if (mate === undefined) {
+        dottedFrame(g, rect, B.dash);
+        setVisible(texts, false);
+        return;
+      }
+      const chosen = i === cursor;
+      const ready = this.battle.maySwitchTo(i);
+      if (chosen) drawChosen(g, rect);
+      else frame(g, rect, ready ? WASHI_COLORS.ink : WASHI_COLORS.stone, 1);
+      const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
+      showText(texts.name, mate.species.name);
+      inkOf(texts.name, ready ? INK : STONE);
+      texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
+      const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
+      const badgeEnd = this.drawBadge(g, texts.badge, B.badge, mate.species.type, inner.x, badgeY);
+      // The one out may be down: it is K.O. first, whoever it is.
+      const state =
+        mate.hp === 0
+          ? t.t('battle.team.ko')
+          : i === this.battle.active
+            ? t.t('battle.team.out')
+            : t.t('battle.hp', { hp: mate.hp, max: mate.maxHp });
+      showText(texts.tag, state);
+      texts.tag.setPosition(
+        badgeEnd + B.gestureTag.gap,
+        centred(badgeY, B.badge.height, texts.tag),
+      );
+      if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
+    });
+  }
+
+  /** The effectiveness icon at the right of a cell's name: nothing when neutral. */
+  private drawMatchupIcon(
+    g: Phaser.GameObjects.Graphics,
+    matchup: Matchup,
+    cell: UiRect,
+    nameTop: number,
+  ): void {
+    if (matchup === 'neutral') return;
+    const { icon, attack, grid } = this.band;
+    const box = {
+      x: cell.x + cell.width - grid.padX - icon.size,
+      y: nameTop + Math.round((attack.lineHeight - icon.size) / 2),
+      width: icon.size,
+      height: icon.size,
+    };
+    const strong = matchup === 'strong';
+    const mark = strong ? WASHI_COLORS.ink : WASHI_COLORS.stone;
+    g.fillStyle(strong ? WASHI_COLORS.gold : WASHI_COLORS.rail, 1);
+    g.fillRect(box.x, box.y, box.width, box.height);
+    frame(g, box, mark, 1);
+    const { width, height } = icon.triangle;
+    const left = box.x + (box.width - width) / 2;
+    const top = box.y + (box.height - height) / 2;
+    g.fillStyle(mark, 1);
+    if (strong)
+      g.fillTriangle(left, top + height, left + width, top + height, left + width / 2, top);
+    else g.fillTriangle(left, top, left + width, top, left + width / 2, top + height);
+  }
+
+  /** A creature's card: name, badge, HP bar with its red trail, and trust or HP numbers. */
+  private drawCard(
+    g: Phaser.GameObjects.Graphics,
+    card: CardLayout,
+    texts: CardTexts,
+    fighter: Fighter,
+    shownHp: number,
+    player: boolean,
+  ): void {
+    const t = this.texts;
+    const C = battleCardStyle(this.screen.ui);
+    drawPaper(g, card.rect, this.accent, { seal: 'plain' });
+    const { nameRow, hpRow, trustRow } = card;
+    showText(texts.name, fighter.species.name);
+    texts.name.setPosition(nameRow.x, centred(nameRow.y, nameRow.height, texts.name));
+    const badgeX = nameRow.x + Math.ceil(texts.name.width) + C.nameGap;
+    this.drawBadge(g, texts.badge, C.badge, fighter.species.type, badgeX, nameRow.y);
+
+    let barWidth = hpRow.width;
+    if (player) {
+      showText(texts.numbers, t.t('battle.hp', { hp: fighter.hp, max: fighter.maxHp }));
+      const x = hpRow.x + hpRow.width - Math.ceil(texts.numbers.width);
+      texts.numbers.setPosition(x, centred(hpRow.y, hpRow.height, texts.numbers));
+      barWidth = x - C.hp.textGap - hpRow.x;
+    }
+    const bar = {
+      x: hpRow.x,
+      y: hpRow.y + Math.round((hpRow.height - C.hp.barHeight) / 2),
+      width: barWidth,
+      height: C.hp.barHeight,
+    };
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    g.fillRect(bar.x, bar.y, bar.width, bar.height);
+    const inner = bar.width - 2;
+    const fill = (share: number, color: number): void => {
+      g.fillStyle(color, 1);
+      g.fillRect(bar.x + 1, bar.y + 1, Math.round(inner * share), bar.height - 2);
+    };
+    fill(shownHp / fighter.maxHp, WASHI_COLORS.hpTrail);
+    fill(fighter.hp / fighter.maxHp, WASHI_COLORS.hp);
+
+    texts.label.setVisible(trustRow !== null);
+    if (player) return;
+    texts.numbers.setVisible(trustRow !== null);
+    if (trustRow === null) return;
+    this.drawTrust(g, texts, trustRow);
+  }
+
+  /** « Confiance », the boxes of moon gold, and « 1/3 ». */
+  private drawTrust(g: Phaser.GameObjects.Graphics, texts: CardTexts, row: UiRect): void {
+    const { trust } = battleCardStyle(this.screen.ui);
+    const { trust: value, trustGoal } = this.battle;
+    const filled = trustBoxes(value, trustGoal, trust.boxes);
+    showText(
+      texts.label,
+      this.texts.t(this.battle.isStory ? 'capture.calmLabel' : 'capture.trustLabel'),
+    );
+    texts.label.setPosition(row.x, centred(row.y, row.height, texts.label));
+    let x = row.x + Math.ceil(texts.label.width) + trust.textGap;
+    const y = row.y + Math.round((row.height - trust.box.height) / 2);
+    for (let i = 0; i < trust.boxes; i++) {
+      const box = { x, y, width: trust.box.width, height: trust.box.height };
+      g.fillStyle(i < filled ? WASHI_COLORS.gold : WASHI_COLORS.rail, 1);
+      g.fillRect(box.x, box.y, box.width, box.height);
+      frame(g, box, WASHI_COLORS.ink, 1);
+      x += trust.box.width + trust.box.gap;
+    }
+    showText(texts.numbers, `${filled}/${trust.boxes}`);
+    texts.numbers.setPosition(
+      x - trust.box.gap + trust.textGap,
+      centred(row.y, row.height, texts.numbers),
+    );
+  }
+
+  /**
+   * A type badge (GAME_DESIGN.md §5.2): the kanji on its tint, then the name
+   * on white, in an ink border. Returns where it ends.
+   */
+  private drawBadge(
+    g: Phaser.GameObjects.Graphics,
+    texts: BadgeTexts,
+    style: BadgeStyle,
+    type: string,
+    x: number,
+    y: number,
+  ): number {
+    const def = TYPES[type as TypeId];
+    showText(texts.kanji, def.kanji);
+    // `setColor` redraws the text: only when the colour changes.
+    const color = cssColor(WASHI_COLORS[def.kanjiColor]);
+    if (texts.kanji.style.color !== color) texts.kanji.setColor(color);
+    showText(texts.name, this.texts.t(def.name));
+    const h = style.height;
+    const width = badgeWidth(style, texts.name.width);
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    g.fillRect(x, y, width, h);
+    g.fillStyle(def.color, 1);
+    g.fillRect(x + 1, y + 1, h - 2, h - 2);
+    g.fillStyle(WASHI_COLORS.white, 1);
+    g.fillRect(x + h, y + 1, width - h - 1, h - 2);
+    texts.kanji.setPosition(
+      x + Math.round((h - texts.kanji.width) / 2),
+      centred(y, h, texts.kanji),
+    );
+    texts.name.setPosition(x + h + style.padX, centred(y, h, texts.name));
+    return x + width;
+  }
+
+  /**
+   * The timing bar: a cream rail, the zone of the accent bordered in ink, and
+   * an ink cursor (tap) or the hold so far. A landed gesture makes the zone
+   * burst in moon gold, fading while the result lingers; a missed one does not.
+   */
+  private drawGesture(g: Phaser.GameObjects.Graphics, run: GestureRun, lingerMs: number): void {
+    const bar = this.layout.gesture.bar;
+    const B = this.band.gestureBar;
+    g.fillStyle(WASHI_COLORS.rail, 1);
+    g.fillRect(bar.x, bar.y, bar.width, bar.height);
+    frame(g, bar, WASHI_COLORS.ink, 1);
+
+    const def = run.def;
+    // A rolled hold always has its bar; the fallback only guards an unrolled one.
+    const span =
+      def.kind === 'tap' ? def.durationMs : (def.barMs ?? def.maxMs * COMBAT_RULES.holdBarSpan);
+    const from = def.kind === 'tap' ? def.targetMs - def.toleranceMs : def.minMs;
+    const to = def.kind === 'tap' ? def.targetMs + def.toleranceMs : def.maxMs;
+    const inner = { x: bar.x + 1, width: bar.width - 2 };
+    const px = (ms: number): number =>
+      inner.x + Math.round((inner.width * Math.min(ms, span)) / span);
+    const zone = { x: px(from), y: bar.y, width: px(to) - px(from), height: bar.height };
+    if (run.result === 'success') {
+      const fade = 1 - Math.min(1, lingerMs / LINGER_MS);
+      const burst = B.burst;
+      g.fillStyle(ACCENTS.light, B.burstAlpha * fade);
+      g.fillRect(zone.x - burst, zone.y - burst, zone.width + 2 * burst, zone.height + 2 * burst);
+      g.fillStyle(ACCENTS.light, 1);
+    } else {
+      g.fillStyle(this.accent.color, 1);
+    }
+    g.fillRect(zone.x, zone.y, zone.width, zone.height);
+    frame(g, zone, WASHI_COLORS.ink, 1);
+
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    const half = Math.floor(B.cursorWidth / 2);
+    if (def.kind === 'tap') {
+      const x = px(run.elapsedMs) - half;
+      g.fillRect(x, bar.y - B.cursorOver, B.cursorWidth, bar.height + 2 * B.cursorOver);
+    } else {
+      const end = px(run.holdMs);
+      g.fillRect(inner.x, bar.y + 6, end - inner.x, bar.height - 12);
+      if (run.holdMs > 0) {
+        g.fillRect(end - half, bar.y - B.cursorOver, B.cursorWidth, bar.height + 2 * B.cursorOver);
+      }
+    }
+  }
+
+  private creature(fighter: Fighter, frameIndex: number): Phaser.GameObjects.Sprite {
+    const sprite = this.add.sprite(0, 0, fighterArt(fighter.species.sheet).key);
+    return this.dress(sprite, fighter, frameIndex);
+  }
+
+  /** Puts a fighter's drawing on a sprite, its feet where every fighter has theirs. */
+  private dress(
+    sprite: Phaser.GameObjects.Sprite,
+    fighter: Fighter,
+    frameIndex: number,
+  ): Phaser.GameObjects.Sprite {
+    const { key, size } = fighterArt(fighter.species.sheet);
+    return sprite.setTexture(key, frameIndex).setOrigin(0.5, 1 - CREATURE_SIZE / 2 / size);
+  }
+
+  /** An interface text, kept sharp on resize. */
+  private text(font: Parameters<typeof washiText>[1], size: number): Phaser.GameObjects.Text {
+    const text = washiText(this, font, size, 1);
+    this.uiTexts.push(text);
+    return text;
+  }
+
+  private badgeTexts(style: BadgeStyle): BadgeTexts {
+    return {
+      kanji: this.text('title', style.kanjiSize),
+      name: this.text('strong', style.nameSize).setColor(INK),
+    };
+  }
+
+  /** The card of the creature out shows its HP numbers; the wild one's, its trust count. */
+  private cardTexts(player: boolean): CardTexts {
+    const C = BATTLE_CARD;
+    const numbers = player ? C.hp.text : C.trust.text;
+    return {
+      name: this.text(C.name.font, C.name.size),
+      badge: this.badgeTexts(C.badge),
+      numbers: this.text(numbers.font, numbers.size),
+      label: this.text(C.trust.text.font, C.trust.text.size),
+    };
+  }
+}
+
+/** Sets a text's colour; `setColor` redraws the text, so only when it changes. */
+function inkOf(text: Phaser.GameObjects.Text, color: string): void {
+  if (text.style.color !== color) text.setColor(color);
+}
+
+function setVisible(texts: CellTexts, visible: boolean): void {
+  texts.name.setVisible(visible);
+  texts.badge.kanji.setVisible(visible);
+  texts.badge.name.setVisible(visible);
+  texts.tag.setVisible(visible);
+}
+
+/** A wild species' danger rank. A house species is never met wild: a data error. */
+function rankOf(id: SpeciesId): Rank {
+  const { origin } = SPECIES[id];
+  if (origin.kind !== 'wild') throw new Error(`${id} is a house species, never met wild`);
+  return origin.rank;
+}

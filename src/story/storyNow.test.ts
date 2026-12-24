@@ -1,0 +1,199 @@
+import { describe, expect, it } from 'vitest';
+import { CAST, CLUES, LINES, SCENES, SKIPS, SPOTS, STEPS, STORY_DUEL } from '../../data/story';
+import { DUELS } from '../../data/duels';
+import { DIALOGUES } from '../../data/dialogues';
+import { HOUSE_IDS } from '../../data/houses';
+import { TEXTS } from '../../data/i18n/texts';
+import { OBJECTIVE_NOTE } from '../../data/ui/washi';
+import type { SpeciesId } from '../../data/combat/creatures';
+import type { StoryEnding } from '../core/combat/model';
+import { LOCALES } from '../core/i18n/locale';
+import { Translator } from '../core/i18n/Translator';
+import { metricsOf } from '../core/text/fontMetrics';
+import { wrapText } from '../core/text/textLayout';
+import { Progress } from '../progress/installProgress';
+import { parseGameSave, snapshotGame } from '../save/gameSave';
+import { castIn, lineOf, objectiveOf, sceneIn, spotAt, spotsIn, stepOf } from './storyNow';
+
+const catchOne = (progress: Progress, species: SpeciesId): void => {
+  progress.record({ species, method: 'tame', morale: 10, loyalty: 1, mayTurnDark: false });
+};
+
+/** Every story point, wherever: these tests look at who is there, the map tests at where. */
+const PLACES = new Map(
+  [...CAST.map((c) => c.point), ...SPOTS.map((s) => s.area)].map((name, i) => [
+    name,
+    { x: i, y: 0, width: 1, height: 1 },
+  ]),
+);
+
+describe('year 1, from the port to the exam (docs/story.md)', () => {
+  for (const house of HOUSE_IDS)
+    for (const ending of ['soothed', 'repelled'] as const satisfies readonly StoryEnding[])
+      for (const won of [true, false])
+        it(`goes in order for ${house}, ${ending}, duel ${won ? 'won' : 'lost'}`, () => {
+          const progress = new Progress();
+          const seen: (string | null)[] = [stepOf(progress)];
+          const then = (act: () => void): void => {
+            act();
+            seen.push(stepOf(progress));
+          };
+          progress.live('landed');
+          then(() => progress.live('metRen'));
+          then(() => progress.join(house));
+          then(() => progress.learn(['tame', 'bind']));
+          then(() => catchOne(progress, 'hayute'));
+          then(() => progress.live('firstMoon'));
+          then(() => CLUES.forEach((clue) => progress.live(clue)));
+          then(() => {
+            if (won) progress.winDuel(STORY_DUEL.duel);
+            // The night goes on until Ren has had his say.
+            expect(stepOf(progress)).toBe('rival');
+            progress.live(STORY_DUEL.beat);
+          });
+          then(() => progress.live('secondMoon'));
+          then(() => progress.endClimax('year1', ending));
+          then(() => progress.live('fragment'));
+          then(() => catchOne(progress, 'iwabe'));
+          expect(seen).toEqual(STEPS.map((step) => step.id));
+          progress.nextYear();
+          expect(stepOf(progress)).toBeNull();
+          expect(objectiveOf(progress)).toBeNull();
+        });
+
+  it('has a way out of every step nothing else ends: a spot, or the duel', () => {
+    const beats = [...SPOTS.map((s) => s.beat), STORY_DUEL.beat, ...SCENES.map((s) => s.beat)];
+    for (const beat of [
+      'metRen',
+      'firstMoon',
+      ...CLUES,
+      'rivalFaced',
+      'secondMoon',
+      'fragment',
+    ] as const) {
+      expect(beats, beat).toContain(beat);
+    }
+  });
+
+  it('keeps the story through a save', () => {
+    const progress = new Progress();
+    progress.join('ardemont');
+    progress.live('firstMoon');
+    progress.live('firstMoon');
+    const save = snapshotGame(progress, { zone: 'house', spawn: 'bed' }, new Date());
+    expect(save.beats).toEqual(['firstMoon']);
+    expect(Progress.restore(parseGameSave(save)).has('firstMoon')).toBe(true);
+    expect(() => parseGameSave({ ...save, beats: ['nope'] })).toThrow('beats');
+    expect(() => parseGameSave({ ...save, beats: ['woken', 'woken'] })).toThrow('once');
+  });
+
+  it('never sends a game saved before the nights (version 8) back to them once the climax is over', () => {
+    const progress = new Progress();
+    progress.join('sagemer');
+    progress.learn(['tame', 'bind']);
+    catchOne(progress, 'hayute');
+    progress.endClimax('year1', 'soothed');
+    const save = snapshotGame(progress, { zone: 'shrine', spawn: 'player' }, new Date());
+    const v8: Record<string, unknown> = { ...save, version: 8 };
+    delete v8['beats'];
+    expect(stepOf(Progress.restore(parseGameSave(v8)))).toBe('fragment');
+  });
+});
+
+describe('who is where, and what there is to see', () => {
+  const at = (...beats: Parameters<Progress['live']>[0][]): Progress => {
+    const progress = new Progress();
+    progress.join('ardemont');
+    progress.learn(['tame', 'bind']);
+    catchOne(progress, 'hayute');
+    beats.forEach((beat) => progress.live(beat));
+    return progress;
+  };
+  const RIVAL = {
+    name: 'rival',
+    tile: { x: 9, y: 9 },
+    facing: 'down',
+    sheet: 'student',
+    dialogue: 'rivalChallenge',
+  } as const;
+
+  it('puts one Ren on the grounds at most, at the torii for the duel, at the shrine for the climax', () => {
+    const where = (progress: Progress, zone: 'outdoor' | 'shrine') =>
+      castIn(zone, zone === 'outdoor' ? [RIVAL] : [], PLACES, progress)
+        .filter((npc) => npc.name === 'rival')
+        .map((npc) => npc.dialogue);
+    expect(where(at(), 'outdoor')).toEqual(['rivalChallenge']);
+    expect(where(at('firstMoon'), 'outdoor')).toEqual(['rivalGate']);
+    expect(where(at('firstMoon', 'gathered'), 'outdoor')).toEqual([]);
+    const night = at('firstMoon', ...CLUES);
+    expect(where(night, 'outdoor')).toEqual(['rivalNight']);
+    night.live('rivalFaced');
+    expect(where(night, 'outdoor')).toEqual(['rivalChallenge']);
+    night.live('secondMoon');
+    expect(where(night, 'outdoor')).toEqual([]);
+    expect(where(night, 'shrine')).toEqual(['rivalShrine']);
+  });
+
+  it('shows a clue until it is read, and the first spot that holds on a place', () => {
+    const progress = at('firstMoon');
+    expect(spotsIn('woods', PLACES, progress)).toHaveLength(3);
+    progress.live('clueTracks');
+    expect(spotsIn('woods', PLACES, progress).map((s) => s.spot.beat)).not.toContain('clueTracks');
+    const bed = (p: Progress) => spotsIn('house', PLACES, p)[0]?.spot.dialogue;
+    expect([bed(at()), bed(progress), bed(at('firstMoon', ...CLUES, 'rivalFaced'))]).toEqual([
+      'bedFirstMoon',
+      'bed',
+      'bedSecondMoon',
+    ]);
+    const spots = spotsIn('hall', PLACES, progress);
+    const area = PLACES.get('sealed-door');
+    expect(spotAt(spots, [{ x: 99, y: 9 }, area ?? { x: 0, y: 0 }])?.dialogue).toBe('doorNight');
+    expect(spotAt(spots, [{ x: 99, y: 9 }])).toBeNull();
+  });
+
+  it('plays a scene once, in its zone and step', () => {
+    const progress = at('firstMoon');
+    expect(sceneIn('house', progress)?.dialogue).toBe('naoWakes');
+    progress.live('woken');
+    expect(sceneIn('house', progress)).toBeNull();
+    expect(sceneIn('outdoor', at())).toBeNull();
+  });
+
+  it('gives lines over someone’s usual business only during their steps', () => {
+    expect(lineOf('outdoor', 'sensei', 'lesson')).toBeNull();
+    expect(lineOf('outdoor', 'sensei', 'climax')).toBe('senseiNight');
+    expect(lineOf('outdoor', 'sensei', null)).toBeNull();
+    // The exam and the lesson are never talked over.
+    for (const step of ['lesson', 'species', 'exam'] as const) {
+      expect(LINES.some((l) => l.npc === 'sensei' && l.steps.some((s) => s === step))).toBe(false);
+    }
+  });
+
+  it('challenges with the duel’s own answers', () => {
+    const challenge = DUELS[STORY_DUEL.duel];
+    expect(DIALOGUES[STORY_DUEL.challenge].choices).toEqual(DIALOGUES[challenge.challenge].choices);
+  });
+});
+
+describe('the story’s texts', () => {
+  const { font, size, maxWidth, maxLines } = OBJECTIVE_NOTE;
+  for (const locale of LOCALES) {
+    const texts = new Translator(TEXTS, locale);
+    it(`tell every objective on a small paper, ${locale}`, () => {
+      const params = { found: 3, total: 3, names: 'Hayute, Iwabe' };
+      for (const { id } of STEPS) {
+        const text = texts.t(`objective.${id}`, params);
+        expect(text).not.toBe(`objective.${id}`);
+        const lines = wrapText(text, metricsOf(font), size, maxWidth);
+        expect(lines.length, id).toBeLessThanOrEqual(maxLines);
+      }
+    });
+    it(`say the time going by and what confirm does, ${locale}`, () => {
+      const keys = [
+        ...Object.values(SKIPS).flatMap((skip) => [...skip.lines]),
+        ...SPOTS.map((spot) => spot.prompt ?? 'prompt.look'),
+      ];
+      for (const key of keys) expect(texts.t(key)).not.toBe(key);
+    });
+  }
+});

@@ -1,0 +1,140 @@
+import { PLAYER_SHEETS } from './player';
+
+/**
+ * Character sheets drawn on the map.
+ * Keys are texture keys; an NPC in Tiled names one with its `sheet` property.
+ */
+export const SHEETS = {
+  ...PLAYER_SHEETS,
+  /** The people of the academy, drawn in code from data/people.ts (`bun run people:gen`). */
+  ren: 'assets/gen/people/ren.png',
+  yuki: 'assets/gen/people/yuki.png',
+  nao: 'assets/gen/people/nao.png',
+  sora: 'assets/gen/people/sora.png',
+  student: 'assets/gen/people/student.png',
+  sensei: 'assets/gen/people/sensei.png',
+  priest: 'assets/gen/people/priest.png',
+  caretaker: 'assets/gen/people/caretaker.png',
+  ume: 'assets/gen/people/ume.png',
+  kiku: 'assets/gen/people/kiku.png',
+  keeper: 'assets/gen/people/keeper.png',
+  /** Year 1's creatures, drawn in code (src/core/art/creatures.ts, `bun run creatures:gen`). */
+  aobi: 'assets/gen/creatures/aobi.png',
+  kawaro: 'assets/gen/creatures/kawaro.png',
+  takoro: 'assets/gen/creatures/takoro.png',
+  hayute: 'assets/gen/creatures/hayute.png',
+  iwabe: 'assets/gen/creatures/iwabe.png',
+  kuromoya: 'assets/gen/creatures/kuromoya.png',
+  /** The guardians of the shrine: the houses' species, grown up. */
+  guardianAobi: 'assets/gen/guardians/aobi.png',
+  guardianKawaro: 'assets/gen/guardians/kawaro.png',
+  guardianTakoro: 'assets/gen/guardians/takoro.png',
+} as const;
+
+export type SheetKey = keyof typeof SHEETS;
+
+/** Creatures one tile wide and high. Kuromoya and every person take a frame of 64 (GAME_DESIGN.md §9.1). */
+const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
+  'aobi',
+  'kawaro',
+  'takoro',
+  'hayute',
+  'iwabe',
+]);
+
+/** Side of one frame of a sheet, in pixels. */
+export function sheetSize(key: SheetKey): 32 | 64 {
+  return SMALL_SHEETS.has(key) ? 32 : 64;
+}
+
+/**
+ * The origin that stands a sprite on its tile, placed at the tile's centre:
+ * a frame of 64 rises over the tile and half a tile out on each side.
+ */
+export function standingOrigin(key: SheetKey): { readonly x: number; readonly y: number } {
+  return { x: 0.5, y: sheetSize(key) === 64 ? 0.75 : 0.5 };
+}
+
+/** Each creature as it stands in battle: two frames, front then back (src/core/art/fighters.ts). */
+const FIGHTER_SIZES = {
+  aobi: 96,
+  kawaro: 96,
+  takoro: 96,
+  hayute: 96,
+  iwabe: 96,
+  kuromoya: 128,
+} as const satisfies Partial<Record<SheetKey, number>>;
+
+export interface FighterArt {
+  readonly key: string;
+  readonly url: string;
+  /** Side of a frame, in px. */
+  readonly size: number;
+}
+
+/** The battle drawing of the species whose map sheet is `sheet`. */
+export function fighterArt(sheet: string): FighterArt {
+  const size = (FIGHTER_SIZES as Readonly<Record<string, number>>)[sheet];
+  if (size === undefined) throw new Error(`No battle drawing for "${sheet}"`);
+  return { key: `fighter-${sheet}`, url: `assets/gen/fighters/${sheet}.png`, size };
+}
+
+/** Sheets never drawn on a map, only in battle: the world scene skips them (the map test checks it). */
+export const BATTLE_ONLY_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>();
+
+/**
+ * The rival (docs/rival.md): black hair, an indigo coat and a red scarf,
+ * the same at the ceremony and on the map. His name is a text key.
+ */
+export const RIVAL = {
+  name: 'npc.rival.name',
+  sheet: 'ren',
+} as const satisfies { name: string; sheet: SheetKey };
+
+/** Portraits shown in dialogues, `PORTRAIT_SIZE` px square, drawn in code. */
+export const PORTRAIT_FILES = {
+  'portrait-ren': 'assets/gen/portraits/ren.png',
+  'portrait-yuki': 'assets/gen/portraits/yuki.png',
+  'portrait-nao': 'assets/gen/portraits/nao.png',
+  'portrait-sora': 'assets/gen/portraits/sora.png',
+  'portrait-sensei': 'assets/gen/portraits/sensei.png',
+  'portrait-priest': 'assets/gen/portraits/priest.png',
+  'portrait-caretaker': 'assets/gen/portraits/caretaker.png',
+  'portrait-ume': 'assets/gen/portraits/ume.png',
+  'portrait-kiku': 'assets/gen/portraits/kiku.png',
+  'portrait-keeper': 'assets/gen/portraits/keeper.png',
+  'portrait-aobi': 'assets/gen/portraits/aobi.png',
+  'portrait-kawaro': 'assets/gen/portraits/kawaro.png',
+  'portrait-takoro': 'assets/gen/portraits/takoro.png',
+} as const;
+
+export const PORTRAIT_SIZE = 38;
+
+export interface PortraitDef {
+  readonly texture: keyof typeof PORTRAIT_FILES;
+  readonly tint?: number;
+}
+
+/**
+ * Each speaker's portrait, by the text key of their name; null for one who has
+ * none yet. A speaker left out is no one's face: a place, the omikuji.
+ */
+export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = {
+  'npc.sensei.name': { texture: 'portrait-sensei' },
+  'npc.priest.name': { texture: 'portrait-priest' },
+  'npc.caretaker.name': { texture: 'portrait-caretaker' },
+  [RIVAL.name]: { texture: 'portrait-ren' },
+  'npc.guardian.ardemont': { texture: 'portrait-aobi' },
+  'npc.guardian.sagemer': { texture: 'portrait-kawaro' },
+  'npc.guardian.sylvegarde': { texture: 'portrait-takoro' },
+  'npc.ume.name': { texture: 'portrait-ume' },
+  'npc.sora.name': { texture: 'portrait-sora' },
+  'npc.nao.name': { texture: 'portrait-nao' },
+  'npc.kiku.name': { texture: 'portrait-kiku' },
+  'npc.keeper.name': { texture: 'portrait-keeper' },
+  'npc.yuki.name': { texture: 'portrait-yuki' },
+};
+
+export function isSheetKey(value: string): value is SheetKey {
+  return Object.hasOwn(SHEETS, value);
+}

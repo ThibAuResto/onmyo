@@ -1,7 +1,8 @@
 # `onmyo` — Document de game design
 
-> Nom de code : **onmyo** (陰陽, *on'myō* — l'équilibre ombre/lumière, l'art des sorciers japonais qui lient des esprits-familiers).
-> Titre définitif : à décider plus tard.
+> Nom de code : **onmyo** (陰陽, *on'myō* — l'équilibre ombre/lumière, l'art des sorciers japonais qui lient des esprits, les shiki).
+> Titre **validé** (#16, 2026-12-24) : ***Le Sceau de Tsukikage***, en anglais ***The Seal of Tsukikage***. `onmyo` reste le nom de code, le nom du dépôt et celui des sauvegardes.
+> Pourquoi : le sceau est le cœur de l'histoire (§3), l'île lui donne un nom propre, et la formule se traduit mot pour mot. `onmyo` seul est trop proche d'*Onmyoji* (NetEase), un RPG au tour par tour avec des shikigami.
 > Statut : décisions de conception validées le 2026-11-16. Prochaine étape : **Jalon 0**.
 
 Ce document est la référence de toutes les sessions de travail. Une décision qui change ici change partout.
@@ -41,16 +42,17 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - Chaque année se termine par un **examen** (l'équivalent d'un badge), suivi d'un **saut dans le temps** jusqu'à l'année suivante. Pas de saisons à gérer.
 - Chaque année, le joueur a le droit d'approcher des créatures **plus dangereuses**, et **de nouvelles zones** de l'île s'ouvrent.
 - **7e année** : capture de la **créature légendaire** et **fin lumière ou ténèbres**.
-- Bestiaire total visé : **environ 40 à 50 créatures** sur les 7 années. L'année 1 en compte environ 6 à 8.
+- Bestiaire total : **28 espèces** sur les 7 années, tout compris (révisé le 2026-11-20, #19 ; avant : 40 à 50). L'année 1 en montre 6, dont **2 sauvages** à capturer (§5.5).
 
 ### 3.2 Rangs de danger
 - **7 rangs**, alignés sur les années : en année N, on peut approcher les créatures de rang ≤ N.
+- Une **rencontre scénarisée** n'est pas une approche : le yōkai égaré de l'année 1 (rang 5) s'affronte sans être capturé (§6, #176).
 - La légendaire est **hors classe**.
 - Les rangs figurent dans le bestiaire et dans le règlement de l'école (créatures interdites, zones réservées).
 
 ### 3.3 Vie à l'école
 - L'académie est le **hub** : amis, rival, professeurs.
-- Les **cours sont de courts événements scénarisés** qui **débloquent des mécaniques** : soins aux créatures → apprivoisement, potions → objets, sortilèges → sort d'exploration.
+- Les **cours sont de courts événements scénarisés** qui **débloquent des mécaniques** : soins aux créatures → apprivoisement, potions → objets, sortilèges → sort d'exploration (dès l'année 2, §8).
 - **Pas d'emploi du temps ni de calendrier à gérer.**
 
 ### 3.4 Ambition et découpage
@@ -58,19 +60,44 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - **Premier jeu complet** : **l'année 1**, avec sa propre mini-conclusion, publiable seule comme un « épisode 1 ».
 - **Architecture** : données (cartes, créatures, dialogues, années) séparées du moteur, pour ajouter des années (et peut-être d'autres régions, à choisir à la création de partie) sans réécrire le code.
 
+### 3.5 Histoire
+Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : [`docs/story.md`](docs/story.md). Noms provisoires.
+
+- **Le cœur** : les fondateurs ont bâti l'académie en **liant de force une grande créature de la lune**, la légendaire. L'école cache cette faute. Le sceau craque, et les créatures de l'île se **révoltent**, de plus en plus chaque année.
+- **La mécanique rejoue l'histoire** : lier, c'est refaire le geste des fondateurs ; apprivoiser, c'est remplacer le sceau par la confiance (§6).
+- **L'antagoniste** : le **prof de capture**, sympathique dès l'année 1, qui veut tout lier pour « sauver » l'île. Révélé en année 5.
+- **Le joueur** est un élève ordinaire, sans prophétie. **Son shiki entend la légendaire.**
+- **Les 3 gardiens de confrérie** sont les piliers du sceau. Celui du rival s'éteint en année 5.
+- **Forme** : kishōtenketsu. Début (années 1–2), développement (3–4), retournement (5), fin (6–7). Chaque année suit la même boucle, apporte une vraie nouveauté et livre un fragment du secret.
+- **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
+- **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
+- **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
+
+### 3.6 Le rival
+Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
+
+- **Son rôle** : il incarne **l'autre fin**. Le prof de capture reste l'ennemi commun et l'excès (tout lier) ; le rival veut seulement lier la légendaire ou la libérer. Il ne s'allie jamais au prof.
+- **Qui il est** : un enfant de l'île, sérieux, bosseur, un peu raide, humour sec. Il rêve de devenir gardien de sa confrérie. Pas noble, pas méprisant. Genre fixe.
+- **Sa confrérie** : celle du **type que le shiki du joueur bat** (jamais le type fort contre lui). Son shiki est le petit de son gardien, mais n'entend pas la légendaire.
+- **Son arc** : un duel par an, une amitié qui grandit. En année 5, son gardien s'éteint. Ensuite, il glisse **à l'inverse de la jauge de morale du joueur**, et le choix de l'année 7 le confirme. Sa bascule se voit dans son équipe (liées ou apprivoisées).
+- **Année 7** : le joueur et le rival battent le prof ensemble, puis leurs voies se séparent : duel contre le rival, puis la légendaire.
+- **Il ne meurt pas.** Fin douce-amère dans les deux cas.
+- **Année 1** : rencontre au port, sa répartition montrée en accéléré, l'enquête, puis le duel (#117).
+
 ---
 
 ## 4. Le joueur
 
-- **Avatar créé par le joueur** : nom, et apparence parmi quelques choix (2 ou 3 morphologies, plus des couleurs).
+- **Avatar créé par le joueur** : nom, et apparence parmi quelques choix (2 ou 3 morphologies, plus des couleurs). En place depuis #220 : un nom de 10 lettres au plus, 3 allures, 3 tenues, choisis après l'écran-titre (`data/player.ts`).
 - Personnage plutôt muet, mais avec des **choix de réponses dans les dialogues clés**, qui pèsent sur la morale.
 
 ### 4.1 Répartition et confréries
-- À l'arrivée, une **cérémonie de répartition propre à l'univers** (un tirage d'omikuji au sanctuaire de l'école, ou un esprit qui pose des questions ; format à fixer) **recommande** une confrérie selon les réponses du joueur.
+- À l'arrivée, une **cérémonie de répartition propre à l'univers** **recommande** une confrérie selon les actes du joueur. Décidée le 2026-11-20 (#20), détail : [`docs/ceremony.md`](docs/ceremony.md).
+  - La nuit de l'arrivée, au sanctuaire de l'école, le joueur fait **trois petits actes** en chemin, sans savoir qu'ils comptent. Un **omikuji** (pas du hasard) écrit la confrérie que ses actes ont montrée. Puis il **marche vers le gardien de son choix**, devant les 3 gardiens. La cérémonie ne touche pas la morale.
 - **Le joueur garde le dernier mot** et peut choisir une autre confrérie.
-- **La confrérie détermine le starter** : sa créature gardienne confie un jeune au joueur.
+- **La confrérie détermine le shiki** : sa créature gardienne confie un jeune au joueur.
 
-| Confrérie | Construction | Valeur | Type du starter |
+| Confrérie | Construction | Valeur | Type du shiki |
 |---|---|---|---|
 | **Ardemont** | *ardent* + *mont* | Courage, volonté | 🔥 Feu |
 | **Sagemer** | *sage* + *mer* | Intelligence, écoute | 💧 Eau |
@@ -78,8 +105,8 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 
 Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** est d'une autre confrérie.
 
-### 4.2 Le familier
-- **Le starter est le familier lié** du joueur.
+### 4.2 Le shiki
+- **Le shiki est la créature liée** au joueur : le jeune d'un gardien.
 - Il **suit le joueur sur la carte**.
 - On ne peut **ni le relâcher ni le corrompre**.
 - Il évolue avec l'histoire et **réagit aux choix moraux**.
@@ -94,24 +121,48 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - Chaque créature a **un seul nom inventé**, identique en FR et en EN, sans traduction.
 
 ### 5.2 Types
-**8 types.** En jeu, chacun s'affiche comme un **badge coloré avec le nom à l'intérieur**, et le kanji en accent si le rendu est bon. Le rendu exact sera fixé lors du travail sur l'UI.
+**8 types.** En jeu, chacun s'affiche comme un **badge « sceau + nom »** (décidé le 2026-11-19, #130) : un carré à la teinte du type avec le kanji en Shippori Mincho, collé à une étiquette blanc washi avec le nom. Liseré d'encre, coins droits. **Cotes exactes** (#23) : §9.1, « Badges de type : rendu exact ». Teintes et règles d'affichage : §9.1, « Interface : les écrans ».
 
 | Kanji | FR | EN | Rôle |
 |---|---|---|---|
-| 火 | Feu | Fire | Triangle des starters |
-| 水 | Eau | Water | Triangle des starters |
-| 森 | Forêt | Forest | Triangle des starters |
+| 火 | Feu | Fire | Triangle des espèces de confrérie |
+| 水 | Eau | Water | Triangle des espèces de confrérie |
+| 森 | Forêt | Forest | Triangle des espèces de confrérie |
 | 風 | Vent | Wind | |
 | 岩 | Roche | Rock | |
 | 霊 | Esprit | Spirit | Yōkai, fantômes, kami |
 | 光 | Lumière | Light | Lié à la morale |
 | 闇 | Ténèbres | Darkness | Lié à la morale. Une créature liée par sortilège peut basculer en Ténèbres. |
 
-La table complète des forces et faiblesses reste à définir.
+**Table des forces et faiblesses** (décidée le 2026-11-20, #21). Détail, table complète et moyens de retenir : [`docs/types.md`](docs/types.md).
+- **Deux cercles, neutres entre eux.** La **nature** (Feu, Eau, Forêt, Vent, Roche) se dessine en pentagramme, le sceau de l'onmyōdō : chaque type en bat 2 et perd contre 2. L'**âme** (Esprit, Lumière, Ténèbres) tourne en cycle, d'après le mythe d'Iwato : Ténèbres > Lumière > Esprit > Ténèbres.
+- **Nature** : Feu > Forêt > Eau > Feu (le triangle), Roche > Eau, Roche > Forêt, Feu > Roche, Vent > Feu, Vent > Roche, Forêt > Vent, Eau > Vent.
+- **Efficace ×1,5, peu efficace ×⅔**, neutre ×1. Pas d'immunité, pas de résistance au même type.
+- **Équité** : aucun type de shiki n'a d'avantage sur un autre face aux sauvages de l'année 1 ni face au yōkai égaré.
 
-### 5.3 Équipe
-- **4 créatures actives** maximum, familier compris.
-- Les autres créatures sont gardées ailleurs (une ménagerie de l'école, par exemple ; à définir).
+### 5.3 Rencontres
+- **Les créatures sauvages sont visibles sur la carte** (décidé au #15). On les voit, on les approche, et le combat se lance au contact : face à la créature, le joueur appuie sur Confirmer (précisé le 2026-11-20, #114). Pas de rencontres aléatoires dans les herbes.
+
+### 5.4 Équipe
+- **4 créatures actives** maximum, shiki compris.
+- **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent au jardin clos (#24). Une créature capturée pendant un combat n'y entre pas.
+- **Le jardin clos** garde les autres créatures (décidé le 2026-12-23, #24). C'est le jardin muré de l'académie, au sud de la route.
+  - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur, une créature liée reste à l'écart. Le choix de capture reste visible, sans chiffre.
+  - **Changer d'équipe** se fait là, auprès du gardien du jardin : un écran avec l'équipe d'un côté et le jardin de l'autre, on échange deux créatures. Pas à distance : on prépare son équipe avant de partir.
+  - **Le shiki ne quitte jamais l'équipe.** Les 3 autres places sont libres et peuvent rester vides.
+  - **Pas de limite de place, pas de perte, pas de relâche.** Une créature ne revient pas sur la carte (#174) : relâcher serait une perte sans retour.
+  - **Une nouvelle capture** entre dans l'équipe s'il reste une place, sinon elle va au jardin, et un message le dit.
+  - **Sauvegarde** : les liens gardent leur ordre, et on ajoute qui est dans l'équipe. Pour une ancienne partie, l'équipe est celle d'aujourd'hui : le shiki et les 3 premières.
+
+### 5.5 Bestiaire
+Décidé le 2026-11-20 (#19). Détail et fiches de dessin : [`docs/bestiary.md`](docs/bestiary.md). Stats et attaques de l'année 1 : table du bestiaire (#114).
+
+- **28 espèces** sur les 7 ans, tout compris : 3 espèces de confrérie, le yōkai égaré, la légendaire et 23 sauvages (2 en année 1, puis 3 ou 4 par an).
+- **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).
+- **Pas d'évolution de forme** : le shiki (glossaire) gagne des attaques, pas un nouveau sprite. Les sauvages n'évoluent pas.
+- **Année 1** : **Hayute** (Vent, rang 1, d'après le kamaitachi) et **Iwabe** (Roche, rang 1, d'après la légende du nurikabe). Le **yōkai égaré** est une nue, Ténèbres, rang 5.
+- **La légendaire** est Lumière, hors classe. Nom et apparence plus tard.
+- **Garde-fous** : folklore d'avant 1900, noms inventés, rien de calqué sur Pokémon (ni renard de feu à queue en flamme, ni tortue d'eau, ni dino-plante).
 
 ---
 
@@ -124,8 +175,19 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 | **Apprivoiser** | Lumière | Gagner la confiance de la créature (nourriture, mini-défi, quête) | Plus lent, créature **plus loyale** |
 | **Lier par sortilège** | Ténèbres | La soumettre après l'avoir affaiblie | Rapide, créature **susceptible de désobéir**, et qui peut basculer en type Ténèbres |
 
+- **On affaiblit une créature sauvage pour la capturer, on ne la tue jamais** (décidé au #15). À **0 PV, elle s'enfuit** : le combat se termine sans capture. Elle réapparaît ailleurs dans la même zone, avec un indice visible (traces, buisson qui bouge). Elle garde ses PV bas et récupère lentement avec le temps. On ne peut pas la perdre pour de bon. Réglages (#115, provisoires, `data/combat/wild.ts`) : elle fuit avec un dixième de ses PV et en regagne 2 par minute de jeu. Elle se cache sur l'un de ses points du calque Tiled `hideouts` ou à sa place habituelle, jamais là où elle était. Tant qu'elle est blessée, elle tremble de temps en temps et laisse des traces autour d'elle. La sauvegarde retient ses PV et sa cachette. Guérie, elle retrouve sa place habituelle la prochaine fois qu'on entre dans la zone.
+- **Une créature capturée laisse sa place vide pour de bon** (décidé le 2026-11-26, #174). Aucune autre ne revient à sa place, même plus tard. On ne peut donc pas capturer la même créature en boucle pour faire bouger la morale. La sauvegarde retient chaque créature capturée par sa zone et son nom sur la carte. Pour les parties sauvegardées avant #174, la sauvegarde déduit ces créatures des liens : une espèce sauvage liée compte comme capturée. L'examen ne demande qu'une capture par espèce ([`docs/story.md`](docs/story.md)), donc une seule place suffit.
 - Les captures et quelques **décisions narratives clés** remplissent une **jauge de morale cachée**.
 - C'est cette jauge qui détermine **la fin** (lumière ou ténèbres) en 7e année.
+- **La capture s'apprend au premier cours** de l'année 1, qui enseigne les deux sorts à la fois. Avant ce cours, on peut seulement combattre. Au Jalon 0, qui n'avait pas de cours, les deux sorts étaient disponibles d'office : les parties sauvegardées avant #60 les gardent. Le cours (#60, `data/lessons.ts`) est donné pour l'instant par Sensei Hoshi, sur la carte extérieure, une fois le shiki reçu ; la sauvegarde retient les sorts connus.
+
+**En combat (réglages provisoires dans `data/combat/capture.ts`, #10 puis #58)** : le sorcier lance l'un des deux sorts à la place d'une attaque.
+- *Apprivoiser* (« Nagomi ») fait monter une **jauge de confiance visible**. Elle monte plus vite si la créature est encore en forme, donc c'est le choix de ne pas la blesser. La créature est capturée quand la jauge est pleine, en plusieurs tours. Son geste est **maintenir puis relâcher**, le calme du lien : réussi, la confiance gagnée monte de moitié (×1,5) ; raté, le gain reste normal.
+- *Lier* (« Fuin ») ne tient que sur une créature tombée au **tiers de ses PV** : la capture se fait en un tour, sinon le tour est perdu. Son geste est un **appui au bon moment**, le sceau qui claque : réussi, le lien tient jusqu'à **40 % des PV** ; raté, la limite reste au tiers.
+- Le geste se joue avant l'effet du sort (#58). Il varie comme celui des attaques (§7) : chaque sort règle sa part d'aléa, et la vitesse suit l'espèce visée.
+- Une créature de **rang supérieur à l'année en cours** ne peut pas être capturée (§3.2, #153) : le sort est refusé avec un message du règlement, et on revient au menu sans perdre le tour.
+- **Le yōkai égaré ne se capture pas, il s'affronte** (décidé le 2026-11-25, #176, détail : [`docs/story.md`](docs/story.md)). Au climax de l'année 1, c'est une **rencontre scénarisée** : un vrai combat, hors de la capture, donc hors de la règle des rangs. Nagomi l'**apaise**, Fuin le **refoule**. Aucun lien : il n'entre pas dans l'équipe. Il ne fuit pas à 0 PV : il ne descend pas sous 1 PV, et seul un sort conclut. Le choix est une **décision clé** : il pèse plus qu'une capture sur la morale.
+- La capture déplace la morale (lumière +, ténèbres −) et marque la créature : loyauté, et risque de bascule en Ténèbres pour une créature liée. La désobéissance et la bascule réelle viendront plus tard.
 
 ---
 
@@ -135,7 +197,12 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 - **Les créatures combattent.** Leurs attaques sont leurs capacités naturelles.
 - **En attaque**, chaque capacité a un **mini-geste au clavier** une fois choisie : appui au bon moment, courte séquence de touches, ou maintenir puis relâcher. Réussi, il **amplifie** l'attaque.
+- **Les gestes varient** : la position de la zone à viser et la vitesse de la barre changent selon la créature et l'attaque, avec une part d'aléa (bilan du Jalon 0, #116). Au Jalon 0, elles sont fixes.
+  - Chaque attaque règle sa part d'aléa, et chaque espèce sa vitesse. La parade varie aussi, selon l'attaque et l'espèce d'en face.
+  - Une barre plus rapide ne rend pas le geste plus dur : la marge reste la même en millisecondes, seule la sensation change.
 - **En défense**, un appui bien timé **réduit les dégâts**.
+- **L'équipe combat** (décidé le 2026-11-27, #159), une créature à la fois, dans tous les combats. Changer de créature **coûte le tour** : l'adversaire frappe celle qui entre. Une créature à **0 PV** est K.O. : le joueur choisit la suivante sans perdre de tour, ou elle entre seule s'il n'en reste qu'une. Le combat est perdu quand toute l'équipe est K.O. Chaque combat repart à PV pleins.
+- **Contre une créature sauvage, le but est la capture, pas le KO** : à 0 PV, elle fuit (§6).
 - **Le sorcier** peut utiliser son tour pour lancer un **sort de soutien** au lieu d'une attaque, comme un objet dans Pokémon :
   - apprivoiser ou lier (la capture) ;
   - soigner ou protéger une créature ;
@@ -147,37 +214,156 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 ## 8. Magie du sorcier
 
+Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des années 2 à 7 : [`docs/spells.md`](docs/spells.md).
+
+- **L'outil** : le sorcier **écrit le sort au pinceau sur un ofuda**, puis le lance. Pas de baguette (permise au §2, mais pas retenue).
+
 | Équivalent Pokémon | Dans onmyo | Rôle |
 |---|---|---|
-| **CS** | **Sorts de baguette** | Ouvrir l'exploration (lumière dans une grotte, lévitation, dissiper une barrière). Appris en cours. |
-| **CT** | **Parchemins** | Apprendre une attaque à une créature |
-| Objets de combat | **Sorts de soutien** | Capture, soin, protection (§7) |
+| **CS** | **Sorts d'exploration** | Sur la carte : ouvrir un lieu (révéler des traces, lumière dans une grotte, dissiper une barrière). Appris en cours. |
+| **CT** | **Parchemins** | Pas un sort : apprendre une attaque à une créature |
+| Objets de combat | **Sorts de soutien** | En combat, à la place d'une attaque : capture, soin, protection, sorts tactiques (§7) |
 
-**Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus (*Lueur* / *Glow*) et une **courte incantation d'inspiration japonaise**, prononcée et affichée au lancement (« *Akari !* »). L'incantation est identique dans toutes les langues, comme une formule magique.
+- **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (capture : §6).
+- **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
+- **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
+- **Pistes** : Révéler et Soin en année 2, Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
 
 ---
 
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Tiles de 16×16**, rendu en pixel art agrandi (nearest-neighbor).
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et petites créatures font 32×32. Les **gros éléments font 64×64 ou plus** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Les **personnages** ont un cadre de 64×64 (2026-12-24, #233) : ils occupent une case au sol et dépassent d'une demi-case en hauteur. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les tuiles du pack, du 16 px agrandi ×2, sont remplacées lot par lot (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
+- **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
 - Le côté « moderne » recherché : éclairage dynamique, ombres, particules, météo, animations fluides, transitions, effets de caméra.
 
-### 9.2 Production des graphismes
-- **Budget : 0 €** pour l'instant. Quelques euros seulement si quelque chose ne peut vraiment pas se faire autrement.
-- **Jalon 0** : graphismes provisoires tirés de **Ninja Adventure** (Pixel-boy & AAA, **CC0**).
-- **Pipeline IA** (à tester dans le Jalon 0) : générateur d'images gratuit → **script de nettoyage** (réduction en 16×16 au plus proche voisin, réduction à la palette maîtresse, détourage) → retouches manuelles.
-  - Réaliste pour : créatures, personnages, portraits, icônes.
-  - Difficile pour : tilesets (raccords, transitions) et animations (cohérence d'une image à l'autre).
-  - Des tiles simples (sols, variations) peuvent aussi être générés directement en code.
-- **Règle de licence** : l'IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style. Plusieurs packs (VectoRaith, flormarcos) interdisent explicitement l'usage pour l'IA. On ne retient que des packs à **usage commercial autorisé**. Si un auteur n'affiche aucune licence, on la demande par écrit avant d'utiliser son pack.
-- **Palette maîtresse** : fixée lors du choix de l'art définitif, puis imposée à toutes les sources.
-- **Aide extérieure** : un ami graphiste, en **dernier recours seulement**. Il n'est pas impliqué dans le projet pour l'instant.
-- **Décision à la fin du Jalon 0**, sur pièces : tout en IA, IA plus packs gratuits, ou un petit achat ciblé.
+#### Direction artistique (décidée le 2026-11-19, #131)
+Planche de référence : [`docs/art-direction.md`](docs/art-direction.md).
 
-#### Packs repérés (référence, rien d'acheté)
+- **Ambiance** : un **merveilleux chaud**, façon Ghibli, en année 1. Le sombre arrive avec les années (§1). Le crépuscule et la nuit ont une lumière d'estampe : bleus profonds, lanternes chaudes.
+- **Références** (ce qu'on prend de chacune) :
+  - *Le Voyage de Chihiro* : les esprits, les lanternes, un merveilleux qui peut inquiéter.
+  - *Ōkami* : les motifs à l'encre, la magie au pinceau.
+  - Les estampes de **Kawase Hasui** (shin-hanga) : nuits bleues, neige, lanternes. Elles donnent la palette de nuit.
+  - *Sea of Stars* : pixel art moderne, éclairage dynamique, interface propre.
+  - *Harry Potter*, **comme trope seulement** (§2) : la vie d'internat, la grande salle chaleureuse, les confréries. On ne prend rien de visuel : ni château, ni blason, ni couleurs de maison.
+  - Pokémon HG/SS reste la référence de lisibilité (contours, couleurs franches), sans rien d'autre.
+- **Motifs** :
+  - **Identité** : la **lune** (Tsukikage) et le **papier** (ofuda, shikigami en papier). On les trouve dans le décor, l'interface et les effets.
+  - **Pouvoir** : l'**étoile de Seimei** (pentagramme) et le yin-yang, **réservés à la magie** : cercles de sort, effets de capture.
+- **Palette maîtresse** : une base de **32 couleurs**, proposée dans la planche, puis complétée au fil des dessins (`data/palette.ts`, §9.2). Quatre couleurs fortes : **indigo nuit**, **vermillon** (torii, lanternes), **crème washi**, **or de lune**. Autour : verts mousse, gris pierre, bois, eau.
+  - **Jour/nuit** : par la lumière seulement, pas de seconde palette.
+  - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
+- **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée au sol pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
+- **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
+  - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
+  - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
+  - Les deux sont sous licence OFL (Google Fonts) et couvrent le FR et l'EN. On ne charge que le sous-ensemble latin, plus les kanji affichés par l'interface (ceux des types), pour le budget de poids (§10.3). Voir ADR 0009.
+- **Interface** : du **papier washi posé sur le monde**. Fond crème, liseré d'encre, ombre courte et douce, coins droits marqués d'un **petit sceau vermillon**. La boîte de dialogue est une **bande d'ofuda**.
+  - L'interface **ne s'assombrit pas** avec les années, pour rester lisible. Seul l'**accent** (sceau, liseré) change : vermillon en année 1, rouge sombre en année 7.
+  - Aux fins, l'accent passe à l'**or de lune** pour la lumière, à l'**indigo noir** pour les ténèbres.
+  - Le détail de chaque écran est ci-dessous.
+
+#### Interface : les écrans (décidés le 2026-11-19, #130)
+Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en **pixels d'interface**, dans le repère 640×360 (ADR 0005).
+
+**Règles communes**
+- **Panneau de papier** : fond crème `#f4ead5`, liseré d'encre `#121018` de 1 px, filet intérieur d'encre à 28 % à 3 px du bord, ombre courte vers le bas à droite (2 × 3 px, encre à 40 %). Coins droits. Ni flou ni transparence : le monde reste net autour.
+- **Sceau** : petit carré à l'accent de l'année, dans le coin haut droit du panneau, avec un **croissant de lune** crème. Sur les petites fiches de combat, le sceau (11 px) reste uni, sans lune. Sur l'or de lune (fin lumière), la lune passe à l'encre. Jamais d'étoile de Seimei ni de yin-yang, réservés à la magie.
+- **Curseur** : un losange à l'accent, liseré d'encre, à gauche du choix. Le choix courant passe sur un fond blanc washi `#fbf8f0`.
+- **Texte** : Zen Maru Gothic 500 en 12 px pour les phrases, en 700 pour les choix et les chiffres (largeur fixe). Titres et noms en Shippori Mincho 700, de 11 à 16 px. Encre `#121018` ; texte secondaire en gris pierre `#4a4a52`.
+- **Lisibilité** (Xbox Accessibility Guidelines 101) : aucun texte sous **8 px d'interface** (24 px en 1080p, au-dessus du minimum de 18 px pour PC), interligne d'au moins 1,5 pour tout texte de plus d'une ligne.
+- **Rien ne déborde** : aucun texte ne sort de sa case ni n'est coupé. Chaque zone de texte a une largeur et un nombre de lignes maximum, vérifiés par un test avec la plus longue chaîne FR et EN qu'elle peut recevoir (noms d'attaque, de créature, messages). Si un texte ne tient pas, on change la mise en page ou le texte, jamais la taille de police.
+- **Ce qui change avec les années** : l'accent seulement (sceau, colonne de l'ofuda, curseur, zone de geste). Le papier, l'encre et les teintes de type ne bougent pas.
+
+**Dialogue : bande d'ofuda**
+- Une bande en bas de l'écran, sur toute la largeur : à 20 px des côtés et 16 px du bas, haute de 84 px.
+- À gauche, une colonne de 28 px à l'accent, avec la lune en haut.
+- L'**objectif en cours** (#220) : un petit papier en haut à gauche de la carte, trois lignes au plus. Il disparaît pendant les dialogues, les combats et les menus.
+- Le **portrait** de l'orateur (#42), carré de 38 px dans un cadre de papier, est posé sur le coin gauche de la bande ; l'onglet du nom se place à sa droite. Un personnage sans portrait garde l'onglet seul. Ceux du pack sont provisoires.
+- Le nom de l'orateur est dans un onglet de papier qui déborde au-dessus de la bande, en Shippori Mincho.
+- Un petit triangle à l'accent « respire » en bas à droite quand la ligne est entière.
+
+**Combat**
+- **Fiches** : la créature sauvage en haut à gauche, le shiki à droite au-dessus de la bande. Nom en Shippori Mincho, badge de type, barre de PV verte `#4f8a4b` avec une traînée vermillon quand elle descend. Les chiffres (« PV 24/40 ») ne s'affichent que pour le shiki. Pas d'étiquette « Sauvage » : tous les combats sont contre une créature sauvage, elle n'apprendrait rien (#134).
+- **Créatures** : placées autour des fiches pour que rien ne les cache. La sauvage se tient juste au-dessus de la fiche du shiki. Le shiki, vu de dos, se tient sous la fiche de la sauvage, et la bande peut cacher le bas de son sprite : 10 % quand il y a la place, 25 % au plus sur l'interface la plus étroite (480 px).
+- **Confiance** : sous les PV de la créature sauvage, dès que l'apprivoisement a commencé. Le mot « Confiance », trois cases remplies en or de lune `#e0b04a`, puis « 1/3 ». La première case se remplit dès le premier sort, la dernière seulement à la capture.
+- **Bande du bas** (décidée le 2026-11-19, #134), une bande d'ofuda comme celle du dialogue, haute de 124 px dans le menu (12 px du bas). En haut, une ligne de message ; dessous, sur toute la largeur, la grille des attaques puis la colonne des sorts. La maquette mettait le message à gauche et le menu à droite, sur 108 px : à 480 px de large, il ne restait que 46 px au message. Hors du menu, la bande redescend à 84 px, la hauteur de celle du dialogue : le message (3 lignes au plus) et la consigne du geste (2 lignes, puis la barre) y prennent toute la largeur. Elle glisse d'une hauteur à l'autre en 120 ms, sans bouger les fiches ni les créatures.
+  - Les **attaques** sur une grille de 2 × 2 : jusqu'à 4 attaques, une case vide est tracée en pointillés. Chaque case montre le nom, le badge et le geste (« Appuyer », « Maintenir »). Plus de 2 attaques ne débordent plus (#62).
+  - **Efficacité visible avant de choisir**, selon le type de la créature en face, rien quand c'est neutre :
+    - dans la case, une **icône** carrée de 11 px à droite du nom : triangle vers le haut en encre sur or de lune (efficace), vers le bas en gris pierre (peu efficace). Pas de texte dans la case : il ne tiendrait pas à côté d'un nom long ;
+    - le texte complet remplace la question sur la ligne du message, pour l'attaque sous le curseur (« Jet d'eau : peu efficace contre Takoro. »). Sur une attaque neutre ou un sort, la question revient.
+  - Après un coup, le message dit « L'attaque porte bien ! » ou « L'attaque porte mal. » (EN « A telling blow! », « A glancing blow. »), des formules à nous (§2).
+  - Les **sorts** (Apprivoiser, Lier) sont dans une colonne à part, sous le titre « Sorts », séparée par un trait pointillé.
+- **Geste et parade** : la bande montre la consigne et une barre de timing. Rail crème, zone à l'accent bordée d'encre, curseur d'encre.
+  - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
+
+**Aide aux touches** (#50)
+- Sur la carte, un **galet de papier** au-dessus de la tête de qui l'on regarde, sans jamais cacher son visage : bords ronds, liseré sable, pointe vers la cible, apparition en fondu (#245). La touche dans une pastille, puis ce qu'elle fait (`(Espace) Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas.
+- En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
+- On nomme la première touche de chaque action (Espace pour confirmer ; Entrée et Z marchent aussi), toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
+
+**Badges de type : rendu exact** (décidé le 2026-12-24, #23 ; c'est le rendu déjà en jeu)
+
+| En pixels d'interface | Fiche de combat | Case d'attaque |
+|---|---|---|
+| Hauteur, liseré compris | 15 | 12 |
+| Carré du kanji, liseré compris | 15 × 15 | 12 × 12 |
+| Kanji, Shippori Mincho 700 | 9,5 | 8 |
+| Nom, Zen Maru Gothic 700, à l'encre | 8 | 8 |
+| Blanc de chaque côté du nom | 5 | 4 |
+
+- **Couleurs** : carré à la teinte du type, étiquette blanc washi `#fbf8f0`, liseré d'encre de 1 px autour du badge.
+
+| Type | Teinte | Kanji | Contraste |
+|---|---|---|---|
+| 火 Feu | `#c23b22` | blanc washi | 5,0 |
+| 水 Eau | `#2d6f8e` | blanc washi | 5,2 |
+| 森 Forêt | `#2f5a3a` | blanc washi | 7,5 |
+| 風 Vent | `#5fa8c8` | encre | 7,1 |
+| 岩 Roche | `#6b4226` | blanc washi | 8,1 |
+| 霊 Esprit | `#3d4a8a` | blanc washi | 7,8 |
+| 光 Lumière | `#e0b04a` | encre | 9,4 |
+| 闇 Ténèbres | `#1b1f3b` | blanc washi | 15,2 |
+
+- Un test garde le contraste du kanji à 4,5 au moins. Une nouvelle teinte doit le passer.
+- **Jamais la couleur seule** : le kanji et le nom sont toujours là, pour les joueurs daltoniens. Pas de version sans nom.
+- **Deux tailles, pas plus.** Un nouvel écran prend celle de la fiche s'il montre une créature, celle de la case s'il montre une attaque.
+- La largeur suit le nom, dans la langue affichée. Les teintes ne changent pas avec les années.
+- Le Feu partage sa teinte avec l'accent de l'année 1 : le badge garde toujours son liseré d'encre et son nom, la confusion n'est pas possible.
+
+**Sauvegarde**
+- Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
+- Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
+- À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
+- À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
+- En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
+- **Supprimer** (#246) vide tout de suite l'emplacement choisi à gauche, sans question ; il reste éclairé et la ligne de message le nomme avant l'appui. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
+
+**Réglages** (#40)
+- Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
+- Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
+- **Taille du texte** (#137) : trois tailles, qui agrandissent toute l'interface à un zoom entier. « Grande » garde la même mise en page (133 % en 1080p). « Très grande » double la taille normale (200 % en 1080p) et passe à une **mise en page compacte** pour 320 × 180 px d'interface : les textes gardent leur taille en pixels d'interface, le papier autour se resserre, et ce qui ne tient plus côte à côte se montre une partie à la fois, avec une petite flèche d'accent vers l'autre (attaques ou sorts en combat, emplacements ou boutons dans la sauvegarde, équipe ou jardin). Une réplique trop longue se lit en plusieurs pages, avec `confirm`. Rien n'est retiré, et rien ne défile dans deux directions. La ligne ne propose que les tailles qui changent quelque chose dans la fenêtre ; s'il n'y en a qu'une, elle indique « Déjà au maximum ».
+- **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
+- Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
+
+### 9.2 Production des graphismes
+- **Tout l'art est dessiné en code par Claude** (décidé le 2026-12-24, remplace le graphiste et les packs de #74 ; [ADR 0011](docs/decisions/0011-art-drawn-in-code.md)). Il n'y a pas de graphiste et on n'achète pas de pack.
+  - Chaque dessin part d'une **description** (fiches du bestiaire, histoire, planche) et de la **palette maîtresse** : jamais d'un sprite existant.
+  - Un script écrit les PNG, commités ; un test échoue s'ils ne correspondent plus au code.
+  - **Personnages et portraits** : `data/people.ts` décrit chacun (carrure, coiffure, tenue, accessoires), `bun run people:gen` les dessine.
+  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`.
+- **Transition faite** (#75) : personnages (#233), créatures (#234), extérieurs (#235), intérieurs (#236), écran titre et combats (#243). Plus aucun fichier de Ninja Adventure dans le jeu.
+- **Pipeline IA abandonné** (#74) : le spike (#12, `docs/spikes/12-ai-art.md`) réduisait des images générées, et les tuiles ne tenaient pas. Dessiner en code ne passe par aucune image générée.
+- **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style.
+- **Licence du dépôt** : MIT. L'art dessiné en code en fait partie.
+
+#### Packs repérés (historique : aucun n'est retenu)
+Repérage fait pour le 16×16 : la plupart sont à remplacer par leur équivalent 32×32 ou par d'autres packs.
+
 | Pack | Auteur | Prix | Points forts | Réserves |
 |---|---|---|---|---|
 | Ninja Adventure | Pixel-boy & AAA | Gratuit, CC0 | Tiles, 50+ personnages, monstres, UI, sons, musiques | Style chibi, moins « DS » |
@@ -191,10 +377,19 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 9.3 Audio
 - **Style** : japonisant (koto, shakuhachi, taiko) mêlé à des sonorités chiptune.
 - **Sources** : banques de sons libres de droits (CC0) et packs à licence commerciale. Ninja Adventure inclut déjà des sons et des musiques CC0.
-- **Test dans le Jalon 0** :
-  - un thème chiptune **composé en code** par Claude (Web Audio, MIDI ou tracker) : très léger, et 100 % à nous ;
-  - comparé à un thème **généré par Gemini**, en **vérifiant ses conditions d'usage commercial** avant toute publication.
-- **Bruitages** : générés de façon procédurale (style sfxr).
+- **Musique : générée par Gemini** (décision du spike #13, [docs/spikes/13-chiptune-theme.md](docs/spikes/13-chiptune-theme.md)). Elle a battu à l'écoute un thème composé en code. Thème actuel : _Path of the Hidden Shrine_, joué en boucle avec un fondu enchaîné.
+  - **Usage commercial permis** par les conditions de Gemini, vérifiées par l'utilisateur. Revers : la musique n'est pas protégeable par droit d'auteur.
+  - Chaque morceau est chargé à la demande, avec ses points de boucle en données.
+  - **Confirmé au bilan du Jalon 0** (#15) : Gemini reste la source pour l'instant, y compris pour les morceaux du Jalon 1 (#77). Une autre source pourra la remplacer plus tard.
+- **Un morceau par zone ou situation** (#77, 2026-12-24), en données dans `data/music/tracks.ts`, avec un fondu de 0,9 s au changement :
+  - _Path of the Hidden Shrine_ : écran-titre, académie et port, fête de fin d'année ;
+  - intérieurs ; forêt ; nuit dehors, de 20 h à 5 h 30 ; combats ; climax de l'année.
+  - Une zone reprend son morceau là où il s'était arrêté. Un combat commence toujours au début du sien.
+  - **Provisoire** : les cinq nouveaux morceaux sont **écrits en code** (koto, shakuhachi, taiko, synthé maison), pour que l'année 1 ait ses ambiances sans attendre. Gemini reste la source prévue : chacun se remplace en changeant son fichier et ses points de boucle.
+- **Bruitages** (#253, ADR 0013) : fabriqués en code à partir de **matières** (bois, papier, peau de taiko, corde de koto, clochette, herbe, gravier), et non plus en style console rétro. Réglages dans `data/audio/sfx.ts`.
+  - Les **pas** changent avec le sol : herbe, terre, pierre, gravier, bois, tatami.
+  - **Apprivoiser** monte en cordes claires et clochettes ; **Lier** fait voler le papier, tombe comme un sceau et finit sur une cloche grave. Un sceau qui ne tient pas se déchire.
+  - Le combat reste au-dessus des menus, et les pas tout en bas.
 
 ---
 
@@ -203,28 +398,36 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.1 Pile technique
 - **Moteur** : Phaser (version à vérifier au moment de l'installation), en **TypeScript**, avec **Vite**.
 - **Cartes** : **Tiled**, export JSON.
-- **Hébergement** : **GitHub Pages**, déployé automatiquement à chaque version. Plus tard, itch.io pour une publication.
+- **Hébergement** : **Cloudflare Pages**, une URL par environnement (`intg`, `qlt`, prod sur `main`), déployé par GitHub Actions après une CI verte (ADR 0003). Plus tard, itch.io pour une publication.
 
 ### 10.2 Input
 - **Couche d'input abstraite dès le départ.** Le code ne lit que des **actions** (`confirm`, `cancel`, `up`, `down`, `left`, `right`, `menu`, etc.).
 - **Clavier** pour le Jalon 0. **Manette** puis **mobile tactile** ensuite, sans toucher à la logique.
 
 ### 10.3 Performance (budget mesuré dès le Jalon 0)
-- **60 fps garantis** sur un portable avec GPU intégré.
-- Réglage de limite : **30 / 60 / sans limite**, cette dernière pour suivre un écran 120 ou 144 Hz.
-- **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time).
+- **60 fps garantis** sur un portable avec GPU intégré. C'est le plancher.
+- **Objectif 120 fps** sur un PC récent (GPU intégré récent compris), **sans garantie**. Le travail d'optimisation vient après celui du canvas natif (#83).
+- Réglage de limite : **120 / 60 / 30 / sans limite**, **120 par défaut** (#85).
+  - La limite est un **plafond**, pas une promesse : sur un écran 60 Hz, le défaut donne 60 ; sur un écran 144 Hz, il donne 120.
+  - « Sans limite » suit la fréquence de l'écran (144, 165 Hz…), jamais au-delà.
+  - **Pas de bascule automatique** vers 60 si la machine ne tient pas 120 : le joueur choisit 60 s'il préfère une image régulière.
+- **Logique de jeu indépendante du framerate** (pas de temps fixe ou delta time) : **même résultat de jeu à 30, 60 et 120 fps**, gestes de timing compris (#55).
 - **Premier chargement de moins de 10 Mo**. Zones et musiques chargées à la demande.
 - Textures regroupées en **atlas**, et **nombre de lumières dynamiques à l'écran limité**.
-- Cible future : 30 fps minimum sur un mobile milieu de gamme.
+- **Cible mobile** (hors Jalon 0, §11) :
+  - **30 fps minimum** sur un mobile milieu de gamme ;
+  - **60 fps** sur un mobile haut de gamme (iPhone 15 Pro) ;
+  - **120 fps en bonus** là où le navigateur le permet (Chrome sur Android), sans promesse. Sur iPhone, Safari plafonne les pages à 60 fps par défaut (réglage « Prefer Page Rendering Updates near 60fps ») et à 30 en mode économie d'énergie : le jeu n'y peut rien, la cible iPhone est donc 60.
 
 ### 10.4 Langues
-- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie.
+- **Français et anglais.** **Tous les textes sont sortis du code** dès le départ (i18n), avec bascule de langue en cours de partie. La langue choisie est retenue sur l'appareil (`localStorage`), à part des sauvegardes (#41).
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde
 - **Sauvegarde auto** à chaque changement de zone et après chaque combat.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil).
+- **Suppression** de l'emplacement en cours, après confirmation : il redevient vide et une nouvelle partie y démarre, par la cérémonie.
 - Pas de compte ni de cloud.
 
 ---
@@ -232,42 +435,41 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ## 11. Jalons
 
 ### Jalon 0 — Tranche technique
-**But** : éliminer les risques techniques avant d'investir dans l'art et le contenu. **Terminé quand**, sur une URL GitHub Pages :
+**But** : éliminer les risques techniques avant d'investir dans l'art et le contenu. **Terminé quand**, sur l'URL de prod (Cloudflare Pages) :
 
-1. **Carte** : un extérieur dessiné dans Tiled, le familier qui suit le joueur, l'entrée dans un bâtiment (transition de scène).
+1. **Carte** : un extérieur dessiné dans Tiled, le shiki qui suit le joueur, l'entrée dans un bâtiment (transition de scène).
 2. **Dialogue** : un PNJ qui parle, avec bascule **FR/EN** en direct.
 3. **Éclairage** : un cycle jour/nuit et 5 à 10 lumières (lanternes), **mesuré à 60 fps** sur un GPU intégré.
-4. **Combat** : le familier contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
+4. **Combat** : le shiki contre une créature sauvage, **2 attaques avec geste de timing**, **un timing en défense**, et **les deux méthodes de capture**, qui font bouger la jauge de morale.
 5. **Sauvegarde** : auto, recharger la page et retrouver sa partie, export du fichier.
 6. **Input** : tout passe par la couche d'actions, au clavier.
-7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un petit morceau de tileset en IA (herbe, chemin, mur), et le test musique (code contre Gemini).
+7. **Tests de production** : une créature générée par le pipeline IA et intégrée en jeu, un essai de tileset en IA (fait au spike #12 : échec, remplacé par les tiles en code ; pipeline IA ensuite abandonné au #74), et le test musique (code contre Gemini).
 
 **Hors périmètre** : les vrais graphismes (Ninja Adventure en provisoire), l'histoire, les menus complets, la manette et le mobile.
 
-**En sortie** : la décision sur l'art définitif (§9.2) et sur la source de la musique.
+**En sortie** : la décision sur la source de la musique. L'art est déjà tranché (§9.2, #74).
+
+#### Bilan du Jalon 0 (#15, 2026-11-18)
+- **Fps** : mesurés sur la machine de dev seulement (RTX 5070) : environ 1 ms par image pour un budget de 8,3 ms à 120 fps, soit une marge d'environ ×10 (ADR 0005, #88). **Le critère 3 (60 fps sur GPU intégré) n'est pas mesuré** : aucune machine disponible. Reporté au Jalon 1 (#119).
+- **Premier chargement** : build de prod de **3,2 Mo** (dont 1,5 Mo de musique), sous la limite de 10 Mo.
+- **Combat** : la boucle tient (attaques, gestes, défense, deux captures, morale). Les gestes manquent de variété : zone et vitesse toujours identiques (#116). Bug ouvert : un appui sur deux raté (#107). Décisions prises au bilan : créatures visibles sur la carte (§5.3), et une créature à 0 PV fuit au lieu de mourir (§6).
+- **Pipeline IA** : la créature générée est réussie et reste en jeu. Le tileset IA a échoué et a été remplacé par les tiles en code. Le pipeline est ensuite abandonné (#74), puis tout l'art est dessiné en code (§9.2, ADR 0011).
+- **Musique** : Gemini a battu le thème en code (#13). Gardé pour l'instant (§9.3).
+- **Reste avant le Jalon 1** : revue de code des PR d'avant #39 (#120).
+- **Jalon 1 découpé en issues** : #110 à #119, en plus des issues déjà ouvertes (design #16 à #24, assets #75…).
 
 ### Jalon 1 — Année 1
-- Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du starter.
+- Arrivée sur l'île, cérémonie de répartition, choix de la confrérie et du shiki.
 - L'académie (extérieur, plus 3 ou 4 intérieurs) et une zone extérieure.
-- **6 à 8 créatures de rang 1.**
+- **2 créatures sauvages de rang 1**, les 3 espèces de confrérie et le yōkai égaré (§5.5).
 - Apprivoiser et lier par sortilège, jauge de morale.
-- Au moins un cours, qui débloque une mécanique.
-- Un sort d'exploration (CS, la lumière).
+- Au moins un cours, qui débloque une mécanique. Le premier enseigne la capture (§6).
+- Pas de sort d'exploration : il arrive en année 2 (§8, #22).
 - Le duel contre le rival.
-- L'examen de fin d'année et la mini-conclusion.
+- L'examen de fin d'année et la mini-conclusion, puis le saut vers une arrivée provisoire de l'année 2 (décidés le 2026-11-25, #118, [`docs/story.md`](docs/story.md)).
 
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)
 
 À traiter lors de la préparation du Jalon 1 :
-- **Titre du jeu.**
-- **Histoire détaillée** : l'arc des 7 ans, l'intrigue de l'année 1, la légendaire.
-- **Le rival** : personnalité, confrérie, arc.
-- **Bestiaire de l'année 1** : les 6 à 8 créatures, les 3 starters et les 3 gardiens de confrérie.
-- **Format de la cérémonie de répartition** (omikuji, esprit qui pose des questions…).
-- **Table des forces et faiblesses** des 8 types.
-- **Liste des sorts**, avec leurs incantations.
-- **Pack d'art définitif et palette maîtresse** (décidés à la fin du Jalon 0).
-- **Rendu exact des badges de type.**
-- **Rangement des créatures hors équipe.**

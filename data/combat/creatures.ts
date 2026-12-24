@@ -1,0 +1,186 @@
+import type { AttackDef, CombatRules, Origin, SpeciesDef } from '../../src/core/combat/model';
+import type { SheetKey } from '../characters';
+import type { TypeId } from './types';
+
+type Attack = AttackDef & { readonly type: TypeId };
+
+/** A sweep with the target near its end: the common tap. */
+const TAP = { kind: 'tap', durationMs: 1200, targetMs: 900, toleranceMs: 90 } as const;
+/** The same sweep, its target earlier: room for a quick creature's faster bar. */
+const QUICK_TAP = { ...TAP, targetMs: 800 } as const;
+/** A hold of about 0.8 s: the common hold. */
+const HOLD = { kind: 'hold', minMs: 700, maxMs: 950, timeoutMs: 3000 } as const;
+
+/**
+ * How much each gesture changes from one play to the next (#116): the zone
+ * moves by up to this share of the bar, the bar runs this much faster or slower.
+ */
+const STEADY = { position: 0.1, speed: 0.1 } as const;
+const LIVELY = { position: 0.15, speed: 0.15 } as const;
+/** The lost yokai: its bar runs wilder. */
+const WILD = { position: 0.15, speed: 0.2 } as const;
+
+/**
+ * Every attack, by id (#114). Each species strikes with its own type. Tuning is
+ * provisional; names are checked against Pokémon moves, in French and English.
+ */
+export const ATTACKS = {
+  // Aobi, fire.
+  wispDance: { name: 'attack.wispDance', type: 'fire', power: 10, gesture: TAP, variance: LIVELY },
+  cinderLeap: {
+    name: 'attack.cinderLeap',
+    type: 'fire',
+    power: 9,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Kawaro, water.
+  waterJet: { name: 'attack.waterJet', type: 'water', power: 10, gesture: TAP, variance: LIVELY },
+  flashFlood: {
+    name: 'attack.flashFlood',
+    type: 'water',
+    power: 9,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Takoro, forest.
+  bambooLash: {
+    name: 'attack.bambooLash',
+    type: 'forest',
+    power: 10,
+    gesture: { kind: 'tap', durationMs: 1000, targetMs: 700, toleranceMs: 90 },
+    variance: LIVELY,
+  },
+  rootGrip: { name: 'attack.rootGrip', type: 'forest', power: 9, gesture: HOLD, variance: STEADY },
+  // Hayute, wind: quick, so a tap.
+  galeDash: {
+    name: 'attack.galeDash',
+    type: 'wind',
+    power: 8,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  // Iwabe, rock: slow and stubborn, so a hold.
+  rockShove: { name: 'attack.rockShove', type: 'rock', power: 8, gesture: HOLD, variance: STEADY },
+  // The lost yokai, darkness.
+  nightCry: { name: 'attack.nightCry', type: 'darkness', power: 12, gesture: TAP, variance: WILD },
+  blackCloud: {
+    name: 'attack.blackCloud',
+    type: 'darkness',
+    power: 14,
+    gesture: HOLD,
+    variance: WILD,
+  },
+} as const satisfies Record<string, Attack>;
+
+export type AttackId = keyof typeof ATTACKS;
+
+type Species = SpeciesDef & {
+  readonly type: TypeId;
+  readonly sheet: SheetKey;
+  readonly attacks: readonly AttackId[];
+  readonly origin: Origin;
+};
+
+/**
+ * The species of year 1 (docs/bestiary.md, #114), by id. A wild creature in
+ * Tiled names one with its `species` property. Sheets are provisional (§9.2).
+ * The three house species stay fair to each other: same HP, attack and
+ * defense, same total power (the data test checks it).
+ */
+export const SPECIES = {
+  /** Fire, Ardemont. Sheet from the AI art spike (#12), until the artist's. */
+  aobi: {
+    name: 'Aobi',
+    type: 'fire',
+    origin: { kind: 'house' },
+    sheet: 'aobi',
+    hp: 40,
+    attack: 10,
+    defense: 10,
+    attacks: ['wispDance', 'cinderLeap'],
+  },
+  /** Water, Sagemer. */
+  kawaro: {
+    name: 'Kawaro',
+    type: 'water',
+    origin: { kind: 'house' },
+    sheet: 'kawaro',
+    hp: 40,
+    attack: 10,
+    defense: 10,
+    attacks: ['waterJet', 'flashFlood'],
+  },
+  /** Forest, Sylvegarde. */
+  takoro: {
+    name: 'Takoro',
+    type: 'forest',
+    origin: { kind: 'house' },
+    sheet: 'takoro',
+    hp: 40,
+    attack: 10,
+    defense: 10,
+    attacks: ['bambooLash', 'rootGrip'],
+  },
+  /** Wind, rank 1: the gust weasel, after the kamaitachi. Quick, frail. */
+  hayute: {
+    name: 'Hayute',
+    type: 'wind',
+    origin: { kind: 'wild', rank: 1 },
+    sheet: 'hayute',
+    hp: 26,
+    attack: 7,
+    defense: 7,
+    attacks: ['galeDash'],
+    tempo: 1.2,
+  },
+  /** Rock, rank 1: the wall on the road, after the nurikabe. Slow, sturdy. */
+  iwabe: {
+    name: 'Iwabe',
+    type: 'rock',
+    origin: { kind: 'wild', rank: 1 },
+    sheet: 'iwabe',
+    hp: 30,
+    attack: 6,
+    defense: 10,
+    attacks: ['rockShove'],
+    tempo: 0.85,
+  },
+  /**
+   * The lost yokai, the climax of year 1: a nue. Rank 5, far above year 1, so it
+   * cannot be captured then (§3.2). Its name is provisional, picked with the dialogues (not « Nue »: a Yo-kai Watch name).
+   */
+  kuromoya: {
+    name: 'Kuromoya',
+    type: 'darkness',
+    origin: { kind: 'wild', rank: 5 },
+    sheet: 'kuromoya',
+    // Tuned for the climax (#188): two unparried hits leave the shiki standing, a third
+    // downs it. Soothing takes 3 casts, repelling 2 attacks then the seal: 2 hits either way.
+    hp: 45,
+    attack: 12,
+    defense: 9,
+    attacks: ['nightCry', 'blackCloud'],
+    tempo: 1.1,
+  },
+} as const satisfies Record<string, Species>;
+
+export type SpeciesId = keyof typeof SPECIES;
+
+export function isSpeciesId(value: string): value is SpeciesId {
+  return Object.hasOwn(SPECIES, value);
+}
+
+/** Creatures in the player's team, the shiki included (GAME_DESIGN.md §5.4). */
+export const TEAM_SIZE = 4;
+
+export const COMBAT_RULES: CombatRules = {
+  amplify: 1.5,
+  parry: 0.5,
+  /** As much as a landed gesture (amplify); weak is its inverse, so the two cancel out. */
+  strong: 1.5,
+  weak: 2 / 3,
+  spread: 0.15,
+  parryGesture: { kind: 'tap', durationMs: 1400, targetMs: 900, toleranceMs: 110 },
+  holdBarSpan: 1.3,
+};

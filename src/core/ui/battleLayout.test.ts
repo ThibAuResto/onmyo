@@ -1,0 +1,222 @@
+import { describe, expect, it } from 'vitest';
+import { BATTLE_ARENA, BATTLE_BAND, battleBandStyle, READABILITY } from '../../../data/ui/washi';
+import { BASE, HUGE_UI, screenLayout, UI_REFERENCE, type Size } from '../scale';
+import { battleLayout, slideBand, type BattleLayout, type TextArea } from './battleLayout';
+import type { UiRect } from './dialogueBand';
+
+/** A creature's sprite: 32 world pixels drawn ×3, in interface pixels. */
+const creatureSize = (ui: Size): number => (96 * ui.width) / BASE.width;
+
+/** The value, or a failed test if there is none. */
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error('Expected a value');
+  return value;
+}
+const layoutAt = (ui: Size, trust = true): BattleLayout =>
+  battleLayout(ui, { trust, creatureSize: creatureSize(ui), spells: 2 });
+
+/** Every interface the game can get, from world zoom ×2 to ×12. */
+const INTERFACES: Size[] = [
+  ...new Map(
+    Array.from({ length: 11 }, (_, i) => {
+      const { ui } = screenLayout(BASE.width * (i + 2), BASE.height * (i + 2), BASE, UI_REFERENCE);
+      return [`${ui.width}×${ui.height}`, ui] as const;
+    }),
+  ).values(),
+];
+
+const bottom = (r: UiRect): number => r.y + r.height;
+const right = (r: UiRect): number => r.x + r.width;
+const inside = (r: UiRect, room: UiRect): boolean =>
+  r.x >= room.x && r.y >= room.y && right(r) <= right(room) && bottom(r) <= bottom(room);
+const overlap = (a: UiRect, b: UiRect): boolean =>
+  a.x < right(b) && b.x < right(a) && a.y < bottom(b) && b.y < bottom(a);
+const sprite = (x: number, feet: number, size: number): UiRect => ({
+  x: x - size / 2,
+  y: feet - size,
+  width: size,
+  height: size,
+});
+
+describe('battleLayout', () => {
+  it('lays the band 20 px from the sides and 12 px from the bottom, 124 px high', () => {
+    const { band, column } = layoutAt({ width: 640, height: 360 });
+    expect(band).toEqual({ x: 20, y: 224, width: 600, height: 124 });
+    expect(column).toEqual({ x: 20, y: 224, width: 28, height: 124 });
+  });
+
+  it('meets the readability rules', () => {
+    const sizes = [
+      BATTLE_BAND.text.size,
+      BATTLE_BAND.attack.size,
+      BATTLE_BAND.badge.kanjiSize,
+      BATTLE_BAND.badge.nameSize,
+      BATTLE_BAND.gestureTag.size,
+      BATTLE_BAND.spells.title.size,
+    ];
+    for (const size of sizes) expect(size).toBeGreaterThanOrEqual(READABILITY.minSize);
+    const { lineHeight, size } = BATTLE_BAND.text;
+    expect(lineHeight / size).toBeGreaterThanOrEqual(READABILITY.minLineHeight);
+  });
+
+  for (const ui of INTERFACES) {
+    describe(`on a ${ui.width}×${ui.height} interface`, () => {
+      const layout = layoutAt(ui);
+      const { band, cells, spells, prompt } = layout;
+      const screen = { x: 0, y: 0, ...ui };
+      const lines = (area: TextArea): UiRect => ({
+        x: area.x,
+        y: area.y,
+        width: area.width,
+        height: area.maxLines * area.lineHeight,
+      });
+
+      it('keeps the menu line, the cells and the spells in the menu band', () => {
+        expect(inside(lines(prompt), band)).toBe(true);
+        for (const r of [...cells, ...spells.rows, spells.title, spells.divider]) {
+          expect(inside(r, band)).toBe(true);
+        }
+        expect(inside(band, screen)).toBe(true);
+      });
+
+      it('keeps a message and a gesture in the shorter band', () => {
+        const short = battleLayout(ui, {
+          trust: true,
+          creatureSize: creatureSize(ui),
+          spells: 2,
+          bandHeight: BATTLE_BAND.messageHeight,
+        });
+        expect(bottom(short.band)).toBe(bottom(band));
+        expect(short.band.height).toBe(BATTLE_BAND.messageHeight);
+        for (const area of [short.message, short.gesture.text]) {
+          expect(inside(lines(area), short.band)).toBe(true);
+        }
+        expect(inside(short.gesture.bar, short.band)).toBe(true);
+        // Only the band moves: the cards and the creatures stay where the menu put them.
+        expect(short.playerCard).toEqual(layout.playerCard);
+        expect(short.wild).toEqual(layout.wild);
+        expect(short.player).toEqual(layout.player);
+      });
+
+      it('puts the menu under its line, the grid left of the spells, cells apart', () => {
+        for (const cell of cells) {
+          expect(cell.y).toBeGreaterThanOrEqual(bottom(lines(prompt)));
+          expect(right(cell)).toBeLessThan(spells.divider.x);
+        }
+        cells.forEach((a, i) =>
+          cells.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)),
+        );
+        for (const row of [spells.title, ...spells.rows])
+          expect(row.x).toBeGreaterThan(spells.divider.x);
+        expect(layout.gesture.bar.y).toBeGreaterThanOrEqual(bottom(lines(layout.gesture.text)));
+      });
+
+      it('keeps the cards on screen, apart, and off the band', () => {
+        const cards = [layout.wildCard.rect, layout.playerCard.rect];
+        for (const card of cards) {
+          expect(inside(card, screen)).toBe(true);
+          expect(overlap(card, band)).toBe(false);
+        }
+        expect(overlap(layout.wildCard.rect, layout.playerCard.rect)).toBe(false);
+      });
+
+      it('leaves both creatures uncovered, but for the shiki’s back in the band', () => {
+        const size = creatureSize(ui);
+        const wild = sprite(layout.wild.x, layout.wild.feet, size);
+        const player = sprite(layout.player.x, layout.player.feet, size);
+        const cards = [layout.wildCard.rect, layout.playerCard.rect];
+        expect(wild.y).toBeGreaterThanOrEqual(0);
+        for (const card of cards) {
+          expect(overlap(wild, card)).toBe(false);
+          expect(overlap(player, card)).toBe(false);
+        }
+        expect(overlap(wild, band)).toBe(false);
+        // The parry lunge stays in view: off both cards and the band.
+        const lunge = sprite(layout.lunge.x, layout.lunge.feet, size);
+        for (const card of cards) expect(overlap(lunge, card)).toBe(false);
+        expect(overlap(lunge, band)).toBe(false);
+        expect(lunge.x).toBeLessThan(wild.x);
+        expect(bottom(player) - band.y).toBeLessThanOrEqual(size * BATTLE_ARENA.shikiInBandMax);
+      });
+    });
+  }
+
+  describe('slideBand', () => {
+    const { height, messageHeight, slideMs } = BATTLE_BAND;
+
+    it('goes the whole way from message to menu height in slideMs', () => {
+      expect(slideBand(BATTLE_BAND, messageHeight, height, slideMs / 2)).toBe(
+        (messageHeight + height) / 2,
+      );
+      expect(slideBand(BATTLE_BAND, messageHeight, height, slideMs)).toBe(height);
+    });
+
+    it('shrinks back the same way, and never overshoots', () => {
+      expect(slideBand(BATTLE_BAND, height, messageHeight, slideMs / 2)).toBe(
+        (messageHeight + height) / 2,
+      );
+      expect(slideBand(BATTLE_BAND, height, messageHeight, 10 * slideMs)).toBe(messageHeight);
+      expect(slideBand(BATTLE_BAND, messageHeight, height, 10 * slideMs)).toBe(height);
+    });
+
+    it('stays put once there', () => {
+      expect(slideBand(BATTLE_BAND, height, height, 16)).toBe(height);
+    });
+  });
+
+  it('makes room for the trust row only when asked', () => {
+    const ui = { width: 640, height: 360 };
+    expect(layoutAt(ui, false).wildCard.trustRow).toBeNull();
+    const withTrust = layoutAt(ui, true).wildCard;
+    expect(withTrust.trustRow).not.toBeNull();
+    expect(bottom(defined(withTrust.trustRow))).toBeLessThan(bottom(withTrust.rect));
+    // The shiki does not move when trust appears.
+    expect(layoutAt(ui, false).player).toEqual(layoutAt(ui, true).player);
+  });
+
+  describe('compact, at the largest text size (#137)', () => {
+    const ui = HUGE_UI;
+    const layout = layoutAt(ui);
+    const { band, cells, spells, prompt, wildCard, playerCard } = layout;
+    const screen = { x: 0, y: 0, ...ui };
+    const { messageHeight, promptGap } = battleBandStyle(ui);
+    const short = battleLayout(ui, {
+      trust: true,
+      creatureSize: creatureSize(ui),
+      spells: 3,
+      bandHeight: messageHeight,
+    });
+
+    it('keeps the grid, or the 3 rows of the spells, in the band, under the line', () => {
+      expect(layout.paged).toBe(true);
+      expect(inside(band, screen)).toBe(true);
+      const { rows } = battleLayout(ui, { trust: true, creatureSize: 0, spells: 3 }).spells;
+      for (const r of [...cells, spells.title, ...rows]) {
+        expect(inside(r, band)).toBe(true);
+        expect(r.y).toBeGreaterThanOrEqual(prompt.y + prompt.lineHeight + promptGap);
+      }
+    });
+
+    it('keeps a message and a gesture in the shorter band', () => {
+      for (const { x, y, width, maxLines, lineHeight } of [short.message, short.gesture.text]) {
+        expect(inside({ x, y, width, height: maxLines * lineHeight }, short.band)).toBe(true);
+      }
+      expect(inside(short.gesture.bar, short.band)).toBe(true);
+    });
+
+    it('keeps the cards apart, and both creatures under them, seen as a hit lands', () => {
+      expect(overlap(wildCard.rect, playerCard.rect)).toBe(false);
+      const size = creatureSize(ui);
+      for (const card of [wildCard.rect, playerCard.rect]) {
+        expect(inside(card, screen)).toBe(true);
+        expect(overlap(card, band)).toBe(false);
+        for (const at of [short.wild, short.player, short.lunge]) {
+          expect(overlap(sprite(at.x, at.feet, size), card)).toBe(false);
+          // At least two thirds of each creature shows over a message or a gesture.
+          expect(short.band.y - (at.feet - size)).toBeGreaterThanOrEqual((size * 2) / 3);
+        }
+      }
+      expect(short.lunge.x - short.player.x).toBeGreaterThanOrEqual(size);
+    });
+  });
+});

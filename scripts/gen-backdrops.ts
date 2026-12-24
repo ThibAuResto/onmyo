@@ -1,0 +1,29 @@
+/**
+ * Draws the pictures behind the title and the fights (#243), into
+ * public/assets/gen/backdrops/.
+ * Usage: bun run backdrops:gen
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { ARENA_IDS, ARENA_FILES } from '../data/combat/arenas';
+import { TITLE_FILE } from '../data/ui/titleArt';
+import { arenaArt, titleArt } from '../src/core/art/backdrops';
+import type { Bitmap } from '../src/core/art/pixels';
+import { encodePng } from './png';
+
+/** Every file this script writes, by path. */
+export function backdropFiles(): Record<string, Bitmap> {
+  return {
+    [`public/${TITLE_FILE}`]: titleArt(),
+    ...Object.fromEntries(ARENA_IDS.map((id) => [`public/${ARENA_FILES[id]}`, arenaArt(id)])),
+  };
+}
+
+if (import.meta.main) {
+  for (const [path, image] of Object.entries(backdropFiles())) {
+    mkdirSync(dirname(path), { recursive: true });
+    const png = encodePng(image);
+    writeFileSync(path, png);
+    console.log(`${path}: ${(png.length / 1024).toFixed(0)} kB`);
+  }
+}

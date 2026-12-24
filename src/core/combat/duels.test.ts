@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { ATTACKS, COMBAT_RULES, SPECIES, type AttackId } from '../../../data/combat/creatures';
+import { TYPE_CHART } from '../../../data/combat/types';
+import { DIALOGUES } from '../../../data/dialogues';
+import { DUEL_IDS, DUELS, duelOf, type DuelId } from '../../../data/duels';
+import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from '../../../data/houses';
+import { duelTeam } from '../ceremony/ceremony';
+import { TEXTS } from '../../../data/i18n/texts';
+import { LOCALES } from '../i18n/locale';
+import { Translator } from '../i18n/Translator';
+import { damage, effectiveness } from './damage';
+import type { SpeciesDef } from './model';
+
+/** The duel's team against the player's house, as the battle puts it together. */
+const teamOf = (duel: DuelId, house: HouseId) =>
+  duelTeam(house, DUELS[duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+
+describe('the duels', () => {
+  it('open on the rival’s shiki: never the player’s, always one the player’s type beats', () => {
+    for (const house of HOUSE_IDS) {
+      const [first] = teamOf('rivalYear1', house);
+      const player = SPECIES[shikiOf(house)];
+      expect(first).toBeDefined();
+      if (first === undefined) return;
+      expect(first).not.toBe(shikiOf(house));
+      expect(TYPE_CHART[player.type]).toContain(SPECIES[first].type);
+    }
+  });
+
+  it('field only wild creatures behind the shiki, within the year’s rank', () => {
+    for (const id of DUEL_IDS) {
+      for (const species of Object.values(DUELS[id].team).flat()) {
+        const { origin } = SPECIES[species];
+        expect(origin.kind, species).toBe('wild');
+        if (origin.kind === 'wild') expect(origin.rank).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('never field a type strong against the player’s shiki (docs/rival.md)', () => {
+    for (const id of DUEL_IDS) {
+      for (const house of HOUSE_IDS) {
+        const player = SPECIES[shikiOf(house)].type;
+        for (const foe of teamOf(id, house)) {
+          expect(TYPE_CHART[SPECIES[foe].type] ?? [], `${id}: ${foe} vs ${house}`).not.toContain(
+            player,
+          );
+        }
+      }
+    }
+  });
+
+  it('can be won by any shiki with no gesture landed, the foe striking its hardest', () => {
+    // The shiki's weakest attack, never amplified, against each foe's strongest, never parried.
+    const hit = (from: SpeciesDef, to: SpeciesDef, pick: (...n: number[]) => number): number =>
+      pick(
+        ...from.attacks.map((a) => {
+          const attack = ATTACKS[a as AttackId];
+          const factor = effectiveness(attack.type, to.type, TYPE_CHART, COMBAT_RULES);
+          const base = {
+            power: attack.power,
+            attack: from.attack,
+            defense: to.defense,
+            effectiveness: factor,
+            amplified: false,
+            parried: false,
+          };
+          // roll 0 is the full damage, just under 1 the least.
+          return damage({ ...base, roll: pick === Math.min ? 0.999 : 0 }, COMBAT_RULES);
+        }),
+      );
+    for (const id of DUEL_IDS) {
+      for (const house of HOUSE_IDS) {
+        const shiki = SPECIES[shikiOf(house)];
+        let taken = 0;
+        for (const foeId of teamOf(id, house)) {
+          const foe = SPECIES[foeId];
+          const turns = Math.ceil(foe.hp / hit(shiki, foe, Math.min));
+          // The foe strikes back after every hit but the last.
+          taken += (turns - 1) * hit(foe, shiki, Math.max);
+        }
+        expect(taken, `${id} vs ${house}`).toBeLessThan(shiki.hp);
+      }
+    }
+  });
+
+  it('challenge with answers, `accept` among them, and talk after it with no answer', () => {
+    for (const id of DUEL_IDS) {
+      const duel = DUELS[id];
+      const choices = DIALOGUES[duel.challenge].choices;
+      expect(choices?.[duel.accept], id).toBeDefined();
+      for (const after of [duel.declined, duel.won, duel.lost, duel.done]) {
+        expect('choices' in DIALOGUES[after], after).toBe(false);
+      }
+    }
+  });
+
+  it('are found by their challenger’s zone and name, and only there', () => {
+    for (const id of DUEL_IDS) {
+      const { zone, npc } = DUELS[id];
+      expect(duelOf(zone, npc)).toBe(id);
+      expect(duelOf(zone, `${npc}-not`)).toBeNull();
+    }
+  });
+
+  it('name their challenger in every language', () => {
+    for (const locale of LOCALES) {
+      const t = new Translator(TEXTS, locale);
+      for (const id of DUEL_IDS) expect(t.t(DUELS[id].name)).not.toBe(DUELS[id].name);
+    }
+  });
+});

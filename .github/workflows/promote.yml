@@ -1,0 +1,38 @@
+# Opens a promotion PR (intg → qlt or qlt → main). It never pushes:
+# the rulesets have no bypass. Merge it yourself as a merge commit.
+# The required "check" passes because CI already ran on the head commit (push to intg / qlt).
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target environment
+        type: choice
+        options: [qlt, main]
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open promotion PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          if [ "$TARGET" = "qlt" ]; then head=intg; else head=qlt; fi
+          existing=$(gh pr list --base "$TARGET" --head "$head" --state open --json url --jq '.[0].url')
+          if [ -n "$existing" ]; then
+            echo "Already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          url=$(gh pr create --base "$TARGET" --head "$head" \
+            --title "Promotion $head → $TARGET" \
+            --body "Promotion \`$head\` → \`$TARGET\`, ouverte par le workflow Promote. À fusionner en **merge commit**.")
+          echo "Opened: $url" | tee -a "$GITHUB_STEP_SUMMARY"

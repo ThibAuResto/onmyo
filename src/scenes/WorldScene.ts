@@ -1,0 +1,1541 @@
+import Phaser from 'phaser';
+import {
+  BATTLE_ONLY_SHEETS,
+  isSheetKey,
+  SHEETS,
+  sheetSize,
+  standingOrigin,
+  type SheetKey,
+} from '../../data/characters';
+import { CEREMONY } from '../../data/ceremony';
+import { isSpeciesId, SPECIES, type SpeciesId } from '../../data/combat/creatures';
+import { WILD_HINT } from '../../data/combat/wild';
+import { isDialogueId, type DialogueId } from '../../data/dialogues';
+import { DAY_KEYFRAMES, LANTERN_DEFAULTS, WINDOW_GLOW } from '../../data/lighting';
+import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
+import { PLANS } from '../../data/maps/plans';
+import atlasJson from '../../data/maps/scenery.json';
+import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
+import { attendantsAfter } from '../core/ceremony/ceremony';
+import type { ActionReader } from '../core/input/actions';
+import { lightAt, type DayClock } from '../core/lighting/dayCycle';
+import type { Lantern } from '../core/lighting/lanterns';
+import { Follower } from '../core/movement/Follower';
+import { GridMover } from '../core/movement/GridMover';
+import type { Direction, TilePoint } from '../core/movement/Walker';
+import { chooseOpening, type Hold } from '../core/world/opening';
+import { pickHideout } from '../core/world/wildState';
+import {
+  arrival,
+  doorAt,
+  npcAt,
+  parseHideouts,
+  parseWilds,
+  wildAt,
+  inArea,
+  type Hideout,
+  type WildSpot,
+  opposite,
+  parseDoors,
+  parseMarks,
+  parseNpcs,
+  parseSpawns,
+  tileInFront,
+  type Door,
+  type Npc,
+  type TileArea,
+} from '../core/world/zone';
+import type { TrackId } from '../../data/music/tracks';
+import { wantMusic } from '../audio/music';
+import { STEP_SOUNDS } from '../../data/audio/sfx';
+import { playSfx } from '../audio/playSfx';
+import { musicFor } from '../core/audio/musicFor';
+import { actionsOf } from '../input/installInput';
+import { dayClockOf } from '../lighting/installDayClock';
+import { CLIMAXES, climaxOf, type ClimaxId } from '../../data/climax';
+import { DUELS, duelOf, type DuelId } from '../../data/duels';
+import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
+import {
+  EXAMS,
+  examOf,
+  examRequired,
+  notReadyDialogue,
+  type ExamId,
+  type ExamDef,
+} from '../../data/exams';
+import { examGaps } from '../core/story/exam';
+import {
+  BED,
+  CLUES,
+  CLUES_DONE,
+  HAND_LANTERN,
+  NIGHT_HOUR,
+  NIGHT_STEPS,
+  SKIPS,
+  STORY_DUEL,
+  type BeatId,
+  type SpotDef,
+  type StepId,
+} from '../../data/story';
+import {
+  castIn,
+  lineOf,
+  objectiveOf,
+  sceneIn,
+  spotAt,
+  spotsIn,
+  stepOf,
+  tintOf,
+} from '../story/storyNow';
+import { INTERLUDE_END, INTERLUDE_SCENE, type InterludeStart } from './InterludeScene';
+import { BATTLE_SCENE, type BattleEnd, type BattleStart } from './BattleScene';
+import { autoSaveOf } from '../save/installSave';
+import {
+  DIALOGUE_END,
+  DIALOGUE_SCENE,
+  type DialogueScene,
+  type DialogueStart,
+} from './DialogueScene';
+import { progressOf } from '../progress/installProgress';
+import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
+import { LANTERN_HANDS, playerSheet } from '../../data/player';
+import { WORLD_SCENE } from './keys';
+import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
+import { drawHandLantern, drawSpot } from './storyArt';
+import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { TEAM_SCENE } from './TeamScene';
+import { GARDEN } from '../../data/garden';
+import { roam } from '../core/garden/roam';
+import type { CaptureMethod } from '../core/combat/model';
+import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
+import { emitZoneChange } from './gameEvents';
+import { preloadWashi } from './washi';
+import { pathLength, pointAlong, type Point } from '../core/movement/path';
+
+const WALK_TILES_PER_SECOND = 4;
+/** Length of each half of a door transition (fade out, then fade in), in ms. */
+const FADE_MS = 250;
+/** White flash on the map when a fight starts, before its fade to black, in ms. */
+const FIGHT_FLASH_MS = 200;
+/** The slow fade to black after the year's last scene, before the time skip, in ms. */
+const YEAR_END_FADE_MS = 1500;
+const WALK_FPS = 8;
+/**
+ * Lantern height over the ground, as a share of its radius. Our art has no
+ * normal maps (flat ground): a higher light spreads a wider, softer pool.
+ */
+const LANTERN_HEIGHT = 0.5;
+const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
+
+/** Character sheets: one column per direction, walk cycle down rows 0–3. */
+const SHEET_COLUMNS = 4;
+const WALK_FRAMES = 4;
+const SHEET_COLUMN: Record<Direction, number> = { down: 0, up: 1, left: 2, right: 3 };
+
+/** Anything that walks the grid: where it stands, where it looks, whether it walks. */
+interface Walker {
+  readonly position: TilePoint;
+  readonly facing: Direction;
+  readonly moving: boolean;
+}
+
+/** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
+type ZoneNpc = Npc<SheetKey, DialogueId>;
+
+/** Which zone the scene shows, and where the player appears in it. */
+interface ZoneEntry {
+  zone: ZoneKey;
+  spawn: string;
+  /** True when arriving through a door, false on a fresh start. */
+  viaDoor: boolean;
+}
+
+/**
+ * One zone from Tiled (outdoor, a house…): the player walks it tile by tile,
+ * the shiki follows, the camera too. A door restarts the scene on another zone.
+ */
+/** A creature of the walled garden: its sprite, and the tile it is on or going to. */
+interface Resident {
+  readonly sprite: Phaser.GameObjects.Sprite;
+  readonly method: CaptureMethod;
+  tile: TilePoint;
+}
+
+export class WorldScene extends Phaser.Scene {
+  private actions!: ActionReader;
+  private mover!: GridMover;
+  private follower!: Follower;
+  private player!: Phaser.GameObjects.Sprite;
+  private shiki!: Phaser.GameObjects.Sprite;
+  private entry!: ZoneEntry;
+  /**
+   * What holds the player: a door taken (until the scene restarts), a dialogue,
+   * a fight (until the world is back) or the save menu. One at a time.
+   */
+  private hold: Hold = 'free';
+  private npcs: ZoneNpc[] = [];
+  private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
+  /**
+   * Wild creatures still standing in this zone, where they stand now: a hurt
+   * one where it fled to (#115). A captured one leaves the map for good (#174).
+   */
+  private wilds: WildSpot[] = [];
+  /** Each wild creature's sprite, by name. */
+  /** Empty rows over each head, by sheet and frame. */
+  private readonly headRooms = new Map<string, number>();
+  private wildSprites = new Map<string, Phaser.GameObjects.Sprite>();
+  /** The creatures out of the team, in the walled garden (#219). */
+  private residents: Resident[] = [];
+  /** Something is drawn over that tile, such as a tree's leaves. */
+  private isCovered: (x: number, y: number) => boolean = () => false;
+  /** Where wild creatures may hide once fled, and each one's usual tile, by name. */
+  private hideouts: Hideout[] = [];
+  private homes = new Map<string, TilePoint>();
+  /** The hint of each hurt wild creature, by name: it rustles, and tracks lie around it. */
+  private hints = new Map<
+    string,
+    { rustle: Phaser.Time.TimerEvent; tracks: Phaser.GameObjects.Graphics; baseX: number }
+  >();
+  /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
+  private clock: DayClock | null = null;
+  private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
+  /** Lit windows and fires: not lit by the scene, they shine by themselves at night. */
+  private glows: Phaser.GameObjects.Image[] = [];
+  /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
+  private playerSheet!: SheetKey;
+  private shikiSheet: SheetKey | null = null;
+  /** On the shrine, before the player has a house: the ceremony that plays there. */
+  private ceremony: ShrineCeremony | null = null;
+  /** The lanterns' brightness on top of the hour's: the ceremony's gust blows them out. */
+  private lanternLevel = 1;
+  /** The hour the year's end party is shown at, whatever the clock says; null otherwise. */
+  private partyHour: number | null = null;
+  /** The step of the story the player is on (data/story.ts), worked out again each frame. */
+  private step: StepId | null = null;
+  /** The points and areas of the map's `story` layer, by name. */
+  private storyPlaces = new Map<string, TileArea>();
+  /** What there is to look at now, how it shows on the ground, and the glint over it. */
+  private spots: ReturnType<typeof spotsIn> = [];
+  private spotArt: Phaser.GameObjects.Graphics | null = null;
+  private glint: Phaser.GameObjects.Graphics | null = null;
+  /** The lantern the player carries on the story's nights, and its light: outdoors only. */
+  private hand: { art: Phaser.GameObjects.Graphics; light: Phaser.GameObjects.Light } | null = null;
+  /** True once the player has walked: the walking keys need no reminder any more. */
+  private walked = false;
+  private isBlocked: (x: number, y: number) => boolean = () => false;
+
+  constructor() {
+    super(WORLD_SCENE);
+  }
+
+  /** Phaser passes `{}` on the first start (the saved place), the next zone on a restart. */
+  init(data: Partial<ZoneEntry>): void {
+    const saved = autoSaveOf(this).place;
+    const { zone = saved.zone, spawn = saved.spawn, viaDoor = false } = data;
+    this.entry = { zone, spawn, viaDoor };
+    this.hold = 'free';
+    this.npcSprites = new Map();
+    this.wilds = [];
+    this.wildSprites = new Map();
+    this.residents = [];
+    this.hideouts = [];
+    this.homes = new Map();
+    this.hints = new Map();
+    this.clock = null;
+    this.lanterns = [];
+    this.glows = [];
+    this.ceremony = null;
+    this.lanternLevel = 1;
+    this.partyHour = null;
+    this.step = null;
+    this.spots = [];
+    this.spotArt = null;
+    this.glint = null;
+    this.hand = null;
+  }
+
+  preload(): void {
+    // The interface fonts come with the first zone, not on the first dialogue or fight.
+    // Also reports any file that fails to load.
+    preloadWashi(this);
+    const { zone } = this.entry;
+    // On a restart, keep what is already loaded; load only what the new zone adds.
+    if (!this.cache.tilemap.exists(mapKey(zone))) {
+      this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
+    }
+    if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
+    if (!this.textures.exists(groundKey(zone))) this.load.image(groundKey(zone), groundUrl(zone));
+    for (const [key, url] of Object.entries(SHEETS)) {
+      if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
+        const size = sheetSize(key as SheetKey);
+        this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
+      }
+    }
+  }
+
+  create(): void {
+    this.actions = actionsOf(this);
+    const { zone, spawn: spawnName, viaDoor } = this.entry;
+    const map = this.make.tilemap({ key: mapKey(zone) });
+
+    const scenery = layOut(PLANS[zone], ATLAS, LANTERN_DEFAULTS);
+    const drawn = this.showScenery(scenery);
+
+    this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
+      isSheet: isSheetKey,
+      isDialogue: isDialogueId,
+    });
+    this.wilds = parseWilds(objectsOf(map, 'wilds'), TILE);
+    for (const wild of this.wilds) {
+      if (!isSpeciesId(wild.species)) throw new Error(`Wild "${wild.name}" has unknown species`);
+    }
+    this.hideouts = parseHideouts(objectsOf(map, 'hideouts'), TILE);
+    for (const hideout of this.hideouts) {
+      if (!this.wilds.some((w) => w.name === hideout.wild)) {
+        throw new Error(`Hideout "${hideout.name}" is for unknown wild "${hideout.wild}"`);
+      }
+    }
+    this.homes = new Map(this.wilds.map((w) => [w.name, w.tile]));
+    // A captured creature is gone for good (#174). A hurt one stands where it
+    // fled to; one whose hideout is gone, at its usual place.
+    const roster = progressOf(this).wilds;
+    this.wilds = this.wilds.flatMap((wild) => {
+      if (roster.isCaptured(zone, wild.name)) return [];
+      const hideout = roster.of(zone, wild.name)?.hideout;
+      const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
+      return [at === undefined ? wild : { ...wild, tile: at.tile }];
+    });
+
+    // An NPC or a wild creature stands on its tile: nobody walks through.
+    const isBlocked = (x: number, y: number): boolean =>
+      scenery.blocks(x, y) ||
+      npcAt(this.npcs, { x, y }) !== null ||
+      wildAt(this.wilds, { x, y }) !== null;
+    this.isBlocked = isBlocked;
+    this.isCovered = scenery.hides;
+
+    const doors = parseDoors(objectsOf(map, 'doors'), TILE);
+    const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
+    const spawn = spawns.get(spawnName);
+    // Doors and saves only name spawns the map has: the tests and the save parser check it.
+    if (spawn === undefined) {
+      throw new Error(`Zone "${zone}" has no "${spawnName}" point in its "spawns" layer`);
+    }
+    // Through a door, or reloaded at one, the shiki comes in right behind;
+    // on a new game it has its own spawn point, or starts under the player.
+    const placed =
+      viaDoor || spawnName !== START.spawn
+        ? arrival(spawn, isBlocked)
+        : { player: spawn.tile, shiki: spawns.get('shiki')?.tile ?? spawn.tile };
+
+    this.follower = new Follower({
+      tileX: placed.shiki.x,
+      tileY: placed.shiki.y,
+      tilesPerSecond: WALK_TILES_PER_SECOND,
+      facing: spawn.facing,
+    });
+    this.mover = new GridMover({
+      tileX: placed.player.x,
+      tileY: placed.player.y,
+      tilesPerSecond: WALK_TILES_PER_SECOND,
+      facing: spawn.facing,
+      isBlocked,
+      // The shiki walks only where the player walked: no wall in its way.
+      onStepStart: (from) => this.follower.follow(from),
+      onStepEnd: (tile) => {
+        const door = doorAt(doors, tile);
+        const underfoot = STEP_SOUNDS[scenery.terrain(tile.x, tile.y)];
+        if (underfoot !== undefined) playSfx(this, underfoot);
+        // No way out during the ceremony: it leads the player out itself.
+        if (door !== null && this.ceremony === null) {
+          this.leaveThrough(door);
+          return true;
+        }
+        const scene = sceneIn(this.entry.zone, progressOf(this));
+        const area = this.storyPlaces.get(scene?.area ?? '');
+        if (area !== undefined && inArea(area, tile)) {
+          void this.playScene(true);
+          return true;
+        }
+        // An act of the ceremony stops the player where it starts.
+        return this.ceremony?.stepOn(tile) ?? false;
+      },
+    });
+
+    // Every sheet on the map may walk: the player, any shiki, the ceremony's rival.
+    for (const key of Object.keys(SHEETS) as SheetKey[]) {
+      if (!BATTLE_ONLY_SHEETS.has(key)) this.createWalkAnimations(key);
+    }
+    const progress = progressOf(this);
+    this.playerSheet = playerSheet(progress.avatar);
+    this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
+    // A challenger needs a shiki to face: before the ceremony, they are not there yet.
+    if (progress.shiki === null) {
+      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name) === null);
+    }
+    // The ceremony over, its attendants leave the shrine or say something else (#191).
+    if (zone === CEREMONY.zone && progress.house !== null) {
+      this.npcs = attendantsAfter(this.npcs, CEREMONY.afterwards);
+    }
+    // The climax's creature waits for both spells, learned at the first lesson, and only once.
+    this.npcs = this.npcs.filter((npc) => {
+      const climax = climaxOf(zone, npc.name);
+      return climax === null || this.climaxWaits(climax);
+    });
+    this.step = stepOf(progress);
+    this.storyPlaces = parseMarks(objectsOf(map, 'story'), TILE);
+    this.npcs = castIn(zone, this.npcs, this.storyPlaces, progress);
+    for (const npc of this.npcs) {
+      const { x, y } = npc.tile;
+      const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
+      sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
+      stand(sprite, npc.sheet);
+      const tint = tintOf(npc.name);
+      if (tint !== null) sprite.setTint(tint);
+      this.npcSprites.set(npc, sprite);
+    }
+    for (const wild of this.wilds) {
+      if (!isSpeciesId(wild.species)) continue;
+      const { x, y } = wild.tile;
+      const sheet = SPECIES[wild.species].sheet;
+      const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, sheet);
+      sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
+      this.wildSprites.set(wild.name, sprite);
+    }
+    this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? this.playerSheet, SHEET_COLUMN.down);
+    this.shiki.setVisible(this.shikiSheet !== null);
+    this.player = this.add.sprite(0, 0, this.playerSheet, SHEET_COLUMN.down);
+    if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
+    this.show(this.player, this.playerSheet, this.mover);
+
+    const lit = [
+      ...drawn,
+      ...this.npcSprites.values(),
+      ...this.wildSprites.values(),
+      this.shiki,
+      this.player,
+    ];
+    this.setUpLighting(scenery.lights, lit);
+    this.spotArt = this.add.graphics();
+    if (ZONES[zone].outdoors) this.spotArt.setLighting(true);
+    this.glint = this.add.graphics();
+    // Two steps, not a slide: it blinks like the pixel art it is drawn in.
+    this.tweens.add({
+      targets: this.glint,
+      alpha: 0.2,
+      duration: 600,
+      ease: 'Stepped',
+      yoyo: true,
+      repeat: -1,
+    });
+    this.showSpots();
+    if (zone === GARDEN.zone) {
+      this.fillGarden();
+      this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
+    }
+    for (const wild of this.wilds) {
+      if (progressOf(this).wilds.of(zone, wild.name) !== null) this.showHint(wild);
+    }
+
+    const camera = this.cameras.main;
+    onScreenResize(this, (layout) => fitWorldCamera(camera, layout));
+    camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    // The player stands on whole world pixels: the camera scrolls by whole ones too.
+    camera.startFollow(this.player, true);
+
+    // One for the whole game: it stays up from zone to zone.
+    if (!this.scene.isActive(PROMPT_SCENE)) this.scene.launch(PROMPT_SCENE);
+
+    // Out of the title's dark, or through a door.
+    camera.fadeIn(FADE_MS);
+    if (viaDoor) {
+      emitZoneChange(this.game, { zone, spawn: spawnName });
+    }
+
+    if (zone === CEREMONY.zone && progress.house === null) {
+      const marks = parseMarks(objectsOf(map, 'ceremony'), TILE);
+      this.ceremony = new ShrineCeremony(this.ceremonyStage(), marks, progress, dayClockOf(this));
+    }
+    // A slot this game cannot read is never written over (#63): the player
+    // hears it first, on the save menu, then the ceremony starts once it closes.
+    const begin = (): void => {
+      this.ceremony?.start();
+      void this.playScene();
+    };
+    if (autoSaveOf(this).bootNotice() !== null) this.openSaveMenu(begin);
+    else begin();
+  }
+
+  override update(_time: number, delta: number): void {
+    const seconds = delta / 1000;
+    // Player first: its new step feeds the shiki's trail this same frame.
+    this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
+    this.follower.update(seconds);
+    // After the step: reaching a door this frame holds the player already.
+    this.openWindow();
+    if (this.mover.moving) this.walked = true;
+    const step = stepOf(progressOf(this));
+    if (step !== this.step) {
+      this.step = step;
+      this.showSpots();
+    }
+    const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
+    prompts.show(this.promptNow());
+    prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
+    if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
+    this.show(this.player, this.playerSheet, this.mover);
+    this.applyDaylight();
+    // Through the flash and the fade before a fight, its own track stays asked for.
+    if (this.hold !== 'fighting') wantMusic(this, this.musicNow());
+    // A creature back to full HP gives no more hint.
+    const hurt = progressOf(this).wilds;
+    for (const name of this.hints.keys()) {
+      if (hurt.of(this.entry.zone, name) === null) this.clearHint(name);
+    }
+  }
+
+  /**
+   * Outdoors, the day cycle tints the zone and its lanterns light up at night.
+   * Indoors, no lights at all: the art shows as drawn, at no GPU cost.
+   */
+  private setUpLighting(
+    lanterns: readonly Lantern[],
+    lit: readonly { setLighting(enable: boolean): unknown }[],
+  ): void {
+    if (!ZONES[this.entry.zone].outdoors) {
+      // The manager outlives a scene restart: a door from outdoors leaves it on.
+      this.lights.disable();
+      return;
+    }
+    this.lights.enable();
+    for (const object of lit) object.setLighting(true);
+    this.clock = dayClockOf(this);
+    this.lanterns = lanterns.map((lantern) => ({
+      lantern,
+      light: this.lights.addLight(
+        lantern.x,
+        lantern.y,
+        lantern.radius,
+        lantern.color,
+        0,
+        lantern.radius * LANTERN_HEIGHT,
+      ),
+    }));
+    const { radius, color } = HAND_LANTERN;
+    this.hand = {
+      art: this.add.graphics(),
+      light: this.lights.addLight(0, 0, radius, color, 0, radius * LANTERN_HEIGHT),
+    };
+    drawHandLantern(this.hand.art);
+    this.applyDaylight();
+  }
+
+  /**
+   * The zone as its plan has it (#235): the ground in one piece, then what
+   * stands on it, each at its own depth, so one walks behind a roof or a tree.
+   * Returns what the day cycle lights.
+   */
+  private showScenery(scenery: Scenery): Phaser.GameObjects.Image[] {
+    const texture = this.textures.get(SCENERY);
+    for (const [name, { x, y, width, height }] of Object.entries(ATLAS)) {
+      if (!texture.has(name)) texture.add(name, 0, x, y, width, height);
+    }
+    const ground = this.add.image(0, 0, groundKey(this.entry.zone)).setOrigin(0).setDepth(-1);
+    return [
+      ground,
+      ...scenery.placed.map(({ frame, x, y, depth, lit }) => {
+        const image = this.add.image(x, y, SCENERY, frame).setOrigin(0).setDepth(depth);
+        // No setLighting on it: it keeps its own colour whatever the ambient.
+        if (lit !== null) {
+          this.glows.push(
+            this.add
+              .image(x, y, SCENERY, lit)
+              .setOrigin(0)
+              .setDepth(depth + 0.5),
+          );
+        }
+        return image;
+      }),
+    ];
+  }
+
+  /** Ambient colour and lantern brightness for the clock's hour. */
+  private applyDaylight(): void {
+    if (this.clock === null) return;
+    const { ambient, lanterns } = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    this.lights.setAmbientColor(ambient);
+    for (const { lantern, light } of this.lanterns) {
+      light.intensity = lantern.intensity * lanterns * this.lanternLevel;
+    }
+    // The windows burn with the lanterns: the ceremony's gust puts both out.
+    for (const glow of this.glows) glow.setAlpha(lanterns * this.lanternLevel);
+    this.carryLantern();
+  }
+
+  /**
+   * The hour outside. A zone with a fixed hour (the ceremony's night) keeps it
+   * whatever the clock says; so do the year's end party and the story's nights.
+   */
+  private hourOf(clock: { readonly hour: number }): number {
+    const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
+    return fixedHour ?? this.partyHour ?? (this.isStoryNight() ? NIGHT_HOUR : clock.hour);
+  }
+
+  /** The zone's track at this hour; the year's end party has the theme, night or not. */
+  private musicNow(): TrackId {
+    if (this.partyHour !== null) return 'theme';
+    return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
+  }
+
+  /** The story's nights: outdoors, by lantern, whatever the clock says (docs/story.md). */
+  private isStoryNight(): boolean {
+    return this.step !== null && NIGHT_STEPS.has(this.step);
+  }
+
+  /** The lantern and its light follow the player's hand; put away by day and at the party. */
+  private carryLantern(): void {
+    if (this.hand === null) return;
+    const { art, light } = this.hand;
+    const held = this.isStoryNight() && this.partyHour === null;
+    art.setVisible(held);
+    light.intensity = held ? HAND_LANTERN.intensity : 0;
+    if (!held) return;
+    const { facing } = this.mover;
+    const { side, steps } = LANTERN_HANDS[facing];
+    // The frame drawn now, not the walk's clock: the hand swings with it.
+    const step = Math.floor(Number(this.player.frame.name) / SHEET_COLUMNS);
+    const [handX, handY] = steps[step] ?? steps[0];
+    const x = this.player.x - this.player.displayOriginX + handX;
+    const y = this.player.y - this.player.displayOriginY + handY;
+    art
+      .setPosition(x, y)
+      .setScale(side, 1)
+      .setDepth(this.player.depth + 0.5);
+    light.x = x;
+    light.y = y;
+  }
+
+  /** Opens at most one window this frame: dialogue, fight or menu (#123). */
+  private openWindow(): void {
+    const { tile, facing } = this.mover;
+    const front = tileInFront(tile, facing);
+    const confirm = this.actions.justPressed('confirm');
+    const opening = chooseOpening({
+      hold: this.hold,
+      moving: this.mover.moving,
+      confirm,
+      menu: this.actions.justPressed('menu'),
+      npc: confirm ? npcAt(this.npcs, front) : null,
+      wild: confirm ? wildAt(this.wilds, front) : null,
+      spot: confirm ? spotAt(this.spots, [front, tile]) : null,
+    });
+    if (opening?.kind === 'talk') this.talkTo(opening.npc, facing);
+    else if (opening?.kind === 'fight') this.fight(opening.wild, facing);
+    else if (opening?.kind === 'look') void this.look(opening.spot);
+    else if (opening?.kind === 'menu') this.openSaveMenu();
+  }
+
+  /**
+   * The keys that do something here and now (#50): confirm, over who stands in
+   * front of the player; else, until they first walk, how to walk and the menu.
+   */
+  private promptNow(): Prompt | null {
+    if (this.hold !== 'free' || this.mover.moving) return null;
+    const front = tileInFront(this.mover.tile, this.mover.facing);
+    const npc = npcAt(this.npcs, front);
+    const wild = wildAt(this.wilds, front);
+    const talk = npc !== null;
+    // No fight without a shiki: nothing to offer.
+    const fight = progressOf(this).shiki !== null && wild !== null;
+    const spot = spotAt(this.spots, [front, this.mover.tile]);
+    if (talk || fight || spot !== null) {
+      const { x, y } = this.cameras.main.worldView;
+      const label = talk ? 'prompt.talk' : fight ? 'prompt.fight' : (spot?.prompt ?? 'prompt.look');
+      const met =
+        npc !== null
+          ? this.npcSprites.get(npc)
+          : wild !== null && fight
+            ? this.wildSprites.get(wild.name)
+            : undefined;
+      // Over both heads, so that it never hides a face; a thing has none.
+      const over = met === undefined ? front.y * TILE : this.headOf(met);
+      const top = Math.min(over, this.headOf(this.player));
+      return {
+        items: [{ action: 'confirm', label }],
+        at: { x: front.x * TILE + TILE / 2 - x, y: top - y },
+      };
+    }
+    if (this.walked) return null;
+    return {
+      items: [
+        { action: 'move', label: 'prompt.walk' },
+        { action: 'menu', label: 'prompt.menu' },
+      ],
+      at: 'bottom',
+    };
+  }
+
+  /** The top of what a sprite's frame draws, in world pixels: heads leave more or less room above them. */
+  private headOf(sprite: Phaser.GameObjects.Sprite): number {
+    const { cutX, cutY, cutWidth, cutHeight, source } = sprite.frame;
+    const key = `${sprite.texture.key}:${String(sprite.frame.name)}`;
+    let room = this.headRooms.get(key);
+    if (room === undefined) {
+      const canvas = document.createElement('canvas');
+      canvas.width = cutWidth;
+      canvas.height = cutHeight;
+      const context = canvas.getContext('2d');
+      context?.drawImage(source.image as CanvasImageSource, -cutX, -cutY);
+      const pixels = context?.getImageData(0, 0, cutWidth, cutHeight).data ?? [];
+      const first = pixels.findIndex((value, i) => i % 4 === 3 && value > 0);
+      room = first < 0 ? 0 : Math.floor(first / 4 / cutWidth);
+      this.headRooms.set(key, room);
+    }
+    return sprite.y - sprite.displayOriginY + room;
+  }
+
+  /** Back to free once the window `held` closes, unless something else holds the player. */
+  private release(held: Hold): void {
+    if (this.hold === held) this.hold = 'free';
+  }
+
+  /** Opens the NPC's dialogue; they turn to face the player. */
+  private talkTo(npc: ZoneNpc, facing: Direction): void {
+    this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    if (this.ceremony?.talk(npc) === true) return;
+    const { zone } = this.entry;
+    if (this.step === STORY_DUEL.step && duelOf(zone, npc.name) === STORY_DUEL.duel) {
+      void this.storyDuel();
+      return;
+    }
+    // On the story's nights and around them, what is going on comes before the usual business.
+    const line = lineOf(zone, npc.name, this.step);
+    if (line !== null) {
+      this.hold = 'talking';
+      void this.say({ id: line }).then(() => this.release('talking'));
+      return;
+    }
+    const duel = duelOf(this.entry.zone, npc.name);
+    if (duel !== null) {
+      void this.challenge(duel);
+      return;
+    }
+    const climax = climaxOf(this.entry.zone, npc.name);
+    if (climax !== null) {
+      void this.meet(climax, npc);
+      return;
+    }
+    // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
+    // Their lesson comes first; once taught, the examiner among them gives the year's exam.
+    const lesson = lessonOf(this.entry.zone, npc.name);
+    const exam = examOf(this.entry.zone, npc.name);
+    if (progressOf(this).shiki !== null) {
+      if (exam !== null && (lesson === null || this.isTaught(lesson))) {
+        void this.examine(exam);
+        return;
+      }
+      if (lesson !== null) {
+        void this.teach(lesson);
+        return;
+      }
+    }
+    this.hold = 'talking';
+    void this.say({ id: npc.dialogue }).then(() => {
+      if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) this.openTeam();
+      else this.release('talking');
+    });
+  }
+
+  /** The garden's keeper opens the team's screen; the garden then shows who stayed. */
+  private openTeam(): void {
+    this.hold = 'menu';
+    this.scene.get(TEAM_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.fillGarden();
+      void autoSaveOf(this).save();
+      this.release('menu');
+    });
+    this.scene.launch(TEAM_SCENE);
+  }
+
+  /** A tile of the walled garden nobody stands on. */
+  private readonly gardenFree = (tile: TilePoint): boolean => {
+    const area = this.storyPlaces.get(GARDEN.area);
+    const taken = [this.mover.tile, this.follower.tile, ...this.residents.map((r) => r.tile)];
+    // Whoever comes to the keeper finds room beside them.
+    const keeper = this.npcs.find((npc) => npc.name === GARDEN.keeper)?.tile;
+    const beside =
+      keeper !== undefined && Math.abs(keeper.x - tile.x) + Math.abs(keeper.y - tile.y) <= 1;
+    return (
+      !beside &&
+      area !== undefined &&
+      inArea(area, tile) &&
+      !this.isBlocked(tile.x, tile.y) &&
+      !this.isCovered(tile.x, tile.y) &&
+      !taken.some((t) => t.x === tile.x && t.y === tile.y)
+    );
+  };
+
+  /** Puts the creatures out of the team in the garden, the latest captured first. */
+  private fillGarden(): void {
+    for (const { sprite } of this.residents) sprite.destroy();
+    this.residents = [];
+    const area = this.storyPlaces.get(GARDEN.area);
+    if (area === undefined) return;
+    const { bonds, team } = progressOf(this);
+    const out = bonds.filter((_, i) => !team.includes(i)).slice(-GARDEN.shown);
+    const tiles = Array.from({ length: area.width * area.height }, (_, i) => ({
+      x: area.x + (i % area.width),
+      y: area.y + Math.floor(i / area.width),
+    }));
+    for (const { species, method } of out) {
+      const free = tiles.filter(this.gardenFree);
+      const tile = free[Math.floor(Math.random() * free.length)];
+      if (tile === undefined) return;
+      const x = tile.x * TILE + TILE / 2;
+      const y = tile.y * TILE + TILE / 2;
+      const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
+      sprite.setLighting(true);
+      this.residents.push({ sprite, tile, method });
+    }
+  }
+
+  /** Each creature of the garden takes a step: towards the player, or away (GAME_DESIGN.md §5.4). */
+  private stirGarden(): void {
+    const area = this.storyPlaces.get(GARDEN.area);
+    const inside = area !== undefined && inArea(area, this.mover.tile);
+    for (const resident of this.residents) {
+      const { sprite, tile, method } = resident;
+      const player = inside ? this.mover.tile : null;
+      const to = roam(tile, method, player, this.gardenFree, Math.random);
+      if (to === null) continue;
+      resident.tile = to;
+      const facing: Direction =
+        to.x === tile.x ? (to.y > tile.y ? 'down' : 'up') : to.x > tile.x ? 'right' : 'left';
+      sprite.setFrame(SHEET_COLUMN[facing]);
+      this.tweens.add({
+        targets: sprite,
+        x: to.x * TILE + TILE / 2,
+        y: to.y * TILE + TILE / 2,
+        duration: GARDEN.stepMs,
+        onUpdate: () => sprite.setDepth(sprite.y),
+      });
+    }
+  }
+
+  /** Opens the save menu over the world; the player waits until it closes, then `after` runs. */
+  private openSaveMenu(after?: () => void): void {
+    this.hold = 'menu';
+    this.scene.get(SAVE_MENU_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.release('menu');
+      after?.();
+    });
+    this.scene.launch(SAVE_MENU_SCENE);
+  }
+
+  /**
+   * Starts a fight with the wild creature, with the HP it kept. Once the map
+   * fades back in, a captured creature has left it; a fled one hides elsewhere
+   * in the zone (GAME_DESIGN.md §6); after a loss it stays. A hurt one gives a hint.
+   */
+  private fight(wild: WildSpot, facing: Direction): void {
+    const { species, name } = wild;
+    // No shiki yet (a game from before the ceremony): no fight, rather than a paused world.
+    if (!isSpeciesId(species) || progressOf(this).shiki === null) return;
+    const { zone } = this.entry;
+    const hurt = progressOf(this).wilds;
+    const own = this.hideouts.filter((h) => h.wild === name);
+    const here = own.find((h) => sameTile(h.tile, wild.tile))?.name ?? null;
+    // Chosen now, while the player and the shiki stand still: nobody is in the way.
+    const isFree = (tile: TilePoint): boolean =>
+      !this.isBlocked(tile.x, tile.y) &&
+      !sameTile(tile, this.mover.tile) &&
+      !(this.shikiSheet !== null && sameTile(tile, this.follower.tile));
+    const home = this.homes.get(name) ?? wild.tile;
+    const place = pickHideout(home, own, wild.tile, isFree, Math.random);
+    const start: BattleStart = {
+      kind: 'wild',
+      wild: {
+        species,
+        zone,
+        name,
+        hp: hurt.of(zone, name)?.hp ?? SPECIES[species].hp,
+        hideout: here,
+        fleeTo: place === null ? here : place.hideout,
+      },
+    };
+    this.wildSprites.get(name)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    void this.battle(start).then((end) => {
+      if (end === undefined) return;
+      if (end.outcome === 'captured') {
+        this.wilds = this.wilds.filter((w) => w.name !== name);
+        this.wildSprites.get(name)?.destroy();
+        this.wildSprites.delete(name);
+        this.clearHint(name);
+        return;
+      }
+      if (end.outcome === 'fled' && place !== null) this.moveWild(name, place.tile);
+      const now = this.wilds.find((w) => w.name === name);
+      if (now !== undefined && hurt.of(zone, name) !== null) this.showHint(now);
+    });
+  }
+
+  /** A fled wild creature now stands on `tile`. */
+  private moveWild(name: string, tile: TilePoint): void {
+    this.wilds = this.wilds.map((w) => (w.name === name ? { ...w, tile } : w));
+    this.clearHint(name);
+    this.wildSprites
+      .get(name)
+      ?.setPosition(tile.x * TILE + TILE / 2, tile.y * TILE + TILE / 2)
+      .setDepth(tile.y * TILE + TILE / 2);
+  }
+
+  /**
+   * Shows where a hurt wild creature hides (#115): it rustles now and then,
+   * like a shaking bush, and tracks lie on the tiles around it.
+   */
+  private showHint(wild: WildSpot): void {
+    const sprite = this.wildSprites.get(wild.name);
+    if (sprite === undefined || this.hints.has(wild.name)) return;
+    const { tile } = wild;
+    const tracks = this.add.graphics().fillStyle(WILD_HINT.trackColor, WILD_HINT.trackAlpha);
+    for (const offset of WILD_HINT.tracks) {
+      // No tracks on a tree, a wall or off the map.
+      if (this.isBlocked(tile.x + offset.x, tile.y + offset.y)) continue;
+      const x = (tile.x + offset.x) * TILE;
+      const y = (tile.y + offset.y) * TILE;
+      // Two small paw prints, one step apart, on whole pixels.
+      for (const paw of WILD_HINT.paws)
+        tracks.fillRect(x + paw.x, y + paw.y, WILD_HINT.pawSize, WILD_HINT.pawSize);
+    }
+    if (ZONES[this.entry.zone].outdoors) tracks.setLighting(true);
+    const baseX = sprite.x;
+    // One tick per shake step: a few steps aside and back, then still until the next rustle.
+    // Whole pixels only: the shake jumps, it does not slide.
+    const { shakeMs, shakes, shakePx, rustleEveryMs } = WILD_HINT;
+    const period = Math.round(rustleEveryMs / shakeMs);
+    let tick = 0;
+    const rustle = this.time.addEvent({
+      delay: shakeMs,
+      loop: true,
+      callback: () => {
+        const step = tick++ % period;
+        sprite.setX(baseX + (step < shakes * 2 && step % 2 === 0 ? shakePx : 0));
+      },
+    });
+    this.hints.set(wild.name, { rustle, tracks, baseX });
+  }
+
+  private clearHint(name: string): void {
+    const hint = this.hints.get(name);
+    if (hint === undefined) return;
+    this.wildSprites.get(name)?.setX(hint.baseX);
+    hint.rustle.remove();
+    hint.tracks.destroy();
+    this.hints.delete(name);
+  }
+
+  /**
+   * The challenger's duel (data/duels.ts): the challenge, and on « yes » the
+   * fight, then what they say of it. Once won, they only talk.
+   */
+  private async challenge(duel: DuelId): Promise<void> {
+    const def = DUELS[duel];
+    const progress = progressOf(this);
+    this.hold = 'talking';
+    try {
+      if (progress.hasWon(duel)) {
+        await this.say({ id: def.done });
+      } else if ((await this.say({ id: def.challenge })) !== def.accept) {
+        await this.say({ id: def.declined });
+      } else {
+        const end = await this.battle({ kind: 'duel', duel }, 'talking');
+        if (end === undefined) return;
+        await this.say({ id: end.outcome === 'won' ? def.won : def.lost });
+      }
+    } finally {
+      // Whatever happened, the player walks again.
+      this.release('talking');
+    }
+  }
+
+  /**
+   * The duel the story brings (data/story.ts, docs/rival.md): Ren bars the way
+   * to the shrine. Won or lost, the moon sets and the year goes on.
+   */
+  private async storyDuel(): Promise<void> {
+    this.hold = 'talking';
+    try {
+      const { duel } = STORY_DUEL;
+      if ((await this.say({ id: STORY_DUEL.challenge })) !== DUELS[duel].accept) {
+        await this.say({ id: STORY_DUEL.declined });
+        return;
+      }
+      const end = await this.battle({ kind: 'duel', duel }, 'talking');
+      if (end === undefined) return;
+      await this.say({ id: end.outcome === 'won' ? STORY_DUEL.won : STORY_DUEL.lost });
+      await this.timeSkip(STORY_DUEL.skip, STORY_DUEL.beat);
+    } finally {
+      this.release('talking');
+    }
+  }
+
+  /** What there is to look at, drawn again: the step changed, or one was read. */
+  private showSpots(): void {
+    this.spots = spotsIn(this.entry.zone, this.storyPlaces, progressOf(this));
+    this.spotArt?.clear();
+    this.glint?.clear();
+    for (const { spot, area } of this.spots) {
+      if (spot.look === undefined || this.spotArt === null) continue;
+      const x = (area.x + area.width / 2) * TILE;
+      const y = (area.y + area.height / 2) * TILE;
+      drawSpot(this.spotArt, spot.look, x, y);
+      this.glint?.fillStyle(WINDOW_GLOW, 1);
+      this.glint?.fillRect(x + 10, y - 16, 2, 10).fillRect(x + 6, y - 12, 10, 2);
+    }
+  }
+
+  /** Reads a spot: what it says, then the beat it keeps and the time that goes by. */
+  private async look(spot: SpotDef): Promise<void> {
+    this.hold = 'talking';
+    try {
+      await this.say({ id: spot.dialogue });
+      if (spot.beat === undefined) return;
+      if (spot.skip !== undefined) {
+        await this.timeSkip(spot.skip, spot.beat);
+        return;
+      }
+      this.live(spot.beat);
+      const progress = progressOf(this);
+      if (!CLUES.some((clue) => clue === spot.beat)) return;
+      if (!CLUES.every((clue) => progress.has(clue))) return;
+      await this.say({ id: CLUES_DONE });
+    } finally {
+      this.release('talking');
+    }
+  }
+
+  /** Keeps a moment of the story, saved at once. */
+  private live(beat: BeatId): void {
+    progressOf(this).live(beat);
+    this.showSpots();
+    void autoSaveOf(this).save();
+  }
+
+  /** The scene that plays by itself as the player comes in during a step (data/story.ts), if any. */
+  private async playScene(stepped = false): Promise<void> {
+    const scene = sceneIn(this.entry.zone, progressOf(this));
+    if (scene === null || this.ceremony !== null) return;
+    // One with an area waits for the player to step on it.
+    if ((scene.area !== undefined) !== stepped) return;
+    this.hold = 'talking';
+    try {
+      if (!stepped) await this.wait(FADE_MS);
+      await this.say({ id: scene.dialogue });
+      this.live(scene.beat);
+      if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
+    } finally {
+      this.release('talking');
+    }
+  }
+
+  /** Someone walks away through the map's points, and is gone. */
+  private async walkOff({
+    npc,
+    by,
+    speed,
+  }: {
+    npc: string;
+    by: readonly string[];
+    speed: number;
+  }): Promise<void> {
+    const stage = this.ceremonyStage();
+    const found = this.npcs.find((n) => n.name === npc);
+    const sprite = stage.npc(npc)?.sprite;
+    if (found === undefined || sprite === undefined) return;
+    const path = by.flatMap((name) => this.storyPlaces.get(name) ?? []);
+    await stage.walk({ sprite, sheet: found.sheet }, path, speed);
+    stage.removeNpc(npc);
+  }
+
+  /**
+   * Time goes by on black, then the player is by their bed. The beat is kept
+   * once all is black, with the place: a tab closed meanwhile comes back there.
+   */
+  private async timeSkip(id: keyof typeof SKIPS, beat: BeatId): Promise<void> {
+    const { lines, hour } = SKIPS[id];
+    await this.fadeOut(YEAR_END_FADE_MS / 2);
+    progressOf(this).live(beat);
+    const save = autoSaveOf(this);
+    save.place = { ...BED };
+    void save.save();
+    await this.interlude(lines);
+    dayClockOf(this).set(hour);
+    this.goTo(BED.zone, BED.spawn, 0);
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, resolve));
+  }
+
+  /**
+   * True while the climax waits for the player: both spells learned at the
+   * first lesson, which alone can end it, in its own year, at the story's second
+   * full moon, and not over yet (docs/story.md).
+   */
+  private climaxWaits(id: ClimaxId): boolean {
+    const progress = progressOf(this);
+    return (
+      progress.year === CLIMAXES[id].year &&
+      stepOf(progress) === 'climax' &&
+      progress.shiki !== null &&
+      progress.knows('tame') &&
+      progress.knows('bind') &&
+      progress.endingOf(id) === null
+    );
+  }
+
+  /**
+   * The climax (data/climax.ts, docs/story.md): the meeting, and on « yes »
+   * the fight. A loss keeps nothing: it waits, at full HP. Once soothed or
+   * repelled, it leaves the map for good; the fight has already kept the ending.
+   */
+  private async meet(id: ClimaxId, npc: ZoneNpc): Promise<void> {
+    const climax = CLIMAXES[id];
+    this.hold = 'talking';
+    try {
+      if ((await this.say({ id: climax.meet })) !== climax.accept) {
+        await this.say({ id: climax.declined });
+        return;
+      }
+      const end = await this.battle({ kind: 'climax', climax: id }, 'talking');
+      if (end === undefined) return;
+      if (end.outcome !== 'soothed' && end.outcome !== 'repelled') {
+        await this.say({ id: climax.lost });
+        return;
+      }
+      this.npcs = this.npcs.filter((n) => n !== npc);
+      this.npcSprites.get(npc)?.destroy();
+      this.npcSprites.delete(npc);
+      await this.say({ id: climax.ended[end.outcome] });
+    } finally {
+      this.release('talking');
+    }
+  }
+
+  /**
+   * The teacher's lesson (data/lessons.ts): the lesson, the same follow-up
+   * whatever the answer, then the spells learned, saved at once. Once taught,
+   * the teacher only talks.
+   */
+  private async teach(id: LessonId): Promise<void> {
+    const lesson = LESSONS[id];
+    const progress = progressOf(this);
+    this.hold = 'talking';
+    try {
+      if (this.isTaught(id)) {
+        await this.say({ id: lesson.done });
+        return;
+      }
+      await this.say({ id: lesson.lesson });
+      await this.say({ id: lesson.after });
+      progress.learn(lesson.teaches);
+      void autoSaveOf(this).save();
+      await this.say({ def: learnedDialogue(lesson.teaches) });
+    } finally {
+      this.release('talking');
+    }
+  }
+
+  /** A lesson is taught once the player knows every spell it teaches. */
+  private isTaught(id: LessonId): boolean {
+    const progress = progressOf(this);
+    return LESSONS[id].teaches.every((spell) => progress.knows(spell));
+  }
+
+  /**
+   * The year's exam (data/exams.ts, docs/story.md): what is still missing, or
+   * the warning and, on « yes », the fight. Passed, the year ends.
+   */
+  private async examine(id: ExamId): Promise<void> {
+    const exam = EXAMS[id];
+    const progress = progressOf(this);
+    this.hold = 'talking';
+    try {
+      if (progress.year > exam.year) {
+        await this.say({ id: exam.done });
+        return;
+      }
+      const gaps = examGaps(examRequired(exam.year), {
+        taught: (lesson) => this.isTaught(lesson),
+        caught: progress.bonds.map((bond) => bond.species),
+        ended: (climax) => progress.endingOf(climax) !== null,
+      });
+      if (gaps.length > 0) {
+        await this.say({ def: notReadyDialogue(id, gaps) });
+        return;
+      }
+      if ((await this.say({ id: exam.ready })) !== exam.accept) {
+        await this.say({ id: exam.declined });
+        return;
+      }
+      const end = await this.battle({ kind: 'exam', exam: id }, 'talking');
+      if (end === undefined) return;
+      if (end.outcome !== 'captured') {
+        await this.say({ id: exam.failed });
+        return;
+      }
+      // Passed: the next year and its start are saved at once, so a closed tab
+      // during the party or the time skip does not ask for the exam again.
+      progress.nextYear();
+      const save = autoSaveOf(this);
+      save.place = { ...exam.arrival };
+      void save.save();
+      await this.say({ id: exam.passed });
+      await this.endYear(id);
+    } finally {
+      // Whatever happened, the player walks again; after the year's end, the next zone takes over.
+      this.release('talking');
+    }
+  }
+
+  /**
+   * The year's end (docs/story.md): the party at night, the veiled moon and
+   * the call, then the time skip on black, and the next year's start. The
+   * year has already moved on, and been saved, as the exam was passed.
+   */
+  private async endYear(id: ExamId): Promise<void> {
+    const exam: ExamDef = EXAMS[id];
+    await this.fadeOut(FADE_MS);
+    this.partyHour = exam.partyHour;
+    this.applyDaylight();
+    const stage = this.ceremonyStage();
+    // No wild creature comes near so many people.
+    for (const sprite of this.wildSprites.values()) sprite.setVisible(false);
+    for (const guest of exam.guests) {
+      const place = this.storyPlaces.get(guest.point);
+      if (place === undefined) continue;
+      // One who stood elsewhere by day has come over.
+      if (guest.npc !== undefined) stage.removeNpc(guest.npc);
+      const { sprite } = stage.addActor(guest.sheet, place);
+      sprite.setFrame(SHEET_COLUMN[guest.facing]);
+      if (guest.tint !== undefined) sprite.setTint(guest.tint);
+    }
+    await this.fadeIn(YEAR_END_FADE_MS / 2);
+    await this.say({ id: exam.party });
+    // The moon veils itself: the lanterns falter, the shiki hears the call.
+    for (const level of [0.5, 0.9, 0.3, 0.6, 0.15]) {
+      stage.dimLanterns(level);
+      await this.wait(140);
+    }
+    await this.say({ id: exam.call });
+    await this.fadeOut(YEAR_END_FADE_MS);
+    await this.interlude(exam.interlude);
+    // Already black: the next zone fades in, and its arrival saves the new year.
+    const { zone, spawn } = exam.arrival;
+    this.goTo(zone, spawn, 0);
+  }
+
+  /** Fades the world camera to black; resolves once it is. */
+  private fadeOut(ms: number): Promise<void> {
+    const camera = this.cameras.main;
+    return new Promise((resolve) => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
+      camera.fade(ms, 0, 0, 0, true);
+    });
+  }
+
+  /** Fades the world camera back in from black; resolves once it shows. */
+  private fadeIn(ms: number): Promise<void> {
+    const camera = this.cameras.main;
+    return new Promise((resolve) => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => resolve());
+      camera.fadeIn(ms);
+    });
+  }
+
+  /** Shows a few words on black over the world, one after the other; resolves once done. */
+  private interlude(lines: readonly string[]): Promise<void> {
+    return new Promise((resolve) => {
+      this.scene.get(INTERLUDE_SCENE).events.once(INTERLUDE_END, () => resolve());
+      const start: InterludeStart = { lines };
+      this.scene.launch(INTERLUDE_SCENE, start);
+    });
+  }
+
+  /**
+   * A white flash, a fade to black, then the fight over the paused world.
+   * Resolves on resume, with the outcome, as the map fades back in. `then`
+   * holds the player from the resume on: 'talking' when the caller says more,
+   * so no frame lets them reopen the talk before it does.
+   */
+  private battle(start: BattleStart, then: Hold = 'free'): Promise<BattleEnd | undefined> {
+    this.hold = 'fighting';
+    wantMusic(this, start.kind === 'climax' ? 'climax' : 'battle');
+    const camera = this.cameras.main;
+    const over = new Promise<BattleEnd | undefined>((resolve) => {
+      this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
+        if (this.hold === 'fighting') this.hold = then;
+        camera.fadeIn(FADE_MS);
+        resolve(end);
+      });
+    });
+    camera.once(Phaser.Cameras.Scene2D.Events.FLASH_COMPLETE, () => {
+      camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.scene.launch(BATTLE_SCENE, start);
+        this.scene.pause();
+      });
+      camera.fade(FADE_MS, 0, 0, 0, true);
+    });
+    camera.flash(FIGHT_FLASH_MS, 255, 255, 255, true);
+    return over;
+  }
+
+  /** Fades out, then restarts the scene on the zone the door leads to. */
+  private leaveThrough(door: Door): void {
+    const { to, spawn } = door;
+    if (!isZoneKey(to)) throw new Error(`Door leads to unknown zone "${to}"`);
+    // Between two places outdoors there is only a path: no door slides.
+    if (!ZONES[to].outdoors || !ZONES[this.entry.zone].outdoors) playSfx(this, 'door');
+    this.goTo(to, spawn, FADE_MS);
+  }
+
+  /** Fades out over `ms`, then restarts the scene on `zone`, as through a door. */
+  private goTo(to: ZoneKey, spawn: string, ms: number): void {
+    this.hold = 'leaving';
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      const next: ZoneEntry = { zone: to, spawn, viaDoor: true };
+      this.scene.restart(next);
+    });
+    // Forced: fadeIn and fadeOut share one effect, and an unforced fade-out is
+    // ignored while the fade-in still runs, which would leave the player stuck.
+    camera.fade(ms, 0, 0, 0, true);
+  }
+
+  /** Plays a dialogue over the world; resolves once it closes, with the answer picked if any. */
+  private say(start: DialogueStart): Promise<number | null> {
+    const dialogue = this.scene.get(DIALOGUE_SCENE) as DialogueScene;
+    return new Promise((resolve) => {
+      // Resolved as the last line is confirmed, before the band's stop is even
+      // processed: a dialogue said next is launched in the same frame as that
+      // stop, so the band never vanishes for a frame between the two.
+      // Fallback if the band stops another way: only once this launch has
+      // started, since the previous dialogue's stop, still queued, would
+      // otherwise end this one at once.
+      const started = (): void => {
+        dialogue.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+          dialogue.events.off(DIALOGUE_END, ended);
+          resolve(dialogue.chosen);
+        });
+      };
+      const ended = (chosen: number | null): void => {
+        dialogue.events.off(Phaser.Scenes.Events.START, started);
+        resolve(chosen);
+      };
+      dialogue.events.once(DIALOGUE_END, ended);
+      dialogue.events.once(Phaser.Scenes.Events.START, started);
+      this.scene.launch(DIALOGUE_SCENE, start);
+    });
+  }
+
+  /** What the ceremony plays its steps with: this scene's dialogues, sprites and camera. */
+  private ceremonyStage(): CeremonyStage {
+    const centre = (tile: TilePoint) => ({
+      x: tile.x * TILE + TILE / 2,
+      y: tile.y * TILE + TILE / 2,
+    });
+    const npcNamed = (name: string): ZoneNpc | undefined =>
+      this.npcs.find((npc) => npc.name === name);
+    // Moves a sprite to a point: the tween runs on exact values, the sprite
+    // stands on whole world pixels, like every walker (no half pixels).
+    const tween = (
+      sprite: Phaser.GameObjects.Sprite,
+      to: { x: number; y: number },
+      duration: number,
+      ease = 'Linear',
+    ): Promise<void> =>
+      new Promise((resolve) => {
+        const at = { x: sprite.x, y: sprite.y };
+        this.tweens.add({
+          targets: at,
+          x: to.x,
+          y: to.y,
+          duration,
+          ease,
+          onUpdate: () => {
+            sprite.setPosition(snapToArt(at.x), snapToArt(at.y)).setDepth(sprite.y);
+          },
+          onComplete: () => resolve(),
+        });
+      });
+    return {
+      hold: (held) => {
+        if (held) this.hold = 'ceremony';
+        else this.release('ceremony');
+      },
+      say: (start) => this.say(start),
+      dimLanterns: (level) => {
+        this.lanternLevel = level;
+        this.applyDaylight();
+      },
+      npc: (name) => {
+        const npc = npcNamed(name);
+        const sprite = npc === undefined ? undefined : this.npcSprites.get(npc);
+        return npc === undefined || sprite === undefined ? null : { npc, sprite };
+      },
+      removeNpc: (name) => {
+        const npc = npcNamed(name);
+        if (npc === undefined) return;
+        this.npcSprites.get(npc)?.destroy();
+        this.npcSprites.delete(npc);
+        // Its tile is free: the blocking test reads this list.
+        this.npcs = this.npcs.filter((other) => other !== npc);
+      },
+      behindPlayer: () =>
+        arrival({ tile: this.mover.tile, facing: this.mover.facing }, this.isBlocked).shiki,
+      addActor: (sheet, tile) => {
+        const { x, y } = centre(tile);
+        const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
+        stand(sprite, sheet);
+        if (ZONES[this.entry.zone].outdoors) sprite.setLighting(true);
+        return { sprite, sheet };
+      },
+      // One tween over the whole path, not one per leg: a leg chained on the
+      // previous one's end would start a frame late, so the walk would last
+      // longer at a low frame rate.
+      walk: async (actor, path, tilesPerSecond) => {
+        const { sprite, sheet } = actor;
+        const points = [{ x: sprite.x, y: sprite.y }, ...path.map(centre)];
+        const length = pathLength(points);
+        let facing: Direction = 'down';
+        if (length > 0) {
+          await new Promise<void>((resolve) => {
+            let leg = -1;
+            this.tweens.addCounter({
+              from: 0,
+              to: length,
+              duration: (length / TILE / tilesPerSecond) * 1000,
+              onUpdate: (counter) => {
+                const at = pointAlong(points, counter.getValue() ?? 0);
+                if (at.leg !== leg) {
+                  leg = at.leg;
+                  const a = points[leg];
+                  const b = points[leg + 1];
+                  if (a !== undefined && b !== undefined) facing = facingTo(a, b);
+                  sprite.anims.play(walkKey(sheet, facing), true);
+                }
+                sprite.setPosition(snapToArt(at.x), snapToArt(at.y)).setDepth(sprite.y);
+              },
+              onComplete: () => resolve(),
+            });
+          });
+        }
+        sprite.anims.stop();
+        sprite.setFrame(SHEET_COLUMN[facing]);
+      },
+      glide: (actor, to, ms) => tween(actor.sprite, centre(to), ms, 'Sine.easeOut'),
+      bindShiki: (species: SpeciesId, from) => {
+        const sheet = SPECIES[species].sheet;
+        this.shikiSheet = sheet;
+        this.shiki.setTexture(sheet, SHEET_COLUMN.down).setVisible(true);
+        this.follower = new Follower({
+          tileX: from.x,
+          tileY: from.y,
+          tilesPerSecond: WALK_TILES_PER_SECOND,
+          facing: this.mover.facing,
+        });
+        this.show(this.shiki, sheet, this.follower);
+      },
+      watch: (actor: Actor) => this.cameras.main.startFollow(actor.sprite, true),
+      wait: (ms) => this.wait(ms),
+      cutTo: (zone, spawn) => this.goTo(zone, spawn, CEREMONY.fadeMs),
+    };
+  }
+
+  /** The most recently pressed direction still held, so a new key wins over an old one. */
+  private heldDirection(): Direction | null {
+    let best: Direction | null = null;
+    let bestAt = -Infinity;
+    for (const dir of DIRECTIONS) {
+      const at = this.actions.pressedAt(dir);
+      if (at !== null && at > bestAt) {
+        best = dir;
+        bestAt = at;
+      }
+    }
+    return best;
+  }
+
+  /** Places a sprite on its walker and plays the matching walk or idle frame. */
+  private show(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey, walker: Walker): void {
+    const { x, y } = walker.position;
+    // Exact position for the logic, whole pixels of the art on screen: device-pixel
+    // rounding alone would slide sprites by fractions of an art pixel.
+    sprite.setPosition(snapToArt(x * TILE + TILE / 2), snapToArt(y * TILE + TILE / 2));
+    // Lower on screen draws in front; tile layers stay at depth 0, below.
+    sprite.setDepth(sprite.y);
+    stand(sprite, sheet);
+
+    if (walker.moving) {
+      sprite.anims.play(walkKey(sheet, walker.facing), true);
+    } else {
+      sprite.anims.stop();
+      sprite.setFrame(SHEET_COLUMN[walker.facing]);
+    }
+  }
+
+  private createWalkAnimations(sheet: SheetKey): void {
+    for (const dir of DIRECTIONS) {
+      const key = walkKey(sheet, dir);
+      if (this.anims.exists(key)) continue;
+      const frames = Array.from(
+        { length: WALK_FRAMES },
+        (_, row) => SHEET_COLUMN[dir] + row * SHEET_COLUMNS,
+      );
+      this.anims.create({
+        key,
+        frames: this.anims.generateFrameNumbers(sheet, { frames }),
+        frameRate: WALK_FPS,
+        repeat: -1,
+      });
+    }
+  }
+}
+
+/** Stands a sprite on its tile, whatever the size of its frame. */
+function stand(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey): void {
+  const { x, y } = standingOrigin(sheet);
+  sprite.setOrigin(x, y);
+}
+
+/** Which way a walker faces going from `a` to `b`: the larger move wins. */
+function facingTo(a: Point, b: Point): Direction {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+  return dy > 0 ? 'down' : 'up';
+}
+
+function walkKey(sheet: SheetKey, dir: Direction): string {
+  return `${sheet}-walk-${dir}`;
+}
+
+/** What stands on the maps, all in one image (`bun run scenery:gen`), and each zone's ground. */
+const SCENERY = 'scenery';
+const SCENERY_URL = 'assets/gen/scenery.png';
+const ATLAS: Readonly<Record<string, AtlasFrame>> = atlasJson;
+const groundKey = (zone: ZoneKey): string => `ground-${zone}`;
+const groundUrl = (zone: ZoneKey): string => `assets/gen/ground-${zone}.png`;
+
+function mapKey(zone: ZoneKey): string {
+  return `map-${zone}`;
+}
+
+/** The objects of a Tiled object layer, or none if the map has no such layer. */
+function sameTile(a: TilePoint, b: TilePoint): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+function objectsOf(map: Phaser.Tilemaps.Tilemap, layer: string): unknown[] {
+  return map.getObjectLayer(layer)?.objects ?? [];
+}

@@ -28,7 +28,7 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
   | `idea` | idée parquée, **non triée** : on n'y touche pas avant le tri |
   | `needs-user` | bloqué tant que tu n'as pas fourni quelque chose (assets, choix…) |
 
-- Voir où on en est : `gh issue list --milestone "Jalon 0"`, ou l'onglet Milestones du dépôt.
+- Voir où on en est : `gh issue list --milestone "<jalon en cours>"` (son nom est dans CLAUDE.md), ou l'onglet Milestones du dépôt.
 
 ## 3. La boucle d'une session
 
@@ -37,6 +37,7 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
    (tu valides)
    code + tests     → toute idée hors périmètre → /idea (parquée, pas faite)
 /task-ship         → tests, typecheck, build, vérif navigateur, commit, PR vers intg « Closes #n »
+/ship              → relit la PR, corrige, surveille CI et commentaires jusqu'au merge (ne merge pas)
    (tu relis la PR, tu merges en squash)
 /clear             → session suivante, contexte propre
 ```
@@ -54,11 +55,29 @@ feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ─�
 | `qlt` | qualité : version à tester en conditions réelles | PR `intg → qlt` ouverte **à la main**, merge commit |
 | `main` | prod : la version publiée | PR `qlt → main` ouverte **à la main**, merge commit |
 
-- `qlt` et `main` sont protégées par un ruleset GitHub, sans exception (admin compris) : ni push direct, ni force-push, ni suppression, et **seul le merge commit est accepté** sur leurs PR.
+- Les trois branches sont protégées par des rulesets GitHub, **sans exception (admin compris)** : ni push direct, ni force-push, ni suppression. On n'y entre que par une PR.
+- Le mode de fusion est imposé : **squash seulement** vers `intg`, **merge commit seulement** vers `qlt` et `main`. GitHub refuse l'autre bouton.
 - Pourquoi pas de squash sur une promotion : on garderait les mêmes changements sous d'autres commits, et les promotions suivantes partiraient en conflit.
-- `intg` n'est **pas** protégée : « tout passe par une PR » y est une règle de discipline, pas un blocage.
+- Les branches d'issue sont **supprimées automatiquement** sur GitHub au merge. En local : `git switch intg && git pull --prune && git branch -D <branche>`.
 - Promouvoir : `gh pr create --base qlt --head intg --title "Promotion intg → qlt"`, puis la même chose `qlt → main`.
-- Chaque environnement aura son URL de déploiement (issue #2).
+### CI et déploiement (ADR 0003)
+
+Workflow `.github/workflows/ci.yml` :
+- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build, puis poids de `dist/` dans le résumé du run (échec au-delà de 10 Mo). C'est le build entier, donc un majorant du premier chargement (§10.3) : quand il approchera de 10 Mo, on mesurera ce que charge la première zone (#126). Check obligatoire pour fusionner vers `qlt` et `main`.
+- **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` sur Cloudflare Pages, projet `onmyo`.
+
+| Environnement | Branche | URL |
+|---|---|---|
+| intégration | `intg` | https://intg.onmyo-cms.pages.dev |
+| qualité | `qlt` | https://qlt.onmyo-cms.pages.dev |
+| prod | `main` | https://onmyo-cms.pages.dev |
+
+Promotion sans taper de commande : onglet **Actions → Promote → Run workflow**, cible `qlt` ou `main`. Le workflow **ouvre** la PR, tu la fusionnes en merge commit. En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
+
+Réglages faits une fois, à la main :
+- Cloudflare : projet Pages `onmyo` en *Direct Upload*, branche de production `main`, sous-domaine `onmyo-cms.pages.dev` (`onmyo.pages.dev` était pris). Token d'API limité au compte perso, avec la permission « Cloudflare Pages: Edit ».
+- GitHub, *Settings → Secrets and variables → Actions* : `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+- GitHub, *Settings → Actions → General* : cocher « Allow GitHub Actions to create and approve pull requests » (pour Promote).
 
 - **Une issue par session.** Quand l'issue est mergée, on repart d'un contexte vide (`/clear` ou nouvelle session). Le contexte utile est dans le dépôt, pas dans la conversation.
 - **Plan mode** (Shift+Tab) pour les issues structurantes (combat, sauvegarde, architecture des données).
@@ -78,7 +97,9 @@ Elles sont en issues `design` dans le milestone `Jalon 1`. Pour en trancher une 
 
 | Outil | Usage |
 |---|---|
-| **Context7** (MCP, déjà installé) | doc à jour de Phaser, Vite, Vitest, Tiled. Phaser a changé de version majeure récemment : ne pas coder de mémoire. |
+| **Skills Phaser officiels** (`.claude/skills/`, Phaser 4.2.1) | à lire **avant Context7** pour l'API Phaser : `scenes`, `tilemaps`, `input-keyboard-mouse-touch`, `cameras`, `loading-assets`, `sprites-and-images`, `animations`, `tweens`, `text-and-bitmaptext`, `audio-and-sound`, `v4-new-features`. |
+| **Skills de métier** (`.claude/skills/`) | `game-feel`, `save-systems`, `dialogue-systems`, `game-ui-ux`, `level-design` : des conseils, GAME_DESIGN.md reste la référence. `vitest` pour les tests. Sources, licences et écarts au projet : [`.claude/skills/SOURCES.md`](../.claude/skills/SOURCES.md). |
+| **Context7** (MCP, déjà installé) | doc à jour de Vite, Tiled, et des sujets Phaser qu'aucun skill ne couvre. Ne pas coder de mémoire. |
 | **Navigateur intégré** / **Playwright** (déjà installés) | lancer le jeu, capture d'écran, lire la console, mesurer les fps. |
 | **Skills du projet** (`.claude/skills/`) | `/task-start`, `/task-ship`, `/idea`. |
 | **mattpocock-skills** (déjà installés) | `/grilling` pour les questions de design, `/tdd` pour la logique pure (dégâts, morale, sauvegarde). |

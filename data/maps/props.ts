@@ -1,0 +1,96 @@
+/**
+ * What stands on the maps (#235): how much ground each thing takes, and the
+ * light it gives. How it looks is drawn by src/core/art/scenery/.
+ */
+export interface PropDef {
+  /** Rows of tiles it stands on, the lowest last: `#` blocks the way, `.` lets through. */
+  readonly foot: readonly string[];
+  /** Lies on the ground, under whoever walks there. */
+  readonly flat?: true;
+  /** Hides the feet of whoever stands in it. */
+  readonly wade?: true;
+  /** One sees who is behind it. */
+  readonly open?: true;
+  /** A light that burns at night: its height over the ground, in px. */
+  readonly light?: number;
+}
+
+const BUILDING = ['#######', '#######', '#######', '###.###'] as const;
+const ONE = ['#'] as const;
+const TWO = ['##'] as const;
+const GROUND = ['.'] as const;
+
+export const PROPS = {
+  // Outdoors
+  cedar0: { foot: ONE },
+  cedar1: { foot: ONE },
+  cedar2: { foot: ONE },
+  cedar3: { foot: ONE },
+  cedar4: { foot: ONE },
+  bamboo0: { foot: ONE },
+  bamboo1: { foot: ONE },
+  pine: { foot: ONE },
+  sakura: { foot: ONE },
+  oldSakura: { foot: ONE },
+  maple: { foot: ONE },
+  bush: { foot: ONE },
+  azalea: { foot: ONE },
+  camellia: { foot: ONE },
+  reeds0: { foot: GROUND, wade: true },
+  reeds1: { foot: GROUND, wade: true },
+  bellflower: { foot: GROUND, flat: true },
+  spiderlily: { foot: GROUND, flat: true },
+  daisy: { foot: GROUND, flat: true },
+  fern: { foot: GROUND, flat: true },
+  lilies: { foot: ONE, flat: true },
+  pebble: { foot: ONE },
+  rock: { foot: TWO },
+  cliff: { foot: ['####', '####'] },
+  ropedRock: { foot: ['##', '##'] },
+  stoneLantern: { foot: ONE, light: 29 },
+  paperLantern: { foot: ONE },
+  torii: { foot: ['#.#'], open: true },
+  foxLeft: { foot: ONE },
+  foxRight: { foot: ONE },
+  moonStone: { foot: ['##', '##'] },
+  jizo: { foot: TWO },
+  campfire: { foot: TWO, light: 24 },
+  noticeBoard: { foot: TWO },
+  barrel: { foot: ONE },
+  crates: { foot: TWO },
+  nets: { foot: ['###'] },
+  boat: { foot: ['####'] },
+  greatHall: { foot: BUILDING },
+  dormitory: { foot: BUILDING },
+  classrooms: { foot: BUILDING },
+  shrineHall: { foot: ['#######', '#######', '#######'] },
+  storehouse: { foot: ['####', '####', '####'] },
+  noodleStall: { foot: ['###', '###'] },
+  inn: { foot: ['####', '####', '####'] },
+  // Indoors. What hangs on a wall has its foot in it.
+  futonBlue: { foot: ['#', '#'] },
+  futonRose: { foot: ['#', '#'] },
+  andon: { foot: ONE },
+  tansu: { foot: TWO },
+  bookshelf: { foot: TWO },
+  irori: { foot: ['##', '##'] },
+  teaTable: { foot: TWO },
+  mealTable: { foot: ['###', '###'] },
+  desk: { foot: ['###'] },
+  blackboard: { foot: ['###'] },
+  mountainScroll: { foot: ONE },
+  starScroll: { foot: ONE },
+  flameBanner: { foot: ONE },
+  waveBanner: { foot: ONE },
+  leafBanner: { foot: ONE },
+  sealedDoor: { foot: ['###', '###'] },
+  stove: { foot: TWO },
+  pillar: { foot: ONE },
+  bonsai: { foot: ONE },
+  starGlobe: { foot: ONE },
+} as const satisfies Record<string, PropDef>;
+
+export type PropKey = keyof typeof PROPS;
+export function isPropKey(value: string): value is PropKey {
+  return Object.hasOwn(PROPS, value);
+}

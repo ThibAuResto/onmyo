@@ -1,0 +1,463 @@
+/** What stands in the houses of the academy, drawn in code (#236). Feet at the bottom of each image. */
+import { ART_PALETTE as P } from '../../../../data/palette';
+import { both, Figure, limb, not, oval, poly, type Shape } from '../figure';
+import { hash } from '../noise';
+import { parseHex, type Bitmap } from '../pixels';
+import { ramp, type Ramp } from '../sculpt';
+import { PAPER, ROCK, TIMBER, VERMILION } from './stones';
+
+const INK = parseHex(P.ink);
+const c = parseHex;
+const BOARD = ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]);
+const GOLD = ramp(P.lines.gold, P.gold[2], P.gold[1], P.gold[0]);
+const IRON = ramp(P.ink, P.stone[0], P.stone[1], P.stone[2]);
+const box = (x: number, y: number, w: number, h: number): Shape =>
+  poly([x, y], [x + w, y], [x + w, y + h], [x, y + h]);
+
+/** A futon laid out for the night, seen from above: the quilt's colour is its owner's. */
+export function futon(color: 'indigo' | 'rose'): Bitmap {
+  const f = new Figure(32, 62, INK);
+  const quilt: Ramp = color === 'indigo' ? ramp(...P.indigo) : ramp(...P.rose);
+  f.part(PAPER, [poly([3, 2], [29, 2], [30, 60], [2, 60])], { light: 1, shade: 2 });
+  f.part(PAPER, [oval(16, 10, 10, 5.4)], { light: 2, shade: 2 });
+  f.part(quilt, [poly([2, 22], [30, 22], [31, 60], [1, 60])], { light: 1, shade: 3 });
+  f.part(PAPER, [box(2, 20, 28, 6)], { light: 1, shade: 1 });
+  // Waves sewn all over it.
+  const thread = quilt[3] ?? INK;
+  for (let y = 33; y < 58; y += 8) {
+    for (let x = 4 + ((y >> 3) % 2) * 5; x < 29; x += 10) {
+      f.tint(
+        thread,
+        both(oval(x, y + 3, 4.6, 4.6), not(oval(x, y + 3.6, 3.4, 3.8)), (_x, py) => py < y + 3),
+      );
+    }
+  }
+  return f.outline().image;
+}
+
+/** A paper lamp on the floor. */
+export function andon(): Bitmap {
+  const f = new Figure(26, 42, INK);
+  f.part(TIMBER, [box(3, 36, 20, 4), box(4, 4, 18, 34)], { light: 0, shade: 1 });
+  f.part(PAPER, [box(6, 7, 14, 12), box(6, 21, 14, 13)], { light: 0, shade: 0 });
+  f.tint(c(P.gold[0]), oval(13, 25, 5, 7)).tint(c(P.white), oval(13, 26, 2.6, 4));
+  f.tint(c(P.wood[1]), box(5, 19, 16, 2));
+  return f.outline().image;
+}
+
+/** A chest of drawers with iron fittings; `tea` things on it. */
+export function tansu(): Bitmap {
+  const f = new Figure(64, 64, INK);
+  f.part(BOARD, [box(2, 14, 60, 49)], { light: 1, shade: 3 });
+  f.part(BOARD, [box(1, 10, 62, 6)], { light: 1, shade: 1 });
+  for (const [x, y, w, h] of [
+    [5, 19, 26, 12],
+    [33, 19, 26, 12],
+    [5, 33, 54, 12],
+    [5, 47, 34, 13],
+    [41, 47, 18, 13],
+  ] as const) {
+    f.part(BOARD.slice(0, 3).concat([c(P.wood[2])]), [box(x, y, w, h)], { light: 1, shade: 1 });
+    f.tint(INK, limb([x + w / 2 - 3, y + h / 2], 0.8, [x + w / 2 + 3, y + h / 2], 0.8));
+    f.tint(
+      c(P.stone[1]),
+      box(x, y, 3, 3),
+      box(x + w - 3, y, 3, 3),
+      box(x, y + h - 3, 3, 3),
+      box(x + w - 3, y + h - 3, 3, 3),
+    );
+  }
+  // A flower in a vase, a box.
+  f.part(ramp(P.lines.water, P.water[0], P.water[1], P.water[2]), [oval(14, 7, 4, 4)], {
+    light: 1,
+    shade: 1,
+  });
+  f.dots(c(P.blossom[1]), [13, 1], [15, 0], [16, 2], [12, 2]).dots(c(P.green[2]), [14, 2], [14, 3]);
+  f.part(VERMILION, [box(38, 4, 16, 7)], { light: 1, shade: 1 });
+  f.tint(c(P.gold[0]), box(45, 6, 2, 2));
+  return f.outline().image;
+}
+
+/** Shelves of bound books, scrolls and jars. */
+export function bookshelf(): Bitmap {
+  const f = new Figure(64, 84, INK);
+  f.part(BOARD, [box(1, 3, 62, 80)], { light: 1, shade: 2 });
+  f.part(BOARD, [box(0, 0, 64, 5)], { light: 1, shade: 1 });
+  const spines = [
+    P.indigo[2],
+    P.vermilion[1],
+    P.tea[2],
+    P.plum[2],
+    P.water[0],
+    P.gold[1],
+    P.green[2],
+    P.washi[2],
+  ];
+  for (const [i, y] of [8, 27, 46, 65].entries()) {
+    f.tint(c(P.lines.wood), box(4, y, 56, 16));
+    for (let x = 6, k = 0; x < 57; k++) {
+      const roll = hash(k, i, 60);
+      if (roll > 0.8 && x < 49) {
+        // Scrolls, lying in a heap.
+        for (const [dx, dy] of [
+          [3, 12],
+          [9, 12],
+          [6, 7],
+        ] as const)
+          f.part(PAPER, [oval(x + dx, y + dy, 3, 3)], { light: 1, shade: 1 }).dots(
+            c(P.vermilion[1]),
+            [x + dx, y + dy],
+          );
+        x += 13;
+        continue;
+      }
+      if (roll < 0.12 && x < 52) {
+        f.part(
+          ramp(P.lines.water, P.water[0], P.water[1], P.water[2]),
+          [oval(x + 4, y + 11, 4, 5), box(x + 2, y + 4, 4, 4)],
+          { light: 1, shade: 1 },
+        );
+        x += 10;
+        continue;
+      }
+      const w = 3 + Math.floor(hash(k, i, 61) * 3);
+      const top = y + 2 + Math.floor(hash(k, i, 62) * 4);
+      const color = c(spines[Math.floor(hash(k, i, 63) * spines.length)] ?? P.wood[2]);
+      f.tint(color, box(x, top, w, y + 16 - top))
+        .tint(c(P.gold[0]), box(x, top + 3, w, 1))
+        .tint(INK, box(x + w, top + 1, 0.9, y + 15 - top));
+      x += w + 1;
+    }
+    f.part(BOARD, [box(2, y + 16, 60, 3)], { light: 1, shade: 1 });
+  }
+  return f.outline().image;
+}
+
+/** A sunken hearth, the kettle on its hook; it burns all year. */
+export function irori(): Bitmap {
+  const f = new Figure(62, 74, INK);
+  f.part(BOARD, [box(1, 22, 60, 50)], { light: 2, shade: 2 });
+  f.part(ramp(P.stone[0], P.stone[1], P.stone[2], P.stone[3]), [box(8, 28, 46, 38)], {
+    light: 0,
+    shade: 3,
+  });
+  for (let i = 0; i < 40; i++)
+    f.dots(c(i % 2 === 0 ? P.stone[1] : P.stone[3]), [
+      9 + Math.floor(hash(i, 1, 64) * 44),
+      30 + Math.floor(hash(i, 2, 64) * 35),
+    ]);
+  f.part(TIMBER, [limb([18, 56], 2.6, [42, 48], 2.6), limb([20, 48], 2.6, [44, 57], 2.6)], {
+    light: 1,
+    shade: 1,
+  });
+  f.tint(c(P.vermilion[2]), oval(31, 50, 9, 5)).tint(c(P.gold[0]), oval(31, 50, 5, 3));
+  f.part(TIMBER, [limb([31, 0], 1, [31, 26], 1)], { light: 0, shade: 0 });
+  f.part(IRON, [oval(31, 36, 11, 9), poly([38, 33], [46, 27], [48, 30], [41, 38])], {
+    light: 1,
+    shade: 3,
+  });
+  f.part(IRON, [oval(31, 28, 5, 2.4), oval(31, 25, 2, 2)], { light: 1, shade: 1 });
+  return f.outline().image;
+}
+
+/** A low table and its cushions. `meal`: bowls of rice and fish; else tea. */
+export function table(meal: boolean): Bitmap {
+  const [w, h] = meal ? [96, 66] : [64, 50];
+  const f = new Figure(w, h, INK);
+  const cushion = (x: number, y: number, k: number): void => {
+    const colors = [ramp(...P.indigo), ramp(...P.vermilion), ramp(...P.plum)][k % 3] ?? VERMILION;
+    f.part(colors, [poly([x + 2, y], [x + 18, y], [x + 20, y + 11], [x, y + 11])], {
+      light: 1,
+      shade: 2,
+    });
+  };
+  const places = meal ? [8, 38, 68] : [6, 38];
+  for (const [i, x] of places.entries()) cushion(x, 0, i);
+  f.part(BOARD, [box(2, 9, w - 4, h - 30)], { light: 2, shade: 1 });
+  f.part(TIMBER, [box(2, h - 22, w - 4, 6), box(6, h - 17, 6, 8), box(w - 12, h - 17, 6, 8)], {
+    light: 1,
+    shade: 1,
+  });
+  for (let y = 15; y < h - 24; y += 8) f.tint(c(P.wood[2]), limb([8, y], 0.5, [w - 12, y], 0.5));
+  if (meal) {
+    for (const [i, x] of places.entries()) {
+      for (const y of [16, 32]) {
+        f.part(PAPER, [oval(x + 6, y, 5, 3.6)], { light: 1, shade: 1 });
+        f.tint(c(P.white), oval(x + 6, y - 1, 3.4, 2));
+        f.part(i % 2 === 0 ? VERMILION : IRON, [oval(x + 16, y + 1, 4, 3)], { light: 1, shade: 1 });
+        f.tint(c(P.wood[0]), limb([x + 2, y + 5.5], 0.4, [x + 17, y + 6], 0.4));
+      }
+    }
+  } else {
+    f.part(IRON, [oval(32, 17, 6, 4.6), limb([37, 16], 1.4, [41, 13], 1)], { light: 1, shade: 1 });
+    for (const x of [16, 48])
+      f.part(ramp(P.tea[0], P.tea[1], P.tea[2], P.tea[3]), [oval(x, 18, 3.4, 2.8)], {
+        light: 1,
+        shade: 1,
+      });
+  }
+  for (const [i, x] of places.entries()) cushion(x, h - 13, i + 1);
+  return f.outline().image;
+}
+
+/** A pupils' desk, three places: open books, brushes, an ink stone. */
+export function desk(): Bitmap {
+  const f = new Figure(96, 48, INK);
+  f.part(BOARD, [box(1, 6, 94, 20)], { light: 1, shade: 1 });
+  f.part(TIMBER, [box(1, 26, 94, 14)], { light: 1, shade: 2 });
+  f.part(TIMBER, [box(4, 38, 8, 9), box(44, 38, 8, 9), box(84, 38, 8, 9)], { shade: 1 });
+  for (const x of [8, 40, 71]) {
+    f.part(
+      PAPER,
+      [
+        poly([x, 11], [x + 8, 9], [x + 8, 20], [x, 22]),
+        poly([x + 9, 9], [x + 17, 11], [x + 17, 22], [x + 9, 20]),
+      ],
+      { light: 0, shade: 1 },
+    );
+    for (const y of [13, 16]) f.tint(c(P.stone[2]), box(x + 2, y, 5, 1), box(x + 11, y, 5, 1));
+    f.tint(INK, box(x + 20, 10, 5, 7)).tint(c(P.water[0]), box(x + 21, 11, 3, 3));
+  }
+  // The moon, burnt in the front board.
+  f.tint(c(P.gold[1]), both(oval(48, 33, 4.4, 4.4), not(oval(50, 32, 3.8, 3.8))));
+  return f.outline().image;
+}
+
+/** The blackboard: a circle, a star, a line of a lesson. No letters: nothing to translate. */
+export function blackboard(): Bitmap {
+  const f = new Figure(96, 58, INK);
+  f.part(BOARD, [box(1, 2, 94, 50)], { light: 1, shade: 2 });
+  f.part(ramp(P.cedar[0], P.cedar[1], P.cedar[1], P.cedar[2]), [box(5, 6, 86, 41)], {
+    light: 0,
+    shade: 0,
+  });
+  const chalk = c(P.white);
+  const pale = c(P.water[2]);
+  f.tint(chalk, both(oval(26, 26, 16, 16), not(oval(26, 26, 14.8, 14.8))));
+  const tips = [0, 1, 2, 3, 4].map((i) => {
+    const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+    return [26 + Math.cos(a) * 14, 26 + Math.sin(a) * 14] as const;
+  });
+  tips.forEach((from, i) => f.tint(pale, limb(from, 0.6, tips[(i + 1) % 5] ?? from, 0.6)));
+  // The five natures, and what beats what.
+  for (const [i, color] of [P.vermilion[2], P.water[1], P.green[3], P.gold[0]].entries())
+    f.tint(c(color), oval(54 + i * 10, 16, 3.4, 3.4));
+  for (let i = 0; i < 3; i++) f.tint(chalk, limb([58 + i * 10, 16], 0.5, [60 + i * 10, 16], 0.5));
+  for (const [y, w] of [
+    [26, 34],
+    [32, 28],
+    [38, 31],
+  ] as const)
+    for (let x = 50; x < 50 + w; x += 5)
+      f.tint(chalk, limb([x, y + (x % 2)], 0.5, [x + 2.6, y], 0.5));
+  f.part(BOARD, [box(3, 50, 90, 4)], { light: 1, shade: 1 });
+  f.tint(chalk, box(20, 49, 6, 2)).tint(c(P.vermilion[2]), box(30, 49, 5, 2));
+  return f.outline().image;
+}
+
+/** A hanging picture: ink mountains, or the stars of the five natures. */
+export function scroll(kind: 'mountain' | 'stars'): Bitmap {
+  const f = new Figure(30, 60, INK);
+  const night = kind === 'stars';
+  f.part(ramp(...P.plum), [box(4, 5, 22, 48)], { light: 0, shade: 0 });
+  if (!night) f.part(ramp(...P.tea), [box(4, 5, 22, 48)], { light: 0, shade: 0 });
+  f.part(night ? ramp(...P.indigo) : PAPER, [box(6, 11, 18, 36)], { light: 0, shade: 0 });
+  if (night) {
+    f.tint(c(P.indigo[0]), box(6, 11, 18, 36)).tint(
+      c(P.gold[0]),
+      both(oval(15, 19, 4, 4), not(oval(17, 18, 3.4, 3.4))),
+    );
+    const stars = [
+      [9, 30],
+      [14, 27],
+      [20, 31],
+      [17, 38],
+      [10, 40],
+    ] as const;
+    stars.forEach((from, i) =>
+      f.tint(c(P.indigo[3]), limb(from, 0.4, stars[(i + 1) % 5] ?? from, 0.4)),
+    );
+    for (const [x, y] of stars) f.dots(c(P.white), [x, y], [x + 1, y], [x, y + 1]);
+  } else {
+    f.tint(c(P.stone[3]), poly([6, 40], [13, 24], [19, 38], [24, 30], [24, 47], [6, 47]));
+    f.tint(c(P.stone[1]), poly([6, 47], [11, 33], [18, 47]));
+    f.tint(c(P.vermilion[2]), oval(19, 18, 2.6, 2.6));
+  }
+  f.part(TIMBER, [limb([2, 4], 1.4, [28, 4], 1.4), limb([2, 54], 1.8, [28, 54], 1.8)], {
+    light: 1,
+    shade: 0,
+  });
+  return f.outline().image;
+}
+
+/** A house's banner, its crest on it: a flame, a wave, a leaf. */
+export function banner(crest: 'flame' | 'wave' | 'leaf'): Bitmap {
+  const f = new Figure(32, 62, INK);
+  const cloth = {
+    flame: ramp(...P.vermilion),
+    wave: ramp(P.lines.water, P.water[0], P.water[0], P.water[1]),
+    leaf: ramp(P.green[0], P.green[1], P.green[1], P.green[2]),
+  }[crest];
+  f.part(cloth, [poly([4, 4], [28, 4], [28, 58], [16, 51], [4, 58])], { light: 1, shade: 2 });
+  f.tint(
+    c(P.gold[1]),
+    box(4, 6, 24, 2),
+    limb([4, 56], 0.7, [16, 49], 0.7),
+    limb([16, 49], 0.7, [28, 56], 0.7),
+  );
+  const pale = c(P.washi[0]);
+  f.tint(pale, both(oval(16, 27, 9.6, 9.6), not(oval(16, 27, 8.2, 8.2))));
+  if (crest === 'flame')
+    f.tint(pale, poly([16, 19], [20, 26], [20, 31], [16, 34], [12, 31], [12, 27], [14, 27])).tint(
+      cloth[1] ?? INK,
+      oval(16, 31, 1.8, 2.2),
+    );
+  if (crest === 'wave')
+    f.tint(pale, both(oval(15, 28, 6, 6), not(oval(17.4, 26.6, 4.6, 4.4))), box(10, 32, 12, 1.4));
+  if (crest === 'leaf')
+    f.tint(pale, both(oval(12.5, 27, 7.6, 7.6), oval(19.5, 27, 7.6, 7.6))).tint(
+      cloth[1] ?? INK,
+      limb([16, 22], 0.6, [16, 33], 0.6),
+    );
+  f.part(TIMBER, [limb([2, 3.6], 1.6, [30, 3.6], 1.6)], { light: 1, shade: 0 });
+  return f.outline().image;
+}
+
+/** The door nobody opens: two iron-bound leaves, a rope, paper seals, a circle that still glows. */
+export function sealedDoor(): Bitmap {
+  const f = new Figure(116, 160, INK);
+  f.part(ROCK, [box(2, 146, 112, 13)], { light: 1, shade: 1 });
+  f.part(ROCK, [box(8, 136, 100, 12)], { light: 1, shade: 1 });
+  f.part(VERMILION, [box(8, 22, 12, 116), box(96, 22, 12, 116)], { light: 2, shade: 4 });
+  f.part(IRON, [box(6, 124, 16, 14), box(94, 124, 16, 14)], { light: 1, shade: 2 });
+  f.part(TIMBER, [box(20, 32, 76, 106)], { light: 0, shade: 0 });
+  for (const x of [22, 59]) {
+    f.part(BOARD.slice(0, 3).concat([c(P.wood[2])]), [box(x, 34, 35, 103)], { light: 1, shade: 2 });
+    for (let l = x + 8; l < x + 33; l += 9) f.tint(c(P.wood[0]), box(l, 35, 1, 101));
+    for (const y of [46, 88, 124]) f.part(IRON, [box(x, y, 35, 5)], { light: 1, shade: 1 });
+    for (const y of [48, 90, 126])
+      for (let d = x + 4; d < x + 34; d += 9) f.dots(c(P.gold[0]), [d, y], [d + 1, y]);
+  }
+  seal(f);
+  f.part(
+    ramp(P.ink, P.indigo[0], P.indigo[1], P.indigo[2]),
+    [poly([0, 16], [14, 4], [102, 4], [116, 16], [112, 24], [4, 24])],
+    { light: 2, shade: 4 },
+  );
+  f.part(VERMILION, [box(8, 24, 100, 8)], { light: 1, shade: 2 });
+  f.part(GOLD, [oval(58, 14, 6.4, 6.4)], { light: 1, shade: 1 });
+  f.tint(c(P.indigo[0]), both(oval(58, 14, 6.4, 6.4), oval(60.4, 13, 5, 5.2)));
+  const straw = ramp(P.lines.gold, P.gold[2], P.wood[3], P.gold[0]);
+  f.part(straw, [limb([14, 36], 3, [58, 46], 5), limb([58, 46], 5, [102, 36], 3)], {
+    light: 1,
+    shade: 1,
+  });
+  for (let x = 18; x < 100; x += 6) f.tint(c(P.gold[2]), limb([x, 36], 0.6, [x + 4, 48], 0.6));
+  for (const [x, y] of [
+    [30, 58],
+    [78, 58],
+    [54, 108],
+  ] as const) {
+    f.part(PAPER, [poly([x, y], [x + 9, y + (x > 50 ? 1 : -1)], [x + 9, y + 21], [x, y + 21])], {
+      light: 0,
+      shade: 1,
+    });
+    f.tint(
+      c(P.vermilion[1]),
+      oval(x + 4.5, y + 5, 2.4, 2.4),
+      box(x + 4, y + 8, 1, 10),
+      box(x + 2, y + 11, 5, 1),
+    );
+  }
+  return f.outline().image;
+}
+
+function seal(f: Figure): void {
+  const glow = c(P.water[2]);
+  const deep = c(P.water[1]);
+  f.tint(deep, both(oval(58, 82, 24, 24), not(oval(58, 82, 22.6, 22.6)))).tint(
+    glow,
+    both(oval(58, 82, 20.6, 20.6), not(oval(58, 82, 19.6, 19.6))),
+  );
+  const tips = [0, 1, 2, 3, 4].map((i) => {
+    const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+    return [58 + Math.cos(a) * 19, 82 + Math.sin(a) * 19] as const;
+  });
+  tips.forEach((from, i) => f.tint(glow, limb(from, 0.8, tips[(i + 1) % 5] ?? from, 0.8)));
+  f.tint(c(P.white), oval(58, 82, 2.4, 2.4));
+}
+
+/** The kitchen's stove: rice steaming on two fires. */
+export function stove(): Bitmap {
+  const f = new Figure(64, 58, INK);
+  f.part(PAPER, [poly([2, 57], [3, 26], [61, 26], [62, 57])], { light: 1, shade: 4 });
+  f.part(BOARD, [box(1, 22, 62, 6)], { light: 1, shade: 1 });
+  for (const x of [18, 46]) {
+    f.part(IRON, [both(oval(x, 52, 9, 13), (_x, y) => y < 57)], { light: 0, shade: 0 });
+    f.tint(
+      c(P.vermilion[2]),
+      both(oval(x, 54, 6, 8), (_x, y) => y < 56),
+    ).tint(
+      c(P.gold[0]),
+      both(oval(x, 55, 3.4, 5), (_x, y) => y < 56),
+    );
+    f.part(IRON, [oval(x, 20, 11, 6.6)], { light: 1, shade: 2 });
+    f.part(BOARD, [oval(x, 13, 10.6, 3.8), box(x - 6, 9, 12, 3)], { light: 1, shade: 1 });
+  }
+  return f.outline().image;
+}
+
+/** A round red pillar on its stone. */
+export function pillar(): Bitmap {
+  const f = new Figure(26, 122, INK);
+  f.part(ROCK, [poly([2, 121], [4, 111], [22, 111], [24, 121])], { light: 1, shade: 2 });
+  f.part(VERMILION, [box(6, 8, 14, 104)], { light: 3, shade: 4 });
+  f.part(GOLD, [box(5, 14, 16, 4), box(5, 102, 16, 4)], { light: 1, shade: 1 });
+  f.part(BOARD, [box(2, 2, 22, 7)], { light: 1, shade: 2 });
+  return f.outline().image;
+}
+
+/** A little pine in a glazed pot. */
+export function bonsai(): Bitmap {
+  const f = new Figure(32, 42, INK);
+  f.part(TIMBER, [box(3, 34, 26, 7)], { light: 1, shade: 1 });
+  f.part(
+    ramp(P.lines.water, P.water[0], P.water[1], P.water[2]),
+    [poly([6, 26], [26, 26], [23, 35], [9, 35])],
+    { light: 1, shade: 1 },
+  );
+  f.part(BOARD, [limb([14, 27], 2.4, [19, 18], 2), limb([19, 18], 1.8, [13, 10], 1.4)], {
+    light: 1,
+    shade: 1,
+  });
+  const needles = ramp(P.green[0], P.green[1], P.green[2], P.meadow[3]);
+  for (const [x, y, rx] of [
+    [23, 17, 7],
+    [8, 14, 6.4],
+    [15, 7, 8],
+  ] as const)
+    f.part(needles, [oval(x, y, rx, 4.4)], { light: 2, shade: 2 });
+  return f.outline().image;
+}
+
+/** A globe of the stars, on its stand. */
+export function starGlobe(): Bitmap {
+  const f = new Figure(32, 50, INK);
+  f.part(BOARD, [poly([6, 49], [10, 40], [22, 40], [26, 49]), box(14, 30, 4, 12)], {
+    light: 1,
+    shade: 1,
+  });
+  f.part(GOLD, [both(oval(16, 18, 14.6, 14.6), not(oval(16, 18, 12, 12)))], { light: 1, shade: 1 });
+  f.orb(ramp(...P.indigo), 16, 18, 11.4, 11.4);
+  for (const [x, y] of [
+    [12, 13],
+    [19, 11],
+    [22, 19],
+    [15, 21],
+    [10, 21],
+    [18, 26],
+  ] as const)
+    f.dots(c(P.gold[0]), [x, y]);
+  f.tint(c(P.gold[2]), limb([5, 20], 0.5, [27, 16], 0.5));
+  return f.outline().image;
+}

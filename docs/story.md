@@ -1,0 +1,142 @@
+# Histoire
+
+> Décidée le 2026-11-20 (#17). Le résumé fait foi dans [GAME_DESIGN.md §3.5](../GAME_DESIGN.md#35-histoire). Ce document donne le détail.
+> Les noms sont **provisoires** (« la légendaire », « le prof de capture », « les fondateurs ») : on les fixera avec les dialogues et le titre (#16).
+
+## En une phrase
+Les fondateurs de l'académie ont bâti l'école en liant de force une grande créature de la lune. Le sceau craque, les créatures se révoltent, et le joueur décide s'il faut la lier à nouveau ou gagner sa confiance.
+
+## Le cœur de l'histoire
+
+- **La faute des fondateurs** : pour protéger l'île et bâtir l'académie, les fondateurs ont **lié par sortilège** la légendaire, sous l'école. L'académie cache cette faute. Le conseil de l'école sait.
+- **Le sceau craque** : la légendaire enchaînée trouble les créatures de l'île. D'année en année, elles s'agitent, puis se révoltent.
+- **La mécanique rejoue l'histoire** : apprivoiser ou lier (§6), c'est aussi la question de l'arc entier. Lier, c'est refaire le geste des fondateurs. Apprivoiser, c'est remplacer le sceau par la confiance.
+
+### La menace
+- **Devant : la révolte des créatures.** Elle monte chaque année : quelques créatures agitées en année 1, des zones qui tombent en année 4, l'académie assiégée en année 6. Elle colle à la règle des rangs (§3.2) : chaque année, des créatures plus dangereuses.
+- **Derrière : un humain, le prof de capture.** Présenté dès l'année 1, sympathique, c'est lui qui enseigne Apprivoiser et Lier au premier cours. Il présente Lier comme « l'outil sûr ». Il sait que le sceau craque et veut **lier toutes les créatures, pour toujours**, comme les fondateurs, pour « sauver » l'île. Son motif se comprend. Il est **révélé en année 5**. C'est l'excès de la voie ténèbres : aucune des deux fins ne lui donne raison. L'autre fin en chair et en os, c'est le rival ([`rival.md`](rival.md)).
+
+### Le joueur et son shiki
+- **Le joueur est un élève ordinaire.** Pas de prophétie, pas de marque, pas de lignée. Ce qui le distingue, ce sont son shiki et ses choix.
+- **Le shiki entend la légendaire.** Il perçoit son appel dès la fin de l'année 1 et sert de lien avec elle jusqu'à la confrontation de l'année 7. Il reste incorruptible (§4.2), mais réagit à la morale.
+
+### Les gardiens de confrérie
+- Les **3 créatures gardiennes** (celles qui confient le shiki, §4.1) sont les anciens compagnons des fondateurs. Elles sont les **3 piliers du sceau**.
+- Le shiki du joueur est le petit d'un pilier.
+- **En année 5, le gardien de la confrérie du rival s'éteint.** Le sceau perd un pilier et la révolte explose. Aucun personnage nommé ne meurt avant l'année 5. L'arc du rival : [`rival.md`](rival.md) (#18).
+
+### La légendaire
+- **Une seule légendaire.** Une grande créature de la lune, ni dieu ni démon, enchaînée sous l'académie depuis la fondation.
+- **Créature originale**, nom inventé (§5.1), racines dans le folklore lunaire japonais (lapin de la lune, *Taketori monogatari*, dragons). Pas un kami réel : pas de Tsukuyomi.
+- Son **nom** et son **apparence** viendront plus tard, avec le bestiaire.
+
+### Les deux fins
+Les deux fins sauvent l'île, chacune avec son prix. Aucune n'est une « mauvaise fin ». La jauge de morale cachée (§6) choisit.
+
+| Fin | Ce que fait le joueur | Ce que devient l'île |
+|---|---|---|
+| **Lumière** | Gagne la confiance de la légendaire et la libère. Le sceau tombe, la confiance le remplace. | Plus sauvage et plus libre. Un équilibre fragile. |
+| **Ténèbres** | La lie à nouveau et devient le nouveau gardien du sceau. | Un ordre sûr, tenu par la force. |
+
+Dans chaque fin, la scène **varie un peu selon la confrérie** : le gardien du joueur y a son rôle et ses lignes (3 variantes d'une même scène, pas de fin en plus).
+
+## Forme des 7 ans : le kishōtenketsu
+
+On suit les quatre temps du récit japonais : un début, un développement, un retournement tardif qui change le sens, puis la fin.
+
+| Temps | Années | Rôle |
+|---|---|---|
+| **Ki** (début) | 1 – 2 | Le merveilleux, l'école, de petits mystères |
+| **Shō** (développement) | 3 – 4 | Les mystères se relient, l'ombre monte |
+| **Ten** (retournement) | 5 | La faute des fondateurs et le prof de capture révélés, un pilier tombe |
+| **Ketsu** (fin) | 6 – 7 | Les conséquences, la légendaire, la fin |
+
+### La boucle d'une année
+Rentrée → cours (une mécanique) → un signe de la révolte → enquête → climax → examen → **un fragment du secret** → saut dans le temps.
+
+- La boucle est fixe, mais **chaque année apporte une vraie nouveauté** : des années qui se ressemblent lassent.
+- **Un fragment du secret par an** (un parchemin, un souvenir, un esprit qui parle). En année 5, tout s'assemble.
+
+## Année 1 (détaillée)
+
+Une **histoire fermée**, avec son mystère, son climax et sa résolution, jouable seule comme un « épisode 1 » (§3.4). Elle doit aussi **donner envie de la suite** : le mystère de l'arc se voit toute l'année, et la dernière scène ouvre une question.
+
+1. **Arrivée** sur l'île, cérémonie de répartition ([`ceremony.md`](ceremony.md), #20), choix de la confrérie. Le gardien confie le shiki.
+2. **La porte scellée.** Sous l'académie, une porte interdite « jusqu'au rang 7 ». On la voit tous les jours. Les élèves en font des rumeurs.
+3. **Premier cours** (#60) : le prof de capture enseigne Apprivoiser et Lier. Il insiste sur Lier, « l'outil sûr ». Rien n'est révélé. Pour l'instant, c'est Sensei Hoshi, sur la carte extérieure, qui joue ce rôle.
+4. **Première pleine lune** : les créatures de la zone de l'année 1 s'agitent. Le joueur enquête avec ses amis et le rival.
+5. **L'enquête de nuit**, à la lanterne : elle mène aux lieux sombres de la zone. Pas de sort d'exploration en année 1 (§8, [`spells.md`](spells.md)).
+6. **Duel contre le rival** (#117), qui veut régler l'affaire seul.
+7. **Climax, à une nouvelle pleine lune** : un **yōkai égaré**, d'un rang bien trop haut pour l'année 1, rôde. On **ne peut pas le capturer** (§3.2). Deux choix, qui font bouger la morale :
+   - l'**apaiser** (lumière) : il repart de lui-même ;
+   - le **refouler par sortilège** (ténèbres) : il est renvoyé de force sous le sceau.
+   Il pourra revenir plus tard dans l'arc.
+8. **Examen** de fin d'année (#118, détail ci-dessous) et **premier fragment** du secret, trouvé sur les traces du yōkai.
+9. **Dernière scène** : à la fête de fin d'année, la lune se voile. Le shiki entend un **appel venu de sous la porte scellée**. Saut dans le temps.
+
+Les pleines lunes sont des **événements scénarisés**, déclenchés par l'histoire, avec la nuit et l'éclairage existants. Pas de calendrier lunaire (§3.3).
+
+### La trame en jeu (2026-12-23, #220)
+L'ordre de l'année est en données, dans [`data/story.ts`](../data/story.ts). L'étape en cours se déduit de ce que le joueur a fait. Un petit papier, en haut à gauche, dit quoi faire ensuite.
+
+0. **L'arrivée au port**, au crépuscule : le joueur descend du bateau, Ren l'attend sur le quai et repart devant lui vers le sanctuaire.
+1. Cérémonie, premier cours, puis une première capture en forêt.
+2. **Première pleine lune** : le joueur dort au dortoir, Nao le réveille et lui prête sa lanterne. Dehors, Ren et Yuki l'attendent.
+3. **L'enquête** : trois indices dans la forêt (un ofuda brûlé, des empreintes qui s'arrêtent, un mur bâti par les Iwabe). La lanterne est un objet, pas un sort.
+4. **Le duel** : Ren barre le torii du sanctuaire. Gagné ou perdu, la lune se couche et l'année continue.
+5. **Nouvelle pleine lune** : le joueur choisit quand dormir. Kuromoya attend au sanctuaire, Ren couvre ses arrières.
+6. **Le fragment** se ramasse sur les traces du yōkai, avant de retrouver le jour. Il parle d'une chose qui « ne dort pas » et d'une promesse à la lune : ni les fondateurs (année 2), ni la créature (année 4).
+7. Les espèces manquantes, puis l'examen.
+
+Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au climax déjà terminé, ne refait pas l'enquête : il lui reste le fragment.
+
+### Le climax (décidé le 2026-11-25, #176)
+- **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes sorts et les mêmes gestes. Une rencontre scénarisée n'est pas une approche au sens de la règle des rangs (§3.2) : la règle reste entière pour la capture.
+- **Après le premier cours** : la rencontre ne se déclenche qu'une fois Apprivoiser et Lier appris. Sans eux, le combat n'aurait pas de fin.
+- **Apaiser** (Nagomi) : une jauge de calme monte, plus vite s'il est en forme. Pleine, il repart de lui-même.
+- **Refouler** (Fuin) : le sort ne tient que sous un seuil de PV, sinon le tour est perdu. Il est renvoyé sous le sceau.
+- **Réglages** à part, en données, plus durs qu'au rang 1, provisoires.
+- **Plancher à 1 PV** : les attaques l'affaiblissent sans le faire fuir. Seul un sort conclut le combat, donc un choix.
+- **Seul le sort qui conclut compte.** Le choix pèse plus qu'une capture sur la morale (chiffre en données, provisoire).
+- **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
+- **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Le climax terminé, quel que soit le choix, ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
+- **L'examen** : le climax en devient une condition. Tant qu'il manque, l'examinateur dit qu'une chose rôde encore.
+- **La mise en scène** (décidée le 2026-11-25, #188) : au **sanctuaire**, toujours de nuit sous la lune. Un chemin y mène depuis la carte extérieure, au bout du couloir nord-est. Kuromoya attend dans la cour à la seconde pleine lune, après l'enquête et le duel (#220, avant : dès les deux sorts appris). Lui parler ouvre la rencontre (« Je l'affronte » ou « Pas maintenant »). Une fois apaisé ou refoulé, il quitte la carte et laisse ses traces. Textes provisoires, réglages dans `data/climax.ts`.
+
+### L'examen et la mini-conclusion (décidés le 2026-11-25, #118)
+- **L'examinateur** : le prof de capture. Pour l'instant, c'est Sensei Hoshi.
+- **La condition** : tous les cours de l'année suivis, et toutes les espèces sauvages de l'année capturées (en année 1 : Hayute et Iwabe). Elle se lit dans les données : chaque cours ou espèce ajouté à l'année l'allonge. Le duel n'y entre pas. Le climax en fera partie dès qu'il existera (#176, ci-dessus).
+- **Pas prêt** : l'examinateur dit ce qui manque, une phrase par manque.
+- **Prêt** : il prévient qu'après l'examen, on quitte l'année. Le joueur répond « oui » ou « pas maintenant ».
+- **L'épreuve** : il lâche une créature de rang 1, prévue en données. Le joueur doit l'apprivoiser ou la lier : les deux sorts réussissent l'examen. C'est un exercice : la capture ne fait pas bouger la morale (§6). La créature lui revient, elle n'entre pas dans l'équipe.
+- **Échec** : la créature fuit, ou le shiki tombe. On retente quand on veut, sans limite.
+- **Réussite** : la fête, l'appel et le saut s'enchaînent sans autre question. Le fragment du secret attend le climax.
+- **Le saut dans le temps** : fondu au noir, « Fin de l'année 1 », « Un an passe… », puis fondu. La sauvegarde passe en année 2 : le combat lit l'année pour la règle des rangs (§3.2).
+- **L'arrivée, provisoire** : une petite carte fermée, sans sortie ni créature, qui permet de publier l'année 1 seule. Un seul PNJ y dit que ce sont les vacances d'été et qu'il faut revenir plus tard. La réussite est sauvegardée tout de suite, avec l'année 2 et cette arrivée : une partie fermée pendant la fête ou rechargée plus tard revient là, sans repasser l'examen. Le vrai départ de l'année 2 la remplacera.
+
+## Années 2 à 7 (pistes)
+
+Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au moment de la coder.
+
+| Année | Signe de la révolte | Fragment du secret | Nouveauté |
+|---|---|---|---|
+| 2 | Les créatures apprivoisées par les élèves deviennent nerveuses | Les fondateurs étaient trois, chacun avec son compagnon | Une enquête menée avec le rival |
+| 3 | Une zone de l'île se ferme sous une brume | L'académie est bâtie sur la porte | Un voyage hors de l'académie |
+| 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le shiki fait voir la légendaire en rêve |
+| 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |
+| 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
+| 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |
+
+## Garde-fous de propriété intellectuelle (§2)
+
+- **Permis, comme trope** : l'internat, la magie noire, un professeur qui trahit, un secret de l'école.
+- **Évité** : un mage noir qui revient, une marque sur le bras, un nom qu'on n'ose pas dire, un culte masqué, un élu marqué ou une prophétie (*Harry Potter*). Une équipe maléfique qui chasse la légendaire (*Pokémon*).
+
+## Ce qui reste ouvert
+- **Noms** : la légendaire, le prof de capture, les fondateurs, le yōkai égaré.
+- **Apparence de la légendaire** et du yōkai égaré (à dessiner en code). Le bestiaire ([`bestiary.md`](bestiary.md), #19) fixe leur type : légendaire Lumière, yōkai égaré Ténèbres (une nue, rang 5).
+- **La légendaire rejoint-elle l'équipe ?** En fin lumière, elle est apprivoisée puis libérée ; en fin ténèbres, liée. Sa place dans l'équipe après la fin reste à trancher.
+- Le bestiaire ([`bestiary.md`](bestiary.md), #19), le rival ([`rival.md`](rival.md), #18) et la cérémonie ([`ceremony.md`](ceremony.md), #20) sont décidés.
+- **Réglages** de la jauge de morale (seuils des fins).
+
+Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.
