@@ -27,7 +27,7 @@ import {
   type BoardCursor,
 } from '../core/ui/avatar';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { AVATAR_ROWS, avatarLayout, titleEntries } from '../core/ui/titleLayout';
+import { AVATAR_ROWS, avatarLayout, nameSize, titleEntries } from '../core/ui/titleLayout';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -275,7 +275,10 @@ export class TitleScene extends Phaser.Scene {
   private layoutTitle(): void {
     const { ui } = this.screen;
     const g = this.paper;
-    this.write(this.name, this.texts.t('title.name'), {
+    showText(this.name, this.texts.t('title.name'));
+    this.name.setFontSize(TITLE.name.size);
+    this.name.setFontSize(nameSize(ui, this.name.width));
+    this.write(this.name, this.name.text, {
       x: 0,
       y: Math.round(ui.height * TITLE.name.top),
       width: ui.width,

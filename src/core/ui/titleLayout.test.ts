@@ -9,7 +9,7 @@ import { metricsOf } from '../text/fontMetrics';
 import { measureText } from '../text/textLayout';
 import { NAME_ACTIONS } from './avatar';
 import type { UiRect } from './dialogueBand';
-import { AVATAR_ROWS, avatarLayout, titleEntries } from './titleLayout';
+import { AVATAR_ROWS, avatarLayout, nameSize, titleEntries } from './titleLayout';
 
 const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x >= outer.x &&
@@ -35,6 +35,16 @@ describe('the title screen and the character panel (#220)', () => {
   });
 
   for (const locale of LOCALES) {
+    it(`the game's name keeps its margins, ${locale}`, () => {
+      const { font, size, margin } = TITLE.name;
+      const name = new Translator(TEXTS, locale).t('title.name');
+      const at = (px: number) => measureText(name, metricsOf(font), px);
+      const small = nameSize(ui, at(size));
+      expect(at(small)).toBeLessThanOrEqual(ui.width - 2 * margin);
+      expect(small).toBeGreaterThan(size / 2);
+      expect(nameSize(UI_REFERENCE, at(size))).toBe(size);
+    });
+
     it(`every text fits, ${locale}`, () => {
       const texts = new Translator(TEXTS, locale);
       const width = (key: string, { font, size }: { font: 'text' | 'strong'; size: number }) =>

@@ -19,6 +19,13 @@ export function titleEntries(ui: Size, count: number): UiRect[] {
   }));
 }
 
+/** The size at which the game's name keeps its margins, given its width at full size. */
+export function nameSize(ui: Size, fullWidth: number): number {
+  const { size, margin } = TITLE.name;
+  const room = ui.width - 2 * margin;
+  return fullWidth <= room ? size : Math.floor((size * room) / fullWidth);
+}
+
 /** Every part of the character panel, in interface pixels. */
 export interface AvatarLayout {
   readonly panel: UiRect;
