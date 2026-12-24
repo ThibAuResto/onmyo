@@ -17,3 +17,9 @@ RPG 2D en vue de dessus, jouable dans le navigateur : un élève de l'Académie 
 Déployé par GitHub Actions sur Cloudflare Pages à chaque merge ([ADR 0003](docs/decisions/0003-hosting-cloudflare-pages.md), détails dans [docs/WORKFLOW.md](docs/WORKFLOW.md#ci-et-déploiement-adr-0003)).
 
 Statut : **Jalon 0** (tranche technique) en préparation.
+
+## Licence
+Le projet est sous licence [MIT](LICENSE). Les éléments repris d'autres auteurs gardent leur propre licence :
+- **Polices** (`public/assets/fonts/`) : SIL Open Font License 1.1, ou usage libre avec crédit ; voir [CREDITS.md](public/assets/fonts/CREDITS.md).
+- **Ninja Adventure** (`public/assets/ninja/`), de Pixel-boy & AAA : CC0, voir [LICENSE.txt](public/assets/ninja/LICENSE.txt).
+- **Skills tiers** (`.claude/skills/`) : MIT ou Apache-2.0, voir [SOURCES.md](.claude/skills/SOURCES.md).
