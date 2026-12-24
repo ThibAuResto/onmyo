@@ -65,6 +65,6 @@ describe('installFrameLimiter', () => {
 
   it('is pinned to the Phaser version it was checked against', () => {
     // A Phaser update must re-check TimeStep against ADR 0006 before bumping this.
-    expect(pkg.dependencies.phaser).toBe('4.2.1');
+    expect(pkg.dependencies.phaser).toBe('4.3.0');
   });
 });

@@ -61,7 +61,7 @@ Concrètement :
    - Commits conventionnels (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 5. **Terminé** = critères de l'issue cochés + tests, typecheck et build verts + jeu lancé dans le navigateur sans erreur console (`/task-ship`).
 6. **Une décision change** → demande d'abord, puis mets à jour GAME_DESIGN.md (produit) ou ajoute un ADR (technique) dans la même PR.
-7. **Doc de librairie** : jamais de mémoire. **Skills Phaser d'abord** (`.claude/skills/`, Phaser 4.2.1), **Context7 pour le reste** (autres libs, sujets Phaser hors des skills). Quand un skill diverge du projet, le projet prime : voir [.claude/skills/SOURCES.md](.claude/skills/SOURCES.md) (input par actions, i18n, bun, GAME_DESIGN.md avant les conseils de métier).
+7. **Doc de librairie** : jamais de mémoire. **Skills Phaser d'abord** (`.claude/skills/`, écrits pour Phaser 4.2.1 ; le jeu est en 4.3.0), **Context7 pour le reste** (autres libs, sujets Phaser hors des skills). Quand un skill diverge du projet, le projet prime : voir [.claude/skills/SOURCES.md](.claude/skills/SOURCES.md) (input par actions, i18n, bun, GAME_DESIGN.md avant les conseils de métier).
 8. **Lib avant code maison** : avant de coder une fonctionnalité, cherche si une lib populaire (maintenue, bien téléchargée) la fait déjà, et si elle vaut la dépendance. Dis ce que tu as trouvé dans le plan ; recode seulement si rien ne convient.
 9. **Dépôts de référence** : les deux dépôts de Nexel Worlds, un bac à sable 2D en tuiles, pour s'inspirer des idées. Ils remplacent megastructure-demo (plus accessible), encore cité dans d'anciens ADR et spikes.
    - [sofianedjerbi/nexel-worlds](https://github.com/sofianedjerbi/nexel-worlds) : serveur de jeu, simulation (Python) et client web.

@@ -30,5 +30,8 @@ Rejoué avec le vrai `stepLimitFPS` sur une horloge factice, l'écart va jusqu'�
 ## Conséquences
 - Tests : écrans de 60, 120, 144, 165 et 240 Hz, avec 0 à 2 ms de bruit dans les horloges. La cadence tient à ±1 de min(limite, Hz), et le jeu reçoit exactement le temps réel.
 - Mesure après correctif (même Chrome) : 120 → 120,0 ; 60 → 60,0 ; 30 → 30,0. Overlay identique, horloge ×1,000.
-- On dépend d'un détail interne de Phaser : le nom `stepLimitFPS` et les champs de `TimeStep`. **À revérifier à chaque mise à jour de Phaser**, et à retirer si Phaser corrige son limiteur. Un test fige la version (`4.2.1`) : il échoue au prochain changement de version pour forcer cette vérification.
+- On dépend d'un détail interne de Phaser : le nom `stepLimitFPS` et les champs de `TimeStep`. **À revérifier à chaque mise à jour de Phaser**, et à retirer si Phaser corrige son limiteur. Un test fige la version (`4.3.0`) : il échoue au prochain changement de version pour forcer cette vérification.
 - Pas d'écran 60 Hz pour la mesure sur la machine de dev : ce cas est couvert par les tests, et reste à mesurer sur un vrai écran 60 Hz.
+
+## Revu pour Phaser 4.3.0 (2026-12-24)
+Phaser 4.3 corrige le défaut 2 (temps compté deux fois). Le défaut 1 reste : son seuil est toujours strict, donc un écran 120 Hz limité à 60 peut encore attendre une 3e image. **On garde notre limiteur.** `stepLimitFPS`, `resetDelta` et les champs qu'il utilise n'ont pas changé ; les nouveaux champs `_limitDelta` et `_stepDelta` ne servent qu'à la méthode remplacée.
