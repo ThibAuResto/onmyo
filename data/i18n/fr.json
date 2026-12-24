@@ -41,6 +41,9 @@
     "mioHayute": {
       "name": "Le Hayute de Mio",
       "wild": "Un Hayute"
+    },
+    "hidden": {
+      "name": "Tsuzumo"
     }
   },
   "dialogue": {
@@ -1133,6 +1136,57 @@
     },
     "y2UmeBack": {
       "1": "Elles ont mangé, ce matin. Assises ! J'ai failli pleurer dans la soupe."
+    },
+    "y2KikuExam": {
+      "1": "Tu as suivi mon cours, tu as les trois créatures des rizières, et tu tiens encore debout. C'est l'heure de l'examen."
+    },
+    "y2KikuExamAsk": {
+      "1": "Deux épreuves. La mienne d'abord : une créature s'est cachée quelque part dans la cour. Prêt à la chercher ?"
+    },
+    "y2KikuExamGo": {
+      "1": "Tes yeux ne te serviront à rien. Lance Arawa ici, puis suis l'encre."
+    },
+    "y2KikuExamLater": {
+      "1": "Alors profite du soleil. Elle ne bougera pas, elle est très contente d'elle."
+    },
+    "y2KikuSeek": {
+      "1": "Elle est partie d'ici. Lance Arawa, avance, relance. La patience, c'est la moitié du sort."
+    },
+    "y2KikuTrial": {
+      "1": "Bien trouvée. À Sensei Hoshi, maintenant. Et pense à Itawari : un soin au bon moment vaut dix coups."
+    },
+    "y2ExamFound": {
+      "1": "Derrière le rocher, une oreille ronde. Puis un ventre, tendu comme un tambour. Un Tsuzumo !"
+    },
+    "y2ExamRuns": {
+      "1": "Il file tout droit vers Sensei Hoshi, sans avoir l'air vexé."
+    },
+    "y2Hidden": {
+      "1": "Il tapote son ventre. Poum. Poum. Il est prêt, lui."
+    },
+    "y2SenseiAfterKiku": {
+      "1": "Va d'abord voir Professeure Kiku. Je passe toujours après elle, c'est plus prudent."
+    },
+    "y2ExamReady": {
+      "1": "Kiku t'a fait chercher. À moi de te faire capturer. Il est de rang 2, et il a bien déjeuné.",
+      "2": "Apprivoise-le ou lie-le, à toi de voir. Prêt ?"
+    },
+    "y2ExamDeclined": {
+      "1": "Prends ton temps. Il ne se cachera plus, promis."
+    },
+    "y2ExamFailed": {
+      "1": "Ce n'est pas encore ça. Rien de grave : souffle, soigne ton équipe, et reviens."
+    },
+    "y2ExamKnockedOut": {
+      "1": "Tu l'as mis à terre. Il n'y a plus personne à capturer.",
+      "2": "Frappe moins fort sur la fin, ou change de créature. Et reviens quand tu veux."
+    },
+    "y2ExamPassed": {
+      "1": "Voilà. Trouver, puis capturer : tu sais faire les deux. Je le reprends, il a une sieste à finir.",
+      "2": "Examen réussi, {{player}}. Il ne reste plus qu'à attendre la neige."
+    },
+    "y2KikuCalls": {
+      "1": "{{player}} ! Te voilà. Approche, je ne mords pas. Ma créature non plus."
     }
   },
   "ceremony": {
@@ -1391,7 +1445,10 @@
       },
       "species": {
         "hayute": "capturer un Hayute.",
-        "iwabe": "capturer un Iwabe."
+        "iwabe": "capturer un Iwabe.",
+        "tadoro": "capturer un Tadoro.",
+        "teruga": "capturer un Teruga.",
+        "tsuzumo": "capturer un Tsuzumo."
       },
       "climax": {
         "year1": "régler ce qui rôde encore au sanctuaire, la nuit.",
@@ -1403,6 +1460,10 @@
       "year1": {
         "end": "Fin de l'année 1",
         "passing": "L'été passe..."
+      },
+      "year2": {
+        "end": "Fin de l'année 2",
+        "passing": "L'hiver passe..."
       }
     },
     "recap": {
@@ -1470,7 +1531,8 @@
       "week": "Une semaine passe",
       "harvestMoon": "La lune de la moisson",
       "nextNight": "La nuit suivante",
-      "threeDays": "Trois jours plus tard"
+      "threeDays": "Trois jours plus tard",
+      "weeks": "Quelques semaines plus tard"
     }
   },
   "objective": {
@@ -1512,7 +1574,11 @@
     "y2Wolf": "Approche-toi du loup.",
     "y2Watch": "Attends l'aube près du feu.",
     "y2Stone": "Lance Arawa près de la pierre gravée.",
-    "y2Return": "Retrouve Mio, Ren et Yuki ({{found}}/{{total}})."
+    "y2Return": "Retrouve Mio, Ren et Yuki ({{found}}/{{total}}).",
+    "y2Species": "Avant l'examen, capture encore : {{names}}.",
+    "y2Exam": "Passe l'examen : va voir Kiku, dans la cour.",
+    "y2Seek": "Trouve la créature cachée avec Arawa.",
+    "y2Trial": "Passe l'épreuve de Sensei Hoshi."
   },
   "team": {
     "title": "Le jardin clos",
@@ -1611,6 +1677,10 @@
     "y2MioWouldYou": {
       "1": "Oui, je referais pareil.",
       "2": "Je ne sais pas."
+    },
+    "y2KikuExamAsk": {
+      "1": "Oui.",
+      "2": "Pas maintenant."
     }
   }
 }

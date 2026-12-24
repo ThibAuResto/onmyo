@@ -153,6 +153,28 @@ const SIX = [
 ] as const;
 
 export const TRACES: readonly TraceDef[] = [
+  // The one hidden for the exam: along the road from Kiku, then behind the rock of the pond.
+  {
+    zone: 'outdoor',
+    name: 'trail',
+    steps: ['y2Seek'],
+    foot: 'small',
+    path: [
+      [20.5, 13.6],
+      [10.8, 13.6],
+      [10.8, 16],
+    ],
+  },
+  {
+    zone: 'outdoor',
+    name: 'hidden',
+    steps: ['y2Seek'],
+    foot: 'small',
+    path: [
+      [10.8, 16],
+      [10.8, 18.4],
+    ],
+  },
   ...SIX.map(([foot, ...path]): TraceDef => ({
     zone: 'hearth',
     name: 'stone',

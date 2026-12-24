@@ -3,7 +3,7 @@ import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
 import type { ZoneKey } from './maps/zones';
-import type { BeatId, SKIPS } from './story';
+import type { BeatId, SKIPS, StepId } from './story';
 import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/exam';
 
 /**
@@ -17,6 +17,8 @@ export interface ExamDef {
   /** Where the examiner stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
+  /** Taken at that step only: someone else examines first (data/year2.ts). */
+  readonly step?: StepId;
   /** Text key of the examiner's name, as the fight says it. */
   readonly examiner: string;
   /** The creature set loose: of the year's rank, so the school allows its capture. */
@@ -43,7 +45,7 @@ export interface ExamDef {
   readonly arrivalHour: number;
 }
 
-/** Every exam, by id. Only year 1's for now. */
+/** Every exam, by id, a year each. */
 export const EXAMS = {
   year1: {
     year: 1,
@@ -67,18 +69,43 @@ export const EXAMS = {
     // The evening of the ceremony, for the new ones.
     arrivalHour: 17,
   },
+  // Kiku has one found first (data/year2.ts); Sensei Hoshi has it captured.
+  year2: {
+    year: 2,
+    zone: 'outdoor',
+    npc: 'sensei',
+    step: 'y2Trial',
+    examiner: 'npc.sensei.name',
+    // Tsuzumo: the drum who loves to hide.
+    creature: 'tsuzumo',
+    notReady: 'exam.notReady',
+    ready: 'y2ExamReady',
+    accept: 0,
+    declined: 'y2ExamDeclined',
+    failed: 'y2ExamFailed',
+    knockedOut: 'y2ExamKnockedOut',
+    passed: 'y2ExamPassed',
+    beat: 'y2ExamPassed',
+    skip: 'y2Exam',
+    interlude: { before: ['exam.interlude.year2.end'], after: ['exam.interlude.year2.passing'] },
+    arrival: { zone: 'port', spawn: 'pier' },
+    arrivalHour: 17,
+  },
 } as const satisfies Record<string, ExamDef>;
 
 export type ExamId = keyof typeof EXAMS;
 
 export const EXAM_IDS = Object.keys(EXAMS) as ExamId[];
 
-/** The year's exam whose examiner stands in `zone` under that name, if any. */
-export function examOf(zone: ZoneKey, npc: string, year: number): ExamId | null {
+/**
+ * The year's exam whose examiner stands in `zone` under that name, if any: one
+ * tied to the story's `step`, or without it one taken at any time.
+ */
+export function examOf(zone: ZoneKey, npc: string, year: number, step?: StepId): ExamId | null {
   return (
     EXAM_IDS.find((id) => {
       const def: ExamDef = EXAMS[id];
-      return def.year === year && def.zone === zone && def.npc === npc;
+      return def.year === year && def.zone === zone && def.npc === npc && def.step === step;
     }) ?? null
   );
 }

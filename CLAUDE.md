@@ -82,7 +82,7 @@ Concrètement :
 | Logique pure (dégâts, morale, capture, sauvegarde, input) | `/tdd` |
 | Avant de coder créatures, attaques, types, années (modèle de données) | `/domain-modeling` |
 | Choix technique structurant (version de Phaser, hébergeur…) | `/engineering:architecture` → ADR dans `docs/decisions/` |
-| PR touchant le combat, la sauvegarde ou l'architecture | `/code-review` avant de proposer le merge |
+| Toute PR qui touche au code | `/code-review`, `/simplify` et `/security-review` avant le merge, corrections comprises |
 | Bug qui ne cède pas au premier essai | `/diagnosing-bugs` |
 | Montrer le jeu ou vérifier une fonctionnalité | `/run` (navigateur intégré) |
 | API de Phaser | skill Phaser du sujet : `scenes`, `tilemaps`, `input-keyboard-mouse-touch`, `cameras`, `loading-assets`, `sprites-and-images`, `animations`, `tweens`, `text-and-bitmaptext`, `audio-and-sound`, `v4-new-features` |

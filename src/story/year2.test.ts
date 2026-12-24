@@ -1,3 +1,4 @@
+import { examRequired, EXAMS } from '../../data/exams';
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { LINES, SCENES } from '../../data/story';
@@ -205,6 +206,31 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       }
       expect(lineOf('outdoor', 'sensei', progress)).toBe(`y2SenseiClosed${told}`);
       expect(lineOf('outdoor', 'keeper', progress)).toBe(`y2Tomo${told}`);
+      // The creatures still missing, then the exam: Kiku's half, and Sensei Hoshi's (#304).
+      const missing = examRequired(2).species.filter(
+        (id) => !progress.bonds.some((bond) => bond.species === id),
+      );
+      if (missing.length > 0) expect(stepOf(progress)).toBe('y2Species');
+      for (const species of missing)
+        progress.record({ species, method: 'tame', morale: 0, loyalty: 1, mayTurnDark: false });
+      expect(stepOf(progress)).toBe('y2Exam');
+      expect(sceneIn('outdoor', progress)?.enters?.npc).toBe('kiku');
+      progress.live('y2KikuCame');
+      expect(tellingOf('outdoor', 'kiku', progress)?.chat?.[0]?.replies[0]?.beat).toBe(
+        'y2ExamBegun',
+      );
+      expect(tellingOf('outdoor', 'sensei', progress)).not.toBeNull();
+      progress.live('y2ExamBegun');
+      expect(stepOf(progress)).toBe('y2Seek');
+      const names = new Set(tracesIn('outdoor', progress).map((t) => t.name));
+      expect(names).toEqual(new Set(['trail', 'hidden']));
+      expect(sceneIn('outdoor', progress, 'reveal')).toMatchObject({
+        revealed: 'hidden',
+        bolts: { npc: 'hidden' },
+      });
+      progress.live('y2ExamFound');
+      expect(stepOf(progress)).toBe(EXAMS.year2.step);
+      progress.live(EXAMS.year2.beat);
       expect(stepOf(progress)).toBe('y2Soon');
     }
   });

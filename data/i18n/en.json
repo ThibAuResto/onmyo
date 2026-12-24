@@ -41,6 +41,9 @@
     "mioHayute": {
       "name": "Mio's Hayute",
       "wild": "A Hayute"
+    },
+    "hidden": {
+      "name": "Tsuzumo"
     }
   },
   "dialogue": {
@@ -1133,6 +1136,57 @@
     },
     "y2UmeBack": {
       "1": "They ate this morning. Sitting down! I nearly cried into the soup."
+    },
+    "y2KikuExam": {
+      "1": "You took my class, you have the three creatures of the rice fields, and you're still standing. It's time for the exam."
+    },
+    "y2KikuExamAsk": {
+      "1": "Two parts. Mine first: a creature is hiding somewhere in the courtyard. Ready to look for it?"
+    },
+    "y2KikuExamGo": {
+      "1": "Your eyes won't help you. Cast Arawa here, then follow the ink."
+    },
+    "y2KikuExamLater": {
+      "1": "Then enjoy the sun. It won't move, it's very pleased with itself."
+    },
+    "y2KikuSeek": {
+      "1": "It started from here. Cast Arawa, move on, cast again. Patience is half the spell."
+    },
+    "y2KikuTrial": {
+      "1": "Well found. Over to Sensei Hoshi now. And remember Itawari: one heal at the right time is worth ten blows."
+    },
+    "y2ExamFound": {
+      "1": "Behind the rock, a round ear. Then a belly, tight as a drum. A Tsuzumo!"
+    },
+    "y2ExamRuns": {
+      "1": "It runs straight to Sensei Hoshi, and doesn't look cross at all."
+    },
+    "y2Hidden": {
+      "1": "It pats its belly. Boom. Boom. It's ready."
+    },
+    "y2SenseiAfterKiku": {
+      "1": "Go and see Professor Kiku first. I always go after her, it's safer."
+    },
+    "y2ExamReady": {
+      "1": "Kiku had you search. I'll have you capture. It's rank 2, and it had a good lunch.",
+      "2": "Tame it or bind it, that's up to you. Ready?"
+    },
+    "y2ExamDeclined": {
+      "1": "Take your time. It won't hide again, I promise."
+    },
+    "y2ExamFailed": {
+      "1": "Not quite. No harm done: catch your breath, look after your team, and come back."
+    },
+    "y2ExamKnockedOut": {
+      "1": "You knocked it out. There's no one left to capture.",
+      "2": "Go easier near the end, or switch creatures. And come back whenever you like."
+    },
+    "y2ExamPassed": {
+      "1": "There. Find, then capture: you can do both. I'll take it back, it has a nap to finish.",
+      "2": "You passed, {{player}}. All that's left is to wait for the snow."
+    },
+    "y2KikuCalls": {
+      "1": "{{player}}! There you are. Come closer, I don't bite. Neither does my creature."
     }
   },
   "ceremony": {
@@ -1391,7 +1445,10 @@
       },
       "species": {
         "hayute": "catch a Hayute.",
-        "iwabe": "catch an Iwabe."
+        "iwabe": "catch an Iwabe.",
+        "tadoro": "catch a Tadoro.",
+        "teruga": "catch a Teruga.",
+        "tsuzumo": "catch a Tsuzumo."
       },
       "climax": {
         "year1": "deal with what still prowls the shrine at night.",
@@ -1403,6 +1460,10 @@
       "year1": {
         "end": "End of year 1",
         "passing": "Summer goes by..."
+      },
+      "year2": {
+        "end": "End of year 2",
+        "passing": "Winter goes by..."
       }
     },
     "recap": {
@@ -1470,7 +1531,8 @@
       "week": "A week goes by",
       "harvestMoon": "The harvest moon",
       "nextNight": "The next night",
-      "threeDays": "Three days later"
+      "threeDays": "Three days later",
+      "weeks": "A few weeks later"
     }
   },
   "objective": {
@@ -1512,7 +1574,11 @@
     "y2Wolf": "Walk up to the wolf.",
     "y2Watch": "Wait for dawn by the fire.",
     "y2Stone": "Cast Arawa near the engraved stone.",
-    "y2Return": "Find Mio, Ren and Yuki ({{found}}/{{total}})."
+    "y2Return": "Find Mio, Ren and Yuki ({{found}}/{{total}}).",
+    "y2Species": "Before the exam, still to capture: {{names}}.",
+    "y2Exam": "Take the exam: see Kiku, in the courtyard.",
+    "y2Seek": "Find the hidden creature with Arawa.",
+    "y2Trial": "Take Sensei Hoshi's part of the exam."
   },
   "team": {
     "title": "The walled garden",
@@ -1611,6 +1677,10 @@
     "y2MioWouldYou": {
       "1": "Yes, I'd do the same.",
       "2": "I don't know."
+    },
+    "y2KikuExamAsk": {
+      "1": "Yes.",
+      "2": "Not now."
     }
   }
 }

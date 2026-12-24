@@ -8,6 +8,7 @@ import {
   examRequired,
   gapKey,
   notReadyDialogue,
+  type ExamDef,
 } from '../../../data/exams';
 import { TEXTS } from '../../../data/i18n/texts';
 import { PARTY } from '../../../data/story';
@@ -69,9 +70,11 @@ describe('the exams', () => {
 
   it('are found by their examiner’s zone and name, and only there', () => {
     for (const id of EXAM_IDS) {
-      const { zone, npc } = EXAMS[id];
-      expect(examOf(zone, npc, EXAMS[id].year)).toBe(id);
-      expect(examOf(zone, `${npc}-not`, EXAMS[id].year)).toBeNull();
+      const { zone, npc, year, step }: ExamDef = EXAMS[id];
+      expect(examOf(zone, npc, year, step)).toBe(id);
+      expect(examOf(zone, `${npc}-not`, year, step)).toBeNull();
+      // One tied to a step is not given at any other time, nor the reverse.
+      expect(examOf(zone, npc, year, step === undefined ? 'exam' : undefined)).toBeNull();
     }
   });
 
