@@ -118,6 +118,69 @@ export const SCORES = {
       },
     ],
   },
+  /** The rice fields: a work song, a drum far off for the harvest, water between the notes. */
+  fields: {
+    bpm: 96,
+    beatsPerBar: 4,
+    reverb: 0.26,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -29,
+        pan: 0,
+        patterns: { g: 'G2+D3/4', e: 'E2+B2/4', a: 'A2+E3/4', d: 'D2+A2/4' },
+        order: 'g g e d  g a e d  a a e e  g a d g',
+      },
+      {
+        instrument: 'koto',
+        level: -18,
+        pan: -0.3,
+        patterns: {
+          a: 'G3/0.5 D4/0.5 G4/0.5 D4/0.5 B4/0.5 A4/0.5 G4/1',
+          b: 'E3/0.5 B3/0.5 E4/0.5 B3/0.5 G4/0.5 E4/0.5 D4/1',
+          c: 'A3/0.5 E4/0.5 A4/0.5 B4/0.5 D5/0.5 B4/0.5 A4/1',
+          d: 'D3/0.5 A3/0.5 D4/0.5 E4/0.5 G4/0.5 A4/0.5 D4/1',
+          e: 'G3+D4/1 -/1 B4/0.5 A4/0.5 G4/1',
+        },
+        order: 'a a b d  a c b d  c c b b  a c d e',
+      },
+      {
+        instrument: 'flute',
+        level: -19,
+        pan: 0.3,
+        patterns: {
+          a: 'D5/1.5 E5/0.5 D5/1 B4/1',
+          b: 'A4/1 B4/0.5 A4/0.5 G4/2',
+          c: 'E5/1 G5/1 E5/0.5 D5/0.5 B4/1',
+          d: 'A4/3 -/1',
+          e: 'B4/1 D5/1 A4/1 G4/1',
+          f: 'G4/3 -/1',
+        },
+        order: '. . . .  a b a d  c e c d  a b e f',
+      },
+      {
+        instrument: 'wood',
+        level: -28,
+        pan: 0.55,
+        patterns: { a: '-/1 A5/0.5 -/1.5 A5/0.5 E5/0.5', b: '-/3 E5/0.5 E5/0.5' },
+        order: 'a b a b  a b a b  a b a b  a b a .',
+      },
+      {
+        instrument: 'taiko',
+        level: -29,
+        pan: -0.1,
+        patterns: { a: 'A1/2 A1/1.5 A1/0.5', b: 'A1/4' },
+        order: 'b . b .  a b a b  a b a b  a b a b',
+      },
+      {
+        instrument: 'bell',
+        level: -33,
+        pan: -0.55,
+        patterns: { a: 'D6/4', b: '-/2 B5/2' },
+        order: '. a . b  . a . b  . a . b  . a . .',
+      },
+    ],
+  },
   /** The nights: the moon, a bell far away, the school asleep. */
   night: {
     bpm: 60,

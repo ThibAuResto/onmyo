@@ -10,6 +10,8 @@ import {
   CAST,
   COMPANIONS,
   DECOR,
+  FIELD_GATE,
+  fieldsOpen,
   LINES,
   SCENES,
   SOUGHT,
@@ -116,9 +118,10 @@ export function tintOf(name: string): number | null {
 /** What is laid out in the zone during the step, on top of its plan. */
 export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
   const step = stepOf(progress);
-  return DECOR.filter((d) => d.zone === zone && step !== null && d.steps.includes(step)).flatMap(
-    (d) => d.props,
-  );
+  const props = DECOR.filter(
+    (d) => d.zone === zone && step !== null && d.steps.includes(step),
+  ).flatMap((d) => d.props);
+  return zone === FIELD_GATE.zone && !fieldsOpen(step) ? [...props, ...FIELD_GATE.props] : props;
 }
 
 /** Who walks with the player during the step, or null. */

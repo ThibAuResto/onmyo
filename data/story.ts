@@ -10,6 +10,7 @@ import type { Direction } from '../src/core/movement/Walker';
 import type { StoryEnding } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
 import {
+  FIELDS_OPEN,
   YEAR_2,
   YEAR_2_BEATS,
   YEAR_2_CAST,
@@ -179,6 +180,15 @@ export interface DecorDef {
   readonly steps: readonly StepId[];
   readonly props: Plan['props'];
 }
+
+/** The bamboo across the way to the rice fields, and the steps it stands there: every year, but while they are open. */
+export const FIELD_GATE = {
+  zone: 'outdoor',
+  area: 'field-gate',
+  props: [['fieldGate', 1, 15]],
+} as const satisfies { zone: ZoneKey; area: string; props: Plan['props'] };
+export const fieldsOpen = (step: StepId | null): boolean =>
+  step !== null && FIELDS_OPEN.includes(step);
 
 export const DECOR: readonly DecorDef[] = [
   { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
@@ -516,6 +526,12 @@ export const TYPES_TEACHING: DialogueId = 'kiku';
 
 export const SPOTS: readonly SpotDef[] = [
   ...YEAR_2_SPOTS,
+  {
+    zone: FIELD_GATE.zone,
+    area: FIELD_GATE.area,
+    steps: [...YEAR_1, ...YEAR_2].map((step) => step.id).filter((id) => !fieldsOpen(id)),
+    dialogue: 'fieldGate',
+  },
   {
     zone: 'house',
     area: 'bed',

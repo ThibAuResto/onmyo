@@ -56,6 +56,14 @@ export const PROPS = {
   jizo: { foot: TWO },
   campfire: { foot: TWO, light: 24 },
   noticeBoard: { foot: TWO },
+  scarecrow: { foot: ONE, open: true },
+  harvestLantern: { foot: ONE, open: true, light: 40 },
+  riceRack: { foot: ['###'] },
+  fieldHut: { foot: ['###', '###'] },
+  /** Shuts the way to the fields: bamboo across the path, seen from its end. */
+  fieldGate: { foot: ['#', '#', '#'], open: true },
+  rice0: { foot: GROUND, wade: true },
+  rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },
   crates: { foot: TWO },
   nets: { foot: ['###'] },
@@ -92,3 +100,6 @@ export const PROPS = {
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;
+
+/** What the sky lays on the ground: the scene places it, never a plan. */
+export type SkyKey = 'fieldMoon0' | 'fieldMoon1';

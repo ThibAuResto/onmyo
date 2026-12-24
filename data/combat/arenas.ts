@@ -11,6 +11,8 @@ export const ARENA_IDS = [
   'woodsNight',
   'woodsAutumn',
   'woodsAutumnNight',
+  'fields',
+  'fieldsNight',
   'shrine',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
@@ -25,6 +27,8 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   woodsNight: 'assets/gen/backdrops/woods-night.png',
   woodsAutumn: 'assets/gen/backdrops/woods-autumn.png',
   woodsAutumnNight: 'assets/gen/backdrops/woods-autumn-night.png',
+  fields: 'assets/gen/backdrops/fields.png',
+  fieldsNight: 'assets/gen/backdrops/fields-night.png',
   shrine: 'assets/gen/backdrops/shrine.png',
 };
 
@@ -48,6 +52,8 @@ export function arenaOf(
 ): ArenaId {
   if (zone === 'shrine' || kind === 'climax' || (kind === 'duel' && storyNight)) return 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
+  // They only open in autumn.
+  if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
   const place = zone === 'woods' ? 'woods' : 'academy';
   return `${place}${season === 'autumn' ? 'Autumn' : ''}${dark ? 'Night' : ''}`;
 }

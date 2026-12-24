@@ -60,6 +60,9 @@ export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
   'y2Soon',
 ]);
 
+/** The rice fields are open: their gate stands across the way at any other step (docs/year-2.md). */
+export const FIELDS_OPEN: readonly StepId[] = ['y2Soon'];
+
 export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
 ];

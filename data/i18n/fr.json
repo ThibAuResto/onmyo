@@ -506,6 +506,10 @@
     "y2Yuki": {
       "1": "Seul... Quelqu'un s'est trompé en recopiant. Reste à savoir qui, et quand."
     },
+    "fieldGate": {
+      "1": "Des bambous liés barrent le chemin de l'ouest. Derrière, on entend l'eau couler.",
+      "2": "Un papier y pend : « Rizières. On n'entre pas. »"
+    },
     "y2Founder": {
       "1": "Sur une colline nue, un homme seul porte une pierre. La lune le regarde.",
       "2": "« Le Fondateur, seul, posa la première pierre. De ses mains naquit l'académie. »"
@@ -864,7 +868,8 @@
       "bed": "Dortoir",
       "port": "Port de Tsukikage",
       "school": "Académie",
-      "screen": "Paravent peint"
+      "screen": "Paravent peint",
+      "fieldGate": "La barrière de l'ouest"
     },
     "skip": {
       "night": "Cette nuit-là...",
