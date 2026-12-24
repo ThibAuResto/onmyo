@@ -113,10 +113,33 @@ export const DIALOGUES = {
   examDeclined: { speaker: 'npc.sensei.name', lines: lines('examDeclined', 1) },
   examFailed: { speaker: 'npc.sensei.name', lines: lines('examFailed', 1) },
   examPassed: { speaker: 'npc.sensei.name', lines: lines('examPassed', 2) },
-  examDone: { speaker: 'npc.sensei.name', lines: lines('examDone', 1) },
   /** The end of year 1 (docs/story.md): the party, the veiled moon, the call. */
   yearOneParty: { speaker: 'exam.party', lines: lines('yearOneParty', 2) },
   yearOneCall: { speaker: 'exam.party', lines: lines('yearOneCall', 2) },
+  /** The party itself (data/story.ts, #278): everyone has a word, then the moon veils itself. */
+  renParty: { speaker: 'npc.rival.name', lines: lines('renParty', 2) },
+  yukiParty: { speaker: 'npc.yuki.name', lines: lines('yukiParty', 2) },
+  naoParty: { speaker: 'npc.nao.name', lines: lines('naoParty', 2) },
+  soraParty: { speaker: 'npc.sora.name', lines: lines('soraParty', 2) },
+  umeParty: { speaker: 'npc.ume.name', lines: lines('umeParty', 1) },
+  kikuParty: { speaker: 'npc.kiku.name', lines: lines('kikuParty', 1) },
+  keeperParty: { speaker: 'npc.keeper.name', lines: lines('keeperParty', 1) },
+  caretakerParty: { speaker: 'npc.caretaker.name', lines: lines('caretakerParty', 1) },
+  senseiPartySoothed: { speaker: 'npc.sensei.name', lines: lines('senseiPartySoothed', 2) },
+  senseiPartyRepelled: { speaker: 'npc.sensei.name', lines: lines('senseiPartyRepelled', 2) },
+  renCall: { speaker: 'npc.rival.name', lines: lines('renCall', 1) },
+  yukiCall: { speaker: 'npc.yuki.name', lines: lines('yukiCall', 1) },
+  naoCall: { speaker: 'npc.nao.name', lines: lines('naoCall', 1) },
+  partyHushed: { speaker: 'exam.party', lines: lines('partyHushed', 1) },
+  /** The last scene: what the shiki hears behind the door, by how the climax ended. */
+  doorCallSoothed: {
+    speaker: 'story.place.door',
+    lines: [...lines('doorCall', 2), 'dialogue.doorCallSoothed.1', 'dialogue.doorCall.3'],
+  },
+  doorCallRepelled: {
+    speaker: 'story.place.door',
+    lines: [...lines('doorCall', 2), 'dialogue.doorCallRepelled.1', 'dialogue.doorCall.3'],
+  },
   /** The keeper of the walled garden: then the team's screen opens (#219). */
   keeper: { speaker: 'npc.keeper.name', lines: lines('keeper', 2) },
   /** The arrival at the port, and Ren (docs/rival.md). */
@@ -152,6 +175,11 @@ export const DIALOGUES = {
   rivalNightWon: { speaker: 'npc.rival.name', lines: lines('rivalNightWon', 2) },
   rivalNightLost: { speaker: 'npc.rival.name', lines: lines('rivalNightLost', 2) },
   yukiGate: { speaker: 'npc.yuki.name', lines: lines('yukiGate', 2) },
+  yukiAfter: { speaker: 'npc.yuki.name', lines: lines('yukiAfter', 2) },
+  renAfterSoothed: { speaker: 'npc.rival.name', lines: lines('renAfterSoothed', 3) },
+  renAfterRepelled: { speaker: 'npc.rival.name', lines: lines('renAfterRepelled', 3) },
+  umeNight: { speaker: 'npc.ume.name', lines: lines('umeNight', 2) },
+  keeperNight: { speaker: 'npc.keeper.name', lines: lines('keeperNight', 2) },
   yukiBetween: { speaker: 'npc.yuki.name', lines: lines('yukiBetween', 2) },
   senseiNight: { speaker: 'npc.sensei.name', lines: lines('senseiNight', 2) },
   naoWakes: { speaker: 'npc.nao.name', lines: lines('naoWakes', 3) },

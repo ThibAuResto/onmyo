@@ -13,7 +13,7 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
-import { BED, CAST, SPOTS } from '../../../data/story';
+import { BED, CAST, PARTY, SPOTS } from '../../../data/story';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS } from '../../../data/exams';
 import { HOUSE_IDS } from '../../../data/houses';
@@ -45,14 +45,16 @@ const files: Record<string, string> = import.meta.glob('../../../data/maps/*.tmj
 });
 
 /** Checks the real map files, so a broken door shows up here, not mid-game. */
-function load(zone: ZoneKey) {
+function load(zone: ZoneKey, evening = false) {
   const text = files[`../../../data/maps/${zone}.tmj`];
   if (text === undefined) throw new Error(`No map file for zone "${zone}"`);
   const map = JSON.parse(text) as TiledMap;
   const objects = (name: string): unknown[] =>
     map.layers.find((l) => l.type === 'objectgroup' && l.name === name)?.objects ?? [];
 
-  const scenery = layOut(PLANS[zone], atlas, LANTERN_DEFAULTS);
+  // The year's end party lays more out in the courtyard (#278).
+  const props = [...PLANS[zone].props, ...(evening ? PARTY.props : [])];
+  const scenery = layOut({ ...PLANS[zone], props }, atlas, LANTERN_DEFAULTS);
 
   return {
     doors: parseDoors(objects('doors'), TILE),
@@ -320,8 +322,9 @@ describe('the climaxes on the maps', () => {
 
 describe('the story on the maps (data/story.ts)', () => {
   it('stands its cast on free tiles, apart from the others', () => {
-    for (const { zone, point, npc } of CAST) {
-      const { story, npcs, wilds, isBlocked } = load(zone);
+    for (const { zone, point, npc, steps } of CAST) {
+      const evening = zone === PARTY.zone && steps.some((s) => PARTY.steps.some((p) => p === s));
+      const { story, npcs, wilds, isBlocked } = load(zone, evening);
       const place = story.get(point);
       if (place === undefined) throw new Error(`${zone} has no story point ${point}`);
       expect(isBlocked(place.x, place.y), point).toBe(false);
@@ -366,6 +369,32 @@ describe('the story on the maps (data/story.ts)', () => {
         expect(reached, `${zone}: ${area} from ${name}`).toBe(true);
       }
     }
+  });
+
+  it('keeps the party’s tables off the doors, the arrivals and the way between them', () => {
+    const { doors, spawns, isBlocked, lanterns } = load(PARTY.zone, true);
+    expect(lanterns.length + 1).toBeLessThanOrEqual(MAX_LIGHTS);
+    for (const [name, { tile }] of spawns) expect(isBlocked(tile.x, tile.y), name).toBe(false);
+    const from = spawns.get('player')?.tile ?? { x: 0, y: 0 };
+    const seen = new Set([`${from.x},${from.y}`]);
+    const queue = [from];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const next = { x: at.x + dx, y: at.y + dy };
+        const key = `${next.x},${next.y}`;
+        if (seen.has(key) || next.x < 0 || next.y < 0 || next.x >= 40 || next.y >= 30) continue;
+        if (isBlocked(next.x, next.y)) continue;
+        seen.add(key);
+        queue.push(next);
+      }
+    }
+    for (const { tile } of spawns.values()) expect(seen).toContain(`${tile.x},${tile.y}`);
+    expect(doors.length).toBeGreaterThan(0);
   });
 
   it('wakes the player on a real spawn point', () => {

@@ -146,15 +146,12 @@
       "1": "Not quite yet. Catch your breath, and come back whenever you like."
     },
     "examPassed": {
-      "1": "Well done, {{player}}! She has worked hard enough for today, I'll take her back.",
+      "1": "Well done, {{player}}! It has worked hard enough for today, I'll take it back.",
       "2": "You passed. Tonight, it's the end-of-year party!"
-    },
-    "examDone": {
-      "1": "You passed your exam. Enjoy the holidays!"
     },
     "yearOneParty": {
       "1": "At nightfall, the whole school gathers under the lanterns.",
-      "2": "Ren raises his cup to you. Laughter rises towards the full moon."
+      "2": "Ren, Yuki and Nao have kept you a place."
     },
     "summerBreak": {
       "1": "It's the summer holidays! The school is closed.",
@@ -343,6 +340,87 @@
     "keeper": {
       "1": "Welcome to the walled garden. Your creatures rest here when they are not walking with you.",
       "2": "Who comes with you, and who stays?"
+    },
+    "renParty": {
+      "1": "You made it to the end. Back on the quay, I wouldn't have bet on it.",
+      "2": "See you next year, {{player}}. And that day, I'm the one who wins."
+    },
+    "yukiParty": {
+      "1": "My exam? Passed! I wavered between Nagomi and Fuin until the very last second.",
+      "2": "And I copied your parchment. A promise to the moon... Who promised, and what?"
+    },
+    "naoParty": {
+      "1": "Have you tried Ume's skewers? I'm on my sixth.",
+      "2": "Oh, and keep my lantern. I have a feeling you'll need it more than I will."
+    },
+    "soraParty": {
+      "1": "I put my ear to the door earlier. Nothing. Not even a breath.",
+      "2": "That's what scares me."
+    },
+    "umeParty": {
+      "1": "Eat, eat! Your shiki has already emptied three bowls."
+    },
+    "kikuParty": {
+      "1": "Fireworks are a little metal and a little fire. The night does the rest."
+    },
+    "keeperParty": {
+      "1": "Your creatures are watching the lights. They're not afraid any more. Well, not tonight."
+    },
+    "caretakerParty": {
+      "1": "No curfew tonight. Don't go repeating that."
+    },
+    "senseiPartySoothed": {
+      "1": "I heard about the shrine. You let it go, free.",
+      "2": "A fine gesture. I only hope we won't come to regret it."
+    },
+    "senseiPartyRepelled": {
+      "1": "I heard about the shrine. A clean Fuin, and a steady hand.",
+      "2": "You see? One solid seal, and everyone sleeps soundly. Never forget it."
+    },
+    "renCall": {
+      "1": "Did you feel that? Your shiki is staring at the great hall. Go and see. I'll look after the others."
+    },
+    "yukiCall": {
+      "1": "The moon... It was so bright, a minute ago."
+    },
+    "naoCall": {
+      "1": "Who blew out the lanterns? That's not funny."
+    },
+    "partyHushed": {
+      "1": "Everyone is looking at the sky. No one speaks."
+    },
+    "doorCall": {
+      "1": "The great hall is empty. On the door, the ofuda stir without a breath of wind.",
+      "2": "Your shiki rests its forehead on the wood and closes its eyes. It listens.",
+      "3": "Then the moon comes out, and all is silent. An ofuda comes loose and falls at your feet."
+    },
+    "doorCallSoothed": {
+      "1": "You hear nothing. Your shiki does. It shivers, but it isn't afraid. It seems to be answering."
+    },
+    "doorCallRepelled": {
+      "1": "You hear nothing. Your shiki does. Far below, Kuromoya still growls. And something much larger is rocking it to sleep."
+    },
+    "yukiAfter": {
+      "1": "Show me that parchment... \"We promised it to the moon.\" Promised what?",
+      "2": "It's the same ink as the ofuda on the door. I'm keeping a copy. Don't tell anyone."
+    },
+    "renAfterSoothed": {
+      "1": "It left without looking back. A yokai of that rank, and you talked to it like a stray cat.",
+      "2": "I don't know what I would have done in your place. I've been thinking about it all morning.",
+      "3": "Come on. You still have an exam. I'm off to eat."
+    },
+    "renAfterRepelled": {
+      "1": "I heard it howl until dawn. I think. Maybe it was in my head.",
+      "2": "I don't know what I would have done in your place. I've been thinking about it all morning.",
+      "3": "Come on. You still have an exam. I'm off to eat."
+    },
+    "umeNight": {
+      "1": "Can't sleep either? I'm keeping the fire lit. You never know.",
+      "2": "The shiki haven't touched their bowls tonight. Not one."
+    },
+    "keeperNight": {
+      "1": "They're all huddled against the same wall. As far from the shrine as they can get.",
+      "2": "Don't stay out too long."
     }
   },
   "ceremony": {
@@ -595,6 +673,14 @@
         "end": "End of year 1",
         "passing": "A year goes by..."
       }
+    },
+    "recap": {
+      "who": "{{name}}, {{house}}",
+      "shiki": "By your side: {{shiki}}",
+      "tamed": "Creatures tamed: {{count}}",
+      "bound": "Creatures bound: {{count}}",
+      "soothed": "Kuromoya, soothed",
+      "repelled": "Kuromoya, driven back"
     }
   },
   "climax": {
@@ -621,7 +707,8 @@
     "walk": "Walk",
     "menu": "Menu",
     "look": "Look",
-    "sleep": "Sleep"
+    "sleep": "Sleep",
+    "listen": "Listen"
   },
   "story": {
     "place": {
@@ -637,7 +724,8 @@
       "firstMoon": "The first full moon",
       "dawn": "In the morning",
       "month": "A month goes by",
-      "secondMoon": "The moon is full, once more"
+      "secondMoon": "The moon is full, once more",
+      "evening": "The evening of the party"
     }
   },
   "objective": {
@@ -652,7 +740,9 @@
     "fragment": "Look at the yokai's traces.",
     "species": "Before the exam, still to capture: {{names}}.",
     "exam": "Take Sensei Hoshi's exam.",
-    "arrival": "Walk off the pier."
+    "arrival": "Walk off the pier.",
+    "party": "Find Ren, Yuki and Nao at the party ({{found}}/{{total}}).",
+    "call": "Follow your shiki to the sealed door, in the great hall."
   },
   "team": {
     "title": "The walled garden",

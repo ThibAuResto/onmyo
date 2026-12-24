@@ -149,12 +149,9 @@
       "1": "Bien joué, {{player}} ! Elle a assez travaillé pour aujourd'hui, je la reprends.",
       "2": "Examen réussi. Ce soir, c'est la fête de fin d'année !"
     },
-    "examDone": {
-      "1": "Ton examen est réussi. Profite des vacances !"
-    },
     "yearOneParty": {
       "1": "Le soir venu, toute l'académie se retrouve sous les lanternes.",
-      "2": "Ren lève son verre vers toi. Les rires montent vers la pleine lune."
+      "2": "Ren, Yuki et Nao t'ont gardé une place."
     },
     "summerBreak": {
       "1": "Ce sont les vacances d'été ! L'académie est fermée.",
@@ -343,6 +340,87 @@
     "keeper": {
       "1": "Bienvenue au jardin clos. Tes créatures s'y reposent quand elles ne marchent pas avec toi.",
       "2": "Qui prends-tu, et qui reste ?"
+    },
+    "renParty": {
+      "1": "Tu as tenu jusqu'au bout. Sur le quai, je ne l'aurais pas parié.",
+      "2": "À l'année prochaine, {{player}}. Et ce jour-là, c'est moi qui gagne."
+    },
+    "yukiParty": {
+      "1": "Mon examen ? Réussi ! J'ai hésité entre Nagomi et Fuin jusqu'à la dernière seconde.",
+      "2": "Et ton parchemin, je l'ai recopié. Une promesse à la lune... Qui a promis, et quoi ?"
+    },
+    "naoParty": {
+      "1": "Tu as goûté les brochettes d'Ume ? J'en suis à la sixième.",
+      "2": "Au fait, garde ma lanterne. J'ai l'impression que tu en auras plus besoin que moi."
+    },
+    "soraParty": {
+      "1": "J'ai collé l'oreille à la porte, tout à l'heure. Rien. Même pas un souffle.",
+      "2": "C'est ça qui me fait peur."
+    },
+    "umeParty": {
+      "1": "Mangez, mangez ! Ton shiki a déjà vidé trois bols."
+    },
+    "kikuParty": {
+      "1": "Un feu d'artifice, c'est un peu de métal et un peu de feu. La nuit fait le reste."
+    },
+    "keeperParty": {
+      "1": "Tes créatures regardent les lumières. Elles n'ont plus peur. Enfin, ce soir."
+    },
+    "caretakerParty": {
+      "1": "Ce soir, pas de couvre-feu. Ne le répète pas."
+    },
+    "senseiPartySoothed": {
+      "1": "On m'a raconté, pour le sanctuaire. Tu l'as laissé repartir, libre.",
+      "2": "C'est un beau geste. J'espère seulement que nous n'aurons pas à le regretter."
+    },
+    "senseiPartyRepelled": {
+      "1": "On m'a raconté, pour le sanctuaire. Un Fuin net, sans trembler.",
+      "2": "Tu vois ? Un sceau solide, et tout le monde dort tranquille. Ne l'oublie jamais."
+    },
+    "renCall": {
+      "1": "Tu as senti ça ? Ton shiki fixe la grande salle. Va voir. Je m'occupe des autres."
+    },
+    "yukiCall": {
+      "1": "La lune... Elle était si claire, il y a une minute."
+    },
+    "naoCall": {
+      "1": "Qui a soufflé les lanternes ? Ce n'est pas drôle."
+    },
+    "partyHushed": {
+      "1": "Tout le monde regarde le ciel. Personne ne parle."
+    },
+    "doorCall": {
+      "1": "La grande salle est vide. Sur la porte, les ofuda remuent sans un souffle de vent.",
+      "2": "Ton shiki pose le front contre le bois et ferme les yeux. Il écoute.",
+      "3": "Puis la lune se dévoile, et tout se tait. Un ofuda se détache et tombe à tes pieds."
+    },
+    "doorCallSoothed": {
+      "1": "Toi, tu n'entends rien. Lui, si. Il frémit, mais il n'a pas peur. On dirait qu'il répond."
+    },
+    "doorCallRepelled": {
+      "1": "Toi, tu n'entends rien. Lui, si. Tout en bas, Kuromoya gronde encore. Et quelque chose de bien plus grand le berce."
+    },
+    "yukiAfter": {
+      "1": "Montre-moi ce parchemin... « Nous l'avons promis à la lune. » Promis quoi ?",
+      "2": "L'encre est la même que celle des ofuda de la porte. Je garde une copie. N'en parle à personne."
+    },
+    "renAfterSoothed": {
+      "1": "Il est reparti sans se retourner. Un yokai de ce rang, et tu lui as parlé comme à un chat perdu.",
+      "2": "Je ne sais pas ce que j'aurais fait, à ta place. J'y pense depuis ce matin.",
+      "3": "Allez. Il te reste un examen. Moi, je vais manger."
+    },
+    "renAfterRepelled": {
+      "1": "Je l'ai entendu hurler jusqu'à l'aube. Enfin, je crois. C'était peut-être dans ma tête.",
+      "2": "Je ne sais pas ce que j'aurais fait, à ta place. J'y pense depuis ce matin.",
+      "3": "Allez. Il te reste un examen. Moi, je vais manger."
+    },
+    "umeNight": {
+      "1": "Tu ne dors pas non plus ? Je laisse le feu allumé. On ne sait jamais.",
+      "2": "Les shiki n'ont pas touché à leur bol, ce soir. Pas un seul."
+    },
+    "keeperNight": {
+      "1": "Elles se serrent toutes contre le même mur. Le plus loin possible du sanctuaire.",
+      "2": "Ne reste pas dehors trop longtemps."
     }
   },
   "ceremony": {
@@ -595,6 +673,14 @@
         "end": "Fin de l'année 1",
         "passing": "Un an passe..."
       }
+    },
+    "recap": {
+      "who": "{{name}}, {{house}}",
+      "shiki": "À ses côtés : {{shiki}}",
+      "tamed": "Créatures apprivoisées : {{count}}",
+      "bound": "Créatures liées : {{count}}",
+      "soothed": "Kuromoya, apaisé",
+      "repelled": "Kuromoya, refoulé"
     }
   },
   "climax": {
@@ -621,7 +707,8 @@
     "walk": "Marcher",
     "menu": "Menu",
     "look": "Regarder",
-    "sleep": "Dormir"
+    "sleep": "Dormir",
+    "listen": "Écouter"
   },
   "story": {
     "place": {
@@ -637,7 +724,8 @@
       "firstMoon": "La première pleine lune",
       "dawn": "Au matin",
       "month": "Un mois passe",
-      "secondMoon": "La lune est pleine, de nouveau"
+      "secondMoon": "La lune est pleine, de nouveau",
+      "evening": "Le soir de la fête"
     }
   },
   "objective": {
@@ -652,7 +740,9 @@
     "fragment": "Examine les traces du yokai.",
     "species": "Avant l'examen, capture encore : {{names}}.",
     "exam": "Passe l'examen de Sensei Hoshi.",
-    "arrival": "Descends du ponton."
+    "arrival": "Descends du ponton.",
+    "party": "Retrouve Ren, Yuki et Nao à la fête ({{found}}/{{total}}).",
+    "call": "Suis ton shiki jusqu'à la porte scellée, dans la grande salle."
   },
   "team": {
     "title": "Le jardin clos",

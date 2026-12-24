@@ -1,5 +1,3 @@
-import { RIVAL, type SheetKey } from './characters';
-import type { Direction } from '../src/core/movement/Walker';
 import { CLIMAX_IDS, CLIMAXES, climaxesOf, type ClimaxId } from './climax';
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
@@ -9,8 +7,8 @@ import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/e
 
 /**
  * A year's exam (docs/story.md, #118): the capture teacher sets a creature
- * loose, the player tames or binds it. Passed, the year ends: the party, the
- * call, the time skip, then the next year. Texts are provisional.
+ * loose, the player tames or binds it. Passed, the year's last evening begins
+ * (PARTY in data/story.ts), then the time skip leads to the next year. Texts are provisional.
  */
 export interface ExamDef {
   /** The year it closes. */
@@ -27,28 +25,12 @@ export interface ExamDef {
   /** Ready: the warning, then the answers; `accept` among them starts the exam. */
   readonly ready: DialogueId;
   readonly accept: number;
-  /** What the examiner says: on « not now », after a fail, after a pass, once passed. */
+  /** What the examiner says: on « not now », after a fail, after a pass. */
   readonly declined: DialogueId;
   readonly failed: DialogueId;
   readonly passed: DialogueId;
-  readonly done: DialogueId;
-  /** The year's end, at night on the examiner's map: the party and the call. */
-  readonly party: DialogueId;
-  /** Then the lanterns falter, and the shiki hears something. */
-  readonly call: DialogueId;
-  /** Who comes to the party: at a point of the zone's `story` layer. */
-  readonly guests: readonly {
-    readonly point: string;
-    /** Their name in the zone's `npcs` layer, if they stand there by day. */
-    readonly npc?: string;
-    readonly sheet: SheetKey;
-    readonly facing: Direction;
-    readonly tint?: number;
-  }[];
-  /** The hour the party is shown at, whatever the clock says: outdoors only (the tests check it). */
-  readonly partyHour: number;
-  /** Text keys shown one after the other on black: the end of the year, the time going by. */
-  readonly interlude: readonly string[];
+  /** Text keys shown on black once the year is over: before its recap, then after it. */
+  readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
   /** Where the next year starts: provisional until it exists. */
   readonly arrival: { readonly zone: ZoneKey; readonly spawn: string };
 }
@@ -68,19 +50,7 @@ export const EXAMS = {
     declined: 'examDeclined',
     failed: 'examFailed',
     passed: 'examPassed',
-    done: 'examDone',
-    party: 'yearOneParty',
-    call: 'yearOneCall',
-    guests: [
-      { point: 'party-rival', npc: 'rival', sheet: RIVAL.sheet, facing: 'down' },
-      { point: 'party-yuki', sheet: 'yuki', facing: 'down' },
-      { point: 'party-nao', sheet: 'nao', facing: 'right' },
-      { point: 'party-sora', sheet: 'sora', facing: 'left' },
-      { point: 'party-ume', sheet: 'ume', facing: 'right' },
-      { point: 'party-kiku', sheet: 'kiku', facing: 'left' },
-    ],
-    partyHour: 21.5,
-    interlude: ['exam.interlude.year1.end', 'exam.interlude.year1.passing'],
+    interlude: { before: ['exam.interlude.year1.end'], after: ['exam.interlude.year1.passing'] },
     // A closed room until year 2 exists: year 1 can ship on its own.
     arrival: { zone: 'summer', spawn: 'arrival' },
   },
