@@ -40,6 +40,46 @@ export const FEET = {
     stride: 23,
     spread: 11,
   },
+  /** The wolf's: as big as a hand, and claws. */
+  wolf: {
+    art: [
+      '....#......#....',
+      '...###....###...',
+      '...###....###...',
+      '#..###....###..#',
+      '##..#......#..##',
+      '###..........###',
+      '###...####...###',
+      '.#..########..#.',
+      '...##########...',
+      '..############..',
+      '..############..',
+      '..#####..#####..',
+      '...###....###...',
+    ],
+    stride: 40,
+    spread: 16,
+  },
+  /** Where it lay down: the ground pressed in a round, once. */
+  lair: {
+    art: [
+      '..........##############..........',
+      '......######..........######......',
+      '...#####..................#####...',
+      '..###........................###..',
+      '.##....................##.....##..',
+      '##....................####.....##.',
+      '##.....................##......##.',
+      '##.............................##.',
+      '.##...........................##..',
+      '..###........................###..',
+      '...#####..................#####...',
+      '......######..........######......',
+      '..........##############..........',
+    ],
+    stride: 40,
+    spread: 0,
+  },
   /** *Geta*: the two teeth of a wooden sandal. Someone followed. */
   geta: {
     art: ['######', '######', '......', '......', '######', '######'],
@@ -75,6 +115,27 @@ const LEFT = [
   ['fields', 'small', [39.9, 13.7], [2, 13.7]],
   ['fields', 'geta', [39.9, 14.8], [10.6, 14.8], [10.6, 16]],
 ] as const;
+
+/** What Ren reads, at the three places (docs/year-2.md, step 7): the file, and the wolf round it, always behind. */
+const CLUES = [
+  ['outdoor', 'gate', 'small', [21.2, 17.8], [21.2, 16.6]],
+  ['outdoor', 'gate', 'small', [22, 18.4], [22, 16.6]],
+  ['outdoor', 'gate', 'paw', [22.8, 18], [22.8, 16.6]],
+  ['outdoor', 'file', 'paw', [21.6, 16.4], [21.6, 14.2], [0, 14.2]],
+  ['outdoor', 'file', 'small', [22.4, 16.4], [22.4, 13.7], [0, 13.7]],
+  ['fields', 'fields', 'small', [39.9, 14.3], [0, 14.3]],
+  ['fields', 'fields', 'paw', [39.9, 14.8], [0, 14.8]],
+  ['fields', 'fields', 'wolf', [36, 13.3], [0, 13.3]],
+  ['fields', 'fields', 'wolf', [35, 15.6], [0, 15.6]],
+  ['oldPath', 'file', 'small', [27.9, 29.8], [18.8, 29.8], [18.8, 22.8], [7.8, 22.8], [7.8, 19.5]],
+  // They step aside there, whoever lies beneath or cries above.
+  ['oldPath', 'file', 'small', [7.8, 19.5], [6.4, 19.5], [6.4, 17], [7.8, 17], [7.8, 14.8]],
+  ['oldPath', 'file', 'small', [7.8, 14.8], [19.8, 14.8], [19.8, 7.8], [13.8, 7.8], [13.8, 2]],
+  ['oldPath', 'file', 'wolf', [27, 30.4], [19.4, 30.4], [19.4, 23.4], [8.4, 23.4], [8.4, 15.4]],
+  ['oldPath', 'file', 'wolf', [8.4, 15.4], [17, 15.4]],
+  ['oldPath', 'fall', 'lair', [18.5, 15.9], [18.5, 15.1]],
+  ['oldPath', 'fall', 'small', [18, 14.2], [18.8, 14.2]],
+] as const;
 /** Where from: the gate first, the fields once they have been seen to go there. */
 const LEFT_STEPS = {
   outdoor: ['y2Vigil', 'y2Track'],
@@ -99,6 +160,13 @@ export const TRACES: readonly TraceDef[] = [
     zone,
     name: 'departure',
     steps: LEFT_STEPS[zone],
+    foot,
+    path,
+  })),
+  ...CLUES.map(([zone, name, foot, ...path]): TraceDef => ({
+    zone,
+    name,
+    steps: ['y2Inquiry', 'y2Report'],
     foot,
     path,
   })),

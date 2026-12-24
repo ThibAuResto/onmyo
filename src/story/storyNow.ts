@@ -18,11 +18,13 @@ import {
   SOUGHT,
   SPOTS,
   STORY_DUELS,
+  USUAL,
   YEARS,
   type BeatId,
   type CastDef,
   type CompanionDef,
   type LineDef,
+  type SceneDef,
   type StoryDuel,
   type SpotDef,
   type StepId,
@@ -65,9 +67,11 @@ export function storyDuelOf(duel: DuelId | null, progress: Progress): StoryDuel 
   return STORY_DUELS.find((d) => d.step === step && d.duel === duel) ?? null;
 }
 
-/** How the year's climax ended, or null before it. */
+/** How the last climax ended, or null before any. */
 const endingNow = (progress: Progress): StoryEnding | null =>
-  climaxesOf(progress.year)
+  // The last one lived: a year remembers the one before until its own.
+  Array.from({ length: progress.year }, (_, i) => progress.year - i)
+    .flatMap((year) => climaxesOf(year))
     .map((id) => progress.endingOf(id))
     .find((ending) => ending !== null) ?? null;
 
@@ -162,7 +166,8 @@ export function tellingOf(
     during(
       CAST.filter((c) => here(c) && c.works === undefined),
       step,
-    )
+    ) ??
+    during(USUAL.filter(here), step)
   );
 }
 
@@ -198,12 +203,30 @@ export function spotAt(
   return null;
 }
 
-/** The scene that plays by itself in the zone now, or null. */
-export function sceneIn(zone: ZoneKey, progress: Progress): (typeof SCENES)[number] | null {
+/** What sets a scene off: coming in, stepping on its area, or Arawa. */
+export type SceneCue = 'enter' | 'step' | 'reveal';
+
+const cueOf = ({ revealed, area }: SceneDef): SceneCue =>
+  revealed !== undefined ? 'reveal' : area !== undefined ? 'step' : 'enter';
+
+/** The scene that plays in the zone now, on that cue or any, or null. */
+export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): SceneDef | null {
   const step = stepOf(progress);
   if (step === null) return null;
   return (
-    SCENES.find((s) => s.zone === zone && s.steps.includes(step) && !progress.has(s.beat)) ?? null
+    SCENES.find(
+      (s) =>
+        s.zone === zone &&
+        s.steps.includes(step) &&
+        !progress.has(s.beat) &&
+        (cue === undefined || cueOf(s) === cue) &&
+        // Told by an ending an old save may not have: then not at all.
+        !(
+          typeof s.dialogue === 'object' &&
+          'soothed' in s.dialogue &&
+          endingNow(progress) === null
+        ),
+    ) ?? null
   );
 }
 

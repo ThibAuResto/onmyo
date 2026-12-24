@@ -25,6 +25,7 @@ import {
   YEAR_2_SKIPS,
   YEAR_2_SOUGHT,
   YEAR_2_SPOTS,
+  YEAR_2_USUAL,
 } from './year2';
 
 /**
@@ -399,6 +400,9 @@ export interface LineDef {
   /** Kept once they have said it. */
   readonly beat?: BeatId;
 }
+
+/** Said when neither a line of the moment nor where they stand has anything else. */
+export const USUAL: readonly LineDef[] = YEAR_2_USUAL;
 
 export const LINES: readonly LineDef[] = [
   {
