@@ -419,7 +419,8 @@ export const INTERLUDE = {
 export const TITLE = {
   /** Its top is a share of the screen's height too. Smaller where it would not leave its margins. */
   name: { font: 'title', size: 52, top: 0.05, height: 64, margin: 16 },
-  saved: { font: 'strong', size: 10.5 },
+  /** The line over the entries, on a dark strip: the scenery behind it may be lit. */
+  saved: { font: 'strong', size: 10.5, height: 20, gap: 4, padX: 10, alpha: 0.7 },
   entry: { font: 'strong', size: 12, width: 190, wide: 240, height: 30, gap: 10, bottom: 34 },
   cursor: 7,
   fadeMs: 350,
