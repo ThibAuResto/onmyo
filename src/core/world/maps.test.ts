@@ -28,6 +28,7 @@ import {
   parseSpawns,
   parseWilds,
   tilesOf,
+  tileInFront,
 } from './zone';
 
 interface TiledMap {
@@ -68,6 +69,9 @@ function load(zone: ZoneKey) {
 }
 
 const zones = Object.keys(ZONES) as ZoneKey[];
+
+/** Students who look at their desk: the player comes from the side. */
+const AT_A_DESK: ReadonlySet<string> = new Set(['yuki']);
 
 describe('zone maps', () => {
   it('loads the sheet of every house species, any of which may follow the player', () => {
@@ -214,6 +218,17 @@ describe('zone maps', () => {
           `"${who}" from "${name}"`,
         ).toBe(true);
       }
+    }
+  });
+
+  it.each(zones)('%s has every NPC facing a tile the player can stand on (#248)', (zone) => {
+    const { npcs, isBlocked } = load(zone);
+    for (const { name, tile, facing } of npcs) {
+      if (AT_A_DESK.has(name)) continue;
+      // Reached by where they look, not by a detour behind a pillar.
+      const front = tileInFront(tile, facing);
+      expect(isBlocked(front.x, front.y), `in front of "${name}"`).toBe(false);
+      expect(npcAt(npcs, front), `in front of "${name}"`).toBeNull();
     }
   });
 
