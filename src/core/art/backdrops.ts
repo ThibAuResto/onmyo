@@ -12,6 +12,7 @@ import { classrooms, dormitory, greatHall, type Drawn } from './scenery/building
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
 import { grass, sand, seabed, water } from './scenery/ground';
 import { bentPine, driftwood, seaRock, turnedBoat } from './scenery/coast';
+import { ice, icicleRock, snowPole } from './scenery/pass';
 import { bareTree, snowed, tuft } from './scenery/snow';
 import {
   bamboo,
@@ -324,6 +325,21 @@ function shore(x: number, d: number, winter: boolean): Rgb {
   return lies > 0.56 ? c(P.snow[2]) : lies > 0.42 || d < edge + 20 ? c(P.snow[0]) : c(P.snow[1]);
 }
 
+/** The pass: the lake under its ice from bank to bank, then a slope of deep snow the wind has combed. */
+const LAKE = 34;
+function snowfield(x: number, d: number): Rgb {
+  const near = 0.35 + (d / 200) * 0.9;
+  const edge = LAKE + Math.sin(x / 90 + 1) * 5 + (noise(x, 0, 40, 430) - 0.5) * 9;
+  const [u, v] = [Math.floor((x - ARENA_ART.width / 2) / near + 1000), Math.floor(d / near ** 1.1)];
+  if (d < edge - 2) return ice(Math.floor(x / 0.6), Math.floor(d / 0.28));
+  if (d < edge) return c(P.snow[3]);
+  if (d < edge + 4) return c(P.snow[0]);
+  // Long low waves, their lee in the shade.
+  const wave = noise(u * 0.5, v * 2, 34, 431) * 0.7 + noise(u, v * 3, 9, 432) * 0.3;
+  if (hash(x >> 1, d, 433) > 0.994) return c(P.white);
+  return c(P.snow[wave > 0.68 ? 3 : wave > 0.38 ? 2 : 1]);
+}
+
 /** The same sea, gone out as far as one sees: its bed bare to the horizon, the moon in what is left of it. */
 function bareBed(x: number, d: number): Rgb {
   if (d < 5) return d < 4 ? water(x * 2, d * 4, true) : c(P.white);
@@ -368,13 +384,14 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
   fields: [],
   coast: [[438, 58]],
   strand: [],
+  pass: [],
   shrine: [
     [236, 16],
     [404, 16],
   ],
 };
 
-type Place = 'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine';
+type Place = 'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine' | 'pass';
 const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, season: Season]>> = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
@@ -400,6 +417,8 @@ const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, se
   fieldsWinterNight: ['fields', true, 'winter'],
   coastWinter: ['coast', false, 'winter'],
   coastWinterNight: ['coast', true, 'winter'],
+  pass: ['pass', false, 'winter'],
+  passNight: ['pass', true, 'winter'],
 };
 
 /** The harvest lanterns of the fields: their middle and their foot. */
@@ -450,6 +469,18 @@ function standing(place: Place, season: Season): Stands {
       [24, on(bentPine(false, winter)), 62],
       [110, on(driftwood()), 60],
       [622, on(bentPine(false, winter)), 84],
+    ];
+  }
+  if (place === 'pass') {
+    return [
+      [214, far(icicleRock()), 12],
+      [430, far(icicleRock()), 9],
+      [236, snowPole(), 34],
+      [40, icicleRock(), 46],
+      [8, on(cedar(1, 'snow')), 40],
+      [606, on(cedar(3, 'snow')), 26],
+      [634, on(cedar(0, 'snow')), 44],
+      [566, snowPole(), 60],
     ];
   }
   if (place === 'strand') {
@@ -513,7 +544,8 @@ export function arenaArt(kind: ArenaId): Bitmap {
   }
   // Off the coast, there is only the sea, and far away a cape.
   const sea = place === 'coast' || place === 'strand';
-  const open = sea ? 0.4 : 1;
+  // From the pass, the peaks are near.
+  const open = sea ? 0.4 : place === 'pass' ? 1.75 : 1;
   mountains(
     image,
     horizon - (sea ? SEA_RISE : 0),
@@ -559,7 +591,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
     fill(land, horizon - SEA_RISE, horizon, (x, y) =>
       y === horizon - SEA_RISE ? c(P.water[1]) : water(x * 2, y * 4, true),
     );
-  else woodline(land, horizon + 2, 1, 0, true, season);
+  else if (place !== 'pass') woodline(land, horizon + 2, 1, 0, true, season);
   fill(land, horizon, height, (x, y) => {
     // The ground runs away from the eye: its grain widens as it comes near.
     const d = y - horizon;
@@ -569,6 +601,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
     if (place === 'shrine') return raked(x, d);
     if (place === 'coast') return shore(x, d, winter);
     if (place === 'strand') return bareBed(x, d);
+    if (place === 'pass') return snowfield(x, d);
     if (place === 'fields') return terraces(x, d, grass(u, v, season), winter);
     return place === 'woods' ? forestFloor(x, d, season) : alley(x, d, grass(u, v, season));
   });

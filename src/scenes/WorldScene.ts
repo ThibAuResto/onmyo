@@ -12,6 +12,7 @@ import { RAIN } from '../../data/rain';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, firesIn, layZone } from '../story/layZone';
 import { propId, type Scenery } from '../core/world/scenery';
+import { springsIn } from '../core/world/steam';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
 import { isPlainDay, lightAt, type DayClock, under } from '../core/lighting/dayCycle';
@@ -156,6 +157,7 @@ import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
 import { MistSky } from './MistSky';
+import { SteamSky } from './SteamSky';
 import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
@@ -361,6 +363,7 @@ export class WorldScene extends Phaser.Scene {
   private weather: WeatherSky | null = null;
   /** The mist of year 3; null where none lies. */
   private mist: MistSky | null = null;
+  private steam: SteamSky | null = null;
   /** Petals, leaves and fireflies; null indoors. */
   private air: AirSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
@@ -419,6 +422,7 @@ export class WorldScene extends Phaser.Scene {
     this.weather = null;
     this.mist = null;
     this.air = null;
+    this.steam = null;
     this.companion = null;
     this.train = [];
   }
@@ -632,6 +636,11 @@ export class WorldScene extends Phaser.Scene {
       if (falls !== null) this.weather = new WeatherSky(this, falls);
       this.air = new AirSky(this, zone, wornIn(zone, seasonNow(progress)));
       this.light(this.air.drifting);
+      const springs = springsIn(scenery);
+      if (springs.length > 0) {
+        this.steam = new SteamSky(this, springs);
+        this.light(this.steam.drawn);
+      }
     }
     this.layMist();
     if (zone === DREAM) new DreamMoon(this);
@@ -726,6 +735,7 @@ export class WorldScene extends Phaser.Scene {
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
     this.mist?.update(delta);
     this.weather?.update(delta, this.fallsNow() === this.weather.kind);
+    this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, trackIn(progressOf(this).year, this.musicNow()));

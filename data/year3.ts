@@ -454,6 +454,7 @@ const COMPANIONS: readonly CompanionDef[] = [
 
 /** Whoever walks into the mist without a light comes out where they went in. */
 const HELD_WAYS: readonly HeldWayDef[] = [
+  { zone: 'outdoor', to: 'pass', steps: ALL, dialogue: 'passShut' },
   { zone: 'outdoor', to: 'woods', steps: TERM, until: 'y3SetOff', dialogue: 'y3Mist' },
   // No mirage can be missed: Ren holds the player back until it is seen.
   {

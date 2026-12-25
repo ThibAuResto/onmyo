@@ -7,6 +7,7 @@ import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
 import oldPathUrl from './oldPath.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
+import passUrl from './pass.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
@@ -48,6 +49,7 @@ export const ZONES = {
       'shrine-path',
       'woods-gate',
       'fields-path',
+      'pass-path',
     ],
   },
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
@@ -80,6 +82,13 @@ export const ZONES = {
     music: 'dream',
     spawns: ['foot'],
     fixedHour: 23,
+  },
+  /** The pass, north of the school, and its frozen lake: wild creatures of rank 4 (docs/year-4.md). */
+  pass: {
+    map: passUrl,
+    outdoors: true,
+    music: 'pass',
+    spawns: ['academy'],
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
   village: {

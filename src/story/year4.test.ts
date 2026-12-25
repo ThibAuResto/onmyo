@@ -256,6 +256,34 @@ describe('year 4 (#387)', () => {
     expect(tellingOf('outdoor', 'rival', progress)?.dialogue).toBe('y4RenShowDone');
   });
 
+  it('opens the pass after the duel, and there a creature is caught (#394)', () => {
+    const progress = started('repelled');
+    expect(heldBack('outdoor', 'pass', progress)).toBe('y4PassLater');
+    progress.learn(['shield']);
+    for (const beat of YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4PassIn'))) progress.live(beat);
+    expect(stepOf(progress)).toBe('y4Climb');
+    expect(heldBack('outdoor', 'pass', progress)).toBeNull();
+    expect(sceneIn('pass', progress)?.beat).toBe('y4PassIn');
+    progress.live('y4PassIn');
+    expect(stepOf(progress)).toBe('y4Catch');
+    expect(sceneIn('pass', progress, 'step')?.act).toBe('wolfAgain');
+    // The wolf himself is a creature of the mountain.
+    const withWolf = reload(progress);
+    withWolf.record({ species: 'okuro', ...BOND });
+    progress.record({ species: 'taruhi', ...BOND });
+    for (const now of [progress, withWolf]) expect(stepOf(now)).not.toBe('y4Catch');
+    // Caught or not, he is met once, and the pass stays open.
+    progress.live('y4OkuroSeen');
+    expect(sceneIn('pass', progress, 'step')).toBeNull();
+    expect(heldBack('outdoor', 'pass', progress)).toBeNull();
+  });
+
+  it('keeps the mountain shut in the years before (#394)', () => {
+    const progress = finished('soothed');
+    expect(heldBack('outdoor', 'pass', progress)).toBe('passShut');
+    expect(heldBack('outdoor', 'pass', new Progress())).toBe('passShut');
+  });
+
   it('stops where its story does, and says so', () => {
     const progress = started();
     for (const beat of YEAR_4_BEATS) progress.live(beat);

@@ -2364,6 +2364,27 @@
     },
     "y4KidRoseShow": {
       "1": "Moi, je suis pour la neige."
+    },
+    "passShut": {
+      "1": "Une corde barre le sentier de la montagne. Sur l'écriteau : « Le col. Quatrième année et plus. »"
+    },
+    "y4PassLater": {
+      "1": "Le sentier du col disparaît sous la neige. Pas maintenant : on a besoin de toi ici."
+    },
+    "y4PassIn": {
+      "1": "La neige efface l'école derrière toi. Devant, des poteaux marquent le chemin, un chiffon rouge à chacun.",
+      "2": "La terre gronde. D'en bas, ça semblait loin. Ici, c'est sous tes pieds."
+    },
+    "y4WolfWood": {
+      "1": "Entre les cèdres, plus un bruit. Des traces dans la neige, larges comme deux mains."
+    },
+    "y4WolfWaits": {
+      "1": "Okuro est là, sans bouger. Il te regarde comme on regarde quelqu'un qu'on attendait.",
+      "2": "Il ne vient pas à toi. Il ne s'en va pas non plus."
+    },
+    "y4WolfBristles": {
+      "1": "Okuro est debout, le poil dressé. La terre a tremblé, et le sceau de la deuxième année s'est ouvert tout seul.",
+      "2": "Il sait très bien qui tu es."
     }
   },
   "ceremony": {
@@ -2752,7 +2773,8 @@
       "village": "Asanagi",
       "tokiHouse": "Chez Toki",
       "strand": "La grève",
-      "dream": "Un rêve"
+      "dream": "Un rêve",
+      "pass": "Le col"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -2878,7 +2900,7 @@
     "y4Crowded": "Va dormir, s'il reste de la place.",
     "y4Visitors": "Suis les pas, dans le rêve.",
     "y4Duel": "Va voir Ren, dans la cour.",
-    "y4Climb": "Monte au col, par le nord de la forêt.",
+    "y4Climb": "Monte au col, par le sentier au nord de la cour.",
     "y4Catch": "Capture une créature de la montagne.",
     "y4Lake": "Descends au lac avec Ren.",
     "y4Promise": "Reste près de lui.",

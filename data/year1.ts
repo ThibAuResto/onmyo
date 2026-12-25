@@ -253,7 +253,14 @@ export const year1: YearDef = {
     { zone: 'woods', steps: YEAR_1.map(({ id }) => id), props: COAST_SHUT },
   ],
   companions: [],
-  heldWays: [],
+  heldWays: [
+    {
+      zone: 'outdoor',
+      to: 'pass',
+      steps: YEAR_1.map(({ id }) => id),
+      dialogue: 'passShut',
+    },
+  ],
   cast: CAST,
   absent: [
     { zone: 'classroom', npc: 'kiku', steps: NIGHTS },

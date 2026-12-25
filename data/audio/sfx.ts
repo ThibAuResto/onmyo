@@ -487,6 +487,7 @@ export const STEP_SOUNDS: Readonly<Partial<Record<Terrain, SfxId>>> = {
   gravel: 'stepGravel',
   sand: 'stepEarth',
   seabed: 'stepEarth',
+  ice: 'stepStone',
   pier: 'stepWood',
   boards: 'stepWood',
   tatami: 'stepTatami',

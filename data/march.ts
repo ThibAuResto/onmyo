@@ -1,3 +1,4 @@
+import type { StoryEnding } from '../src/core/combat/model';
 import type { SheetKey } from './characters';
 import type { DialogueId } from './dialogues';
 
@@ -40,7 +41,14 @@ export const MARCH = {
     offSpeed: 6,
     says: { sits: 'y2WolfSits', leaps: 'y2WolfLeaps' },
   },
+  /** Two years later, on the pass (docs/year-4.md, step 7): the eye goes to him first. */
+  again: {
+    den: { x: 38, y: 20 },
+    ms: 900,
+    says: { soothed: 'y4WolfWaits', repelled: 'y4WolfBristles' },
+  },
 } as const satisfies {
   file: { readonly sheets: readonly SheetKey[]; [key: string]: unknown };
   wolf: { readonly says: Readonly<Record<string, DialogueId>>; [key: string]: unknown };
+  again: { readonly says: Readonly<Record<StoryEnding, DialogueId>>; [key: string]: unknown };
 };

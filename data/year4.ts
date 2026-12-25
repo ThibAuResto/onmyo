@@ -92,10 +92,14 @@ export const YEAR_4 = [
   { id: 'y4Crowded', done: (s) => s.has('y4SecondSleep') },
   { id: 'y4Visitors', done: (s) => s.has('y4DreamVisitors') },
   { id: 'y4Duel', done: (s) => s.has('y4RenFaced') },
+  { id: 'y4Climb', done: (s) => s.has('y4PassIn') },
+  {
+    id: 'y4Catch',
+    // The wolf counts too, though no exam ever asks for him.
+    done: (s) => s.caught.some((species) => species === 'okuro' || s.wanted.includes(species)),
+  },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y4Soon', done: () => false },
-  { id: 'y4Climb', done: (s) => s.has('y4PassIn') },
-  { id: 'y4Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y4Lake', done: (s) => s.has('y4LakeIn') },
   { id: 'y4Promise', done: (s) => s.has('y4DreamPromise') },
   { id: 'y4Yurazu', done: (s) => s.climaxOver },
@@ -187,7 +191,7 @@ const SETTLED: readonly LineDef[] = (
 
 /** The duel fought: what a child asked. */
 const AFTER_SHOW: readonly LineDef[] = [
-  { zone: 'outdoor', npc: 'rival', steps: from('y4Soon'), dialogue: 'y4RenShowDone' },
+  { zone: 'outdoor', npc: 'rival', steps: from('y4Climb'), dialogue: 'y4RenShowDone' },
 ];
 
 /** Up to the third fall, one after the other: each bars the whole road. */
@@ -207,6 +211,16 @@ const ROAD: readonly SceneDef[] = (
 }));
 
 const SCENES: readonly SceneDef[] = [
+  { zone: 'pass', steps: from('y4Climb'), beat: 'y4PassIn', dialogue: 'y4PassIn' },
+  // The wolf again, at the edge of his cedars: nobody comes to him unawares.
+  {
+    zone: 'pass',
+    steps: from('y4Climb'),
+    beat: 'y4OkuroSeen',
+    dialogue: 'y4WolfWood',
+    area: 'wolf-wood',
+    act: 'wolfAgain',
+  },
   // An older save stopped at the school, once the port was behind: the year begins there.
   {
     zone: 'outdoor',
@@ -483,6 +497,13 @@ export const year4: YearDef = {
     // Nobody is left behind, and nobody goes back.
     { zone: 'village', to: 'coast', steps: ['y4Village'], dialogue: 'y4VillageHeld' },
     { zone: 'coast', to: 'village', steps: EMPTIED, dialogue: 'y4NoWayBack' },
+    // The school first, then those of the coast; the mountain waits.
+    {
+      zone: 'outdoor',
+      to: 'pass',
+      steps: ALL.slice(0, ALL.indexOf('y4Climb')),
+      dialogue: 'y4PassLater',
+    },
     // Nobody has seen to the old path since the summer.
     { zone: 'fields', to: 'oldPath', steps: ALL, dialogue: 'y4OldPathSnow' },
     // Awake in the middle of the dream: the shiki is still in it.

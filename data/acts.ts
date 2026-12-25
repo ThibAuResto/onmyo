@@ -57,4 +57,6 @@ export type ActId =
   | 'roadSecond'
   | 'roadThird'
   /** The snow comes down in the woods, and whoever the first year left there warns of it, or not. */
-  | 'yearOneEcho';
+  | 'yearOneEcho'
+  /** The wolf of the second year, in his cedars: he waits, or he bristles. */
+  | 'wolfAgain';
