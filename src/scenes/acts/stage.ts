@@ -61,6 +61,8 @@ export interface ActStage {
   turn(player: Direction, companion?: Direction): void;
   /** Turns the shiki, without the player. */
   turnShiki(facing: Direction): void;
+  /** From now on the shiki is the act's to move: it walks behind nobody. */
+  shikiRests(): { shiki: Phaser.GameObjects.Sprite; player: Phaser.GameObjects.Sprite };
   /** The zone's mist closes on everything, `whole` from 0 to 1, or opens again. */
   mist(whole: number, ms: number): Promise<void>;
   /** The camera goes back to the player, for good. */

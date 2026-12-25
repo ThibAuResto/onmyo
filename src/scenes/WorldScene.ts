@@ -217,6 +217,8 @@ export class WorldScene extends Phaser.Scene {
   private actActors = new Map<string, Actor>();
   /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
   private companion: Companion | null = null;
+  /** An act has it lie down: it follows nobody until the next zone. */
+  private shikiRests = false;
   /** Over their head as they lose sight of the player. */
   private fret: Fret | null = null;
   /** Who walks in file behind them, each after the one before. */
@@ -352,6 +354,7 @@ export class WorldScene extends Phaser.Scene {
     const { zone = saved.zone, spawn = saved.spawn, viaDoor = false } = data;
     this.entry = { zone, spawn, viaDoor };
     this.hold = 'free';
+    this.shikiRests = false;
     this.npcSprites = new Map();
     this.idlers = new Map();
     this.wilds = [];
@@ -666,7 +669,8 @@ export class WorldScene extends Phaser.Scene {
     prompts.note(this.hold === 'free' ? note : null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
-    if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
+    if (this.shikiSheet !== null && !this.shikiRests)
+      this.show(this.shiki, this.shikiSheet, this.follower);
     for (const { npc, sprite, follower } of this.group())
       this.show(sprite, npc.sheet, follower, led ? 'walk' : this.pace);
     this.show(this.player, this.playerSheet, this.mover);
@@ -1784,6 +1788,12 @@ export class WorldScene extends Phaser.Scene {
         if (companion !== undefined) this.companion?.follower.turn(companion);
       },
       turnShiki: (facing) => this.follower.turn(facing),
+      shikiRests: () => {
+        this.shikiRests = true;
+        this.shiki.anims.stop();
+        this.idlers.delete(this.shiki);
+        return { shiki: this.shiki, player: this.player };
+      },
       mist: (whole, ms) =>
         new Promise((resolve) => {
           const { mist } = this;

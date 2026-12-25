@@ -1965,6 +1965,93 @@
     "y3ExamPassed": {
       "1": "Good. Very good, even. I'll take it back to the coast, it misses the sand.",
       "2": "And that's your third year. Only the lanterns are left."
+    },
+    "y3LanternsIn": {
+      "1": "The whole school is at the port, lanterns in hand. Tonight, the dead are seen home, all the way to the sea."
+    },
+    "y3MioLantern": {
+      "1": "Mine is a bit heavy. I put two candles in. And a pebble, for the wind."
+    },
+    "y3RenLantern": {
+      "1": "This one's for someone. And no, I'm not saying who."
+    },
+    "y3NaoLantern": {
+      "1": "I put a rice cake in mine. It's a long way, the sea."
+    },
+    "y3YukiLantern": {
+      "1": "You set them down, they leave. I went through the port's registers: they have always left."
+    },
+    "y3KikuLantern": {
+      "1": "I set one down every year. I still haven't found what to say to it."
+    },
+    "y3HoshiLantern": {
+      "1": "We see them to the edge. After that, one has to know how to let go. That's the hardest part."
+    },
+    "y3PriestLantern": {
+      "1": "Go to the end of the pier. You set it down, you bow, and you let it leave."
+    },
+    "y3LanternsSet": {
+      "1": "One after another, everyone leans over and sets theirs down. You too."
+    },
+    "y3MioTilts": {
+      "1": "It's tilting! It's tilting... but it's going!"
+    },
+    "y3RenSets": {
+      "1": "Ren sets his down without a word, and pushes it off with his fingertips."
+    },
+    "y3LanternsStop": {
+      "1": "Out on the water, they slow down. Then they stop. There isn't a breath of wind."
+    },
+    "y3LanternsTurn": {
+      "1": "They're coming back. All of them. They line up before the pier, facing the academy's hill."
+    },
+    "y3YukiNever": {
+      "1": "That isn't in any register."
+    },
+    "y3HoshiStays": {
+      "1": "Go home, everyone. Quietly. I'll stay a while."
+    },
+    "y3ShikiSleeps": {
+      "1": "Your shiki isn't watching them. It has fallen asleep against you, all at once."
+    },
+    "y3ShikiDreams": {
+      "1": "It stirs, the way one dreams. And the lanterns pulse, all together, in time with its breath."
+    },
+    "y4Sensei": {
+      "1": "Fourth year. I bought new stakes. You never know."
+    },
+    "y4Ren": {
+      "1": "Fourth year. Toki wrote. Two lines, and one of them about firewood."
+    },
+    "y4Tomo": {
+      "1": "They sleep at night again, and so do I. Nobody is complaining."
+    },
+    "y4Mio": {
+      "1": "Third year! I left nothing on the boat. Well, I don't think so."
+    },
+    "y4Nao": {
+      "1": "{{player}}! I kept your bed warm. Well, I slept in it once."
+    },
+    "y4Caretaker": {
+      "1": "Four years I've been sweeping up after you. You're getting better."
+    },
+    "y4Ume": {
+      "1": "Chestnut rice, while it lasts. It never lasts long."
+    },
+    "y4Sora": {
+      "1": "It's still breathing. Softer. The way we do, when we listen."
+    },
+    "y4Kiku": {
+      "1": "We start with what we know. The list is shorter than last year."
+    },
+    "y4Yuki": {
+      "1": "I've opened a register for the lanterns. It has a single line."
+    },
+    "y4Priest": {
+      "1": "The lanterns on the path burn straight. I look at them a little more than I used to."
+    },
+    "y3StayLanterns": {
+      "1": "Your lantern is still in your hands. Nobody goes home with one."
     }
   },
   "ceremony": {
@@ -2360,7 +2447,7 @@
       "mistParts": "The mist slides away. The hill, though, has stayed. And it's breathing.",
       "seaBack": "By morning the sea is back, and so is Ren, black with soot.",
       "ownBeds": "A bath. A real bed. The next day, someone pulls up the nine stakes.",
-      "endOfSummer": "Summer goes by, and ends..."
+      "endOfSummer": "Summer goes by. On the last evening, the whole school walks down to the port."
     }
   },
   "objective": {
@@ -2411,7 +2498,6 @@
     "y2Snow": "Meet Ren in the courtyard.",
     "y2Guardian": "Go up to the shrine with Ren.",
     "y2Mist": "Go and look at the mist, at the edge of the woods.",
-    "y3Soon": "The rest of year 3 is coming soon.",
     "y3Quay": "Leave the pier, in the mist.",
     "y3Reunion": "Find Sensei Hoshi, Mio and Sora at the school ({{found}}/{{total}}).",
     "y3Edge": "Walk into the mist with Ren, to the south.",
@@ -2439,8 +2525,9 @@
     "y3Exam": "Take the exam: go and see the priest, at the edge of the woods.",
     "y3Lead": "Lead Mio to the torii with Akari.",
     "y3Trial": "Take Sensei Hoshi's test.",
-    "y3Lanterns": "Set your lantern on the water, at the port.",
-    "y3LeadWait": "Wait for Mio: your light is all she sees."
+    "y3Lanterns": "Set your lantern on the water, at the end of the pier.",
+    "y3LeadWait": "Wait for Mio: your light is all she sees.",
+    "y4Soon": "Year 4 is coming soon."
   },
   "team": {
     "title": "The walled garden",
