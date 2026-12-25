@@ -61,7 +61,7 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - **Architecture** : données (cartes, créatures, dialogues, années) séparées du moteur, pour ajouter des années (et peut-être d'autres régions, à choisir à la création de partie) sans réécrire le code.
 
 ### 3.5 Histoire
-Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : [`docs/story.md`](docs/story.md). Noms provisoires.
+Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes : [`docs/story.md`](docs/story.md). Noms provisoires.
 
 - **Le cœur** : les fondateurs ont bâti l'académie en **liant de force une grande créature de la lune**, la légendaire. L'école cache cette faute. Le sceau craque, et les créatures de l'île se **révoltent**, de plus en plus chaque année.
 - **La mécanique rejoue l'histoire** : lier, c'est refaire le geste des fondateurs ; apprivoiser, c'est remplacer le sceau par la confiance (§6).
@@ -72,6 +72,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années 2 à 7 : 
 - **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
 - **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
+- **L'année 2** (validée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
@@ -147,7 +148,7 @@ Les noms sont validés « pour l'instant » et pourront évoluer. **Le rival** e
 - **4 créatures actives** maximum, shiki compris.
 - **L'équipe** (#159) : le shiki, puis les créatures liées dans l'ordre de capture, jusqu'à 4. Les suivantes attendent au jardin clos (#24). Une créature capturée pendant un combat n'y entre pas.
 - **Le jardin clos** garde les autres créatures (décidé le 2026-12-23, #24). C'est le jardin muré de l'académie, au sud de la route.
-  - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur, une créature liée reste à l'écart. Le choix de capture reste visible, sans chiffre.
+  - **On les y voit** : les créatures hors équipe s'y promènent, 8 à l'écran au plus. Une créature apprivoisée vient vers le joueur et se promène autour de lui, une créature liée se promène à l'écart. Le choix de capture reste visible, sans chiffre.
   - **Changer d'équipe** se fait là, auprès du gardien du jardin : un écran avec l'équipe d'un côté et le jardin de l'autre, on échange deux créatures. Pas à distance : on prépare son équipe avant de partir.
   - **Le shiki ne quitte jamais l'équipe.** Les 3 autres places sont libres et peuvent rester vides.
   - **Pas de limite de place, pas de perte, pas de relâche.** Une créature ne revient pas sur la carte (#174) : relâcher serait une perte sans retour.
@@ -216,7 +217,7 @@ Le système de morale est **branché sur la mécanique centrale**, la capture :
 
 ## 8. Magie du sorcier
 
-Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des années 2 à 7 : [`docs/spells.md`](docs/spells.md).
+Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des années suivantes : [`docs/spells.md`](docs/spells.md).
 
 - **L'outil** : le sorcier **écrit le sort au pinceau sur un ofuda**, puis le lance. Pas de baguette (permise au §2, mais pas retenue).
 
@@ -229,14 +230,15 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 - **Coût** : aucun, le prix est le tour perdu. Chaque sort de soutien a un **geste**, qui le renforce s'il est réussi (capture : §6).
 - **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
 - **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
-- **Pistes** : Révéler et Soin en année 2, Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
+- **Année 2** (validée, #289) : **Révéler** (*Arawa*) et **Soin** (*Itawari*), appris dans un même cours.
+- **Pistes** : Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
 
 ---
 
 ## 9. Direction artistique et audio
 
 ### 9.1 Visuel
-- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et petites créatures font 32×32. Les **gros éléments font 64×64 ou plus** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Les **personnages** ont un cadre de 64×64 (2026-12-24, #233) : ils occupent une case au sol et dépassent d'une demi-case en hauteur. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les tuiles du pack, du 16 px agrandi ×2, sont remplacées lot par lot (§9.2).
+- **Pixel art HD sur une grille de 32×32** (décidé le 2026-11-17, #74 ; le 16×16 faisait trop old school). Sols, murs et petites créatures font 32×32. Les **gros éléments font 64×64 ou plus** (bâtiments, arbres, grosses créatures) et se posent sur la grille de 32. Les **personnages** ont un cadre de 64×64 (2026-12-24, #233) : ils occupent une case au sol et dépassent d'une demi-case en hauteur. Leur **marche** a huit images par cycle de deux pas, pour deux cases : passage de jambe, balancement des bras et du corps, cheveux, manches et écharpe qui suivent avec un léger retard. À l'arrêt, ils respirent et clignent des yeux, chacun à son rythme (#329). Les créatures gardent leur marche à quatre images. À l'arrêt, elles respirent, clignent des yeux et bougent sur place, chacune à sa façon : flammes, queue, feuilles, gorge ou ventre (#333). Tenir **Maj** fait **courir** (#332) : 7 cases par seconde au lieu de 4, sans endurance, partout sauf pendant les scènes jouées. La course a son propre dessin de huit images (corps penché, bras pliés, un temps en l'air) ; qui suit le joueur court avec lui. Pixels nets : zoom entier, `pixelArt: true`, nearest-neighbor, pas de demi-pixels. Le moteur et les cartes sont passés à la grille de 32 (#75, ADR 0010). Les tuiles du pack, du 16 px agrandi ×2, sont remplacées lot par lot (§9.2).
 - **Une base DS lisible et colorée** (contours nets, couleurs franches, dans l'esprit de Pokémon HG/SS et Noir/Blanc), plus une **ambiance atmosphérique par l'éclairage** : jour/nuit, torches, lanternes, brume, effets de magie.
 - **L'assombrissement narratif passe par la lumière et la palette**, pas par des graphismes différents.
 - **Toute lumière a une source visible.** La nuit assombrit tout. Seul un objet qui éclaire (feu, lanterne, sort…) porte une lumière dynamique, posée sur lui. Une fenêtre éclairée s'allume elle-même, avec un reflet de quelques pixels, sans halo sur le mur.
@@ -261,6 +263,8 @@ Planche de référence : [`docs/art-direction.md`](docs/art-direction.md).
   - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
 - **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
   - L'étoile se dresse derrière la créature : au sol, la créature et la fiche de PV la cachaient. **Apprivoiser** la trace en or ; geste réussi, un cercle la ferme et de la lumière monte. **Lier** lance un ofuda, trois si le geste réussit : s'ils tiennent, l'étoile se referme en vermillon, sinon ils se déchirent (#182, `data/combat/spellEffects.ts`).
+  - **Chaque attaque a son effet sur sa cible** (#326, `data/effects.ts`) : mains de boue pour la Supplique boueuse, feuilles d'érable pour le Vent en mesure, tentacules d'ombre pour Un pas derrière… Il part après le geste et touche quand la cible tremble : le rythme du combat ne change pas. Un geste réussi ou une parade ajoute son éclat. Un combat fini par un sort se termine en lumière et en papier (apprivoisé, apaisé) ou aspiré par le sceau (lié, refoulé).
+- **L'air vit** (#326, `data/air.ts`) : pétales de cerisier en année 1, feuilles d'érable et de ginkgo en automne, quelques lucioles les nuits de l'année 1, jamais une nuit de l'histoire. Les feux brûlent vraiment.
 - **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
   - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
   - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
@@ -305,7 +309,9 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
 
 **Aide aux touches** (#50)
-- Sur la carte, un **galet de papier** au-dessus de la tête de qui l'on regarde, sans jamais cacher son visage : bords ronds, liseré sable, pointe vers la cible, apparition en fondu (#245). La touche dans une pastille, puis ce qu'elle fait (`(Espace) Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas.
+- Sur la carte, une **bulle de papier** au-dessus de la tête de qui l'on regarde, sans jamais cacher son visage : coins à peine adoucis (2 à 3 px, #328 : le reste de l'interface est carré), liseré sable, pointe vers la cible, apparition en fondu (#245). La touche dans une pastille aux mêmes coins, puis ce qu'elle fait (`(Espace) Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas. De même la touche de Révéler (`(R) Arawa : révéler les traces`), aux moments de l'histoire qui en ont besoin (#296).
+- **Le nom du lieu** (#338) s'affiche quand on y entre, sur un petit papier sous l'objectif, puis s'efface seul au bout de 3 s environ. Une partie de carte peut avoir son nom (le jardin clos). Rien pendant les scènes jouées.
+- **Le sort de la carte** (#335), une fois appris, reste affiché en haut à droite : `(R) Révéler`. Pendant que l'encre sèche (7 s environ), la touche pâlit et un trait d'encre se remplit ; un appui trop tôt secoue la bulle. S'il n'y a aucune trace autour, elle dit « Rien ici ». Demandé en marchant, le sort part à la fin du pas.
 - En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
 - On nomme la première touche de chaque action (Espace pour confirmer ; Entrée et Z marchent aussi), toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
 
@@ -342,7 +348,8 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
-- À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
+- À droite, Réglages, Exporter, Importer, Supprimer, Écran d'accueil et Fermer, séparés par un trait pointillé.
+- **Écran d'accueil** (#341) sauvegarde d'abord, puis revient à l'écran titre. Si la partie n'est pas sauvegardée, le menu demande avant de la quitter.
 - En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
 - **Supprimer** (#246, revu au #267) : valider le bouton demande « Quel emplacement supprimer ? » et le curseur passe sur les emplacements ; valider l'un d'eux le vide tout de suite, sans autre question, et Échap renonce. Le curseur revient alors sur le bouton. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
 
@@ -364,7 +371,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - Chaque dessin part d'une **description** (fiches du bestiaire, histoire, planche) et de la **palette maîtresse** : jamais d'un sprite existant.
   - Un script écrit les PNG, commités ; un test échoue s'ils ne correspondent plus au code.
   - **Personnages et portraits** : `data/people.ts` décrit chacun (carrure, coiffure, tenue, accessoires), `bun run people:gen` les dessine.
-  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`. Le fond d'un combat est le lieu où il éclate (#49) : la cour de l'académie, les bois ou le sanctuaire, de jour ou de nuit.
+  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`. **Effets** : `bun run effects:gen` (ADR 0014). Le fond d'un combat est le lieu où il éclate (#49) : la cour de l'académie, les bois ou le sanctuaire, de jour ou de nuit.
 - **Transition faite** (#75) : personnages (#233), créatures (#234), extérieurs (#235), intérieurs (#236), écran titre et combats (#243). Plus aucun fichier de Ninja Adventure dans le jeu.
 - **Pipeline IA abandonné** (#74) : le spike (#12, `docs/spikes/12-ai-art.md`) réduisait des images générées, et les tuiles ne tenaient pas. Dessiner en code ne passe par aucune image générée.
 - **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style.
@@ -433,7 +440,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde
-- **Sauvegarde auto** à chaque changement de zone et après chaque combat.
+- **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Un petit papier **« Partie sauvegardée »** le dit une fois l'écriture réussie, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341). Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Réglages ».
   - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.
@@ -481,6 +488,12 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Pas de sort d'exploration : il arrive en année 2 (§8, #22).
 - Le duel contre le rival.
 - L'examen de fin d'année et la mini-conclusion, puis le saut vers une arrivée provisoire de l'année 2 (décidés le 2026-11-25, #118, [`docs/story.md`](docs/story.md)).
+
+### Jalon 2 — Année 2
+Décidé le 2026-12-24. L'histoire : [`docs/year-2.md`](docs/year-2.md). Sept lots, dans l'ordre de l'histoire, chacun jouable : la rentrée, les rizières, le cours, la fête de la lune, l'enquête, le loup, la fin (#291 à #306).
+- L'année 2 s'enchaîne après l'année 1, sur la même sauvegarde.
+- Promotions vers `qlt` : après la fête de la lune, puis à la fin.
+- **Terminé quand** les deux années se jouent d'une traite, avec les trois confréries et les deux voies.
 
 ---
 

@@ -1,4 +1,5 @@
 import type { DialogueId } from '../../data/dialogues';
+import type { DuelId } from '../../data/duels';
 import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
@@ -7,61 +8,98 @@ import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
   CAST,
-  CLUES,
+  type Kept,
+  COMPANIONS,
+  DECOR,
+  EVENINGS,
   LINES,
-  PARTY_BEATS,
   SCENES,
+  HELD_WAYS,
+  SOUGHT,
   SPOTS,
-  STEPS,
+  STORY_DUELS,
+  USUAL,
+  YEARS,
   type BeatId,
   type CastDef,
+  type CompanionDef,
+  type LineDef,
+  type SceneDef,
+  type StoryDuel,
   type SpotDef,
   type StepId,
   type StoryState,
   type Told,
 } from '../../data/story';
+import { TRACES, type TraceDef } from '../../data/traces';
 import type { TilePoint } from '../core/movement/Walker';
 import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
 import { climaxesOf } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
+import { seasonOf, type Season } from '../../data/seasons';
 import type { Progress } from '../progress/installProgress';
 
 type StoryNpc = Npc<SheetKey, DialogueId>;
 
-const YEAR = 1;
-
 function storyState(progress: Progress): StoryState {
-  const { lessons, species } = examRequired(YEAR);
+  const { lessons, species } = examRequired(progress.year);
   return {
-    year: progress.year,
     joined: progress.house !== null,
     taught: lessons.every((id) => LESSONS[id].teaches.every((spell) => progress.knows(spell))),
     caught: progress.bonds.map((bond) => bond.species),
     wanted: species,
-    climaxOver: climaxesOf(YEAR).every((id) => progress.endingOf(id) !== null),
+    climaxOver: climaxesOf(progress.year).every((id) => progress.endingOf(id) !== null),
+    knows: (spell) => progress.knows(spell),
     has: (beat) => progress.has(beat),
   };
 }
 
-/** The step of the story the player is on; null once year 1 is over. */
+/** The step of the story the player is on, in their school year; null in a year without a story. */
 export function stepOf(progress: Progress): StepId | null {
-  return progress.year > YEAR ? null : currentStep<StepId, StoryState>(STEPS, storyState(progress));
+  const steps = YEARS[progress.year];
+  return steps === undefined ? null : currentStep<StepId, StoryState>(steps, storyState(progress));
 }
 
-/** How year 1's climax ended, or null before it. */
-const endingNow = (progress: Progress): StoryEnding | null =>
-  climaxesOf(YEAR)
+/** The season outside: the year's, but for the days the story has it snow. */
+export function seasonNow(progress: Progress): Season {
+  const step = stepOf(progress);
+  return (step === null ? undefined : EVENINGS[step]?.season) ?? seasonOf(progress.year);
+}
+
+/** The duel the story brings now, from that challenger, or null. */
+export function storyDuelOf(duel: DuelId | null, progress: Progress): StoryDuel | null {
+  const step = stepOf(progress);
+  return STORY_DUELS.find((d) => d.step === step && d.duel === duel) ?? null;
+}
+
+/** How the last climax ended, or null before any. */
+export const endingNow = (progress: Progress): StoryEnding | null =>
+  // The last one lived: a year remembers the one before until its own.
+  Array.from({ length: progress.year }, (_, i) => progress.year - i)
+    .flatMap((year) => climaxesOf(year))
     .map((id) => progress.endingOf(id))
     .find((ending) => ending !== null) ?? null;
 
 /** What is said, given how the climax ended. Before it, nothing that depends on it is ever said. */
 export function toldNow(told: Told, progress: Progress): DialogueId {
-  return typeof told === 'string' ? told : told[endingNow(progress) ?? 'soothed'];
+  if (typeof told === 'string' || 'beat' in told) return keptNow(told, progress);
+  return told[endingNow(progress) ?? 'soothed'];
 }
 
-const isCast = (cast: CastDef, step: StepId | null): boolean =>
-  step !== null && cast.steps.includes(step);
+/** The one of the two that fits what was lived. */
+export function keptNow<T extends string>(kept: Kept<T>, progress: Progress): T {
+  if (typeof kept === 'string') return kept;
+  return progress.has(kept.beat) ? kept.yes : kept.no;
+}
+
+/** Whether an entry of the story holds during the step. */
+const holds = (entry: { readonly steps: readonly StepId[] }, step: StepId | null): boolean =>
+  step !== null && entry.steps.includes(step);
+
+/** Whether the last climax ended the way this one needs, if it needs any. */
+const endedSo = ({ ending }: { readonly ending?: StoryEnding }, progress: Progress): boolean =>
+  ending === undefined || endingNow(progress) === ending;
 
 /** Who stands in the zone during the story's step: its NPCs, less those elsewhere, plus the cast. */
 export function castIn(
@@ -72,42 +110,78 @@ export function castIn(
 ): StoryNpc[] {
   const step = stepOf(progress);
   const isGone = (cast: CastDef): boolean =>
-    isCast(cast, step) &&
+    holds(cast, step) &&
     !(cast.backAfter === true && cast.until !== undefined && progress.has(cast.until));
   const usual = npcs.filter(
     (npc) =>
       !CAST.some((cast) => cast.npc === npc.name && isGone(cast)) &&
-      !ABSENT.some(
-        (a) => a.zone === zone && a.npc === npc.name && step !== null && a.steps.includes(step),
-      ),
+      !ABSENT.some((a) => a.zone === zone && a.npc === npc.name && holds(a, step)),
   );
   const cast = CAST.filter(
-    (c) => c.zone === zone && isCast(c, step) && (c.until === undefined || !progress.has(c.until)),
+    (c) =>
+      c.zone === zone &&
+      holds(c, step) &&
+      endedSo(c, progress) &&
+      (c.after === undefined || progress.has(c.after)) &&
+      (c.until === undefined || !progress.has(c.until)),
   ).map((c): StoryNpc => {
     const place = places.get(c.point);
     if (place === undefined) throw new Error(`Zone "${zone}" has no story point "${c.point}"`);
-    const { npc: name, facing, sheet } = c;
+    const { npc: name, facing } = c;
+    const sheet = keptNow(c.sheet, progress);
     const dialogue = toldNow(c.dialogue, progress);
     return { name, tile: { x: place.x, y: place.y }, facing, sheet, dialogue };
   });
   return [...usual, ...cast];
 }
 
-/** The tint of someone's sheet, if the story gives them one. */
-export function tintOf(name: string): number | null {
-  return CAST.find((c) => c.npc === name)?.tint ?? null;
+/** What is laid out in the zone during the step, on top of its plan. */
+export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
+  const step = stepOf(progress);
+  return DECOR.filter((d) => d.zone === zone && holds(d, step) && endedSo(d, progress)).flatMap(
+    (d) => d.props,
+  );
+}
+
+/** Who walks with the player during the step, or null. */
+export function companionOf(progress: Progress): CompanionDef | null {
+  return during(COMPANIONS, stepOf(progress));
+}
+
+/** What is said to hold the player back from the way to that zone, or null: it is open. */
+export function heldBack(zone: ZoneKey, to: string, progress: Progress): DialogueId | null {
+  const step = stepOf(progress);
+  const way = HELD_WAYS.find(
+    (w) => w.zone === zone && w.to === to && holds(w, step) && !progress.has(w.until),
+  );
+  return way?.dialogue ?? null;
 }
 
 /** What someone says during the step whatever else they do, or null. */
 export function lineOf(zone: ZoneKey, npc: string, progress: Progress): DialogueId | null {
+  const telling = tellingOf(zone, npc, progress);
+  return telling === null ? null : toldNow(telling.dialogue, progress);
+}
+
+/** The same, with what they ask next and what is kept of it. */
+export function tellingOf(
+  zone: ZoneKey,
+  npc: string,
+  progress: Progress,
+): Pick<LineDef, 'dialogue' | 'chat' | 'beat'> | null {
   const step = stepOf(progress);
   const here = (entry: { zone: ZoneKey; npc: string; until?: BeatId }): boolean =>
     entry.zone === zone &&
     entry.npc === npc &&
     (entry.until === undefined || !progress.has(entry.until));
-  const told =
-    during(LINES.filter(here), step)?.dialogue ?? during(CAST.filter(here), step)?.dialogue;
-  return told === undefined ? null : toldNow(told, progress);
+  return (
+    during(LINES.filter(here), step) ??
+    during(
+      CAST.filter((c) => here(c) && c.works === undefined),
+      step,
+    ) ??
+    during(USUAL.filter(here), step)
+  );
 }
 
 /** The spots of the zone during the step that were not read yet, with where each is. */
@@ -142,13 +216,37 @@ export function spotAt(
   return null;
 }
 
-/** The scene that plays by itself in the zone now, or null. */
-export function sceneIn(zone: ZoneKey, progress: Progress): (typeof SCENES)[number] | null {
+/** What sets a scene off: coming in, stepping on its area, or Arawa. */
+export type SceneCue = 'enter' | 'step' | 'reveal';
+
+const cueOf = ({ revealed, area }: SceneDef): SceneCue =>
+  revealed !== undefined ? 'reveal' : area !== undefined ? 'step' : 'enter';
+
+/** The scene that plays in the zone now, on that cue or any, or null. */
+export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): SceneDef | null {
   const step = stepOf(progress);
   if (step === null) return null;
   return (
-    SCENES.find((s) => s.zone === zone && s.steps.includes(step) && !progress.has(s.beat)) ?? null
+    SCENES.find(
+      (s) =>
+        s.zone === zone &&
+        holds(s, step) &&
+        !progress.has(s.beat) &&
+        (cue === undefined || cueOf(s) === cue) &&
+        // Told by an ending an old save may not have: then not at all.
+        !(
+          typeof s.dialogue === 'object' &&
+          'soothed' in s.dialogue &&
+          endingNow(progress) === null
+        ),
+    ) ?? null
   );
+}
+
+/** What Arawa would show in the zone now. */
+export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {
+  const step = stepOf(progress);
+  return TRACES.filter((t) => t.zone === zone && holds(t, step));
 }
 
 /** What to do next, as a text key and its values; null when the story asks for nothing. */
@@ -157,13 +255,13 @@ export function objectiveOf(
 ): { readonly key: string; readonly params: Readonly<Record<string, string | number>> } | null {
   const step = stepOf(progress);
   if (step === null) return null;
-  const missing = examRequired(YEAR).species.filter(
+  const missing = examRequired(progress.year).species.filter(
     (id) => !progress.bonds.some((bond) => bond.species === id),
   );
-  // The clues in the woods, or the friends at the party.
-  const sought: readonly BeatId[] = step === 'party' ? PARTY_BEATS : CLUES;
+  const { beats: sought = [], inOrder = false } = SOUGHT[step] ?? {};
+  const next = inOrder ? sought.find((beat) => !progress.has(beat)) : undefined;
   return {
-    key: `objective.${step}`,
+    key: `objective.${next ?? step}`,
     params: {
       found: sought.filter((beat) => progress.has(beat)).length,
       total: sought.length,

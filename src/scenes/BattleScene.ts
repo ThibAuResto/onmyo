@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import { fighterArt } from '../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
-import { CLIMAXES, type ClimaxId } from '../../data/climax';
-import { DUELS, type DuelId } from '../../data/duels';
+import { allyOf, CLIMAXES, type ClimaxId } from '../../data/climax';
+import { DUELS, duelists, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
 import { duelTeam } from '../core/ceremony/ceremony';
 import {
+  type AttackId,
   ATTACKS,
   COMBAT_RULES,
   SPECIES,
@@ -32,6 +33,8 @@ import {
 import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle';
 import {
   castLines,
+  healLines,
+  noHealLine,
   holdsLine,
   storyCastLines,
   forbiddenLine,
@@ -43,8 +46,8 @@ import {
 import { matchupOf, type Matchup } from '../core/combat/damage';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
-import { GestureRun } from '../core/combat/GestureRun';
-import type { AttackDef, CaptureMethod, Rank, StoryEnding } from '../core/combat/model';
+import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
+import type { AttackDef, BattleSpell, Rank, StoryEnding } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -76,15 +79,19 @@ import { actionsOf, controlNameOf } from '../input/installInput';
 import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
+import { ATTACK_EFFECTS, GESTURE_PAUSE_MS } from '../../data/effects';
+import { SPELL_EFFECT } from '../../data/combat/spellEffects';
 import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
 import { NIGHT_STEPS } from '../../data/story';
 import { dayClockOf } from '../lighting/installDayClock';
-import { stepOf } from '../story/storyNow';
+import { stepOf, seasonNow } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
+import { addEffectSprite, playEffect, preloadEffects } from './effects';
+import { paintDabs } from './spellArt';
 import {
   centred,
   cssColor,
@@ -145,13 +152,13 @@ export interface BattleEnd {
 
 /** The room a creature takes, in world px. A larger one rises over it, from the same ground. */
 const CREATURE_SIZE = 96;
+/** From the bottom of its frame up to its feet. */
+const FEET_MARGIN = 4;
 /** The two frames of a fighter's drawing: facing us, and its back to us. */
 const FRAME_FRONT = 0;
 const FRAME_BACK = 1;
 /** Fade in from black when the fight opens, and out to black when it ends, in ms. */
 const FADE_MS = 250;
-/** How long a finished gesture stays on screen, showing how it went. */
-const LINGER_MS = 450;
 /** The red trail of an HP bar drains at this pace, once the hit has landed. */
 const HP_PER_SECOND = 30;
 /** A bound creature darkens as it gives in. */
@@ -162,20 +169,21 @@ const SHADOW_SIZE = { w: 112, h: 24 };
 /** Text colours. */
 const STONE = cssColor(WASHI_COLORS.stone);
 
-/** The type badge each capture spell stands for: its alignment (GAME_DESIGN.md §6). */
-const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
+/** The spells of the menu, in its order; a duel has only those that capture nothing. */
+const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal'];
 
 /** One row of the column right of the grid: a capture spell, or calling another of the team. */
-type SideItem = { kind: 'spell'; method: CaptureMethod } | { kind: 'switch' };
+type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'switch' };
 
 /** One item of the menu: an attack in the grid, or an item of the side column. */
 type MenuEntry =
   | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
-  | { kind: 'spell'; method: CaptureMethod; cell: GridCell }
+  | { kind: 'spell'; method: BattleSpell; cell: GridCell }
   | { kind: 'switch'; cell: GridCell };
 
 type Stage =
-  | { kind: 'message'; lines: readonly Line[]; next: () => void }
+  /** `holdMs`: it stays at least that long, for what plays meanwhile. */
+  | { kind: 'message'; lines: readonly Line[]; next: () => void; holdMs?: number }
   | { kind: 'menu' }
   /**
    * Picking who comes out (#159), in the grid: by choice, at the cost of the
@@ -183,7 +191,7 @@ type Stage =
    */
   | { kind: 'team'; forced: boolean; cursor: number }
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
-  | { kind: 'cast'; method: CaptureMethod; run: GestureRun; lingerMs: number }
+  | { kind: 'cast'; method: BattleSpell; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
 
 /** A stage that plays a gesture on the timing bar. */
@@ -210,6 +218,15 @@ interface CellTexts {
   tag: Phaser.GameObjects.Text;
 }
 
+const ATTACK_IDS = new Map<AttackDef, AttackId>(
+  (Object.keys(ATTACKS) as AttackId[]).map((id) => [ATTACKS[id], id]),
+);
+/** From the cast to the moment its star is whole, in ms. */
+const SPELL_PEAK_MS = SPELL_EFFECT.tame.traceMs;
+const FOE_FADE_MS = 600;
+/** Until a creature that a spell takes is gone. */
+const FOE_LEAVES_MS = SPELL_PEAK_MS + FOE_FADE_MS;
+
 const arenaKey = (id: ArenaId): string => `arena-${id}`;
 
 /**
@@ -225,10 +242,12 @@ export class BattleScene extends Phaser.Scene {
   private start!: BattleStart;
   /** Who stands across, in fighting order: the wild creature, or the duel's team. */
   private foes: SpeciesId[] = [];
-  /** The capture spells the menu offers: none in a duel. */
-  private methods: readonly CaptureMethod[] = METHODS;
+  /** The spells the menu offers. */
+  private methods: readonly BattleSpell[] = METHODS;
   /** The player's team: the shiki, the young of their house's guardian, then the bonds. */
   private teamIds: SpeciesId[] = [];
+  /** Someone else's shiki, last of the team for this fight only (data/climax.ts). */
+  private ally: { readonly duel: DuelId; readonly species: SpeciesId } | null = null;
   /** The column right of the grid: the spells, then calling another of the team. */
   private side: readonly SideItem[] = [];
   private accent!: Accent;
@@ -267,6 +286,9 @@ export class BattleScene extends Phaser.Scene {
   private casting: { readonly look: SpellLook; ms: number } | null = null;
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
+  /** An attack's effect on its target, and over it what a gesture or a spell adds (#326). */
+  private blowSprite!: Phaser.GameObjects.Sprite;
+  private overSprite!: Phaser.GameObjects.Sprite;
   /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
   private readonly shakes = new Map<
     Phaser.GameObjects.Sprite,
@@ -301,7 +323,14 @@ export class BattleScene extends Phaser.Scene {
       throw new Error('A fight needs a shiki: no house joined yet');
     }
     this.start = data;
-    this.teamIds = teamOf(shiki, progress.teamBonds, TEAM_SIZE);
+    const lent = data.kind === 'climax' ? allyOf(data.climax) : null;
+    const [young] =
+      lent === null ? [] : duelTeam(house, DUELS[lent].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+    this.ally = lent === null || young === undefined ? null : { duel: lent, species: young };
+    this.teamIds =
+      this.ally === null
+        ? teamOf(shiki, progress.teamBonds, TEAM_SIZE)
+        : [...teamOf(shiki, progress.teamBonds, TEAM_SIZE - 1), this.ally.species];
     this.foes =
       data.kind === 'wild'
         ? [data.wild.species]
@@ -310,15 +339,17 @@ export class BattleScene extends Phaser.Scene {
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
             : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
-    // Only the spells learned in class, in menu order; none before the first lesson nor in a duel.
-    this.methods = data.kind === 'duel' ? [] : METHODS.filter((m) => progress.knows(m));
+    // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
+    this.methods = METHODS.filter(
+      (m) => progress.knows(m) && (data.kind !== 'duel' || m === 'heal'),
+    );
     this.side = [
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
     ];
     const step = stepOf(progress);
     const night = step !== null && NIGHT_STEPS.has(step);
-    this.arenaId = arenaOf(data.kind, data.zone, night, dayClockOf(this).hour);
+    this.arenaId = arenaOf(data.kind, data.zone, night, dayClockOf(this).hour, seasonNow(progress));
     this.fading = true;
     this.casting = null;
     this.earlyConfirm = false;
@@ -342,13 +373,16 @@ export class BattleScene extends Phaser.Scene {
         this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
     }
+    const fighting = [...this.teamIds, ...this.foes];
+    const attacks = fighting.flatMap((id): readonly AttackId[] => SPECIES[id].attacks);
+    preloadEffects(this, [...attacks, 'strong', 'parried', 'freed', 'sealed']);
   }
 
   create(): void {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
-    const { start } = this;
+    const { start, ally } = this;
     // The exam's creature is fought like a wild one, at full HP: it may be tamed or bound.
     const wild =
       start.kind === 'wild'
@@ -359,9 +393,19 @@ export class BattleScene extends Phaser.Scene {
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
     const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
     this.battle = new Battle({
-      team: this.teamIds.map((id) => SPECIES[id]),
+      team: [
+        ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((id) => SPECIES[id]),
+        ...(ally === null ? [] : duelists(DUELS[ally.duel], [ally.species])),
+      ],
       // The shiki first, always loyal.
-      loyalty: [1, ...progressOf(this.game).teamBonds.map((bond) => bond.loyalty)],
+      // Whoever is lent fights for their own.
+      loyalty: [
+        ...[1, ...progressOf(this.game).teamBonds.map((bond) => bond.loyalty)].slice(
+          0,
+          this.teamIds.length - (ally === null ? 0 : 1),
+        ),
+        ...(ally === null ? [] : [1]),
+      ],
       opponent:
         wild !== null
           ? {
@@ -379,7 +423,10 @@ export class BattleScene extends Phaser.Scene {
                 id: climax.species,
                 rules: climax.rules,
               }
-            : { kind: 'duel', team: this.foes.map((id) => SPECIES[id]) },
+            : {
+                kind: 'duel',
+                team: start.kind === 'duel' ? duelists(DUELS[start.duel], this.foes) : [],
+              },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -397,6 +444,8 @@ export class BattleScene extends Phaser.Scene {
     this.spellBehind = this.add.graphics();
     this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
     this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
+    this.blowSprite = addEffectSprite(this);
+    this.overSprite = addEffectSprite(this);
     this.spellFront = this.add.graphics();
     const arena: Phaser.GameObjects.GameObject[] = [
       this.arena,
@@ -404,6 +453,8 @@ export class BattleScene extends Phaser.Scene {
       this.spellBehind,
       this.foeSprite,
       this.playerSprite,
+      this.blowSprite,
+      this.overSprite,
       this.spellFront,
     ];
 
@@ -454,6 +505,7 @@ export class BattleScene extends Phaser.Scene {
             : start.kind === 'climax'
               ? (t) => t.t('battle.climax.appears', { name: foeName })
               : this.sendsLine(start.duel, foeName),
+        ...(ally === null ? [] : [this.lentLine(ally)]),
       ],
       next: () => this.toMenu(),
     };
@@ -487,8 +539,9 @@ export class BattleScene extends Phaser.Scene {
 
     this.arena.setY(snapToArt(groundTop / perWorld));
     const g = this.shadows.clear().fillStyle(0x121018, 0.35);
-    for (const at of [this.homes.foe, this.homes.player]) {
-      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, SHADOW_SIZE.w, SHADOW_SIZE.h);
+    for (const side of ['foe', 'player'] as const) {
+      const at = this.feet(side);
+      g.fillEllipse(at.x, at.y, SHADOW_SIZE.w, SHADOW_SIZE.h);
     }
     this.wrapped = { text: '', width: 0 };
   }
@@ -592,7 +645,8 @@ export class BattleScene extends Phaser.Scene {
     this.earlyConfirm = false;
     switch (stage.kind) {
       case 'message':
-        if (confirm) {
+        if (stage.holdMs !== undefined) stage.holdMs -= delta;
+        if (confirm && (stage.holdMs ?? 0) <= 0) {
           playSfx(this, 'page');
           stage.next();
         }
@@ -615,7 +669,8 @@ export class BattleScene extends Phaser.Scene {
           return;
         }
         if (entry.kind === 'spell') {
-          if (this.battle.mayCast) this.stage = this.castStage(entry.method);
+          if (entry.method === 'heal') this.stage = this.healStage();
+          else if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
           return;
         }
@@ -658,10 +713,16 @@ export class BattleScene extends Phaser.Scene {
         if (result !== null) stage.lingerMs += delta;
         if (stage.kind === 'parry') this.lunge(stage.run, stage.lingerMs);
         if (result === null) return;
-        if (stage.lingerMs < LINGER_MS) return;
+        if (stage.kind !== 'cast') this.strike(stage.kind, stage.lingerMs - delta, stage.lingerMs);
+        if (stage.lingerMs < GESTURE_PAUSE_MS) return;
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
         else if (stage.kind === 'cast') {
-          const cast = this.battle.cast(stage.method, result);
+          const { method } = stage;
+          if (method === 'heal') {
+            this.afterHeal(result);
+            return;
+          }
+          const cast = this.battle.cast(method, result);
           const landed = result === 'success';
           this.soundCast(cast, landed);
           this.casting = { look: { method: cast.method, landed, held: cast.held }, ms: 0 };
@@ -836,7 +897,7 @@ export class BattleScene extends Phaser.Scene {
    * A capture spell's gesture, before it takes effect (#58): it varies with
    * the spell, its speed with the creature aimed at.
    */
-  private castStage(method: CaptureMethod): GestureStage {
+  private castStage(method: BattleSpell): GestureStage {
     const { gesture, variance } = SPELLS[method];
     const tune = { variance, tempo: this.battle.foe.species.tempo };
     return {
@@ -851,19 +912,36 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** Itawari's gesture, or why it is not cast now: the turn is not lost then. */
+  private healStage(): Stage {
+    const why = this.battle.noHeal;
+    if (why === null) return this.castStage('heal');
+    const line = noHealLine(why, this.battle.player.species.name);
+    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+  }
+
+  /** The creature out gets HP back, and the foe answers. */
+  private afterHeal(result: GestureResult): void {
+    const landed = result === 'success';
+    const hp = this.battle.heal(result);
+    playSfx(this, 'heal', landed ? 1 : SFX_RULES.missedVolume);
+    this.casting = { look: { method: 'heal', landed, held: true }, ms: 0 };
+    this.stage = {
+      kind: 'message',
+      lines: healLines(SPELLS.heal, this.battle.player.species.name, hp),
+      next: () => {
+        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      },
+    };
+  }
+
   /** The effect of the spell just cast, over the fight that goes on. */
   private drawSpell(delta: number): void {
     const { casting, homes } = this;
     if (casting === null) return;
     const frame = spellFrame(casting.look, casting.ms, homes.player, homes.foe);
-    for (const [g, dabs] of [
-      [this.spellBehind, frame?.behind ?? []],
-      [this.spellFront, frame?.front ?? []],
-    ] as const) {
-      g.clear();
-      for (const { x, y, w, h, color, alpha } of dabs)
-        g.fillStyle(color, alpha).fillRect(x, y, w, h);
-    }
+    paintDabs(this.spellBehind, frame?.behind ?? []);
+    paintDabs(this.spellFront, frame?.front ?? []);
     casting.ms += delta;
     if (frame === null) this.casting = null;
   }
@@ -893,11 +971,10 @@ export class BattleScene extends Phaser.Scene {
     if (bond !== null) {
       // An exam is an exercise: the examiner takes the creature back, the morale stays (docs/story.md).
       const kept = keepsBond(start.kind) ? progressOf(this).record(bond) : null;
-      if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
-      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
+      this.foeLeaves(bond.method === 'bind' ? 'sealed' : 'freed');
       const done = (): void => this.finish('captured');
       if (kept === null) {
-        this.stage = { kind: 'message', lines, next: done };
+        this.stage = { kind: 'message', lines, next: done, holdMs: FOE_LEAVES_MS };
         return;
       }
       // Then where it goes: with the player, or to the walled garden (§5.4).
@@ -905,6 +982,7 @@ export class BattleScene extends Phaser.Scene {
       const line: Line = (t) => t.t(where, { name: foeName });
       this.stage = {
         kind: 'message',
+        holdMs: FOE_LEAVES_MS,
         lines,
         next: () => {
           this.stage = { kind: 'message', lines: [line], next: done };
@@ -947,9 +1025,17 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     progressOf(this).endClimax(climax, ending);
-    if (ending === 'repelled') this.foeSprite.setTint(BOUND_TINT);
-    this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
-    this.stage = { kind: 'message', lines, next: () => this.finish(ending) };
+    this.foeLeaves(ending === 'repelled' ? 'sealed' : 'freed');
+    this.stage = { kind: 'message', lines, next: () => this.finish(ending), holdMs: FOE_LEAVES_MS };
+  }
+
+  /** A spell ends the fight: once its star is drawn, the creature goes in light, or into the seal. */
+  private foeLeaves(how: 'freed' | 'sealed'): void {
+    if (how === 'sealed') this.foeSprite.setTint(BOUND_TINT);
+    this.time.delayedCall(SPELL_PEAK_MS, () => {
+      playEffect(this.overSprite, how, { at: this.feet('foe') });
+      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: FOE_FADE_MS });
+    });
   }
 
   /** The parry against the foe's attack: it varies with that attack and the foe (#116). */
@@ -969,12 +1055,33 @@ export class BattleScene extends Phaser.Scene {
     return { variance: attack.variance, tempo: species.tempo };
   }
 
+  /** The blow's effect starts in the pause after the gesture, so as to land as that pause ends. */
+  private strike(stage: 'attack' | 'parry', beforeMs: number, nowMs: number): void {
+    const mine = stage === 'attack';
+    const attack = mine ? this.battle.playerAttack : this.battle.foeAttack;
+    const id = ATTACK_IDS.get(attack);
+    if (id === undefined) return;
+    const startMs = GESTURE_PAUSE_MS - ATTACK_EFFECTS[id].hitMs;
+    if (beforeMs >= startMs || nowMs < startMs) return;
+    playEffect(this.blowSprite, id, { at: this.feet(mine ? 'foe' : 'player'), toLeft: !mine });
+  }
+
+  /** Where a creature touches the ground, in world pixels. */
+  private feet(side: 'player' | 'foe'): { x: number; y: number } {
+    const { x, y } = this.homes[side];
+    return { x, y: y + CREATURE_SIZE / 2 - FEET_MARGIN };
+  }
+
   /** Shows what a hit did, then moves on to the next phase of the fight. */
   private afterHit(hit: Hit): void {
     const target = hit.target === 'foe' ? this.battle.foe : this.battle.player;
     const sprite = hit.target === 'foe' ? this.foeSprite : this.playerSprite;
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.shake(sprite);
+    if (hit.parried || hit.amplified) {
+      const play = { at: this.feet(hit.target), toLeft: hit.attacker === 'foe' };
+      playEffect(this.overSprite, hit.parried ? 'parried' : 'strong', play);
+    }
     if (hit.parried) playSfx(this, 'parry');
     if (hit.attacker === 'player') playSfx(this, hit.amplified ? 'hitStrong' : 'hit');
     else playSfx(this, 'hurt', hit.parried ? SFX_RULES.missedVolume : 1);
@@ -1058,6 +1165,12 @@ export class BattleScene extends Phaser.Scene {
       lines: [this.sendsLine(duel, next.species.name)],
       next: () => this.toMenu(),
     };
+  }
+
+  /** « Ren's shiki fights beside yours », for this fight only. */
+  private lentLine({ duel, species }: { duel: DuelId; species: SpeciesId }): Line {
+    const { name } = SPECIES[species];
+    return (t) => t.t('battle.climax.ally', { friend: t.t(DUELS[duel].name), name });
   }
 
   /** « The rival sends out his creature »: the duel's challenger in the current language. */
@@ -1524,7 +1637,7 @@ export class BattleScene extends Phaser.Scene {
       inner.x + Math.round((inner.width * Math.min(ms, span)) / span);
     const zone = { x: px(from), y: bar.y, width: px(to) - px(from), height: bar.height };
     if (run.result === 'success') {
-      const fade = 1 - Math.min(1, lingerMs / LINGER_MS);
+      const fade = 1 - Math.min(1, lingerMs / GESTURE_PAUSE_MS);
       const burst = B.burst;
       g.fillStyle(ACCENTS.light, B.burstAlpha * fade);
       g.fillRect(zone.x - burst, zone.y - burst, zone.width + 2 * burst, zone.height + 2 * burst);

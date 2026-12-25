@@ -8,7 +8,12 @@ import { Translator } from '../i18n/Translator';
 
 describe('the lessons', () => {
   it('teach both capture spells at the first lesson of year 1 (GAME_DESIGN.md §6)', () => {
-    expect([...LESSONS.captureYear1.teaches].sort()).toEqual(Object.keys(SPELLS).sort());
+    expect([...LESSONS.captureYear1.teaches].sort()).toEqual(['bind', 'tame']);
+  });
+
+  it('teach every spell of the battle menu', () => {
+    const taught: readonly string[] = LESSON_IDS.flatMap((id) => LESSONS[id].teaches);
+    for (const spell of Object.keys(SPELLS)) expect(taught).toContain(spell);
   });
 
   it('teach each spell once, and no spell twice across lessons', () => {
@@ -29,8 +34,8 @@ describe('the lessons', () => {
   it('are found by their teacher’s zone and name, and only there', () => {
     for (const id of LESSON_IDS) {
       const { zone, npc } = LESSONS[id];
-      expect(lessonOf(zone, npc)).toBe(id);
-      expect(lessonOf(zone, `${npc}-not`)).toBeNull();
+      expect(lessonOf(zone, npc, LESSONS[id].year)).toBe(id);
+      expect(lessonOf(zone, `${npc}-not`, LESSONS[id].year)).toBeNull();
     }
   });
 

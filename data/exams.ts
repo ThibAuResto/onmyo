@@ -3,6 +3,7 @@ import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
 import type { ZoneKey } from './maps/zones';
+import type { BeatId, SKIPS, StepId } from './story';
 import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/exam';
 
 /**
@@ -16,6 +17,8 @@ export interface ExamDef {
   /** Where the examiner stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
+  /** Taken at that step only: someone else examines first (data/year2.ts). */
+  readonly step?: StepId;
   /** Text key of the examiner's name, as the fight says it. */
   readonly examiner: string;
   /** The creature set loose: of the year's rank, so the school allows its capture. */
@@ -31,13 +34,18 @@ export interface ExamDef {
   /** Failed by striking too hard: the creature is down, nothing left to capture. */
   readonly knockedOut: DialogueId;
   readonly passed: DialogueId;
+  /** Kept once passed, then the time that goes by (data/story.ts). */
+  readonly beat: BeatId;
+  readonly skip: keyof typeof SKIPS;
   /** Text keys shown on black once the year is over: before its recap, then after it. */
   readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
-  /** Where the next year starts: provisional until it exists. */
+  /** Where the next year starts. */
   readonly arrival: { readonly zone: ZoneKey; readonly spawn: string };
+  /** The clock's hour then. */
+  readonly arrivalHour: number;
 }
 
-/** Every exam, by id. Only year 1's for now. */
+/** Every exam, by id, a year each. */
 export const EXAMS = {
   year1: {
     year: 1,
@@ -53,9 +61,35 @@ export const EXAMS = {
     failed: 'examFailed',
     knockedOut: 'examKnockedOut',
     passed: 'examPassed',
+    beat: 'examPassed',
+    skip: 'afterExam',
     interlude: { before: ['exam.interlude.year1.end'], after: ['exam.interlude.year1.passing'] },
-    // A closed room until year 2 exists: year 1 can ship on its own.
-    arrival: { zone: 'summer', spawn: 'arrival' },
+    // Off the same boat, a year older (docs/year-2.md).
+    arrival: { zone: 'port', spawn: 'pier' },
+    // The evening of the ceremony, for the new ones.
+    arrivalHour: 17,
+  },
+  // Kiku has one found first (data/year2.ts); Sensei Hoshi has it captured.
+  year2: {
+    year: 2,
+    zone: 'outdoor',
+    npc: 'sensei',
+    step: 'y2Trial',
+    examiner: 'npc.sensei.name',
+    // Tsuzumo: the drum who loves to hide.
+    creature: 'tsuzumo',
+    notReady: 'exam.notReady',
+    ready: 'y2ExamReady',
+    accept: 0,
+    declined: 'y2ExamDeclined',
+    failed: 'y2ExamFailed',
+    knockedOut: 'y2ExamKnockedOut',
+    passed: 'y2ExamPassed',
+    beat: 'y2ExamPassed',
+    skip: 'y2Exam',
+    interlude: { before: ['exam.interlude.year2.end'], after: ['exam.interlude.year2.passing'] },
+    arrival: { zone: 'port', spawn: 'pier' },
+    arrivalHour: 17,
   },
 } as const satisfies Record<string, ExamDef>;
 
@@ -63,9 +97,17 @@ export type ExamId = keyof typeof EXAMS;
 
 export const EXAM_IDS = Object.keys(EXAMS) as ExamId[];
 
-/** The exam whose examiner stands in `zone` under that name, if any. */
-export function examOf(zone: ZoneKey, npc: string): ExamId | null {
-  return EXAM_IDS.find((id) => EXAMS[id].zone === zone && EXAMS[id].npc === npc) ?? null;
+/**
+ * The year's exam whose examiner stands in `zone` under that name, if any: one
+ * tied to the story's `step`, or without it one taken at any time.
+ */
+export function examOf(zone: ZoneKey, npc: string, year: number, step?: StepId): ExamId | null {
+  return (
+    EXAM_IDS.find((id) => {
+      const def: ExamDef = EXAMS[id];
+      return def.year === year && def.zone === zone && def.npc === npc && def.step === step;
+    }) ?? null
+  );
 }
 
 /**

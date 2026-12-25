@@ -3,6 +3,9 @@
     "sensei": {
       "name": "Sensei Hoshi"
     },
+    "director": {
+      "name": "Headmaster"
+    },
     "priest": {
       "name": "Shrine priest"
     },
@@ -34,6 +37,16 @@
     },
     "keeper": {
       "name": "Tomo, in the garden"
+    },
+    "mio": {
+      "name": "Mio"
+    },
+    "mioHayute": {
+      "name": "Mio's Hayute",
+      "wild": "A Hayute"
+    },
+    "hidden": {
+      "name": "Tsuzumo"
     }
   },
   "dialogue": {
@@ -42,9 +55,26 @@
       "2": "Your shiki already follows you everywhere. A good sign: it trusts you.",
       "3": "Take care of it, and it will take care of you. Off you go!"
     },
+    "directorSpeech": {
+      "1": "Welcome to the academy. I run this school, and tonight, it becomes yours.",
+      "2": "This island is full of creatures. Here, you learn to live with them, and to understand them.",
+      "3": "There are two ways to make an ally of one.",
+      "4": "To tame it: earn its trust, with patience.",
+      "5": "To bind it: hold it with a seal.",
+      "6": "Your teachers will show you both. Which one to choose, nobody will decide for you.",
+      "7": "Your studies last seven years. Each year has its classes, its mysteries and its exam.",
+      "8": "Pass it, and the next year opens.",
+      "9": "Only one rule: under the school, there is a sealed door. It stays sealed.",
+      "10": "At the end of this path, three guardians await you. You will join the house of one of them.",
+      "11": "And it will entrust you with a shiki, the companion of all your years.",
+      "12": "Go on. The night is fine, and the island is watching."
+    },
+    "director": {
+      "1": "Go on, the guardians await you at the end of the path."
+    },
     "priestWelcome": {
-      "1": "Welcome to the school shrine, young ones. The moon is rising: it is time.",
-      "2": "This path leads to the three guardians. Follow it to the end."
+      "1": "The moon is rising, young ones: it is time.",
+      "2": "Follow this path to the end."
     },
     "priest": {
       "1": "The path leads to the guardians. Go on."
@@ -157,10 +187,6 @@
     "yearOneParty": {
       "1": "At nightfall, the whole school gathers under the lanterns.",
       "2": "Ren, Yuki and Nao have kept you a place."
-    },
-    "summerBreak": {
-      "1": "It's the summer holidays! The school is closed.",
-      "2": "Come back later: year 2 is on its way."
     },
     "climaxMeet": {
       "1": "The full moon lights the shrine. Between the lanterns, a huge shadow waits.",
@@ -426,6 +452,850 @@
     "keeperNight": {
       "1": "They're all huddled against the same wall. As far from the shrine as they can get.",
       "2": "Don't stay out too long."
+    },
+    "y2Landed": {
+      "1": "The boat pulls in. The air smells of salt, cedar and fallen leaves.",
+      "2": "This time, you know the way. Beside you, a new student clutches her bag, white as a sheet."
+    },
+    "y2MioLost": {
+      "1": "It's your second year, I can tell: you haven't looked at your feet once.",
+      "2": "I'm Mio. Say... do people get lost, up there?"
+    },
+    "y2MioLost1": {
+      "1": "Oh. Right. I'll drop grains of rice, then."
+    },
+    "y2MioLost2": {
+      "1": "The lanterns. Follow the lanterns. Got it."
+    },
+    "y2MioLost3": {
+      "1": "Promise. I'll stick to you like glue."
+    },
+    "y2MioGuardians": {
+      "1": "And the guardians? I heard they're as tall as houses. Are they scary?"
+    },
+    "y2MioGuardians1": {
+      "1": "They bow... to me?"
+    },
+    "y2MioGuardians2": {
+      "1": "Who's Ren?!"
+    },
+    "y2MioGuardians3": {
+      "1": "I practised what I'd say all summer. I've already forgotten all of it."
+    },
+    "y2MioLeave": {
+      "1": "Last question. If it goes badly, can you leave?"
+    },
+    "y2MioLeave1": {
+      "1": "In spring. Right. I can hold out until spring.",
+      "2": "Shall we? You first."
+    },
+    "y2MioLeave2": {
+      "1": "Nobody? Really nobody? ... All right.",
+      "2": "Shall we? You first."
+    },
+    "y2MioLeave3": {
+      "1": "Tomorrow. I'll find you, you know. I'm stubborn.",
+      "2": "Shall we? You first."
+    },
+    "y2MioEscort": {
+      "1": "I'm here! Right behind you. I'm counting the lanterns."
+    },
+    "y2RenQuay": {
+      "1": "{{player}}. The evening boat, same as last year.",
+      "2": "The duel? I know what I said. Not today.",
+      "3": "... Never mind. See you at school."
+    },
+    "y2MioRen": {
+      "1": "So that was Ren? He wasn't looking at us. He was looking at the hills.",
+      "2": "There's nothing over there. Is there?"
+    },
+    "y2Lanterns": {
+      "1": "The lanterns! They go all the way up to the shrine, right?",
+      "2": "The others are waiting for me. My stomach hardly hurts any more.",
+      "3": "Thank you, {{player}}. If a guardian bows to me, I'll tell you all about it."
+    },
+    "y2Back": {
+      "1": "The maples are ablaze, and the wind sweeps the leaves up to the steps of the great hall.",
+      "2": "Everything is in its place. Well, almost: from the walled garden comes not a sound."
+    },
+    "y2NaoBack": {
+      "1": "{{player}}! I kept the same futon. Well, I kept both: I slept across them all summer.",
+      "2": "Ren came back before everyone. He says nothing, he eats nothing. Even for him, that's a lot."
+    },
+    "y2Nao": {
+      "1": "This year, it's decided: early to bed. Unless there are skewers."
+    },
+    "y2YukiBack": {
+      "1": "Look at this screen, it's new. “The Founder, alone, laid the first stone.”",
+      "2": "I reread your parchment all summer. “We promised it to the moon.” It said “we”.",
+      "3": "Alone, or we? They should make up their minds."
+    },
+    "y2Yuki": {
+      "1": "Alone... Someone copied it wrong. The question is who, and when."
+    },
+    "fieldGate": {
+      "1": "Bamboo tied together bars the way west. Behind it, water runs.",
+      "2": "A paper hangs from it: “Rice fields. No entry.”"
+    },
+    "y2Founder": {
+      "1": "On a bare hill, a man alone carries a stone. The moon watches him.",
+      "2": "“The Founder, alone, laid the first stone. From his hands the academy was born.”"
+    },
+    "y2TomoBack": {
+      "1": "You're back. Forgive my face, I don't sleep much these days.",
+      "2": "Look at them. The tamed ones tremble as soon as evening falls. The bound ones don't move at all.",
+      "3": "The first can't sleep any more. The others, I couldn't say."
+    },
+    "y2Tomo": {
+      "1": "I changed the straw, I changed the water. It isn't the straw, and it isn't the water.",
+      "2": "Who comes with you, and who stays?"
+    },
+    "y2Sensei": {
+      "1": "Still on the move, {{player}}? Good.",
+      "2": "Rest your team before it asks. It won't ask."
+    },
+    "y2Ren": {
+      "1": "Not today, I said. Not tomorrow either.",
+      "2": "Do you ever look at the hills? I do nothing else."
+    },
+    "y2Caretaker": {
+      "1": "Leaves stay outside, and so do shoes.",
+      "2": "And no shiki under the blankets. This year, I have a bucket of water."
+    },
+    "y2Ume": {
+      "1": "Chestnut soup! It's the season.",
+      "2": "Funny summer. The shiki empty their bowls, but they eat standing up, facing the door."
+    },
+    "y2Sora": {
+      "1": "They put up more ofuda over the summer. I count nine. There used to be three.",
+      "2": "You don't put nine locks on an empty cupboard."
+    },
+    "y2Kiku": {
+      "1": "Types don't change with the seasons. You do. That's a good sign.",
+      "2": "Listen to the creatures these days. They speak less, so they say more."
+    },
+    "y2Priest": {
+      "1": "Nineteen new ones this year. The little one with the big bag led the way."
+    },
+    "y2MioHouse": {
+      "1": "He bowed! To me! I almost apologised.",
+      "2": "Same house as you. My futon's over there, and my shiki's in it. Is that not allowed?"
+    },
+    "y2Mio": {
+      "1": "I got lost twice this morning. The second time, I found the kitchens.",
+      "2": "I'm going back."
+    },
+    "y2BedFirst": {
+      "1": "Your futon smells of fresh straw. Somewhere outside, a creature stirs, then falls silent."
+    },
+    "y2Door": {
+      "1": "The sealed door. The ofuda are new, and three times as many as before.",
+      "2": "The ink on the last one isn't dry yet."
+    },
+    "y2Lesson": {
+      "1": "Come closer. Gently: noise frightens her.",
+      "2": "This year, we do not learn to take. We learn to listen. Two spells, one idea.",
+      "3": "The first is Itawari: to take care. You trace it slowly, and you stop when the creature breathes.",
+      "4": "Look at this one. She trembles every evening. Lay the ofuda in front of her, and do not force her."
+    },
+    "y2LessonAfter": {
+      "1": "There. She has stopped trembling. For tonight.",
+      "2": "In a fight, Itawari gives yours some strength back. Only once: care on repeat no longer listens.",
+      "3": "The second spell is Arawa. The ink runs over the ground, and shows what has gone by."
+    },
+    "y2LessonDone": {
+      "1": "When in doubt, trace Arawa and look at the ground. It remembers better than we do."
+    },
+    "y2SenseiLesson": {
+      "1": "I am only passing by. The lesson is Professor Kiku's.",
+      "2": "To care is a fine thing. Listen to her well."
+    },
+    "y2Patient": {
+      "1": "A Hayute, its ears flat. It is looking west."
+    },
+    "y2Traces": {
+      "1": "Prints. Small ones, large ones. They start from all over the garden.",
+      "2": "And they all face the same way. West. Towards the hills.",
+      "3": "They have nowhere to go, and yet they try. Every night."
+    },
+    "y2TracesSensei": {
+      "1": "A pretty spell. Mind you, one never has to look for a bound creature.",
+      "2": "The rice fields opened this morning, to the west. Go and practise there."
+    },
+    "y2MioWaits": {
+      "1": "Hush. It is there, on the path. A Hayute, a real one.",
+      "2": "I don't dare yet. You go first. I will watch how you do it."
+    },
+    "y2MioHayuteWild": {
+      "1": "It sniffs the wind. It does not run away."
+    },
+    "y2MioWatched": {
+      "1": "You did it! I saw it all, from afar.",
+      "2": "I have my ofuda. I folded it three times. I think that is too many."
+    },
+    "y2MioAsks": {
+      "1": "So, how is it done? Tell me, and I will do it."
+    },
+    "y2MioTames": {
+      "1": "Take my time. That, I can do.",
+      "2": "Come. Nobody is rushing you… Nagomi!"
+    },
+    "y2MioTameDone": {
+      "1": "Is it… is it in my sleeve? It is in my sleeve!",
+      "2": "Its nose is all cold. Thank you. I would not have dared."
+    },
+    "y2MioBinds": {
+      "1": "One clean stroke. No shaking. No shaking…",
+      "2": "Fuin!"
+    },
+    "y2MioBindDone": {
+      "1": "It worked! Look, it follows me. Three steps behind.",
+      "2": "It does not make a sound. Is it normal, that it does not make a sound?"
+    },
+    "y2MioTamed": {
+      "1": "It sleeps in my sleeve all day. I write with the other hand.",
+      "2": "At night, it scratches. It wants to see outside."
+    },
+    "y2MioBound": {
+      "1": "I stop, it stops. I walk on, it walks on.",
+      "2": "I left some rice beside it. It only eats once I put out the light."
+    },
+    "y2MioHayute": {
+      "1": "An ofuda on its brow, quite straight. It does not look at you."
+    },
+    "y2SenseiTamed": {
+      "1": "Little Mio keeps a creature in her sleeve. In the middle of class.",
+      "2": "It is touching. A little noisy, but touching."
+    },
+    "y2SenseiBound": {
+      "1": "Little Mio traced a very fine Fuin. For a beginner, that is rare.",
+      "2": "One can see she asked the right person."
+    },
+    "y2BedEve": {
+      "1": "Tomorrow, the susuki will be picked. The day after, the dango rolled. You close your eyes."
+    },
+    "y2FeastUme": {
+      "1": "Here, three dango. Two for you, one for the moon.",
+      "2": "Hers, we leave on the altar. She never comes for it, but she watches."
+    },
+    "y2FeastNao": {
+      "1": "There were fifteen on the altar. I counted. Now there are fourteen.",
+      "2": "It was not me. Well, not that one."
+    },
+    "y2FeastMio": {
+      "1": "We watch the moon at home too. But it looked smaller there.",
+      "2": "It is nervous tonight. Do you feel it too?"
+    },
+    "y2FeastYuki": {
+      "1": "Listen to Sora. It is always the same story: the Founder, alone, and the first stone.",
+      "2": "Alone. With a stone that size."
+    },
+    "y2FeastSora": {
+      "1": "\"And the Founder came alone, on a harvest night, and laid the first stone.\"",
+      "2": "The council reads this scroll every autumn. To the word."
+    },
+    "y2FeastKiku": {
+      "1": "They ate nothing, in the garden. Not one.",
+      "2": "Enjoy the evening. I will go and see them after."
+    },
+    "y2FeastSensei": {
+      "1": "A fine moon, is it not? One sees three like this in a lifetime.",
+      "2": "Taste the dango before Nao does. Take a teacher's advice."
+    },
+    "y2FeastRen": {
+      "1": "…",
+      "2": "Do you hear that? No. Never mind."
+    },
+    "y2FeastTomo": {
+      "1": "I shut the garden. With all this noise, they might well run off.",
+      "2": "I am joking. I think."
+    },
+    "y2Hush": {
+      "1": "In the garden, not a sound. Even the crickets fall silent."
+    },
+    "y2TurnBack": {
+      "1": "They have all stood up. They turn their backs to the moon, and look west."
+    },
+    "y2GateOpens": {
+      "1": "The bar of the gate slides. From the inside."
+    },
+    "y2SenseiStops": {
+      "1": "There. Gently. It is over."
+    },
+    "y2KikuThanks": {
+      "1": "In a single stroke… Thank you, Hoshi. Without you, not one would be left."
+    },
+    "y2MioSleeveEmpty": {
+      "1": "My sleeve… It is empty. It was asleep a minute ago!"
+    },
+    "y2MioPaperFell": {
+      "1": "Its ofuda fell off by itself. It left with the others. It did not even look back."
+    },
+    "y2Thief": {
+      "1": "The gate was barred! Someone opened it. Someone called them!",
+      "2": "There is a creature thief on the island."
+    },
+    "y2TomoCounts": {
+      "1": "Nobody goes in. The council's orders. And I did not sleep a wink.",
+      "2": "Yours are here. I counted three times. Your shiki is watching the gate too.",
+      "3": "A dozen are missing, among the others. I heard nothing. Thirty years I have kept this garden."
+    },
+    "y2TomoShut": {
+      "1": "Shut, until further notice. If you want to see yours, I will bring them to the gate."
+    },
+    "y2MioLostTamed": {
+      "1": "I left my sleeve open all night. In case.",
+      "2": "It would not do that. Not without a reason."
+    },
+    "y2MioLostBound": {
+      "1": "I kept its ofuda. The stroke has not even faded.",
+      "2": "Do you think it was afraid of me?"
+    },
+    "y2SenseiAfterTamed": {
+      "1": "Poor little Mio. One grows fond, and then one evening the sleeve is empty.",
+      "2": "Sleep without fear. The teachers are searching."
+    },
+    "y2SenseiAfterBound": {
+      "1": "The stroke was too young. One does not learn Fuin in a week.",
+      "2": "Sleep without fear. The teachers are searching."
+    },
+    "y2RenAfter": {
+      "1": "A thief. They came up with that by themselves?",
+      "2": "I have things to do."
+    },
+    "y2NaoAfter": {
+      "1": "A thief who takes ten creatures and not one cries out. Does that seem normal to you?"
+    },
+    "y2YukiAfter": {
+      "1": "The bar was on the inside. I looked twice.",
+      "2": "A thief opens from the outside."
+    },
+    "y2SoraAfter": {
+      "1": "The council is questioning everyone. Even Tomo. Tomo above all.",
+      "2": "You saw nothing? Think carefully."
+    },
+    "y2BedDusk": {
+      "1": "You close your eyes. Outside, someone is calling a name, very low, by the gate."
+    },
+    "y2MioVigil": {
+      "1": "I know it is late. But what if it comes back and nobody is here?"
+    },
+    "y2MioStays": {
+      "1": "I am staying. You cannot make me go in."
+    },
+    "y2MioStays1": {
+      "1": "… Really? Then I will guard the gate. To each their post."
+    },
+    "y2MioStays2": {
+      "1": "I put on two coats. One of them is for it."
+    },
+    "y2NaoVigil": {
+      "1": "Go. I will stay with her. It is not that dark.",
+      "2": "… Could you keep the lantern lit until the corner?"
+    },
+    "y2MioWatch": {
+      "1": "I am not moving. If it comes back, it will find me."
+    },
+    "y2NaoStays": {
+      "1": "We are counting the stars. I am at two hundred and twelve.",
+      "2": "It helps with not looking behind you."
+    },
+    "y2TomoNight": {
+      "1": "I am not asleep. I am counting again.",
+      "2": "Yours are still here. Four times."
+    },
+    "y2Prints": {
+      "1": "The prints go through the gate and follow the road, to the fields.",
+      "2": "Further on, there are geta prints too. Someone followed them."
+    },
+    "y2RenWater": {
+      "1": "Go back. This is my business.",
+      "2": "You are not going back? Then we duel. Now."
+    },
+    "y2RenDeclined": {
+      "1": "Then go back. And put out that lantern."
+    },
+    "y2RenWon": {
+      "1": "… Fine. Stay.",
+      "2": "You saw: there was only one. The other left this summer, before any of yours. I told nobody.",
+      "3": "I had treated it well. I thought so.",
+      "4": "I am not asking for help. I am offering you mine."
+    },
+    "y2RenLost": {
+      "1": "You lost, and you are still here. You are a pain.",
+      "2": "You saw: I only had one. The other left this summer, before any of yours. I told nobody.",
+      "3": "I had treated it well. I thought so.",
+      "4": "I am not asking for help. I am offering you mine."
+    },
+    "y2RenPact": {
+      "1": "You reveal, I read. I was born here.",
+      "2": "And not a word to Nao. He would make a list."
+    },
+    "y2BedPact": {
+      "1": "You sleep an hour, maybe two. Someone taps on the shutter: twice, sharp."
+    },
+    "y2BedReport": {
+      "1": "You close your eyes. The full moon is in three days."
+    },
+    "y2RenWith": {
+      "1": "You reveal. I read.",
+      "2": "We follow the trail: the gate, the fields, then the old path, far to the west."
+    },
+    "y2RenHoldsGate": {
+      "1": "Not so fast. They left from the garden gate. We start there."
+    },
+    "y2RenHoldsFields": {
+      "1": "We're not done searching here. They crossed the fields: find me their prints."
+    },
+    "y2RenBack": {
+      "1": "We have seen it all. Back to the dormitory."
+    },
+    "y2NaoLead": {
+      "1": "Tomo is not in his bed at night. I looked. Three nights running.",
+      "2": "I accuse nobody. I merely note it."
+    },
+    "y2YukiLead": {
+      "1": "Sora goes out after curfew, with a lantern. To the great hall.",
+      "2": "Sora, who knows the rules by heart."
+    },
+    "y2NaoAsleep": {
+      "1": "Two hundred and twelve… two hundred and thirteen…"
+    },
+    "y2TomoSleeps": {
+      "1": "Hm? I am not asleep. I am leaning.",
+      "2": "My bed is too far from them. I was the one with the key. So I stay against the gate."
+    },
+    "y2SoraListens": {
+      "1": "Hush. You did not see me here.",
+      "2": "I am listening to the door. The nights they leave, it breathes harder.",
+      "3": "I told the council. They gave me a scroll to copy out."
+    },
+    "y2ClueGate": {
+      "1": "Against the bar of the gate, small round marks, damp. Muzzles, dozens of them, all on the garden's side."
+    },
+    "y2AskGate": {
+      "1": "Not one trace of a hand. Nobody took them. They opened it.",
+      "2": "So, what do you think?"
+    },
+    "y2GateThief": {
+      "1": "A thief with a muzzle. Noted."
+    },
+    "y2GateBeast": {
+      "1": "A beast, on this side of the wall? It jumps high, then."
+    },
+    "y2GateAlone": {
+      "1": "Alone, in the dead of night, without a cry… That is what bothers me. It fits."
+    },
+    "y2ClueFields": {
+      "1": "The small ones in the middle, the big ones on the sides. And either side, other prints: wide as a plate, with claws."
+    },
+    "y2AskFields": {
+      "1": "A wolf. A single one, huge. But this is no hunt. A hunt scatters.",
+      "2": "So, what do you think?"
+    },
+    "y2FieldsThief": {
+      "1": "Your thief has four paws and weighs more than an ox. They must know him, in the village."
+    },
+    "y2FieldsBeast": {
+      "1": "It has followed them since the gate, and never touched a single one. Strange beast."
+    },
+    "y2FieldsAlone": {
+      "1": "And what about him? Out for a stroll?"
+    },
+    "y2CluePath": {
+      "1": "Here, a small one fell. Its prints stop, turn, start again.",
+      "2": "Just behind, the ground is pressed in a round. He lay down, and waited for it to get up."
+    },
+    "y2AskPath": {
+      "1": "Always behind. Never ahead. My grandmother used to tell it: the wolf who sees you home. As long as you do not run, he does nothing to you.",
+      "2": "So, what do you think?"
+    },
+    "y2PathThief": {
+      "1": "You are fond of that thief. Loyalty is a fine thing."
+    },
+    "y2PathBeast": {
+      "1": "It is him, yes. But look where he walks. Nobody steals from behind."
+    },
+    "y2PathAlone": {
+      "1": "They leave on their own, and he sees them home. … Yes. So do I."
+    },
+    "y2EchoSoothed": {
+      "1": "A cry, very far off, on the ridge. You know it. It does not come down.",
+      "2": "It has kept clear of the path. To let the file go by, it seems."
+    },
+    "y2EchoRepelled": {
+      "1": "Under the path, the earth growls. You know that voice.",
+      "2": "The prints step aside, right here. The creatures heard it too."
+    },
+    "y2SumThief": {
+      "1": "So, no thief. I know. You were fond of him."
+    },
+    "y2SumOther": {
+      "1": "You never said \"a thief\". Not once. The council has no other word."
+    },
+    "y2SumPlan": {
+      "1": "They sleep badly, they leave, and someone sees that they get there. But where?",
+      "2": "Next full moon, we do not stop them. We follow."
+    },
+    "y2PathGate": {
+      "1": "The old path to the hills. A gate, and a brand new rope.",
+      "2": "Nobody goes up that way any more, they say. They do not say since when."
+    },
+    "y2PathTrunk": {
+      "1": "A cedar lies across the path. Nobody cut it: it was laid down.",
+      "2": "Higher up, you think you see a roof. Not tonight."
+    },
+    "y2RenMoon": {
+      "1": "The full moon is in three days. Get some rest, and your shiki too.",
+      "2": "This time, we don't block the road. We follow."
+    },
+    "y2BedMoon": {
+      "1": "Three days to wait. You close your eyes."
+    },
+    "y2GateAgain": {
+      "1": "Tomo is asleep on his feet against the gate. Two students on watch are snoring in the grass.",
+      "2": "Behind them, without a sound, the bar slides. The gate opens."
+    },
+    "y2RenFollows": {
+      "1": "Don't run. Don't call them.",
+      "2": "We stay behind. Far behind."
+    },
+    "y2RenMarch": {
+      "1": "Through the rice fields, then the old path. All the way up, this time."
+    },
+    "y2StepsHeard": {
+      "1": "Heavy steps, behind you. You stop. They stop.",
+      "2": "Ren doesn't look back. \"Keep walking. Nice and easy.\""
+    },
+    "y2Stumble": {
+      "1": "A root. It catches your foot, and you fall to your knees.",
+      "2": "Behind you, the steps come closer. Two eyes send back the light of your lantern."
+    },
+    "y2StumbleAsk": {
+      "1": "My grandmother used to say: if he sees you fall, make it look like you meant to."
+    },
+    "y2StumbleSit": {
+      "1": "You sit down by the path. \"What a climb. I'll rest a while.\""
+    },
+    "y2StumbleRun": {
+      "1": "You leap to your feet and run."
+    },
+    "y2WolfSits": {
+      "1": "The wolf sits down too. He waits until you are done.",
+      "2": "When you get up, there is nothing but the night behind you."
+    },
+    "y2WolfLeaps": {
+      "1": "In one bound, he has cleared you both. He looks at you from higher up.",
+      "2": "He isn't blocking the path. He is waiting for you."
+    },
+    "y2TrunkGone": {
+      "1": "The cedar no longer lies across the path. Something has pushed it into the ditch like a twig."
+    },
+    "y2Arrived": {
+      "1": "Fallen roofs, under the moon. Nobody ever told you about a village here.",
+      "2": "In the middle house, there they all are, huddled together. They are asleep.",
+      "3": "Ren's shiki sways and falls asleep on its feet. Yours turns its head this way and that, as if looking for a sound that has stopped."
+    },
+    "y2WolfRises": {
+      "1": "The wolf steps between them and you.",
+      "2": "He doesn't bare his teeth. He won't move, either."
+    },
+    "y2RenWolf": {
+      "1": "The school is on its way up, with seals. By dawn, it will be here.",
+      "2": "I woke mine up. It fights with you. Just for tonight."
+    },
+    "y2HearthCold": {
+      "1": "A square hearth, long cold. They lay down around it as if it still burned."
+    },
+    "y2OkuroMeet": {
+      "1": "Okuro, the wolf who sees travellers home. His rank is above yours: no one here could capture him.",
+      "2": "Down below, lanterns. The school is looking for them, with seals, and dawn is coming.",
+      "3": "Trust him, or send him back into the mountain. Do you step forward?"
+    },
+    "y2OkuroDeclined": {
+      "1": "The wolf doesn't move. Behind him, someone sighs in their sleep."
+    },
+    "y2OkuroLost": {
+      "1": "Your shiki step back, out of breath. The wolf doesn't follow. He goes back to his place.",
+      "2": "You can try again whenever you like."
+    },
+    "y2OkuroSoothed": {
+      "1": "Okuro looks at you for a long time. Then he steps aside, and sits down by the dead fire.",
+      "2": "Not between them and you. Beside you."
+    },
+    "y2OkuroRepelled": {
+      "1": "The seal snaps shut. Okuro takes a step back, then another, and the mountain takes him in.",
+      "2": "Around the hearth, one by one, they open their eyes."
+    },
+    "y2SettleSoothed": {
+      "1": "Ren lights the hearth again. No one wakes up.",
+      "2": "Down below, the school's lanterns hesitate. Then they stop."
+    },
+    "y2SettleRepelled": {
+      "1": "Ofuda bar the trails. They went back down in file, through the night, without a scratch.",
+      "2": "Ren has lit the hearth again, to warm his hands. All around it, only the places where they slept are left."
+    },
+    "y2OkuroRests": {
+      "1": "His ears twitch on their own. It looks like he is counting breaths."
+    },
+    "y2RenWatchSoothed": {
+      "1": "Mine is there. The second one, by the wall.",
+      "2": "I'm not waking it up. I'm just watching it sleep."
+    },
+    "y2RenWatchRepelled": {
+      "1": "Mine was second in the file. It didn't look back.",
+      "2": "It will be in the garden tomorrow. That's what I wanted."
+    },
+    "y2FireSoothed": {
+      "1": "You keep watch with him. Nobody says much. The sky turns pale."
+    },
+    "y2FireRepelled": {
+      "1": "You stay until the fire burns low. Then you head down too."
+    },
+    "y2StoneCut": {
+      "1": "An engraved stone, by the hearth. Six dots in a ring. One of them has been hammered out.",
+      "2": "Below, lines that time has worn away."
+    },
+    "y2StoneInk": {
+      "1": "Ink rises out of the stone, line after line.",
+      "2": "\"We came as three, and each had their own.\"",
+      "3": "\"The fox, the river and the bamboo shared our rice and our roof.\"",
+      "4": "\"That first winter, there were six of us around the fire.\""
+    },
+    "y2RenFigures": {
+      "1": "Three little statues, out there. A fox, a kappa, a bamboo spirit. They are all looking at the same place.",
+      "2": "The academy's hill. But the stone is older: the school didn't exist yet.",
+      "3": "So what are they looking at?"
+    },
+    "y2Figures": {
+      "1": "A fox, a kappa, a bamboo spirit. Moss has nearly covered them.",
+      "2": "They are all looking east, over the trees."
+    },
+    "y2BackSoothed": {
+      "1": "In the early morning, something moves at the far end of the road.",
+      "2": "No one is leading them. No one is driving them. They are coming home."
+    },
+    "y2BackRepelled": {
+      "1": "They came back down in the night, one behind the other, without a sound.",
+      "2": "Tomo counts. He counts again. They are all there."
+    },
+    "y2Council": {
+      "1": "The council has decided: an autumn whim. The matter is closed.",
+      "2": "Go and wash your face, {{player}}. You have soot up to your ears."
+    },
+    "y2MioAgainSoothed": {
+      "1": "He came back! All on his own. He smells of smoke and mountains.",
+      "2": "Tomo says he will leave again at the next full moon. So I'll sew him a bigger sleeve."
+    },
+    "y2MioAgainRepelled": {
+      "1": "He's home! I found him in front of the door, sitting up straight.",
+      "2": "Tomo says he won't leave again. He doesn't sleep any more than before. But he's here."
+    },
+    "y2MioWouldYou": {
+      "1": "Say. If you had to do it again, up there... would you do the same?"
+    },
+    "y2MioWouldYou1": {
+      "1": "I think I would too. Well, I don't know. Mostly, I'd have been scared."
+    },
+    "y2MioWouldYou2": {
+      "1": "It makes me feel better that you don't know either."
+    },
+    "y2MioSettled": {
+      "1": "He's asleep. For real, this time. Talk softly."
+    },
+    "y2MioSettledBound": {
+      "1": "He's here. Three steps behind. I look back a lot, just to check."
+    },
+    "y2MioHayuteBack": {
+      "1": "He has ash on his muzzle."
+    },
+    "y2RenAgainSoothed": {
+      "1": "Two are missing. Tomo crossed out their names, then rubbed it off.",
+      "2": "Mine came home. I'm leaving its place open. If it goes, it goes. If it comes back, it comes back.",
+      "3": "You put your hand on a wolf. I'm just saying."
+    },
+    "y2RenAgainRepelled": {
+      "1": "Mine is back. I check the gate every evening now.",
+      "2": "I sleep better. I don't know if it does.",
+      "3": "You sent a wolf back into his mountain. I'm just saying."
+    },
+    "y2RenAsks": {
+      "1": "Three who came, each with their own. And only one on the screen.",
+      "2": "Can anyone in this school count?"
+    },
+    "y2YukiCopies": {
+      "1": "Tell me what the stone says again, word for word. \"We came as three.\"",
+      "2": "Three. There were three of them. Why erase two?",
+      "3": "I'm copying it. Twice. And I'm not keeping the copies in the same place."
+    },
+    "y2YukiSearches": {
+      "1": "Not one scroll mentions a village on the hill. Not one.",
+      "2": "It's the first time a gap in a library has kept me awake."
+    },
+    "y2KikuStone": {
+      "1": "An engraved stone? There are plenty of those in the hills.",
+      "2": "Have you gone over your lesson on Spirits? No? Then start there."
+    },
+    "y2SenseiClosedSoothed": {
+      "1": "All's well that ends well, or nearly. Two students lost theirs.",
+      "2": "A bound creature never needs to be looked for. Keep it in mind from now on."
+    },
+    "y2SenseiClosedRepelled": {
+      "1": "Not one is missing. The council is relieved, and so am I.",
+      "2": "You see: a bound creature never needs to be looked for."
+    },
+    "y2TomoSoothed": {
+      "1": "Two are missing. But look at the others: they've slept. You can tell by the fur.",
+      "2": "Next full moon, I'll leave the gate open. The council will shout. Who are you taking, and who stays?"
+    },
+    "y2TomoRepelled": {
+      "1": "All there. Not a scratch. I should be dancing.",
+      "2": "They don't sleep any better. They have only stopped getting up. Who are you taking, and who stays?"
+    },
+    "y2NaoSoup": {
+      "1": "You smell of wood smoke. And you didn't even bring back chestnuts?",
+      "2": "Tell us. Everything. Mio promised not to interrupt more than ten times."
+    },
+    "y2SoraQuiet": {
+      "1": "It went quiet at dawn. The door. All at once.",
+      "2": "Nobody goes quiet all at once for no reason."
+    },
+    "y2UmeBack": {
+      "1": "They ate this morning. Sitting down! I nearly cried into the soup."
+    },
+    "y2KikuExam": {
+      "1": "You took my class, you have the three creatures of the rice fields, and you're still standing. It's time for the exam."
+    },
+    "y2KikuExamAsk": {
+      "1": "Two parts. Mine first: a creature is hiding somewhere in the courtyard. Ready to look for it?"
+    },
+    "y2KikuExamGo": {
+      "1": "Your eyes won't help you. Cast Arawa here, then follow the ink."
+    },
+    "y2KikuExamLater": {
+      "1": "Then enjoy the sun. It won't move, it's very pleased with itself."
+    },
+    "y2KikuSeek": {
+      "1": "It started from here. Cast Arawa, move on, cast again. Patience is half the spell."
+    },
+    "y2KikuTrial": {
+      "1": "Well found. Over to Sensei Hoshi now. And remember Itawari: one heal at the right time is worth ten blows."
+    },
+    "y2ExamFound": {
+      "1": "Behind the rock, a round ear. Then a belly, tight as a drum. A Tsuzumo!"
+    },
+    "y2ExamRuns": {
+      "1": "It runs straight to Sensei Hoshi, and doesn't look cross at all."
+    },
+    "y2Hidden": {
+      "1": "It pats its belly. Boom. Boom. It's ready."
+    },
+    "y2SenseiAfterKiku": {
+      "1": "Go and see Professor Kiku first. I always go after her, it's safer."
+    },
+    "y2ExamReady": {
+      "1": "Kiku had you search. I'll have you capture. It's rank 2, and it had a good lunch.",
+      "2": "Tame it or bind it, that's up to you. Ready?"
+    },
+    "y2ExamDeclined": {
+      "1": "Take your time. It won't hide again, I promise."
+    },
+    "y2ExamFailed": {
+      "1": "Not quite. No harm done: catch your breath, look after your team, and come back."
+    },
+    "y2ExamKnockedOut": {
+      "1": "You knocked it out. There's no one left to capture.",
+      "2": "Go easier near the end, or switch creatures. And come back whenever you like."
+    },
+    "y2ExamPassed": {
+      "1": "There. Find, then capture: you can do both. I'll take it back, it has a nap to finish.",
+      "2": "You passed, {{player}}. All that's left is to wait for the snow."
+    },
+    "y2KikuCalls": {
+      "1": "{{player}}! There you are. Come closer, I don't bite. Neither does my creature."
+    },
+    "y2FirstSnow": {
+      "1": "It snowed all night. It is still snowing.",
+      "2": "The courtyard is white. Nothing makes a sound, not even the school."
+    },
+    "y2RenInvites": {
+      "1": "There you are. I'm going up to the shrine to greet my guardian. Coming?"
+    },
+    "y2RenInvites1": {
+      "1": "Good. Walk in my footprints, it's not as deep."
+    },
+    "y2RenInvites2": {
+      "1": "Yes, it's cold. That's snow for you. Come on."
+    },
+    "y2RenSnow": {
+      "1": "I have a question for him. I've been keeping it since the old hearth."
+    },
+    "y2RenGoesUp": {
+      "1": "All three of them are here. Give me a minute."
+    },
+    "y2RenFire": {
+      "1": "Hello. It's me.",
+      "2": "Were you there? Around the fire?"
+    },
+    "y2GuardianLooks": {
+      "1": "The guardian takes a long time to raise his head.",
+      "2": "He looks at Ren. Then he looks at you."
+    },
+    "y2GuardianBreath": {
+      "1": "He does not answer. His breath melts the snow in front of him, in three small rounds."
+    },
+    "y2RenNoAnswer": {
+      "1": "Three. Like on the stone.",
+      "2": "Or else he's cold, and I'm talking to a cloud of breath. Shall we go back down?"
+    },
+    "y2GuardianSleeps": {
+      "1": "The guardian sleeps, snow on his back. It melts a little where he breathes."
+    },
+    "y2MistSeen": {
+      "1": "The snow has stopped. The sky is clear from end to end.",
+      "2": "Except down there: a bank of mist lies on the woods. It was not there this morning."
+    },
+    "y2RenMist": {
+      "1": "Mist, under a sky like this? Come on, let's take a closer look."
+    },
+    "y2ShikiStops": {
+      "1": "Your shiki stops. You take one step; it does not follow.",
+      "2": "It does not growl, it does not shake. It looks at the mist, and will not go in."
+    },
+    "y2RenMistLast": {
+      "1": "Mine won't either. It just sat down.",
+      "2": "Let's go in. It'll be gone tomorrow."
+    },
+    "y2Drift": {
+      "1": "Snow blocks the way to the woods. Nobody has been through this morning."
+    },
+    "y2SenseiSnow": {
+      "1": "See, it came. Go for a walk, {{player}}: the year is over, enjoy it."
+    },
+    "y2TomoSnow": {
+      "1": "They don't know what to do with snow. Half of them dig, the other half eat it."
+    },
+    "y2MioSnow": {
+      "1": "I'm counting the snowflakes. I'm at three hundred and twelve. No. Three hundred... Oh, bother."
+    },
+    "y2NaoSnow": {
+      "1": "I know the snow around here. It looks lovely from under a blanket."
+    },
+    "y2PriestSnow": {
+      "1": "I sweep the steps. It falls again. I sweep. It is a good day."
+    },
+    "y3Mist": {
+      "1": "The mist is still there, since winter. Your shiki will not go on."
+    },
+    "y2RenDown": {
+      "1": "He looked at me. Don't tell anyone. Well, not right away."
+    },
+    "y2SenseiFirst": {
+      "1": "{{player}}! Summer did you good. Your shiki stands taller.",
+      "2": "This year, Professor Kiku gives the first lesson. Get some rest first."
+    },
+    "y2MioHayuteBound": {
+      "1": "It waits, three steps away. It no longer sniffs the wind."
     }
   },
   "ceremony": {
@@ -498,11 +1368,20 @@
     "galeDash": "Gale Dash",
     "rockShove": "Rock Shove",
     "nightCry": "Night Cry",
-    "blackCloud": "Black Cloud"
+    "blackCloud": "Black Cloud",
+    "muddyPlea": "Muddy Plea",
+    "oldPlough": "Old Plough",
+    "throatGleam": "Throat Gleam",
+    "sleepingMoon": "Sleeping Moon",
+    "farDrum": "Far-off Drum",
+    "gustInTime": "Gust in Time",
+    "stepBehind": "One Step Behind",
+    "hillShadow": "Hillside Shadow"
   },
   "spell": {
     "tame": "Tame",
-    "bind": "Bind"
+    "bind": "Bind",
+    "heal": "Heal"
   },
   "capture": {
     "casts": "You cast {{spell}}: {{incantation}}!",
@@ -576,10 +1455,16 @@
     },
     "climax": {
       "appears": "{{name}} looms under the full moon!",
-      "holds": "{{name}} staggers, but holds on. Only a spell will end this."
+      "holds": "{{name}} staggers, but holds on. Only a spell will end this.",
+      "ally": "{{name}} is awake. {{friend}}'s shiki fights by your side!"
     },
     "joinsTeam": "{{name}} joins your team.",
-    "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden."
+    "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden.",
+    "heal": {
+      "done": "{{name}} gets {{hp}} HP back.",
+      "spent": "Itawari can only be traced once a fight.",
+      "full": "{{name}} needs no healing."
+    }
   },
   "save": {
     "title": "Save: slot {{n}}",
@@ -615,7 +1500,9 @@
     "undoFailed": "Could not undo: try again.",
     "takeConfirm": "Take this game back here? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?",
-    "detail": "{{name}}: {{creatures}}"
+    "detail": "{{name}}: {{creatures}}",
+    "home": "Title screen",
+    "done": "Game saved"
   },
   "settings": {
     "title": "Settings",
@@ -653,7 +1540,9 @@
     "learnedTitle": "New spells",
     "learned": {
       "tame": "You can cast Tame: Nagomi.",
-      "bind": "You can cast Bind: Fuin."
+      "bind": "You can cast Bind: Fuin.",
+      "heal": "You can cast Heal, in a fight: Itawari.",
+      "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks."
     }
   },
   "exam": {
@@ -662,21 +1551,30 @@
     "notReady": "Not so fast. Before the exam, you still have to:",
     "missing": {
       "lesson": {
-        "captureYear1": "take my lesson on capture."
+        "captureYear1": "take my lesson on capture.",
+        "careYear2": "take Kiku's lesson, in the walled garden."
       },
       "species": {
         "hayute": "catch a Hayute.",
-        "iwabe": "catch an Iwabe."
+        "iwabe": "catch an Iwabe.",
+        "tadoro": "catch a Tadoro.",
+        "teruga": "catch a Teruga.",
+        "tsuzumo": "catch a Tsuzumo."
       },
       "climax": {
-        "year1": "deal with what still prowls the shrine at night."
+        "year1": "deal with what still prowls the shrine at night.",
+        "year2": "settle what is going on at the old hearth, up there."
       }
     },
     "party": "End-of-year party",
     "interlude": {
       "year1": {
         "end": "End of year 1",
-        "passing": "A year goes by..."
+        "passing": "Summer goes by..."
+      },
+      "year2": {
+        "end": "End of year 2",
+        "passing": "Winter goes by..."
       }
     },
     "recap": {
@@ -684,8 +1582,8 @@
       "shiki": "By your side: {{shiki}}",
       "tamed": "Creatures tamed: {{count}}",
       "bound": "Creatures bound: {{count}}",
-      "soothed": "Kuromoya, soothed",
-      "repelled": "Kuromoya, driven back"
+      "soothed": "{{name}}, soothed",
+      "repelled": "{{name}}, driven back"
     }
   },
   "climax": {
@@ -698,7 +1596,9 @@
     "Space": "Space",
     "Enter": "Enter",
     "Escape": "Esc",
-    "Tab": "Tab"
+    "Tab": "Tab",
+    "KeyR": "R",
+    "ShiftLeft": "Shift"
   },
   "types": {
     "title": "The two circles",
@@ -710,10 +1610,16 @@
     "talk": "Talk",
     "fight": "Fight",
     "walk": "Walk",
+    "run": "Run",
     "menu": "Menu",
     "look": "Look",
     "sleep": "Sleep",
-    "listen": "Listen"
+    "listen": "Listen",
+    "reveal": "Arawa: reveal tracks",
+    "spell": "Reveal",
+    "nothing": "Nothing",
+    "dawn": "Wait for dawn",
+    "skip": "Skip"
   },
   "story": {
     "place": {
@@ -722,7 +1628,17 @@
       "shrine": "Shrine",
       "door": "Sealed door",
       "bed": "Dormitory",
-      "port": "Port of Tsukikage"
+      "port": "Port of Tsukikage",
+      "school": "Academy",
+      "screen": "Painted screen",
+      "fieldGate": "The west gate",
+      "garden": "The walled garden",
+      "fields": "The rice fields",
+      "oldPath": "The old path",
+      "hearth": "The old hearth",
+      "forest": "Woods",
+      "hall": "Great hall",
+      "classroom": "Classroom"
     },
     "skip": {
       "night": "That night...",
@@ -730,7 +1646,13 @@
       "dawn": "In the morning",
       "month": "A month goes by",
       "secondMoon": "The moon is full, once more",
-      "evening": "The evening of the party"
+      "evening": "The evening of the party",
+      "week": "A week goes by",
+      "harvestMoon": "The harvest moon",
+      "nextNight": "The next night",
+      "threeDays": "Three days later",
+      "weeks": "A few weeks later",
+      "firstSnow": "The first snow"
     }
   },
   "objective": {
@@ -747,7 +1669,41 @@
     "exam": "Take Sensei Hoshi's exam.",
     "arrival": "Walk off the pier.",
     "party": "Find Ren, Yuki and Nao at the party ({{found}}/{{total}}).",
-    "call": "Follow your shiki to the sealed door, in the great hall."
+    "call": "Follow your shiki to the sealed door, in the great hall.",
+    "y2Quay": "Leave the pier.",
+    "y2Escort": "Take Mio to the lanterns, north of the port.",
+    "y2Reunion": "Find Nao, Yuki and Tomo at school ({{found}}/{{total}}).",
+    "y2FirstNight": "Go to sleep in the dormitory.",
+    "y2Lesson": "Go to Kiku's lesson, in the walled garden.",
+    "y2Reveal": "Cast Arawa in the walled garden.",
+    "y2Catch": "Capture a creature of the rice fields, to the west.",
+    "y2Advice": "Join Mio in the rice fields.",
+    "y2Eve": "Get some rest: the moon feast is near.",
+    "y2Feast": "Enjoy the feast of the moon.",
+    "y2Departure": "What is happening in the garden?",
+    "y2Morning": "See Tomo, at the garden's gate.",
+    "y2Dusk": "Rest until nightfall.",
+    "y2Vigil": "Cast Reveal before the garden's gate.",
+    "y2Track": "Follow the prints, to the fields.",
+    "y2Pact": "See your friends, then rest: tonight, you search with Ren.",
+    "y2ClueGate": "Reveal the prints by the garden gate ({{found}}/{{total}}).",
+    "y2ClueFields": "Reveal the prints in the fields, to the west ({{found}}/{{total}}).",
+    "y2CluePath": "Reveal the prints on the old path, west of the fields ({{found}}/{{total}}).",
+    "y2Report": "Go back to the dormitory with Ren.",
+    "y2Moon": "Rest until the full moon.",
+    "y2March": "Follow the file: the rice fields, the old path, all the way up.",
+    "y2Wolf": "Walk up to the wolf.",
+    "y2Watch": "Wait for dawn by the fire.",
+    "y2Stone": "Cast Arawa near the engraved stone.",
+    "y2Return": "Find Mio, Ren and Yuki ({{found}}/{{total}}).",
+    "y2Species": "Before the exam, still to capture: {{names}}.",
+    "y2Exam": "Take the exam: see Kiku, in the courtyard.",
+    "y2Seek": "Find the hidden creature with Arawa.",
+    "y2Trial": "Take Sensei Hoshi's part of the exam.",
+    "y2Snow": "Meet Ren in the courtyard.",
+    "y2Guardian": "Go up to the shrine with Ren.",
+    "y2Mist": "Go and look at the mist, at the edge of the woods.",
+    "y3Soon": "Year 3 is coming soon."
   },
   "team": {
     "title": "The walled garden",
@@ -794,6 +1750,66 @@
       "sea": "Sea blue",
       "moss": "Moss green",
       "gold": "Moon gold"
+    }
+  },
+  "answer": {
+    "y2MioLost": {
+      "1": "All the time. You grow to like it.",
+      "2": "Follow the lanterns, you'll be fine.",
+      "3": "Stay with me."
+    },
+    "y2MioGuardians": {
+      "1": "Yes. Then they bow their heads.",
+      "2": "Less than Ren in the morning.",
+      "3": "They listen, that's all."
+    },
+    "y2MioLeave": {
+      "1": "The boat comes back in spring.",
+      "2": "Nobody ever wanted to.",
+      "3": "Ask me tomorrow."
+    },
+    "y2Lesson": {
+      "1": "Trace Itawari, slowly.",
+      "2": "What if she does not want it?"
+    },
+    "y2MioAsks": {
+      "1": "Nagomi. Let it come, take your time.",
+      "2": "Fuin. One clean stroke, no wavering."
+    },
+    "y2MioStays": {
+      "1": "I will go and look for it.",
+      "2": "Then stay, but keep warm."
+    },
+    "y2AskGate": {
+      "1": "A thief called them.",
+      "2": "A beast scared them.",
+      "3": "They leave by themselves."
+    },
+    "y2AskFields": {
+      "1": "A thief called them.",
+      "2": "A beast scared them.",
+      "3": "They leave by themselves."
+    },
+    "y2AskPath": {
+      "1": "A thief called them.",
+      "2": "A beast scared them.",
+      "3": "They leave by themselves."
+    },
+    "y2StumbleAsk": {
+      "1": "Sit down, as if to rest.",
+      "2": "Run."
+    },
+    "y2MioWouldYou": {
+      "1": "Yes, I'd do the same.",
+      "2": "I don't know."
+    },
+    "y2KikuExamAsk": {
+      "1": "Yes.",
+      "2": "Not now."
+    },
+    "y2RenInvites": {
+      "1": "I'm right behind you.",
+      "2": "It's cold..."
     }
   }
 }

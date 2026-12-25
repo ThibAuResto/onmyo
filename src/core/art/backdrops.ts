@@ -4,12 +4,14 @@
  */
 import { ARENA_ART, type ArenaId } from '../../../data/combat/arenas';
 import { ART_PALETTE as P } from '../../../data/palette';
+import type { Season } from '../../../data/seasons';
 import { TITLE_ART } from '../../../data/ui/titleArt';
 import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './pixels';
 import { classrooms, dormitory, greatHall, type Drawn } from './scenery/buildings';
+import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
 import { grass, water } from './scenery/ground';
-import { bamboo, bush, cedar, flowers, maple, reeds, sakura } from './scenery/plants';
+import { bamboo, bush, cedar, flowers, ginkgo, maple, reeds, sakura } from './scenery/plants';
 import {
   boat,
   BOAT_PANES,
@@ -182,8 +184,17 @@ function light(image: Bitmap, left: number, top: number, panes: Drawn['panes'], 
 }
 
 /** A row of cedars along the horizon, a gap in the middle if asked. */
-function woodline(image: Bitmap, foot: number, seed: number, gap: number, half: boolean): void {
-  const trees = [0, 1, 2, 3, 4].map((v) => (half ? far(cedar(v)) : cedar(v)));
+function woodline(
+  image: Bitmap,
+  foot: number,
+  seed: number,
+  gap: number,
+  half: boolean,
+  autumn = false,
+): void {
+  const wood = [0, 1, 2, 3, 4].map((v) => cedar(v));
+  if (autumn) wood.push(cedar(1, 'larch'), cedar(4, 'larch'));
+  const trees = half ? wood.map(far) : wood;
   const step = half ? 15 : 27;
   for (let i = 0; i * step < image.width + step * 2; i++) {
     const x = i * step + Math.round((hash(i, seed, 73) - 0.5) * step * 0.6) - step / 2;
@@ -205,7 +216,7 @@ function raked(x: number, d: number): Rgb {
 }
 
 /** Moss under the trees, needles on it, a path of bare earth worn down the middle. */
-function forestFloor(x: number, d: number): Rgb {
+function forestFloor(x: number, d: number, autumn: boolean): Rgb {
   const near = 0.35 + (d / 200) * 0.9;
   const u = (x - ARENA_ART.width / 2) / near + 1000;
   // Seen aslant, a patch is wider than it is deep.
@@ -218,9 +229,53 @@ function forestFloor(x: number, d: number): Rgb {
     if (fleck > 0.985) return c(P.earth[0]);
     return c(P.earth[grain > 0.6 ? 2 : grain > 0.38 || edge < 0.7 ? 1 : 0]);
   }
+  if (autumn) {
+    // Moss under a bed of leaves.
+    if (edge < 0.94) return c(P.tea[1]);
+    if (hash(x >> 1, d >> 1, 38) > 0.95) return c(P.ginkgo[hash(x, d, 39) > 0.5 ? 1 : 2]);
+    if (hash(x >> 1, d >> 1, 40) > 0.95) return c(P.autumn[hash(x, d, 39) > 0.5 ? 1 : 2]);
+    return c(grain > 0.6 ? P.straw[1] : grain > 0.36 ? P.straw[0] : P.tea[1]);
+  }
   if (edge < 0.94) return c(P.green[1]);
   if (fleck > 0.99) return c(P.meadow[2]);
   return c(grain > 0.6 ? P.meadow[1] : grain > 0.36 ? P.meadow[0] : P.green[1]);
+}
+
+/** The terraces: a bank of trodden earth down the middle, flooded fields and ripe rice either side. */
+function terraces(x: number, d: number, meadow: Rgb): Rgb {
+  const near = 0.35 + (d / 200) * 0.9;
+  const across = (x - ARENA_ART.width / 2) / near;
+  const deep = Math.log(1 + d / 34) * 100;
+  const path = Math.abs(across) / 150 + (noise(across + 900, deep * 2, 26, 81) - 0.5) * 0.12;
+  if (path < 0.86) {
+    const grain = noise(across + 900, deep * 3, 30, 82) * 0.6 + noise(x, d, 9, 83) * 0.4;
+    if (hash(x >> 1, d, 84) > 0.985) return c(P.earth[3]);
+    return c(P.earth[grain > 0.58 ? 3 : grain > 0.34 || path < 0.7 ? 2 : 1]);
+  }
+  if (path < 1.12) return meadow;
+  const side = across < 0 ? 0 : 1;
+  const row = Math.floor((deep + side * 26) / 62);
+  const along = (deep + side * 26) / 62 - row;
+  // Banks between the fields: a lip of grass, then wet mud.
+  if (along < 0.1) return meadow;
+  if (along < 0.15 || path < 1.16) return c(P.wood[1]);
+  // Where the two fighters stand, the field is dry.
+  const ripe = row % 3 === (side === 0 ? 1 : 0);
+  if (ripe) {
+    const ear = hash(Math.floor(across / 3), Math.floor(d / Math.max(2, near * 6)), 85);
+    if (ear > 0.72) return c(P.gold[0]);
+    if (ear > 0.45) return c(P.gold[1]);
+    return c(ear > 0.2 ? P.straw[2] : P.straw[0]);
+  }
+  const sky = noise(across * 0.4 + 900, deep * 3, 30, 86);
+  if (along < 0.22) return c(P.sea[0]);
+  if (
+    hash(Math.floor(across / 9), Math.floor(deep / 7), 87) > 0.8 &&
+    deep % 7 < 2 &&
+    Math.abs(across) % 9 < 2
+  )
+    return c(P.straw[1]);
+  return c(sky > 0.62 ? P.water[0] : sky > 0.38 ? P.sea[3] : P.sea[2]);
 }
 
 /** The academy's alley: slabs that narrow towards the great hall, grass either side. */
@@ -254,22 +309,43 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
     [444, 26],
   ],
   woods: [[438, 22]],
+  fields: [],
   shrine: [
     [236, 16],
     [404, 16],
   ],
 };
 
-type Place = 'academy' | 'woods' | 'shrine';
-const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean]>> = {
-  academy: ['academy', false],
-  academyNight: ['academy', true],
-  woods: ['woods', false],
-  woodsNight: ['woods', true],
-  shrine: ['shrine', true],
+/** Nobody fights in the snow. */
+type ArenaSeason = Exclude<Season, 'winter'>;
+
+type Place = 'academy' | 'woods' | 'fields' | 'shrine';
+const PLACES: Readonly<
+  Record<ArenaId, readonly [place: Place, dark: boolean, season: ArenaSeason]>
+> = {
+  academy: ['academy', false, 'spring'],
+  academyNight: ['academy', true, 'spring'],
+  academyAutumn: ['academy', false, 'autumn'],
+  academyAutumnNight: ['academy', true, 'autumn'],
+  woods: ['woods', false, 'spring'],
+  woodsNight: ['woods', true, 'spring'],
+  woodsAutumn: ['woods', false, 'autumn'],
+  woodsAutumnNight: ['woods', true, 'autumn'],
+  fields: ['fields', false, 'autumn'],
+  fieldsNight: ['fields', true, 'autumn'],
+  shrine: ['shrine', true, 'spring'],
 };
 
-function standing(place: Place): Stands {
+/** The harvest lanterns of the fields: their middle and their foot. */
+const HARVEST = [
+  [226, 18],
+  [430, 24],
+] as const;
+
+function standing(place: Place, season: ArenaSeason): Stands {
+  const autumn = season === 'autumn';
+  const shrub = bush(autumn ? 'bronze' : 'plain');
+  const azalea = bush(autumn ? 'red' : 'azalea');
   if (place === 'shrine') {
     return [
       [320, torii(), 12],
@@ -277,23 +353,34 @@ function standing(place: Place): Stands {
       [634, sakura(false), 22],
     ];
   }
+  if (place === 'fields') {
+    return [
+      [92, far(fieldHut()), 8],
+      [150, scarecrow(), 40],
+      [500, scarecrow(), 26],
+      [20, maple(), 18],
+      [HARVEST[0][0], harvestLantern(), HARVEST[0][1]],
+      [HARVEST[1][0], harvestLantern(), HARVEST[1][1]],
+      [628, maple(), 26],
+    ];
+  }
   if (place === 'woods') {
     return [
       [30, bamboo(0), 14],
       [52, bamboo(1), 18],
       [8, bamboo(2), 20],
-      [226, bush('plain'), 12],
+      [226, shrub, 12],
       [206, ropedRock(), 20],
       [632, bamboo(1), 18],
-      [414, bush('plain'), 12],
+      [414, shrub, 12],
     ];
   }
   return [
     [84, maple(), 14],
-    [8, sakura(false), 22],
-    [634, sakura(false), 22],
-    [140, bush('azalea'), 18],
-    [500, bush('azalea'), 18],
+    [8, autumn ? ginkgo() : sakura(false), 22],
+    [634, sakura(false, season), 22],
+    [140, azalea, 18],
+    [500, azalea, 18],
   ];
 }
 
@@ -306,7 +393,8 @@ function schoolFront(land: Bitmap, horizon: number): void {
 }
 
 export function arenaArt(kind: ArenaId): Bitmap {
-  const [place, dark] = PLACES[kind];
+  const [place, dark, season] = PLACES[kind];
+  const autumn = season === 'autumn';
   const { width, height, horizon } = ARENA_ART;
   const image = createBitmap(width, height);
   fill(image, 0, horizon, (x, y) => {
@@ -336,7 +424,11 @@ export function arenaArt(kind: ArenaId): Bitmap {
     48,
     90,
     94,
-    dark ? ['#1f2a4c', '#26345a', '#1b2444'] : ['#5f9a7a', '#74ad84', '#5a9470'],
+    dark
+      ? ['#1f2a4c', '#26345a', '#1b2444']
+      : autumn
+        ? ['#b07a4a', '#c99a5c', '#a87848']
+        : ['#5f9a7a', '#74ad84', '#5a9470'],
   );
 
   // What is near on its own layer: night falls on it alone, the sky keeps its own.
@@ -350,9 +442,9 @@ export function arenaArt(kind: ArenaId): Bitmap {
       [32, 13],
       [16, 14],
     ] as const)
-      woodline(land, horizon - up, seed, 0, true);
+      woodline(land, horizon - up, seed, 0, true, autumn);
   }
-  woodline(land, horizon + 2, 1, 0, true);
+  woodline(land, horizon + 2, 1, 0, true, autumn);
   fill(land, horizon, height, (x, y) => {
     // The ground runs away from the eye: its grain widens as it comes near.
     const d = y - horizon;
@@ -360,17 +452,18 @@ export function arenaArt(kind: ArenaId): Bitmap {
     const u = Math.floor((x - width / 2) / near + 1000);
     const v = Math.floor(d / near ** 1.1 + 40);
     if (place === 'shrine') return raked(x, d);
-    return place === 'woods' ? forestFloor(x, d) : alley(x, d, grass(u, v));
+    if (place === 'fields') return terraces(x, d, grass(u, v, season));
+    return place === 'woods' ? forestFloor(x, d, autumn) : alley(x, d, grass(u, v, season));
   });
   if (place === 'academy') schoolFront(land, horizon);
   if (place === 'woods') {
-    woodline(land, horizon - 14, 5, 40, false);
-    woodline(land, horizon + 4, 4, 66, false);
+    woodline(land, horizon - 14, 5, 40, false, autumn);
+    woodline(land, horizon + 4, 4, 66, false, autumn);
   }
   if (place === 'shrine') woodline(land, horizon + 8, 3, 104, false);
-  for (const [x, art, foot] of standing(place)) stand(land, art, x, horizon + foot);
+  for (const [x, art, foot] of standing(place, season)) stand(land, art, x, horizon + foot);
   for (const [x, foot] of LANTERNS[place]) stand(land, stoneLantern(), x, horizon + foot);
-  if (place !== 'shrine') growth(land, place);
+  if (place === 'academy' || place === 'woods') growth(land, place, autumn);
   if (dark) nightfall(land, 0, height);
   stamp(image, land, 0, 0);
   if (dark) nightLights(image, place);
@@ -378,10 +471,11 @@ export function arenaArt(kind: ArenaId): Bitmap {
 }
 
 /** Flowers and tufts scattered over the ground, off the path. */
-function growth(land: Bitmap, place: 'academy' | 'woods'): void {
+function growth(land: Bitmap, place: 'academy' | 'woods', autumn: boolean): void {
   const { width, horizon } = ARENA_ART;
-  const kinds =
-    place === 'woods'
+  const kinds = autumn
+    ? (['bronzeFern', place === 'woods' ? 'bronzeFern' : 'mum', 'spiderlily'] as const)
+    : place === 'woods'
       ? (['fern', 'fern', 'spiderlily'] as const)
       : (['daisy', 'bellflower', 'fern'] as const);
   for (let i = 0; i < 34; i++) {
@@ -390,7 +484,8 @@ function growth(land: Bitmap, place: 'academy' | 'woods'): void {
     // The path widens as it comes near: nothing grows on it.
     const path = place === 'woods' ? 40 + d * 0.5 : 142 * (0.35 + (d / 200) * 0.9);
     if (Math.abs(x - width / 2) < path + 14) continue;
-    const art = i % 4 === 0 ? reeds(i) : flowers(kinds[i % 3] ?? 'fern');
+    const art =
+      i % 4 === 0 ? reeds(i, autumn ? 'susuki' : 'grass') : flowers(kinds[i % 3] ?? 'fern');
     stand(land, art, x, horizon + d);
   }
 }
@@ -407,6 +502,28 @@ function nightLights(image: Bitmap, place: Place): void {
   for (const [x, foot] of LANTERNS[place]) {
     glow(image, x, horizon + foot - 24, 62, 0.55);
     light(image, Math.round(x - w / 2), horizon + foot - h, STONE_LANTERN_PANES);
+  }
+  if (place === 'fields') {
+    const { width: lw, height: lh } = harvestLantern();
+    for (const [x, foot] of HARVEST) {
+      glow(image, x, horizon + foot - 36, 66, 0.55);
+      light(image, Math.round(x - lw / 2), horizon + foot - lh, HARVEST_LANTERN_PANES);
+    }
+    // The same moon in every field.
+    for (const [x, d, r] of [
+      [548, 30, 7],
+      [60, 16, 6],
+      [604, 96, 15],
+      [72, 142, 18],
+    ] as const) {
+      for (let y = -r; y <= r; y++) {
+        const half = Math.sqrt(Math.max(0, 1 - (y / r) ** 2)) * r * 1.5;
+        if ((y + r) % 5 === 3) continue;
+        const pull = Math.round((hash(y, r, 88) - 0.5) * r * 0.5);
+        for (let i = -Math.floor(half); i <= half; i++)
+          blend(image, x + i + pull, horizon + d + Math.round(y * 0.7), c(P.gold[0]), 0.8);
+      }
+    }
   }
   if (place === 'shrine') return;
   for (let i = 0; i < 24; i++) {

@@ -6,6 +6,8 @@
   "left": ["ArrowLeft", "KeyA"],
   "right": ["ArrowRight", "KeyD"],
   "menu": ["Tab", "KeyM"],
+  "run": ["ShiftLeft"],
+  "reveal": ["KeyR"],
   "debugTime": ["KeyT"],
   "debugFps": ["KeyF"]
 }

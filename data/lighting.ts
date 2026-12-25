@@ -1,3 +1,5 @@
+import type { Direction } from '../src/core/movement/Walker';
+import type { SheetKey } from './characters';
 import type { DayKeyframe } from '../src/core/lighting/dayCycle';
 import type { LanternLook } from '../src/core/lighting/lanterns';
 
@@ -35,3 +37,46 @@ export const WINDOW_HALO = 0.35;
 
 /** Debug: speeds the `debugTime` action steps through (×60: a day in 20 s). */
 export const DEBUG_TIME_SPEEDS: readonly number[] = [1, 60, 600];
+
+/** How a creature shines: from its brightest to a share of it and back, over that long. */
+export const SHINE = { everyMs: 4200, least: 0.45 } as const;
+
+/** The moon in the flooded fields: how strong it lies at night, and how often the water moves it. */
+export const FIELD_MOON = {
+  frames: ['fieldMoon0', 'fieldMoon1'],
+  alpha: 0.85,
+  rippleMs: 700,
+} as const;
+
+/**
+ * Eyes that send the lanterns' light back (docs/bestiary.md): where they are in
+ * a frame, by sheet and by the way it faces, in px. They shine by themselves.
+ */
+export const EYES = {
+  color: 0xf6d77a,
+  size: 2,
+  sheets: {
+    okuro: {
+      down: [
+        [25, 23],
+        [37, 23],
+      ],
+      up: [],
+      left: [[11, 23]],
+      right: [[51, 23]],
+    },
+    okuroSit: {
+      down: [
+        [25, 23],
+        [37, 23],
+      ],
+      up: [],
+      left: [[16, 22]],
+      right: [[46, 22]],
+    },
+  },
+} as const satisfies {
+  color: number;
+  size: number;
+  sheets: Partial<Record<SheetKey, Record<Direction, readonly (readonly [number, number])[]>>>;
+};

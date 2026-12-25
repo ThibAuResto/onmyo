@@ -1,11 +1,14 @@
 import classroomUrl from './classroom.tmj?url';
+import fieldsUrl from './fields.tmj?url';
+import hearthUrl from './hearth.tmj?url';
 import hallUrl from './hall.tmj?url';
 import houseUrl from './house.tmj?url';
+import oldPathUrl from './oldPath.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
-import summerUrl from './summer.tmj?url';
 import woodsUrl from './woods.tmj?url';
+import type { TrackId } from '../music/tracks';
 
 /** A zone of the world: what happens where is in its Tiled map; what it looks like, in plans.ts. */
 export interface ZoneDef {
@@ -20,6 +23,8 @@ export interface ZoneDef {
   readonly spawns: readonly string[];
   /** Outdoors, an hour the zone keeps whatever the clock says (the ceremony's night). */
   readonly fixedHour?: number;
+  /** Its track by day, if not the school's. */
+  readonly music?: TrackId;
 }
 
 export const ZONES = {
@@ -35,13 +40,36 @@ export const ZONES = {
       'classroom-door',
       'shrine-path',
       'woods-gate',
+      'fields-path',
     ],
   },
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
   woods: {
     map: woodsUrl,
     outdoors: true,
+    music: 'woods',
     spawns: ['academy'],
+  },
+  /** The rice fields west of the academy, from year 2 on: wild creatures of rank 2 (docs/year-2.md). */
+  fields: {
+    map: fieldsUrl,
+    outdoors: true,
+    music: 'fields',
+    spawns: ['academy', 'old-path'],
+  },
+  /** The old path into the hills, past the fields: shut but for the nights of year 2 (docs/year-2.md). */
+  oldPath: {
+    map: oldPathUrl,
+    outdoors: true,
+    music: 'woods',
+    spawns: ['fields', 'hearth'],
+  },
+  /** The old hearth, at the top of it: a hamlet in ruins. */
+  hearth: {
+    map: hearthUrl,
+    outdoors: true,
+    music: 'woods',
+    spawns: ['path', 'wolf'],
   },
   /** The port, south of the island: a new game lands there, at dusk (docs/story.md, #220). */
   port: {
@@ -74,15 +102,6 @@ export const ZONES = {
     map: classroomUrl,
     outdoors: false,
     spawns: ['entrance'],
-  },
-  /**
-   * Provisional start of year 2, after year 1's exam (docs/story.md, #118): a
-   * closed room, no way out, so year 1 can ship on its own.
-   */
-  summer: {
-    map: summerUrl,
-    outdoors: false,
-    spawns: ['arrival'],
   },
 } as const satisfies Record<string, ZoneDef>;
 

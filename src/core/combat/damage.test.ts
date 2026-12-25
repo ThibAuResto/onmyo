@@ -11,6 +11,7 @@ const RULES: CombatRules = {
   parryGesture: { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 },
   holdBarSpan: 1.3,
   disobey: 0.3,
+  heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
 };
 
 const CHART = { fire: ['forest'], forest: ['water'], water: ['fire'] };

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TITLE_FILE } from '../../data/ui/titleArt';
 import { SHEETS, sheetSize, type SheetKey } from '../../data/characters';
+import { PERSON_CYCLES } from '../../data/gait';
 import {
   DEFAULT_AVATAR,
   LOOKS,
@@ -59,7 +60,7 @@ type Entry = 'continue' | 'begin' | 'settings';
 /** The most boxes shown at once: the entries, or the 3 slots. */
 const BOXES = 3;
 /** The steps of a walk on the spot, by row of the sheet, facing us. */
-const STEPS = [0, 1, 2, 3] as const;
+const STEPS = PERSON_CYCLES.walk.rows;
 const SHEET_COLUMNS = 4;
 
 const TITLE_ART_KEY = 'title-art';

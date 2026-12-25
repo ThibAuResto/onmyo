@@ -19,8 +19,6 @@ export interface Drawn {
   readonly image: Bitmap;
   /** Lit windows. */
   readonly panes: readonly Pane[];
-  /** What shines by itself besides them, such as a fire: same size as the image. */
-  readonly fire?: Bitmap;
 }
 
 const SLATE = ramp(P.ink, P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3]);
@@ -33,6 +31,10 @@ const SHINGLE = ramp(
   P.vermilion[1],
   P.vermilion[2],
 );
+
+/** Any roof under the first snow: only the hollows between its tiles still show. */
+const SNOWY = ramp(P.indigo[1], P.snow[0], P.snow[1], P.snow[2], P.snow[3]);
+const cover = (colors: Ramp, snow: boolean): Ramp => (snow ? SNOWY : colors);
 
 const tone = (colors: Ramp, i: number): Rgb =>
   colors[Math.max(0, Math.min(colors.length - 1, i))] ?? INK;
@@ -339,7 +341,7 @@ function finish(f: Figure, panes: readonly Pane[]): Drawn {
 }
 
 /** The great hall: wide roofs of slate, one over the other, the moon in gold at the top. */
-export function greatHall(): Drawn {
+export function greatHall(snow = false): Drawn {
   const W = 288;
   const H = 224;
   const f = new Figure(W, H, INK);
@@ -356,14 +358,32 @@ export function greatHall(): Drawn {
   veranda(f, 34, W - 34, 200, [door - 8, door + 40], true);
   wall(f, 68, 46, W - 68, 84, [70, 100, 128, 160, 188, 218]);
   for (const x of [77, 105, 134, 165, 193]) shoji(f, x, 58, x === 134 ? 20 : 18, 16, panes);
-  roof(f, { cx, top: 76, eaves: 130, ridge: 72, half: 138, curl: 20, colors: SLATE, lower: true });
-  roof(f, { cx, top: 14, eaves: 52, ridge: 48, half: 108, curl: 16, colors: SLATE, gable: 30 });
+  roof(f, {
+    cx,
+    top: 76,
+    eaves: 130,
+    ridge: 72,
+    half: 138,
+    curl: 20,
+    colors: cover(SLATE, snow),
+    lower: true,
+  });
+  roof(f, {
+    cx,
+    top: 14,
+    eaves: 52,
+    ridge: 48,
+    half: 108,
+    curl: 16,
+    colors: cover(SLATE, snow),
+    gable: 30,
+  });
   lanterns(f, 130, [60, 112, 176, 228], panes);
   return finish(f, panes);
 }
 
 /** The dormitory: wide, low and warm, under a thick roof of thatch. */
-export function dormitory(): Drawn {
+export function dormitory(snow = false): Drawn {
   const W = 256;
   const H = 192;
   const f = new Figure(W, H, INK);
@@ -378,7 +398,16 @@ export function dormitory(): Drawn {
   shoji(f, 199, 128, 24, 32, panes);
   doorway(f, door, 124, 176, VERMILION);
   veranda(f, 20, W - 20, 171, [door - 8, door + 40], false);
-  roof(f, { cx, top: 24, eaves: 112, ridge: 62, half: 122, curl: 6, colors: THATCH, thatch: true });
+  roof(f, {
+    cx,
+    top: 24,
+    eaves: 112,
+    ridge: 62,
+    half: 122,
+    curl: 6,
+    colors: cover(THATCH, snow),
+    thatch: true,
+  });
   // Smoke louvre, and crossed beams on the ridge.
   for (let x = cx - 48; x <= cx + 48; x += 24)
     f.part(TIMBER, [limb([x - 5, 12], 2, [x + 5, 30], 2), limb([x + 5, 12], 2, [x - 5, 30], 2)], {
@@ -387,7 +416,7 @@ export function dormitory(): Drawn {
     });
   // A dormer with a round window.
   f.part(
-    THATCH.slice(0, 4),
+    cover(THATCH, snow).slice(0, 4),
     [poly([cx - 32, 84], [cx - 20, 62], [cx, 54], [cx + 20, 62], [cx + 32, 84])],
     { light: 2, shade: 3 },
   );
@@ -415,7 +444,7 @@ export function dormitory(): Drawn {
 }
 
 /** The classrooms: green copper roofs and tall windows; the star of the five natures over the door. */
-export function classrooms(): Drawn {
+export function classrooms(snow = false): Drawn {
   const W = 256;
   const H = 208;
   const f = new Figure(W, H, INK);
@@ -431,8 +460,26 @@ export function classrooms(): Drawn {
   doorway(f, door, 140, 192, ramp(P.plum[0], P.plum[1], P.plum[2], P.plum[3]));
   wall(f, 64, 62, W - 64, 88, [66, 96, 160, 190]);
   for (const x of [73, 103, 135, 167]) shoji(f, x, 68, 18, 15, panes);
-  roof(f, { cx, top: 82, eaves: 122, ridge: 54, half: 122, curl: 16, colors: COPPER, lower: true });
-  roof(f, { cx, top: 18, eaves: 60, ridge: 34, half: 84, curl: 13, colors: COPPER, gable: 27 });
+  roof(f, {
+    cx,
+    top: 82,
+    eaves: 122,
+    ridge: 54,
+    half: 122,
+    curl: 16,
+    colors: cover(COPPER, snow),
+    lower: true,
+  });
+  roof(f, {
+    cx,
+    top: 18,
+    eaves: 60,
+    ridge: 34,
+    half: 84,
+    curl: 13,
+    colors: cover(COPPER, snow),
+    gable: 27,
+  });
   lanterns(f, 122, [cx - 26, cx + 26], panes, PAPER);
   // Charms of paper along the beam.
   for (const x of [48, 82, 172, 206]) {
@@ -447,7 +494,7 @@ export function classrooms(): Drawn {
 }
 
 /** The shrine's hall, at the end of the path: a steep vermilion roof, a great rope across the front. */
-export function shrineHall(): Drawn {
+export function shrineHall(snow = false): Drawn {
   const W = 256;
   const H = 176;
   const f = new Figure(W, H, INK);
@@ -474,7 +521,16 @@ export function shrineHall(): Drawn {
     poly([127.4, 126], [128.8, 126], [128.8, 139], [127.4, 139]),
   );
   veranda(f, 28, W - 28, 154, [98, 158], true);
-  roof(f, { cx, top: 26, eaves: 98, ridge: 44, half: 122, curl: 24, colors: SHINGLE, gable: 38 });
+  roof(f, {
+    cx,
+    top: 26,
+    eaves: 98,
+    ridge: 44,
+    half: 122,
+    curl: 24,
+    colors: cover(SHINGLE, snow),
+    gable: 38,
+  });
   const straw = ramp(P.lines.gold, P.gold[2], P.wood[3], P.gold[0]);
   f.part(straw, [limb([76, 99], 3, [cx, 107], 6), limb([cx, 107], 6, [180, 99], 3)], {
     light: 1,

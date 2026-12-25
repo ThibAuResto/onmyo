@@ -45,13 +45,14 @@ const DAMAGED = cssColor(WASHI_COLORS.damaged);
 /**
  * The actions that ask first: a first confirm asks, a second one acts.
  * `leave` is another slot picked from a locked one: this game was never saved
- * (#63). `take` is the slot played, taken back from another tab (#162).
+ * (#63). `quit` is the title screen, this game not saved (#341). `take` is the slot played, taken back from another tab (#162).
  */
-type Risky = 'import' | 'leave' | 'take';
+type Risky = 'import' | 'leave' | 'quit' | 'take';
 /** Each one's question: the message line marks it with a diamond. */
 const QUESTIONS: Readonly<Record<Risky, string>> = {
   import: 'save.importConfirm',
   leave: 'save.leaveConfirm',
+  quit: 'save.leaveConfirm',
   take: 'save.takeConfirm',
 };
 const QUESTION_KEYS: readonly string[] = Object.values(QUESTIONS);
@@ -87,7 +88,7 @@ interface SlotTexts {
 /**
  * The save panel, opened from the world with `menu` (GAME_DESIGN.md §10.5):
  * pick one of the 3 slots, open the settings (#40), export the game to a file,
- * import one, or delete a slot, with a few seconds to undo it (#246).
+ * import one, delete a slot, with a few seconds to undo it (#246), or go back to the title (#341).
  * Picking another slot, importing or deleting the game played reloads the page on that game.
  * Drawn as a sheet of washi centred on the world (§9.1, « Sauvegarde »).
  */
@@ -305,6 +306,10 @@ export class SaveMenuScene extends Phaser.Scene {
           this.cursor = { column: 0, row: SLOTS.indexOf(this.target) };
           this.disarm();
         }
+        return;
+      case 'home':
+        if (this.armed === 'quit') this.reload();
+        else this.run(() => this.quit());
     }
   }
 
@@ -348,6 +353,22 @@ export class SaveMenuScene extends Phaser.Scene {
       })
       // Input stays off once the page is reloading: nothing may act in between.
       .finally(() => (this.busy = this.leaving));
+  }
+
+  /** Saves the game, then opens the title: the page starts again on it. Not saved, it asks first. */
+  private async quit(): Promise<void> {
+    // Just deleted: there is nothing to save.
+    if (this.erased?.slot === this.auto.saves.slot) {
+      this.reload();
+      return;
+    }
+    await this.auto.save();
+    const { locked } = this.auto.saves;
+    const warning = this.auto.warning();
+    // On a slot it cannot read, the page would start a new game, not the title: say why nothing is saved.
+    if (warning === null) this.reload();
+    else if (locked === 'damaged' || locked === 'newer') this.show(warning);
+    else this.ask('quit');
   }
 
   /** Saves the current game, then plays the other slot from a fresh page. */

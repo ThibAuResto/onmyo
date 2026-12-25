@@ -7,3 +7,4 @@ bun.lock
 .claude
 .github
 data/maps/scenery.json
+scripts/vendor

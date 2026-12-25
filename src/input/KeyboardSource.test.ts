@@ -11,6 +11,8 @@ const mapping = parseMapping({
   left: ['ArrowLeft'],
   right: ['ArrowRight'],
   menu: ['Tab'],
+  run: ['ShiftLeft'],
+  reveal: ['KeyR'],
   debugTime: ['KeyT'],
   debugFps: ['KeyF'],
 });
@@ -151,6 +153,15 @@ describe('KeyboardSource', () => {
     target.dispatchEvent(Object.assign(key('keyup', 'MetaLeft', 30), { key: 'Meta' }));
     state.update();
     expect(state.isDown('right')).toBe(false);
+  });
+
+  it('stops running when Windows only says the other Shift went up (#332)', () => {
+    target.dispatchEvent(Object.assign(key('keydown', 'ShiftLeft', 0), { key: 'Shift' }));
+    state.update();
+    expect(state.isDown('run')).toBe(true);
+    target.dispatchEvent(Object.assign(key('keyup', 'ShiftRight', 30), { key: 'Shift' }));
+    state.update();
+    expect(state.isDown('run')).toBe(false);
   });
 
   it('stops listening once detached, and releases held keys', () => {

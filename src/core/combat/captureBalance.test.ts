@@ -6,7 +6,13 @@ import { Battle, type Phase } from './Battle';
 import type { CaptureMethod } from './model';
 
 const SHIKI = ['aobi', 'kawaro', 'takoro'] as const satisfies readonly SpeciesId[];
-const WILD = ['hayute', 'iwabe'] as const satisfies readonly SpeciesId[];
+const WILD = [
+  'hayute',
+  'iwabe',
+  'tadoro',
+  'teruga',
+  'tsuzumo',
+] as const satisfies readonly SpeciesId[];
 const FIGHTS = 400;
 
 /** The same draws at each run: a test that changes its mind proves nothing. */
@@ -22,7 +28,7 @@ const after = (battle: Battle): Phase => battle.phase;
  * Plays fights to a capture: taming from the first turn, or the weakest
  * attack until the seal may hold. `skill` is the share of landed gestures.
  */
-function play(method: CaptureMethod, shiki: SpeciesId, wild: SpeciesId, skill: number) {
+function play(method: CaptureMethod, shiki: SpeciesId, wild: (typeof WILD)[number], skill: number) {
   const random = draws(7);
   let captured = 0;
   let lost = 0;
@@ -30,12 +36,12 @@ function play(method: CaptureMethod, shiki: SpeciesId, wild: SpeciesId, skill: n
   for (let n = 0; n < FIGHTS; n++) {
     const battle = new Battle({
       team: [SPECIES[shiki]],
-      opponent: { kind: 'wild', species: SPECIES[wild], id: wild, rank: 1 },
+      opponent: { kind: 'wild', species: SPECIES[wild], id: wild, rank: SPECIES[wild].origin.rank },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
-      year: 1,
+      year: 2,
       random,
     });
     const gesture = () => (random() < skill ? 'success' : 'miss');

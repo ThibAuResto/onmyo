@@ -1,18 +1,7 @@
-/** A conversation: who speaks, and the text key of each line, in order. */
-export interface DialogueDef {
-  /** Text key of the speaker's name. */
-  readonly speaker: string;
-  readonly lines: readonly string[];
-  /**
-   * Text keys of the answers offered once the last line is read, in the order
-   * shown. The dialogue then ends on the one picked; without them, on the last line.
-   */
-  readonly choices?: readonly string[];
-}
+import { lines, type DialogueDef } from './dialogueLines';
+import { YEAR_2_DIALOGUES } from './dialogues-year2';
 
-/** A dialogue line of the ceremony, under `dialogue.<id>.<n>` in the texts. */
-const lines = (id: string, count: number): string[] =>
-  Array.from({ length: count }, (_, i) => `dialogue.${id}.${i + 1}`);
+export type { DialogueDef };
 
 /**
  * Every dialogue, by id. An NPC in Tiled names one with its `dialogue` property.
@@ -23,6 +12,13 @@ export const DIALOGUES = {
     speaker: 'npc.sensei.name',
     lines: ['dialogue.sensei.1', 'dialogue.sensei.2', 'dialogue.sensei.3'],
   },
+  /** The speech to the new students, before the ceremony (#336): the school, the creatures, the years. */
+  directorSpeech: {
+    speaker: 'npc.director.name',
+    lines: lines('directorSpeech', 12),
+    skippable: true,
+  },
+  director: { speaker: 'npc.director.name', lines: lines('director', 1) },
   priestWelcome: { speaker: 'npc.priest.name', lines: lines('priestWelcome', 2) },
   priest: { speaker: 'npc.priest.name', lines: lines('priest', 1) },
   /** The rest of the year, once the ceremony is over (#191). */
@@ -208,8 +204,7 @@ export const DIALOGUES = {
     lines: lines('rivalNight', 2),
     choices: ['duel.accept', 'duel.decline'],
   },
-  /** The provisional start of year 2: the school is closed for the summer. */
-  summerBreak: { speaker: 'npc.caretaker.name', lines: lines('summerBreak', 2) },
+  ...YEAR_2_DIALOGUES,
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

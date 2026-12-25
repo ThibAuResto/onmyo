@@ -1,6 +1,6 @@
 # Sorts et incantations
 
-> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). Seule l'année 1 est ferme ; les années 2 à 7 sont des pistes.
+> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 est validée (#289) ; les années 3 à 7 sont des pistes.
 
 ## L'outil : le pinceau et l'ofuda
 
@@ -41,12 +41,24 @@ Deux sorts, et rien d'autre. Ils sont enseignés ensemble au premier cours.
 - **Pas de sort d'exploration** : l'enquête de nuit se fait à la lanterne (story.md, étape 5).
 - **Le yōkai égaré** (climax) : on l'**apaise** avec Apprivoiser, on le **refoule** avec Lier. Il n'est pas capturé, il repart ou il est renvoyé sous le sceau. Aucun sort neuf.
 
-## Années 2 à 7 (pistes, provisoires)
+## Année 2 (validée, #289)
+
+Deux sorts, enseignés ensemble par la professeure Kiku au jardin clos ([`year-2.md`](year-2.md), étape 3). Une même idée : écouter avant d'agir.
+
+| Sort (FR / EN) | Famille | Incantation | Sens | Effet |
+|---|---|---|---|---|
+| Révéler / Reveal | exploration | *Arawa* | 露わ, à découvert | Montre un court moment les traces et l'encre cachées autour du joueur, à 7 cases. Touche R sur la carte, prêt à nouveau au bout de 7 s environ |
+| Soin / Heal | soutien | *Itawari* | 労り, prendre soin | Rend des PV à la créature qui combat. Geste : maintenir puis relâcher, comme Apprivoiser. Rend 35 % des PV, une fois et demie plus sur un geste réussi, une fois par combat, duels compris. Coûte le tour. À pleine vie ou déjà lancé, le tour n'est pas perdu |
+
+- **Itawari remplace Iyashi**, que Pokémon JP emploie dans des noms composés.
+- **Vérifié** le 2026-12-24 par recherche web générale : aucune attaque Pokémon, technique de Naruto ou de Yo-kai Watch trouvée à ces noms. À revérifier sur Bulbapedia et le wiki Yo-kai Watch avant de coder, comme pour l'année 1 (#114).
+- **Revérifiés avant de coder** (#296) : *Itawari* et *Arawa* n'ont aucun résultat sur Bulbapedia ni Poképédia, ni en recherche générale. Les wikis de Yo-kai Watch et de Naruto n'ont pas pu être consultés.
+- **Révéler ne sert pas qu'une fois** : l'enquête, le vieux chemin, la pierre du fragment et l'examen.
+
+## Années 3 à 7 (pistes, provisoires)
 
 | Année | Sort | Famille | Incantation (à vérifier) |
 |---|---|---|---|
-| 2 | Révéler : montre les traces cachées | exploration | à choisir |
-| 2 | Soin | soutien | *Iyashi* (Pokémon JP l'emploie dans des noms composés : à revoir) |
 | 3 | Lumière : un halo autour du joueur, pour les grottes quand le jeu s'assombrit (#45) | exploration | *Akari* |
 | 4 | Protection | soutien | *Mamori* (proche de *mamoru*, Abri dans Pokémon JP : à revoir) |
 | 5–6 | Sorts tactiques (révéler une faiblesse, ralentir), dissiper une barrière | soutien, exploration | à choisir |

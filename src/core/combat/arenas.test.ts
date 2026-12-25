@@ -10,6 +10,16 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('exam', 'outdoor', false, 12)).toBe('academy');
   });
 
+  it('has its own autumn', () => {
+    expect(arenaOf('wild', 'woods', false, 12, 'autumn')).toBe('woodsAutumn');
+    expect(arenaOf('wild', 'outdoor', false, 22, 'autumn')).toBe('academyAutumnNight');
+  });
+
+  it('has the rice fields, day and night (#295)', () => {
+    expect(arenaOf('wild', 'fields', false, 12, 'autumn')).toBe('fields');
+    expect(arenaOf('wild', 'fields', false, 22, 'autumn')).toBe('fieldsNight');
+  });
+
   it('is dark on the nights of the story, whatever the clock says', () => {
     expect(arenaOf('wild', 'woods', true, 12)).toBe('woodsNight');
   });
@@ -17,5 +27,7 @@ describe('arenaOf (#49)', () => {
   it('is the shrine for the climax, and for the duel at its gate', () => {
     expect(arenaOf('climax', 'shrine', true, 12)).toBe('shrine');
     expect(arenaOf('duel', 'outdoor', true, 12)).toBe('shrine');
+    // Year 2's is fought in the fields.
+    expect(arenaOf('duel', 'fields', true, 12)).toBe('fieldsNight');
   });
 });

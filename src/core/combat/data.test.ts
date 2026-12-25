@@ -89,7 +89,7 @@ describe('combat data', () => {
     expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
   });
 
-  it('has the 6 species of year 1 (docs/bestiary.md)', () => {
+  it('has the 6 species of year 1 and the 3 of year 2 (docs/bestiary.md)', () => {
     const origins = Object.fromEntries(
       Object.entries(SPECIES).map(([id, species]) => [id, species.origin]),
     );
@@ -100,6 +100,10 @@ describe('combat data', () => {
       hayute: { kind: 'wild', rank: 1 },
       iwabe: { kind: 'wild', rank: 1 },
       kuromoya: { kind: 'wild', rank: 5 },
+      tadoro: { kind: 'wild', rank: 2 },
+      teruga: { kind: 'wild', rank: 2 },
+      tsuzumo: { kind: 'wild', rank: 2 },
+      okuro: { kind: 'wild', rank: 4 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',
@@ -110,6 +114,12 @@ describe('combat data', () => {
       'wind',
       'rock',
       'darkness',
+    ]);
+    // The soul's circle comes in with year 2; none is of a shiki's type.
+    expect([SPECIES.tadoro, SPECIES.teruga, SPECIES.tsuzumo].map((s) => s.type)).toEqual([
+      'spirit',
+      'light',
+      'wind',
     ]);
   });
 
@@ -141,7 +151,7 @@ describe('combat data', () => {
     for (const other of others) expect(other).toEqual(first);
   });
 
-  it('lets any shiki outlast a wild creature of rank 1, with no gesture landed', () => {
+  it('lets any shiki outlast a wild creature of rank 1 or 2, with no gesture landed', () => {
     type Fighter = (typeof SPECIES)[keyof typeof SPECIES];
     // Plain hits, full damage (no spread), until the other drops: the shiki with its
     // weakest attack, the wild creature with its strongest.
@@ -171,12 +181,26 @@ describe('combat data', () => {
           hitsToDown(wild, shiki, Math.max),
         );
       }
+      for (const wild of [SPECIES.tadoro, SPECIES.teruga, SPECIES.tsuzumo]) {
+        // Harder: as many hits at worst, and the shiki strikes first.
+        expect(
+          hitsToDown(shiki, wild, Math.min),
+          `${shiki.name} vs ${wild.name}`,
+        ).toBeLessThanOrEqual(hitsToDown(wild, shiki, Math.max));
+      }
     }
   });
 
-  it('makes the wild creatures of rank 1 weaker than a shiki, and the lost yokai stronger', () => {
+  it('makes the wild creatures of ranks 1 and 2 weaker than a shiki, and the lost yokai stronger', () => {
     for (const shiki of houseSpecies()) {
-      for (const wild of [SPECIES.hayute, SPECIES.iwabe]) expect(wild.hp).toBeLessThan(shiki.hp);
+      const rank1 = [SPECIES.hayute, SPECIES.iwabe];
+      const rank2 = [SPECIES.tadoro, SPECIES.teruga, SPECIES.tsuzumo];
+      for (const wild of [...rank1, ...rank2]) expect(wild.hp).toBeLessThan(shiki.hp);
+      // Rank 2 hits harder than rank 1, and is no softer.
+      for (const wild of rank2)
+        expect(wild.attack * wild.hp).toBeGreaterThan(
+          Math.max(...rank1.map((weak) => weak.attack * weak.hp)),
+        );
       expect(SPECIES.kuromoya.hp).toBeGreaterThan(shiki.hp);
       expect(SPECIES.kuromoya.attack).toBeGreaterThan(shiki.attack);
     }

@@ -1,13 +1,15 @@
 import Phaser from 'phaser';
-import { KEY_PROMPT, OBJECTIVE_NOTE } from '../../data/ui/washi';
+import { KEY_PROMPT, OBJECTIVE_NOTE, SIGN } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
 import type { TextParams, Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf } from '../core/ui/accent';
-import { keyPrompt } from '../core/ui/keyPrompt';
-import { objectiveNote } from '../core/ui/objectiveNote';
+import type { UiRect } from '../core/ui/dialogueBand';
+import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
+import { objectiveNote, signs, signsTop } from '../core/ui/objectiveNote';
+import { Sign } from '../core/ui/Sign';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -34,7 +36,29 @@ export interface Objective {
 export interface Prompt {
   readonly items: readonly PromptItem[];
   /** In world pixels from the view's top-left corner. */
-  readonly at: { readonly x: number; readonly y: number } | 'bottom';
+  readonly at: PromptAnchor;
+}
+
+/** The spell of the map, in the corner (#335). */
+export interface Spell {
+  /** Text key: what it does, or that it found nothing. */
+  readonly label: string;
+  /** 0 to 1: at 1, it may be cast again. */
+  readonly ready: number;
+}
+
+interface Row {
+  readonly key: Phaser.GameObjects.Text;
+  readonly label: Phaser.GameObjects.Text;
+}
+
+/** A sign and what draws it. */
+interface DrawnSign {
+  /** Text key of what it says. */
+  key: string;
+  readonly sign: Sign;
+  readonly paper: Phaser.GameObjects.Graphics;
+  readonly text: Phaser.GameObjects.Text;
 }
 
 /**
@@ -45,13 +69,33 @@ export class PromptScene extends Phaser.Scene {
   private texts!: Translator;
   private screen!: ScreenLayout;
   private paper!: Phaser.GameObjects.Graphics;
-  private rows: { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text }[] = [];
+  private rows: Row[] = [];
   private prompt: Prompt | null = null;
+  /** The spell in the corner, its paper and texts together: they shake as one. */
+  private corner!: Phaser.GameObjects.Container;
+  private spellPaper!: Phaser.GameObjects.Graphics;
+  private spellRows: Row[] = [];
+  private spellNow: Spell | null = null;
+  private spellDrawn = '';
+  /** What is left of the shake of a press too early, in ms. */
+  private shakeMs = 0;
   /** What the story asks for, in the top left corner (#220); null hides it. */
   private objective: Objective | null = null;
   private notePaper!: Phaser.GameObjects.Graphics;
   private noteLines: Phaser.GameObjects.Text[] = [];
   private noteDrawn = '';
+  /** Where the player is (#338), as a text key; null while nothing may show. */
+  private place: string | null = null;
+  /** The signs under the objective, top to bottom: the place, and the save (#341). */
+  private placeSign!: DrawnSign;
+  private savedSign!: DrawnSign;
+  private signsDrawn = '';
+  /** Where they start, under the objective as last drawn. */
+  private signsTop = signsTop(null);
+  /** How long the save is not said again, in ms. */
+  private savedRestMs = 0;
+  /** The game was written: to say at the next frame. */
+  private savedNow = false;
   /** How far it has faded in, 0 to 1. */
   private shown = 0;
   /** The prompt as last drawn, to draw again only when it changes. */
@@ -69,6 +113,14 @@ export class PromptScene extends Phaser.Scene {
     this.objective = null;
     this.noteLines = [];
     this.noteDrawn = '';
+    this.place = null;
+    this.signsDrawn = '';
+    this.savedRestMs = 0;
+    this.savedNow = false;
+    this.spellRows = [];
+    this.spellNow = null;
+    this.spellDrawn = '';
+    this.shakeMs = 0;
   }
 
   preload(): void {
@@ -79,24 +131,34 @@ export class PromptScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.paper = this.add.graphics();
     this.notePaper = this.add.graphics();
+    this.placeSign = this.addSign();
+    this.savedSign = this.addSign();
+    this.savedSign.key = 'save.done';
+    this.spellPaper = this.add.graphics();
+    this.corner = this.add.container(0, 0, this.spellPaper);
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
-      for (const { key, label } of this.rows) {
+      for (const { key, label } of [...this.rows, ...this.spellRows]) {
         key.setResolution(layout.uiZoom);
         label.setResolution(layout.uiZoom);
       }
       for (const line of this.noteLines) line.setResolution(layout.uiZoom);
-      this.drawn = '';
-      this.noteDrawn = '';
+      for (const { text } of [this.placeSign, this.savedSign]) text.setResolution(layout.uiZoom);
+      this.redraw();
     });
     this.events.once(
       Phaser.Scenes.Events.SHUTDOWN,
-      this.texts.onChange(() => {
-        this.drawn = '';
-        this.noteDrawn = '';
-      }),
+      this.texts.onChange(() => this.redraw()),
     );
+  }
+
+  /** Every paper is out of date: the screen or the language changed. */
+  private redraw(): void {
+    this.drawn = '';
+    this.noteDrawn = '';
+    this.signsDrawn = '';
+    this.spellDrawn = '';
   }
 
   /** What to show from now on; null hides it. */
@@ -109,12 +171,34 @@ export class PromptScene extends Phaser.Scene {
     this.objective = objective;
   }
 
+  /** Where the player is, as a text key: said for a while each time it changes. Null hides it. */
+  where(place: string | null): void {
+    this.place = place;
+  }
+
+  /** The game was just written: said for a while, but not at every door. */
+  saved(): void {
+    this.savedNow = true;
+  }
+
+  /** The spell to show from now on; null hides it. */
+  spell(spell: Spell | null): void {
+    this.spellNow = spell;
+  }
+
+  /** The spell was asked for before it was ready. */
+  refuse(): void {
+    this.shakeMs = KEY_PROMPT.spell.shakeMs;
+  }
+
   override update(_time: number, delta: number): void {
     const objective = JSON.stringify(this.objective);
     if (objective !== this.noteDrawn) {
       this.noteDrawn = objective;
       this.drawNote(this.objective);
     }
+    this.updateSigns(delta);
+    this.updateSpell(delta);
     const wanted = JSON.stringify(this.prompt);
     if (wanted !== this.drawn) {
       this.drawn = wanted;
@@ -128,28 +212,124 @@ export class PromptScene extends Phaser.Scene {
     }
   }
 
+  private updateSigns(delta: number): void {
+    this.savedRestMs = Math.max(0, this.savedRestMs - delta);
+    if (this.savedNow && this.savedRestMs === 0) {
+      this.savedRestMs = SIGN.savedRestMs;
+      this.savedSign.sign.say();
+    }
+    this.savedNow = false;
+    const { place, placeSign } = this;
+    if (place !== null && place !== placeSign.key) {
+      placeSign.key = place;
+      placeSign.sign.say();
+    }
+    const all = [placeSign, this.savedSign];
+    for (const { sign, paper, text } of all) {
+      sign.update(delta, place !== null);
+      paper.setAlpha(sign.alpha);
+      text.setAlpha(sign.alpha);
+    }
+    // One that has faded leaves its room to the next.
+    const busy = all.filter(({ sign }) => sign.busy);
+    if (busy.length === 0) return;
+    const top = this.signsTop;
+    const wanted = JSON.stringify([top, ...busy.map(({ key }) => key)]);
+    if (wanted === this.signsDrawn) return;
+    this.signsDrawn = wanted;
+    for (const { key, text } of busy) showText(text, this.texts.t(key));
+    const accent = accentOf(progressOf(this.game).year);
+    signs(
+      busy.map(({ text }) => text.width),
+      top,
+    ).forEach(({ panel, textX, lineY }, i) => {
+      const shown = busy[i];
+      if (shown === undefined) return;
+      drawPaper(shown.paper.clear(), panel, accent, { innerLine: false });
+      shown.text.setPosition(textX, centred(lineY, SIGN.lineHeight, shown.text));
+    });
+  }
+
+  private addSign(): DrawnSign {
+    const paper = this.add.graphics();
+    return { key: '', sign: new Sign(), paper, text: washiText(this, SIGN.font, SIGN.size, 1) };
+  }
+
+  private updateSpell(delta: number): void {
+    const { shakeMs, shakePx } = KEY_PROMPT.spell;
+    this.shakeMs = Math.max(0, this.shakeMs - delta);
+    const left = this.shakeMs / shakeMs;
+    this.corner.setX(Math.round(Math.sin(left * Math.PI * 6) * left * shakePx));
+    const spell = this.spellNow;
+    // Drawn again as its ink moves, not at each frame.
+    const wanted = JSON.stringify(spell && [spell.label, Math.floor(spell.ready * 60)]);
+    if (wanted === this.spellDrawn) return;
+    this.spellDrawn = wanted;
+    this.drawSpell(spell);
+  }
+
+  private drawSpell(spell: Spell | null): void {
+    this.corner.setVisible(spell !== null);
+    if (spell === null) return;
+    const { spell: look, colors, radius } = KEY_PROMPT;
+    const items = [{ action: 'reveal', label: spell.label }] as const;
+    const waiting = spell.ready < 1;
+    const { x, y, width, height } = this.lay(
+      this.spellPaper,
+      this.spellRows,
+      items,
+      'corner',
+      waiting ? look.dimmed : 1,
+    );
+    for (const { key, label } of this.spellRows) this.corner.add([key, label]);
+    if (!waiting) return;
+    const line = width - 2 * radius;
+    const top = y + height - look.gauge - 1;
+    this.spellPaper
+      .fillStyle(colors.pill, 1)
+      .fillRect(x + radius, top, line, look.gauge)
+      .fillStyle(look.ink, 1)
+      .fillRect(x + radius, top, Math.round(line * spell.ready), look.gauge);
+  }
+
   private draw(prompt: Prompt | null): void {
-    const g = this.paper.clear();
-    const items = prompt?.items ?? [];
-    this.rows.forEach(({ key, label }, i) => {
+    // Hidden, it is only clear: `update` sees to it.
+    if (prompt === null) return;
+    const { at } = prompt;
+    const perWorld = this.screen.worldZoom / this.screen.uiZoom;
+    this.lay(
+      this.paper,
+      this.rows,
+      prompt.items,
+      typeof at === 'string' ? at : { x: at.x * perWorld, y: at.y * perWorld },
+    );
+  }
+
+  /** Writes keys and what they do on a paper, and gives its place; `keys` is how strong the keys show. */
+  private lay(
+    g: Phaser.GameObjects.Graphics,
+    rows: Row[],
+    items: readonly PromptItem[],
+    at: PromptAnchor,
+    keys = 1,
+  ): UiRect {
+    g.clear();
+    rows.forEach(({ key, label }, i) => {
       key.setVisible(i < items.length);
       label.setVisible(i < items.length);
     });
-    if (prompt === null) return;
     const { cap, label, colors, radius, tail } = KEY_PROMPT;
     const written = items.map((item) => ({
       key: controlNameOf(this, this.texts, item.action),
       label: this.texts.t(item.label),
     }));
-    const { at } = prompt;
-    const perWorld = this.screen.worldZoom / this.screen.uiZoom;
     const layout = keyPrompt(
       this.screen.ui,
       written.map((item) => ({
         key: measureText(item.key, metricsOf(cap.font), cap.size),
         label: measureText(item.label, metricsOf(label.font), label.size),
       })),
-      at === 'bottom' ? at : { x: at.x * perWorld, y: at.y * perWorld },
+      at,
     );
     const { x, y, width, height } = layout.panel;
     // The paper and its tail twice: the sand edge, then the paper inside it.
@@ -177,10 +357,11 @@ export class PromptScene extends Phaser.Scene {
     layout.items.forEach((box, i) => {
       const item = written[i];
       if (item === undefined) return;
-      const row = (this.rows[i] ??= this.addRow());
-      g.fillStyle(colors.pill, 1);
+      const row = (rows[i] ??= this.addRow());
+      g.fillStyle(colors.pill, keys);
       pebble(g, box.cap, cap.radius);
       showText(row.key, item.key);
+      row.key.setAlpha(keys);
       row.key.setPosition(
         Math.round(box.cap.x + (box.cap.width - row.key.width) / 2),
         centred(box.cap.y, box.cap.height, row.key),
@@ -188,6 +369,7 @@ export class PromptScene extends Phaser.Scene {
       showText(row.label, item.label);
       row.label.setPosition(box.labelX, centred(layout.panel.y, layout.panel.height, row.label));
     });
+    return layout.panel;
   }
 
   private drawNote(objective: Objective | null): void {
@@ -199,6 +381,7 @@ export class PromptScene extends Phaser.Scene {
         ? []
         : wrapText(this.texts.t(objective.key, objective.params), metrics, size, maxWidth);
     this.noteLines.forEach((line, i) => line.setVisible(i < lines.length));
+    this.signsTop = signsTop(null);
     if (lines.length === 0) return;
     const shown = lines.map((text, i) => {
       const line = (this.noteLines[i] ??= washiText(this, font, size, this.screen.uiZoom));
@@ -207,13 +390,14 @@ export class PromptScene extends Phaser.Scene {
     });
     // As drawn, not as computed: on a small screen the browser rounds each glyph up.
     const layout = objectiveNote(shown.map((line) => line.width));
+    this.signsTop = signsTop(layout.panel);
     drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
     shown.forEach((line, i) => {
       line.setPosition(layout.textX, centred(layout.lineYs[i] ?? 0, lineHeight, line));
     });
   }
 
-  private addRow(): { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text } {
+  private addRow(): Row {
     const { cap, label, colors } = KEY_PROMPT;
     const { uiZoom } = this.screen;
     return {

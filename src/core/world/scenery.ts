@@ -4,6 +4,7 @@
  * tests walk on it.
  */
 import { PROPS, type PropDef, type PropKey } from '../../../data/maps/props';
+import { SEASON_LOOKS, type Season } from '../../../data/seasons';
 import { hash } from '../art/noise';
 import type { Lantern, LanternLook } from '../lighting/lanterns';
 import { TILE } from '../scale';
@@ -20,6 +21,10 @@ const LETTERS = {
   m: 'moss',
   W: 'wall',
   '~': 'pond',
+  p: 'paddy',
+  r: 'rice',
+  u: 'mud',
+  T: 'terrace',
   s: 'sea',
   Q: 'quayWall',
   H: 'pier',
@@ -39,6 +44,8 @@ const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
   'bamboo',
   'wall',
   'pond',
+  'paddy',
+  'terrace',
   'sea',
   'quayWall',
   'void',
@@ -82,6 +89,8 @@ interface Placed {
   readonly hides: boolean;
   /** The drawing of what shines in it at night, laid over it; null if nothing does. */
   readonly lit: string | null;
+  /** Where a fire burns in it, on the map; null if none does. */
+  readonly fire: { readonly x: number; readonly y: number } | null;
 }
 
 export interface Scenery {
@@ -108,6 +117,7 @@ export function layOut(
   plan: Plan,
   atlas: Readonly<Record<string, AtlasFrame>>,
   look: LanternLook,
+  season: Season = 'spring',
 ): Scenery {
   const height = plan.rows.length;
   const width = plan.rows[0]?.length ?? 0;
@@ -145,7 +155,9 @@ export function layOut(
     }
   }
 
-  const placed = standing.map((one) => place(one, atlas)).sort((a, b) => a.depth - b.depth);
+  const placed = standing
+    .map((one) => place({ ...one, frame: dressed(one, season) }, atlas))
+    .sort((a, b) => a.depth - b.depth);
   const tall = placed.filter((p) => p.hides);
   return {
     width,
@@ -177,6 +189,12 @@ export function layOut(
   };
 }
 
+/** The drawing a thing takes in a season: it stands, blocks and hides the same. */
+function dressed({ frame, x, y }: Standing, season: Season): string {
+  const looks = (SEASON_LOOKS[season] as Partial<Record<string, readonly string[]>>)[frame];
+  return looks?.[Math.floor(hash(x, y, 13) * looks.length)] ?? frame;
+}
+
 /** What grows on a tile by itself: the trees of a wood, tall grass, a flower here and there. */
 function growing(terrain: (x: number, y: number) => Terrain, x: number, y: number): Standing[] {
   const kind = terrain(x, y);
@@ -202,6 +220,8 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
       return one(roll < 0.5 ? 'bamboo0' : 'bamboo1', Math.round((hash(x, y, 12) - 0.5) * 10));
     case 'tallGrass':
       return one(roll < 0.5 ? 'reeds0' : 'reeds1');
+    case 'rice':
+      return one(roll < 0.5 ? 'rice0' : 'rice1');
     case 'wall': {
       const goesOn = (dx: number, dy: number): boolean => terrain(x + dx, y + dy) === 'wall';
       const mask =
@@ -243,5 +263,6 @@ function place(
     row: y,
     hides: !flat && def.open !== true,
     lit: Object.hasOwn(atlas, litFrame(frame)) ? litFrame(frame) : null,
+    fire: def.fire === undefined ? null : { x: left + def.fire.x, y: top + def.fire.y },
   };
 }

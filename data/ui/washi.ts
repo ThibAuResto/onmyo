@@ -261,12 +261,12 @@ export const SAVE_PANEL = {
   },
   /** Between the slots and the right column's dotted line. */
   columnGap: 14,
-  /** Settings, export, import, erase, close: right of a dotted line, their border faint until chosen. */
+  /** Settings, export, import, erase, home, close: right of a dotted line, their border faint until chosen. */
   buttons: {
     width: 100,
     padLeft: 12,
-    height: 24,
-    gap: 5,
+    height: 20,
+    gap: 4,
     padX: 8,
     label: { font: 'strong', size: 10.5 },
     borderAlpha: 0.35,
@@ -286,15 +286,15 @@ export const SAVE_PANEL = {
 } as const;
 
 /**
- * The key help on the map (#50, #245): a soft pebble of paper with a tail to
- * what it is about; in it, a pill with the key's name, then what it does.
+ * The key help on the map (#50, #245): a slip of paper with a tail to what it
+ * is about, its corners barely softened (#328); in it, a pill with the key's name, then what it does.
  */
 export const KEY_PROMPT = {
   height: 20,
-  radius: 9,
+  radius: 3,
   /** Room left of the first pill, and right of the last label. */
   padX: 5,
-  padEnd: 10,
+  padEnd: 8,
   colors: {
     edge: 0xc9b48a,
     paper: 0xf4ead5,
@@ -305,7 +305,7 @@ export const KEY_PROMPT = {
     key: '#6b4226',
     label: '#3b2418',
   },
-  cap: { height: 12, padX: 5, radius: 5, font: 'strong', size: 8.5 },
+  cap: { height: 12, padX: 5, radius: 2, font: 'strong', size: 8.5 },
   /** Between a pill and its label, then between two items. */
   capGap: 6,
   itemGap: 12,
@@ -318,6 +318,12 @@ export const KEY_PROMPT = {
   /** The least room to the screen's edges. */
   margin: 4,
   fadeMs: 140,
+  /**
+   * The spell of the map, in the top right corner once learned (#335): its key
+   * is dim while the ink dries, a line of ink filling under it, and a press too
+   * early shakes the paper.
+   */
+  spell: { gauge: 2, dimmed: 0.4, ink: 0x3b2418, shakeMs: 280, shakePx: 3 },
 } as const;
 
 /** What the story asks for next (#220): a small paper in the top left corner of the map. */
@@ -331,6 +337,21 @@ export const OBJECTIVE_NOTE = {
   /** Longer texts wrap; the tests keep them to `maxLines`. */
   maxWidth: 210,
   maxLines: 3,
+} as const;
+
+/** Where the player is (#338), and that the game is saved (#341): papers under the objective, for a while. */
+export const SIGN = {
+  /** Between the objective's paper and it. */
+  gap: 5,
+  padX: 8,
+  padY: 3,
+  font: 'title',
+  size: 11,
+  lineHeight: 14,
+  fadeMs: 250,
+  shownMs: 2800,
+  /** The save is said again only after as long, however many are written. */
+  savedRestMs: 120_000,
 } as const;
 
 /**
@@ -445,7 +466,7 @@ export const AVATAR_PANEL = {
   /** The middle of the drawn body in its frame, from the top: heads leave room for tall hats. */
   figureMiddle: 0.59,
   zoom: 3,
-  stepMs: 180,
+  stepMs: 90,
   row: {
     height: 36,
     gap: 10,
@@ -549,7 +570,7 @@ const SAVE_PANEL_COMPACT: SavePanelStyle = {
     detail: { ...SAVE_PANEL.slot.detail, top: 17 },
   },
   columnGap: 0,
-  buttons: { ...SAVE_PANEL.buttons, padLeft: 0, height: 19, gap: 2 },
+  buttons: { ...SAVE_PANEL.buttons, padLeft: 0, height: 16, gap: 1 },
   footer: { ...SAVE_PANEL.footer, height: 38, text: { ...SAVE_PANEL.footer.text, height: 36 } },
 };
 export const saveStyle = (ui: InterfaceWidth): SavePanelStyle =>

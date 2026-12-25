@@ -4,19 +4,50 @@
  */
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { TILE } from '../../scale';
+import type { Season } from '../../../../data/seasons';
 import type { Scenery, Terrain } from '../../world/scenery';
 import { hash, noise } from '../noise';
 import { createBitmap, parseHex, type Bitmap, type Rgb } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
 
 const c = parseHex;
-const MEADOW = ramp(...P.meadow);
+const SNOW = ramp(...P.snow);
+/** What grows on the ground, a season each. */
+interface Turf {
+  readonly meadow: Ramp;
+  readonly moss: Ramp;
+  readonly floor: Ramp;
+}
+const TURFS: Readonly<Record<Season, Turf>> = {
+  spring: {
+    meadow: ramp(...P.meadow),
+    moss: ramp(P.green[1], P.meadow[0], P.meadow[1]),
+    floor: ramp(P.cedar[1], P.cedar[2], P.green[1], P.meadow[0]),
+  },
+  autumn: {
+    meadow: ramp(...P.straw),
+    moss: ramp(P.tea[1], P.straw[0], P.straw[1]),
+    floor: ramp(P.hairCopper[0], P.wood[0], P.hairCopper[1], P.tea[1]),
+  },
+  winter: {
+    meadow: SNOW,
+    moss: ramp(P.snow[1], P.snow[2], P.snow[2]),
+    floor: ramp(P.snow[0], P.snow[1], P.snow[1], P.snow[2]),
+  },
+};
+/** The leaves each tree drops round its foot. */
+const LITTER: Readonly<Partial<Record<string, readonly string[]>>> = {
+  cherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
+  oldCherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
+  ginkgo: [P.ginkgo[2], P.ginkgo[3], P.ginkgo[4]],
+  larch: [P.ginkgo[1], P.ginkgo[2]],
+  youngLarch: [P.ginkgo[1], P.ginkgo[2]],
+  maple: [P.autumn[1], P.autumn[2], P.autumn[3]],
+};
 const EARTH = ramp(...P.earth);
 const PAVING = ramp(...P.paving);
 const SEA = ramp(...P.sea);
 const GRAVEL = ramp(P.stone[3], P.hairSilver[2], P.washi[0]);
-const MOSS = ramp(P.green[1], P.meadow[0], P.meadow[1]);
-const FLOOR = ramp(P.cedar[1], P.cedar[2], P.green[1], P.meadow[0]);
 const WOOD = ramp(...P.wood);
 
 const at = (colors: Ramp, i: number): Rgb =>
@@ -38,6 +69,7 @@ const BACK_WALL: ReadonlySet<Terrain> = new Set<Terrain>(['plaster', 'window', '
 const BUILT: ReadonlySet<Terrain> = new Set<Terrain>([
   'sea',
   'quayWall',
+  'terrace',
   'pier',
   'wall',
   'gravel',
@@ -51,6 +83,7 @@ const TURF: ReadonlySet<Terrain> = new Set<Terrain>([
   'bamboo',
   'wall',
   'moss',
+  'rice',
 ]);
 
 /** Slabs of a pavement: courses of 16 px, each cut at its own places. Returns the slab and the joint. */
@@ -73,14 +106,15 @@ function slab(
   };
 }
 
-export function grass(x: number, y: number): Rgb {
+export function grass(x: number, y: number, season: Season = 'spring'): Rgb {
+  const { meadow } = TURFS[season];
   // Broad patches of light and shade, then blades: short strokes that lean the same way.
   const patch = noise(x, y, 46, 1) * 0.65 + noise(x, y, 17, 2) * 0.35;
   const base = patch < 0.4 ? 1 : 2;
   const blade = hash(Math.floor((x + Math.floor(y / 3)) / 2), Math.floor(y / 4), 4);
-  if (blade > 0.93) return at(MEADOW, base + 1);
-  if (blade < 0.075) return at(MEADOW, base - 1);
-  return at(MEADOW, base);
+  if (blade > 0.93) return at(meadow, base + 1);
+  if (blade < 0.075) return at(meadow, base - 1);
+  return at(meadow, base);
 }
 
 function earth(x: number, y: number): Rgb {
@@ -105,6 +139,55 @@ export function water(x: number, y: number, deep: boolean): Rgb {
     if (y % 6 === (edge ? 3 : 2)) return hash(cell, row, 18) > 0.7 ? c(P.water[1]) : c(P.sea[3]);
   }
   return at(SEA, swell < 0.42 ? (deep ? 0.9 : 1) : swell < 0.6 ? 1 : 2);
+}
+
+/** A flooded field: a skin of water over mud, the sky in it, the stubble of last month's rice in rows. */
+export function paddy(x: number, y: number): Rgb {
+  const sky = noise(x * 0.4, y * 1.6, 26, 90);
+  const color = sky > 0.6 ? c(P.sea[3]) : sky > 0.36 ? c(P.sea[2]) : c(P.sea[1]);
+  const row = Math.floor(y / 12);
+  const inX = (x + Math.floor(hash(row, 2, 91) * 6)) % 14;
+  const inY = y % 12;
+  const stub = Math.floor((x + Math.floor(hash(row, 2, 91) * 6)) / 14);
+  if (hash(stub, row, 92) < 0.62) {
+    if (inX < 2 && inY < 3) return c(inX === 0 ? P.straw[2] : P.straw[0]);
+    if (inX < 2 && inY < 6) return c(P.sea[0]);
+  }
+  // A thread of light where the wind passes.
+  if (inY === 9 && hash(Math.floor(x / 9), row, 93) > 0.86) return c(P.water[1]);
+  return color;
+}
+
+/** Bare earth between the stalks of ripe rice. */
+function stubble(x: number, y: number): Rgb {
+  const n = noise(x, y, 8, 94) * 0.6 + hash(x >> 1, y >> 1, 95) * 0.4;
+  return c(n > 0.62 ? P.gold[2] : n > 0.36 ? P.straw[1] : P.straw[0]);
+}
+
+/** A field left to itself: wet mud, cracked where it dries, puddles that shine. */
+function mud(x: number, y: number): Rgb {
+  const wet = noise(x * 0.7, y * 1.2, 20, 96) * 0.7 + noise(x, y, 7, 97) * 0.3;
+  if (wet > 0.66) return wet > 0.7 ? c(P.sea[1]) : c(P.wood[0]);
+  const crack = Math.abs(noise(x, y, 13, 98) - 0.5) < 0.018;
+  if (crack && wet < 0.45) return c(P.wood[0]);
+  if (hash(x >> 1, y >> 1, 99) > 0.985) return c(P.straw[2]);
+  return c(wet > 0.5 ? P.wood[0] : wet > 0.36 ? P.lines.wood : P.wood[1]);
+}
+
+/** The low wall that holds a terrace up: dry stones, grass that hangs over its top. */
+function terraceWall(x: number, y: number, meadow: Ramp): Rgb {
+  const v = y % TILE;
+  const lip = 5 + Math.floor(hash(x >> 1, 3, 101) * 6);
+  if (v < lip) return at(meadow, v < 2 ? 2 : hash(x, y, 102) > 0.7 ? 2 : 1);
+  const course = Math.floor(v / 9);
+  const shift = Math.floor(hash(course, Math.floor(y / TILE), 103) * 17);
+  const block = Math.floor((x + shift) / 19);
+  const cut = Math.floor(hash(block, course, 104) * 5);
+  const inX = x + shift - block * 19;
+  if (v % 9 === 8 || inX === cut) return c(P.stone[0]);
+  if (v % 9 === 0 || inX === cut + 1) return at(PAVING, 2.4);
+  if (hash(x >> 1, y >> 1, 105) > 0.95) return c(P.green[1]);
+  return at(PAVING, hash(block, course, 106) > 0.5 ? 1 : 0.4);
 }
 
 /** Straw mats of 2 tiles by 1, laid in turn along and across, bound in green cloth. */
@@ -173,24 +256,25 @@ function gravel(x: number, y: number): Rgb {
         : at(GRAVEL, 1);
 }
 
-function surface(kind: Terrain, x: number, y: number): Rgb {
+function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
+  const turf = TURFS[season];
   switch (kind) {
     case 'grass':
     case 'tallGrass':
     case 'wall':
-      return grass(x, y);
+      return grass(x, y, season);
     case 'forest':
     case 'bamboo': {
       const n = noise(x, y, 11, 21) * 0.6 + hash(x >> 1, y >> 1, 22) * 0.4;
-      return hash(x >> 2, y, 23) > 0.985 ? c(P.wood[1]) : at(FLOOR, n * 4);
+      return hash(x >> 2, y, 23) > 0.985 ? c(P.wood[1]) : at(turf.floor, n * 4);
     }
     case 'moss':
-      return at(MOSS, (noise(x, y, 8, 24) * 0.7 + hash(x >> 1, y >> 1, 25) * 0.3) * 3);
+      return at(turf.moss, (noise(x, y, 8, 24) * 0.7 + hash(x >> 1, y >> 1, 25) * 0.3) * 3);
     case 'earth':
       return earth(x, y);
     case 'paving': {
       const stone = slab(x, y);
-      if (stone.joint) return hash(x >> 2, y >> 2, 26) > 0.72 ? c(P.meadow[0]) : at(PAVING, 0);
+      if (stone.joint) return hash(x >> 2, y >> 2, 26) > 0.72 ? at(turf.meadow, 0) : at(PAVING, 0);
       if (stone.lit) return at(PAVING, 3);
       return hash(x >> 1, y, 27) > 0.965
         ? at(PAVING, 1)
@@ -210,6 +294,14 @@ function surface(kind: Terrain, x: number, y: number): Rgb {
     case 'screen':
       // Drawn by groundImage: it depends on what is next to them.
       return c(P.ink);
+    case 'paddy':
+      return paddy(x, y);
+    case 'rice':
+      return stubble(x, y);
+    case 'mud':
+      return mud(x, y);
+    case 'terrace':
+      return terraceWall(x, y, turf.meadow);
     case 'pond':
       return water(x, y, false);
     case 'sea':
@@ -235,13 +327,33 @@ function surface(kind: Terrain, x: number, y: number): Rgb {
   }
 }
 
-/** Darkens towards the night blue: shadows are never grey (docs/art-direction.md). */
-function shaded([r, g, b]: Rgb, k: number): Rgb {
-  const [nr, ng, nb] = c(P.indigo[0]);
-  return [Math.round(r + (nr - r) * k), Math.round(g + (ng - g) * k), Math.round(b + (nb - b) * k)];
+/** The first snow on what is not turf: trodden on the ways, blown into the corners of the paving. */
+function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
+  const lies = noise(x, y, 26, 78) * 0.6 + noise(x, y, 7, 79) * 0.4;
+  switch (kind) {
+    case 'earth':
+      return lies > 0.44 ? at(SNOW, lies > 0.56 ? 2 : 1) : mixed(color, at(SNOW, 1), 0.35);
+    case 'paving':
+      return lies > 0.55 ? at(SNOW, lies > 0.62 ? 2 : 1) : color;
+    case 'gravel':
+      return mixed(color, at(SNOW, 2), 0.7);
+    case 'pond':
+      return mixed(color, at(SNOW, 1), 0.4);
+    default:
+      return color;
+  }
 }
 
-export function groundImage(scenery: Scenery): Bitmap {
+const mixed = ([r, g, b]: Rgb, [tr, tg, tb]: Rgb, k: number): Rgb => [
+  Math.round(r + (tr - r) * k),
+  Math.round(g + (tg - g) * k),
+  Math.round(b + (tb - b) * k),
+];
+
+/** Darkens towards the night blue: shadows are never grey (docs/art-direction.md). */
+const shaded = (color: Rgb, k: number): Rgb => mixed(color, c(P.indigo[0]), k);
+
+export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap {
   const width = scenery.width * TILE;
   const height = scenery.height * TILE;
   const kinds: Terrain[] = new Array<Terrain>(width * height);
@@ -267,13 +379,14 @@ export function groundImage(scenery: Scenery): Bitmap {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const kind = kindAt(x, y);
-      let color = surface(kind, x, y);
+      let color = surface(kind, x, y, season);
+      if (season === 'winter') color = underSnow(kind, x, y, color);
       const turf = TURF.has(kind);
-      if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall') {
+      if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall' && kind !== 'terrace') {
         // Blades lean over what they edge, and throw a line of shadow on it.
         const blade = 1 + Math.floor(hash(x >> 1, 0, 44) * 4);
         if (TURF.has(kindAt(x, y - blade)) || TURF.has(kindAt(x, y + (blade >> 1))))
-          color = at(MEADOW, hash(x, y, 45) > 0.6 ? 1 : 0);
+          color = at(TURFS[season].meadow, hash(x, y, 45) > 0.6 ? 1 : 0);
         else if (TURF.has(kindAt(x, y - blade - 3)) || TURF.has(kindAt(x - 3, y)))
           color = shaded(color, 0.22);
       }
@@ -295,6 +408,21 @@ export function groundImage(scenery: Scenery): Bitmap {
               : at(PAVING, bank === 0 ? 0 : 1);
         else if (bank === 2) color = shaded(c(P.sea[1]), 0.2);
       }
+      if (kind === 'paddy') {
+        const bank = [2, 4, 7].findIndex((d) =>
+          [
+            [d, 0],
+            [-d, 0],
+            [0, d],
+            [0, -d],
+          ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) !== 'paddy'),
+        );
+        // A bank of packed mud, then its shade in the water.
+        if (bank === 0) color = c(hash(x >> 2, y >> 2, 107) > 0.4 ? P.wood[1] : P.wood[2]);
+        else if (bank === 1) color = c(P.wood[0]);
+        else if (bank === 2) color = shaded(color, 0.3);
+      }
+      if (kindAt(x, y - 4) === 'terrace' && kind !== 'terrace') color = shaded(color, 0.3);
       if (kind === 'sea') {
         const up = (d: number): Terrain => kindAt(x, y - d);
         if (up(5) === 'quayWall')
@@ -308,6 +436,7 @@ export function groundImage(scenery: Scenery): Bitmap {
       image.data.set([...color, 255], (y * width + x) * 4);
     }
   }
+  if (season === 'autumn') fallenLeaves(image, scenery, kindAt);
   castShadows(image, scenery);
   return image;
 }
@@ -363,12 +492,65 @@ function indoors(
   return kindAt(x - 4, y) === 'void' ? shaded(color, 0.25) : color;
 }
 
+/** Leaves on the ground: thick round the foot of the trees that drop them, a few blown further. */
+function fallenLeaves(
+  image: Bitmap,
+  scenery: Scenery,
+  kindAt: (x: number, y: number) => Terrain,
+): void {
+  const drop = (x: number, y: number, color: string, roll: number): void => {
+    if (x < 1 || y < 1 || x >= image.width - 2 || y >= image.height - 1) return;
+    const kind = kindAt(x, y);
+    if (kind === 'sea' || kind === 'quayWall' || kind === 'wall' || kind === 'terrace') return;
+    const dots =
+      roll < 0.4
+        ? ([
+            [0, 0],
+            [1, 0],
+          ] as const)
+        : roll < 0.8
+          ? ([
+              [0, 0],
+              [1, 0],
+              [1, -1],
+            ] as const)
+          : ([[0, 0]] as const);
+    for (const [dx, dy] of dots)
+      image.data.set([...c(color), 255], ((y + dy) * image.width + x + dx) * 4);
+  };
+  for (const p of scenery.placed) {
+    const colors = LITTER[p.frame];
+    if (colors === undefined) continue;
+    const [cx, foot] = [p.x + p.width / 2, p.y + p.height - 6];
+    const count = Math.round(p.width * 1.5);
+    for (let i = 0; i < count; i++) {
+      const angle = hash(i, foot, cx) * Math.PI * 2;
+      const far = Math.sqrt(hash(i, foot + 1, cx)) * p.width * (i % 7 === 0 ? 1.1 : 0.62);
+      drop(
+        Math.round(cx + Math.cos(angle) * far),
+        Math.round(foot + Math.sin(angle) * far * 0.55),
+        colors[i % colors.length] ?? P.autumn[3],
+        hash(i, foot + 2, cx),
+      );
+    }
+  }
+}
+
 /** What stands throws a soft shadow at its foot, away from the light. */
 function castShadows(image: Bitmap, scenery: Scenery): void {
   const { width, height, data } = image;
   const dark = new Uint8Array(width * height);
   for (const p of scenery.placed) {
-    if (p.depth === 0 || p.frame.startsWith('reeds') || p.frame === 'boat') continue;
+    if (
+      p.depth === 0 ||
+      p.frame.startsWith('reeds') ||
+      p.frame === 'snowTuft' ||
+      p.frame.startsWith('susuki') ||
+      p.frame.startsWith('rice0') ||
+      p.frame.startsWith('rice1') ||
+      p.frame === 'boat'
+    )
+      continue;
     const foot = p.y + p.height;
     const wide = Math.min(p.width * 0.42, p.width > 130 ? p.width * 0.41 : 40);
     if (

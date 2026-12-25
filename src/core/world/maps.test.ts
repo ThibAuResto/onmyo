@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
+import { NAMED_PARTS } from '../../../data/places';
 import { BATTLE_ONLY_SHEETS, isSheetKey } from '../../../data/characters';
 import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
@@ -13,9 +14,9 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
-import { BED, CAST, PARTY, SPOTS } from '../../../data/story';
+import { BED, CAST, DETOURS, PARTY, SPOTS } from '../../../data/story';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
-import { EXAM_IDS, EXAMS } from '../../../data/exams';
+import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
 import { HOUSE_IDS } from '../../../data/houses';
 import {
   doorAt,
@@ -133,13 +134,13 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, species } of wilds) {
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
-      // A house species is never wild; every zone is year 1 so far (GAME_DESIGN.md §3.2).
+      // A house species is never wild; the fields open in year 2, the rest in year 1 (GAME_DESIGN.md §3.2).
       if (isSpeciesId(species)) {
         const { sheet } = SPECIES[species];
         expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
-        expect(SPECIES[species].origin, `wild "${name}" of a rank 1 species`).toEqual({
+        expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
-          rank: 1,
+          rank: zone === 'fields' ? 2 : 1,
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
@@ -286,6 +287,13 @@ describe('the duels on the maps', () => {
       const { zone, npc, sheet } = DUELS[id];
       const { npcs, isBlocked } = load(zone);
       const found = npcs.filter((n) => n.name === npc);
+      if (found.length === 0) {
+        // One the story brings there, for the duel only.
+        const cast = CAST.find((c) => c.zone === zone && c.npc === npc);
+        expect(cast?.sheet, id).toBe(sheet);
+        expect(cast?.dialogue, id).toBe(DUELS[id].challenge);
+        continue;
+      }
       expect(found, id).toHaveLength(1);
       const [challenger] = found;
       if (challenger === undefined) return;
@@ -301,7 +309,14 @@ describe('the climaxes on the maps', () => {
   it('place each creature in its zone once, with its species’ sheet and its meeting', () => {
     for (const id of CLIMAX_IDS) {
       const { zone, npc, species, meet } = CLIMAXES[id];
-      const found = load(zone).npcs.filter((n) => n.name === npc);
+      const { npcs, story } = load(zone);
+      // Always on the map, or only there for its step, by the story's cast.
+      const cast = CAST.filter((c) => c.zone === zone && c.npc === npc);
+      for (const c of cast) {
+        expect(c.steps, id).toEqual([CLIMAXES[id].step]);
+        expect(story.has(c.point), id).toBe(true);
+      }
+      const found = [...npcs.filter((n) => n.name === npc), ...cast];
       expect(found, id).toHaveLength(1);
       const [creature] = found;
       if (creature === undefined) return;
@@ -321,13 +336,21 @@ describe('the climaxes on the maps', () => {
 });
 
 describe('the story on the maps (data/story.ts)', () => {
+  it('has every part of a map with a name of its own (#338)', () => {
+    for (const { zone, area } of NAMED_PARTS) expect(load(zone).story.has(area), area).toBe(true);
+  });
+
   it('stands its cast on free tiles, apart from the others', () => {
     for (const { zone, point, npc, steps } of CAST) {
       const evening = zone === PARTY.zone && steps.some((s) => PARTY.steps.some((p) => p === s));
-      const { story, npcs, wilds, isBlocked } = load(zone, evening);
+      const { story, npcs, wilds, isBlocked, scenery } = load(zone, evening);
       const place = story.get(point);
       if (place === undefined) throw new Error(`${zone} has no story point ${point}`);
-      expect(isBlocked(place.x, place.y), point).toBe(false);
+      // Up to the knees in a flooded field, or on dry ground; within reach either way.
+      const wading = scenery.terrain(place.x, place.y) === 'paddy';
+      expect(wading ? isBlocked(place.x, place.y - 1) : isBlocked(place.x, place.y), point).toBe(
+        false,
+      );
       const others = [...npcs, ...wilds].filter((other) => other.name !== npc);
       // Kuromoya and the cast of its night stand there together.
       expect(
@@ -406,12 +429,17 @@ describe('the lessons on the maps', () => {
   it('place each teacher in their zone once, on a walkable tile', () => {
     for (const id of LESSON_IDS) {
       const { zone, npc } = LESSONS[id];
-      const { npcs, isBlocked } = load(zone);
-      const found = npcs.filter((n) => n.name === npc);
-      expect(found, id).toHaveLength(1);
-      const [teacher] = found;
-      if (teacher === undefined) return;
-      expect(isBlocked(teacher.tile.x, teacher.tile.y)).toBe(false);
+      const { npcs, story, isBlocked } = load(zone);
+      // On the map, or brought there by the story (data/year2.ts).
+      const found = npcs.filter((n) => n.name === npc).map((n) => n.tile);
+      const cast = CAST.filter((c) => c.works === true && c.zone === zone && c.npc === npc).map(
+        (c) => story.get(c.point),
+      );
+      const [teacher, ...others] = found.length > 0 ? found : cast;
+      expect(teacher, id).toBeDefined();
+      expect(others, id).toEqual([]);
+      if (teacher === undefined) continue;
+      expect(isBlocked(teacher.x, teacher.y)).toBe(false);
     }
   });
 });
@@ -424,6 +452,9 @@ describe('the exams on the maps', () => {
         load(zone).npcs.filter((n) => n.name === npc),
         id,
       ).toHaveLength(1);
+      // Someone who does not teach that year waits for a step of the story instead.
+      const { step }: ExamDef = EXAMS[id];
+      if (step !== undefined) continue;
       // The examiner teaches first: talking to them gives the lesson, then the exam.
       const teaches = LESSON_IDS.some(
         (l) => LESSONS[l].zone === zone && LESSONS[l].npc === npc && LESSONS[l].year === year,
@@ -432,11 +463,17 @@ describe('the exams on the maps', () => {
     }
   });
 
-  it('lead the next year into a closed room until it exists', () => {
-    for (const id of EXAM_IDS) {
-      const { zone } = EXAMS[id].arrival;
-      expect(load(zone).doors, zone).toEqual([]);
-      expect(load(zone).wilds, zone).toEqual([]);
+  it('lead the next year off the boat, and every detour to a real spawn, off any door', () => {
+    for (const id of EXAM_IDS) expect(EXAMS[id].arrival).toEqual(START);
+    for (const { from, to, then } of DETOURS) {
+      expect(
+        load(from).doors.map((door) => door.to),
+        from,
+      ).toContain(to);
+      const { spawns, doors } = load(then.zone);
+      const spawn = spawns.get(then.spawn);
+      expect(spawn, then.spawn).toBeDefined();
+      if (spawn !== undefined) expect(doorAt(doors, spawn.tile)).toBeNull();
     }
   });
 });
@@ -491,7 +528,8 @@ describe('the shrine, where the ceremony takes place', () => {
     expect(rows).toEqual([...rows].sort((a, b) => b - a));
   });
 
-  it('has the priest, a guardian for every house, and whoever an act clears', () => {
+  it('has the director, the priest, a guardian for every house, and whoever an act clears', () => {
+    expect(npcNames).toContain(CEREMONY.director.npc);
     expect(npcNames).toContain(CEREMONY.priest.npc);
     for (const house of HOUSE_IDS) expect(npcNames).toContain(CEREMONY.guardians[house].npc);
     for (const act of CEREMONY.acts) {

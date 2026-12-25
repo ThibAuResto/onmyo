@@ -120,37 +120,6 @@ const classroom: Plan = {
   ],
 };
 
-/** Year 2’s provisional room. */
-const summer: Plan = {
-  // prettier-ignore
-  rows: [
-    '                    ', // 0
-    '     PPSSFFSSPP     ', // 1
-    '     PPSSFFSSPP     ', // 2
-    '     tttttttttt     ', // 3
-    '     tttttttttt     ', // 4
-    '     tttttttttt     ', // 5
-    '     tttttttttt     ', // 6
-    '     tttttttttt     ', // 7
-    '     tttttttttt     ', // 8
-    '     tttttttttt     ', // 9
-    '                    ', // 10
-    '                    ', // 11
-  ],
-  // prettier-ignore
-  props: [
-    ['futonBlue', 5, 5],
-    ['andon', 6, 4],
-    ['tansu', 13, 3],
-    ['teaTable', 11, 7],
-    ['mountainScroll', 6, 2],
-    ['bonsai', 14, 6],
-    ['starScroll', 13, 2],
-    ['crates', 5, 9],
-    ['starGlobe', 14, 9],
-  ],
-};
-
 /** The academy: three great houses, the walled garden, a pond, the gates of the shrine path and of the woods. */
 const outdoor: Plan = {
   // prettier-ignore
@@ -168,9 +137,9 @@ const outdoor: Plan = {
     '##.,,,............====.............:.###', // 10
     '##.,,,............====.............:.###', // 11
     '##.,,,............====.............:..##', // 12
-    '##::::::::::::::::::::::::::::::::::::##', // 13
-    '##::::::::::::::::::::::::::::::::::::##', // 14
-    '##::::::::::::::::::::::::::::::::::::##', // 15
+    '::::::::::::::::::::::::::::::::::::::##', // 13
+    '::::::::::::::::::::::::::::::::::::::##', // 14
+    '::::::::::::::::::::::::::::::::::::::##', // 15
     '###..............WWWW==WWWW...........##', // 16
     '##..,,,..........W...==...W......,,,..##', // 17
     '##..,,,.~~.......W...==...W......,,,..##', // 18
@@ -428,13 +397,192 @@ const woods: Plan = {
   ],
 };
 
+/** The rice fields west of the academy, from year 2 on (docs/year-2.md): terraces full of water, ripe rice, a field nobody tends. */
+const fields: Plan = {
+  // prettier-ignore
+  rows: [
+    '########################################', // 0
+    '########################################', // 1
+    '####..######....########....######..####', // 2
+    '###....pppppp..pppppppp..ppppp.......###', // 3
+    '##.....pppppp..pppppppp..pppppp..,,..###', // 4
+    '##.....pppppp..pppppppp..pppppp..,,..###', // 5
+    '##.....pppppp..pppppppp..pppppp......###', // 6
+    '##..TTTTTTTTT::TTTTTTTT::TTTTTTTT....###', // 7
+    '##...::::::::::::::::::::::::::::....###', // 8
+    '##..rrrrrr::pppppppp::rrrrrrr::......###', // 9
+    '##..rrrrrr::pppppppp::rrrrrrr::......###', // 10
+    '##..rrrrrr::pppppppp::rrrrrrr::......###', // 11
+    '##TTTTTTTT::TTTTTTTT::TTTTTTT::TTTT...##', // 12
+    '::::::::::::::::::::::::::::::::::::::::', // 13
+    '::::::::::::::::::::::::::::::::::::::::', // 14
+    '::::::.................::............:::', // 15
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 16
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 17
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 18
+    '##..::.pppppppppp..rr..::..pppppppp..###', // 19
+    '##..::TTTTTTTTTTTTTT...::..TTTTTTTTT.###', // 20
+    '##..::::::::::::::::::::::::::::::::.###', // 21
+    '###.::..uuuuuuuu..::..rrrrrrr::rrrrr.###', // 22
+    '###.::..uuuuuuuuu.::..rrrrrrr::rrrrr.###', // 23
+    '####...uuuuuuuuu..::..rrrrrrr::rrrrr####', // 24
+    '####....uuuuuuuu..::..rrrrrrr::rrrr#####', // 25
+    '#####.,,..uuuu,,..::::::::::::::..######', // 26
+    '########################################', // 27
+    '########################################', // 28
+    '########################################', // 29
+  ],
+  // prettier-ignore
+  props: [
+    ['scarecrow', 6, 10],
+    ['scarecrow', 25, 10],
+    ['scarecrow', 25, 24],
+    ['scarecrow', 12, 24],
+    ['harvestLantern', 9, 15],
+    ['harvestLantern', 21, 15],
+    ['harvestLantern', 33, 15],
+    ['harvestLantern', 14, 6],
+    ['harvestLantern', 30, 8],
+    ['harvestLantern', 17, 22],
+    ['harvestLantern', 6, 18],
+    ['riceRack', 31, 6],
+    ['fieldHut', 33, 11],
+    ['jizo', 35, 16],
+    ['maple', 3, 5],
+    ['maple', 35, 6],
+    ['bush', 5, 6],
+    ['barrel', 36, 12],
+    ['pebble', 7, 22],
+    ['rock', 14, 25],
+    ['maple', 2, 17],
+  ],
+};
+
+/** The old path into the hills, past the fields, from year 2 on (docs/year-2.md): cedars, old stones, nobody. */
+const oldPath: Plan = {
+  // prettier-ignore
+  rows: [
+    '#############::#############', // 0
+    '#############::#############', // 1
+    '###########mm::m############', // 2
+    '###########mm::m############', // 3
+    '############m::m############', // 4
+    '###########mm::mmmmm,m######', // 5
+    '###########mm::mmmmmm,######', // 6
+    '###########mm::::::::mm#####', // 7
+    '###########mm::::::::mm#####', // 8
+    '###########mmmmmmmm::mm#####', // 9
+    '################,mm::,m#####', // 10
+    '################mmm::mm#####', // 11
+    '#####mm,m,mm,mmm,,m::mm#####', // 12
+    '#####mmmmmmmmmmm,m,::mm#####', // 13
+    '####mmm::::::::::::::m######', // 14
+    '####mmm::::::::::::::,######', // 15
+    '####mmm::m,mmmmmmmm,m,######', // 16
+    '####mmm::mm#################', // 17
+    '####mmm::mm#################', // 18
+    '####mmm::mmmmmmm############', // 19
+    '####mmm::mmmmmm,mmmmm#######', // 20
+    '#####mm::mmmmmmmmmmmm#######', // 21
+    '#####,m:::::::::::::m#######', // 22
+    '#####mm:::::::::::::m#######', // 23
+    '#####mmmmmmmmmmmmm::m#######', // 24
+    '#########mmmmmmmmm::m#######', // 25
+    '################mm::m#######', // 26
+    '################mm::m,mmmm##', // 27
+    '################mm::,mm,m:::', // 28
+    '################mm::::::::::', // 29
+    '################,m::::::::::', // 30
+    '################mmmmm,mmmm##', // 31
+    '############################', // 32
+    '############################', // 33
+  ],
+  // prettier-ignore
+  props: [
+    ['torii', 18, 26],
+    ['jizo', 15, 27],
+    ['fern', 21, 27],
+    ['jizo', 16, 20],
+    ['ropedRock', 9, 19],
+    ['jizo', 10, 24],
+    ['fern', 5, 20],
+    ['maple', 5, 24],
+    ['maple', 21, 11],
+    ['maple', 22, 20],
+    ['rock', 14, 24],
+    ['rock', 10, 16],
+    ['rock', 22, 9],
+    ['fern', 6, 12],
+    ['fern', 16, 25],
+    ['spiderlily', 20, 25],
+    ['spiderlily', 13, 12],
+    ['spiderlily', 14, 12],
+    ['spiderlily', 21, 16],
+    ['jizo', 15, 5],
+    ['fern', 11, 4],
+    ['pebble', 17, 10],
+  ],
+};
+
+/** The old hearth (docs/year-2.md): a hamlet in ruins at the top of the old path, that nobody points out. */
+const hearth: Plan = {
+  // prettier-ignore
+  rows: [
+    '############################', // 0
+    '############################', // 1
+    '############mmmm############', // 2
+    '########mmmmmm,m,mm,########', // 3
+    '######mmmmm,m,mm,mmmmm######', // 4
+    '#####mmmmmmmmmmm,mmmmmm#####', // 5
+    '####,mmmmm::::::::,m,,mm####', // 6
+    '###mmmmmm:wwwwwwww:mm,mmm###', // 7
+    '###mmm,,m:wwwwwwww:mmmmmm###', // 8
+    '###mmmmm::wwwwwwww::mmmmm###', // 9
+    '##mm,mm,::wwwwwwww::,mmm,m##', // 10
+    '##mmmm,m::wwwwwwww::mmmmmm##', // 11
+    '###,mmmmm::::::::::mmmmm,###', // 12
+    '###mmmmmm::::::::::mmmmmm###', // 13
+    '###mmmmmmm::::::::,m,mmmm###', // 14
+    '####,mm,mmm,m::mmmmmmm,m####', // 15
+    '#####mmmmmmmm::m,mmmmmm#####', // 16
+    '######mmmmmmm::mmmmmmm######', // 17
+    '########mmmmm::mmmm,########', // 18
+    '############m::m############', // 19
+    '#############::#############', // 20
+    '#############::#############', // 21
+    '#############::#############', // 22
+    '#############::#############', // 23
+  ],
+  // prettier-ignore
+  props: [
+    ['ruin0', 4, 8],
+    ['ruin1', 20, 8],
+    ['ruin1', 5, 15],
+    ['ruin0', 19, 16],
+    ['lowWall', 10, 6],
+    ['lowWall', 15, 6],
+    ['namedStone', 14, 7],
+    ['threeFigures', 19, 11],
+    ['jizo', 11, 18],
+    ['rock', 17, 18],
+    ['fern', 10, 13],
+    ['fern', 17, 13],
+    ['spiderlily', 9, 12],
+    ['spiderlily', 18, 12],
+    ['spiderlily', 16, 15],
+    ['maple', 13, 4],
+  ],
+};
+
 export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   outdoor,
   port,
   shrine,
   woods,
+  fields,
+  oldPath,
+  hearth,
   house,
   hall,
   classroom,
-  summer,
 };

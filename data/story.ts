@@ -1,3 +1,4 @@
+import type { Season } from './seasons';
 import type { SheetKey } from './characters';
 import { RIVAL } from './characters';
 import type { DuelId } from './duels';
@@ -7,11 +8,35 @@ import type { TrackId } from './music/tracks';
 import type { Plan } from '../src/core/world/scenery';
 import type { ZoneKey } from './maps/zones';
 import type { Direction } from '../src/core/movement/Walker';
-import type { StoryEnding } from '../src/core/combat/model';
+import type { CaptureMethod, StoryEnding, SpellId } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
+import {
+  FIELDS_OPEN,
+  YEAR_2,
+  YEAR_2_BEATS,
+  YEAR_2_CAST,
+  YEAR_2_COMPANIONS,
+  YEAR_2_ABSENT,
+  YEAR_2_DECOR,
+  YEAR_2_DUELS,
+  YEAR_2_EVENINGS,
+  YEAR_2_HELD_WAYS,
+  YEAR_2_FILE_AWAY,
+  YEAR_2_NIGHTS,
+  YEAR_2_LINES,
+  YEAR_2_SCENES,
+  YEAR_2_SKIPS,
+  YEAR_2_REVEAL_HINTS,
+  YEAR_2_SOUGHT,
+  YEAR_2_SPOTS,
+  YEAR_2_UNEASY,
+  YEAR_2_USUAL,
+  WOODS_MIST,
+} from './year2';
 
 /**
- * Year 1, in order (docs/story.md): what the player has to do next, who stands
+ * The story, year by year: year 1 here (docs/story.md), then the next ones
+ * (docs/year-2.md). In order: what the player has to do next, who stands
  * where meanwhile and what they say. The step is worked out from the progress,
  * never stored: only the beats nothing else keeps are saved. Texts are provisional.
  */
@@ -47,6 +72,7 @@ const BEATS = [
   'partyNao',
   /** The moon veiled itself: the shiki was called. */
   'veiled',
+  ...YEAR_2_BEATS,
 ] as const;
 
 export type BeatId = (typeof BEATS)[number];
@@ -68,7 +94,6 @@ export const PARTY_BEATS: readonly BeatId[] = Object.values(PARTY_FRIENDS);
 
 /** What the steps look at. */
 export interface StoryState {
-  readonly year: number;
   readonly joined: boolean;
   /** Every spell of the year's first lesson is known. */
   readonly taught: boolean;
@@ -76,6 +101,7 @@ export interface StoryState {
   /** Species the year's exam asks for. */
   readonly wanted: readonly string[];
   readonly climaxOver: boolean;
+  knows(spell: SpellId): boolean;
   has(beat: BeatId): boolean;
 }
 
@@ -84,7 +110,7 @@ export interface StoryState {
  * before they existed: nobody is sent back to look for clues. The duel won is
  * not enough: the night lasts until Ren has had his say.
  */
-export const STEPS = [
+export const YEAR_1 = [
   { id: 'arrival', done: (s) => s.has('metRen') || s.joined },
   { id: 'ceremony', done: (s) => s.joined },
   { id: 'lesson', done: (s) => s.taught },
@@ -96,17 +122,45 @@ export const STEPS = [
   { id: 'climax', done: (s) => s.climaxOver },
   { id: 'fragment', done: (s) => s.has('fragment') },
   { id: 'species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
-  { id: 'exam', done: (s) => s.has('examPassed') || s.year > 1 },
-  { id: 'party', done: (s) => PARTY_BEATS.every((beat) => s.has(beat)) || s.year > 1 },
-  /** The last scene, at the sealed door. */
-  { id: 'call', done: (s) => s.year > 1 },
+  { id: 'exam', done: (s) => s.has('examPassed') },
+  { id: 'party', done: (s) => PARTY_BEATS.every((beat) => s.has(beat)) },
+  /** The last scene, at the sealed door: it ends the year. */
+  { id: 'call', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
-export type StepId = (typeof STEPS)[number]['id'];
+/** Year 3 opens on the mist (docs/story.md): its story is still to be made, and the objective says so. */
+const YEAR_3 = [{ id: 'y3Soon', done: () => false }] as const satisfies readonly StepDef<
+  string,
+  StoryState
+>[];
+
+/** A step of any year: no two years share a name, so what follows needs no year. */
+export type StepId = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3)[number]['id'];
+
+/** The steps of each school year that has a story. */
+export const YEARS: Readonly<Partial<Record<number, readonly StepDef<StepId, StoryState>[]>>> = {
+  1: YEAR_1,
+  2: YEAR_2,
+  3: YEAR_3,
+};
+
+/** What a step has the player look for, counted by its objective, and what is said once all is found. */
+export interface Sought {
+  readonly beats: readonly BeatId[];
+  readonly done?: DialogueId;
+  /** Looked for one after the other: the objective is then the text of the next beat, not of the step. */
+  readonly inOrder?: true;
+}
+
+export const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
+  investigate: { beats: CLUES, done: 'cluesDone' },
+  party: { beats: PARTY_BEATS },
+  ...YEAR_2_SOUGHT,
+};
 
 /** The steps played at night whatever the clock says, by lantern: outdoors only. */
 const NIGHTS = ['investigate', 'rival', 'climax', 'fragment'] as const satisfies readonly StepId[];
-export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>(NIGHTS);
+export const NIGHT_STEPS: ReadonlySet<StepId> = new Set<StepId>([...NIGHTS, ...YEAR_2_NIGHTS]);
 export const NIGHT_HOUR = 22;
 
 /**
@@ -140,13 +194,129 @@ export const PARTY = {
   props: Plan['props'];
 };
 
+/** A step with its own hour and its own music, whatever the clock says. */
+export interface EveningDef {
+  readonly hour: number;
+  readonly music: TrackId;
+  /** The full moon lies in the ponds too. */
+  readonly moon?: true;
+  /** How bright the lanterns stay, if they falter. */
+  readonly lanterns?: number;
+  /** The season it is then, if not the year's. */
+  readonly season?: Season;
+  readonly snowing?: true;
+  /** No wild creature comes near the courtyard. */
+  readonly deserted?: true;
+  /** Fireworks over the courtyard. */
+  readonly fireworks?: true;
+}
+
+export const EVENINGS: Readonly<Partial<Record<StepId, EveningDef>>> = {
+  party: {
+    hour: PARTY.hours.party,
+    music: PARTY.music.party,
+    deserted: true,
+    fireworks: true,
+  },
+  call: { hour: PARTY.hours.call, music: PARTY.music.call, deserted: true, lanterns: PARTY.veiled },
+  ...YEAR_2_EVENINGS,
+};
+
+/** The students' creatures are away from the garden. */
+export const FILE_AWAY: ReadonlySet<StepId> = new Set(YEAR_2_FILE_AWAY);
+/** Those of the garden sleep badly. */
+export const UNEASY_STEPS: ReadonlySet<StepId> = new Set(YEAR_2_UNEASY);
+/** Arawa has something to show: its key is recalled. */
+export const REVEAL_HINTS: ReadonlySet<StepId> = new Set(YEAR_2_REVEAL_HINTS);
+
+/** What stands in a zone during some steps, on top of its plan. */
+export interface DecorDef {
+  readonly zone: ZoneKey;
+  readonly steps: readonly StepId[];
+  readonly props: Plan['props'];
+  /** Only if the last climax ended so. */
+  readonly ending?: StoryEnding;
+}
+
+/** The bamboo across the way to the rice fields, and the steps it stands there: every year, but while they are open. */
+export const FIELD_GATE = {
+  zone: 'outdoor',
+  area: 'field-gate',
+  props: [['fieldGate', 1, 15]],
+} as const satisfies { zone: ZoneKey; area: string; props: Plan['props'] };
+const FIELDS_SHUT: readonly StepId[] = [...YEAR_1, ...YEAR_2, ...YEAR_3]
+  .map((step) => step.id)
+  .filter((id) => !FIELDS_OPEN.includes(id));
+
+export const DECOR: readonly DecorDef[] = [
+  { zone: FIELD_GATE.zone, steps: FIELDS_SHUT, props: FIELD_GATE.props },
+  { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
+  ...YEAR_2_DECOR,
+  { zone: 'outdoor', steps: ['y3Soon'], props: WOODS_MIST },
+];
+
 /** The lantern the player carries on those nights: a plain object, not a spell. */
 export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as const;
 
+/** One thing, or one of two by whether a moment was lived: an advice the player gave, say. */
+export type Kept<T extends string> = T | { readonly beat: BeatId; readonly yes: T; readonly no: T };
+
 /** What is said, or what is said by how the climax ended: soothed or repelled (data/climax.ts). */
-export type Told = DialogueId | Readonly<Record<StoryEnding, DialogueId>>;
+export type Told = Kept<DialogueId> | Readonly<Record<StoryEnding, DialogueId>>;
 
 const REN_AFTER: Told = { soothed: 'renAfterSoothed', repelled: 'renAfterRepelled' };
+
+/** A question in the middle of a talk, and what is said to each of its answers, in their order. */
+export interface Exchange {
+  readonly ask: DialogueId;
+  readonly replies: readonly Reply[];
+}
+
+export interface Reply {
+  readonly say: DialogueId;
+  /** Someone does as they were told, before all eyes. */
+  readonly casts?: Casting;
+  /** Said once it is done. */
+  readonly then?: DialogueId;
+  /** Kept of the answer. */
+  readonly beat?: BeatId;
+  /** What the wolf of the old path does then (data/march.ts). */
+  readonly wolf?: 'sits' | 'leaps';
+  /** What the answer weighs on the hidden morale (GAME_DESIGN.md §5.2). */
+  readonly morale?: number;
+}
+
+/** A capture someone else makes, in the zone. */
+export interface Casting {
+  readonly by: string;
+  readonly on: string;
+  readonly method: CaptureMethod;
+  /** The creature goes to them and hides: how they look from then on. */
+  readonly becomes?: SheetKey;
+}
+
+/** Someone who walks behind the shiki during some steps, from zone to zone. */
+export interface CompanionDef {
+  readonly npc: string;
+  readonly sheet: SheetKey;
+  readonly steps: readonly StepId[];
+  /** Said when the player turns to them. */
+  readonly dialogue: Told;
+}
+
+export const COMPANIONS: readonly CompanionDef[] = YEAR_2_COMPANIONS;
+
+/** A way the player is held back from, with a word, until a moment is lived (#340). */
+export interface HeldWayDef {
+  readonly zone: ZoneKey;
+  /** The zone the way leads to. */
+  readonly to: ZoneKey;
+  readonly steps: readonly StepId[];
+  readonly until: BeatId;
+  readonly dialogue: DialogueId;
+}
+
+export const HELD_WAYS: readonly HeldWayDef[] = YEAR_2_HELD_WAYS;
 
 /** Someone who stands elsewhere than usual, or only then: at a point of the zone's `story` layer. */
 export interface CastDef {
@@ -154,13 +324,20 @@ export interface CastDef {
   readonly npc: string;
   readonly point: string;
   readonly steps: readonly StepId[];
-  readonly sheet: SheetKey;
-  readonly tint?: number;
+  readonly sheet: Kept<SheetKey>;
+  /** Only there once this is past. */
+  readonly after?: BeatId;
   readonly until?: BeatId;
+  /** Only if the last climax ended so. */
+  readonly ending?: StoryEnding;
   /** Past `until`, they are back at their usual place, not gone. */
   readonly backAfter?: true;
   readonly facing: Direction;
   readonly dialogue: Told;
+  /** Kept once they have said it. */
+  readonly beat?: BeatId;
+  /** They are here for their usual business, such as a lesson: it comes before their dialogue. */
+  readonly works?: true;
 }
 
 /**
@@ -236,7 +413,7 @@ export const CAST: readonly CastDef[] = [
       ['ume', 'ume', 'left', 'umeParty'],
       ['kiku', 'kiku', 'up', 'kikuParty'],
     ] as const
-  ).map(([npc, sheet, facing, dialogue]) => ({
+  ).map(([npc, sheet, facing, dialogue]): CastDef => ({
     zone: PARTY.zone,
     npc,
     point: `party-${npc}`,
@@ -244,22 +421,43 @@ export const CAST: readonly CastDef[] = [
     sheet,
     facing,
     dialogue,
+    // The three to see before the moon veils itself.
+    ...(npc in PARTY_FRIENDS ? { beat: PARTY_FRIENDS[npc as keyof typeof PARTY_FRIENDS] } : {}),
   })),
+  ...YEAR_2_CAST,
 ];
 
 /** Who else has left their usual place meanwhile. */
-export const ABSENT: readonly { zone: ZoneKey; npc: string; steps: readonly StepId[] }[] = [
+export interface AbsentDef {
+  readonly zone: ZoneKey;
+  readonly npc: string;
+  readonly steps: readonly StepId[];
+}
+
+export const ABSENT: readonly AbsentDef[] = [
   { zone: 'classroom', npc: 'kiku', steps: NIGHTS },
   { zone: 'classroom', npc: 'yuki', steps: ['climax', 'fragment'] },
+  ...YEAR_2_ABSENT,
 ];
 
 /** What someone says during a step, instead of anything else they do. */
-export const LINES: readonly {
-  zone: ZoneKey;
-  npc: string;
-  steps: readonly StepId[];
-  dialogue: Told;
-}[] = [
+export interface LineDef {
+  readonly zone: ZoneKey;
+  readonly npc: string;
+  readonly steps: readonly StepId[];
+  /** Said until this is past; then the next entry that holds. */
+  readonly until?: BeatId;
+  readonly dialogue: Told;
+  /** What they ask once it is said. */
+  readonly chat?: readonly Exchange[];
+  /** Kept once they have said it. */
+  readonly beat?: BeatId;
+}
+
+/** Said when neither a line of the moment nor where they stand has anything else. */
+export const USUAL: readonly LineDef[] = YEAR_2_USUAL;
+
+export const LINES: readonly LineDef[] = [
   {
     zone: 'outdoor',
     npc: 'rival',
@@ -324,23 +522,55 @@ export const LINES: readonly {
     steps: ['call'] as const,
     dialogue: 'partyHushed' as const,
   })),
+  ...YEAR_2_LINES,
 ];
 
 /**
  * Said by itself, once, during a step: as the player comes into the zone, or,
  * with an area of the `story` layer, as they step on it.
  */
-export const SCENES: readonly {
-  zone: ZoneKey;
-  steps: readonly StepId[];
-  beat: BeatId;
-  dialogue: Told;
-  area?: string;
+export interface SceneDef {
+  readonly zone: ZoneKey;
+  readonly steps: readonly StepId[];
+  readonly beat: BeatId;
+  readonly dialogue: Told;
+  readonly area?: string;
+  /** Waits for Arawa to show these traces, by their name (data/traces.ts). */
+  readonly revealed?: string;
   /** First, the moon veils itself and the lanterns falter. */
-  veil?: true;
-  /** Who walks off once it is said, through which points, in tiles per second. */
-  leaves?: { npc: string; by: readonly string[]; speed: number };
-}[] = [
+  readonly veil?: true;
+  /** Who walks in first, from the first of these points to the last, where the cast has them. */
+  readonly enters?: Walk;
+  /** Someone breaks cover once it is said, and runs to where they stand from then on. */
+  readonly bolts?: Walk;
+  /** Asked once the dialogue is said. */
+  readonly chat?: readonly Exchange[];
+  /** First, heavy steps: the wolf comes up behind them, on the old path (data/march.ts). */
+  readonly wolf?: true;
+  /** They come back by the same way, if the last climax ended so: nobody leads them. */
+  readonly returns?: StoryEnding;
+  /** The last of the file goes by once it is said (data/march.ts). */
+  readonly passes?: true;
+  /** Who walks off once it is said, through which points. */
+  readonly leaves?: Walk;
+  /** Then a set piece: the garden's creatures leave (data/departure.ts), or the rival asks his guardian (data/snow.ts). */
+  readonly act?: 'departure' | 'guardian';
+  /** Said last, once they are gone. */
+  readonly then?: DialogueId;
+  /** Time goes by after it (`SKIPS`). */
+  readonly skip?: keyof typeof SKIPS;
+  /** The year is over once all is said. */
+  readonly endsYear?: ExamId;
+}
+
+/** Someone's way through points of the `story` layer, in tiles per second. */
+export interface Walk {
+  readonly npc: string;
+  readonly by: readonly string[];
+  readonly speed: number;
+}
+
+export const SCENES: readonly SceneDef[] = [
   { zone: 'port', steps: ['arrival'], beat: 'landed', dialogue: 'landed' },
   {
     zone: 'port',
@@ -363,6 +593,7 @@ export const SCENES: readonly {
   },
   { zone: 'outdoor', steps: ['party'], beat: 'partyOpened', dialogue: 'yearOneParty' },
   { zone: 'outdoor', steps: ['call'], beat: 'veiled', dialogue: 'yearOneCall', veil: true },
+  ...YEAR_2_SCENES,
 ];
 
 /** Time going by on black: what is read, then where and when the player is back. */
@@ -385,6 +616,7 @@ export const SKIPS = {
     hour: PARTY.hours.party,
     to: { zone: PARTY.zone, spawn: 'player' },
   },
+  ...YEAR_2_SKIPS,
 } as const satisfies Record<string, TimeSkip>;
 
 /** Where a skip ends unless it says otherwise: in the dormitory, by the player's bed. */
@@ -420,6 +652,14 @@ export interface SpotDef {
 export const TYPES_TEACHING: DialogueId = 'kiku';
 
 export const SPOTS: readonly SpotDef[] = [
+  { zone: 'outdoor', area: 'woods-way', steps: ['y3Soon'], dialogue: 'y3Mist' },
+  ...YEAR_2_SPOTS,
+  {
+    zone: FIELD_GATE.zone,
+    area: FIELD_GATE.area,
+    steps: FIELDS_SHUT,
+    dialogue: 'fieldGate',
+  },
   {
     zone: 'house',
     area: 'bed',
@@ -490,29 +730,40 @@ export const SPOTS: readonly SpotDef[] = [
   },
 ];
 
-/** Said once the last clue is found: the shiki looks towards the shrine. */
-export const CLUES_DONE: DialogueId = 'cluesDone';
+/** A duel the story brings, whatever the challenger's usual words: won or lost, the year goes on. */
+export interface StoryDuel {
+  readonly duel: DuelId;
+  readonly step: StepId;
+  readonly challenge: DialogueId;
+  readonly declined: DialogueId;
+  readonly won: DialogueId;
+  readonly lost: DialogueId;
+  readonly beat: BeatId;
+  readonly skip: keyof typeof SKIPS;
+}
+
+/** The rival's, a year each (docs/rival.md); lost, he can be challenged again at his usual place. */
+export const STORY_DUELS: readonly StoryDuel[] = [
+  // Ren wants to settle it alone.
+  {
+    duel: 'rivalYear1',
+    step: 'rival',
+    challenge: 'rivalNight',
+    declined: 'rivalNightDeclined',
+    won: 'rivalNightWon',
+    lost: 'rivalNightLost',
+    beat: 'rivalFaced',
+    skip: 'afterRival',
+  },
+  ...YEAR_2_DUELS,
+];
 
 /**
- * The duel the story brings (docs/rival.md): Ren wants to settle it alone. Won or
- * lost, the year goes on; lost, he can be challenged again at his usual place.
+ * A way that leads elsewhere once the ceremony is past: the port's path goes up
+ * to the shrine on the night of the arrival, straight to the school afterwards.
  */
-export const STORY_DUEL = {
-  duel: 'rivalYear1',
-  step: 'rival',
-  challenge: 'rivalNight',
-  declined: 'rivalNightDeclined',
-  won: 'rivalNightWon',
-  lost: 'rivalNightLost',
-  beat: 'rivalFaced',
-  skip: 'afterRival',
-} as const satisfies {
-  duel: DuelId;
-  step: StepId;
-  challenge: DialogueId;
-  declined: DialogueId;
-  won: DialogueId;
-  lost: DialogueId;
-  beat: BeatId;
-  skip: keyof typeof SKIPS;
-};
+export const DETOURS: readonly {
+  readonly from: ZoneKey;
+  readonly to: ZoneKey;
+  readonly then: { readonly zone: ZoneKey; readonly spawn: string };
+}[] = [{ from: 'port', to: 'shrine', then: { zone: 'outdoor', spawn: 'player' } }];

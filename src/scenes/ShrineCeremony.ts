@@ -51,8 +51,8 @@ function houseOfGuardian(name: string): HouseId | null {
 }
 
 /**
- * Plays the ceremony on the shrine's map (docs/ceremony.md): the priest's
- * welcome, the three acts met on the path, the omikuji, the walk to a
+ * Plays the ceremony on the shrine's map (docs/ceremony.md): the
+ * director's speech, the priest's welcome, the three acts met on the path, the omikuji, the walk to a
  * guardian, the shiki handed over, the rival's montage, then the cut to the
  * dormitory. The run of steps (core/ceremony) keeps the order and the answers;
  * this plays each step with the world's sprites and dialogues.
@@ -74,9 +74,10 @@ export class ShrineCeremony {
     }
   }
 
-  /** The priest welcomes the new students at the torii. */
+  /** The director's speech, then the priest's welcome. */
   start(): void {
     this.play(async () => {
+      await this.stage.say({ id: CEREMONY.director.speech });
       await this.stage.say({ id: CEREMONY.priest.welcome });
       this.run.welcomed();
     });

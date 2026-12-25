@@ -1,6 +1,6 @@
 /**
- * Minimal PNG reader and writer for the art scripts: 8-bit RGB or RGBA, non-interlaced in;
- * RGBA out. Enough for AI generator output, with no dependency.
+ * Minimal PNG reader and writer for the art scripts: 8-bit RGB, RGBA or palette,
+ * non-interlaced in; a palette out if 256 colours do, else RGBA. Enough for AI generator output, with no dependency.
  */
 import { deflateSync, inflateSync } from 'node:zlib';
 import { type Bitmap, createBitmap } from '../src/core/art/pixels';
@@ -12,7 +12,7 @@ export function decodePng(png: Buffer): Bitmap {
   const width = png.readUInt32BE(16);
   const height = png.readUInt32BE(20);
   const [bitDepth, colorType, , , interlace] = png.subarray(24, 29);
-  const channels = colorType === 2 ? 3 : colorType === 6 ? 4 : 0;
+  const channels = { 2: 3, 3: 1, 6: 4 }[colorType ?? -1] ?? 0;
   if (bitDepth !== 8 || channels === 0 || interlace !== 0) {
     throw new Error(
       `Unsupported PNG (depth ${bitDepth}, color type ${colorType}, interlace ${interlace})`,
@@ -20,10 +20,15 @@ export function decodePng(png: Buffer): Bitmap {
   }
 
   const idat: Buffer[] = [];
+  let palette = Buffer.alloc(0);
+  let alphas = Buffer.alloc(0);
   for (let at = 8; at < png.length;) {
     const length = png.readUInt32BE(at);
-    if (png.toString('latin1', at + 4, at + 8) === 'IDAT')
-      idat.push(png.subarray(at + 8, at + 8 + length));
+    const type = png.toString('latin1', at + 4, at + 8);
+    const data = png.subarray(at + 8, at + 8 + length);
+    if (type === 'IDAT') idat.push(data);
+    else if (type === 'PLTE') palette = Buffer.from(data);
+    else if (type === 'tRNS') alphas = Buffer.from(data);
     at += 12 + length;
   }
   const raw = inflateSync(Buffer.concat(idat));
@@ -65,6 +70,12 @@ export function decodePng(png: Buffer): Bitmap {
 
   const image = createBitmap(width, height);
   for (let p = 0; p < width * height; p++) {
+    if (colorType === 3) {
+      const i = rows[p] ?? 0;
+      image.data.set(palette.subarray(i * 3, i * 3 + 3), p * 4);
+      image.data[p * 4 + 3] = alphas[i] ?? 255;
+      continue;
+    }
     image.data[p * 4] = rows[p * channels] ?? 0;
     image.data[p * 4 + 1] = rows[p * channels + 1] ?? 0;
     image.data[p * 4 + 2] = rows[p * channels + 2] ?? 0;
@@ -82,22 +93,51 @@ function paeth(a: number, b: number, c: number): number {
 }
 
 export function encodePng(image: Bitmap): Buffer {
-  const stride = image.width * 4;
+  const indexed = indexColors(image);
+  const channels = indexed === null ? 4 : 1;
+  const pixels = indexed?.pixels ?? image.data;
+  const stride = image.width * channels;
   const raw = Buffer.alloc((stride + 1) * image.height);
   for (let y = 0; y < image.height; y++) {
     // Filter byte 0 (none), then the row as is.
-    raw.set(image.data.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+    raw.set(pixels.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
   }
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(image.width, 0);
   ihdr.writeUInt32BE(image.height, 4);
-  ihdr.set([8, 6, 0, 0, 0], 8);
+  ihdr.set([8, indexed === null ? 6 : 3, 0, 0, 0], 8);
   return Buffer.concat([
     SIGNATURE,
     chunk('IHDR', ihdr),
+    ...(indexed === null ? [] : [chunk('PLTE', indexed.palette), chunk('tRNS', indexed.alphas)]),
     chunk('IDAT', deflateSync(raw, { level: 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/** The image as one byte a pixel into a palette, a quarter lighter; null past 256 colours. */
+function indexColors(
+  image: Bitmap,
+): { palette: Buffer; alphas: Buffer; pixels: Uint8Array } | null {
+  const { data } = image;
+  const seen = new Map<number, number>();
+  const palette: number[] = [];
+  const alphas: number[] = [];
+  const pixels = new Uint8Array(image.width * image.height);
+  for (let p = 0; p < pixels.length; p++) {
+    const [r = 0, g = 0, b = 0, a = 0] = data.subarray(p * 4, p * 4 + 4);
+    const color = ((r << 24) | (g << 16) | (b << 8) | a) >>> 0;
+    let index = seen.get(color);
+    if (index === undefined) {
+      if (seen.size === 256) return null;
+      index = seen.size;
+      seen.set(color, index);
+      palette.push(r, g, b);
+      alphas.push(a);
+    }
+    pixels[p] = index;
+  }
+  return { palette: Buffer.from(palette), alphas: Buffer.from(alphas), pixels };
 }
 
 /**

@@ -1,3 +1,4 @@
+import { CREATURE_CYCLES, idleRow, PERSON_CYCLES, restRow } from './gait';
 import { PLAYER_SHEETS } from './player';
 
 /**
@@ -11,8 +12,11 @@ export const SHEETS = {
   yuki: 'assets/gen/people/yuki.png',
   nao: 'assets/gen/people/nao.png',
   sora: 'assets/gen/people/sora.png',
+  mio: 'assets/gen/people/mio.png',
+  mioSleeve: 'assets/gen/people/mioSleeve.png',
   student: 'assets/gen/people/student.png',
   sensei: 'assets/gen/people/sensei.png',
+  director: 'assets/gen/people/director.png',
   priest: 'assets/gen/people/priest.png',
   caretaker: 'assets/gen/people/caretaker.png',
   ume: 'assets/gen/people/ume.png',
@@ -25,6 +29,13 @@ export const SHEETS = {
   hayute: 'assets/gen/creatures/hayute.png',
   iwabe: 'assets/gen/creatures/iwabe.png',
   kuromoya: 'assets/gen/creatures/kuromoya.png',
+  /** Year 2's, in the rice fields (src/core/art/creaturesYear2.ts). */
+  tadoro: 'assets/gen/creatures/tadoro.png',
+  teruga: 'assets/gen/creatures/teruga.png',
+  tsuzumo: 'assets/gen/creatures/tsuzumo.png',
+  /** The wolf of the old path, up, then sat down. */
+  okuro: 'assets/gen/creatures/okuro.png',
+  okuroSit: 'assets/gen/creatures/okuroSit.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -40,11 +51,27 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'takoro',
   'hayute',
   'iwabe',
+  'tadoro',
+  'teruga',
+  'tsuzumo',
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
 export function sheetSize(key: SheetKey): 32 | 64 {
   return SMALL_SHEETS.has(key) ? 32 : 64;
+}
+
+/** Whether a sheet is someone's, with the rows of data/gait.ts: `bun run people:gen` writes to these folders. */
+export const isPerson = (key: SheetKey): boolean => /\/(people|player)\//.test(SHEETS[key]);
+
+/** How the character of a sheet walks and runs. */
+export const cyclesOf = (key: SheetKey): typeof PERSON_CYCLES =>
+  isPerson(key) ? PERSON_CYCLES : CREATURE_CYCLES;
+
+/** The row of a sheet at rest, by the time; null for a guardian, who stands still. */
+export function restOf(key: SheetKey): ((ms: number) => number) | null {
+  if (isPerson(key)) return idleRow;
+  return SHEETS[key].includes('/creatures/') ? restRow : null;
 }
 
 /**
@@ -63,6 +90,10 @@ const FIGHTER_SIZES = {
   hayute: 96,
   iwabe: 96,
   kuromoya: 128,
+  tadoro: 96,
+  teruga: 96,
+  tsuzumo: 96,
+  okuro: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {
@@ -97,7 +128,9 @@ export const PORTRAIT_FILES = {
   'portrait-yuki': 'assets/gen/portraits/yuki.png',
   'portrait-nao': 'assets/gen/portraits/nao.png',
   'portrait-sora': 'assets/gen/portraits/sora.png',
+  'portrait-mio': 'assets/gen/portraits/mio.png',
   'portrait-sensei': 'assets/gen/portraits/sensei.png',
+  'portrait-director': 'assets/gen/portraits/director.png',
   'portrait-priest': 'assets/gen/portraits/priest.png',
   'portrait-caretaker': 'assets/gen/portraits/caretaker.png',
   'portrait-ume': 'assets/gen/portraits/ume.png',
@@ -121,6 +154,7 @@ export interface PortraitDef {
  */
 export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = {
   'npc.sensei.name': { texture: 'portrait-sensei' },
+  'npc.director.name': { texture: 'portrait-director' },
   'npc.priest.name': { texture: 'portrait-priest' },
   'npc.caretaker.name': { texture: 'portrait-caretaker' },
   [RIVAL.name]: { texture: 'portrait-ren' },
@@ -129,6 +163,10 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.guardian.sylvegarde': { texture: 'portrait-takoro' },
   'npc.ume.name': { texture: 'portrait-ume' },
   'npc.sora.name': { texture: 'portrait-sora' },
+  'npc.mio.name': { texture: 'portrait-mio' },
+  'npc.mioHayute.name': null,
+  'npc.hidden.name': null,
+  'npc.mioHayute.wild': null,
   'npc.nao.name': { texture: 'portrait-nao' },
   'npc.kiku.name': { texture: 'portrait-kiku' },
   'npc.keeper.name': { texture: 'portrait-keeper' },

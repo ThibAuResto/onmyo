@@ -1,11 +1,11 @@
 import type {
-  CaptureMethod,
+  BattleSpell,
   CaptureRules,
   GestureDef,
   GestureVariance,
 } from '../../src/core/combat/model';
 
-/** A capture spell of the battle menu (GAME_DESIGN.md §7, §8). */
+/** A spell of the battle menu (GAME_DESIGN.md §7, §8). */
 export interface SpellDef {
   /** Text key of its descriptive name. */
   readonly name: string;
@@ -21,7 +21,7 @@ export interface SpellDef {
  * Light first, darkness second: the menu order. Taming holds then lets go,
  * the calm of trust; binding is one sharp press, the seal snapping shut (#58).
  */
-export const SPELLS: Readonly<Record<CaptureMethod, SpellDef>> = {
+export const SPELLS: Readonly<Record<BattleSpell, SpellDef>> = {
   tame: {
     name: 'spell.tame',
     incantation: 'Nagomi',
@@ -33,6 +33,13 @@ export const SPELLS: Readonly<Record<CaptureMethod, SpellDef>> = {
     incantation: 'Fuin',
     gesture: { kind: 'tap', durationMs: 1100, targetMs: 850, toleranceMs: 90 },
     variance: { position: 0.15, speed: 0.15 },
+  },
+  /** The care of year 2 (docs/spells.md): held then let go, as taming is. */
+  heal: {
+    name: 'spell.heal',
+    incantation: 'Itawari',
+    gesture: { kind: 'hold', minMs: 900, maxMs: 1150, timeoutMs: 3000 },
+    variance: { position: 0.1, speed: 0.1 },
   },
 };
 

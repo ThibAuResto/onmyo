@@ -6,6 +6,7 @@ describe('musicFor (#77)', () => {
   it('gives each kind of zone its own track by day', () => {
     expect(musicFor('outdoor', 10)).toBe('theme');
     expect(musicFor('woods', 10)).toBe('woods');
+    expect(musicFor('fields', 10)).toBe('fields');
     expect(musicFor('classroom', 10)).toBe('indoors');
   });
 

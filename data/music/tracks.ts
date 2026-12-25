@@ -48,6 +48,7 @@ export const TRACKS = {
   // Provisional, until Gemini pieces replace them (GAME_DESIGN.md §9.3).
   indoors: fromScore('indoors', 0.25),
   woods: fromScore('woods', 0.34),
+  fields: fromScore('fields', 0.3),
   night: fromScore('night', 0.3),
   battle: fromScore('battle', 0.26),
   climax: fromScore('climax', 0.32),

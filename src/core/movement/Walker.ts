@@ -5,6 +5,10 @@ export interface TilePoint {
   y: number;
 }
 
+/** How far two tiles are from each other, by the grid. */
+export const tilesApart = (a: Readonly<TilePoint>, b: Readonly<TilePoint>): number =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
 export const STEP: Record<Direction, TilePoint> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
@@ -14,6 +18,13 @@ export const STEP: Record<Direction, TilePoint> = {
 
 /** Absorbs float drift when a step lands right on a tile boundary. */
 export const EPSILON = 1e-9;
+
+/** The most one frame may walk, in tiles: under one, so that no tile is skipped unseen. */
+const LONGEST_FRAME = 0.9;
+
+/** The tiles walked in a frame of `deltaMs`, at `speed` tiles per second: a very late one never jumps. */
+export const frameTiles = (deltaMs: number, speed: number): number =>
+  Math.min((deltaMs / 1000) * speed, LONGEST_FRAME);
 
 /**
  * Step state shared by everything that walks tile by tile: the tile it stands
@@ -39,6 +50,11 @@ export abstract class Walker {
 
   get moving(): boolean {
     return this.progress !== null;
+  }
+
+  /** Turns on the spot, unless it walks. */
+  turn(facing: Direction): void {
+    if (this.progress === null) this.dir = facing;
   }
 
   /** The tile it stands on; changes only when a step ends. */

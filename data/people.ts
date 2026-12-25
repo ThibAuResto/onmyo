@@ -19,6 +19,7 @@ type HairStyle =
   | 'tuft'
   | 'swept'
   | 'crown'
+  | 'braids'
   | 'bald';
 
 export type Extra =
@@ -33,7 +34,10 @@ export type Extra =
   | 'keys'
   | 'hairpin'
   | 'brush'
-  | 'prayerBeads';
+  | 'prayerBeads'
+  | 'bundle'
+  /** A Hayute hiding in the sleeve, its head out. */
+  | 'sleeve';
 
 export interface PersonLook {
   /** Adults are a head taller, in a long robe; students wear a coat over wide trousers. */
@@ -70,6 +74,19 @@ const STONE: Hexes = P.stone;
 const PLUM: Hexes = P.plum;
 const ROSE: Hexes = P.rose;
 const TEA: Hexes = P.tea;
+const PERSIMMON: Hexes = [P.autumn[0], P.autumn[1], P.autumn[2], P.autumn[3]];
+
+const MIO: PersonLook = {
+  build: 'student',
+  skin: P.skinPale,
+  eyes: P.green[1],
+  hair: { style: 'braids', colors: BROWN_HAIR },
+  coat: PERSIMMON,
+  inner: WHITE,
+  sash: MOSS,
+  trousers: TEA,
+  extras: ['bundle'],
+};
 
 /** Everyone but the player. Keys are the sheets' names (data/characters.ts). */
 export const PEOPLE = {
@@ -116,6 +133,10 @@ export const PEOPLE = {
     sash: GOLD,
     trousers: STONE,
   },
+  /** Mio, new in year 2 (docs/year-2.md): braids, and a bundle too big for her. */
+  mio: MIO,
+  /** The same once her Hayute is tamed: it lives in her sleeve (#297). */
+  mioSleeve: { ...MIO, extras: ['bundle', 'sleeve'] },
   /** The student of the ceremony's third act. */
   student: {
     build: 'student',
@@ -138,6 +159,18 @@ export const PEOPLE = {
     sash: GOLD,
     trousers: STONE,
     extras: ['glasses', 'moustache', 'brush'],
+  },
+  /** Who runs the academy and speaks to the new students (#336): a vermilion robe, white hair in a knot. */
+  director: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'bun', colors: WHITE_HAIR },
+    coat: VERMILION,
+    inner: WHITE,
+    sash: GOLD,
+    trousers: NIGHT,
+    extras: ['beard'],
   },
   priest: {
     build: 'adult',

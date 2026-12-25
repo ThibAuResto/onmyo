@@ -13,6 +13,8 @@ export interface PropDef {
   readonly open?: true;
   /** A light that burns at night: its height over the ground, in px. */
   readonly light?: number;
+  /** A fire: where it burns in the drawing, in px. */
+  readonly fire?: { readonly x: number; readonly y: number };
 }
 
 const BUILDING = ['#######', '#######', '#######', '###.###'] as const;
@@ -54,8 +56,37 @@ export const PROPS = {
   foxRight: { foot: ONE },
   moonStone: { foot: ['##', '##'] },
   jizo: { foot: TWO },
-  campfire: { foot: TWO, light: 24 },
+  campfire: { foot: TWO, light: 24, fire: { x: 30, y: 40 } },
   noticeBoard: { foot: TWO },
+  scarecrow: { foot: ONE, open: true },
+  harvestLantern: { foot: ONE, open: true, light: 40 },
+  riceRack: { foot: ['###'] },
+  fieldHut: { foot: ['###', '###'] },
+  /** Shuts the way to the fields: bamboo across the path, seen from its end. */
+  fieldGate: { foot: ['#', '#', '#'], open: true },
+  /** Shuts the walled garden, between the ends of its wall. */
+  gardenGate: { foot: TWO },
+  /** Dumplings and susuki, for the harvest moon. */
+  moonStand: { foot: TWO },
+  // The old hearth, in the hills.
+  ruin0: { foot: ['####', '####'] },
+  ruin1: { foot: ['####', '####'] },
+  lowWall: { foot: ['###'] },
+  oldHearth: { foot: TWO },
+  oldHearthLit: { foot: TWO, light: 34, fire: { x: 36, y: 42 } },
+  namedStone: { foot: ONE },
+  fallenCedar: { foot: ['####'] },
+  threeFigures: { foot: ['##'] },
+  ofudaStake: { foot: ONE },
+  // The first snow, and the mist after it, across the way to the woods.
+  snowDrift: { foot: ['####'], open: true },
+  mistBank: { foot: ['####'], open: true },
+  asleepHayute: { foot: ONE },
+  asleepIwabe: { foot: ONE },
+  asleepTsuzumo: { foot: ONE },
+  asleepTeruga: { foot: ONE },
+  rice0: { foot: GROUND, wade: true },
+  rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },
   crates: { foot: TWO },
   nets: { foot: ['###'] },
@@ -84,6 +115,7 @@ export const PROPS = {
   waveBanner: { foot: ONE },
   leafBanner: { foot: ONE },
   sealedDoor: { foot: ['###', '###'] },
+  founderScreen: { foot: TWO },
   stove: { foot: TWO },
   pillar: { foot: ONE },
   bonsai: { foot: ONE },
@@ -91,3 +123,6 @@ export const PROPS = {
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;
+
+/** What the scene places itself, never a plan: what the sky lays on the ground, a gate that opens. */
+export type SkyKey = 'fieldMoon0' | 'fieldMoon1' | 'gardenGateOpen' | 'snowMelt';

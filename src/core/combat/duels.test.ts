@@ -1,19 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACKS, COMBAT_RULES, SPECIES, type AttackId } from '../../../data/combat/creatures';
+import {
+  ATTACKS,
+  COMBAT_RULES,
+  SPECIES,
+  type AttackId,
+  type SpeciesId,
+} from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
 import { DIALOGUES } from '../../../data/dialogues';
-import { DUEL_IDS, DUELS, duelOf, type DuelId } from '../../../data/duels';
+import { DUEL_IDS, DUELS, duelOf, type DuelDef, type DuelId } from '../../../data/duels';
 import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from '../../../data/houses';
 import { duelTeam } from '../ceremony/ceremony';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
+import { CAPTURE_RULES } from '../../../data/combat/capture';
+import { Battle } from './Battle';
 import { damage, effectiveness } from './damage';
 import type { SpeciesDef } from './model';
 
 /** The duel's team against the player's house, as the battle puts it together. */
-const teamOf = (duel: DuelId, house: HouseId) =>
-  duelTeam(house, DUELS[duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+const teamOf = (duel: DuelId, house: HouseId): SpeciesId[] => {
+  const { team }: DuelDef = DUELS[duel];
+  return duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+};
+
+/** The same draws at each run: a test that changes its mind proves nothing. */
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => (state = (state * 1664525 + 1013904223) % 4294967296) / 4294967296;
+}
 
 describe('the duels', () => {
   it('open on the rival’s shiki: never the player’s, always one the player’s type beats', () => {
@@ -29,7 +45,8 @@ describe('the duels', () => {
 
   it('field only wild creatures behind the shiki, within the year’s rank', () => {
     for (const id of DUEL_IDS) {
-      for (const species of Object.values(DUELS[id].team).flat()) {
+      const { team }: DuelDef = DUELS[id];
+      for (const species of Object.values(team).flat()) {
         const { origin } = SPECIES[species];
         expect(origin.kind, species).toBe('wild');
         if (origin.kind === 'wild') expect(origin.rank).toBeLessThanOrEqual(1);
@@ -69,7 +86,8 @@ describe('the duels', () => {
           return damage({ ...base, roll: pick === Math.min ? 0.999 : 0 }, COMBAT_RULES);
         }),
       );
-    for (const id of DUEL_IDS) {
+    // The first year's: a beginner's duel.
+    for (const id of ['rivalYear1'] as const) {
       for (const house of HOUSE_IDS) {
         const shiki = SPECIES[shikiOf(house)];
         let taken = 0;
@@ -81,6 +99,54 @@ describe('the duels', () => {
         }
         expect(taken, `${id} vs ${house}`).toBeLessThan(shiki.hp);
       }
+    }
+  });
+
+  it('of year 2, his shiki alone still makes a real duel against a team', () => {
+    const { grown }: DuelDef = DUELS.rivalYear2;
+    const mates = ['hayute', 'teruga', 'iwabe'] as const;
+    /** Share of duels won, and how many of the team are down, by share of landed gestures. */
+    const play = (house: HouseId, team: readonly SpeciesId[], skill: number) => {
+      const random = seeded(7);
+      const gesture = () => (random() < skill ? 'success' : 'miss');
+      let [won, down] = [0, 0];
+      for (let n = 0; n < 200; n++) {
+        const battle = new Battle({
+          team: [shikiOf(house), ...team].map((id) => SPECIES[id]),
+          opponent: {
+            kind: 'duel',
+            team: teamOf('rivalYear2', house).map((id) => ({ ...SPECIES[id], ...grown })),
+          },
+          attacks: ATTACKS,
+          chart: TYPE_CHART,
+          rules: COMBAT_RULES,
+          capture: CAPTURE_RULES,
+          year: 2,
+          random,
+        });
+        const phase = () => battle.phase;
+        while (phase() !== 'won' && phase() !== 'lost') {
+          if (phase() === 'choose') {
+            const powers = battle.playerAttacks.map((attack) => attack.power);
+            battle.choose(powers.indexOf(Math.max(...powers)));
+            battle.resolveAttack(gesture());
+          } else if (phase() === 'defend') battle.resolveDefense(gesture());
+          else battle.sendIn(battle.team.findIndex((_, i) => battle.maySwitchTo(i)));
+        }
+        if (phase() === 'won') won++;
+        down += battle.team.filter((mate) => mate.hp === 0).length;
+      }
+      return { won: won / 200, down: down / 200 };
+    };
+    for (const house of HOUSE_IDS) {
+      expect(teamOf('rivalYear2', house)).toHaveLength(1);
+      // Four who land one gesture in two: won, with one or two down at least.
+      const team = play(house, mates, 0.5);
+      expect(team.won, house).toBeGreaterThan(0.7);
+      expect(team.down, house).toBeGreaterThan(1);
+      // The numbers alone do not win it, and a good hand does with two.
+      expect(play(house, mates, 0).won, house).toBeLessThan(0.2);
+      expect(play(house, mates.slice(0, 1), 0.85).won, house).toBeGreaterThan(0.5);
     }
   });
 
@@ -98,8 +164,9 @@ describe('the duels', () => {
   it('are found by their challenger’s zone and name, and only there', () => {
     for (const id of DUEL_IDS) {
       const { zone, npc } = DUELS[id];
-      expect(duelOf(zone, npc)).toBe(id);
-      expect(duelOf(zone, `${npc}-not`)).toBeNull();
+      expect(duelOf(zone, npc, DUELS[id].year)).toBe(id);
+      expect(duelOf(zone, `${npc}-not`, DUELS[id].year)).toBeNull();
+      expect(duelOf(zone, npc, 7)).toBeNull();
     }
   });
 

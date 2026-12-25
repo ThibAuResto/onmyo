@@ -1,5 +1,6 @@
 import { RIVAL, type SheetKey } from './characters';
-import type { SpeciesId } from './combat/creatures';
+import type { SpeciesDef } from '../src/core/combat/model';
+import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueId } from './dialogues';
 import type { HouseId } from './houses';
 import type { ZoneKey } from './maps/zones';
@@ -10,6 +11,8 @@ import type { ZoneKey } from './maps/zones';
  * the save keeps it, and the challenger only talks afterwards.
  */
 export interface DuelDef {
+  /** The school year it is fought in. */
+  readonly year: number;
   /** Where the challenger stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
@@ -30,11 +33,14 @@ export interface DuelDef {
    * never a type strong against the player's shiki (docs/rival.md, the tests check it).
    */
   readonly team: Readonly<Record<HouseId, readonly SpeciesId[]>>;
+  /** What the challenger's shiki has become, if it no longer fights as a young one. */
+  readonly grown?: { readonly hp: number; readonly attack: number; readonly defense: number };
 }
 
-/** Every duel, by id. Only the rival's of year 1 for now (#117); texts are provisional. */
+/** Every duel, by id. The rival's, one a year (docs/rival.md). */
 export const DUELS = {
   rivalYear1: {
+    year: 1,
     zone: 'outdoor',
     npc: 'rival',
     name: RIVAL.name,
@@ -49,6 +55,23 @@ export const DUELS = {
     // one the player's shiki is not weak against: rock beats water and forest, wind beats fire.
     team: { ardemont: ['iwabe'], sagemer: ['hayute'], sylvegarde: ['hayute'] },
   },
+  rivalYear2: {
+    year: 2,
+    zone: 'fields',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y2RenWater',
+    accept: 0,
+    declined: 'y2RenDeclined',
+    won: 'y2RenWon',
+    lost: 'y2RenLost',
+    done: 'y2RenPact',
+    // His shiki alone: the second place is empty, and that is the point (docs/year-2.md).
+    team: { ardemont: [], sagemer: [], sylvegarde: [] },
+    // Alone against a team of four: strong enough to down two of them (duels.test.ts).
+    grown: { hp: 120, attack: 16, defense: 12 },
+  },
 } as const satisfies Record<string, DuelDef>;
 
 export type DuelId = keyof typeof DUELS;
@@ -59,7 +82,17 @@ export function isDuelId(value: string): value is DuelId {
   return Object.hasOwn(DUELS, value);
 }
 
-/** The duel whose challenger stands in `zone` under that name, if any. */
-export function duelOf(zone: ZoneKey, npc: string): DuelId | null {
-  return DUEL_IDS.find((id) => DUELS[id].zone === zone && DUELS[id].npc === npc) ?? null;
+/** The year's duel whose challenger stands in `zone` under that name, if any. */
+export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null {
+  return (
+    DUEL_IDS.find((id) => {
+      const def: DuelDef = DUELS[id];
+      return def.year === year && def.zone === zone && def.npc === npc;
+    }) ?? null
+  );
+}
+
+/** The duel's team as it fights: the challenger's shiki, first, may have grown. */
+export function duelists({ grown }: DuelDef, team: readonly SpeciesId[]): SpeciesDef[] {
+  return team.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : {}) }));
 }

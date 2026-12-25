@@ -350,6 +350,27 @@ export const SFX = {
     room: 0.3,
     loudness: -14,
   }),
+  /** Care: two low strings, slowly, and a bowl that hums on. */
+  heal: spell({
+    layers: [
+      { kind: 'plucked', hz: NOTE.D4, ms: 1000, bright: 0.25, level: 0.8 },
+      { kind: 'plucked', at: 180, hz: NOTE.A4, ms: 1000, bright: 0.25, level: 0.8 },
+      { kind: 'plucked', at: 360, hz: NOTE.D5, ms: 1200, bright: 0.3, level: 0.8 },
+      { kind: 'struck', at: 360, hz: NOTE.D5, modes: BELL, level: 0.4 },
+    ],
+    room: 0.4,
+    loudness: -14,
+  }),
+  /** Ink runs over the ground: a wet brush drawn long, one clear note behind it. */
+  reveal: spell({
+    layers: [
+      { kind: 'rub', ms: 620, swell: 0.25, from: 2600, to: 700, focus: 0.9, level: 0.7 },
+      { kind: 'plucked', at: 120, hz: NOTE.E5, ms: 1100, bright: 0.35, level: 0.7 },
+      { kind: 'plucked', at: 240, hz: NOTE.B4, ms: 1100, bright: 0.3, level: 0.6 },
+    ],
+    room: 0.4,
+    loudness: -16,
+  }),
   /** The bond holds: the whole koto swept up, bells on top. */
   tamed: spell({
     layers: [
@@ -400,6 +421,8 @@ export const STEP_SOUNDS: Readonly<Partial<Record<Terrain, SfxId>>> = {
   grass: 'stepGrass',
   tallGrass: 'stepGrass',
   moss: 'stepGrass',
+  rice: 'stepGrass',
+  mud: 'stepEarth',
   earth: 'stepEarth',
   paving: 'stepStone',
   gravel: 'stepGravel',

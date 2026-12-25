@@ -28,6 +28,8 @@ export const SPELL_EFFECT = {
     ],
     scraps: 9,
   },
+  /** Care: a slow ring, and leaves of light that settle. */
+  heal: { traceMs: 700, leaves: 30, fall: 62 },
   paper: { width: 13, height: 25 },
   colors: {
     ink: WASHI_COLORS.ink,
@@ -36,5 +38,6 @@ export const SPELL_EFFECT = {
     light: ACCENTS.light,
     gold: WASHI_COLORS.gold,
     seal: ACCENTS.firstYear,
+    leaf: 0x8fc46a,
   },
 } as const;
