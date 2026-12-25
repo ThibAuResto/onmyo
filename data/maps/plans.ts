@@ -243,6 +243,12 @@ const port: Plan = {
     'ssssssssssssssssssssssssssssss', // 21
     'ssssssssssssssssssssssssssssss', // 22
     'ssssssssssssssssssssssssssssss', // 23
+    'ssssssssssssssssssssssssssssss', // 24
+    'ssssssssssssssssssssssssssssss', // 25
+    'ssssssssssssssssssssssssssssss', // 26
+    'ssssssssssssssssssssssssssssss', // 27
+    'ssssssssssssssssssssssssssssss', // 28
+    'ssssssssssssssssssssssssssssss', // 29
   ],
   // prettier-ignore
   props: [
@@ -372,9 +378,9 @@ const woods: Plan = {
     '########m,mm####::::::::mmmmmm##m,mm####', // 24
     '########,,,m####::::::::mmm,,m##,,,m####', // 25
     '########m,mmmmm::::::::m##m,,,##m,mmmm##', // 26
-    '##mm####mmmmmmmmmmmmmmmm##m,,m##mmm#mm##', // 27
-    '########################################', // 28
-    '########################################', // 29
+    '##mm####mmmmmmmmmm::mmmm##m,,m##mmm#mm##', // 27
+    '##################::####################', // 28
+    '##################::####################', // 29
   ],
   // prettier-ignore
   props: [
@@ -383,6 +389,7 @@ const woods: Plan = {
     ['ropedRock', 13, 13],
     ['cliff', 24, 3],
     ['jizo', 20, 7],
+    ['torii', 17, 21],
     ['maple', 12, 16],
     ['maple', 27, 7],
     ['maple', 22, 11],
@@ -394,6 +401,137 @@ const woods: Plan = {
     ['pebble', 12, 10],
     ['pebble', 29, 15],
     ['pebble', 6, 20],
+  ],
+};
+
+/** The coast of Asanagi, past the lost woods (docs/year-3.md, #355): pines the wind has bent, boats nobody turns back over. */
+const coast: Plan = {
+  // prettier-ignore
+  rows: [
+    '##################::########################', // 0
+    '##################::########################', // 1
+    '############..####::###########.......######', // 2
+    '#########.........::.#######.............###', // 3
+    '###...............::....,,,,................', // 4
+    '###..,,,,......,,.::....,,,,.....,,,,,......', // 5
+    '##...,,,,......,,.::.............,,,,,......', // 6
+    '##................::........................', // 7
+    '#.................::::::::::::::::::::::::::', // 8
+    '#...........,,,...::::::::::::::::::::::::::', // 9
+    '#...........,,,............::...............', // 10
+    '#...,,,....................::...............', // 11
+    '##..............dddddddddddd:.,,,,...,,,,...', // 12
+    '............dddddddddddddddddddd............', // 13
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 14
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 15
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 16
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 17
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 18
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 19
+    'ddddddddddddddddddddzzzzzzzddddddddddddddddd', // 20
+    'dddddddddddddddzzzzzzzzzzzzzzzzzdddddddddddd', // 21
+    'dddddddddddzzzzzzzzzzzzzzzzzzzzzzzzddddddddd', // 22
+    'dddddddzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzdddd', // 23
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 24
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 25
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 26
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 27
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 28
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 29
+  ],
+  // prettier-ignore
+  props: [
+    ['bentPine', 7, 9],
+    ['bentPine', 22, 6],
+    ['bentPine', 31, 7],
+    ['bentPine', 38, 14],
+    ['bentPine', 13, 14],
+    ['bentPineSmall', 3, 13],
+    ['bentPineSmall', 24, 12],
+    ['bentPineSmall', 34, 12],
+    ['bentPineSmall', 41, 6],
+    ['turnedBoat', 8, 18],
+    ['turnedBoat', 21, 17],
+    ['turnedBoat', 32, 18],
+    ['nets', 26, 18],
+    ['driftwood', 15, 20],
+    ['driftwood', 37, 20],
+    ['seaRock', 2, 17],
+    ['seaRock', 4, 20],
+    ['seaRock', 29, 21],
+    ['seaRock', 41, 18],
+    ['cliff', 0, 16],
+    ['ropedRock', 11, 6],
+    ['pebble', 18, 15],
+    ['pebble', 39, 17],
+    ['azalea', 9, 11],
+    ['azalea', 28, 6],
+    ['azalea', 16, 10],
+    ['azalea', 36, 10],
+    ['bush', 5, 8],
+    ['bush', 34, 3],
+    ['jizo', 25, 7],
+    ['stoneLantern', 17, 7],
+    ['stoneLantern', 26, 10],
+    ['stoneLantern', 40, 7],
+    ['barrel', 30, 16],
+    ['crates', 24, 19],
+  ],
+};
+
+/** The strand past the coast (docs/year-3.md, #358): what the great tide leaves bare, for one night. She lies at the end of it. */
+const strand: Plan = {
+  // prettier-ignore
+  rows: [
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 0
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 1
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeezzzzzzzzzzz', // 2
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeezzzzzz', // 3
+    'zzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeezzzz', // 4
+    'zzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 5
+    'zzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 6
+    'dddzzzzzzzzzzzzzzeeeeeeeeeezzzzzeeeeeeeeeeeeeeeezzzz', // 7
+    'dddddddezzzzzzzzzzeeeeeeeezzzzzzzeeeeeeeeeeeeeeezzzz', // 8
+    'dddddddeeeeezzzzzeeeeeeeeeezzzzzeeeeeeeeeeeeeeeezzzz', // 9
+    'dddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 10
+    'dddddddeeeeeeeeeeeeeezzzeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 11
+    'ddddddddeeeeeeeeeeeezzzzzeeeeeeeeeeeeeeeeeeeeeeezzzz', // 12
+    'ddddddddeeeeeeeeeeezzzzzzzeeeeeeeeeezzzeeeeeeeeezzzz', // 13
+    'ddddddddeeeeeeeeeeeezzzzzeeeeeeeeeeezzzeeeeeeeeezzzz', // 14
+    'ddddddddeeeeeeeeeeeeezzzeeeeeeeeeeeezzzeeeeeeeeezzzz', // 15
+    'dddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 16
+    'ddddddeeeezzzzzzzeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 17
+    'dddddeeeezzzzzzzzzeeeeeeeeezzzzzzzeeeeeeeeeeeeeezzzz', // 18
+    'dddddeeeeezzzzzzzeeeeeeeeezzzzzzzzzeeeeeeeeeeeeezzzz', // 19
+    'ddddddeeeeeeeeeeeeeeeeeeeeezzzzzzzeeeeeeeeeeeeeezzzz', // 20
+    'dddddeeeeeeeeezzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 21
+    'dddeeeeeeeezzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeezzzz', // 22
+    'ddeeeeeezzzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeezzzzzz', // 23
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeezzzzzzzzz', // 24
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeezzzzzzzzzzzz', // 25
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 26
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 27
+  ],
+  // prettier-ignore
+  props: [
+    ['cliff', 0, 6],
+    ['azalea', 0, 8],
+    ['azalea', 1, 23],
+    ['seaRock', 2, 9],
+    ['seaRock', 1, 20],
+    ['driftwood', 5, 18],
+    ['seaRock', 10, 10],
+    ['seaRock', 18, 17],
+    ['nets', 9, 17],
+    ['seaRock', 25, 11],
+    ['driftwood', 26, 15],
+    ['seaRock', 33, 11],
+    ['seaRock', 34, 17],
+    // Where she lies.
+    ['clamHollow', 39, 9],
+    ['seaRock', 36, 8],
+    ['seaRock', 47, 11],
+    ['seaRock', 46, 5],
   ],
 };
 
@@ -574,11 +712,120 @@ const hearth: Plan = {
   ],
 };
 
+/** Asanagi, the village of Ren: a dozen roofs, every boat ashore, and the fire (data/year3.ts). */
+const village: Plan = {
+  // prettier-ignore
+  rows: [
+    '########################################', // 0
+    '########################################', // 1
+    '###########....#########......##########', // 2
+    '#####..............###...........#######', // 3
+    '####................,,............######', // 4
+    '###.................,,.............#####', // 5
+    '##..................................####', // 6
+    '##..................................####', // 7
+    '::...............::::..:...........,,###', // 8
+    ':::::::::::::::::::::::::..........,,###', // 9
+    ':::::::::::::::::::::::::::.........####', // 10
+    '...........:::...:::::..:::::.......####', // 11
+    '...........:::....:::...::::::.......###', // 12
+    '..,,.......:::....:::..:::::::......####', // 13
+    '..,,......dd:dddddd:ddddd:::::.....#####', // 14
+    'dddddddddddddddddddddddddd::ddddd...####', // 15
+    'dddddddddddddddddddddddddddddddddddd..##', // 16
+    'dddddddddddddddddddddddddddddddddddddddd', // 17
+    'dddddddddddddddddddddddddddddddddddddddd', // 18
+    'dddddddddddddddddddddddddddddddddddddddd', // 19
+    'dddddddddddddddddddddddddddddddddddddddd', // 20
+    'ddddddzzzzzzzddddddddddddddddddddddddddd', // 21
+    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzzddddd', // 22
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 23
+    'ssssssssssssssssssssssssssssssssssssssss', // 24
+    'ssssssssssssssssssssssssssssssssssssssss', // 25
+    'ssssssssssssssssssssssssssssssssssssssss', // 26
+    'ssssssssssssssssssssssssssssssssssssssss', // 27
+  ],
+  // prettier-ignore
+  props: [
+    ['fisherHouse0', 4, 7],
+    ['fisherHouse1', 11, 7],
+    ['fisherHouse0', 17, 7],
+    ['tokiHouse', 25, 8],
+    ['nets', 5, 12],
+    ['fishRack', 8, 14],
+    ['fishRack', 19, 16],
+    ['barrel', 9, 7],
+    ['crates', 15, 7],
+    ['barrel', 21, 7],
+    ['barrel', 30, 8],
+    ['turnedBoat', 3, 18],
+    ['turnedBoat', 9, 19],
+    ['turnedBoat', 15, 18],
+    ['turnedBoat', 20, 20],
+    ['nets', 33, 19],
+    ['bentPine', 33, 6],
+    ['bentPine', 2, 5],
+    ['bentPineSmall', 34, 12],
+    ['bentPineSmall', 23, 4],
+    ['bush', 10, 4],
+    ['azalea', 24, 8],
+    ['stoneLantern', 16, 8],
+    ['stoneLantern', 10, 11],
+    ['jizo', 21, 12],
+    ['shells', 7, 20],
+    ['shells', 28, 20],
+    ['driftwood', 34, 21],
+    ['shells', 14, 20],
+    ['fern', 2, 11],
+    ['daisy', 8, 8],
+    ['bellflower', 31, 11],
+    ['seaRock', 37, 17],
+  ],
+};
+
+/** Toki’s house: mats round the hearth, room for four more to sleep. */
+const tokiHouse: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '    PSSPPFFPPSSP    ', // 1
+    '    PSSPPFFPPSSP    ', // 2
+    '    wwwwwwwwwwww    ', // 3
+    '    wttttttttttw    ', // 4
+    '    wttttttttttw    ', // 5
+    '    wttttttttttw    ', // 6
+    '    wttttttttttw    ', // 7
+    '    wwwwwwwwwwww    ', // 8
+    '    wwwwwwwwwwww    ', // 9
+    '         =          ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['futonBlue', 5, 6],
+    ['futonRose', 7, 6],
+    ['futonBlue', 5, 9],
+    ['irori', 10, 7],
+    ['tansu', 13, 3],
+    ['letterTray', 12, 3],
+    ['andon', 8, 3],
+    ['andon', 14, 8],
+    ['tideScroll', 9, 2],
+    ['barrel', 15, 9],
+    ['barrel', 14, 9],
+    ['teaTable', 13, 6],
+  ],
+};
+
 export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   outdoor,
   port,
   shrine,
   woods,
+  coast,
+  strand,
+  village,
+  tokiHouse,
   fields,
   oldPath,
   hearth,

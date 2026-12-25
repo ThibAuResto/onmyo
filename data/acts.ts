@@ -1,0 +1,46 @@
+/**
+ * The set pieces of the story, played by the world (src/scenes/acts/): a scene
+ * or an answer names the one it calls (data/story.ts). Each has its own data.
+ */
+export type ActId =
+  /** The moon veils itself and the lanterns falter: the end of year 1. */
+  | 'moonVeils'
+  /** The garden's creatures leave in file (data/departure.ts). */
+  | 'departure'
+  /** The last of the file goes by, then comes home by itself if the climax was soothed (data/march.ts). */
+  | 'filePasses'
+  | 'fileReturns'
+  /** The wolf comes up behind the player, then does as in the tale (data/march.ts). */
+  | 'wolfComes'
+  | 'wolfSits'
+  | 'wolfLeaps'
+  /** The rival asks his guardian (data/snow.ts). */
+  | 'guardian'
+  /** Ten steps into the mist, and out where one went in (docs/year-3.md, step 2). */
+  | 'mistTurns'
+  /** Sensei Hoshi runs up with a seal (docs/year-3.md, step 3). */
+  | 'sealGiven'
+  /** The first mirage: three people, three beasts, a stone. */
+  | 'mirageWoods'
+  /** The eye goes down to the sea, and comes back (data/mist.ts). */
+  | 'seaOpens'
+  /** The second: the hill of the academy, bare. */
+  | 'mirageCoast'
+  /** Ren goes red, then Toki says why she did not write. */
+  | 'tokiAnswers'
+  /** What Ren answers the elder; Toki puts wood on. */
+  | 'renWillGuard'
+  /** Toki's fire falters, and Ren takes the wood out of her hands. */
+  | 'renTakesFire'
+  /** The great mirage: the door alone, the stone, then the school on top. */
+  | 'mirageStrand'
+  /** A knock under the sand: the hill starts, and mist comes out of it. */
+  | 'hillStarts'
+  /** Yuki lays the drawings out, and adds the school to the last one. */
+  | 'firstStone'
+  /** The lanterns leave, stop with no wind, and come back to face the hill. */
+  | 'lanternsReturn'
+  /** The shiki falls asleep against the player, and dreams. */
+  | 'shikiDreams'
+  /** The wolf's steps behind the group, then no more. */
+  | 'heavySteps';

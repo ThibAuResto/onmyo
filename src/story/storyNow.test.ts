@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CAST,
-  CLUES,
-  LINES,
-  PARTY,
-  PARTY_BEATS,
-  PARTY_FRIENDS,
-  SCENES,
-  SKIPS,
-  SOUGHT,
-  SPOTS,
-  STORY_DUELS,
-  YEAR_1,
-  YEARS,
-} from '../../data/story';
+import { CAST, LINES, SCENES, SKIPS, SOUGHT, SPOTS, STORY_DUELS, STORY } from '../../data/story';
+import { CLUES, PARTY, PARTY_BEATS, PARTY_FRIENDS, YEAR_1 } from '../../data/year1';
 import { DUELS } from '../../data/duels';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
 import { HOUSE_IDS } from '../../data/houses';
@@ -74,10 +61,10 @@ describe('year 1, from the port to the exam (docs/story.md)', () => {
           then(() => PARTY_BEATS.forEach((beat) => progress.live(beat)));
           expect(seen).toEqual(YEAR_1.map((step) => step.id));
           progress.nextYear();
-          expect(stepOf(progress)).toBe(YEARS[2]?.[0]?.id);
+          expect(stepOf(progress)).toBe(STORY[2]?.steps[0]?.id);
           expect(objectiveOf(progress)).not.toBeNull();
           // A year not written yet asks for nothing.
-          while (YEARS[progress.year] !== undefined) progress.nextYear();
+          while (STORY[progress.year] !== undefined) progress.nextYear();
           expect(stepOf(progress)).toBeNull();
           expect(objectiveOf(progress)).toBeNull();
         });
@@ -269,8 +256,8 @@ describe('the story’s texts', () => {
     const texts = new Translator(TEXTS, locale);
     it(`tell every objective on a small paper, ${locale}`, () => {
       const params = { found: 3, total: 3, names: 'Hayute, Iwabe' };
-      const ids: string[] = Object.values(YEARS)
-        .flatMap((steps) => steps ?? [])
+      const ids: string[] = Object.values(STORY)
+        .flatMap((year) => year?.steps ?? [])
         // Looked for in order, each has its own.
         .flatMap(({ id }): readonly string[] => {
           const sought = SOUGHT[id];

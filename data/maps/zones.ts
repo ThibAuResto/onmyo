@@ -1,4 +1,5 @@
 import classroomUrl from './classroom.tmj?url';
+import coastUrl from './coast.tmj?url';
 import fieldsUrl from './fields.tmj?url';
 import hearthUrl from './hearth.tmj?url';
 import hallUrl from './hall.tmj?url';
@@ -7,6 +8,9 @@ import oldPathUrl from './oldPath.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
+import tokiHouseUrl from './tokiHouse.tmj?url';
+import strandUrl from './strand.tmj?url';
+import villageUrl from './village.tmj?url';
 import woodsUrl from './woods.tmj?url';
 import type { TrackId } from '../music/tracks';
 
@@ -48,7 +52,35 @@ export const ZONES = {
     map: woodsUrl,
     outdoors: true,
     music: 'woods',
-    spawns: ['academy'],
+    spawns: ['academy', 'coast'],
+  },
+  /** The coast of Asanagi, past the woods: wild creatures of rank 3 (docs/year-3.md). */
+  coast: {
+    map: coastUrl,
+    outdoors: true,
+    music: 'coast',
+    spawns: ['woods', 'village', 'strand'],
+  },
+  /** What the great tide leaves bare off the coast: one night a year, and never by day. */
+  strand: {
+    map: strandUrl,
+    outdoors: true,
+    music: 'night',
+    spawns: ['coast', 'midway', 'shinro'],
+    fixedHour: 23,
+  },
+  /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
+  village: {
+    map: villageUrl,
+    outdoors: true,
+    music: 'coast',
+    spawns: ['coast', 'square', 'toki-door', 'fire'],
+  },
+  /** Toki's house. */
+  tokiHouse: {
+    map: tokiHouseUrl,
+    outdoors: false,
+    spawns: ['entrance', 'bed'],
   },
   /** The rice fields west of the academy, from year 2 on: wild creatures of rank 2 (docs/year-2.md). */
   fields: {
@@ -75,7 +107,7 @@ export const ZONES = {
   port: {
     map: portUrl,
     outdoors: true,
-    spawns: ['pier'],
+    spawns: ['pier', 'quay'],
     fixedHour: 19,
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */

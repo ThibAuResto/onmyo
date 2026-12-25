@@ -89,7 +89,7 @@ describe('combat data', () => {
     expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
   });
 
-  it('has the 6 species of year 1 and the 3 of year 2 (docs/bestiary.md)', () => {
+  it('has the 6 species of year 1, the 3 of year 2 and the 3 of year 3 (docs/bestiary.md)', () => {
     const origins = Object.fromEntries(
       Object.entries(SPECIES).map(([id, species]) => [id, species.origin]),
     );
@@ -103,7 +103,11 @@ describe('combat data', () => {
       tadoro: { kind: 'wild', rank: 2 },
       teruga: { kind: 'wild', rank: 2 },
       tsuzumo: { kind: 'wild', rank: 2 },
+      isabi: { kind: 'wild', rank: 3 },
+      tsuyuma: { kind: 'wild', rank: 3 },
+      hamatsu: { kind: 'wild', rank: 3 },
       okuro: { kind: 'wild', rank: 4 },
+      shinro: { kind: 'wild', rank: 5 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',
@@ -203,6 +207,31 @@ describe('combat data', () => {
         );
       expect(SPECIES.kuromoya.hp).toBeGreaterThan(shiki.hp);
       expect(SPECIES.kuromoya.attack).toBeGreaterThan(shiki.attack);
+    }
+  });
+
+  it('keeps the three creatures of the coast fair to the three shiki (#354)', () => {
+    const coast = [SPECIES.isabi, SPECIES.tsuyuma, SPECIES.hamatsu];
+    // One a type of the triangle, as strong as each other.
+    expect(coast.map(({ type }) => type)).toEqual(houseSpecies().map(({ type }) => type));
+    const strength = coast.map(({ hp, attack, defense, attacks }) => ({
+      hp,
+      attack,
+      defense,
+      power: attacks.map((id) => ATTACKS[id].power),
+    }));
+    for (const other of strength) expect(other).toEqual(strength[0]);
+    // So every shiki beats one, fears one, and meets its like.
+    for (const shiki of houseSpecies()) {
+      const met = coast.map((wild) =>
+        effectiveness(shiki.type, wild.type, TYPE_CHART, COMBAT_RULES),
+      );
+      expect([...met].sort()).toEqual([COMBAT_RULES.weak, 1, COMBAT_RULES.strong]);
+    }
+    // Harder than those of the fields, weaker than a shiki.
+    for (const wild of coast) {
+      expect(wild.hp).toBeLessThan(SPECIES.aobi.hp);
+      expect(wild.attack * wild.hp).toBeGreaterThan(SPECIES.teruga.attack * SPECIES.teruga.hp);
     }
   });
 

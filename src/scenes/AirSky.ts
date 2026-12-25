@@ -39,7 +39,7 @@ export class AirSky {
   ) {
     const def = DRIFTS[season];
     this.drift = def === undefined ? null : { def, dabs: dabsOf(def) };
-    this.fireflies = season === FIREFLIES.season && FIREFLIES.zones.includes(zone);
+    this.fireflies = FIREFLIES.seasons.includes(season) && FIREFLIES.zones.includes(zone);
     this.drifting = scene.add.graphics().setDepth(Number.MAX_SAFE_INTEGER);
     this.lights = scene.add.graphics().setDepth(Number.MAX_SAFE_INTEGER);
   }

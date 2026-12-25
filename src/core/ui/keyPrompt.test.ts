@@ -55,9 +55,14 @@ describe('keyPrompt', () => {
     const small = { width: 320, height: 180 };
     const { cap, label, margin } = KEY_PROMPT;
     for (const texts of [fr, en])
-      for (const word of [texts.prompt.spell, texts.prompt.nothing]) {
+      for (const [key, word] of [
+        [texts.key.KeyR, texts.prompt.spell],
+        [texts.key.KeyR, texts.prompt.nothing],
+        [texts.key.KeyE, texts.prompt.light],
+        [texts.key.KeyE, texts.prompt.lightOut],
+      ] as const) {
         const widths = {
-          key: measureText(texts.key.KeyR, metricsOf(cap.font), cap.size),
+          key: measureText(key, metricsOf(cap.font), cap.size),
           label: measureText(word, metricsOf(label.font), label.size),
         };
         const { panel, tailX } = keyPrompt(small, [widths], 'corner');

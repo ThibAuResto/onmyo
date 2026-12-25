@@ -1,6 +1,4 @@
 import Phaser from 'phaser';
-import { TITLE_FILE } from '../../data/ui/titleArt';
-import { SHEETS, sheetSize, type SheetKey } from '../../data/characters';
 import { PERSON_CYCLES } from '../../data/gait';
 import {
   DEFAULT_AVATAR,
@@ -8,7 +6,6 @@ import {
   NAME_LETTERS,
   NAME_MAX,
   OUTFITS,
-  PLAYER_SHEETS,
   playerSheet,
   type Avatar,
 } from '../../data/player';
@@ -42,6 +39,9 @@ import { autoSaveOf } from '../save/installSave';
 import { reloadIntoGame, takeResume } from '../save/resume';
 import { TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
+import { titleFiles, TITLE_ART } from '../story/files';
+import { loadFiles } from './loadFiles';
+import { frameAt, SHEET_COLUMN } from './sheets';
 import { fitUiCamera, onScreenResize } from './screen';
 import { SETTINGS_SCENE } from './SettingsScene';
 import {
@@ -61,9 +61,6 @@ type Entry = 'continue' | 'begin' | 'settings';
 const BOXES = 3;
 /** The steps of a walk on the spot, by row of the sheet, facing us. */
 const STEPS = PERSON_CYCLES.walk.rows;
-const SHEET_COLUMNS = 4;
-
-const TITLE_ART_KEY = 'title-art';
 
 /**
  * The first screen (#220): the shrine under the moon, and the way into the
@@ -110,13 +107,7 @@ export class TitleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    if (!this.textures.exists(TITLE_ART_KEY)) this.load.image(TITLE_ART_KEY, TITLE_FILE);
-    for (const key of Object.keys(PLAYER_SHEETS) as SheetKey[]) {
-      this.load.spritesheet(key, SHEETS[key], {
-        frameWidth: sheetSize(key),
-        frameHeight: sheetSize(key),
-      });
-    }
+    loadFiles(this, titleFiles());
   }
 
   create(): void {
@@ -139,7 +130,7 @@ export class TitleScene extends Phaser.Scene {
       return;
     }
     const { row, foot, letter, written, title } = AVATAR_PANEL;
-    this.sky = this.add.image(0, 0, TITLE_ART_KEY).setOrigin(0);
+    this.sky = this.add.image(0, 0, TITLE_ART).setOrigin(0);
     this.paper = this.add.graphics();
     this.name = washiText(this, TITLE.name.font, TITLE.name.size, 1)
       .setColor(cssColor(WASHI_COLORS.paper))
@@ -167,7 +158,7 @@ export class TitleScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         this.step = (this.step + 1) % STEPS.length;
-        this.figure.setFrame((STEPS[this.step] ?? 0) * SHEET_COLUMNS);
+        this.figure.setFrame(frameAt(SHEET_COLUMN.down, STEPS[this.step] ?? 0));
       },
     });
     onScreenResize(this, (layout) => {

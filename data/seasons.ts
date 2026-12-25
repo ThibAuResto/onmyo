@@ -3,17 +3,17 @@ import type { ZoneKey } from './maps/zones';
 
 /**
  * The look of the island, a school year each: a decor, not a season to manage
- * (GAME_DESIGN.md §3.1). `spring` is the maps as their plans draw them.
+ * (GAME_DESIGN.md §3.1), declared with the year (data/story.ts). `spring` is the maps as their plans draw them.
  */
-export type Season = 'spring' | 'autumn' | 'winter';
-
-const YEARS: Readonly<Partial<Record<number, Season>>> = { 2: 'autumn' };
-
-/** A year whose story is not made yet keeps the look of the maps. */
-export const seasonOf = (year: number): Season => YEARS[year] ?? 'spring';
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
 /** What a season draws on top of the props (src/core/art/scenery/): never on a plan. */
 export type SeasonalKey =
+  | 'cherryGreen'
+  | 'oldCherryGreen'
+  | 'freshCedar'
+  | 'hydrangeaBlue'
+  | 'hydrangeaPlum'
   | 'cherryRust'
   | 'oldCherryRust'
   | 'ginkgo'
@@ -71,6 +71,19 @@ export const SEASON_LOOKS: Readonly<
   Record<Season, Readonly<Partial<Record<PropKey, readonly (PropKey | SeasonalKey)[]>>>>
 > = {
   spring: {},
+  summer: {
+    sakura: ['cherryGreen'],
+    oldSakura: ['oldCherryGreen'],
+    bush: ['bush', 'bush', 'hydrangeaBlue'],
+    azalea: ['hydrangeaBlue', 'hydrangeaPlum'],
+    camellia: ['hydrangeaPlum'],
+    spiderlily: ['bellflower'],
+    fern: ['fern', 'fern', 'bellflower'],
+    // The young ones have new shoots.
+    cedar4: ['cedar4', 'freshCedar'],
+    // It was never put back as it was.
+    sealedDoor: ['sealedDoorMore'],
+  },
   autumn: {
     sakura: ['cherryRust', 'ginkgo'],
     oldSakura: ['oldCherryRust'],
@@ -104,8 +117,15 @@ export const SEASON_LOOKS: Readonly<
   },
 };
 
-/** The zones that open in autumn, and that no other season has a drawing for. */
-export const AUTUMN_ONLY: readonly ZoneKey[] = ['fields', 'oldPath', 'hearth'];
+/** The zones a year opens in its season, and that no other has a drawing for. */
+export const ONE_SEASON: Readonly<Partial<Record<ZoneKey, Season>>> = {
+  fields: 'autumn',
+  oldPath: 'autumn',
+  hearth: 'autumn',
+  coast: 'summer',
+  village: 'summer',
+  strand: 'summer',
+};
 
 /** The zones under the sky: a season changes their ground. */
 export const SEASON_ZONES = [
@@ -116,15 +136,26 @@ export const SEASON_ZONES = [
   'fields',
   'oldPath',
   'hearth',
+  'coast',
+  'village',
+  'strand',
 ] as const satisfies readonly ZoneKey[];
 
 /** Where the story goes under the first snow (#305): nowhere else is drawn with it. */
 export const WINTER_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
 
-/** What a zone wears in a season: what is not drawn for it keeps its autumn. */
+/** The zones a season has a ground of its own for. */
+export const zonesIn = (season: Season): readonly ZoneKey[] =>
+  SEASON_ZONES.filter((zone) =>
+    season === 'winter'
+      ? WINTER_ZONES.includes(zone)
+      : (ONE_SEASON[zone as ZoneKey] ?? season) === season,
+  );
+
+/** What a zone wears in a season: what is not drawn for it keeps its own, or its autumn. */
 export function wornIn(zone: ZoneKey, season: Season): Season {
   const winter = season === 'winter' && !WINTER_ZONES.includes(zone);
-  return AUTUMN_ONLY.includes(zone) || winter ? 'autumn' : season;
+  return ONE_SEASON[zone] ?? (winter ? 'autumn' : season);
 }
 
 /** The ground's file and texture for a zone in a season: indoors, nothing changes. */

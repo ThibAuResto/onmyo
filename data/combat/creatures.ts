@@ -111,6 +111,45 @@ export const ATTACKS = {
     gesture: QUICK_TAP,
     variance: LIVELY,
   },
+  // Isabi, fire: a light far off, then the lantern itself.
+  fireAtSea: { name: 'attack.fireAtSea', type: 'fire', power: 10, gesture: TAP, variance: LIVELY },
+  lanternKnock: {
+    name: 'attack.lanternKnock',
+    type: 'fire',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Tsuyuma, water: in no hurry.
+  roundDrop: {
+    name: 'attack.roundDrop',
+    type: 'water',
+    power: 10,
+    gesture: TAP,
+    variance: LIVELY,
+  },
+  slowShower: {
+    name: 'attack.slowShower',
+    type: 'water',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Hamatsu, forest: nobody sees it move.
+  inABlink: {
+    name: 'attack.inABlink',
+    type: 'forest',
+    power: 10,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  strayCone: {
+    name: 'attack.strayCone',
+    type: 'forest',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
   // Okuro, darkness: he only ever closes the distance.
   stepBehind: {
     name: 'attack.stepBehind',
@@ -124,6 +163,21 @@ export const ATTACKS = {
     type: 'darkness',
     power: 13,
     gesture: HOLD,
+    variance: LIVELY,
+  },
+  // Shinro, spirit: she sleeps, and what she dreams comes out.
+  longBreath: {
+    name: 'attack.longBreath',
+    type: 'spirit',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  hillOfMist: {
+    name: 'attack.hillOfMist',
+    type: 'spirit',
+    power: 13,
+    gesture: TAP,
     variance: LIVELY,
   },
 } as const satisfies Record<string, Attack>;
@@ -140,7 +194,7 @@ type Species = SpeciesDef & {
 };
 
 /**
- * The species of years 1 and 2 (docs/bestiary.md, #114, #294), by id. A wild creature in
+ * The species of years 1 to 3 (docs/bestiary.md, #114, #294), by id. A wild creature in
  * Tiled names one with its `species` property. Sheets are provisional (§9.2).
  * The three house species stay fair to each other: same HP, attack and
  * defense, same total power (the data test checks it).
@@ -258,6 +312,47 @@ export const SPECIES = {
     attacks: ['farDrum', 'gustInTime'],
   },
   /**
+   * The three of the coast, rank 3, one a type of the triangle: as strong as each
+   * other, so that every shiki meets one it beats, one it fears and its like.
+   * They strike hard and take blows badly: a shiki alone can still wear down the one it fears.
+   * Fire: the hermit crab in a fishing lantern, after the shiranui.
+   */
+  isabi: {
+    name: 'Isabi',
+    type: 'fire',
+    origin: { kind: 'wild', rank: 3 },
+    sheet: 'isabi',
+    hp: 38,
+    attack: 8,
+    defense: 5,
+    attacks: ['fireAtSea', 'lanternKnock'],
+    light: { radius: 130, color: 0xffc46b, intensity: 1.7 },
+  },
+  /** Water, rank 3: the snail of the rainy season. */
+  tsuyuma: {
+    name: 'Tsuyuma',
+    type: 'water',
+    origin: { kind: 'wild', rank: 3 },
+    sheet: 'tsuyuma',
+    hp: 38,
+    attack: 8,
+    defense: 5,
+    attacks: ['roundDrop', 'slowShower'],
+    tempo: 0.85,
+  },
+  /** Forest, rank 3: an old pine with a soul, that moves when nobody looks. */
+  hamatsu: {
+    name: 'Hamatsu',
+    type: 'forest',
+    origin: { kind: 'wild', rank: 3 },
+    sheet: 'hamatsu',
+    hp: 38,
+    attack: 8,
+    defense: 5,
+    attacks: ['inABlink', 'strayCone'],
+    tempo: 1.1,
+  },
+  /**
    * Darkness, rank 4: the wolf who sees travellers home, after the okuri-ōkami.
    * The climax of year 2, too high to be captured then (docs/bestiary.md).
    */
@@ -270,6 +365,20 @@ export const SPECIES = {
     attack: 17,
     defense: 11,
     attacks: ['stepBehind', 'hillShadow'],
+  },
+  /**
+   * Spirit, rank 5: the clam as large as a hill, after the shin, whose breath draws towns on the sea.
+   * The climax of year 3, too high to be captured then (docs/bestiary.md).
+   */
+  shinro: {
+    name: 'Shinro',
+    type: 'spirit',
+    origin: { kind: 'wild', rank: 5 },
+    sheet: 'shinro',
+    hp: 100,
+    attack: 16,
+    defense: 11,
+    attacks: ['longBreath', 'hillOfMist'],
   },
 } as const satisfies Record<string, Species>;
 

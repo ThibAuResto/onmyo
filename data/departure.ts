@@ -1,5 +1,5 @@
 import type { SpeciesId } from './combat/creatures';
-import type { StepId, Told } from './story';
+import type { Told } from './story';
 import type { DialogueId } from './dialogues';
 import type { CaptureMethod } from '../src/core/combat/model';
 
@@ -9,8 +9,6 @@ import type { CaptureMethod } from '../src/core/combat/model';
  * player never do.
  */
 export const DEPARTURE = {
-  /** The steps the students' creatures wait in the garden for it. */
-  steps: ['y2Feast', 'y2Departure'],
   /** The students' creatures, in no order: the nearest to the gate goes first. */
   file: [
     { species: 'hayute', method: 'tame' },
@@ -33,6 +31,7 @@ export const DEPARTURE = {
   everyMs: 380,
   /** The column of the gate they go through, and the row of the road they take west. */
   gate: 'gardenGate',
+  gateOpen: 'gardenGateOpen',
   way: { x: 21, y: 14 },
   /** Where they leave the picture, where he steps in, and the gap between two he holds. */
   out: -2,
@@ -49,7 +48,6 @@ export const DEPARTURE = {
     mio: { beat: 'y2MioTame', yes: 'y2MioSleeveEmpty', no: 'y2MioPaperFell' },
   },
 } as const satisfies {
-  steps: readonly StepId[];
   file: readonly { species: SpeciesId; method: CaptureMethod }[];
   says: { [part: string]: DialogueId | Told };
   [key: string]: unknown;

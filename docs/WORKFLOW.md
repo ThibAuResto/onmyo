@@ -63,7 +63,7 @@ feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ─�
 ### CI et déploiement (ADR 0003)
 
 Workflow `.github/workflows/ci.yml` :
-- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build, puis poids de `dist/` dans le résumé du run (échec au-delà de 10 Mo). C'est le build entier, donc un majorant du premier chargement (§10.3) : quand il approchera de 10 Mo, on mesurera ce que charge la première zone (#126). Check obligatoire pour fusionner vers `qlt` et `main`.
+- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build. Le résumé du run donne deux poids : `dist/` en entier, sans limite, et le **premier chargement** (page, code, polices, titre, port, musique), qui fait échouer le check au-delà de 10 Mo (GAME_DESIGN.md §10.3, #349). Il se mesure aussi en local : `bunx vite build && bun scripts/first-load.ts`. Les listes viennent de `src/story/files.ts`, que lisent aussi les scènes. Un nouveau dessin de personnage ou de créature se range dans son année (`SHEET_YEARS`, `data/characters.ts`) : il ne se charge pas avant. Check obligatoire pour fusionner vers `qlt` et `main`.
 - **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` (et de `functions/`, sauf pour `main`) sur Cloudflare Pages, projet `onmyo`.
 
 | Environnement | Branche | URL |

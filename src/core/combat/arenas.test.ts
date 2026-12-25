@@ -15,9 +15,22 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('wild', 'outdoor', false, 22, 'autumn')).toBe('academyAutumnNight');
   });
 
+  it('has the school in summer; the wood keeps its own (#351)', () => {
+    expect(arenaOf('exam', 'outdoor', false, 12, 'summer')).toBe('academySummer');
+    expect(arenaOf('exam', 'outdoor', false, 22, 'summer')).toBe('academySummerNight');
+    expect(arenaOf('wild', 'woods', false, 12, 'summer')).toBe('woods');
+  });
+
   it('has the rice fields, day and night (#295)', () => {
     expect(arenaOf('wild', 'fields', false, 12, 'autumn')).toBe('fields');
     expect(arenaOf('wild', 'fields', false, 22, 'autumn')).toBe('fieldsNight');
+  });
+
+  it('has the coast of Asanagi, day and night (#355)', () => {
+    expect(arenaOf('wild', 'coast', false, 12, 'summer')).toBe('coast');
+    expect(arenaOf('wild', 'coast', false, 22, 'summer')).toBe('coastNight');
+    expect(arenaOf('climax', 'strand', false, 12, 'summer')).toBe('strand');
+    expect(arenaOf('duel', 'village', false, 20.4, 'summer')).toBe('coastNight');
   });
 
   it('is dark on the nights of the story, whatever the clock says', () => {

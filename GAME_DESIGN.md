@@ -73,6 +73,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes
 - **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
 - **L'année 2** (validée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
+- **L'année 3** (validée le 2026-12-25, #348, détail : [`docs/year-3.md`](docs/year-3.md)) : en été, une brume coupe l'école du village de Ren et montre l'île d'autrefois. Une palourde géante la souffle. L'académie a été bâtie sur la porte, pour la cacher.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
@@ -231,7 +232,8 @@ Décidée le 2026-11-20 (#22). Détail, règles des incantations et pistes des a
 - **Incantations** : chaque sort a un **nom descriptif en FR/EN** dans les menus et une **incantation**, prononcée et affichée au lancement, identique dans toutes les langues. C'est un vrai mot japonais court, en romaji ASCII, qui dit l'effet (« *Akari !* »), vérifié contre Pokémon, Harry Potter, Yo-kai Watch et Naruto.
 - **Année 1** : seulement **Apprivoiser** (*Nagomi*) et **Lier** (*Fuin*), appris au premier cours. Pas de sort de soin (l'infirmerie soigne) ni d'exploration. Au climax, Apprivoiser apaise le yōkai égaré, Lier le refoule.
 - **Année 2** (validée, #289) : **Révéler** (*Arawa*) et **Soin** (*Itawari*), appris dans un même cours.
-- **Pistes** : Lumière en année 3, Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
+- **Année 3** (validée, #348) : **Lumière** (*Akari*), qui s'allume et s'éteint : allumé pour marcher dans la brume, éteint pour voir ses mirages.
+- **Pistes** : Protection en année 4, sorts tactiques ensuite. En année 7, une cérémonie enseigne **le grand sort du sceau**, à deux gestes : **sceller** la légendaire (ténèbres) ou le **dénouer** (lumière).
 
 ---
 
@@ -494,6 +496,18 @@ Décidé le 2026-12-24. L'histoire : [`docs/year-2.md`](docs/year-2.md). Sept lo
 - L'année 2 s'enchaîne après l'année 1, sur la même sauvegarde.
 - Promotions vers `qlt` : après la fête de la lune, puis à la fin.
 - **Terminé quand** les deux années se jouent d'une traite, avec les trois confréries et les deux voies.
+
+#### Bilan du Jalon 2 (#348, 2026-12-25)
+- **Terminé** : un robot a joué les deux années au clavier, avec les trois confréries et les deux voies, sans erreur console (#306). L'année 2 est sur `qlt`, pas encore sur `main`.
+- **Histoire** : les 12 étapes de [`docs/year-2.md`](docs/year-2.md) sont en jeu. Depuis, la piste se suit dans l'ordre (#340).
+- **Poids** : `dist/` à **9,03 Mo** (#325), pour une limite de 10 en CI. À régler avant d'ajouter des cartes (#349).
+- **Fps** : environ 0,3 ms de calcul par image dans les zones de l'année 2. La mesure sur GPU intégré manque toujours (#119).
+- **Moteur** : à préparer avant d'écrire l'année 3 en code (#324).
+
+### Jalon 3 — Année 3
+Décidé le 2026-12-25 (#348). L'histoire : [`docs/year-3.md`](docs/year-3.md). Sept lots, dans l'ordre : préparer (moteur et poids), la rentrée, la lumière, la côte, le village, la grève, la fin (#324, #45, #349 à #363).
+- L'année 3 s'enchaîne après l'année 2, sur la même sauvegarde.
+- **Terminé quand** les trois années se jouent d'une traite, avec les trois confréries et les deux voies.
 
 ---
 

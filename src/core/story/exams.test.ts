@@ -11,7 +11,7 @@ import {
   type ExamDef,
 } from '../../../data/exams';
 import { TEXTS } from '../../../data/i18n/texts';
-import { PARTY } from '../../../data/story';
+import { PARTY } from '../../../data/year1';
 import { hasSpawn, ZONES } from '../../../data/maps/zones';
 import { mayCapture } from '../combat/capture';
 import { LOCALES } from '../i18n/locale';

@@ -13,6 +13,7 @@ const full = {
   menu: ['Tab'],
   run: ['ShiftLeft'],
   reveal: ['KeyR'],
+  light: ['KeyE'],
   debugTime: ['KeyT'],
   debugFps: ['KeyF'],
 };

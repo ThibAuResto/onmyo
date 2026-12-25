@@ -34,7 +34,15 @@ export interface DuelDef {
    */
   readonly team: Readonly<Record<HouseId, readonly SpeciesId[]>>;
   /** What the challenger's shiki has become, if it no longer fights as a young one. */
-  readonly grown?: { readonly hp: number; readonly attack: number; readonly defense: number };
+  readonly grown?: Strength;
+  /** The same of those behind it, trained since they were caught. */
+  readonly trained?: Strength;
+}
+
+interface Strength {
+  readonly hp: number;
+  readonly attack: number;
+  readonly defense: number;
 }
 
 /** Every duel, by id. The rival's, one a year (docs/rival.md). */
@@ -72,6 +80,28 @@ export const DUELS = {
     // Alone against a team of four: strong enough to down two of them (duels.test.ts).
     grown: { hp: 120, attack: 16, defense: 12 },
   },
+  rivalYear3: {
+    year: 3,
+    zone: 'village',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y3RenAsks',
+    accept: 0,
+    declined: 'y3RenLater',
+    won: 'y3RenWon',
+    lost: 'y3RenLost',
+    done: 'y3RenKeeps',
+    // The one he found again, then one of the coast: of the type of the player's shiki, so neither beats the other.
+    team: {
+      ardemont: ['iwabe', 'isabi'],
+      sagemer: ['hayute', 'tsuyuma'],
+      sylvegarde: ['hayute', 'hamatsu'],
+    },
+    // Three against four: one or two of them go down (duels.test.ts).
+    grown: { hp: 70, attack: 13, defense: 11 },
+    trained: { hp: 56, attack: 12, defense: 10 },
+  },
 } as const satisfies Record<string, DuelDef>;
 
 export type DuelId = keyof typeof DUELS;
@@ -92,7 +122,7 @@ export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null 
   );
 }
 
-/** The duel's team as it fights: the challenger's shiki, first, may have grown. */
-export function duelists({ grown }: DuelDef, team: readonly SpeciesId[]): SpeciesDef[] {
-  return team.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : {}) }));
+/** The duel's team as it fights: the challenger's shiki, first, then the others, as strong as they have become. */
+export function duelists({ grown, trained }: DuelDef, team: readonly SpeciesId[]): SpeciesDef[] {
+  return team.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : trained) }));
 }

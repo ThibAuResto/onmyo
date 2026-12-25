@@ -83,6 +83,26 @@ export const CLIMAXES = {
     ally: 'rivalYear2',
     after: 'wolf',
   },
+  // The clam who remembers the island, alone with the player: Ren keeps the fire (docs/year-3.md).
+  year3: {
+    year: 3,
+    step: 'y3Shinro',
+    zone: 'strand',
+    npc: 'shinro',
+    species: 'shinro',
+    // Six healthy casts to put her back to sleep, four or five as gestures land.
+    rules: {
+      tame: { goal: 320, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+      bind: { maxHpShare: 0.25, gestureHpShare: 0.32 },
+    },
+    morale: { soothed: 25, repelled: -25 },
+    meet: 'y3ShinroMeet',
+    accept: 0,
+    declined: 'y3ShinroDeclined',
+    lost: 'y3ShinroLost',
+    ended: { soothed: 'y3ShinroSoothed', repelled: 'y3ShinroRepelled' },
+    after: 'shinro',
+  },
 } as const satisfies Record<string, ClimaxDef>;
 
 export type ClimaxId = keyof typeof CLIMAXES;

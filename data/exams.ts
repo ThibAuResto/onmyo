@@ -89,7 +89,31 @@ export const EXAMS = {
     skip: 'y2Exam',
     interlude: { before: ['exam.interlude.year2.end'], after: ['exam.interlude.year2.passing'] },
     arrival: { zone: 'port', spawn: 'pier' },
-    arrivalHour: 17,
+    // A grey morning, in the mist (docs/year-3.md).
+    arrivalHour: 9,
+  },
+  // The priest has Mio led through the mist first (data/lead.ts); Sensei Hoshi has one captured.
+  year3: {
+    year: 3,
+    zone: 'outdoor',
+    npc: 'sensei',
+    step: 'y3Trial',
+    examiner: 'npc.sensei.name',
+    // Hamatsu: it only moves when nobody looks.
+    creature: 'hamatsu',
+    notReady: 'exam.notReady',
+    ready: 'y3ExamReady',
+    accept: 0,
+    declined: 'y3ExamDeclined',
+    failed: 'y3ExamFailed',
+    knockedOut: 'y3ExamKnockedOut',
+    passed: 'y3ExamPassed',
+    beat: 'y3ExamPassed',
+    skip: 'y3Exam',
+    interlude: { before: ['exam.interlude.year3.end'], after: ['exam.interlude.year3.passing'] },
+    arrival: { zone: 'port', spawn: 'pier' },
+    // Autumn, early: the mist is gone (docs/year-3.md).
+    arrivalHour: 9,
   },
 } as const satisfies Record<string, ExamDef>;
 

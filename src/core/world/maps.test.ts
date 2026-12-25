@@ -14,7 +14,8 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
-import { BED, CAST, DETOURS, PARTY, SPOTS } from '../../../data/story';
+import { BED, CAST, DETOURS, SPOTS } from '../../../data/story';
+import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
 import { HOUSE_IDS } from '../../../data/houses';
@@ -72,6 +73,9 @@ function load(zone: ZoneKey, evening = false) {
 }
 
 const zones = Object.keys(ZONES) as ZoneKey[];
+
+/** Of what rank are the wild creatures of a zone, if not the first. */
+const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = { fields: 2, coast: 3 };
 
 /** Students who look at their desk: the player comes from the side. */
 const AT_A_DESK: ReadonlySet<string> = new Set(['yuki']);
@@ -134,13 +138,13 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, species } of wilds) {
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
-      // A house species is never wild; the fields open in year 2, the rest in year 1 (GAME_DESIGN.md §3.2).
+      // A house species is never wild; the fields open in year 2, the coast in year 3, the rest in year 1 (GAME_DESIGN.md §3.2).
       if (isSpeciesId(species)) {
         const { sheet } = SPECIES[species];
         expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
         expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
-          rank: zone === 'fields' ? 2 : 1,
+          rank: RANKS[zone] ?? 1,
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
@@ -358,6 +362,36 @@ describe('the story on the maps (data/story.ts)', () => {
         point,
       ).toBe(false);
     }
+  });
+
+  // What the step waits for plays as the player walks over it: there is no way round.
+  it.each([
+    ['port', 'pier', 'quay', 'shrine'],
+    ['woods', 'academy', 'clearing', 'coast'],
+  ] as const)('%s: nobody goes from %s round the %s to the %s', (zone, from, area, to) => {
+    const { story, spawns, doors, isBlocked } = load(zone);
+    const place = story.get(area);
+    const start = spawns.get(from)?.tile;
+    const out = doors.find((door) => door.to === to);
+    if (place === undefined || start === undefined || out === undefined) throw new Error(zone);
+    const seen = new Set([`${start.x},${start.y}`]);
+    const queue = [start];
+    const round: string[] = [];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+      if (inArea(out.area, at)) round.push(`${at.x},${at.y}`);
+      for (const next of [
+        { x: at.x + 1, y: at.y },
+        { x: at.x - 1, y: at.y },
+        { x: at.x, y: at.y + 1 },
+        { x: at.x, y: at.y - 1 },
+      ]) {
+        const key = `${next.x},${next.y}`;
+        if (seen.has(key) || inArea(place, next) || isBlocked(next.x, next.y)) continue;
+        seen.add(key);
+        queue.push(next);
+      }
+    }
+    expect(round).toEqual([]);
   });
 
   it('lets the player reach every spot from every way in', () => {

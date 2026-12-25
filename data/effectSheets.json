@@ -111,6 +111,48 @@
     "x": 72,
     "y": 86
   },
+  "fireAtSea": {
+    "width": 236,
+    "height": 117,
+    "frames": 26,
+    "x": 118,
+    "y": 95
+  },
+  "lanternKnock": {
+    "width": 136,
+    "height": 54,
+    "frames": 22,
+    "x": 70,
+    "y": 41
+  },
+  "roundDrop": {
+    "width": 126,
+    "height": 67,
+    "frames": 22,
+    "x": 66,
+    "y": 54
+  },
+  "slowShower": {
+    "width": 197,
+    "height": 79,
+    "frames": 28,
+    "x": 96,
+    "y": 58
+  },
+  "inABlink": {
+    "width": 129,
+    "height": 98,
+    "frames": 17,
+    "x": 12,
+    "y": 91
+  },
+  "strayCone": {
+    "width": 136,
+    "height": 97,
+    "frames": 24,
+    "x": 70,
+    "y": 84
+  },
   "stepBehind": {
     "width": 127,
     "height": 77,
@@ -124,6 +166,20 @@
     "frames": 24,
     "x": 57,
     "y": 80
+  },
+  "longBreath": {
+    "width": 105,
+    "height": 90,
+    "frames": 28,
+    "x": 50,
+    "y": 82
+  },
+  "hillOfMist": {
+    "width": 211,
+    "height": 73,
+    "frames": 28,
+    "x": 106,
+    "y": 64
   },
   "strong": {
     "width": 164,
@@ -159,5 +215,12 @@
     "frames": 48,
     "x": 33,
     "y": 84
+  },
+  "coastFire": {
+    "width": 89,
+    "height": 102,
+    "frames": 48,
+    "x": 48,
+    "y": 94
   }
 }

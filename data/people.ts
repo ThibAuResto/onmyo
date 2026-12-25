@@ -230,6 +230,42 @@ export const PEOPLE = {
     trousers: WOOD,
     extras: ['strawHat', 'prayerBeads'],
   },
+  /** Toki, Ren's grandmother, who keeps the coast's fire: small eyes, sleeves tied, soot on her apron. */
+  toki: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.vermilion[0],
+    hair: { style: 'bun', colors: WHITE_HAIR },
+    coat: INDIGO,
+    inner: PAPER,
+    sash: VERMILION,
+    trousers: NIGHT,
+    extras: ['apron', 'hairpin'],
+  },
+  /** A fisherwoman of Asanagi, whose boat has not left the beach since the winter. */
+  fisher: {
+    build: 'adult',
+    skin: P.skinDeep,
+    eyes: P.ink,
+    hair: { style: 'ponytail', colors: INK_HAIR },
+    coat: WATER,
+    inner: PAPER,
+    sash: WOOD,
+    trousers: TEA,
+    extras: ['kerchief'],
+  },
+  /** The oldest man of the village. */
+  elder: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.ink,
+    hair: { style: 'bald', colors: WHITE_HAIR },
+    coat: TEA,
+    inner: PAPER,
+    sash: STONE,
+    trousers: WOOD,
+    extras: ['beard', 'strawHat'],
+  },
 } as const satisfies Record<string, PersonLook>;
 
 export type PersonId = keyof typeof PEOPLE;

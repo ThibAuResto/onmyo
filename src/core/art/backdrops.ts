@@ -10,8 +10,19 @@ import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './pixels';
 import { classrooms, dormitory, greatHall, type Drawn } from './scenery/buildings';
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
-import { grass, water } from './scenery/ground';
-import { bamboo, bush, cedar, flowers, ginkgo, maple, reeds, sakura } from './scenery/plants';
+import { grass, sand, seabed, water } from './scenery/ground';
+import { bentPine, driftwood, seaRock, turnedBoat } from './scenery/coast';
+import {
+  bamboo,
+  bush,
+  cedar,
+  flowers,
+  ginkgo,
+  hydrangea,
+  maple,
+  reeds,
+  sakura,
+} from './scenery/plants';
 import {
   boat,
   BOAT_PANES,
@@ -278,6 +289,29 @@ function terraces(x: number, d: number, meadow: Rgb): Rgb {
   return c(sky > 0.62 ? P.water[0] : sky > 0.38 ? P.sea[3] : P.sea[2]);
 }
 
+/** How far the sea comes down under the horizon, on the coast: its edge, and the wet sand after it. */
+const TIDE = 26;
+function shore(x: number, d: number): Rgb {
+  const near = 0.35 + (d / 200) * 0.9;
+  const edge = TIDE + Math.sin(x / 74) * 5 + (noise(x, 0, 36, 140) - 0.5) * 10;
+  if (d < edge - 9) return water(Math.floor(x / 0.5), Math.floor(d / 0.4), true);
+  if (d < edge - 3) return c(P.water[hash(x >> 2, d, 141) > 0.4 ? 1 : 2]);
+  if (d < edge) return c(P.white);
+  if (d < edge + 6) return c(P.earth[1]);
+  if (d < edge + 11) return c(P.earth[2]);
+  return sand(Math.floor((x - ARENA_ART.width / 2) / near + 1000), Math.floor(d / near ** 1.1));
+}
+
+/** The same sea, gone out as far as one sees: its bed bare to the horizon, the moon in what is left of it. */
+function bareBed(x: number, d: number): Rgb {
+  if (d < 5) return d < 4 ? water(x * 2, d * 4, true) : c(P.white);
+  const near = 0.35 + (d / 200) * 0.9;
+  return seabed(
+    Math.floor((x - ARENA_ART.width / 2) / near + 1000),
+    Math.floor((d / near ** 1.1) * 1.4),
+  );
+}
+
 /** The academy's alley: slabs that narrow towards the great hall, grass either side. */
 function alley(x: number, d: number, meadow: Rgb): Rgb {
   const { width } = ARENA_ART;
@@ -310,6 +344,8 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
   ],
   woods: [[438, 22]],
   fields: [],
+  coast: [[438, 58]],
+  strand: [],
   shrine: [
     [236, 16],
     [404, 16],
@@ -319,12 +355,14 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
 /** Nobody fights in the snow. */
 type ArenaSeason = Exclude<Season, 'winter'>;
 
-type Place = 'academy' | 'woods' | 'fields' | 'shrine';
+type Place = 'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine';
 const PLACES: Readonly<
   Record<ArenaId, readonly [place: Place, dark: boolean, season: ArenaSeason]>
 > = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
+  academySummer: ['academy', false, 'summer'],
+  academySummerNight: ['academy', true, 'summer'],
   academyAutumn: ['academy', false, 'autumn'],
   academyAutumnNight: ['academy', true, 'autumn'],
   woods: ['woods', false, 'spring'],
@@ -333,6 +371,9 @@ const PLACES: Readonly<
   woodsAutumnNight: ['woods', true, 'autumn'],
   fields: ['fields', false, 'autumn'],
   fieldsNight: ['fields', true, 'autumn'],
+  coast: ['coast', false, 'summer'],
+  coastNight: ['coast', true, 'summer'],
+  strand: ['strand', true, 'summer'],
   shrine: ['shrine', true, 'spring'],
 };
 
@@ -345,7 +386,7 @@ const HARVEST = [
 function standing(place: Place, season: ArenaSeason): Stands {
   const autumn = season === 'autumn';
   const shrub = bush(autumn ? 'bronze' : 'plain');
-  const azalea = bush(autumn ? 'red' : 'azalea');
+  const azalea = season === 'summer' ? hydrangea('blue') : bush(autumn ? 'red' : 'azalea');
   if (place === 'shrine') {
     return [
       [320, torii(), 12],
@@ -364,6 +405,25 @@ function standing(place: Place, season: ArenaSeason): Stands {
       [628, maple(), 26],
     ];
   }
+  if (place === 'coast') {
+    return [
+      [196, far(turnedBoat()), 40],
+      [560, seaRock(), 34],
+      [604, seaRock(), 52],
+      [24, bentPine(false), 62],
+      [110, driftwood(), 60],
+      [622, bentPine(false), 84],
+    ];
+  }
+  if (place === 'strand') {
+    return [
+      [226, far(seaRock()), 14],
+      [118, seaRock(), 34],
+      [30, seaRock(), 58],
+      [590, seaRock(), 40],
+      [626, driftwood(), 92],
+    ];
+  }
   if (place === 'woods') {
     return [
       [30, bamboo(0), 14],
@@ -377,7 +437,7 @@ function standing(place: Place, season: ArenaSeason): Stands {
   }
   return [
     [84, maple(), 14],
-    [8, autumn ? ginkgo() : sakura(false), 22],
+    [8, autumn ? ginkgo() : sakura(false, season), 22],
     [634, sakura(false, season), 22],
     [140, azalea, 18],
     [500, azalea, 18],
@@ -391,6 +451,9 @@ function schoolFront(land: Bitmap, horizon: number): void {
   const hall = greatHall().image;
   stand(land, hall, land.width / 2, horizon + 10);
 }
+
+/** How much sea shows over the line the ground starts at. */
+const SEA_RISE = 30;
 
 export function arenaArt(kind: ArenaId): Bitmap {
   const [place, dark, season] = PLACES[kind];
@@ -410,26 +473,30 @@ export function arenaArt(kind: ArenaId): Bitmap {
     if (place === 'shrine') moon(image, width / 2, horizon - 96, 34);
     else moon(image, width / 2 + 128, horizon - 178, 30);
   }
+  // Off the coast, there is only the sea, and far away a cape.
+  const sea = place === 'coast' || place === 'strand';
+  const open = sea ? 0.4 : 1;
   mountains(
     image,
-    horizon,
-    84,
+    horizon - (sea ? SEA_RISE : 0),
+    84 * open,
     120,
     90,
     dark ? ['#2a3160', '#34407c', '#252b56'] : ['#7fb0b8', '#96c4c4', '#8fbfb0'],
   );
-  mountains(
-    image,
-    horizon,
-    48,
-    90,
-    94,
-    dark
-      ? ['#1f2a4c', '#26345a', '#1b2444']
-      : autumn
-        ? ['#b07a4a', '#c99a5c', '#a87848']
-        : ['#5f9a7a', '#74ad84', '#5a9470'],
-  );
+  if (!sea)
+    mountains(
+      image,
+      horizon,
+      48,
+      90,
+      94,
+      dark
+        ? ['#1f2a4c', '#26345a', '#1b2444']
+        : autumn
+          ? ['#b07a4a', '#c99a5c', '#a87848']
+          : ['#5f9a7a', '#74ad84', '#5a9470'],
+    );
 
   // What is near on its own layer: night falls on it alone, the sky keeps its own.
   const land = createBitmap(width, height);
@@ -444,7 +511,11 @@ export function arenaArt(kind: ArenaId): Bitmap {
     ] as const)
       woodline(land, horizon - up, seed, 0, true, autumn);
   }
-  woodline(land, horizon + 2, 1, 0, true, autumn);
+  if (sea)
+    fill(land, horizon - SEA_RISE, horizon, (x, y) =>
+      y === horizon - SEA_RISE ? c(P.water[1]) : water(x * 2, y * 4, true),
+    );
+  else woodline(land, horizon + 2, 1, 0, true, autumn);
   fill(land, horizon, height, (x, y) => {
     // The ground runs away from the eye: its grain widens as it comes near.
     const d = y - horizon;
@@ -452,6 +523,8 @@ export function arenaArt(kind: ArenaId): Bitmap {
     const u = Math.floor((x - width / 2) / near + 1000);
     const v = Math.floor(d / near ** 1.1 + 40);
     if (place === 'shrine') return raked(x, d);
+    if (place === 'coast') return shore(x, d);
+    if (place === 'strand') return bareBed(x, d);
     if (place === 'fields') return terraces(x, d, grass(u, v, season));
     return place === 'woods' ? forestFloor(x, d, autumn) : alley(x, d, grass(u, v, season));
   });
@@ -525,7 +598,7 @@ function nightLights(image: Bitmap, place: Place): void {
       }
     }
   }
-  if (place === 'shrine') return;
+  if (place === 'shrine' || place === 'coast' || place === 'strand') return;
   for (let i = 0; i < 24; i++) {
     const [x, y] = [
       Math.floor(hash(i, 5, 77) * width),

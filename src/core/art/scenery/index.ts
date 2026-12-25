@@ -4,6 +4,8 @@ import { SNOWED, type SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
+import { shinroShut } from '../shinro';
+import * as coast from './coast';
 import * as fields from './fields';
 import * as hearth from './hearth';
 import * as indoors from './indoors';
@@ -38,6 +40,11 @@ const BARE = {
   daisy: () => plain(plants.flowers('daisy')),
   fern: () => plain(plants.flowers('fern')),
   lilies: () => plain(plants.lilies()),
+  cherryGreen: () => plain(plants.sakura(false, 'summer')),
+  oldCherryGreen: () => plain(plants.sakura(true, 'summer')),
+  freshCedar: () => plain(plants.cedar(4, 'fresh')),
+  hydrangeaBlue: () => plain(plants.hydrangea('blue')),
+  hydrangeaPlum: () => plain(plants.hydrangea('plum')),
   cherryRust: () => plain(plants.sakura(false, 'autumn')),
   oldCherryRust: () => plain(plants.sakura(true, 'autumn')),
   ginkgo: () => plain(plants.ginkgo()),
@@ -84,6 +91,22 @@ const BARE = {
   asleepTsuzumo: () => plain(hearth.asleep('tsuzumo')),
   asleepTeruga: () => plain(hearth.asleep('teruga')),
   moonStand: () => plain(fields.moonStand()),
+  bentPine: () => plain(coast.bentPine(false)),
+  bentPineSmall: () => plain(coast.bentPine(true)),
+  turnedBoat: () => plain(coast.turnedBoat()),
+  driftwood: () => plain(coast.driftwood()),
+  seaRock: () => plain(coast.seaRock()),
+  clamHollow: () => plain(coast.clamHollow()),
+  shinroShut: () => plain(shinroShut()),
+  shells: () => plain(coast.shells()),
+  fisherHouse0: () => buildings.fisherHouse(0),
+  fisherHouse1: () => buildings.fisherHouse(1),
+  tokiHouse: buildings.tokiHouse,
+  fishRack: () => plain(coast.fishRack()),
+  coastHearth: () => plain(coast.coastHearth(false)),
+  coastFire: () => plain(coast.coastHearth(true)),
+  letterTray: () => plain(indoors.letterTray()),
+  tideScroll: () => plain(indoors.scroll('tide')),
   rice0: () => plain(fields.rice(0)),
   rice1: () => plain(fields.rice(1)),
   fieldMoon0: () => plain(fields.fieldMoon(0)),

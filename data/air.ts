@@ -63,9 +63,9 @@ export const DRIFTS: Readonly<Partial<Record<Season, DriftDef>>> = {
   autumn: LEAVES,
 };
 
-/** Fireflies, on the nights of the first year: points, far smaller than a Teruga. */
+/** Fireflies, on the nights of the first year and of the summer: points, far smaller than a Teruga. */
 export const FIREFLIES = {
-  season: 'spring' as Season,
+  seasons: ['spring', 'summer'] as readonly Season[],
   zones: ['outdoor', 'woods', 'shrine'] as readonly ZoneKey[],
   count: 22,
   /** How far each wanders round its spot, in px, and in how long. */

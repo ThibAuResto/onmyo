@@ -4,6 +4,7 @@ import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
 import { SPECIES } from '../../data/combat/creatures';
+import type { MistDef } from '../../data/mist';
 import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
@@ -15,13 +16,17 @@ import {
   LINES,
   SCENES,
   HELD_WAYS,
+  MISTS,
   SOUGHT,
   SPOTS,
   STORY_DUELS,
   USUAL,
-  YEARS,
+  STORY,
+  GARDEN_MOODS,
+  type GardenMood,
   type BeatId,
   type CastDef,
+  type HeldWayDef,
   type CompanionDef,
   type LineDef,
   type SceneDef,
@@ -37,7 +42,7 @@ import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
 import { climaxesOf } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
-import { seasonOf, type Season } from '../../data/seasons';
+import type { Season } from '../../data/seasons';
 import type { Progress } from '../progress/installProgress';
 
 type StoryNpc = Npc<SheetKey, DialogueId>;
@@ -57,14 +62,19 @@ function storyState(progress: Progress): StoryState {
 
 /** The step of the story the player is on, in their school year; null in a year without a story. */
 export function stepOf(progress: Progress): StepId | null {
-  const steps = YEARS[progress.year];
+  const steps = STORY[progress.year]?.steps;
   return steps === undefined ? null : currentStep<StepId, StoryState>(steps, storyState(progress));
 }
 
-/** The season outside: the year's, but for the days the story has it snow. */
+/**
+ * The season outside: the year's, but for the days the story has it snow. A year
+ * whose story is not made yet keeps the look of the maps.
+ */
 export function seasonNow(progress: Progress): Season {
   const step = stepOf(progress);
-  return (step === null ? undefined : EVENINGS[step]?.season) ?? seasonOf(progress.year);
+  return (
+    (step === null ? undefined : EVENINGS[step]?.season) ?? STORY[progress.year]?.season ?? 'spring'
+  );
 }
 
 /** The duel the story brings now, from that challenger, or null. */
@@ -143,17 +153,71 @@ export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[numbe
   );
 }
 
+/** Those of them that shut a way, and go as soon as the story opens it. */
+export function barriersIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
+  const step = stepOf(progress);
+  return DECOR.filter((d) => d.barrier && d.zone === zone && holds(d, step)).flatMap(
+    (d) => d.props,
+  );
+}
+
+/** The mist that lies on the zone during the step, or null. */
+export function mistIn(zone: ZoneKey, progress: Progress): MistDef | null {
+  return during(
+    MISTS.filter((mist) => mist.zone === zone),
+    stepOf(progress),
+  );
+}
+
+/** How the walled garden is now: its usual self, or as the step has it. */
+export function gardenNow(progress: Progress): GardenMood {
+  const step = stepOf(progress);
+  const mood = step === null ? undefined : GARDEN_MOODS[step];
+  if (mood?.until === undefined) return mood ?? {};
+  const { until, students, ...rest } = mood;
+  const holds = !progress.has(until.beat) && endingNow(progress) === until.ending;
+  return holds && students !== undefined ? { ...rest, students } : rest;
+}
+
 /** Who walks with the player during the step, or null. */
 export function companionOf(progress: Progress): CompanionDef | null {
-  return during(COMPANIONS, stepOf(progress));
+  return during(
+    COMPANIONS.filter((c) => c.behind !== true),
+    stepOf(progress),
+  );
 }
+
+/** Who else walks in file behind them, in order. */
+export function filedBehind(progress: Progress): readonly CompanionDef[] {
+  const step = stepOf(progress);
+  return COMPANIONS.filter((c) => c.behind === true && holds(c, step));
+}
+
+/** The ways of the zone the player is held back from now. */
+const heldNow = (zone: ZoneKey, progress: Progress): readonly HeldWayDef[] =>
+  HELD_WAYS.filter(
+    (w) =>
+      w.zone === zone &&
+      holds(w, stepOf(progress)) &&
+      (w.until === undefined || !progress.has(w.until)),
+  );
 
 /** What is said to hold the player back from the way to that zone, or null: it is open. */
 export function heldBack(zone: ZoneKey, to: string, progress: Progress): DialogueId | null {
-  const step = stepOf(progress);
-  const way = HELD_WAYS.find(
-    (w) => w.zone === zone && w.to === to && holds(w, step) && !progress.has(w.until),
-  );
+  return heldNow(zone, progress).find((way) => way.to === to)?.dialogue ?? null;
+}
+
+/** The same for a way inside the zone, from the tile the player steps on. */
+export function heldAt(
+  zone: ZoneKey,
+  places: ReadonlyMap<string, TileArea>,
+  tile: TilePoint,
+  progress: Progress,
+): DialogueId | null {
+  const way = heldNow(zone, progress).find(({ to }) => {
+    const area = typeof to === 'object' ? places.get(to.area) : undefined;
+    return area !== undefined && inArea(area, tile);
+  });
   return way?.dialogue ?? null;
 }
 
@@ -216,11 +280,14 @@ export function spotAt(
   return null;
 }
 
-/** What sets a scene off: coming in, stepping on its area, or Arawa. */
-export type SceneCue = 'enter' | 'step' | 'reveal';
+/** What sets a scene off: coming in, stepping on its area, Arawa, or Akari put out. */
+export type SceneCue = 'enter' | 'step' | 'reveal' | 'dark';
 
-const cueOf = ({ revealed, area }: SceneDef): SceneCue =>
-  revealed !== undefined ? 'reveal' : area !== undefined ? 'step' : 'enter';
+const cueOf = ({ revealed, dark, area }: SceneDef): SceneCue => {
+  if (revealed !== undefined) return 'reveal';
+  if (dark !== undefined) return 'dark';
+  return area !== undefined ? 'step' : 'enter';
+};
 
 /** The scene that plays in the zone now, on that cue or any, or null. */
 export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): SceneDef | null {

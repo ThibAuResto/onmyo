@@ -5,6 +5,10 @@ import type { ZoneKey } from './maps/zones';
 export const PLACE_NAMES: Readonly<Record<ZoneKey, string>> = {
   outdoor: 'story.place.school',
   woods: 'story.place.forest',
+  coast: 'story.place.coast',
+  strand: 'story.place.strand',
+  village: 'story.place.village',
+  tokiHouse: 'story.place.tokiHouse',
   fields: 'story.place.fields',
   oldPath: 'story.place.oldPath',
   hearth: 'story.place.hearth',

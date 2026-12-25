@@ -371,6 +371,25 @@ export const SFX = {
     room: 0.4,
     loudness: -16,
   }),
+  /** Akari is drawn: a short stroke of the brush, and a small bell that stays. */
+  light: spell({
+    layers: [
+      { kind: 'rub', ms: 260, swell: 0.3, from: 1800, to: 3200, focus: 0.9, level: 0.5 },
+      { kind: 'plucked', at: 150, hz: NOTE.A4, ms: 800, bright: 0.35, level: 0.6 },
+      { kind: 'struck', at: 230, hz: NOTE.E5, modes: BELL, level: 0.4 },
+    ],
+    room: 0.4,
+    loudness: -17,
+  }),
+  /** Akari goes out: one breath, one low string. */
+  lightOut: spell({
+    layers: [
+      { kind: 'rub', ms: 340, swell: 0.15, from: 2000, to: 500, focus: 0.8, level: 0.6 },
+      { kind: 'plucked', at: 60, hz: NOTE.D4, ms: 700, bright: 0.2, level: 0.5 },
+    ],
+    room: 0.35,
+    loudness: -18,
+  }),
   /** The bond holds: the whole koto swept up, bells on top. */
   tamed: spell({
     layers: [
@@ -426,6 +445,8 @@ export const STEP_SOUNDS: Readonly<Partial<Record<Terrain, SfxId>>> = {
   earth: 'stepEarth',
   paving: 'stepStone',
   gravel: 'stepGravel',
+  sand: 'stepEarth',
+  seabed: 'stepEarth',
   pier: 'stepWood',
   boards: 'stepWood',
   tatami: 'stepTatami',

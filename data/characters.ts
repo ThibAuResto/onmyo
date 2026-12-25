@@ -22,6 +22,10 @@ export const SHEETS = {
   ume: 'assets/gen/people/ume.png',
   kiku: 'assets/gen/people/kiku.png',
   keeper: 'assets/gen/people/keeper.png',
+  /** The village of Asanagi (docs/year-3.md). */
+  toki: 'assets/gen/people/toki.png',
+  fisher: 'assets/gen/people/fisher.png',
+  elder: 'assets/gen/people/elder.png',
   /** Year 1's creatures, drawn in code (src/core/art/creatures.ts, `bun run creatures:gen`). */
   aobi: 'assets/gen/creatures/aobi.png',
   kawaro: 'assets/gen/creatures/kawaro.png',
@@ -33,9 +37,15 @@ export const SHEETS = {
   tadoro: 'assets/gen/creatures/tadoro.png',
   teruga: 'assets/gen/creatures/teruga.png',
   tsuzumo: 'assets/gen/creatures/tsuzumo.png',
+  /** Year 3's, on the coast (src/core/art/creaturesYear3.ts). */
+  isabi: 'assets/gen/creatures/isabi.png',
+  tsuyuma: 'assets/gen/creatures/tsuyuma.png',
+  hamatsu: 'assets/gen/creatures/hamatsu.png',
   /** The wolf of the old path, up, then sat down. */
   okuro: 'assets/gen/creatures/okuro.png',
   okuroSit: 'assets/gen/creatures/okuroSit.png',
+  /** The great clam of the strand (src/core/art/shinro.ts). */
+  shinro: 'assets/gen/creatures/shinro.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -44,7 +54,31 @@ export const SHEETS = {
 
 export type SheetKey = keyof typeof SHEETS;
 
-/** Creatures one tile wide and high. Kuromoya and every person take a frame of 64 (GAME_DESIGN.md §9.1). */
+/** Sheets first seen after year 1: a game loads them from that year on, never before (GAME_DESIGN.md §10.3). */
+const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
+  mio: 2,
+  mioSleeve: 2,
+  tadoro: 2,
+  teruga: 2,
+  tsuzumo: 2,
+  okuro: 2,
+  okuroSit: 2,
+  toki: 3,
+  fisher: 3,
+  elder: 3,
+  isabi: 3,
+  tsuyuma: 3,
+  hamatsu: 3,
+  shinro: 3,
+};
+
+/** Every sheet a game may show on its maps in that school year. */
+export const sheetsOf = (year: number): SheetKey[] =>
+  (Object.keys(SHEETS) as SheetKey[]).filter(
+    (key) => !BATTLE_ONLY_SHEETS.has(key) && (SHEET_YEARS[key] ?? 1) <= year,
+  );
+
+/** Creatures one tile wide and high. Every other one and every person take a frame of 64 (GAME_DESIGN.md §9.1), Shinro one of 192. */
 const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'aobi',
   'kawaro',
@@ -54,10 +88,14 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'tadoro',
   'teruga',
   'tsuzumo',
+  'isabi',
+  'tsuyuma',
+  'hamatsu',
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
-export function sheetSize(key: SheetKey): 32 | 64 {
+export function sheetSize(key: SheetKey): 32 | 64 | 192 {
+  if (key === 'shinro') return 192;
   return SMALL_SHEETS.has(key) ? 32 : 64;
 }
 
@@ -76,10 +114,11 @@ export function restOf(key: SheetKey): ((ms: number) => number) | null {
 
 /**
  * The origin that stands a sprite on its tile, placed at the tile's centre:
- * a frame of 64 rises over the tile and half a tile out on each side.
+ * a frame of 64 rises over the tile and half a tile out on each side, a larger one as much as it needs.
  */
 export function standingOrigin(key: SheetKey): { readonly x: number; readonly y: number } {
-  return { x: 0.5, y: sheetSize(key) === 64 ? 0.75 : 0.5 };
+  const size = sheetSize(key);
+  return { x: 0.5, y: size === 32 ? 0.5 : 1 - 16 / size };
 }
 
 /** Each creature as it stands in battle: two frames, front then back (src/core/art/fighters.ts). */
@@ -93,7 +132,11 @@ const FIGHTER_SIZES = {
   tadoro: 96,
   teruga: 96,
   tsuzumo: 96,
+  isabi: 96,
+  tsuyuma: 96,
+  hamatsu: 96,
   okuro: 128,
+  shinro: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {
@@ -136,6 +179,9 @@ export const PORTRAIT_FILES = {
   'portrait-ume': 'assets/gen/portraits/ume.png',
   'portrait-kiku': 'assets/gen/portraits/kiku.png',
   'portrait-keeper': 'assets/gen/portraits/keeper.png',
+  'portrait-toki': 'assets/gen/portraits/toki.png',
+  'portrait-fisher': 'assets/gen/portraits/fisher.png',
+  'portrait-elder': 'assets/gen/portraits/elder.png',
   'portrait-aobi': 'assets/gen/portraits/aobi.png',
   'portrait-kawaro': 'assets/gen/portraits/kawaro.png',
   'portrait-takoro': 'assets/gen/portraits/takoro.png',
@@ -170,6 +216,9 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.nao.name': { texture: 'portrait-nao' },
   'npc.kiku.name': { texture: 'portrait-kiku' },
   'npc.keeper.name': { texture: 'portrait-keeper' },
+  'npc.toki.name': { texture: 'portrait-toki' },
+  'npc.fisher.name': { texture: 'portrait-fisher' },
+  'npc.elder.name': { texture: 'portrait-elder' },
   'npc.yuki.name': { texture: 'portrait-yuki' },
 };
 

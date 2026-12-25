@@ -655,3 +655,112 @@ export function inn(): Drawn {
   lanterns(f, 101, [48, 96], panes);
   return finish(f, panes);
 }
+
+/** A house of Asanagi: planks grey with salt, a roof of boards held by stones. Its door is shut against the mist. */
+export function fisherHouse(variant: 0 | 1): Drawn {
+  const W = 152;
+  const H = 122;
+  const f = new Figure(W, H, INK);
+  const panes: Pane[] = [];
+  const salted = ramp(P.lines.wood, P.wood[0], P.stone[1], P.stone[2], P.stone[3]);
+  f.part(salted.slice(1), [poly([14, 56], [138, 56], [138, 118], [14, 118])], {
+    light: 0,
+    shade: 3,
+  });
+  f.fill((x, y) => {
+    if (x < 15 || x >= 137 || y < 58 || y >= 118) return null;
+    if (x % 9 === 0) return c(P.wood[0]);
+    return noise(x * 3, y, 9, 150 + variant) > 0.72 ? c(P.stone[1]) : null;
+  });
+  f.part(
+    TIMBER,
+    [14, 74, 134].map((x) => poly([x, 56], [x + 4, 56], [x + 4, 118], [x, 118])),
+    {
+      light: 1,
+      shade: 1,
+    },
+  );
+  f.part(ROCK, [poly([10, 114], [142, 114], [144, 121], [8, 121])], { light: 1, shade: 1 });
+  const door = variant === 0 ? 86 : 30;
+  f.part(TIMBER, [poly([door, 72], [door + 34, 72], [door + 34, 117], [door, 117])], {
+    light: 1,
+    shade: 2,
+  });
+  f.tint(
+    c(P.wood[2]),
+    poly([door + 3, 75], [door + 15.5, 75], [door + 15.5, 116], [door + 3, 116]),
+    poly([door + 18, 75], [door + 31, 75], [door + 31, 116], [door + 18, 116]),
+  );
+  shoji(f, variant === 0 ? 30 : 92, 78, 32, 22, panes);
+  roof(f, {
+    cx: W / 2,
+    top: 16,
+    eaves: 64,
+    ridge: 52,
+    half: 73,
+    curl: 2,
+    colors:
+      variant === 0 ? ramp(P.wood[0], P.stone[0], P.stone[1], P.stone[2], P.stone[3]) : THATCH,
+    thatch: variant === 1,
+  });
+  // The stones that keep it down when the wind comes from the sea.
+  if (variant === 0)
+    for (const [x, y] of [
+      [38, 30],
+      [66, 27],
+      [94, 31],
+      [118, 29],
+      [28, 48],
+      [58, 46],
+      [86, 49],
+      [122, 47],
+    ] as const)
+      f.part(ROCK, [oval(x, y, 5, 3.6)], { light: 1, shade: 1 });
+  // Floats of glass, in their nets, on the wall.
+  const x = variant === 0 ? 22 : 80;
+  for (const dy of [0, 10])
+    f.part(ramp(P.lines.water, P.water[0], P.water[1], P.water[2]), [oval(x, 80 + dy, 4, 4.4)], {
+      light: 1,
+      shade: 1,
+    });
+  return finish(f, panes);
+}
+
+/** Toki's, the last before the sea: thatch, a blue curtain, a lantern on each side that never goes out. */
+export function tokiHouse(): Drawn {
+  const W = 192;
+  const H = 156;
+  const f = new Figure(W, H, INK);
+  const cx = W / 2;
+  const panes: Pane[] = [];
+  const door = cx - 16;
+  footing(f, 16, W - 16, 142, 154, door);
+  wall(f, 20, 80, W - 20, 144, [22, 58, 134, 170], false);
+  shoji(f, 28, 98, 25, 30, panes);
+  shoji(f, 139, 98, 25, 30, panes);
+  doorway(f, door, 96, 142, SLATE.slice(1));
+  roof(f, {
+    cx,
+    top: 18,
+    eaves: 90,
+    ridge: 48,
+    half: 92,
+    curl: 4,
+    colors: THATCH,
+    thatch: true,
+  });
+  for (let x = cx - 36; x <= cx + 36; x += 24)
+    f.part(TIMBER, [limb([x - 5, 7], 2, [x + 5, 24], 2), limb([x + 5, 7], 2, [x - 5, 24], 2)], {
+      light: 1,
+      shade: 1,
+    });
+  lanterns(f, 91, [cx - 26, cx + 26], panes);
+  // Wood, always more than one winter's.
+  for (let i = 0; i < 11; i++)
+    f.part(
+      ramp(P.lines.wood, P.wood[1], P.wood[2], P.wood[3]),
+      [oval(26 + (i % 6) * 7 + (i > 5 ? 3.5 : 0), i > 5 ? 133 : 139, 3.6, 3.4)],
+      { light: 1, shade: 1 },
+    );
+  return finish(f, panes);
+}

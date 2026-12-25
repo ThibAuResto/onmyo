@@ -3,7 +3,7 @@
  * its lights and its lit windows. Pure: the scene only shows it, and the maps'
  * tests walk on it.
  */
-import { PROPS, type PropDef, type PropKey } from '../../../data/maps/props';
+import { PROPS, type FireLook, type PropDef, type PropKey } from '../../../data/maps/props';
 import { SEASON_LOOKS, type Season } from '../../../data/seasons';
 import { hash } from '../art/noise';
 import type { Lantern, LanternLook } from '../lighting/lanterns';
@@ -26,6 +26,9 @@ const LETTERS = {
   u: 'mud',
   T: 'terrace',
   s: 'sea',
+  d: 'sand',
+  z: 'surf',
+  e: 'seabed',
   Q: 'quayWall',
   H: 'pier',
   ' ': 'void',
@@ -47,6 +50,7 @@ const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
   'paddy',
   'terrace',
   'sea',
+  'surf',
   'quayWall',
   'void',
   'plaster',
@@ -72,8 +76,13 @@ export interface AtlasFrame {
 /** The drawing of what shines in another one at night. */
 export const litFrame = (frame: string): string => `${frame}-lit`;
 
+/** A prop of a plan by its key and place: the same in every season. */
+export const propId = (key: string, x: number, y: number): string => `${key}@${x},${y}`;
+
 /** A thing on the map, in world px. */
 interface Placed {
+  /** Which prop it is, whatever it wears: `propId`. */
+  readonly id: string;
   /** Its drawing in the atlas. */
   readonly frame: string;
   /** Top left corner of the drawing. */
@@ -90,7 +99,7 @@ interface Placed {
   /** The drawing of what shines in it at night, laid over it; null if nothing does. */
   readonly lit: string | null;
   /** Where a fire burns in it, on the map; null if none does. */
-  readonly fire: { readonly x: number; readonly y: number } | null;
+  readonly fire: { readonly x: number; readonly y: number; readonly look: FireLook } | null;
 }
 
 export interface Scenery {
@@ -156,7 +165,7 @@ export function layOut(
   }
 
   const placed = standing
-    .map((one) => place({ ...one, frame: dressed(one, season) }, atlas))
+    .map((one) => place(one, dressed(one, season), atlas))
     .sort((a, b) => a.depth - b.depth);
   const tall = placed.filter((p) => p.hides);
   return {
@@ -220,6 +229,9 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
       return one(roll < 0.5 ? 'bamboo0' : 'bamboo1', Math.round((hash(x, y, 12) - 0.5) * 10));
     case 'tallGrass':
       return one(roll < 0.5 ? 'reeds0' : 'reeds1');
+    case 'sand':
+    case 'seabed':
+      return roll < 0.03 ? one('shells') : [];
     case 'rice':
       return one(roll < 0.5 ? 'rice0' : 'rice1');
     case 'wall': {
@@ -242,7 +254,8 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
 }
 
 function place(
-  { frame, def, x, y, shift = 0 }: Standing,
+  { frame: key, def, x, y, shift = 0 }: Standing,
+  frame: string,
   atlas: Readonly<Record<string, AtlasFrame>>,
 ): Placed {
   const art = atlas[frame];
@@ -253,6 +266,7 @@ function place(
   const middle = (y + 0.5) * TILE;
   const flat = def.flat === true;
   return {
+    id: propId(key, x, y),
     frame,
     x: left,
     y: top,
@@ -263,6 +277,9 @@ function place(
     row: y,
     hides: !flat && def.open !== true,
     lit: Object.hasOwn(atlas, litFrame(frame)) ? litFrame(frame) : null,
-    fire: def.fire === undefined ? null : { x: left + def.fire.x, y: top + def.fire.y },
+    fire:
+      def.fire === undefined
+        ? null
+        : { x: left + def.fire.x, y: top + def.fire.y, look: def.fire.look ?? 'fire' },
   };
 }

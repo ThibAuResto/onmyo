@@ -109,9 +109,37 @@ Trois espèces de rang 2, dans les rizières ([`year-2.md`](year-2.md)). Comme e
 
 **Noms** : cherchés le 2026-12-24 sur Bulbapedia, Poképédia et le wiki Yo-kai Watch : aucun ne s'y trouve. Leurs attaques non plus, en français et en anglais (Bulbapedia et Poképédia). **Okuro** revérifié le même jour (#301), par recherche web générale puis sur Bulbapedia, Poképédia et le wiki Yo-kai Watch : rien à ce nom ; le plus proche est Okura, un personnage secondaire du dessin animé Pokémon, sans rapport. Ses attaques ne sont pas vérifiées.
 
-## Années 3 à 7
+## Année 3 : les sauvages (validés, #348)
 
-Il reste 18 sauvages (dont Okuro), 3 ou 4 par an, de rang 3 à 7. On les choisit au moment de détailler chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
+Trois espèces de rang 3, sur la côte d'Asanagi ([`year-3.md`](year-3.md)), et la créature du climax. Les types du triangle arrivent dans la nature, **un de chaque** : chaque shiki en bat un, craint l'autre et reste neutre face au troisième, donc aucun ne gagne d'office.
+
+| Espèce | Type | Rang | Origine | Où |
+|---|---|---|---|---|
+| **Isabi** | 火 Feu | 3 | *Shiranui*, les feux inexpliqués vus sur la mer (Sekien, 1779). De *isaribi*, le feu des pêcheurs | Les rochers, la nuit surtout |
+| **Tsuyuma** | 水 Eau | 3 | Créature originale, d'après la saison des pluies (*tsuyu*) et l'escargot (*maimai*) | Hortensias, au bord de la route |
+| **Hamatsu** | 森 Forêt | 3 | Les vieux pins qui ont une âme. De *hama* (plage) et *matsu* (pin) | Les pins tordus de la côte |
+| **Shinro** | 霊 Esprit | 5 | Le *shin*, la palourde géante dont le souffle fait les mirages (Sekien, *Konjaku Hyakki Shūi*, 1781) | La grève. Ne se capture pas cette année |
+
+- **Isabi** : un bernard-l'ermite logé dans une vieille lanterne de pêche. 32×32, vraie source de lumière. **Interdits** : pas de bougie vivante, pas de rocher ni de tranche de roche sur le dos.
+- **Tsuyuma** : un escargot rond, une goutte toujours prête à tomber de la coquille. 32×32. **Interdits** : pas de dragon gluant, pas de lave, pas de coquille à pointes.
+- **Hamatsu** : un petit pin penché, qui ne bouge que si on ne le regarde pas. 32×32. **Interdits** : pas de faux arbre aux bras en branches, pas de palmier, pas de têtes dans le feuillage.
+- **Shinro** : *shin* et *rō* (la tour), et aussi « le cap » d'un bateau. Décor plus que bête : on voit une colline, puis elle respire. 128×128 en combat, 192×192 sur la carte. **Interdits** : pas de perle, pas de visage dans la coquille, pas de langue.
+- **Shinro** compte parmi les sauvages des années suivantes, comme Okuro : le total de 28 ne bouge pas.
+
+| | PV | Attaque | Défense | Attaques |
+|---|---|---|---|---|
+| **Isabi** | 38 | 8 | 5 | « Feu au large » (viser), « Coup de lanterne » (retenir) |
+| **Tsuyuma** | 38 | 8 | 5 | « Goutte ronde » (viser), « Averse lente » (retenir) |
+| **Hamatsu** | 38 | 8 | 5 | « Un clin d'œil » (viser), « Pigne égarée » (retenir) |
+| **Shinro** | 100 | 16 | 11 | « Long souffle » (retenir), « Colline de brume » (viser) |
+
+Même force pour les trois sauvages de la côte : chaque shiki en rencontre un qu'il bat, un qu'il craint et un pareil à lui.
+
+**Noms** : des recherches web générales (2026-12-25) n'ont relié ni les quatre noms ni ces attaques à Pokémon ou à Yo-kai Watch. **Pas vérifié sur les wikis** : Bulbapedia et le wiki Yo-kai Watch refusent la lecture automatique, et la liste des capacités de Poképédia n'a été lue qu'en partie (rien d'identique).
+
+## Années 4 à 7
+
+Il reste 15 sauvages (dont Okuro et Shinro), 3 ou 4 par an, de rang 4 à 7. On les choisit au moment de détailler chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -140,5 +168,5 @@ Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/a
 
 ## Ce qui reste ouvert
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
-- **Les 17 sauvages** encore à choisir pour les années 3 à 7 (Okuro est le dix-huitième).
+- **Les 13 sauvages** encore à choisir pour les années 4 à 7, en plus d'Okuro et de Shinro.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.

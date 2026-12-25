@@ -13,6 +13,7 @@ const mapping = parseMapping({
   menu: ['Tab'],
   run: ['ShiftLeft'],
   reveal: ['KeyR'],
+  light: ['KeyE'],
   debugTime: ['KeyT'],
   debugFps: ['KeyF'],
 });

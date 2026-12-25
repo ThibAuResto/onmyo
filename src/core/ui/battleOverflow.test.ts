@@ -19,7 +19,7 @@ import {
 import type { AttackDef, CaptureMethod } from '../combat/model';
 import { TIPS } from '../help/tips';
 import { LOCALES } from '../i18n/locale';
-import { Translator } from '../i18n/Translator';
+import { Translator, type TextParams } from '../i18n/Translator';
 import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE, type Size } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
@@ -110,6 +110,18 @@ function castMessages(): Line[][] {
   return messages;
 }
 
+/** The same sentences come back in thousands of messages: each is translated once. */
+class OnceTranslator extends Translator {
+  private readonly said = new Map<string, string>();
+
+  override t(key: string, params?: TextParams): string {
+    const id = params === undefined ? key : `${key} ${JSON.stringify(params)}`;
+    const said = this.said.get(id) ?? super.t(key, params);
+    this.said.set(id, said);
+    return said;
+  }
+}
+
 const holds = (ui: Size): void => {
   const B = battleBandStyle(ui);
   const C = battleCardStyle(ui);
@@ -127,14 +139,17 @@ const holds = (ui: Size): void => {
     bandHeight: B.messageHeight,
   });
   for (const locale of LOCALES) {
-    const t = new Translator(TEXTS, locale);
+    const t = new OnceTranslator(TEXTS, locale);
     const fits = (text: string, area: { width: number; maxLines: number }): void => {
       expect(fitText(text, textMetrics, B.text.size, area), text).toMatchObject({ fits: true });
     };
 
     it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
-      for (const lines of [...hitMessages(), ...castMessages()])
-        fits(joinLines(lines, t), short.message);
+      // Tens of thousands: one assertion for them all, that names whichever do not fit.
+      const tooLong = [...hitMessages(), ...castMessages()]
+        .map((lines) => joinLines(lines, t))
+        .filter((text) => !fitText(text, textMetrics, B.text.size, short.message).fits);
+      expect(tooLong).toEqual([]);
       // The school rule, at its widest: rank 7 against year 6.
       for (const name of names) {
         fits(forbiddenLine(name, 7, 6)(t), short.message);

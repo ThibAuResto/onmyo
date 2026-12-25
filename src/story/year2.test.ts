@@ -6,7 +6,7 @@ import { CAPTURE_RULES } from '../../data/combat/capture';
 import { DEPARTURE } from '../../data/departure';
 import { duelOf } from '../../data/duels';
 import { lessonOf } from '../../data/lessons';
-import { YEAR_2_UNEASY, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
+import { year2, YEAR_2, YEAR_2_BEATS } from '../../data/year2';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -14,6 +14,7 @@ import {
   castIn,
   companionOf,
   decorIn,
+  gardenNow,
   heldBack,
   lineOf,
   objectiveOf,
@@ -205,13 +206,14 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       progress.live('y2FullMoon');
       expect(stepOf(progress)).toBe('y2March');
       expect(companionOf(progress)?.npc).toBe('rival');
-      expect(sceneIn('outdoor', progress, 'enter')?.passes).toBe(true);
+      expect(sceneIn('outdoor', progress, 'enter')?.act).toBe('filePasses');
       // The stumble: two answers, nothing kept of them, and one goes on either way.
       const stumble = sceneIn('oldPath', progress, 'step');
-      expect(stumble).toMatchObject({ beat: 'y2Stumbled', wolf: true });
+      expect(stumble).toMatchObject({ beat: 'y2Stumbled', before: 'wolfComes' });
       const replies = stumble?.chat?.[0]?.replies ?? [];
-      expect(replies.map((r) => r.wolf)).toEqual(['sits', 'leaps']);
+      expect(replies.map((r) => r.act)).toEqual(['wolfSits', 'wolfLeaps']);
       expect(replies.some((r) => r.beat !== undefined)).toBe(false);
+      expect(gardenNow(progress).students).toBe('away');
       progress.live('y2WolfRose');
       expect(stepOf(progress)).toBe('y2Wolf');
       const there = () => castIn('hearth', [], PLACES, progress).map((npc) => npc.name);
@@ -231,6 +233,10 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       expect(stepOf(progress)).toBe('y2Watch');
       progress.live('y2Dawn');
       expect(stepOf(progress)).toBe('y2Return');
+      // Soothed, the students' creatures come home by themselves: not there before they do.
+      expect(gardenNow(progress).students).toBe(ending === 'soothed' ? 'away' : undefined);
+      progress.live('y2FileBack');
+      expect(gardenNow(progress).students).toBeUndefined();
       const told = ending === 'soothed' ? 'Soothed' : 'Repelled';
       for (const [zone, npc, words, beat] of [
         ['outdoor', 'mio', `y2MioAgain${told}`, 'y2MioAgain'],
@@ -286,8 +292,8 @@ describe('year 2, back to school (docs/year-2.md)', () => {
           .join(),
       ).not.toMatch(/morale/i);
       progress.nextYear();
-      expect(stepOf(progress)).toBe('y3Soon');
-      expect(seasonNow(progress)).toBe('spring');
+      expect(stepOf(progress)).toBe('y3Quay');
+      expect(seasonNow(progress)).toBe('summer');
     }
   });
 
@@ -385,7 +391,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
   });
 
   it('weighs a little on the morale, far less than a capture', () => {
-    const replies = YEAR_2_LINES.flatMap((line) => line.chat ?? []).flatMap((c) => c.replies);
+    const replies = year2.lines.flatMap((line) => line.chat ?? []).flatMap((c) => c.replies);
     const advice = replies.filter((r) => r.casts !== undefined);
     expect(advice.map((r) => Math.sign(r.morale ?? 0))).toEqual([1, -1]);
     for (const { morale = 0 } of advice)
@@ -399,7 +405,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     for (const beat of YEAR_2_BEATS) if (beat !== 'y2Traces') progress.live(beat);
     expect(stepOf(progress)).toBe('y2Lesson');
     const kiku = { ...castIn('outdoor', [], PLACES, progress).find((npc) => npc.name === 'kiku') };
-    expect(lessonOf('outdoor', kiku.name ?? '', 2)).toBe('careYear2');
+    expect(lessonOf('outdoor', kiku.name ?? '', 2, 'y2Lesson')).toBe('careYear2');
     // Nothing she says stands in the way of her lesson.
     expect(tellingOf('outdoor', 'kiku', progress)).toBeNull();
     expect(tracesIn('outdoor', progress).length).toBeGreaterThan(0);
@@ -470,6 +476,6 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(castIn('house', [], PLACES, progress)).toEqual([]);
     progress.live('y2MioJoined');
     expect(castIn('house', [], PLACES, progress).map((npc) => npc.name)).toEqual(['mio']);
-    expect(YEAR_2_UNEASY.has('y2FirstNight')).toBe(true);
+    expect(gardenNow(progress).mood).toBe('uneasy');
   });
 });
