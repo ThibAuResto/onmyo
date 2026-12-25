@@ -3,12 +3,12 @@ import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { duelOf } from '../../data/duels';
 import { examOf } from '../../data/exams';
+import { CAST } from '../../data/story';
 import { YEAR_3_BEATS } from '../../data/year3';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
-  castIn,
   companionOf,
   decorIn,
   endingNow,
@@ -271,7 +271,7 @@ describe('year 3 (#350)', () => {
     expect(companionOf(progress)?.npc).toBe('mio');
     expect(mistIn('woods', progress)?.holds).toBe(true);
     // She stands nowhere else meanwhile.
-    expect(castIn('outdoor', [], new Map(), progress).some((n) => n.name === 'mio')).toBe(false);
+    expect(CAST.some((c) => c.npc === 'mio' && c.steps.includes('y3Lead'))).toBe(false);
 
     progress.live('y3MioLed');
     expect(mistIn('woods', progress)).toBeNull();
