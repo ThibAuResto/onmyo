@@ -2,7 +2,7 @@ import type { ActId } from '../../../data/acts';
 import { departure } from './departure';
 import { dreamHill, dreamVisitors } from './dreams';
 import { guardian } from './guardian';
-import { filePasses, fileReturns, wolfComes, wolfLeaps, wolfSits } from './march';
+import { filePasses, fileReturns, wolfAgain, wolfComes, wolfLeaps, wolfSits } from './march';
 import { lanternsReturn, shikiDreams } from './lanterns';
 import { heavySteps, hillStarts, mirageCoast, mirageStrand, mirageWoods } from './mirage';
 import { mistTurns, seaOpens, sealGiven } from './mist';
@@ -45,4 +45,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   roadSecond,
   roadThird,
   yearOneEcho,
+  wolfAgain,
 };

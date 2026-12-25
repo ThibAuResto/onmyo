@@ -60,6 +60,8 @@ export const TRACKS = {
   fieldsWinter: fromScore('fieldsWinter', 0.3),
   coastWinter: fromScore('coastWinter', 0.3),
   nightWinter: fromScore('nightWinter', 0.25),
+  // The pass, that opens with year 4.
+  pass: fromScore('pass', 0.3),
   // The shiki's dreams, in year 4.
   dream: fromScore('dream', 0.3),
 } as const satisfies Record<string, MusicTrack>;

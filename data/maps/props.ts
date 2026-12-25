@@ -106,6 +106,11 @@ export const PROPS = {
   fishRack: { foot: ['###'], open: true },
   coastHearth: { foot: ['###', '###'] },
   coastFire: { foot: ['###', '###'], light: 74, fire: { x: 56, y: 42, look: 'coastFire' } },
+  // The pass: always under the snow.
+  snowPole: { foot: ONE, open: true },
+  icicleRock: { foot: TWO },
+  iceCliff: { foot: ['####', '####'] },
+  bathBucket: { foot: ONE },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },

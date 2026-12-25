@@ -9,6 +9,7 @@ import type { Scenery, Terrain } from '../../world/scenery';
 import { hash, noise } from '../noise';
 import { createBitmap, parseHex, type Bitmap, type Rgb } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
+import { ice, spring } from './pass';
 
 const c = parseHex;
 const SNOW = ramp(...P.snow);
@@ -342,6 +343,10 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
       return sand(x, y);
     case 'seabed':
       return seabed(x, y);
+    case 'ice':
+      return ice(x, y);
+    case 'hotSpring':
+      return spring(x, y);
     case 'pier': {
       const board = y % 11;
       if (board === 10) return c(P.lines.wood);
@@ -499,14 +504,14 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
           color = shaded(color, 0.22);
       }
       if (INDOORS.has(kind)) color = indoors(kind, x, y, color, kindAt);
-      if (kind === 'pond') {
+      if (kind === 'pond' || kind === 'hotSpring') {
         const bank = [2, 5, 8].findIndex((d) =>
           [
             [d, 0],
             [-d, 0],
             [0, d],
             [0, -d],
-          ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) !== 'pond'),
+          ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) !== kind),
         );
         // A ring of stones, then foam-pale shallows.
         if (bank === 0 || bank === 1)
@@ -514,7 +519,7 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
             hash(Math.floor(x / 9), Math.floor(y / 7), 46) > 0.5
               ? at(PAVING, bank === 0 ? 1 : 2.4)
               : at(PAVING, bank === 0 ? 0 : 1);
-        else if (bank === 2) color = shaded(c(P.sea[1]), 0.2);
+        else if (bank === 2) color = shaded(c(kind === 'pond' ? P.sea[1] : P.water[0]), 0.2);
       }
       if (kind === 'paddy') {
         const bank = [2, 4, 7].findIndex((d) =>

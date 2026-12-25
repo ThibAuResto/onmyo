@@ -2364,6 +2364,27 @@
     },
     "y4KidRoseShow": {
       "1": "I'm on the snow's side."
+    },
+    "passShut": {
+      "1": "A rope bars the mountain path. The sign reads: \"The pass. Fourth year and above.\""
+    },
+    "y4PassLater": {
+      "1": "The path to the pass vanishes under the snow. Not now: you are needed here."
+    },
+    "y4PassIn": {
+      "1": "The snow wipes out the school behind you. Ahead, poles mark the way, a red rag on each.",
+      "2": "The ground rumbles. From below, it sounded far away. Here, it is under your feet."
+    },
+    "y4WolfWood": {
+      "1": "Between the cedars, not a sound. Tracks in the snow, as wide as two hands."
+    },
+    "y4WolfWaits": {
+      "1": "Okuro is there, not moving. He looks at you the way one looks at someone long awaited.",
+      "2": "He does not come to you. He does not leave either."
+    },
+    "y4WolfBristles": {
+      "1": "Okuro is on his feet, his fur up. The ground shook, and the seal of the second year came open by itself.",
+      "2": "He knows very well who you are."
     }
   },
   "ceremony": {
@@ -2752,7 +2773,8 @@
       "village": "Asanagi",
       "tokiHouse": "Toki's house",
       "strand": "The Strand",
-      "dream": "A dream"
+      "dream": "A dream",
+      "pass": "The pass"
     },
     "skip": {
       "night": "That night...",
@@ -2878,7 +2900,7 @@
     "y4Crowded": "Go to bed, if there is room left.",
     "y4Visitors": "Follow the footprints, in the dream.",
     "y4Duel": "Go and see Ren, in the courtyard.",
-    "y4Climb": "Climb to the pass, by the north of the woods.",
+    "y4Climb": "Climb to the pass, by the path north of the courtyard.",
     "y4Catch": "Capture a creature of the mountain.",
     "y4Lake": "Go down to the lake with Ren.",
     "y4Promise": "Stay close to them.",

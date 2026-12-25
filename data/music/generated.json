@@ -1,5 +1,5 @@
 {
-  "source": "6eefb4a887f28b92",
+  "source": "be1603b1ed54d39c",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -77,6 +77,12 @@
       "duration": 46.953855,
       "loopStart": 0.2,
       "loopEnd": 46.353855,
+      "fade": 0.2
+    },
+    "pass": {
+      "duration": 48.8,
+      "loopStart": 0.2,
+      "loopEnd": 48.2,
       "fade": 0.2
     },
     "dream": {

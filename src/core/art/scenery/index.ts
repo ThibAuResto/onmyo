@@ -9,6 +9,7 @@ import * as coast from './coast';
 import * as fields from './fields';
 import * as hearth from './hearth';
 import * as indoors from './indoors';
+import * as pass from './pass';
 import * as plants from './plants';
 import * as snow from './snow';
 import * as stones from './stones';
@@ -107,6 +108,10 @@ const BARE = {
   coastFire: () => plain(coast.coastHearth(true)),
   letterTray: () => plain(indoors.letterTray()),
   tideScroll: () => plain(indoors.scroll('tide')),
+  snowPole: () => plain(pass.snowPole()),
+  icicleRock: () => plain(pass.icicleRock()),
+  iceCliff: () => plain(pass.iceCliff()),
+  bathBucket: () => plain(pass.bathBucket()),
   rice0: () => plain(fields.rice(0)),
   rice1: () => plain(fields.rice(1)),
   fieldMoon0: () => plain(fields.fieldMoon(0)),

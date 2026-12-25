@@ -104,4 +104,10 @@ export const YEAR_4_DIALOGUES = {
   y4RenShowDone: { speaker: 'npc.rival.name', lines: lines('y4RenShowDone', 1) },
   y4KidBlueShow: { speaker: 'npc.kidBlue.name', lines: lines('y4KidBlueShow', 1) },
   y4KidRoseShow: { speaker: 'npc.kidRose.name', lines: lines('y4KidRoseShow', 1) },
+  passShut: { speaker: 'story.place.school', lines: lines('passShut', 1) },
+  y4PassLater: { speaker: 'story.place.school', lines: lines('y4PassLater', 1) },
+  y4PassIn: { speaker: 'story.place.pass', lines: lines('y4PassIn', 2) },
+  y4WolfWood: { speaker: 'story.place.pass', lines: lines('y4WolfWood', 1) },
+  y4WolfWaits: { speaker: 'story.place.pass', lines: lines('y4WolfWaits', 2) },
+  y4WolfBristles: { speaker: 'story.place.pass', lines: lines('y4WolfBristles', 2) },
 } as const satisfies Record<string, DialogueDef>;

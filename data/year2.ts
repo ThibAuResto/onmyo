@@ -247,6 +247,7 @@ const COMPANIONS: readonly CompanionDef[] = [
 
 /** One place after the other: Ren goes no further until the traces of this one are read (#340). */
 const HELD_WAYS: readonly HeldWayDef[] = [
+  { zone: 'outdoor', to: 'pass', steps: ALL, dialogue: 'passShut' },
   {
     zone: 'outdoor',
     to: 'fields',

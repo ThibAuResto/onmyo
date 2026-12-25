@@ -96,3 +96,15 @@ async function wolfDoes(stage: ActStage, what: 'sits' | 'leaps'): Promise<void> 
 
 export const wolfSits: Act = (stage) => wolfDoes(stage, 'sits');
 export const wolfLeaps: Act = (stage) => wolfDoes(stage, 'leaps');
+
+/** He is back, let go or freed by the ground that shook: he waits for the player, or he bristles. */
+export const wolfAgain: Act = async (stage) => {
+  const { den, ms, says } = MARCH.again;
+  const camera = stage.scene.cameras.main;
+  stage.turn('right');
+  camera.stopFollow();
+  camera.pan((den.x + 0.5) * TILE, (den.y + 0.5) * TILE, ms, 'Sine.easeInOut');
+  await stage.wait(ms + 300);
+  await stage.say({ id: says[stage.progress.endingOf('year2') ?? 'soothed'] });
+  stage.watchPlayer();
+};

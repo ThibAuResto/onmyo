@@ -526,6 +526,63 @@ const WINTER = {
   }),
 } as const satisfies Record<string, Score>;
 
+/** The mountain of year 4, where nothing was ever played before: high, bare, wide apart. */
+const HEIGHTS = {
+  pass: {
+    bpm: 60,
+    beatsPerBar: 4,
+    reverb: 0.55,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -26,
+        pan: 0,
+        patterns: { d: 'D2+A2/4', e: 'Eb2+Bb2/4', g: 'G2+D3/4', a: 'A1+E2/4' },
+        order: 'd d e d  g e a .  g e a d',
+      },
+      {
+        instrument: 'flute',
+        level: -19,
+        pan: 0.3,
+        patterns: {
+          a: 'A4/2.5 Bb4/0.5 A4/1',
+          b: 'D5/3 -/1',
+          c: 'Eb5/1 D5/1 Bb4/2',
+          d: 'G4/1.5 A4/2.5',
+        },
+        order: '. a b .  c d . .  b c d .',
+      },
+      {
+        // The echo of the flute, across the lake, a bar late.
+        instrument: 'flute',
+        level: -30,
+        pan: -0.6,
+        patterns: { a: 'A4/2.5 Bb4/0.5 A4/1', b: 'D5/3 -/1', d: 'G4/1.5 A4/2.5' },
+        order: '. . a .  . . d .  . b . d',
+      },
+      {
+        instrument: 'koto',
+        level: -23,
+        pan: -0.25,
+        patterns: {
+          a: 'D4/1 A4/3',
+          b: 'G3/0.5 D4/0.5 Eb4/3',
+          c: 'A3/1 Eb4/1 D4/2',
+        },
+        order: 'a . . b  . . c .  . c . a',
+      },
+      {
+        instrument: 'bell',
+        level: -29,
+        pan: 0.5,
+        patterns: { a: 'D6/4', b: 'A5/1.5 D6/2.5' },
+        order: 'a . . .  . . b .  . . b .',
+      },
+      step('. . . s  . . . s  . . . s'),
+    ],
+  },
+} as const satisfies Record<string, Score>;
+
 /** Five notes for the one under the school (docs/year-4.md): first heard in the dreams, slow and far away. */
 const HER_NOTES = 'D4/1.5 A4/1.5 Bb4/1 G4/2 A4/2';
 
@@ -568,10 +625,12 @@ const DREAMS = {
   },
 } as const satisfies Record<string, Score>;
 
-export const SCORES = { ...FIRST_YEARS, ...WINTER, ...DREAMS } as const satisfies Record<
-  string,
-  Score
->;
+export const SCORES = {
+  ...FIRST_YEARS,
+  ...WINTER,
+  ...HEIGHTS,
+  ...DREAMS,
+} as const satisfies Record<string, Score>;
 
 export type ScoreId = keyof typeof SCORES;
 
