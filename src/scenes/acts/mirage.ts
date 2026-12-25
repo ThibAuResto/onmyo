@@ -84,4 +84,5 @@ export const heavySteps: Act = async (stage) => {
     playSfx(stage.scene, 'stepEarth');
     await stage.wait(HEAVY_STEPS.everyMs);
   }
+  await stage.say({ id: 'y3EchoSoothed' });
 };

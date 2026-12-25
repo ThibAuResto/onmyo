@@ -17,7 +17,7 @@ export const MIRAGE = {
 
 /** The first: three people and three beasts pull a stone towards the hill. */
 export const STONE_HAULED = {
-  /** From the leader: where each is, in px, and how high their steps carry them. */
+  /** Where each is from the leader, in px. */
   haulers: [
     { sheet: 'keeper', x: 0, y: 0 },
     { sheet: 'guardianAobi', x: 46, y: -10 },
@@ -26,7 +26,7 @@ export const STONE_HAULED = {
     { sheet: 'caretaker', x: 166, y: 6 },
     { sheet: 'guardianKawaro', x: 208, y: -4 },
   ],
-  /** The stone, a drawing of the scenery's atlas, and how many times larger. */
+  /** The stone, a drawing of the scenery's atlas. */
   stone: { frame: 'cliff', x: 330, y: 26 },
   /** The ropes, from the stone to those who pull. */
   rope: { from: 268, y: -6 },

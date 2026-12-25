@@ -279,8 +279,12 @@ const LINES: readonly LineDef[] = [
     dialogue,
   })),
   { zone: 'outdoor', npc: 'rival', steps: ['y3Lesson'], dialogue: 'y3RenWaits' },
-  { zone: 'shrine', npc: 'priest', steps: JOURNEY, dialogue: 'y3PriestAfter' },
-  { zone: 'shrine', npc: 'priest', steps: ['y3Gathering'], dialogue: 'y3PriestAfter' },
+  {
+    zone: 'shrine',
+    npc: 'priest',
+    steps: ['y3Gathering', ...JOURNEY],
+    dialogue: 'y3PriestAfter',
+  },
   {
     zone: 'outdoor',
     npc: 'kiku',
@@ -358,7 +362,7 @@ const SCENES: readonly SceneDef[] = [
     steps: ['y3Woods'],
     beat: 'y3Echo',
     before: 'heavySteps',
-    dialogue: { soothed: 'y3EchoSoothed', repelled: 'y3EchoRepelled' },
+    dialogue: { soothed: 'y3RenEcho', repelled: 'y3EchoRepelled' },
     area: 'clearing',
   },
   {

@@ -491,7 +491,7 @@ export class WorldScene extends Phaser.Scene {
       tileX: placed.player.x,
       tileY: placed.player.y,
       facing: spawn.facing,
-      isBlocked: (x, y) => isBlocked(x, y) || this.lostIn(x, y),
+      isBlocked: (x, y) => isBlocked(x, y) || this.lostAt(y),
       // The shiki walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
@@ -1116,7 +1116,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Nobody walks in the mist without the light, once it is learned. */
-  private lostIn(_x: number, y: number): boolean {
+  private lostAt(y: number): boolean {
     const progress = progressOf(this);
     if (progress.lit || !progress.knows('light')) return false;
     const mist = mistIn(this.entry.zone, progress);
@@ -1207,10 +1207,10 @@ export class WorldScene extends Phaser.Scene {
 
   /** Who stands there to talk to: an NPC, or whoever walks with the player. */
   private someoneAt(tile: TilePoint): ZoneNpc | null {
-    const beside = this.companion;
-    if (beside !== null && !beside.follower.moving && sameTile(beside.follower.tile, tile))
-      return beside.npc;
-    return npcAt(this.npcs, tile);
+    const beside = this.group().find(
+      ({ follower }) => !follower.moving && sameTile(follower.tile, tile),
+    );
+    return beside?.npc ?? npcAt(this.npcs, tile);
   }
 
   /** Whoever walks with the player this step falls in behind the shiki, from where they stood if they were there. */
