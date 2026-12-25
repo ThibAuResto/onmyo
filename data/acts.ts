@@ -61,4 +61,6 @@ export type ActId =
   /** The wolf of the second year, in his cedars: he waits, or he bristles. */
   | 'wolfAgain'
   /** The third dream, awake on the ice: she holds out her hand, and they do not let go (data/dream.ts). */
-  | 'dreamPromise';
+  | 'dreamPromise'
+  /** Arawa on the founder's screen: under the painted moon, an eye (data/screenMoon.ts). */
+  | 'screenMoon';

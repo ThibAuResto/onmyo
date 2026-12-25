@@ -4,6 +4,7 @@
  */
 import type { StepDef } from '../src/core/story/steps';
 import type {
+  Exchange,
   LineDef,
   SceneDef,
   Sought,
@@ -103,10 +104,10 @@ export const YEAR_4 = [
   { id: 'y4Lake', done: (s) => s.has('y4LakeIn') },
   { id: 'y4Promise', done: (s) => s.has('y4DreamPromise') },
   { id: 'y4Yurazu', done: (s) => s.climaxOver },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Eye', done: (s) => s.has('y4EyeSeen') },
   { id: 'y4Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y4Exam', done: (s) => s.has('y4ExamBegun') },
   { id: 'y4Guard', done: (s) => s.has('y4Guarded') },
@@ -135,7 +136,9 @@ const SETTLING: readonly StepId[] = ['y4Hall', 'y4Crowded', 'y4Visitors'];
 /** The night on the lake, Ren on the shore all along. */
 const ON_THE_ICE: readonly StepId[] = ['y4Promise', 'y4Yurazu'];
 /** Once Yurazu sleeps, or is nailed down again. */
-const LAKE_OVER = from('y4Soon');
+const LAKE_OVER = from('y4Eye');
+/** The day after, and all that follows it. */
+const TOLD_ABOUT = from('y4Return');
 
 const USUAL: readonly LineDef[] = (
   [
@@ -194,6 +197,59 @@ const SETTLED: readonly LineDef[] = (
   { zone, npc, steps: ['y4Hall'], until: beat, beat, dialogue },
   { zone, npc, steps: SETTLING, dialogue: after },
 ]);
+
+/** He would rather have help. It weighs nothing. */
+const HOSHI_ASKS: readonly Exchange[] = [
+  { ask: 'y4HoshiTrust', replies: [{ say: 'y4HoshiHelped' }, { say: 'y4HoshiAlone' }] },
+];
+
+/** Back from the lake: what each makes of it. */
+const AFTER_LAKE: readonly LineDef[] = [
+  {
+    zone: 'classroom',
+    npc: 'kiku',
+    steps: ['y4Return'],
+    until: 'y4KikuAgain',
+    beat: 'y4KikuAgain',
+    dialogue: 'y4KikuSilent',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: ['y4Return'],
+    until: 'y4HoshiAgain',
+    beat: 'y4HoshiAgain',
+    dialogue: { soothed: 'y4HoshiLakeSoothed', repelled: 'y4HoshiLakeRepelled' },
+    chat: HOSHI_ASKS,
+  },
+  {
+    zone: 'outdoor',
+    npc: 'rival',
+    steps: ['y4Return'],
+    until: 'y4RenAgain',
+    beat: 'y4RenAgain',
+    dialogue: { soothed: 'y4RenLakeSoothed', repelled: 'y4RenLakeRepelled' },
+  },
+  { zone: 'hall', npc: 'toki', steps: ['y4Return'], dialogue: 'y4TokiCold' },
+  { zone: 'hall', npc: 'toki', steps: from('y4Soon'), dialogue: 'y4TokiLog' },
+  {
+    zone: 'hall',
+    npc: 'elder',
+    steps: LAKE_OVER,
+    dialogue: { soothed: 'y4ElderSoothed', repelled: 'y4ElderRepelled' },
+  },
+  {
+    zone: 'house',
+    npc: 'nao',
+    steps: LAKE_OVER,
+    dialogue: { soothed: 'y4NaoSoothed', repelled: 'y4NaoRepelled' },
+  },
+  { zone: 'hall', npc: 'sora', steps: TOLD_ABOUT, dialogue: 'y4SoraListens' },
+  { zone: 'classroom', npc: 'yuki', steps: TOLD_ABOUT, dialogue: 'y4YukiAfraid' },
+  // She left the council the day after, and it is not she who says so.
+  { zone: 'hall', npc: 'ume', steps: from('y4Soon'), dialogue: 'y4UmeKiku' },
+  { zone: 'classroom', npc: 'kiku', steps: from('y4Soon'), dialogue: 'y4KikuLeft' },
+];
 
 /** The duel fought: what a child asked. */
 const AFTER_SHOW: readonly LineDef[] = [
@@ -254,6 +310,15 @@ const SCENES: readonly SceneDef[] = [
     dialogue: { soothed: 'y4LakeSoothed', repelled: 'y4LakeRepelled' },
     then: 'y4RenLowers',
     skip: 'y4DownAgain',
+  },
+  {
+    zone: 'hall',
+    steps: ['y4Eye'],
+    beat: 'y4EyeSeen',
+    dialogue: 'y4MoonStirs',
+    revealed: 'founder',
+    act: 'screenMoon',
+    then: 'y4YukiOnSomeone',
   },
   // An older save stopped at the school, once the port was behind: the year begins there.
   {
@@ -487,7 +552,7 @@ export const year4: YearDef = {
     y4Yurazu: { hour: 22, music: 'night' },
   },
   garden: {},
-  revealHints: [],
+  revealHints: ['y4Eye'],
   lightHints: [],
   // Until they open in two.
   fieldsOpen: ALL.slice(0, ALL.indexOf('y4Lesson')),
@@ -634,6 +699,25 @@ export const year4: YearDef = {
       dialogue: 'y4SetOff',
     },
     {
+      zone: 'hall',
+      npc: 'yuki',
+      point: 'yuki-screen',
+      steps: ['y4Eye'],
+      sheet: 'yuki',
+      facing: 'up',
+      dialogue: 'y4YukiProof',
+    },
+    // He came down to see it for himself.
+    {
+      zone: 'hall',
+      npc: 'director',
+      point: 'yuki-screen',
+      steps: ['y4Return'],
+      sheet: 'director',
+      facing: 'up',
+      dialogue: 'y4DirectorThanks',
+    },
+    {
       zone: 'pass',
       npc: 'rival',
       point: 'shore-ren',
@@ -716,7 +800,7 @@ export const year4: YearDef = {
       steps: EMPTIED,
     })),
   ],
-  lines: [...LINES, ...LEAVING, ...SETTLED, ...AFTER_SHOW],
+  lines: [...LINES, ...LEAVING, ...SETTLED, ...AFTER_LAKE, ...AFTER_SHOW],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,

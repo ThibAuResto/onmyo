@@ -2446,6 +2446,95 @@
     "y4RenLowers": {
       "1": "C'est fini ? Dis-moi que c'est fini. Je ne sens plus mes bras.",
       "2": "Personne n'est tombé. Personne, tu entends ? On rentre."
+    },
+    "y4YukiProof": {
+      "1": "Tu l'as vue. Tu l'as vraiment vue. Et moi, j'ai dormi comme une souche.",
+      "2": "Je te crois. Mais « untel l'a rêvé », ça ne s'écrit pas dans un registre. Il me faut une preuve.",
+      "3": "Trois ans que je copie ce paravent. La colline, l'homme, la pierre, je les connais par cœur. La lune, je ne l'ai jamais regardée.",
+      "4": "Lance Arawa. Ici, tout près."
+    },
+    "y4MoonStirs": {
+      "1": "L'encre court sur le plancher, touche le pied du paravent, et monte."
+    },
+    "y4MoonUnder": {
+      "1": "Sous la lune peinte, il y a une encre plus vieille."
+    },
+    "y4MoonEye": {
+      "1": "Ce n'était pas une lune. C'était un œil, ouvert.",
+      "2": "Et quelqu'un l'a recouvert, avec beaucoup de soin."
+    },
+    "y4YukiOnSomeone": {
+      "1": "« Le Fondateur, seul, posa la première pierre. »",
+      "2": "Il ne l'a pas posée, la première pierre.",
+      "3": "Il l'a posée sur quelqu'un."
+    },
+    "y4YukiAfraid": {
+      "1": "J'ai ce que je voulais. Je l'ai écrit, j'ai séché l'encre, j'ai refermé le registre.",
+      "2": "Et maintenant j'ai peur de l'ouvrir. C'est malin."
+    },
+    "y4DirectorThanks": {
+      "1": "Un poisson, un rêve, et de la peinture. J'ai écouté jusqu'au bout. Merci.",
+      "2": "N'en parlez à personne avant le printemps. Il y a quarante-et-une personnes qui dorment dans cette salle.",
+      "3": "Je sais. Moi aussi, je regardais la lune."
+    },
+    "y4KikuSilent": {
+      "1": "…",
+      "2": "Tu as froid. Va près du feu."
+    },
+    "y4KikuLeft": {
+      "1": "Ma liste est plus courte depuis ce matin. On respire mieux."
+    },
+    "y4HoshiLakeSoothed": {
+      "1": "Il dort, et personne ne le tient. C'est beau. Il faudra juste espérer qu'il dorme longtemps."
+    },
+    "y4HoshiLakeRepelled": {
+      "1": "Plus une secousse. Les gens d'Asanagi te doivent une nuit entière. Moi aussi."
+    },
+    "y4HoshiTrust": {
+      "1": "Et ton rêve… Une créature qu'on lie par la confiance. C'est la façon la plus sûre.",
+      "2": "C'est triste, bien sûr.",
+      "3": "Celles de la plaine dorment mal, dans la cour. Tu m'aiderais à les calmer, un de ces soirs ?"
+    },
+    "y4HoshiHelped": {
+      "1": "Je savais que je pouvais compter sur toi. Prends des gants."
+    },
+    "y4HoshiAlone": {
+      "1": "Tu as peut-être raison. Je passerai juste vérifier."
+    },
+    "y4RenLakeSoothed": {
+      "1": "Il se retournera, tu sais. Le village, on le rebâtira plus haut. Toki râle déjà pour l'escalier.",
+      "2": "Je ne dis pas que tu as eu raison. Je dis que je l'aurais regardé dormir, moi aussi."
+    },
+    "y4RenLakeRepelled": {
+      "1": "On rebâtit au printemps. Au même endroit. Toki a déjà choisi où va la marmite.",
+      "2": "Je ne dis pas que tu as eu raison. Je dis que quelqu'un devra monter voir cette pierre, l'hiver. Je m'inscris."
+    },
+    "y4TokiCold": {
+      "1": "Ren m'a raconté ton rêve. Mal, comme d'habitude. Alors je ne te demande qu'une chose.",
+      "2": "Et elle a froid, là-dessous ?"
+    },
+    "y4TokiLog": {
+      "1": "Je mets deux bûches, maintenant. Une pour nous."
+    },
+    "y4ElderSoothed": {
+      "1": "Plus haut, plus haut… Bon. J'aurai une vue. Et s'il se retourne, on se retournera avec."
+    },
+    "y4ElderRepelled": {
+      "1": "Ma maison, au même endroit. Je n'en demandais pas tant. J'ai toujours la clé."
+    },
+    "y4SoraListens": {
+      "1": "Je n'écoute plus. J'ai arrêté cette nuit.",
+      "2": "Maintenant, c'est elle qui écoute."
+    },
+    "y4NaoSoothed": {
+      "1": "Ça a remué un peu, cette nuit. Juste un peu. Personne ne s'est réveillé, alors je n'ai rien dit."
+    },
+    "y4NaoRepelled": {
+      "1": "Rien n'a bougé de la nuit. J'ai compté les couvertures quand même. Une habitude."
+    },
+    "y4UmeKiku": {
+      "1": "Tu ne le tiens pas de moi : Kiku a quitté le conseil, ce matin. Une lettre, trois lignes.",
+      "2": "Elle est venue manger après. Elle a repris du riz deux fois."
     }
   },
   "ceremony": {
@@ -2973,7 +3062,7 @@
     "y4Lake": "Rejoins Ren au bord du lac.",
     "y4Promise": "Avance sur la glace, vers la pierre fendue.",
     "y4Yurazu": "Approche de Yurazu.",
-    "y4Eye": "Va voir Yuki devant le paravent du Fondateur.",
+    "y4Eye": "Rejoins Yuki devant le paravent du Fondateur, et lance Arawa.",
     "y4Return": "Raconte le lac à Kiku, à Sensei Hoshi et à Ren ({{found}}/{{total}}).",
     "y4Species": "Avant l'examen, capture encore : {{names}}.",
     "y4Exam": "Passe l'examen : va voir Kiku, dans la cour.",
@@ -3128,6 +3217,10 @@
     "y4YurazuMeet": {
       "1": "Je m'avance.",
       "2": "Pas encore."
+    },
+    "y4HoshiTrust": {
+      "1": "Bien sûr.",
+      "2": "Laissez-les, elles ont eu peur."
     }
   }
 }

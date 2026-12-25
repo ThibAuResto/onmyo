@@ -5,6 +5,20 @@ import { SCENES } from '../../../data/story';
 import { TILE } from '../scale';
 import { inkReach, printShown, printsOf, reachedByInk, revealReady, turned } from './traces';
 
+const MAPS = import.meta.glob<string>('../../../data/maps/*.tmj', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/** A scene may wait for Arawa on a place of its zone instead: the founder's screen (#396). */
+const areasOf = (zone: string): string[] => {
+  const map = JSON.parse(MAPS[`../../../data/maps/${zone}.tmj`] ?? '{"layers":[]}') as {
+    layers: { name: string; objects?: { name: string }[] }[];
+  };
+  return map.layers.find(({ name }) => name === 'story')?.objects?.map(({ name }) => name) ?? [];
+};
+
 describe('the prints Arawa shows (#296)', () => {
   it('follow the way, one foot after the other, toes ahead', () => {
     const west = printsOf({
@@ -80,7 +94,8 @@ describe('the prints Arawa shows (#296)', () => {
       if (revealed === undefined) continue;
       for (const step of steps)
         expect(
-          TRACES.some((t) => t.name === revealed && t.zone === zone && t.steps.includes(step)),
+          TRACES.some((t) => t.name === revealed && t.zone === zone && t.steps.includes(step)) ||
+            areasOf(zone).includes(revealed),
         ).toBe(true);
     }
   });

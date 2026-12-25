@@ -4,6 +4,8 @@ import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4, YEAR_4_BEATS } from '../../data/year4';
+import type { ZoneKey } from '../../data/maps/zones';
+import { REVEAL_HINTS } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { firesIn, layZone } from './layZone';
@@ -22,6 +24,7 @@ import {
   stepOf,
   storyDuelOf,
   tellingOf,
+  toldNow,
 } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
@@ -321,7 +324,7 @@ describe('year 4 (#387)', () => {
       expect(Math.sign(progress.morale.value - before)).toBe(ending === 'soothed' ? 1 : -1);
       const kept = reload(progress);
       expect(kept.endingOf('year4')).toBe(ending);
-      expect(stepOf(kept)).toBe('y4Soon');
+      expect(stepOf(kept)).toBe('y4Eye');
       expect(sceneIn('pass', kept)?.skip).toBe('y4DownAgain');
       expect(there('yurazu', kept)).toBe(false);
       // What Toki's fire became stays year 3's, whatever comes after.
@@ -329,6 +332,37 @@ describe('year 4 (#387)', () => {
       expect(fire).toContain('coastFire');
       const left = decorIn('pass', kept).map(([prop]) => prop);
       expect(left).toEqual(ending === 'soothed' ? ['splitStone', 'yurazuDeep'] : ['nailStone']);
+    },
+  );
+
+  it.each(['soothed', 'repelled'] as const)(
+    'finds the eye under the moon, then hears what each makes of the lake: %s (#396)',
+    (ending) => {
+      // Year 3 went the other way: it is of this lake that they talk.
+      const progress = started(ending === 'soothed' ? 'repelled' : 'soothed');
+      progress.learn(['shield']);
+      for (const beat of YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4EyeSeen')))
+        progress.live(beat);
+      progress.record({ species: 'taruhi', ...BOND });
+      progress.endClimax('year4', ending);
+      expect(stepOf(progress)).toBe('y4Eye');
+      expect(REVEAL_HINTS.has('y4Eye')).toBe(true);
+      expect(sceneIn('hall', progress, 'reveal')?.act).toBe('screenMoon');
+      progress.live('y4EyeSeen');
+      expect(stepOf(progress)).toBe('y4Return');
+      const told = (zone: ZoneKey, npc: string) => {
+        const said = tellingOf(zone, npc, progress)?.dialogue;
+        return said === undefined ? null : toldNow(said, progress);
+      };
+      const how = ending === 'soothed' ? 'Soothed' : 'Repelled';
+      expect(told('outdoor', 'sensei')).toBe(`y4HoshiLake${how}`);
+      expect(told('outdoor', 'rival')).toBe(`y4RenLake${how}`);
+      expect(told('hall', 'elder')).toBe(`y4Elder${how}`);
+      expect(told('hall', 'toki')).toBe('y4TokiCold');
+      for (const beat of ['y4KikuAgain', 'y4HoshiAgain', 'y4RenAgain'] as const)
+        progress.live(beat);
+      // It is from Ume that one hears Kiku has left the council.
+      expect(told('hall', 'ume')).toBe('y4UmeKiku');
     },
   );
 
