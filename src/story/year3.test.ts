@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
+import { duelOf } from '../../data/duels';
 import { YEAR_3_BEATS } from '../../data/year3';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
@@ -15,6 +16,7 @@ import {
   objectiveOf,
   sceneIn,
   stepOf,
+  storyDuelOf,
   tellingOf,
 } from './storyNow';
 import { firesIn } from './layZone';
@@ -158,7 +160,26 @@ describe('year 3 (#350)', () => {
     }
     expect(sceneIn('tokiHouse', progress)?.dialogue).toBe('y3TokiTale');
     progress.live('y3TokiTold');
+    expect(stepOf(progress)).toBe('y3Catch');
+  });
+
+  it('has Ren ask for a duel, for nothing, then say what he will be (#357)', () => {
+    const progress = finished('repelled');
+    progress.nextYear();
+    progress.learn(['light']);
+    for (const beat of YEAR_3_BEATS.slice(0, YEAR_3_BEATS.indexOf('y3Feast'))) progress.live(beat);
+    expect(stepOf(progress)).toBe('y3Catch');
+    progress.record({ species: 'tsuyuma', ...BOND });
+    expect(stepOf(progress)).toBe('y3Eve');
+    progress.live('y3Feast');
+    expect(stepOf(progress)).toBe('y3Duel');
+    expect(storyDuelOf(duelOf('village', 'rival', 3), progress)?.beat).toBe('y3RenFaced');
+    // Won or lost, the beat alone moves the year on.
+    progress.live('y3RenFaced');
     expect(stepOf(progress)).toBe('y3Soon');
+    expect(sceneIn('village', progress)?.beat).toBe('y3RenWillGuard');
+    progress.live('y3RenWillGuard');
+    expect(sceneIn('village', progress)).toBeNull();
   });
 
   it('stops where the rest is still to be made, and says so', () => {
@@ -168,6 +189,8 @@ describe('year 3 (#350)', () => {
     // The spell of the year is the priest's to give (#45).
     expect(stepOf(progress)).toBe('y3Lesson');
     progress.learn(['light']);
+    expect(stepOf(progress)).toBe('y3Catch');
+    progress.record({ species: 'isabi', ...BOND });
     expect(stepOf(progress)).toBe('y3Soon');
     expect(objectiveOf(progress)?.key).toBe('objective.y3Soon');
     expect(sceneIn('port', progress)).toBeNull();

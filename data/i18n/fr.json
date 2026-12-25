@@ -1623,6 +1623,63 @@
     },
     "y3Letters": {
       "1": "Les lettres de Ren, ouvertes, relues, rangées par saison. Dessous, celles de Toki, jamais parties."
+    },
+    "y3KikuCatch": {
+      "1": "Puisque nous sommes là, faisons classe. Une créature de la côte chacun. On ne court pas après les escargots."
+    },
+    "y3RenFound": {
+      "1": "J'en ai rencontré une sur la plage, ce matin. On s'est bien entendus. Tu verras."
+    },
+    "y3TokiEve": {
+      "1": "Ce soir, on fait la fête. Il n'y a pas de raison, c'est la meilleure. Va t'allonger, tu tiens debout par habitude."
+    },
+    "y3BedEve": {
+      "1": "Toki a poussé un futon près de l'âtre. On entend le feu de la côte à travers le mur."
+    },
+    "y3FeastIn": {
+      "1": "Tout le village est dehors. Personne ne regarde la brume."
+    },
+    "y3RenAsks": {
+      "1": "L'an 1, je voulais régler ça seul. L'an 2, je n'avais plus d'équipe. Cette fois, je n'ai pas d'excuse.",
+      "2": "Alors je te le demande devant tout le monde. Un duel. Pour rien."
+    },
+    "y3RenLater": {
+      "1": "Quand tu veux. Pour une fois, rien ne presse."
+    },
+    "y3RenWon": {
+      "1": "Perdu. À trois, reposé, chez moi. Vraiment aucune excuse.",
+      "2": "C'est bizarre. C'était bien quand même."
+    },
+    "y3RenLost": {
+      "1": "Gagné. Et ma grand-mère regardait.",
+      "2": "Tu m'as fait peur deux fois. Je le dirai dans ma prochaine lettre."
+    },
+    "y3RenKeeps": {
+      "1": "C'était un bon duel. On le refera l'an prochain. Et celui d'après."
+    },
+    "y3ElderAsks": {
+      "1": "Dis, Ren. Toki ne remettra pas du bois cent ans. Tu reviendras tenir le feu, plus tard ?"
+    },
+    "y3RenGuardian": {
+      "1": "Non. Je serai gardien."
+    },
+    "y3TokiWood": {
+      "1": "Toki ne dit rien. Elle remet du bois."
+    },
+    "y3ElderFeast": {
+      "1": "Je parie un poisson séché sur le petit. Ne le lui dis pas, il serait insupportable."
+    },
+    "y3FisherFeast": {
+      "1": "On a décroché les lanternes des barques. Autant qu'elles servent à quelqu'un."
+    },
+    "y3KikuFeast": {
+      "1": "Je ne note rien, ce soir. Amusez-vous."
+    },
+    "y3YukiFeast": {
+      "1": "Je dessine le feu. C'est la première chose de ce voyage qui ne disparaît pas quand on la regarde."
+    },
+    "y3NaoFeast": {
+      "1": "On m'a donné la place d'honneur. Celle à côté du riz."
     }
   },
   "ceremony": {
@@ -1999,7 +2056,9 @@
       "weeks": "Quelques semaines plus tard",
       "firstSnow": "La première neige",
       "tokiBowls": "Toki compte les bols, puis les gens, puis elle remet du riz.",
-      "tokiNight": "On dort où il y a de la place. Toute la nuit, quelqu'un remet du bois."
+      "tokiNight": "On dort où il y a de la place. Toute la nuit, quelqu'un remet du bois.",
+      "boatLanterns": "Le soir, on décroche les lanternes des barques, et on les pend au bord du chemin.",
+      "dishes": "Le perdant fait la vaisselle de Toki. Elle repasse derrière."
     }
   },
   "objective": {
@@ -2194,6 +2253,10 @@
     "y3KikuAsk": {
       "1": "On part.",
       "2": "Pas encore."
+    },
+    "y3RenAsks": {
+      "1": "Pour rien, alors !",
+      "2": "Pas tout de suite."
     }
   }
 }

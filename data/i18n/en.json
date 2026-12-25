@@ -1623,6 +1623,63 @@
     },
     "y3Letters": {
       "1": "Ren's letters, opened, read again, sorted by season. Under them, Toki's, that never left."
+    },
+    "y3KikuCatch": {
+      "1": "Since we're here, let's have class. One creature of the coast each. No running after the snails."
+    },
+    "y3RenFound": {
+      "1": "I met one on the beach this morning. We got along. You'll see."
+    },
+    "y3TokiEve": {
+      "1": "We're having a feast tonight. There's no reason for it, that's the best one. Go and lie down, you're standing out of habit."
+    },
+    "y3BedEve": {
+      "1": "Toki has pushed a futon near the hearth. You can hear the coast's fire through the wall."
+    },
+    "y3FeastIn": {
+      "1": "The whole village is outside. Nobody is looking at the mist."
+    },
+    "y3RenAsks": {
+      "1": "In year 1, I wanted to settle it alone. In year 2, I had no team left. This time, I have no excuse.",
+      "2": "So I'm asking you in front of everyone. A duel. For nothing."
+    },
+    "y3RenLater": {
+      "1": "Whenever you like. For once, there's no hurry."
+    },
+    "y3RenWon": {
+      "1": "I lost. With three, rested, at home. Truly no excuse.",
+      "2": "It's strange. It was good all the same."
+    },
+    "y3RenLost": {
+      "1": "I won. And my grandmother was watching.",
+      "2": "You had me scared twice. I'll say so in my next letter."
+    },
+    "y3RenKeeps": {
+      "1": "That was a good duel. We'll have another next year. And the year after."
+    },
+    "y3ElderAsks": {
+      "1": "Tell me, Ren. Toki won't be putting wood on for a hundred years. Will you come back and keep the fire, one day?"
+    },
+    "y3RenGuardian": {
+      "1": "No. I'll be a guardian."
+    },
+    "y3TokiWood": {
+      "1": "Toki says nothing. She puts more wood on."
+    },
+    "y3ElderFeast": {
+      "1": "I've bet a dried fish on the boy. Don't tell him, he'd be unbearable."
+    },
+    "y3FisherFeast": {
+      "1": "We took the lanterns off the boats. They may as well be of use to someone."
+    },
+    "y3KikuFeast": {
+      "1": "I'm not marking anything tonight. Enjoy yourselves."
+    },
+    "y3YukiFeast": {
+      "1": "I'm drawing the fire. It's the first thing on this trip that doesn't vanish when you look at it."
+    },
+    "y3NaoFeast": {
+      "1": "They gave me the place of honour. The one next to the rice."
     }
   },
   "ceremony": {
@@ -1999,7 +2056,9 @@
       "weeks": "A few weeks later",
       "firstSnow": "The first snow",
       "tokiBowls": "Toki counts the bowls, then the people, then puts more rice on.",
-      "tokiNight": "Everyone sleeps where there is room. All night long, someone puts wood on."
+      "tokiNight": "Everyone sleeps where there is room. All night long, someone puts wood on.",
+      "boatLanterns": "In the evening, the lanterns come off the boats and are hung along the path.",
+      "dishes": "The loser does Toki's washing-up. She does it again after."
     }
   },
   "objective": {
@@ -2194,6 +2253,10 @@
     "y3KikuAsk": {
       "1": "Let's go.",
       "2": "Not yet."
+    },
+    "y3RenAsks": {
+      "1": "For nothing, then!",
+      "2": "Not just yet."
     }
   }
 }

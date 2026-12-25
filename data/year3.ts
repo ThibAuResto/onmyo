@@ -15,6 +15,7 @@ import type {
   SceneDef,
   Sought,
   SpotDef,
+  StoryDuel,
   StepId,
   StoryState,
   TimeSkip,
@@ -59,6 +60,7 @@ export const YEAR_3_BEATS = [
   'y3SeenNao',
   /** A quiet evening: the feast, the duel, then what an elder asks Ren. */
   'y3Feast',
+  'y3FeastIn',
   'y3RenFaced',
   'y3RenWillGuard',
   /** The great tide: the fire falters, Ren stays and keeps it. */
@@ -104,11 +106,11 @@ export const YEAR_3 = [
   { id: 'y3Toki', done: (s) => s.has('y3MetToki') },
   { id: 'y3Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
   { id: 'y3Tale', done: (s) => s.has('y3TokiTold') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y3Eve', done: (s) => s.has('y3Feast') },
   { id: 'y3Duel', done: (s) => s.has('y3RenFaced') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   { id: 'y3Fire', done: (s) => s.has('y3TideOut') },
   { id: 'y3Tide', done: (s) => s.has('y3RenStays') },
   { id: 'y3Crossing', done: (s) => s.has('y3SandCrossed') },
@@ -147,8 +149,10 @@ const TERM = between('y3Quay', 'y3Woods');
 const IN_THE_WOODS = between('y3Woods', 'y3Coast');
 const ON_THE_COAST = between('y3Coast', 'y3Village');
 /** Guests of Toki; while she sleeps, then tells, Ren keeps the fire. */
-const AT_ASANAGI = between('y3Village', 'y3Fire');
+const AT_ASANAGI = between('y3Village', 'y3Fire').filter((step) => step !== 'y3Duel');
 const TOKI_IN: readonly StepId[] = ['y3Village', 'y3Tale'];
+/** The evening goes on after the duel, until the great tide. */
+const AFTER_FEAST = between('y3Soon', 'y3Tide');
 const FIRE_BURNS = between('y3Coast', 'y3Stone');
 /** Away from the school. */
 const JOURNEY = between('y3Woods', 'y3Home');
@@ -169,6 +173,16 @@ const MISTS: readonly MistDef[] = [
 const DECOR: readonly DecorDef[] = [
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
   { zone: 'village', steps: FIRE_BURNS, props: [['coastFire', 27, 14]] },
+  {
+    zone: 'village',
+    steps: ['y3Duel'],
+    props: [
+      ['mealTable', 11, 12],
+      ['harvestLantern', 14, 14],
+      ['harvestLantern', 18, 13],
+      ['harvestLantern', 25, 11],
+    ],
+  },
   {
     zone: 'outdoor',
     steps: MISTY,
@@ -219,6 +233,34 @@ const CAST: readonly CastDef[] = [
     sheet: 'toki',
     facing: 'down',
     dialogue: { beat: 'y3TokiTold', yes: 'y3TokiFire', no: 'y3TokiTired' },
+  },
+  // The feast: a ring round Ren, by the fire.
+  ...(
+    [
+      ['rival', 'ren', 'feast-ren', 'left', 'y3RenAsks'],
+      ['elder', 'elder', 'feast-elder', 'down', 'y3ElderFeast'],
+      ['fisher', 'fisher', 'feast-fisher', 'right', 'y3FisherFeast'],
+      ['kiku', 'kiku', 'feast-kiku', 'left', 'y3KikuFeast'],
+      ['yuki', 'yuki', 'feast-yuki', 'right', 'y3YukiFeast'],
+      ['nao', 'nao', 'feast-nao', 'left', 'y3NaoFeast'],
+    ] as const
+  ).map(([npc, sheet, point, facing, dialogue]): CastDef => ({
+    zone: 'village',
+    npc,
+    point,
+    steps: ['y3Duel'],
+    sheet,
+    facing,
+    dialogue,
+  })),
+  {
+    zone: 'village',
+    npc: 'elder',
+    point: 'feast-elder',
+    steps: AFTER_FEAST,
+    sheet: 'elder',
+    facing: 'right',
+    dialogue: 'y3Elder',
   },
   ...(
     [
@@ -340,6 +382,14 @@ const LINES: readonly LineDef[] = [
     beat,
     dialogue,
   })),
+  ...(
+    [
+      ['kiku', ['y3Catch'], 'y3KikuCatch'],
+      ['rival', ['y3Catch', 'y3Eve'], 'y3RenFound'],
+      ['toki', ['y3Eve'], 'y3TokiEve'],
+      ['rival', AFTER_FEAST, 'y3RenKeeps'],
+    ] as const
+  ).map(([npc, steps, dialogue]): LineDef => ({ zone: 'village', npc, steps, dialogue })),
   { zone: 'outdoor', npc: 'rival', steps: ['y3Lesson'], dialogue: 'y3RenWaits' },
   {
     zone: 'shrine',
@@ -487,6 +537,14 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y3TokiTale',
     then: 'y3YukiHeard',
   },
+  { zone: 'village', steps: ['y3Duel'], beat: 'y3FeastIn', dialogue: 'y3FeastIn' },
+  {
+    zone: 'village',
+    steps: AFTER_FEAST,
+    beat: 'y3RenWillGuard',
+    dialogue: 'y3ElderAsks',
+    act: 'renWillGuard',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -494,6 +552,29 @@ const SPOTS: readonly SpotDef[] = [
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y3Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
   { zone: 'tokiHouse', area: 'letters', dialogue: 'y3Letters' },
+  {
+    zone: 'tokiHouse',
+    area: 'bed',
+    prompt: 'prompt.sleep',
+    steps: ['y3Eve'],
+    dialogue: 'y3BedEve',
+    beat: 'y3Feast',
+    skip: 'y3Feast',
+  },
+];
+
+/** The year's duel, for nothing at all: the first with a whole team (docs/rival.md). */
+const DUELS: readonly StoryDuel[] = [
+  {
+    duel: 'rivalYear3',
+    step: 'y3Duel',
+    challenge: 'y3RenAsks',
+    declined: 'y3RenLater',
+    won: 'y3RenWon',
+    lost: 'y3RenLost',
+    beat: 'y3RenFaced',
+    skip: 'y3RenFaced',
+  },
 ];
 
 export const YEAR_3_SKIPS = {
@@ -501,6 +582,16 @@ export const YEAR_3_SKIPS = {
     lines: ['story.skip.tokiBowls', 'story.skip.tokiNight'],
     hour: 10,
     to: { zone: 'village', spawn: 'square' },
+  },
+  y3Feast: {
+    lines: ['story.skip.boatLanterns'],
+    hour: 20.4,
+    to: { zone: 'village', spawn: 'toki-door' },
+  },
+  y3RenFaced: {
+    lines: ['story.skip.dishes'],
+    hour: 22,
+    to: { zone: 'village', spawn: 'fire' },
   },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -512,7 +603,7 @@ export const year3: YearDef = {
   rains: RAINY,
   mists: MISTS,
   // The mist is white, whatever the hour a game is taken up at.
-  evenings: { y3Quay: { hour: 9, music: 'theme' } },
+  evenings: { y3Quay: { hour: 9, music: 'theme' }, y3Duel: { hour: 20.4, music: 'theme' } },
   garden: {},
   revealHints: ['y3Reveal'],
   lightHints: ['y3Gathering', 'y3Woods', 'y3Coast', 'y3Soon'],
@@ -526,5 +617,5 @@ export const year3: YearDef = {
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,
-  duels: [],
+  duels: DUELS,
 };

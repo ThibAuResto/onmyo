@@ -63,7 +63,7 @@ export function arenaOf(
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   // One season opens each; the first snow has no fights, so no arena of its own.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
-  if (zone === 'coast') return dark ? 'coastNight' : 'coast';
+  if (zone === 'coast' || zone === 'village') return dark ? 'coastNight' : 'coast';
   const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
   const night = dark ? 'Night' : '';
   if (season === 'autumn' || season === 'winter') return `${place}Autumn${night}`;
