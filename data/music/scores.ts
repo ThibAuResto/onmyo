@@ -1,4 +1,5 @@
-import type { Score } from '../../src/core/audio/synth';
+import { darken } from '../../src/core/audio/darken';
+import type { Part, Score } from '../../src/core/audio/synth';
 
 /**
  * The music written in code (#77), one piece per mood, until each is replaced
@@ -8,7 +9,7 @@ import type { Score } from '../../src/core/audio/synth';
  * Two Japanese scales: `yo` (D E G A B), open and warm, indoors; `in`
  * (D Eb G A Bb), with its semitones, for the woods, the night and the fights.
  */
-export const SCORES = {
+const FIRST_YEARS = {
   /** Classroom, great hall, dormitory: a quiet koto by the fire. */
   indoors: {
     bpm: 76,
@@ -419,6 +420,113 @@ export const SCORES = {
     ],
   },
 } as const satisfies Record<string, Score>;
+
+/** A slow double stroke under the winter: a step, or a heart, below the floor. */
+const step = (bars: string): Part => ({
+  instrument: 'taiko',
+  level: -30,
+  pan: 0,
+  patterns: { s: 'A1/0.75 A1/3.25' },
+  order: bars,
+});
+
+/**
+ * Year 4 (docs/year-4.md): the same tunes, slower and lower. The open scale closes,
+ * E and B going flat; one bar in four or so, the tune holds its breath.
+ */
+const WINTER = {
+  /** The school under the snow. The game's theme is a recording: this stands in for its winter. */
+  themeWinter: {
+    bpm: 66,
+    beatsPerBar: 4,
+    reverb: 0.4,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -27,
+        pan: 0,
+        patterns: { d: 'D2+A2/4', g: 'G2+D3/4', b: 'Bb1+F2/4', a: 'A1+E2/4' },
+        order: 'd d g d  b g a d  g b a d',
+      },
+      {
+        instrument: 'koto',
+        level: -19,
+        pan: -0.3,
+        patterns: {
+          a: 'D3/1 A3/1 D4/1 Eb4/0.5 D4/0.5',
+          b: 'G3/1 D4/1 G4/1.5 A4/0.5',
+          c: 'Bb3/1 D4/0.5 Eb4/0.5 D4/2',
+          d: 'A3/1.5 G3/0.5 A3/2',
+          e: 'D3+A3/2 -/2',
+        },
+        order: 'a . b e  c b d .  b c d e',
+      },
+      {
+        instrument: 'flute',
+        level: -20,
+        pan: 0.3,
+        patterns: {
+          a: 'A4/2 Bb4/0.5 A4/1.5',
+          b: 'G4/1 A4/0.5 G4/0.5 Eb4/2',
+          c: 'D4/3 -/1',
+          d: 'D5/1.5 Bb4/0.5 A4/2',
+        },
+        order: '. . . .  a b c .  d b c .',
+      },
+      {
+        instrument: 'bell',
+        level: -30,
+        pan: 0.45,
+        patterns: { a: 'D5/4' },
+        order: 'a . . .  . . a .  . . . .',
+      },
+      step('. . s .  . . s .  . . s .'),
+    ],
+  },
+  indoorsWinter: darken(FIRST_YEARS.indoors, {
+    bpm: 66,
+    lower: 2,
+    flat: ['E', 'B'],
+    // Warm still: the fire is lit, and people are close.
+    rests: { every: 6, of: ['flute'] },
+    reverb: 0.28,
+    added: [],
+  }),
+  woodsWinter: darken(FIRST_YEARS.woods, {
+    bpm: 72,
+    lower: 3,
+    flat: [],
+    rests: { every: 4, of: ['koto', 'wood'] },
+    reverb: 0.42,
+    added: [step('. . s .  . . s .  . . s .  . .')],
+  }),
+  coastWinter: darken(FIRST_YEARS.coast, {
+    bpm: 75,
+    lower: 3,
+    flat: ['B'],
+    rests: { every: 5, of: ['koto', 'flute'] },
+    reverb: 0.44,
+    added: [],
+  }),
+  fieldsWinter: darken(FIRST_YEARS.fields, {
+    bpm: 82,
+    lower: 3,
+    flat: ['E', 'B'],
+    rests: { every: 4, of: ['koto', 'wood'] },
+    reverb: 0.36,
+    added: [],
+  }),
+  nightWinter: darken(FIRST_YEARS.night, {
+    bpm: 52,
+    lower: 2,
+    flat: [],
+    rests: { every: 5, of: ['koto', 'flute'] },
+    reverb: 0.5,
+    added: [step('. s . .  . s . .  . s')],
+  }),
+} as const satisfies Record<string, Score>;
+
+export const SCORES = { ...FIRST_YEARS, ...WINTER } as const satisfies Record<string, Score>;
 
 export type ScoreId = keyof typeof SCORES;
 

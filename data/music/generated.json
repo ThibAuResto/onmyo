@@ -1,5 +1,5 @@
 {
-  "source": "a0e3bd2b17439fd1",
+  "source": "96546b7483371a38",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -41,6 +41,42 @@
       "duration": 43.657143,
       "loopStart": 0.2,
       "loopEnd": 43.057143,
+      "fade": 0.2
+    },
+    "themeWinter": {
+      "duration": 44.436372,
+      "loopStart": 0.2,
+      "loopEnd": 43.836372,
+      "fade": 0.2
+    },
+    "indoorsWinter": {
+      "duration": 44.436372,
+      "loopStart": 0.2,
+      "loopEnd": 43.836372,
+      "fade": 0.2
+    },
+    "woodsWinter": {
+      "duration": 47.466667,
+      "loopStart": 0.2,
+      "loopEnd": 46.866667,
+      "fade": 0.2
+    },
+    "coastWinter": {
+      "duration": 48.8,
+      "loopStart": 0.2,
+      "loopEnd": 48.2,
+      "fade": 0.2
+    },
+    "fieldsWinter": {
+      "duration": 47.629274,
+      "loopStart": 0.2,
+      "loopEnd": 47.029274,
+      "fade": 0.2
+    },
+    "nightWinter": {
+      "duration": 46.953855,
+      "loopStart": 0.2,
+      "loopEnd": 46.353855,
       "fade": 0.2
     }
   }

@@ -53,11 +53,43 @@ export const TRACKS = {
   night: fromScore('night', 0.3),
   battle: fromScore('battle', 0.26),
   climax: fromScore('climax', 0.32),
+  // The winter of year 4: see ERAS.
+  themeWinter: fromScore('themeWinter', 0.4),
+  indoorsWinter: fromScore('indoorsWinter', 0.25),
+  woodsWinter: fromScore('woodsWinter', 0.31),
+  fieldsWinter: fromScore('fieldsWinter', 0.3),
+  coastWinter: fromScore('coastWinter', 0.3),
+  nightWinter: fromScore('nightWinter', 0.25),
 } as const satisfies Record<string, MusicTrack>;
 
 export type TrackId = keyof typeof TRACKS;
 
 export const TRACK_IDS = Object.keys(TRACKS) as TrackId[];
+
+/**
+ * The music darkens with the years (docs/year-4.md): what a track becomes from
+ * a school year on, until a later one says otherwise. The scenes and the story
+ * only name the first years' tracks.
+ */
+const ERAS: Readonly<Partial<Record<number, Readonly<Partial<Record<TrackId, TrackId>>>>>> = {
+  4: {
+    theme: 'themeWinter',
+    indoors: 'indoorsWinter',
+    woods: 'woodsWinter',
+    fields: 'fieldsWinter',
+    coast: 'coastWinter',
+    night: 'nightWinter',
+  },
+};
+
+/** The track as it sounds that school year. */
+export function trackIn(year: number, track: TrackId): TrackId {
+  for (let from = year; from > 0; from--) {
+    const became = ERAS[from]?.[track];
+    if (became !== undefined) return became;
+  }
+  return track;
+}
 
 /** How long one track takes to give way to another, in seconds. */
 export const SWITCH_FADE = 0.9;
