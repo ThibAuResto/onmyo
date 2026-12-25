@@ -50,13 +50,26 @@ describe('openSaves', () => {
 });
 
 describe('auto-save', () => {
+  it('says a write landed once, and never while a reload loses it (#341)', async () => {
+    const { game, auto } = await boot(new MemoryStore());
+    expect(auto.takeWritten()).toBe(false);
+    await auto.save();
+    expect([auto.takeWritten(), auto.takeWritten()]).toEqual([true, false]);
+    const { saves } = auto;
+    const lost = installSave(game, saves, progressOf(game), { volatile: true });
+    await lost.save();
+    expect(lost.takeWritten()).toBe(false);
+  });
+
   it('tells the caller when a write fails, and keeps saving afterwards', async () => {
     const store = new MemoryStore();
     const { auto } = await boot(store);
     const put = store.put.bind(store);
     store.put = () => Promise.reject(new Error('quota'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    auto.takeWritten();
     expect(await auto.save()).toBe('failed');
+    expect(auto.takeWritten()).toBe(false);
     store.put = put;
     expect(await auto.save()).toBe('saved');
   });

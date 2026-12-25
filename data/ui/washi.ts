@@ -261,12 +261,12 @@ export const SAVE_PANEL = {
   },
   /** Between the slots and the right column's dotted line. */
   columnGap: 14,
-  /** Settings, export, import, erase, close: right of a dotted line, their border faint until chosen. */
+  /** Settings, export, import, erase, home, close: right of a dotted line, their border faint until chosen. */
   buttons: {
     width: 100,
     padLeft: 12,
-    height: 24,
-    gap: 5,
+    height: 20,
+    gap: 4,
     padX: 8,
     label: { font: 'strong', size: 10.5 },
     borderAlpha: 0.35,
@@ -339,8 +339,8 @@ export const OBJECTIVE_NOTE = {
   maxLines: 3,
 } as const;
 
-/** Where the player is (#338): a paper under the objective, for a while. */
-export const PLACE_SIGN = {
+/** Where the player is (#338), and that the game is saved (#341): papers under the objective, for a while. */
+export const SIGN = {
   /** Between the objective's paper and it. */
   gap: 5,
   padX: 8,
@@ -350,6 +350,8 @@ export const PLACE_SIGN = {
   lineHeight: 14,
   fadeMs: 250,
   shownMs: 2800,
+  /** The save is said again only after as long, however many are written. */
+  savedRestMs: 120_000,
 } as const;
 
 /**
@@ -568,7 +570,7 @@ const SAVE_PANEL_COMPACT: SavePanelStyle = {
     detail: { ...SAVE_PANEL.slot.detail, top: 17 },
   },
   columnGap: 0,
-  buttons: { ...SAVE_PANEL.buttons, padLeft: 0, height: 19, gap: 2 },
+  buttons: { ...SAVE_PANEL.buttons, padLeft: 0, height: 16, gap: 1 },
   footer: { ...SAVE_PANEL.footer, height: 38, text: { ...SAVE_PANEL.footer.text, height: 36 } },
 };
 export const saveStyle = (ui: InterfaceWidth): SavePanelStyle =>
