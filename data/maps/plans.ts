@@ -243,6 +243,12 @@ const port: Plan = {
     'ssssssssssssssssssssssssssssss', // 21
     'ssssssssssssssssssssssssssssss', // 22
     'ssssssssssssssssssssssssssssss', // 23
+    'ssssssssssssssssssssssssssssss', // 24
+    'ssssssssssssssssssssssssssssss', // 25
+    'ssssssssssssssssssssssssssssss', // 26
+    'ssssssssssssssssssssssssssssss', // 27
+    'ssssssssssssssssssssssssssssss', // 28
+    'ssssssssssssssssssssssssssssss', // 29
   ],
   // prettier-ignore
   props: [

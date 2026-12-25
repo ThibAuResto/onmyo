@@ -1965,6 +1965,96 @@
     "y3ExamPassed": {
       "1": "Bien. Très bien, même. Je le ramène à la côte, il s'ennuie du sable.",
       "2": "Voilà ta troisième année. Il ne reste que les lanternes."
+    },
+    "y3LanternsIn": {
+      "1": "Toute l'école est au port, une lanterne dans les mains. Ce soir, on raccompagne les morts, jusqu'à la mer."
+    },
+    "y3MioLantern": {
+      "1": "La mienne est un peu lourde. J'ai mis deux bougies. Et un caillou, pour le vent."
+    },
+    "y3RenLantern": {
+      "1": "Celle-là, c'est pour quelqu'un. Et non, je ne dis pas qui."
+    },
+    "y3NaoLantern": {
+      "1": "J'ai mis un gâteau de riz dans la mienne. C'est long, la mer."
+    },
+    "y3YukiLantern": {
+      "1": "On les pose, elles partent. J'ai remonté les registres du port : elles sont toujours parties."
+    },
+    "y3KikuLantern": {
+      "1": "J'en pose une chaque année. Je n'ai toujours pas trouvé quoi lui dire."
+    },
+    "y3HoshiLantern": {
+      "1": "On les raccompagne jusqu'au bord. Après, il faut savoir lâcher. C'est le plus dur."
+    },
+    "y3PriestLantern": {
+      "1": "Va au bout de la jetée. On pose, on salue, et on laisse partir."
+    },
+    "y3LanternsSet": {
+      "1": "L'un après l'autre, on se penche, et on les pose. La tienne aussi."
+    },
+    "y3MioTilts": {
+      "1": "Elle penche ! Elle penche... mais elle y va !"
+    },
+    "y3RenSets": {
+      "1": "Ren pose la sienne sans un mot, et la pousse du bout des doigts."
+    },
+    "y3LanternsStop": {
+      "1": "Au large, elles ralentissent. Puis elles s'arrêtent. Il n'y a pas un souffle de vent."
+    },
+    "y3LanternsTurn": {
+      "1": "Elles reviennent. Toutes. Elles se rangent devant la jetée, face à la colline de l'académie."
+    },
+    "y3YukiNever": {
+      "1": "Ça, ce n'est dans aucun registre."
+    },
+    "y3HoshiStays": {
+      "1": "Rentrez, tous. Doucement. Moi, je reste un peu."
+    },
+    "y3ShikiSleeps": {
+      "1": "Ton shiki ne les regarde pas. Il s'est endormi contre toi, d'un coup."
+    },
+    "y3ShikiDreams": {
+      "1": "Il remue, comme on rêve. Et les lanternes battent, toutes ensemble, au rythme de son souffle."
+    },
+    "y4Sensei": {
+      "1": "Quatrième année. J'ai acheté des piquets neufs. On ne sait jamais."
+    },
+    "y4Ren": {
+      "1": "Quatrième année. Toki a écrit. Deux lignes, dont une pour le bois."
+    },
+    "y4Tomo": {
+      "1": "Elles ont repris leurs nuits, et moi les miennes. Personne ne se plaint."
+    },
+    "y4Mio": {
+      "1": "Troisième année ! Je n'ai rien oublié dans le bateau. Enfin, je crois."
+    },
+    "y4Nao": {
+      "1": "{{player}} ! J'ai gardé ton lit au chaud. Enfin, j'ai dormi dedans une fois."
+    },
+    "y4Caretaker": {
+      "1": "Quatre ans que je balaie derrière toi. Tu fais des progrès."
+    },
+    "y4Ume": {
+      "1": "Du riz aux châtaignes, tant qu'il y en a. Il n'y en a jamais longtemps."
+    },
+    "y4Sora": {
+      "1": "Elle respire toujours. Moins fort. Comme quand on écoute, nous aussi."
+    },
+    "y4Kiku": {
+      "1": "On commence par ce qu'on sait. La liste est plus courte que l'an dernier."
+    },
+    "y4Yuki": {
+      "1": "J'ai ouvert un registre pour les lanternes. Il a une seule ligne."
+    },
+    "y4Priest": {
+      "1": "Les lanternes du chemin brûlent droit. Je les regarde un peu plus qu'avant."
+    },
+    "y3StayLanterns": {
+      "1": "Ta lanterne est encore dans tes mains. On ne rentre pas avec."
+    },
+    "y3ToPort": {
+      "1": "La cour est vide. Tout le monde est déjà descendu au port, une lanterne dans les mains. Tu les rejoins."
     }
   },
   "ceremony": {
@@ -2360,7 +2450,8 @@
       "mistParts": "La brume glisse. La colline, elle, est restée. Et elle respire.",
       "seaBack": "Au matin, la mer est revenue, et Ren aussi, noir de suie.",
       "ownBeds": "Un bain. Un vrai lit. Le lendemain, quelqu'un arrache les neuf piquets.",
-      "endOfSummer": "L'été passe, et finit..."
+      "endOfSummer": "L'été passe. Le dernier soir, toute l'école descend au port.",
+      "lastEvening": "Le dernier soir, au port"
     }
   },
   "objective": {
@@ -2411,7 +2502,6 @@
     "y2Snow": "Rejoins Ren dans la cour.",
     "y2Guardian": "Monte au sanctuaire avec Ren.",
     "y2Mist": "Va voir la brume, au bord de la forêt.",
-    "y3Soon": "La suite de l'année 3 arrive bientôt.",
     "y3Quay": "Descends du ponton, dans la brume.",
     "y3Reunion": "Retrouve Sensei Hoshi, Mio et Sora à l'école ({{found}}/{{total}}).",
     "y3Edge": "Entre dans la brume avec Ren, au sud.",
@@ -2439,8 +2529,9 @@
     "y3Exam": "Passe l'examen : va voir le prêtre, au bord de la forêt.",
     "y3Lead": "Conduis Mio jusqu'au torii avec Akari.",
     "y3Trial": "Passe l'épreuve de Sensei Hoshi.",
-    "y3Lanterns": "Pose ta lanterne sur l'eau, au port.",
-    "y3LeadWait": "Attends Mio : elle ne voit que ta lumière."
+    "y3Lanterns": "Pose ta lanterne sur l'eau, au bout de la jetée.",
+    "y3LeadWait": "Attends Mio : elle ne voit que ta lumière.",
+    "y4Soon": "L'année 4 arrive bientôt."
   },
   "team": {
     "title": "Le jardin clos",

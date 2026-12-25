@@ -14,6 +14,7 @@ import type { StepDef } from '../src/core/story/steps';
 import { year1, YEAR_1, YEAR_1_BEATS, YEAR_1_SKIPS } from './year1';
 import { year2, YEAR_2, YEAR_2_BEATS, YEAR_2_SKIPS } from './year2';
 import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
+import { year4, type YEAR_4 } from './year4';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -25,7 +26,7 @@ import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 
 /** What the names of the years are taken from: a year left out of these cannot use its own. */
 const BEATS = [...YEAR_1_BEATS, ...YEAR_2_BEATS, ...YEAR_3_BEATS] as const;
-type Step = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3)[number];
+type Step = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4)[number];
 export const SKIPS = {
   ...YEAR_1_SKIPS,
   ...YEAR_2_SKIPS,
@@ -181,13 +182,14 @@ export interface CompanionDef {
   readonly behind?: true;
 }
 
-/** A way the player is held back from, with a word, until a moment is lived (#340). */
+/** A way the player is held back from, with a word, maybe until a moment is lived (#340). */
 export interface HeldWayDef {
   readonly zone: ZoneKey;
   /** The zone the way leads to; or an area of the `story` layer, for a way inside the zone. */
   readonly to: ZoneKey | { readonly area: string };
   readonly steps: readonly StepId[];
-  readonly until: BeatId;
+  /** All through the steps without it. */
+  readonly until?: BeatId;
   readonly dialogue: DialogueId;
 }
 
@@ -323,7 +325,12 @@ export interface StoryDuel {
 }
 
 /** Every year of the story, by its number. */
-export const STORY: Readonly<Partial<Record<number, YearDef>>> = { 1: year1, 2: year2, 3: year3 };
+export const STORY: Readonly<Partial<Record<number, YearDef>>> = {
+  1: year1,
+  2: year2,
+  3: year3,
+  4: year4,
+};
 const EVERY_YEAR = Object.values(STORY).filter((year) => year !== undefined);
 
 const all = <T>(part: (year: YearDef) => readonly T[]): readonly T[] => EVERY_YEAR.flatMap(part);

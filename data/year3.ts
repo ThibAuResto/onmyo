@@ -1,7 +1,6 @@
 /**
  * Year 3 of the story (docs/year-3.md), on the engine of data/story.ts. Texts are
- * provisional. Its steps are all here; the game stops at `y3Soon`, and says so,
- * wherever the rest is still to be made.
+ * provisional.
  */
 import type { StepDef } from '../src/core/story/steps';
 import type { MistDef } from './mist';
@@ -89,6 +88,7 @@ export const YEAR_3_BEATS = [
   'y3MioLed',
   'y3ExamPassed',
   /** The lanterns on the water: they went, and came back. */
+  'y3ToPort',
   'y3Lanterns',
   'y3Asleep',
 ] as const;
@@ -127,8 +127,6 @@ export const YEAR_3 = [
   { id: 'y3Exam', done: (s) => s.has('y3ExamBegun') },
   { id: 'y3Lead', done: (s) => s.has('y3MioLed') },
   { id: 'y3Trial', done: (s) => s.has('y3ExamPassed') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   /** The last evening, on the quay: it ends the year. */
   { id: 'y3Lanterns', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
@@ -175,6 +173,8 @@ const GOING_HOME: readonly StepId[] = ['y3Home'];
 const BACK = ALL.slice(ALL.indexOf('y3Return'));
 /** The priest and Mio by the way to the woods, until the exam. */
 const BY_THE_WOODS = between('y3Return', 'y3Lead');
+/** The lanterns on the water: it ends the year. */
+const LAST_EVENING: readonly StepId[] = ['y3Lanterns'];
 /** The first half of the exam is the priest's. */
 const PRIEST_FIRST: readonly StepId[] = ['y3Exam', 'y3Lead'];
 /** From the second half of the exam on. */
@@ -354,7 +354,9 @@ const CAST: readonly CastDef[] = [
     npc: 'mio',
     point: 'party-nao',
     // During the first half of the exam she walks behind, from wherever they come in.
-    steps: ALL.filter((step) => !BY_THE_WOODS.includes(step) && step !== 'y3Lead'),
+    steps: ALL.filter(
+      (step) => !BY_THE_WOODS.includes(step) && step !== 'y3Lead' && step !== 'y3Lanterns',
+    ),
     sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
     facing: 'right',
     dialogue: 'y3Mio',
@@ -377,6 +379,26 @@ const CAST: readonly CastDef[] = [
     facing: 'left',
     dialogue: 'y3PriestWaits',
   },
+  // Everyone is on the quay, for the lanterns.
+  ...(
+    [
+      ['mio', 'mio', 'lantern-mio', 'left', 'y3MioLantern'],
+      ['rival', 'ren', 'lantern-ren', 'down', 'y3RenLantern'],
+      ['nao', 'nao', 'lantern-nao', 'down', 'y3NaoLantern'],
+      ['yuki', 'yuki', 'lantern-yuki', 'down', 'y3YukiLantern'],
+      ['kiku', 'kiku', 'lantern-kiku', 'down', 'y3KikuLantern'],
+      ['sensei', 'sensei', 'lantern-sensei', 'down', 'y3HoshiLantern'],
+      ['priest', 'priest', 'lantern-priest', 'right', 'y3PriestLantern'],
+    ] as const
+  ).map(([npc, sheet, point, facing, dialogue]): CastDef => ({
+    zone: 'port',
+    npc,
+    point,
+    steps: LAST_EVENING,
+    sheet,
+    facing,
+    dialogue,
+  })),
   {
     zone: 'woods',
     npc: 'priest',
@@ -454,6 +476,14 @@ const HELD_WAYS: readonly HeldWayDef[] = [
     until: 'y3MioLed',
     dialogue: 'y3MioWalks',
   },
+  // The port has no way back: nobody leaves it before the year is over.
+  {
+    zone: 'port',
+    to: 'shrine',
+    steps: LAST_EVENING,
+    until: 'y3Asleep',
+    dialogue: 'y3StayLanterns',
+  },
   // Bare for one night.
   {
     zone: 'coast',
@@ -465,8 +495,8 @@ const HELD_WAYS: readonly HeldWayDef[] = [
   {
     zone: 'coast',
     to: 'strand',
-    steps: between('y3Stone', 'y3Lanterns'),
-    until: 'y3Lanterns',
+    steps: MORNING_AFTER,
+    until: 'y3Asleep',
     dialogue: 'y3NoStrand',
   },
   // She is there: nobody goes astray any more.
@@ -479,17 +509,14 @@ const HELD_WAYS: readonly HeldWayDef[] = [
   },
 ];
 
-const ABSENT: readonly AbsentDef[] = [
-  ...(
-    [
-      ['outdoor', 'rival'],
-      ['classroom', 'kiku'],
-      ['classroom', 'yuki'],
-      ['house', 'nao'],
-    ] as const
-  ).map(([zone, npc]) => ({ zone, npc, steps: JOURNEY })),
-  { zone: 'shrine', npc: 'priest', steps: [...BY_THE_WOODS, 'y3Lead'] },
-];
+const ABSENT: readonly AbsentDef[] = (
+  [
+    ['outdoor', 'rival'],
+    ['classroom', 'kiku'],
+    ['classroom', 'yuki'],
+    ['house', 'nao'],
+  ] as const
+).map(([zone, npc]) => ({ zone, npc, steps: JOURNEY }));
 
 /** « Et dans cette brume, tu as vu quelque chose ? » The answer is kept for year 5; it weighs nothing. */
 const HOSHI_ASKS: readonly Exchange[] = [
@@ -847,6 +874,25 @@ const SCENES: readonly SceneDef[] = [
     area: 'torii',
     skip: 'y3MioLed',
   },
+  // Taken up elsewhere: only this leads back to the port.
+  {
+    zone: 'outdoor',
+    steps: LAST_EVENING,
+    beat: 'y3ToPort',
+    dialogue: 'y3ToPort',
+    skip: 'y3ToPort',
+  },
+  { zone: 'port', steps: LAST_EVENING, beat: 'y3Lanterns', dialogue: 'y3LanternsIn' },
+  {
+    zone: 'port',
+    steps: LAST_EVENING,
+    beat: 'y3Asleep',
+    before: 'lanternsReturn',
+    dialogue: 'y3YukiNever',
+    area: 'pier-end',
+    act: 'shikiDreams',
+    endsYear: 'year3',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -921,7 +967,16 @@ export const YEAR_3_SKIPS = {
   },
   y3HomeAgain: { lines: ['story.skip.ownBeds'], hour: 9 },
   y3MioLed: { lines: ['story.skip.dawn'], hour: 9 },
-  y3Exam: { lines: ['story.skip.endOfSummer'], hour: 17, to: { zone: 'outdoor', spawn: 'player' } },
+  y3ToPort: {
+    lines: ['story.skip.lastEvening'],
+    hour: 20.6,
+    to: { zone: 'port', spawn: 'quay' },
+  },
+  y3Exam: {
+    lines: ['story.skip.endOfSummer'],
+    hour: 20.6,
+    to: { zone: 'port', spawn: 'quay' },
+  },
 } as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {
@@ -940,6 +995,7 @@ export const year3: YearDef = {
     y3Mirage: { hour: 23, music: 'night' },
     y3Shinro: { hour: 23, music: 'night' },
     y3Lead: { hour: 21, music: 'night' },
+    y3Lanterns: { hour: 20.6, music: 'night' },
   },
   garden: {},
   revealHints: ['y3Reveal'],

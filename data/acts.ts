@@ -38,5 +38,9 @@ export type ActId =
   | 'hillStarts'
   /** Yuki lays the drawings out, and adds the school to the last one. */
   | 'firstStone'
+  /** The lanterns leave, stop with no wind, and come back to face the hill. */
+  | 'lanternsReturn'
+  /** The shiki falls asleep against the player, and dreams. */
+  | 'shikiDreams'
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps';

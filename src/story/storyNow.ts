@@ -195,7 +195,12 @@ export function filedBehind(progress: Progress): readonly CompanionDef[] {
 
 /** The ways of the zone the player is held back from now. */
 const heldNow = (zone: ZoneKey, progress: Progress): readonly HeldWayDef[] =>
-  HELD_WAYS.filter((w) => w.zone === zone && holds(w, stepOf(progress)) && !progress.has(w.until));
+  HELD_WAYS.filter(
+    (w) =>
+      w.zone === zone &&
+      holds(w, stepOf(progress)) &&
+      (w.until === undefined || !progress.has(w.until)),
+  );
 
 /** What is said to hold the player back from the way to that zone, or null: it is open. */
 export function heldBack(zone: ZoneKey, to: string, progress: Progress): DialogueId | null {
