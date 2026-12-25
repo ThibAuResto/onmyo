@@ -31,3 +31,4 @@ Modèle :
 | [0011](0011-art-drawn-in-code.md) | Tout l'art est dessiné en code, depuis des descriptions et la palette : ni graphiste, ni pack |
 | [0012](0012-zones-drawn-in-one-piece.md) | Une zone = un fond dessiné d’un seul tenant depuis un plan, et des objets triés en profondeur ; Tiled garde les points et les zones |
 | [0013](0013-sfx-materials.md) | Bruitages fabriqués en code à partir de matières, sans jsfxr |
+| [0014](0014-effects-from-pixelfx.md) | Effets d’attaque et feux dessinés avec pixelfx (MIT), dans notre palette, livrés en images |

@@ -1,7 +1,6 @@
 import { ART_PALETTE as P } from './palette';
+import { hexNumber as hex } from '../src/core/art/pixels';
 import type { Hanabi } from '../src/core/world/hanabi';
-
-const hex = (color: string): number => Number.parseInt(color.slice(1), 16);
 
 /** The fireworks of the year's end party (#278): one shell now and then, over the roofs. */
 export const HANABI = {

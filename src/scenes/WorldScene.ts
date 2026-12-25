@@ -16,7 +16,7 @@ import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import { DAY_KEYFRAMES, FIELD_MOON, SHINE, WINDOW_GLOW, EYES } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
-import { groundOf } from '../../data/seasons';
+import { groundOf, wornIn } from '../../data/seasons';
 import { GREETING } from '../../data/snow';
 import type { PropKey } from '../../data/maps/props';
 import { ATLAS, layZone } from '../story/layZone';
@@ -134,6 +134,8 @@ import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony
 import { LANTERN_HANDS, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
+import { AirSky } from './AirSky';
+import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
 import { SnowSky } from './SnowSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
@@ -312,8 +314,12 @@ export class WorldScene extends Phaser.Scene {
   /** What the hour lights, and whether it does now: not in broad daylight. */
   private lit = new Set<Lightable>();
   private dark = false;
-  /** Lit windows and fires: not lit by the scene, they shine by themselves at night. */
+  /** Lit windows and lanterns, unlit by the hour: they shine by themselves. */
   private glows: Phaser.GameObjects.Image[] = [];
+  /** How much the lanterns burn at this hour, from 0 to 1. */
+  private night = 0;
+  /** The fires that burn, day and night. */
+  private fires: Phaser.GameObjects.Sprite[] = [];
   /** The shiki's sheet, or null before the ceremony hands one over: nobody follows yet. */
   private playerSheet!: SheetKey;
   private shikiSheet: SheetKey | null = null;
@@ -339,6 +345,8 @@ export class WorldScene extends Phaser.Scene {
   private hanabi: HanabiSky | null = null;
   /** The first snow; null when none falls. */
   private snow: SnowSky | null = null;
+  /** Petals, leaves and fireflies; null indoors. */
+  private air: AirSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
   private hand: { art: Phaser.GameObjects.Graphics; light: Phaser.GameObjects.Light } | null = null;
   /** True once the player has walked: the walking keys need no reminder any more. */
@@ -373,6 +381,8 @@ export class WorldScene extends Phaser.Scene {
     this.lit = new Set();
     this.dark = false;
     this.glows = [];
+    this.fires = [];
+    this.night = 0;
     this.barriers = [];
     this.ceremony = null;
     this.lanternLevel = 1;
@@ -383,6 +393,7 @@ export class WorldScene extends Phaser.Scene {
     this.hand = null;
     this.hanabi = null;
     this.snow = null;
+    this.air = null;
     this.companion = null;
   }
 
@@ -396,6 +407,7 @@ export class WorldScene extends Phaser.Scene {
       this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
     }
     if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
+    preloadEffects(this, ['fire']);
     const ground = this.groundKey();
     if (!this.textures.exists(ground)) this.load.image(ground, `assets/gen/${ground}.png`);
     for (const [key, url] of Object.entries(SHEETS)) {
@@ -588,7 +600,11 @@ export class WorldScene extends Phaser.Scene {
     this.showSpots();
     this.joinCompanion(spawn.facing);
     if (inCourt && evening?.fireworks === true) this.hanabi = new HanabiSky(this);
-    if (this.isSnowing() && ZONES[zone].outdoors) this.snow = new SnowSky(this);
+    if (ZONES[zone].outdoors) {
+      if (this.isSnowing()) this.snow = new SnowSky(this);
+      this.air = new AirSky(this, zone, wornIn(zone, seasonNow(progress)));
+      this.light(this.air.drifting);
+    }
     if (zone === GARDEN.zone) {
       this.fillGarden();
       this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
@@ -664,6 +680,7 @@ export class WorldScene extends Phaser.Scene {
     // None once the moon is veiled.
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
     this.snow?.update(delta, this.isSnowing());
+    this.air?.update(delta, this.firefliesNow());
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, this.musicNow());
     // A creature back to full HP gives no more hint.
@@ -774,7 +791,7 @@ export class WorldScene extends Phaser.Scene {
     const ground = this.add.image(0, 0, this.groundKey()).setOrigin(0).setDepth(-1);
     return [
       ground,
-      ...scenery.placed.map(({ frame, x, y, depth, lit }) => {
+      ...scenery.placed.map(({ frame, x, y, depth, lit, fire }) => {
         const image = this.add.image(x, y, SCENERY, frame).setOrigin(0).setDepth(depth);
         // No setLighting on it: it keeps its own colour whatever the ambient.
         if (lit !== null) {
@@ -784,6 +801,12 @@ export class WorldScene extends Phaser.Scene {
               .setOrigin(0)
               .setDepth(depth + 0.5),
           );
+        }
+        // Nor on a fire: it lights itself.
+        if (fire !== null) {
+          const burning = addEffectSprite(this).setDepth(depth + 0.5);
+          playEffect(burning, 'fire', { at: fire });
+          this.fires.push(burning);
         }
         if (frame === BARRIER) this.barriers.push(image);
         if (frame === DEPARTURE.gate) {
@@ -802,6 +825,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.clock === null) return;
     const now = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
     const { ambient, lanterns } = now;
+    this.night = lanterns;
     const dark = !isPlainDay(now);
     if (dark !== this.dark) {
       this.dark = dark;
@@ -819,6 +843,7 @@ export class WorldScene extends Phaser.Scene {
     }
     // The windows burn with the lanterns: the ceremony's gust puts both out.
     for (const glow of this.glows) glow.setAlpha(lanterns * this.lanternLevel);
+    for (const fire of this.fires) fire.setAlpha(this.lanternLevel);
     this.layMoons(lanterns);
     this.carryLantern();
   }
@@ -865,6 +890,12 @@ export class WorldScene extends Phaser.Scene {
 
   private isSnowing(): boolean {
     return this.evening?.snowing === true;
+  }
+
+  /** How much the fireflies show, from 0 to 1: with the dark, but never while the story has the night. */
+  private firefliesNow(): number {
+    if (this.ceremony !== null || this.isStoryNight() || this.evening !== null) return 0;
+    return this.night;
   }
 
   /** The story's nights: outdoors, by lantern, whatever the clock says (docs/story.md). */

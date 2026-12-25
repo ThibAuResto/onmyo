@@ -28,6 +28,7 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
   - `bun run backdrops:gen` : dessine en code l'image de l'écran titre et les fonds de combat (`src/core/art/backdrops.ts`) dans `public/assets/gen/backdrops/`. À relancer après toute modif de ce fichier ou de `src/core/art/scenery/` : les tests échouent sinon.
   - `bun run creatures:gen` : dessine en code les créatures de l'année 1 (`src/core/art/creatures.ts`), leurs dessins de combat et les gardiens (`src/core/art/fighters.ts`), et leurs portraits dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
   - `bun run people:gen` : dessine en code le joueur, les PNJ et leurs portraits (`src/core/art/people.ts`, décrits dans `data/people.ts`) dans `public/assets/gen/`. À relancer après toute modif de ces fichiers : les tests échouent sinon.
+  - `bun run effects:gen` : dessine les effets des attaques, des fins de combat et des feux (`data/effects.ts`) avec la bibliothèque pixelfx (`scripts/vendor/pixelfx/`, jamais modifiée, ADR 0014) dans `public/assets/gen/effects/` et écrit leurs découpes dans `data/effectSheets.json`. À relancer après toute modif de ces fichiers ou de `data/palette.ts` : les tests échouent sinon.
   - `bun run music:gen` : joue en code les morceaux provisoires (`data/music/scores.ts`, synthé `src/core/audio/synth.ts`) dans `public/assets/gen/music/` et écrit leurs points de boucle dans `data/music/generated.json`. À relancer après toute modif de ces fichiers : les tests échouent sinon. Demande ffmpeg
   - `bun run fonts:subset` : coupe les polices washi (`assets-src/fonts/`, hors git, téléchargées depuis Google Fonts) en sous-ensembles woff2 dans `public/assets/fonts/` et écrit leurs largeurs de glyphe dans `data/fonts/metrics.json` (ADR 0009). À relancer après tout nouveau caractère dans les textes ou nouveau kanji de type : les tests échouent sinon. Demande fontTools (`pyftsubset`) et brotli
 - **Arborescence** : `src/` = moteur (`scenes/`, logique pure testée dans `core/`), `data/` = données du jeu (cartes Tiled dans `data/maps/`), `public/assets/` = assets traités, `scripts/` = outils (dessin des assets, polices, musique).
@@ -88,6 +89,7 @@ Concrètement :
 | API de Phaser | skill Phaser du sujet : `scenes`, `tilemaps`, `input-keyboard-mouse-touch`, `cameras`, `loading-assets`, `sprites-and-images`, `animations`, `tweens`, `text-and-bitmaptext`, `audio-and-sound`, `v4-new-features` |
 | Écrire ou configurer des tests | `vitest` |
 | Effets de jeu (shake, hit-stop, rebond) | `game-feel` |
+| Nouvel effet animé (attaque, sort, feu, impact) | `pixelfx` (ADR 0014 et SOURCES.md priment) |
 | Sauvegarde, versions, migrations | `save-systems` (GAME_DESIGN.md §10.5 prime) |
 | Dialogues à embranchements | `dialogue-systems` |
 | Menus, HUD, focus clavier ou manette | `game-ui-ux` (GAME_DESIGN.md §9.1 prime) |

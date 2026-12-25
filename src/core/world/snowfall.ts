@@ -16,7 +16,9 @@ export interface Flake {
   readonly size: number;
 }
 
-const wrap = (value: number, length: number): number => ((value % length) + length) % length;
+/** Brings a place on the map back into the view, by its other edge. */
+export const wrapInto = (at: number, from: number, length: number): number =>
+  from + ((((at - from) % length) + length) % length);
 
 /**
  * The flakes in the view at that time. They fall over the map, not over the
@@ -33,8 +35,8 @@ export function flakesAt(snow: Snowfall, ms: number, view: Rect): Flake[] {
     const x = hash(i, 1, 5) * view.width + swing;
     const y = hash(i, 2, 5) * view.height + (ms / 1000) * speed;
     return {
-      x: Math.round(view.x + wrap(x - view.x, view.width)),
-      y: Math.round(view.y + wrap(y - view.y, view.height)),
+      x: Math.round(wrapInto(x, view.x, view.width)),
+      y: Math.round(wrapInto(y, view.y, view.height)),
       size,
     };
   });

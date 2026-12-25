@@ -1,9 +1,10 @@
 import type Phaser from 'phaser';
 import { ART_PALETTE as P } from '../../data/palette';
 import { SNOWFLAKES } from '../../data/snow';
+import { hexNumber } from '../core/art/pixels';
 import { flakesAt } from '../core/world/snowfall';
 
-const WHITE = Number.parseInt(P.snow[3].slice(1), 16);
+const WHITE = hexNumber(P.snow[3]);
 
 /** The first snow (#305), over everything in the zone. */
 export class SnowSky {

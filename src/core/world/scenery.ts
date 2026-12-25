@@ -89,6 +89,8 @@ interface Placed {
   readonly hides: boolean;
   /** The drawing of what shines in it at night, laid over it; null if nothing does. */
   readonly lit: string | null;
+  /** Where a fire burns in it, on the map; null if none does. */
+  readonly fire: { readonly x: number; readonly y: number } | null;
 }
 
 export interface Scenery {
@@ -261,5 +263,6 @@ function place(
     row: y,
     hides: !flat && def.open !== true,
     lit: Object.hasOwn(atlas, litFrame(frame)) ? litFrame(frame) : null,
+    fire: def.fire === undefined ? null : { x: left + def.fire.x, y: top + def.fire.y },
   };
 }

@@ -8,6 +8,7 @@ import { keepsBond } from '../core/story/exam';
 import { HOUSE_TYPES, shikiOf } from '../../data/houses';
 import { duelTeam } from '../core/ceremony/ceremony';
 import {
+  type AttackId,
   ATTACKS,
   COMBAT_RULES,
   SPECIES,
@@ -78,6 +79,8 @@ import { actionsOf, controlNameOf } from '../input/installInput';
 import { preferencesOf } from '../preferences/installPreferences';
 import { progressOf } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
+import { ATTACK_EFFECTS, GESTURE_PAUSE_MS } from '../../data/effects';
+import { SPELL_EFFECT } from '../../data/combat/spellEffects';
 import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
 import { NIGHT_STEPS } from '../../data/story';
 import { dayClockOf } from '../lighting/installDayClock';
@@ -87,6 +90,7 @@ import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
+import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { paintDabs } from './spellArt';
 import {
   centred,
@@ -148,13 +152,13 @@ export interface BattleEnd {
 
 /** The room a creature takes, in world px. A larger one rises over it, from the same ground. */
 const CREATURE_SIZE = 96;
+/** From the bottom of its frame up to its feet. */
+const FEET_MARGIN = 4;
 /** The two frames of a fighter's drawing: facing us, and its back to us. */
 const FRAME_FRONT = 0;
 const FRAME_BACK = 1;
 /** Fade in from black when the fight opens, and out to black when it ends, in ms. */
 const FADE_MS = 250;
-/** How long a finished gesture stays on screen, showing how it went. */
-const LINGER_MS = 450;
 /** The red trail of an HP bar drains at this pace, once the hit has landed. */
 const HP_PER_SECOND = 30;
 /** A bound creature darkens as it gives in. */
@@ -178,7 +182,8 @@ type MenuEntry =
   | { kind: 'switch'; cell: GridCell };
 
 type Stage =
-  | { kind: 'message'; lines: readonly Line[]; next: () => void }
+  /** `holdMs`: it stays at least that long, for what plays meanwhile. */
+  | { kind: 'message'; lines: readonly Line[]; next: () => void; holdMs?: number }
   | { kind: 'menu' }
   /**
    * Picking who comes out (#159), in the grid: by choice, at the cost of the
@@ -212,6 +217,15 @@ interface CellTexts {
   badge: BadgeTexts;
   tag: Phaser.GameObjects.Text;
 }
+
+const ATTACK_IDS = new Map<AttackDef, AttackId>(
+  (Object.keys(ATTACKS) as AttackId[]).map((id) => [ATTACKS[id], id]),
+);
+/** From the cast to the moment its star is whole, in ms. */
+const SPELL_PEAK_MS = SPELL_EFFECT.tame.traceMs;
+const FOE_FADE_MS = 600;
+/** Until a creature that a spell takes is gone. */
+const FOE_LEAVES_MS = SPELL_PEAK_MS + FOE_FADE_MS;
 
 const arenaKey = (id: ArenaId): string => `arena-${id}`;
 
@@ -272,6 +286,9 @@ export class BattleScene extends Phaser.Scene {
   private casting: { readonly look: SpellLook; ms: number } | null = null;
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
+  /** An attack's effect on its target, and over it what a gesture or a spell adds (#326). */
+  private blowSprite!: Phaser.GameObjects.Sprite;
+  private overSprite!: Phaser.GameObjects.Sprite;
   /** Each sprite's running shake and the x it rests on: a new shake starts from there. */
   private readonly shakes = new Map<
     Phaser.GameObjects.Sprite,
@@ -356,6 +373,9 @@ export class BattleScene extends Phaser.Scene {
         this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
     }
+    const fighting = [...this.teamIds, ...this.foes];
+    const attacks = fighting.flatMap((id): readonly AttackId[] => SPECIES[id].attacks);
+    preloadEffects(this, [...attacks, 'strong', 'parried', 'freed', 'sealed']);
   }
 
   create(): void {
@@ -424,6 +444,8 @@ export class BattleScene extends Phaser.Scene {
     this.spellBehind = this.add.graphics();
     this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
     this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
+    this.blowSprite = addEffectSprite(this);
+    this.overSprite = addEffectSprite(this);
     this.spellFront = this.add.graphics();
     const arena: Phaser.GameObjects.GameObject[] = [
       this.arena,
@@ -431,6 +453,8 @@ export class BattleScene extends Phaser.Scene {
       this.spellBehind,
       this.foeSprite,
       this.playerSprite,
+      this.blowSprite,
+      this.overSprite,
       this.spellFront,
     ];
 
@@ -515,8 +539,9 @@ export class BattleScene extends Phaser.Scene {
 
     this.arena.setY(snapToArt(groundTop / perWorld));
     const g = this.shadows.clear().fillStyle(0x121018, 0.35);
-    for (const at of [this.homes.foe, this.homes.player]) {
-      g.fillEllipse(at.x, at.y + CREATURE_SIZE / 2 - 4, SHADOW_SIZE.w, SHADOW_SIZE.h);
+    for (const side of ['foe', 'player'] as const) {
+      const at = this.feet(side);
+      g.fillEllipse(at.x, at.y, SHADOW_SIZE.w, SHADOW_SIZE.h);
     }
     this.wrapped = { text: '', width: 0 };
   }
@@ -620,7 +645,8 @@ export class BattleScene extends Phaser.Scene {
     this.earlyConfirm = false;
     switch (stage.kind) {
       case 'message':
-        if (confirm) {
+        if (stage.holdMs !== undefined) stage.holdMs -= delta;
+        if (confirm && (stage.holdMs ?? 0) <= 0) {
           playSfx(this, 'page');
           stage.next();
         }
@@ -687,7 +713,8 @@ export class BattleScene extends Phaser.Scene {
         if (result !== null) stage.lingerMs += delta;
         if (stage.kind === 'parry') this.lunge(stage.run, stage.lingerMs);
         if (result === null) return;
-        if (stage.lingerMs < LINGER_MS) return;
+        if (stage.kind !== 'cast') this.strike(stage.kind, stage.lingerMs - delta, stage.lingerMs);
+        if (stage.lingerMs < GESTURE_PAUSE_MS) return;
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
         else if (stage.kind === 'cast') {
           const { method } = stage;
@@ -944,11 +971,10 @@ export class BattleScene extends Phaser.Scene {
     if (bond !== null) {
       // An exam is an exercise: the examiner takes the creature back, the morale stays (docs/story.md).
       const kept = keepsBond(start.kind) ? progressOf(this).record(bond) : null;
-      if (bond.method === 'bind') this.foeSprite.setTint(BOUND_TINT);
-      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
+      this.foeLeaves(bond.method === 'bind' ? 'sealed' : 'freed');
       const done = (): void => this.finish('captured');
       if (kept === null) {
-        this.stage = { kind: 'message', lines, next: done };
+        this.stage = { kind: 'message', lines, next: done, holdMs: FOE_LEAVES_MS };
         return;
       }
       // Then where it goes: with the player, or to the walled garden (§5.4).
@@ -956,6 +982,7 @@ export class BattleScene extends Phaser.Scene {
       const line: Line = (t) => t.t(where, { name: foeName });
       this.stage = {
         kind: 'message',
+        holdMs: FOE_LEAVES_MS,
         lines,
         next: () => {
           this.stage = { kind: 'message', lines: [line], next: done };
@@ -998,9 +1025,17 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     progressOf(this).endClimax(climax, ending);
-    if (ending === 'repelled') this.foeSprite.setTint(BOUND_TINT);
-    this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: 600 });
-    this.stage = { kind: 'message', lines, next: () => this.finish(ending) };
+    this.foeLeaves(ending === 'repelled' ? 'sealed' : 'freed');
+    this.stage = { kind: 'message', lines, next: () => this.finish(ending), holdMs: FOE_LEAVES_MS };
+  }
+
+  /** A spell ends the fight: once its star is drawn, the creature goes in light, or into the seal. */
+  private foeLeaves(how: 'freed' | 'sealed'): void {
+    if (how === 'sealed') this.foeSprite.setTint(BOUND_TINT);
+    this.time.delayedCall(SPELL_PEAK_MS, () => {
+      playEffect(this.overSprite, how, { at: this.feet('foe') });
+      this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: FOE_FADE_MS });
+    });
   }
 
   /** The parry against the foe's attack: it varies with that attack and the foe (#116). */
@@ -1020,12 +1055,33 @@ export class BattleScene extends Phaser.Scene {
     return { variance: attack.variance, tempo: species.tempo };
   }
 
+  /** The blow's effect starts in the pause after the gesture, so as to land as that pause ends. */
+  private strike(stage: 'attack' | 'parry', beforeMs: number, nowMs: number): void {
+    const mine = stage === 'attack';
+    const attack = mine ? this.battle.playerAttack : this.battle.foeAttack;
+    const id = ATTACK_IDS.get(attack);
+    if (id === undefined) return;
+    const startMs = GESTURE_PAUSE_MS - ATTACK_EFFECTS[id].hitMs;
+    if (beforeMs >= startMs || nowMs < startMs) return;
+    playEffect(this.blowSprite, id, { at: this.feet(mine ? 'foe' : 'player'), toLeft: !mine });
+  }
+
+  /** Where a creature touches the ground, in world pixels. */
+  private feet(side: 'player' | 'foe'): { x: number; y: number } {
+    const { x, y } = this.homes[side];
+    return { x, y: y + CREATURE_SIZE / 2 - FEET_MARGIN };
+  }
+
   /** Shows what a hit did, then moves on to the next phase of the fight. */
   private afterHit(hit: Hit): void {
     const target = hit.target === 'foe' ? this.battle.foe : this.battle.player;
     const sprite = hit.target === 'foe' ? this.foeSprite : this.playerSprite;
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
     this.shake(sprite);
+    if (hit.parried || hit.amplified) {
+      const play = { at: this.feet(hit.target), toLeft: hit.attacker === 'foe' };
+      playEffect(this.overSprite, hit.parried ? 'parried' : 'strong', play);
+    }
     if (hit.parried) playSfx(this, 'parry');
     if (hit.attacker === 'player') playSfx(this, hit.amplified ? 'hitStrong' : 'hit');
     else playSfx(this, 'hurt', hit.parried ? SFX_RULES.missedVolume : 1);
@@ -1581,7 +1637,7 @@ export class BattleScene extends Phaser.Scene {
       inner.x + Math.round((inner.width * Math.min(ms, span)) / span);
     const zone = { x: px(from), y: bar.y, width: px(to) - px(from), height: bar.height };
     if (run.result === 'success') {
-      const fade = 1 - Math.min(1, lingerMs / LINGER_MS);
+      const fade = 1 - Math.min(1, lingerMs / GESTURE_PAUSE_MS);
       const burst = B.burst;
       g.fillStyle(ACCENTS.light, B.burstAlpha * fade);
       g.fillRect(zone.x - burst, zone.y - burst, zone.width + 2 * burst, zone.height + 2 * burst);

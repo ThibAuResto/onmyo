@@ -319,6 +319,7 @@ export function jizo(): Bitmap {
   return f.outline().image;
 }
 
+/** Its stones and its wood: the fire itself moves (data/effects.ts). */
 export function campfire(): Bitmap {
   const f = new Figure(60, 48, INK);
   const ring = [
@@ -338,31 +339,7 @@ export function campfire(): Bitmap {
   });
   for (const [x, y] of ring.slice(0, 6))
     f.part(ROCK, [oval(x, Math.min(y, 43), 6.4, 4.4)], { light: 1, shade: 2 });
-  f.outline();
-  return blaze(f).image;
-}
-
-/** The fire alone: what still shines when the stones are dark. */
-export function flames(): Bitmap {
-  return blaze(new Figure(60, 48, INK)).image;
-}
-
-function blaze(f: Figure): Figure {
-  for (const [k, color] of [
-    [1, P.vermilion[2]],
-    [0.78, P.autumn[3]],
-    [0.54, P.gold[0]],
-    [0.3, P.white],
-  ] as const) {
-    f.fill((x, y) => {
-      const t = (37 - y) / (34 * k);
-      if (t < 0 || t > 1) return null;
-      const half = 13 * k * (1 - t) ** 0.7 * (0.55 + Math.min(1, t * 5) * 0.45);
-      const sway = Math.sin(t * 7) * 2.4 * t;
-      return Math.abs(x + 0.5 - 30 - sway) < half ? c(color) : null;
-    });
-  }
-  return f;
+  return f.outline().image;
 }
 
 /** The notice board of the academy, under its own little roof. */
