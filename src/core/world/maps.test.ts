@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
+import { NAMED_PARTS } from '../../../data/places';
 import { BATTLE_ONLY_SHEETS, isSheetKey } from '../../../data/characters';
 import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
@@ -335,6 +336,10 @@ describe('the climaxes on the maps', () => {
 });
 
 describe('the story on the maps (data/story.ts)', () => {
+  it('has every part of a map with a name of its own (#338)', () => {
+    for (const { zone, area } of NAMED_PARTS) expect(load(zone).story.has(area), area).toBe(true);
+  });
+
   it('stands its cast on free tiles, apart from the others', () => {
     for (const { zone, point, npc, steps } of CAST) {
       const evening = zone === PARTY.zone && steps.some((s) => PARTY.steps.some((p) => p === s));
