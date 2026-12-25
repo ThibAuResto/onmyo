@@ -88,6 +88,7 @@ export const YEAR_3_BEATS = [
   'y3MioLed',
   'y3ExamPassed',
   /** The lanterns on the water: they went, and came back. */
+  'y3ToQuay',
   'y3ToPort',
   'y3Lanterns',
   'y3Asleep',
@@ -613,6 +614,12 @@ const LINES: readonly LineDef[] = [
     steps: ['y3Stone', 'y3Farewell'],
     dialogue: 'y3YukiMorning',
   },
+  {
+    zone: 'tokiHouse',
+    npc: 'toki',
+    steps: ['y3Catch', 'y3Eve'],
+    dialogue: 'y3TokiFire',
+  },
   // Back at the school: what each makes of it, once.
   {
     zone: 'classroom',
@@ -696,6 +703,14 @@ const USUAL: readonly LineDef[] = (
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
 const SCENES: readonly SceneDef[] = [
+  // An older save stopped at the school, once the port was behind: the year begins there.
+  {
+    zone: 'outdoor',
+    steps: ['y3Quay'],
+    beat: 'y3ToQuay',
+    dialogue: 'y3ToQuay',
+    skip: 'y3ToQuay',
+  },
   { zone: 'port', steps: ['y3Quay'], beat: 'y3Landed', dialogue: 'y3Landed' },
   {
     zone: 'port',
@@ -967,6 +982,11 @@ export const YEAR_3_SKIPS = {
   },
   y3HomeAgain: { lines: ['story.skip.ownBeds'], hour: 9 },
   y3MioLed: { lines: ['story.skip.dawn'], hour: 9 },
+  y3ToQuay: {
+    lines: ['story.skip.atThePort'],
+    hour: 9,
+    to: { zone: 'port', spawn: 'pier' },
+  },
   y3ToPort: {
     lines: ['story.skip.lastEvening'],
     hour: 20.6,

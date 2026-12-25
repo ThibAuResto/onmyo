@@ -515,8 +515,6 @@ export class WorldScene extends Phaser.Scene {
             void this.holdBack(held);
             return true;
           }
-          this.leaveThrough(door);
-          return true;
         }
         const heldHere = heldAt(this.entry.zone, this.storyPlaces, tile, progressOf(this));
         if (heldHere !== null) {
@@ -527,6 +525,11 @@ export class WorldScene extends Phaser.Scene {
         const area = this.storyPlaces.get(scene?.area ?? '');
         if (area !== undefined && inArea(area, tile)) {
           void this.playScene('step');
+          return true;
+        }
+        // What waits on the way comes before the door at its end.
+        if (door !== null && this.ceremony === null) {
+          this.leaveThrough(door);
           return true;
         }
         // An act of the ceremony stops the player where it starts.

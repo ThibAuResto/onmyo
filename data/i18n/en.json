@@ -2055,6 +2055,9 @@
     },
     "y3ToPort": {
       "1": "The courtyard is empty. Everyone has already gone down to the port, lanterns in hand. You go after them."
+    },
+    "y3ToQuay": {
+      "1": "The mist comes up all at once and covers the courtyard. Down below, the port bell rings: a boat is coming in. You go down."
     }
   },
   "ceremony": {
@@ -2451,7 +2454,8 @@
       "seaBack": "By morning the sea is back, and so is Ren, black with soot.",
       "ownBeds": "A bath. A real bed. The next day, someone pulls up the nine stakes.",
       "endOfSummer": "Summer goes by. On the last evening, the whole school walks down to the port.",
-      "lastEvening": "The last evening, at the port"
+      "lastEvening": "The last evening, at the port",
+      "atThePort": "At the port"
     }
   },
   "objective": {
