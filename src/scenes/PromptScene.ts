@@ -6,7 +6,8 @@ import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf } from '../core/ui/accent';
-import { keyPrompt } from '../core/ui/keyPrompt';
+import type { UiRect } from '../core/ui/dialogueBand';
+import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
 import { objectiveNote } from '../core/ui/objectiveNote';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
@@ -37,6 +38,19 @@ export interface Prompt {
   readonly at: { readonly x: number; readonly y: number } | 'bottom';
 }
 
+/** The spell of the map, in the corner (#335). */
+export interface Spell {
+  /** Text key: what it does, or that it found nothing. */
+  readonly label: string;
+  /** 0 to 1: at 1, it may be cast again. */
+  readonly ready: number;
+}
+
+interface Row {
+  readonly key: Phaser.GameObjects.Text;
+  readonly label: Phaser.GameObjects.Text;
+}
+
 /**
  * The key help over the map (#50): « (Space) Talk » over who the player faces.
  * The world says what to show each frame; it is drawn again only on a change.
@@ -45,8 +59,16 @@ export class PromptScene extends Phaser.Scene {
   private texts!: Translator;
   private screen!: ScreenLayout;
   private paper!: Phaser.GameObjects.Graphics;
-  private rows: { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text }[] = [];
+  private rows: Row[] = [];
   private prompt: Prompt | null = null;
+  /** The spell in the corner, its paper and texts together: they shake as one. */
+  private corner!: Phaser.GameObjects.Container;
+  private spellPaper!: Phaser.GameObjects.Graphics;
+  private spellRows: Row[] = [];
+  private spellNow: Spell | null = null;
+  private spellDrawn = '';
+  /** What is left of the shake of a press too early, in ms. */
+  private shakeMs = 0;
   /** What the story asks for, in the top left corner (#220); null hides it. */
   private objective: Objective | null = null;
   private notePaper!: Phaser.GameObjects.Graphics;
@@ -69,6 +91,10 @@ export class PromptScene extends Phaser.Scene {
     this.objective = null;
     this.noteLines = [];
     this.noteDrawn = '';
+    this.spellRows = [];
+    this.spellNow = null;
+    this.spellDrawn = '';
+    this.shakeMs = 0;
   }
 
   preload(): void {
@@ -79,24 +105,29 @@ export class PromptScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.paper = this.add.graphics();
     this.notePaper = this.add.graphics();
+    this.spellPaper = this.add.graphics();
+    this.corner = this.add.container(0, 0, this.spellPaper);
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
-      for (const { key, label } of this.rows) {
+      for (const { key, label } of [...this.rows, ...this.spellRows]) {
         key.setResolution(layout.uiZoom);
         label.setResolution(layout.uiZoom);
       }
       for (const line of this.noteLines) line.setResolution(layout.uiZoom);
-      this.drawn = '';
-      this.noteDrawn = '';
+      this.redraw();
     });
     this.events.once(
       Phaser.Scenes.Events.SHUTDOWN,
-      this.texts.onChange(() => {
-        this.drawn = '';
-        this.noteDrawn = '';
-      }),
+      this.texts.onChange(() => this.redraw()),
     );
+  }
+
+  /** Every paper is out of date: the screen or the language changed. */
+  private redraw(): void {
+    this.drawn = '';
+    this.noteDrawn = '';
+    this.spellDrawn = '';
   }
 
   /** What to show from now on; null hides it. */
@@ -109,12 +140,23 @@ export class PromptScene extends Phaser.Scene {
     this.objective = objective;
   }
 
+  /** The spell to show from now on; null hides it. */
+  spell(spell: Spell | null): void {
+    this.spellNow = spell;
+  }
+
+  /** The spell was asked for before it was ready. */
+  refuse(): void {
+    this.shakeMs = KEY_PROMPT.spell.shakeMs;
+  }
+
   override update(_time: number, delta: number): void {
     const objective = JSON.stringify(this.objective);
     if (objective !== this.noteDrawn) {
       this.noteDrawn = objective;
       this.drawNote(this.objective);
     }
+    this.updateSpell(delta);
     const wanted = JSON.stringify(this.prompt);
     if (wanted !== this.drawn) {
       this.drawn = wanted;
@@ -128,28 +170,81 @@ export class PromptScene extends Phaser.Scene {
     }
   }
 
+  private updateSpell(delta: number): void {
+    const { shakeMs, shakePx } = KEY_PROMPT.spell;
+    this.shakeMs = Math.max(0, this.shakeMs - delta);
+    const left = this.shakeMs / shakeMs;
+    this.corner.setX(Math.round(Math.sin(left * Math.PI * 6) * left * shakePx));
+    const spell = this.spellNow;
+    // Drawn again as its ink moves, not at each frame.
+    const wanted = JSON.stringify(spell && [spell.label, Math.floor(spell.ready * 60)]);
+    if (wanted === this.spellDrawn) return;
+    this.spellDrawn = wanted;
+    this.drawSpell(spell);
+  }
+
+  private drawSpell(spell: Spell | null): void {
+    this.corner.setVisible(spell !== null);
+    if (spell === null) return;
+    const { spell: look, colors, radius } = KEY_PROMPT;
+    const items = [{ action: 'reveal', label: spell.label }] as const;
+    const waiting = spell.ready < 1;
+    const { x, y, width, height } = this.lay(
+      this.spellPaper,
+      this.spellRows,
+      items,
+      'corner',
+      waiting ? look.dimmed : 1,
+    );
+    for (const { key, label } of this.spellRows) this.corner.add([key, label]);
+    if (!waiting) return;
+    const line = width - 2 * radius;
+    const top = y + height - look.gauge - 1;
+    this.spellPaper
+      .fillStyle(colors.pill, 1)
+      .fillRect(x + radius, top, line, look.gauge)
+      .fillStyle(look.ink, 1)
+      .fillRect(x + radius, top, Math.round(line * spell.ready), look.gauge);
+  }
+
   private draw(prompt: Prompt | null): void {
-    const g = this.paper.clear();
-    const items = prompt?.items ?? [];
-    this.rows.forEach(({ key, label }, i) => {
+    // Hidden, it is only clear: `update` sees to it.
+    if (prompt === null) return;
+    const { at } = prompt;
+    const perWorld = this.screen.worldZoom / this.screen.uiZoom;
+    this.lay(
+      this.paper,
+      this.rows,
+      prompt.items,
+      at === 'bottom' ? at : { x: at.x * perWorld, y: at.y * perWorld },
+    );
+  }
+
+  /** Writes keys and what they do on a paper, and gives its place; `keys` is how strong the keys show. */
+  private lay(
+    g: Phaser.GameObjects.Graphics,
+    rows: Row[],
+    items: readonly PromptItem[],
+    at: PromptAnchor,
+    keys = 1,
+  ): UiRect {
+    g.clear();
+    rows.forEach(({ key, label }, i) => {
       key.setVisible(i < items.length);
       label.setVisible(i < items.length);
     });
-    if (prompt === null) return;
     const { cap, label, colors, radius, tail } = KEY_PROMPT;
     const written = items.map((item) => ({
       key: controlNameOf(this, this.texts, item.action),
       label: this.texts.t(item.label),
     }));
-    const { at } = prompt;
-    const perWorld = this.screen.worldZoom / this.screen.uiZoom;
     const layout = keyPrompt(
       this.screen.ui,
       written.map((item) => ({
         key: measureText(item.key, metricsOf(cap.font), cap.size),
         label: measureText(item.label, metricsOf(label.font), label.size),
       })),
-      at === 'bottom' ? at : { x: at.x * perWorld, y: at.y * perWorld },
+      at,
     );
     const { x, y, width, height } = layout.panel;
     // The paper and its tail twice: the sand edge, then the paper inside it.
@@ -177,10 +272,11 @@ export class PromptScene extends Phaser.Scene {
     layout.items.forEach((box, i) => {
       const item = written[i];
       if (item === undefined) return;
-      const row = (this.rows[i] ??= this.addRow());
-      g.fillStyle(colors.pill, 1);
+      const row = (rows[i] ??= this.addRow());
+      g.fillStyle(colors.pill, keys);
       pebble(g, box.cap, cap.radius);
       showText(row.key, item.key);
+      row.key.setAlpha(keys);
       row.key.setPosition(
         Math.round(box.cap.x + (box.cap.width - row.key.width) / 2),
         centred(box.cap.y, box.cap.height, row.key),
@@ -188,6 +284,7 @@ export class PromptScene extends Phaser.Scene {
       showText(row.label, item.label);
       row.label.setPosition(box.labelX, centred(layout.panel.y, layout.panel.height, row.label));
     });
+    return layout.panel;
   }
 
   private drawNote(objective: Objective | null): void {
@@ -213,7 +310,7 @@ export class PromptScene extends Phaser.Scene {
     });
   }
 
-  private addRow(): { key: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text } {
+  private addRow(): Row {
     const { cap, label, colors } = KEY_PROMPT;
     const { uiZoom } = this.screen;
     return {

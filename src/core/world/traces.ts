@@ -48,18 +48,21 @@ export function inkReach(ms: number): number {
   return (1 - (1 - t) ** 2) * REVEAL.reach * TILE;
 }
 
+/** Whether the ink gets as far as `distance` px from the caster. */
+export const reachedByInk = (distance: number): boolean => distance <= REVEAL.reach * TILE;
+
 /** 0 to 1: how much a print at `distance` px from the caster shows, `ms` after the cast. */
 export function printShown(ms: number, distance: number): number {
-  if (distance > REVEAL.reach * TILE || inkReach(ms) < distance) return 0;
+  if (!reachedByInk(distance) || inkReach(ms) < distance) return 0;
   const end = REVEAL.runMs + REVEAL.holdMs;
   const fade = Math.max(0, Math.min(1, 1 - (ms - end) / REVEAL.fadeMs));
   // The furthest ones are fainter: the ink thins out.
   return fade * (1 - 0.4 * (distance / (REVEAL.reach * TILE)));
 }
 
-/** The spell is over: nothing shows any more. */
-export const revealOver = (ms: number): boolean =>
-  ms >= REVEAL.runMs + REVEAL.holdMs + REVEAL.fadeMs;
+/** 0 to 1: how near the spell is to being ready again; at 1, nothing shows any more. */
+export const revealReady = (ms: number): number =>
+  Math.min(1, ms / (REVEAL.runMs + REVEAL.holdMs + REVEAL.fadeMs));
 
 /** Where a pixel of the foot's drawing goes once turned, from the middle of the print. */
 export function turned(x: number, y: number, size: Point, turn: Print['turn']): Point {

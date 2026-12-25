@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_PROMPT, READABILITY } from '../../../data/ui/washi';
+import { KEY_PROMPT, OBJECTIVE_NOTE, READABILITY } from '../../../data/ui/washi';
+import en from '../../../data/i18n/en.json';
+import fr from '../../../data/i18n/fr.json';
+import { metricsOf } from '../text/fontMetrics';
+import { measureText } from '../text/textLayout';
 import { keyPrompt } from './keyPrompt';
+import { objectiveNote } from './objectiveNote';
 
 const ui = { width: 480, height: 270 };
 const talk = [{ key: 25.2, label: 30 }];
@@ -44,6 +49,24 @@ describe('keyPrompt', () => {
       expect(tailX).toBeLessThan(panel.x + panel.width - KEY_PROMPT.radius);
     }
     expect(keyPrompt(ui, talk, 'bottom').tailX).toBeNull();
+  });
+
+  it('keeps the spell of the corner clear of the longest objective, at the largest texts (#335)', () => {
+    const small = { width: 320, height: 180 };
+    const { cap, label, margin } = KEY_PROMPT;
+    for (const texts of [fr, en])
+      for (const word of [texts.prompt.spell, texts.prompt.nothing]) {
+        const widths = {
+          key: measureText(texts.key.KeyR, metricsOf(cap.font), cap.size),
+          label: measureText(word, metricsOf(label.font), label.size),
+        };
+        const { panel, tailX } = keyPrompt(small, [widths], 'corner');
+        expect(tailX).toBeNull();
+        expect(panel.y).toBe(margin);
+        expect(panel.x + panel.width).toBe(small.width - margin);
+        const note = objectiveNote([OBJECTIVE_NOTE.maxWidth]).panel;
+        expect(panel.x, word).toBeGreaterThan(note.x + note.width);
+      }
   });
 
   it('meets the readability rules', () => {

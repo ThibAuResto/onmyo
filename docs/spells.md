@@ -47,7 +47,7 @@ Deux sorts, enseignés ensemble par la professeure Kiku au jardin clos ([`year-2
 
 | Sort (FR / EN) | Famille | Incantation | Sens | Effet |
 |---|---|---|---|---|
-| Révéler / Reveal | exploration | *Arawa* | 露わ, à découvert | Montre un court moment les traces et l'encre cachées autour du joueur, à 7 cases. Touche R sur la carte |
+| Révéler / Reveal | exploration | *Arawa* | 露わ, à découvert | Montre un court moment les traces et l'encre cachées autour du joueur, à 7 cases. Touche R sur la carte, prêt à nouveau au bout de 7 s environ |
 | Soin / Heal | soutien | *Itawari* | 労り, prendre soin | Rend des PV à la créature qui combat. Geste : maintenir puis relâcher, comme Apprivoiser. Rend 35 % des PV, une fois et demie plus sur un geste réussi, une fois par combat, duels compris. Coûte le tour. À pleine vie ou déjà lancé, le tour n'est pas perdu |
 
 - **Itawari remplace Iyashi**, que Pokémon JP emploie dans des noms composés.
