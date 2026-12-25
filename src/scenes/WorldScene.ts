@@ -898,6 +898,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** The mist as the step has it: another one, or none any more. */
   private layMist(): void {
+    // It is a shader: without WebGL the story goes on in clear air.
+    if (this.game.renderer.type !== Phaser.WEBGL) return;
     const def = mistIn(this.entry.zone, progressOf(this));
     if (def === (this.mist?.def ?? null)) return;
     this.mist?.destroy();

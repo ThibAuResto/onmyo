@@ -156,8 +156,6 @@ const DECOR: readonly DecorDef[] = [
   },
 ];
 
-const HAYUTE_OF_MIO = { npc: 'mioHayute', sheet: 'hayute', after: 'y2MioBind' } as const;
-
 const CAST: readonly CastDef[] = [
   {
     zone: 'port',
@@ -188,8 +186,10 @@ const CAST: readonly CastDef[] = [
     dialogue: 'y3Mio',
   },
   {
-    ...HAYUTE_OF_MIO,
     zone: 'outdoor',
+    npc: 'mioHayute',
+    sheet: 'hayute',
+    after: 'y2MioBind',
     point: 'feast-hayute',
     steps: ALL,
     facing: 'down',
