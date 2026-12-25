@@ -7,23 +7,26 @@ import { dropsAt, splashesAt } from '../core/world/rainfall';
 import { flakesAt } from '../core/world/snowfall';
 
 type Weather = 'snow' | 'rain';
-type Draw = (g: Phaser.GameObjects.Graphics, ms: number, view: Phaser.Geom.Rectangle) => void;
+interface Fall {
+  readonly endMs: number;
+  /** `left` goes from 1 to 0 as it stops. */
+  draw(g: Phaser.GameObjects.Graphics, left: number, ms: number, view: Phaser.Geom.Rectangle): void;
+}
 
 const SNOW = hexNumber(P.snow[3]);
 const DROP = hexNumber(P.water[2]);
 
-/** What falls, `left` from 1 to 0 as it stops. */
-const FALLS: Readonly<Record<Weather, { readonly endMs: number; draw(left: number): Draw }>> = {
+const FALLS: Readonly<Record<Weather, Fall>> = {
   snow: {
     endMs: SNOWFLAKES.endMs,
-    draw: (left) => (g, ms, view) => {
+    draw: (g, left, ms, view) => {
       g.fillStyle(SNOW, SNOWFLAKES.alpha * left);
       for (const { x, y, size } of flakesAt(SNOWFLAKES, ms, view)) g.fillRect(x, y, size, size);
     },
   },
   rain: {
     endMs: RAIN.endMs,
-    draw: (left) => (g, ms, view) => {
+    draw: (g, left, ms, view) => {
       g.fillStyle(DROP, RAIN.alpha * left);
       for (const { x, y, length } of dropsAt(RAIN, ms, view)) {
         // Whole pixels, one step aside half way: a slanted line of pixel art.
@@ -60,6 +63,6 @@ export class WeatherSky {
     this.graphics.clear();
     if (this.left === 0) return;
     this.ms += delta;
-    draw(this.left)(this.graphics, this.ms, this.scene.cameras.main.worldView);
+    draw(this.graphics, this.left, this.ms, this.scene.cameras.main.worldView);
   }
 }
