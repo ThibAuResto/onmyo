@@ -1,0 +1,81 @@
+import type { GestureDef } from '../src/core/combat/model';
+import type { DialogueId } from './dialogues';
+import { ART_PALETTE as P } from './palette';
+import type { Tremor } from './tremors';
+
+/** What comes down on whoever walks: stones, or snow. */
+export type Falling = 'stones' | 'snow';
+
+/** One place of the road where the ground gives way. */
+export interface Fall {
+  readonly what: Falling;
+  readonly tremor: Tremor;
+  /** When the ring closes on the group, and how long it is awaited, in ms. */
+  readonly closesMs: number;
+}
+
+/**
+ * To walk under Kabai (docs/year-4.md, step 5): a ring closes on the group, and one
+ * press as it meets the circle stops what falls. Missed, everyone steps back,
+ * nobody is hurt, and it is there to try again.
+ */
+export const GUARD_WALK = {
+  /** How far off the press may be, in ms: wider after each miss, up to a point. */
+  toleranceMs: 170,
+  kinderMs: 60,
+  kindestMs: 350,
+  /** After the ring has closed, how long before it is too late, in ms. */
+  lateMs: 420,
+  /** Round the group: room on each side of it, in px, and how flat the circle lies. */
+  circle: { room: 26, least: 44, height: 40, beads: 34 },
+  /** How much wider than the circle the ring starts. */
+  opens: 2.3,
+  /** A miss: so many tiles back, walking backwards. */
+  back: { tiles: 3, ms: 1100 },
+  /** What falls: how many, from how high in px, over how long. */
+  pieces: { count: 26, from: 230, ms: 620, spreadMs: 520, slideMs: 420 },
+  tones: {
+    stones: [P.stone[0], P.stone[1], P.stone[2]],
+    snow: [P.snow[1], P.snow[2], P.snow[3]],
+  },
+  bead: P.gold[1],
+  /** The ring that comes in, to tell from the circle that waits. */
+  closing: P.vermilion[2],
+  held: P.gold[0],
+  ink: P.ink,
+  says: { back: 'y4StepBack' },
+} as const satisfies { says: Readonly<Record<string, DialogueId>>; [key: string]: unknown };
+
+export const FALLS = {
+  first: { what: 'stones', tremor: { shake: 0.003, ms: 2200 }, closesMs: 2100 },
+  second: { what: 'snow', tremor: { shake: 0.004, ms: 2000 }, closesMs: 1800 },
+  third: { what: 'stones', tremor: { shake: 0.006, ms: 2400 }, closesMs: 1500 },
+} as const satisfies Record<string, Fall>;
+
+/** The gesture of a fall, once missed so many times. */
+export function guardGesture(fall: Fall, misses: number): GestureDef {
+  const { toleranceMs, kinderMs, kindestMs, lateMs } = GUARD_WALK;
+  return {
+    kind: 'tap',
+    targetMs: fall.closesMs,
+    toleranceMs: Math.min(kindestMs, toleranceMs + misses * kinderMs),
+    durationMs: fall.closesMs + lateMs,
+  };
+}
+
+/** The echo of the first year, in the woods at night: who warns, or nobody (docs/year-4.md, step 5). */
+export const ECHO = {
+  tremor: { shake: 0.006, ms: 2600 },
+  /** Where the snow comes down, in tiles, and how much of it. */
+  slide: { x: 14, y: 17, width: 10, height: 4, clumps: 170, ms: 1100, edge: P.indigo[3] },
+  says: {
+    cry: 'y4EchoCry',
+    warned: 'y4EchoWarned',
+    stop: 'y4EchoStop',
+    under: 'y4EchoUnder',
+  },
+} as const satisfies {
+  tremor: Tremor;
+  says: Readonly<Record<string, DialogueId>>;
+  [key: string]: unknown;
+};

@@ -2172,6 +2172,100 @@
     },
     "y4KikuAfter": {
       "1": "One step forward. Not two: after that, you fall along with it."
+    },
+    "y4RenGather": {
+      "1": "Toki sent a bird. She never sends anything.",
+      "2": "\"There is a line down the cliff.\" That is all it says."
+    },
+    "y4SetOff": {
+      "1": "I'm coming too. You have two hands each, and they have pots."
+    },
+    "y4RenRoad": {
+      "1": "The road is holding. Walk in the middle, and listen under your feet."
+    },
+    "y4MioRoad": {
+      "1": "I'm counting people. There are three of us. Well, four with the paws."
+    },
+    "y4VillageIn": {
+      "1": "The cliff has split, from the top right down to the roofs. Small stones roll, stop, and roll again.",
+      "2": "In front of the houses, bundles. Nobody has picked them up yet."
+    },
+    "y4ElderLeaves": {
+      "1": "It has been here longer than we have. It is only polite to let it through.",
+      "2": "I locked my door. Don't laugh. One always locks one's door.",
+      "3": "I am right behind you. Slowly, but right behind you."
+    },
+    "y4FisherLeaves": {
+      "1": "The boats are up on the dune, tied down twice. They'll wait. They know how to.",
+      "2": "I'll take the old one by the arm. Tell them I'm the one who's afraid of falling."
+    },
+    "y4TokiHalf": {
+      "1": "I'm staying. Someone has to keep the fire.",
+      "2": "No. Hush, Ren. Hand me the pot.",
+      "3": "Half the embers for the road, the other half for the beach. It will burn without me. It has learned.",
+      "4": "You can move a fire. It's people who make a fuss."
+    },
+    "y4TokiLights": {
+      "1": "I'm staying. I don't even have a fire to keep any more, but I'm staying.",
+      "2": "No. Hush, Ren. Hand me the pot.",
+      "3": "I put it out in the spring. Look at my hands: they haven't forgotten. There. It's caught.",
+      "4": "You can move a fire. It's people who make a fuss."
+    },
+    "y4ElderWaits": {
+      "1": "I'm listening to the cliff. It goes on and on, just like me."
+    },
+    "y4FisherWaits": {
+      "1": "We leave when you leave."
+    },
+    "y4TokiWaits": {
+      "1": "Don't blow on it. It doesn't need anyone, it needs us to walk straight."
+    },
+    "y4VillageHeld": {
+      "1": "We haven't talked to everyone yet. I'm not leaving anyone behind."
+    },
+    "y4NoWayBack": {
+      "1": "We don't look back. A closed door deserves respect."
+    },
+    "y4RoadLoud": {
+      "1": "It's coming from above. Close together!"
+    },
+    "y4RoadSnow": {
+      "1": "The snow! It's sliding! Tables! There aren't any tables!"
+    },
+    "y4RoadCliff": {
+      "1": "That one, I've been hearing since yesterday. Stay in front."
+    },
+    "y4StepBack": {
+      "1": "Is everyone in one piece? Step back. Breathe. And we go again."
+    },
+    "y4RenColumn": {
+      "1": "I watch behind, you watch ahead. That way we have it all."
+    },
+    "y4MioColumn": {
+      "1": "I'm counting people. There are six of us. Still six. I'll count again."
+    },
+    "y4EchoNight": {
+      "1": "The forest creaks under its weight of snow. You walk in file, without a word. The embers light up Toki's hands."
+    },
+    "y4EchoCry": {
+      "1": "A cry, above the trees. Long, and low. Your shiki freezes. The whole file stops.",
+      "2": "You have heard that cry before. At the shrine, in the first year."
+    },
+    "y4EchoWarned": {
+      "1": "Ten more steps, and we were under it.",
+      "2": "It warned us. It didn't have to."
+    },
+    "y4EchoStop": {
+      "1": "Stop. Nobody move!"
+    },
+    "y4EchoUnder": {
+      "1": "The snow came down one step from that outstretched hand. Nothing gave warning.",
+      "2": "Then, under the ground, very far down, something knocks. Once. You know that voice. You are the one who put it there."
+    },
+    "y4Sheltered": {
+      "1": "One, two… six. And two pots. Come in, come in, there is soup.",
+      "2": "I didn't ask how long you're staying. Nobody has told me either.",
+      "3": "Toki. Put the fire wherever you like."
     }
   },
   "ceremony": {
@@ -2527,7 +2621,8 @@
     "light": "Light",
     "lightOut": "Put out",
     "lightHint": "Akari: make light",
-    "darkHint": "Put Akari out, to see"
+    "darkHint": "Put Akari out, to see",
+    "shield": "Kabai: stand in front of them"
   },
   "story": {
     "place": {
@@ -2581,7 +2676,8 @@
       "lastEvening": "The last evening, at the port",
       "atThePort": "At the port",
       "lowEyes": "You open your eyes. The ground is very close.",
-      "fieldsShut": "Before noon, the bamboo gate was back up, with twice the rope."
+      "fieldsShut": "Before noon, the bamboo gate was back up, with twice the rope.",
+      "futons": "Futons are laid out late into the night."
     }
   },
   "objective": {
@@ -2823,6 +2919,10 @@
       "1": "And who steps in front of you?",
       "2": "What if I'm too late?",
       "3": "Kabai!"
+    },
+    "y4SetOff": {
+      "1": "We bring them all back.",
+      "2": "Stay close to us."
     }
   }
 }

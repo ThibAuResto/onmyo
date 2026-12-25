@@ -57,6 +57,13 @@ export abstract class Walker {
     if (this.progress === null) this.dir = facing;
   }
 
+  /** Puts it on another tile, looking the same way, unless it walks. */
+  place({ x, y }: TilePoint): void {
+    if (this.progress !== null) return;
+    this.tileX = x;
+    this.tileY = y;
+  }
+
   /** The tile it stands on; changes only when a step ends. */
   get tile(): TilePoint {
     return { x: this.tileX, y: this.tileY };

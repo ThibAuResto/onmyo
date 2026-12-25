@@ -178,3 +178,18 @@ describe('Follower', () => {
     expect(f.facing).toBe('left');
   });
 });
+
+describe('place (#391)', () => {
+  it('steps back with its leader, and follows on from there', () => {
+    const follower = new Follower({ tileX: 5, tileY: 1, facing: 'left' });
+    follower.place({ x: 8, y: 1 });
+    expect(follower.tile).toEqual({ x: 8, y: 1 });
+    expect(follower.facing).toBe('left');
+    follower.follow({ x: 7, y: 1 });
+    follower.update(0.5);
+    // Never in the middle of a step.
+    follower.place({ x: 0, y: 0 });
+    follower.update(0.5);
+    expect(follower.tile).toEqual({ x: 7, y: 1 });
+  });
+});

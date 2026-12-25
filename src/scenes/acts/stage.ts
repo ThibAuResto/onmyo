@@ -1,13 +1,15 @@
 import type Phaser from 'phaser';
 import type { SheetKey } from '../../../data/characters';
 import type { DialogueId } from '../../../data/dialogues';
-import type { CaptureMethod } from '../../core/combat/model';
+import type { GestureResult } from '../../core/combat/GestureRun';
+import type { CaptureMethod, GestureDef } from '../../core/combat/model';
 import type { SpellLook } from '../../core/combat/spellEffect';
 import type { Follower } from '../../core/movement/Follower';
 import type { Direction, TilePoint } from '../../core/movement/Walker';
 import type { Npc } from '../../core/world/zone';
 import type { Progress } from '../../progress/installProgress';
 import type { DialogueStart } from '../DialogueScene';
+import type { Embers } from '../Embers';
 import type { Actor } from '../ShrineCeremony';
 
 /** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
@@ -18,6 +20,8 @@ export interface Companion {
   readonly npc: ZoneNpc;
   readonly sprite: Phaser.GameObjects.Sprite;
   readonly follower: Follower;
+  /** The fire they carry, or null. */
+  readonly embers: Embers | null;
 }
 
 /** A creature of the walled garden: its sprite, and the tile it is on or going to. */
@@ -48,6 +52,14 @@ export interface ActStage {
   standing(name: string): Standing | null;
   /** The wild creatures of the zone, from now on the act's to move. */
   takeWilds(): readonly Actor[];
+  /** The player, their shiki, and everyone who walks behind them. */
+  everyone(): readonly Phaser.GameObjects.Sprite[];
+  /** The player's gesture, on the map: `label` names it by its key, `draw` paints it each frame, `ms` after it began. */
+  gesture(def: GestureDef, label: string, draw: (ms: number) => void): Promise<GestureResult>;
+  /** Everyone steps back from where the player looks, up to so many tiles, without turning round. */
+  fallBack(tiles: number, ms: number): Promise<void>;
+  /** The scene is not over: it waits there, to be played again. */
+  notYet(): void;
   /** Fades out where it stands, and leaves the map. */
   gone(sprite: Phaser.GameObjects.Sprite): Promise<void>;
   /** Lit by the hour, like the map. */

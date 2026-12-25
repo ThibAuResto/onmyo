@@ -2172,6 +2172,100 @@
     },
     "y4KikuAfter": {
       "1": "Un pas en avant. Pas deux : après, on tombe avec."
+    },
+    "y4RenGather": {
+      "1": "Toki a envoyé un oiseau. Elle n'envoie jamais rien.",
+      "2": "« La falaise a un trait. » C'est tout ce qu'il y a d'écrit."
+    },
+    "y4SetOff": {
+      "1": "Moi aussi, je viens. Vous avez deux mains chacun, et ils ont des casseroles."
+    },
+    "y4RenRoad": {
+      "1": "La route tient. Marche au milieu, et écoute sous tes pieds."
+    },
+    "y4MioRoad": {
+      "1": "Je compte les gens. On est trois. Enfin, quatre avec les pattes."
+    },
+    "y4VillageIn": {
+      "1": "La falaise est fendue, du haut jusqu'aux toits. De petites pierres roulent, s'arrêtent, repartent.",
+      "2": "Devant les maisons, des paquets. Personne ne les a encore pris."
+    },
+    "y4ElderLeaves": {
+      "1": "Elle est là depuis plus longtemps que nous. C'est poli de la laisser passer.",
+      "2": "J'ai fermé ma porte à clé. Ne riez pas. On ferme toujours sa porte.",
+      "3": "Je vous suis. Lentement, mais je vous suis."
+    },
+    "y4FisherLeaves": {
+      "1": "Les barques sont montées sur la dune, attachées deux fois. Elles attendront. Elles, elles savent faire.",
+      "2": "Je prends le vieux par le bras. Dites-lui que c'est moi qui ai peur de tomber."
+    },
+    "y4TokiHalf": {
+      "1": "Je reste. Quelqu'un doit tenir le feu.",
+      "2": "Non. Tais-toi, Ren. Passe-moi la marmite.",
+      "3": "La moitié des braises pour la route, l'autre moitié pour la plage. Il brûlera sans moi. Il a appris.",
+      "4": "Un feu, ça se déménage. C'est les gens qui font des histoires."
+    },
+    "y4TokiLights": {
+      "1": "Je reste. Je n'ai même plus de feu à garder, mais je reste.",
+      "2": "Non. Tais-toi, Ren. Passe-moi la marmite.",
+      "3": "Je l'avais éteint au printemps. Regarde mes mains : elles n'ont pas oublié. Là. Il a pris.",
+      "4": "Un feu, ça se déménage. C'est les gens qui font des histoires."
+    },
+    "y4ElderWaits": {
+      "1": "J'écoute la falaise. Elle radote, elle aussi."
+    },
+    "y4FisherWaits": {
+      "1": "On part quand vous partez."
+    },
+    "y4TokiWaits": {
+      "1": "Ne souffle pas dessus. Il n'a besoin de personne, il a besoin qu'on marche droit."
+    },
+    "y4VillageHeld": {
+      "1": "On n'en a pas encore parlé à tout le monde. Je ne laisse personne."
+    },
+    "y4NoWayBack": {
+      "1": "On ne se retourne pas. Une porte fermée, ça se respecte."
+    },
+    "y4RoadLoud": {
+      "1": "Ça vient d'en haut. Serrez-vous !"
+    },
+    "y4RoadSnow": {
+      "1": "La neige ! Elle glisse ! Tables ! Il n'y a pas de tables !"
+    },
+    "y4RoadCliff": {
+      "1": "Celle-là, je l'entends depuis hier. Reste devant."
+    },
+    "y4StepBack": {
+      "1": "Tout le monde est entier ? On recule. On respire. Et on y retourne."
+    },
+    "y4RenColumn": {
+      "1": "Je regarde derrière, tu regardes devant. Comme ça, on a tout."
+    },
+    "y4MioColumn": {
+      "1": "Je compte les gens. On est six. Toujours six. Je recompte."
+    },
+    "y4EchoNight": {
+      "1": "La forêt craque sous son poids de neige. On marche à la file, sans parler. Les braises éclairent les mains de Toki."
+    },
+    "y4EchoCry": {
+      "1": "Un cri, au-dessus des arbres. Long, et bas. Ton shiki se fige. Toute la file s'arrête.",
+      "2": "Ce cri, tu l'as déjà entendu. Au sanctuaire, la première année."
+    },
+    "y4EchoWarned": {
+      "1": "Dix pas de plus, et on était dessous.",
+      "2": "Il nous a prévenus. Il n'était pas obligé."
+    },
+    "y4EchoStop": {
+      "1": "Stop. Personne ne bouge !"
+    },
+    "y4EchoUnder": {
+      "1": "La neige est tombée à un pas de sa main tendue. Rien n'a prévenu.",
+      "2": "Puis, sous la terre, très loin, quelque chose cogne. Une fois. Tu connais cette voix. C'est vous qui l'avez mise là."
+    },
+    "y4Sheltered": {
+      "1": "Un, deux… six. Et deux marmites. Entrez, entrez, il y a de la soupe.",
+      "2": "Je n'ai pas demandé combien de temps vous restez. Moi non plus, on ne me l'a pas dit.",
+      "3": "Toki. Le feu, mettez-le où vous voulez."
     }
   },
   "ceremony": {
@@ -2527,7 +2621,8 @@
     "light": "Lumière",
     "lightOut": "Éteindre",
     "lightHint": "Akari : allumer la lumière",
-    "darkHint": "Éteindre Akari, pour voir"
+    "darkHint": "Éteindre Akari, pour voir",
+    "shield": "Kabai : tenir devant eux"
   },
   "story": {
     "place": {
@@ -2581,7 +2676,8 @@
       "lastEvening": "Le dernier soir, au port",
       "atThePort": "Au port",
       "lowEyes": "Tu ouvres les yeux. Le sol est tout près.",
-      "fieldsShut": "Avant midi, on a remis la barrière de bambou, et doublé les cordes."
+      "fieldsShut": "Avant midi, on a remis la barrière de bambou, et doublé les cordes.",
+      "futons": "On étale des futons jusque tard."
     }
   },
   "objective": {
@@ -2823,6 +2919,10 @@
       "1": "Et qui se met devant toi ?",
       "2": "Et si j'arrive trop tard ?",
       "3": "Kabai !"
+    },
+    "y4SetOff": {
+      "1": "On les ramène tous.",
+      "2": "Reste près de nous."
     }
   }
 }

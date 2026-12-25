@@ -18,7 +18,15 @@ import { isPlainDay, lightAt, type DayClock, under } from '../core/lighting/dayC
 import type { Lantern, LanternLook } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
-import { frameTiles, tilesApart, type Direction, type TilePoint } from '../core/movement/Walker';
+import {
+  frameTiles,
+  STEP,
+  tilesApart,
+  type Direction,
+  type TilePoint,
+  type Walker as TileWalker,
+} from '../core/movement/Walker';
+import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
 import { chooseOpening, type Hold } from '../core/world/opening';
 import { pickHideout } from '../core/world/wildState';
 import {
@@ -59,6 +67,7 @@ import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { DREAM, DREAM_LIGHT } from '../../data/dream';
 import { LEAD } from '../../data/lead';
 import { DreamMoon } from './DreamMoon';
+import { Embers } from './Embers';
 import { LIGHT } from '../../data/light';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
@@ -222,6 +231,19 @@ export class WorldScene extends Phaser.Scene {
   private actActors = new Map<string, Actor>();
   /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
   private companion: Companion | null = null;
+  /** The clock of the key events, as this frame began. */
+  private now = 0;
+  /** The gesture an act waits for (data/guardWalk.ts). */
+  private gesture: {
+    readonly run: GestureRun;
+    readonly label: string;
+    readonly draw: (ms: number) => void;
+    readonly done: (result: GestureResult) => void;
+  } | null = null;
+  /** How far everyone still is from their tile as they step back, in tiles. */
+  private lag: TilePoint | null = null;
+  /** False once an act says its scene waits to be played again. */
+  private sceneOver = true;
   /** An act has it lie down: it follows nobody until the next zone. */
   private shikiRests = false;
   /** Over their head as they lose sight of the player. */
@@ -363,6 +385,8 @@ export class WorldScene extends Phaser.Scene {
     this.npcSprites = new Map();
     this.idlers = new Map();
     this.wilds = [];
+    this.gesture = null;
+    this.lag = null;
     this.wildSprites = new Map();
     this.shining.clear();
     this.residents = [];
@@ -648,7 +672,9 @@ export class WorldScene extends Phaser.Scene {
     else begin();
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number, delta: number): void {
+    this.now = time;
+    this.playGesture();
     this.pace = this.hold === 'free' && this.actions.isDown('run') ? 'run' : 'walk';
     const tiles = frameTiles(delta, SPEED[this.pace]);
     // Player first: its new step feeds the shiki's trail this same frame.
@@ -685,8 +711,10 @@ export class WorldScene extends Phaser.Scene {
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
     if (this.shikiSheet !== null && !this.shikiRests)
       this.show(this.shiki, this.shikiSheet, this.follower);
-    for (const { npc, sprite, follower } of this.group())
+    for (const { npc, sprite, follower, embers } of this.group()) {
       this.show(sprite, npc.sheet, follower, led ? 'walk' : this.pace);
+      embers?.update(time, follower.facing);
+    }
     this.show(this.player, this.playerSheet, this.mover);
     this.breathe();
     this.shedLight(delta);
@@ -1068,6 +1096,8 @@ export class WorldScene extends Phaser.Scene {
   private promptNow(): Prompt | null {
     if (this.scene.get<DialogueScene>(DIALOGUE_SCENE).skippable)
       return { items: [{ action: 'cancel', label: 'prompt.skip' }], at: 'corner' };
+    if (this.gesture !== null)
+      return { items: [{ action: 'confirm', label: this.gesture.label }], at: 'bottom' };
     if (this.hold !== 'free' || this.mover.moving) return null;
     // Someone in front would hide the one key the player has yet to learn.
     if (this.step !== null && REVEAL_HINTS.has(this.step) && this.mayReveal())
@@ -1253,18 +1283,20 @@ export class WorldScene extends Phaser.Scene {
   /** Whoever walks with the player this step falls in behind the shiki, from where they stood if they were there. */
   private joinCompanion(facing: Direction): void {
     const def = companionOf(progressOf(this));
+    // Whoever walked behind already, elsewhere in the file: they go on from where they are.
+    const were = new Map(this.group().map(({ npc, follower }) => [npc.name, follower.tile]));
     if (this.companion?.npc.name !== def?.npc) {
       this.companion?.sprite.destroy();
       this.companion =
         def === null
           ? null
-          : this.follow(def, facing, (from) => this.train[0]?.follower.follow(from));
+          : this.follow(def, facing, were, (from) => this.train[0]?.follower.follow(from));
     }
     const defs = filedBehind(progressOf(this));
     if (defs.map((d) => d.npc).join() === this.train.map(({ npc }) => npc.name).join()) return;
     for (const { sprite } of this.train) sprite.destroy();
     this.train = defs.map((d, i) =>
-      this.follow(d, facing, (from) => this.train[i + 1]?.follower.follow(from)),
+      this.follow(d, facing, were, (from) => this.train[i + 1]?.follower.follow(from)),
     );
   }
 
@@ -1297,11 +1329,12 @@ export class WorldScene extends Phaser.Scene {
   private follow(
     def: CompanionDef,
     facing: Direction,
+    were: ReadonlyMap<string, TilePoint>,
     onStepStart: (from: TilePoint) => void,
   ): Companion {
     const found = this.npcs.find((npc) => npc.name === def.npc);
     if (found !== undefined) this.removeNpc(def.npc);
-    const tile = found?.tile ?? { ...this.follower.tile };
+    const tile = found?.tile ?? were.get(def.npc) ?? { ...this.follower.tile };
     const sprite = this.addCharacter(def.sheet, 0, 0);
     this.light(sprite);
     const npc: ZoneNpc = {
@@ -1319,7 +1352,8 @@ export class WorldScene extends Phaser.Scene {
       onStepStart,
     });
     this.show(sprite, npc.sheet, follower);
-    return { npc, sprite, follower };
+    const embers = def.carries === 'embers' ? new Embers(this, sprite) : null;
+    return { npc, sprite, follower, embers };
   }
 
   /** Opens the NPC's dialogue; they turn to face the player. */
@@ -1770,7 +1804,9 @@ export class WorldScene extends Phaser.Scene {
       if (scene.before !== undefined) await this.act(scene.before);
       await this.converse(scene);
       if (scene.bolts !== undefined) await this.walkIn(scene.bolts);
+      this.sceneOver = true;
       if (scene.act !== undefined) await this.act(scene.act);
+      if (!this.sceneOver) return;
       // A scene that ends on black keeps its beat there.
       const { endsYear } = scene;
       if (scene.skip === undefined && endsYear === undefined) this.live(scene.beat);
@@ -1786,6 +1822,51 @@ export class WorldScene extends Phaser.Scene {
   /** A set piece of the story (src/scenes/acts/), until it is over. */
   private act(id: ActId): Promise<void> {
     return ACTS[id](this.actStage());
+  }
+
+  /** One frame of the gesture an act asked for. */
+  private playGesture(): void {
+    const { gesture } = this;
+    if (gesture === null) return;
+    const { run, draw, done } = gesture;
+    const result = run.update(this.now, this.actions.edges('confirm'));
+    draw(run.elapsedMs);
+    if (result === null) return;
+    this.gesture = null;
+    done(result);
+  }
+
+  /** Everyone steps back from where the player looks, still facing it: as far as the player's way is clear. */
+  private async fallBack(tiles: number, ms: number): Promise<void> {
+    const step = STEP[opposite(this.mover.facing)];
+    const { tile } = this.mover;
+    let far = 0;
+    while (far < tiles && !this.isBlocked(tile.x + step.x * (far + 1), tile.y + step.y * (far + 1)))
+      far++;
+    if (far === 0) return;
+    for (const walker of this.walkers()) {
+      const { x, y } = walker.tile;
+      walker.place({ x: x + step.x * far, y: y + step.y * far });
+    }
+    // Already there for the logic; on screen, they walk it.
+    await new Promise<void>((resolve) => {
+      this.tweens.addCounter({
+        from: far,
+        to: 0,
+        duration: (ms * far) / tiles,
+        onUpdate: (counter) => {
+          const left = counter.getValue() ?? 0;
+          this.lag = { x: -step.x * left, y: -step.y * left };
+        },
+        onComplete: () => resolve(),
+      });
+    });
+    this.lag = null;
+  }
+
+  /** The player, their shiki, and everyone behind. */
+  private walkers(): readonly TileWalker[] {
+    return [this.mover, this.follower, ...this.group().map(({ follower }) => follower)];
   }
 
   private actStage(): ActStage {
@@ -1805,6 +1886,16 @@ export class WorldScene extends Phaser.Scene {
           this.idlers.delete(sprite);
           return [{ sprite, sheet: SPECIES[species].sheet }];
         }),
+      everyone: () => [this.player, this.shiki, ...this.group().map(({ sprite }) => sprite)],
+      gesture: (def, label, draw) =>
+        new Promise((done) => {
+          const run = new GestureRun(def, { startMs: this.now });
+          this.gesture = { run, label, draw, done };
+        }),
+      fallBack: (tiles, ms) => this.fallBack(tiles, ms),
+      notYet: () => {
+        this.sceneOver = false;
+      },
       gone: (sprite) => this.gone(sprite),
       light: (object) => this.light(object),
       castAt: (look, caster, target) => this.castAt(look, caster, target),
@@ -2398,7 +2489,9 @@ export class WorldScene extends Phaser.Scene {
     walker: Walker,
     pace = this.pace,
   ): void {
-    const { x, y } = walker.position;
+    const { lag } = this;
+    const x = walker.position.x + (lag?.x ?? 0);
+    const y = walker.position.y + (lag?.y ?? 0);
     // Exact position for the logic, whole pixels of the art on screen: device-pixel
     // rounding alone would slide sprites by fractions of an art pixel.
     sprite.setPosition(snapToArt(x * TILE + TILE / 2), snapToArt(y * TILE + TILE / 2));
@@ -2406,7 +2499,7 @@ export class WorldScene extends Phaser.Scene {
     sprite.setDepth(sprite.y);
     stand(sprite, sheet);
 
-    if (walker.moving) {
+    if (walker.moving || lag !== null) {
       const key = walkKey(sheet, walker.facing, pace);
       const { anims } = sprite;
       if (anims.isPlaying && anims.getName() !== key) {
