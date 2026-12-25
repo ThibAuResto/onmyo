@@ -523,7 +523,8 @@ describe('the shrine, where the ceremony takes place', () => {
     expect(rows).toEqual([...rows].sort((a, b) => b - a));
   });
 
-  it('has the priest, a guardian for every house, and whoever an act clears', () => {
+  it('has the director, the priest, a guardian for every house, and whoever an act clears', () => {
+    expect(npcNames).toContain(CEREMONY.director.npc);
     expect(npcNames).toContain(CEREMONY.priest.npc);
     for (const house of HOUSE_IDS) expect(npcNames).toContain(CEREMONY.guardians[house].npc);
     for (const act of CEREMONY.acts) {

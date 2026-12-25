@@ -12,6 +12,13 @@ export const DIALOGUES = {
     speaker: 'npc.sensei.name',
     lines: ['dialogue.sensei.1', 'dialogue.sensei.2', 'dialogue.sensei.3'],
   },
+  /** The speech to the new students, before the ceremony (#336): the school, the creatures, the years. */
+  directorSpeech: {
+    speaker: 'npc.director.name',
+    lines: lines('directorSpeech', 12),
+    skippable: true,
+  },
+  director: { speaker: 'npc.director.name', lines: lines('director', 1) },
   priestWelcome: { speaker: 'npc.priest.name', lines: lines('priestWelcome', 2) },
   priest: { speaker: 'npc.priest.name', lines: lines('priest', 1) },
   /** The rest of the year, once the ceremony is over (#191). */

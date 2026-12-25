@@ -3,6 +3,9 @@
     "sensei": {
       "name": "Sensei Hoshi"
     },
+    "director": {
+      "name": "Headmaster"
+    },
     "priest": {
       "name": "Shrine priest"
     },
@@ -52,9 +55,26 @@
       "2": "Your shiki already follows you everywhere. A good sign: it trusts you.",
       "3": "Take care of it, and it will take care of you. Off you go!"
     },
+    "directorSpeech": {
+      "1": "Welcome to the academy. I run this school, and tonight, it becomes yours.",
+      "2": "This island is full of creatures. Here, you learn to live with them, and to understand them.",
+      "3": "There are two ways to make an ally of one.",
+      "4": "To tame it: earn its trust, with patience.",
+      "5": "To bind it: hold it with a seal.",
+      "6": "Your teachers will show you both. Which one to choose, nobody will decide for you.",
+      "7": "Your studies last seven years. Each year has its classes, its mysteries and its exam.",
+      "8": "Pass it, and the next year opens.",
+      "9": "Only one rule: under the school, there is a sealed door. It stays sealed.",
+      "10": "At the end of this path, three guardians await you. You will join the house of one of them.",
+      "11": "And it will entrust you with a shiki, the companion of all your years.",
+      "12": "Go on. The night is fine, and the island is watching."
+    },
+    "director": {
+      "1": "Go on, the guardians await you at the end of the path."
+    },
     "priestWelcome": {
-      "1": "Welcome to the school shrine, young ones. The moon is rising: it is time.",
-      "2": "This path leads to the three guardians. Follow it to the end."
+      "1": "The moon is rising, young ones: it is time.",
+      "2": "Follow this path to the end."
     },
     "priest": {
       "1": "The path leads to the guardians. Go on."
@@ -1590,7 +1610,8 @@
     "reveal": "Arawa: reveal tracks",
     "spell": "Reveal",
     "nothing": "Nothing",
-    "dawn": "Wait for dawn"
+    "dawn": "Wait for dawn",
+    "skip": "Skip"
   },
   "story": {
     "place": {

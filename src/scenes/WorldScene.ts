@@ -1003,6 +1003,8 @@ export class WorldScene extends Phaser.Scene {
    * front of the player; else, until they first walk, how to walk and the menu.
    */
   private promptNow(): Prompt | null {
+    if (this.scene.get<DialogueScene>(DIALOGUE_SCENE).skippable)
+      return { items: [{ action: 'cancel', label: 'prompt.skip' }], at: 'corner' };
     if (this.hold !== 'free' || this.mover.moving) return null;
     // Someone in front would hide the one key the player has yet to learn.
     if (this.step !== null && REVEAL_HINTS.has(this.step) && this.mayReveal())

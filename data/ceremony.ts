@@ -66,6 +66,8 @@ export const CEREMONY = {
   ],
   /** The area where the player draws the paper, at the end of the path. */
   omikuji: 'omikuji',
+  /** Speaks first (#336). */
+  director: { npc: 'director', speech: 'directorSpeech' },
   priest: { npc: 'priest', welcome: 'priestWelcome', advice: 'priestAdvice' },
   /** Each house's guardian NPC and its sheet, and what it says when the player comes to it. */
   guardians: {
@@ -112,7 +114,14 @@ export const CEREMONY = {
    * what those who stay say for the rest of the year.
    */
   afterwards: {
-    gone: ['spirit', 'student', 'guardian-ardemont', 'guardian-sagemer', 'guardian-sylvegarde'],
+    gone: [
+      'director',
+      'spirit',
+      'student',
+      'guardian-ardemont',
+      'guardian-sagemer',
+      'guardian-sylvegarde',
+    ],
     says: { priest: 'priestLater' },
   },
   /** How long a young takes to step out from behind its guardian, in ms. */
@@ -121,6 +130,7 @@ export const CEREMONY = {
   zone: ZoneKey;
   acts: readonly ActDef[];
   omikuji: string;
+  director: { npc: string; speech: DialogueId };
   priest: { npc: string; welcome: DialogueId; advice: DialogueId };
   guardians: Record<
     HouseId,

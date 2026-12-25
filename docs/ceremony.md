@@ -19,7 +19,8 @@ La nuit de l'arrivée, le joueur traverse le sanctuaire de l'école. Trois petit
 
 ## Déroulé
 
-1. **Accueil.** Le prêtre reçoit les nouveaux élèves au torii. Il dit que le chemin mène aux gardiens. Il ne dit **pas** que les actes comptent.
+1. **Le discours** (#336). Avant tout, le **directeur** parle aux nouveaux élèves, sur le chemin du sanctuaire, entre les deux premiers torii : l'île et ses créatures, les deux façons de s'en faire une alliée, les sept ans et leurs examens, la porte scellée sous l'école, les gardiens et le shiki. Il pose le jeu sans rien trahir du secret, et ne dit pas laquelle des deux façons est la bonne. Le discours se passe d'une touche (`cancel`), rappelée en haut à droite. Il n'est là que cette nuit.
+   **Accueil.** Puis le prêtre ouvre le chemin. Il dit que le chemin mène aux gardiens. Il ne dit **pas** que les actes comptent.
 2. **Trois actes** sur le chemin (ci-dessous). À chaque acte, 3 réponses. Chaque réponse donne 1 point à une confrérie. Le joueur ne voit aucun score.
 3. **L'omikuji.** Au bout du chemin, le joueur tire un papier. Ce n'est **pas du hasard** : le papier écrit le résultat des actes.
 4. **La phrase du prêtre**, la même pour tous, avant le choix : « Le papier conseille, le pas décide. »

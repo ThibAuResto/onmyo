@@ -47,7 +47,7 @@ const CHARS_PER_SECOND = 30;
  * The dialogue's ofuda band, drawn over the world (GAME_DESIGN.md §9.1): an
  * accent column with the moon, the speaker's portrait and name on paper above
  * it, the line typed out, and a breathing triangle once it is whole. `confirm` shows the
- * whole line, then the next one, then closes. Texts are looked up by key and
+ * whole line, then the next one, then closes; `cancel` closes a long speech at once. Texts are looked up by key and
  * wrapped again on every language switch and every resize, mid-line included.
  */
 export class DialogueScene extends Phaser.Scene {
@@ -139,6 +139,11 @@ export class DialogueScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
+    if (this.skippable && this.actions.justPressed('cancel')) {
+      playSfx(this, 'page');
+      this.end();
+      return;
+    }
     // One step per press, before confirm: a slow frame may hold several (#164).
     if (this.dialogue.choosing) {
       const before = this.dialogue.choice;
@@ -155,8 +160,7 @@ export class DialogueScene extends Phaser.Scene {
       playSfx(this, choosing ? 'confirm' : 'page');
       if (result === 'end') {
         this.chosen = choosing ? this.dialogue.choice : null;
-        this.events.emit(DIALOGUE_END, this.chosen);
-        this.scene.stop();
+        this.end();
         return;
       }
       if (result === 'next') this.layout();
@@ -172,6 +176,16 @@ export class DialogueScene extends Phaser.Scene {
       .setAlpha(now.alpha)
       .setY(now.sink);
     this.showChoices(this.dialogue.choosing);
+  }
+
+  /** `cancel` ends what is being said: the world says how. */
+  get skippable(): boolean {
+    return this.scene.isActive() && this.def.skippable === true;
+  }
+
+  private end(): void {
+    this.events.emit(DIALOGUE_END, this.chosen);
+    this.scene.stop();
   }
 
   private portraitDef(): PortraitDef | null {

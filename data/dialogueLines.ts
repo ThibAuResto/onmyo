@@ -8,6 +8,8 @@ export interface DialogueDef {
    * shown. The dialogue then ends on the one picked; without them, on the last line.
    */
   readonly choices?: readonly string[];
+  /** `cancel` ends it at once, and the screen says so: for a long speech, heard again after a reload. */
+  readonly skippable?: true;
 }
 
 /** The lines of a dialogue, under `dialogue.<id>.<n>` in the texts. */
