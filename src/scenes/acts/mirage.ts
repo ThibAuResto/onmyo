@@ -17,7 +17,7 @@ import { snapToArt } from '../screen';
 import { frameAt, SHEET_COLUMN } from '../sheets';
 import type { Act, ActStage } from './stage';
 
-const toneOf = (hex: string): number => Phaser.Display.Color.GetColor(...parseHex(hex));
+export const toneOf = (hex: string): number => Phaser.Display.Color.GetColor(...parseHex(hex));
 const SHAPE = toneOf(MIRAGE.shape);
 
 type Shape = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;

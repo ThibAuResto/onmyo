@@ -1,16 +1,12 @@
 import type Phaser from 'phaser';
 import { PAPERS } from '../../../data/papers';
 import { playSfx } from '../../audio/playSfx';
-import { parseHex } from '../../core/art/pixels';
+import { toneOf } from './mirage';
 import type { Act } from './stage';
 
 type Ink = Phaser.GameObjects.Graphics;
 
-const tone = (hex: string): number => {
-  const [r, g, b] = parseHex(hex);
-  return (r << 16) | (g << 8) | b;
-};
-const INK = tone(PAPERS.ink);
+const INK = toneOf(PAPERS.ink);
 
 /** Someone, in three strokes: a head, a robe, a hat for the oldest. */
 function someone(g: Ink, x: number, y: number, hat = false): void {
@@ -33,7 +29,7 @@ function hill(g: Ink, y: number, height: number, half: number): void {
 }
 
 /** A stone, washed in ink, with a shoulder on one side. */
-function stone(g: Ink, x: number, y: number, half: number, height: number): void {
+function stoneOf(g: Ink, x: number, y: number, half: number, height: number): void {
   for (let row = 0; row < height; row++) {
     const wide = Math.round(half * Math.sqrt(1 - (1 - (row + 1) / height) ** 2.4));
     // A dry brush: it leaves the paper bare here and there.
@@ -62,7 +58,7 @@ function roof(g: Ink, x: number, y: number, half: number, wall: number): void {
 /** What the player saw, sheet by sheet: the six in the woods, the bare hill, the door on the strand. */
 const DRAWINGS: readonly ((g: Ink) => void)[] = [
   (g) => {
-    stone(g, 48, 22, 26, 50);
+    stoneOf(g, 48, 22, 26, 50);
     [-66, -50, -34, -18, -2].forEach((x, i) => someone(g, x, 22 + (i % 2) * 3));
     g.fillRect(-60, 12, 84, 1);
     someone(g, 12, 19, true);
@@ -82,7 +78,7 @@ const DRAWINGS: readonly ((g: Ink) => void)[] = [
   (g) => {
     hill(g, 44, 14, 74);
     door(g, 30);
-    stone(g, 22, 32, 14, 28);
+    stoneOf(g, 22, 32, 14, 28);
     someone(g, -52, 38, true);
   },
 ];
@@ -103,8 +99,8 @@ export const firstStone: Act = async (stage) => {
     .setDepth(Number.MAX_SAFE_INTEGER);
   const sheets = at.map((place, i) => {
     const g = scene.add.graphics();
-    g.fillStyle(tone(PAPERS.edge)).fillRect(-width / 2, -height / 2 + 2, width, height);
-    g.fillStyle(tone(PAPERS.paper)).fillRect(-width / 2, -height / 2, width, height);
+    g.fillStyle(toneOf(PAPERS.edge)).fillRect(-width / 2, -height / 2 + 2, width, height);
+    g.fillStyle(toneOf(PAPERS.paper)).fillRect(-width / 2, -height / 2, width, height);
     g.fillStyle(INK);
     DRAWINGS[i]?.(g);
     return scene.add.container(place.x, place.y + slide.px, [g]).setAlpha(0);
