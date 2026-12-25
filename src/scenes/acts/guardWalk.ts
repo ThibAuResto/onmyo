@@ -139,9 +139,12 @@ async function under(stage: ActStage, fall: Fall): Promise<void> {
   const { scene } = stage;
   const { opens, bead, closing, held: light, back, says, tones } = GUARD_WALK;
   const misses = Number(scene.data.get(MISSES) ?? 0);
-  const circle = around(stage.everyone());
+  const everyone = stage.everyone();
+  const circle = around(everyone);
+  // Under them all, over the steps of a house behind them.
+  const depth = Math.min(...everyone.map((sprite) => sprite.depth)) - 1;
   tremble(scene, fall.tremor);
-  const drawn = scene.add.graphics().setDepth(0.6);
+  const drawn = scene.add.graphics().setDepth(depth);
   const result = await stage.gesture(guardGesture(fall, misses), 'prompt.shield', (ms) => {
     const near = Math.min(1, ms / fall.closesMs);
     drawn.clear();
@@ -168,6 +171,8 @@ async function under(stage: ActStage, fall: Fall): Promise<void> {
 export const roadFirst: Act = (stage) => under(stage, FALLS.first);
 export const roadSecond: Act = (stage) => under(stage, FALLS.second);
 export const roadThird: Act = (stage) => under(stage, FALLS.third);
+export const roofFirst: Act = (stage) => under(stage, FALLS.dormitory);
+export const roofLast: Act = (stage) => under(stage, FALLS.greatHall);
 
 /** The snow comes down across the way, and lies there. */
 function slides(stage: ActStage): Promise<void> {

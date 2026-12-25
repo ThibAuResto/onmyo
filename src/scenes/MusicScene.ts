@@ -6,7 +6,7 @@ import {
   type MusicTrack,
   type TrackId,
 } from '../../data/music/tracks';
-import { wantedMusic } from '../audio/music';
+import { musicLevel, wantedMusic } from '../audio/music';
 import {
   checkLoop,
   crossfadeGains,
@@ -110,7 +110,8 @@ export class MusicScene extends Phaser.Scene {
 
   /** A track's volume, as the player set it (#78). */
   private volumeOf(id: TrackId): number {
-    return TRACKS[id].volume * volumeGain(this.preferences.values.musicVolume);
+    const set = volumeGain(this.preferences.values.musicVolume);
+    return TRACKS[id].volume * set * musicLevel(this);
   }
 
   /** True once a track can play; asks for its file the first time. */

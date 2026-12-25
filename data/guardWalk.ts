@@ -50,6 +50,9 @@ export const FALLS = {
   first: { what: 'stones', tremor: { shake: 0.003, ms: 2200 }, closesMs: 2100 },
   second: { what: 'snow', tremor: { shake: 0.004, ms: 2000 }, closesMs: 1800 },
   third: { what: 'stones', tremor: { shake: 0.006, ms: 2400 }, closesMs: 1500 },
+  // The exam (step 11): off the roofs, with hardly a tremor.
+  dormitory: { what: 'snow', tremor: { shake: 0.0015, ms: 1600 }, closesMs: 1650 },
+  greatHall: { what: 'snow', tremor: { shake: 0.002, ms: 1500 }, closesMs: 1300 },
 } as const satisfies Record<string, Fall>;
 
 /** The gesture of a fall, once missed so many times. */

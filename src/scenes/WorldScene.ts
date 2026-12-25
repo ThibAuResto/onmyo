@@ -50,7 +50,7 @@ import {
   type TileArea,
 } from '../core/world/zone';
 import { trackIn, type TrackId } from '../../data/music/tracks';
-import { wantMusic } from '../audio/music';
+import { hushMusic, wantMusic } from '../audio/music';
 import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
@@ -71,7 +71,14 @@ import { DreamMoon } from './DreamMoon';
 import { Embers } from './Embers';
 import { LIGHT } from '../../data/light';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
-import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
+import {
+  EXAMS,
+  examOf,
+  examRequired,
+  notReadyDialogue,
+  type ExamDef,
+  type ExamId,
+} from '../../data/exams';
 import { examGaps } from '../core/story/exam';
 import { ledBy } from '../core/story/lead';
 import {
@@ -387,6 +394,7 @@ export class WorldScene extends Phaser.Scene {
     this.entry = { zone, spawn, viaDoor };
     this.hold = 'free';
     this.shikiRests = false;
+    hushMusic(this, 1);
     this.npcSprites = new Map();
     this.idlers = new Map();
     this.wilds = [];
@@ -1903,6 +1911,12 @@ export class WorldScene extends Phaser.Scene {
       walk: (actor, path, tilesPerSecond) => this.walk(actor, path, tilesPerSecond),
       addActor: (sheet, tile) => this.addActor(sheet, tile),
       standing: (name) => this.standing(name),
+      art: (key) =>
+        [...this.standingArt].flatMap(([id, parts]) =>
+          id.startsWith(`${key}@`)
+            ? parts.filter((part) => part instanceof Phaser.GameObjects.Image)
+            : [],
+        ),
       takeWilds: () =>
         this.wilds.flatMap(({ name, species }) => {
           const sprite = this.wildSprites.get(name);
@@ -2300,7 +2314,7 @@ export class WorldScene extends Phaser.Scene {
    * the warning and, on « yes », the fight. Passed, the year ends.
    */
   private async examine(id: ExamId): Promise<void> {
-    const exam = EXAMS[id];
+    const exam: ExamDef = EXAMS[id];
     const progress = progressOf(this);
     this.hold = 'talking';
     try {
@@ -2313,11 +2327,14 @@ export class WorldScene extends Phaser.Scene {
         await this.say({ def: notReadyDialogue(id, gaps) });
         return;
       }
-      if ((await this.say({ id: exam.ready })) !== exam.accept) {
+      if ((await this.say({ id: exam.ready })) !== 0) {
         await this.say({ id: exam.declined });
         return;
       }
-      const end = await this.battle({ kind: 'exam', exam: id }, 'talking');
+      const picked = exam.pick === undefined ? 0 : await this.say({ id: exam.pick });
+      const species = exam.creatures[picked ?? 0];
+      if (species === undefined) return;
+      const end = await this.battle({ kind: 'exam', exam: id, species }, 'talking');
       if (end === undefined) return;
       if (end.outcome !== 'captured') {
         await this.say({ id: end.outcome === 'lost' ? exam.failed : exam.knockedOut });

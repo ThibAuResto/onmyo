@@ -3,9 +3,10 @@ import { CLIMAXES } from '../../data/climax';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
-import { YEAR_4, YEAR_4_BEATS } from '../../data/year4';
+import { YEAR_4_BEATS } from '../../data/year4';
 import type { ZoneKey } from '../../data/maps/zones';
-import { REVEAL_HINTS } from '../../data/story';
+import { REVEAL_HINTS, SCENES } from '../../data/story';
+import { examOf } from '../../data/exams';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { firesIn, layZone } from './layZone';
@@ -366,10 +367,41 @@ describe('year 4 (#387)', () => {
     },
   );
 
-  it('stops where its story does, and says so', () => {
+  it('has Mio and two children brought in, then a creature chosen, then the bell (#397)', () => {
+    const progress = started();
+    progress.learn(['shield']);
+    for (const beat of YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4ExamBegun')))
+      progress.live(beat);
+    progress.endClimax('year4', 'soothed');
+    progress.record({ species: 'okuro', ...BOND });
+    // The wolf opened the way to the lake; the exam still asks for the three of the mountain.
+    expect(stepOf(progress)).toBe('y4Species');
+    for (const species of ['taruhi', 'obiko', 'yudaki'] as const)
+      progress.record({ species, ...BOND });
+    expect(stepOf(progress)).toBe('y4Exam');
+    const asked = tellingOf('outdoor', 'kiku', progress)?.chat?.[0]?.replies[0];
+    expect(asked?.beat).toBe('y4ExamBegun');
+    progress.live('y4ExamBegun');
+    expect(stepOf(progress)).toBe('y4Guard');
+    expect(companionOf(progress)?.npc).toBe('mio');
+    expect(filedBehind(progress).map(({ npc }) => npc)).toEqual(['kidBlue', 'kidRose']);
+    progress.live('y4Guarded');
+    expect(stepOf(progress)).toBe('y4Trial');
+    expect(examOf('outdoor', 'sensei', 4, 'y4Trial')).toBe('year4');
+    progress.live('y4ExamPassed');
+    expect(stepOf(progress)).toBe('y4Bells');
+    expect(decorIn('outdoor', progress).map(([key]) => key)).toContain('newYearBell');
+  });
+
+  it('ends on one stroke too many, then opens year 5, that stops there and says so', () => {
     const progress = started();
     for (const beat of YEAR_4_BEATS) progress.live(beat);
-    expect(YEAR_4.some((step) => step.id === stepOf(progress))).toBe(true);
-    expect(objectiveOf(progress)).not.toBeNull();
+    const last = SCENES.filter((scene) => scene.endsYear === 'year4');
+    expect(last.map(({ beat, before }) => [beat, before])).toEqual([['y4Counted', 'hundredEight']]);
+    progress.nextYear();
+    const next = reload(progress);
+    expect(next.year).toBe(5);
+    expect(stepOf(next)).toBe('y5Soon');
+    expect(objectiveOf(next)?.key).toBe('objective.y5Soon');
   });
 });

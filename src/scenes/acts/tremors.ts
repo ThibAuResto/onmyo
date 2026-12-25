@@ -10,14 +10,32 @@ import type { Act } from './stage';
 const wantsStill = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The ground shakes: heard always, seen unless the player asked for less motion. */
-export function tremble(scene: Phaser.Scene, { shake, ms }: Tremor): void {
+export function tremble(scene: Phaser.Scene, { shake: strength, ms }: Tremor): void {
   playSfx(scene, 'rumble');
-  if (!wantsStill()) scene.cameras.main.shake(ms, shake);
+  shake(scene, { shake: strength, ms });
 }
 
-/** A ring that widens on the water, in whole pixels, and fades. */
-function ring(scene: Phaser.Scene, x: number, y: number): Promise<void> {
-  const { tone, alpha, reach, flat, ms } = FIRST_TREMOR.ring;
+/** Seen alone, unless the player asked for less motion. */
+export function shake(scene: Phaser.Scene, { shake: strength, ms }: Tremor): void {
+  if (!wantsStill()) scene.cameras.main.shake(ms, strength);
+}
+
+interface RingLook {
+  readonly tone: string;
+  readonly alpha: number;
+  /** Half its width when it is gone, in px; `flat` of that, its height: it lies on the ground. */
+  readonly reach: number;
+  readonly flat: number;
+  readonly ms: number;
+}
+
+/** A ring that widens on the water, or on the snow, in whole pixels, and fades. */
+export function ring(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  { tone, alpha, reach, flat, ms }: RingLook = FIRST_TREMOR.ring,
+): Promise<void> {
   // On the water, under whoever stands on the pier.
   const drawn = scene.add.graphics().setPosition(x, y).setDepth(0.5);
   return new Promise((resolve) => {

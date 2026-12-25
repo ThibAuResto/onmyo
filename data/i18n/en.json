@@ -2535,6 +2535,191 @@
     "y4UmeKiku": {
       "1": "You didn't hear it from me: Kiku left the council this morning. One letter, three lines.",
       "2": "She came to eat afterwards. She had rice three times over."
+    },
+    "y4KikuExam": {
+      "1": "It has snowed for three days. The roofs are carrying too much, and it slides without warning.",
+      "2": "Mio and the two little ones are going in where it's warm. You take them to the door of the great hall, under Kabai."
+    },
+    "y4KikuExamAsk": {
+      "1": "If you miss your gesture, you step back and start again. Nobody gets hurt, I had the snow packed down. Shall we?"
+    },
+    "y4KikuExamGo": {
+      "1": "Watch the roofs, not your feet."
+    },
+    "y4KikuExamLater": {
+      "1": "The roofs will wait. So will I."
+    },
+    "y4KikuTalks": {
+      "1": "Catch what's missing first. The pass is open, and the snow isn't going anywhere."
+    },
+    "y4MioRoofs": {
+      "1": "I'm counting people. There are four of us. For once, it's easy."
+    },
+    "y4KidBlueRoofs": {
+      "1": "If it falls, can I keep some?"
+    },
+    "y4KidRoseRoofs": {
+      "1": "The roof moved. The roof moved!"
+    },
+    "y4RoofCreaks": {
+      "1": "Above you, a tile cracks. Then all the snow on the dormitory starts to slide."
+    },
+    "y4RoofGroans": {
+      "1": "The door is three steps away. The great roof rumbles, from end to end."
+    },
+    "y4KikuGuarded": {
+      "1": "Not a flake down anyone's neck. Not even Mio's.",
+      "2": "You stepped in front before you thought about it. That's the spell. The rest is drawing.",
+      "3": "Go and see Hoshi. He has three jars, and he looks pleased with himself."
+    },
+    "y4ExamReady": {
+      "1": "Three jars, three rank 4 creatures. Tame it or bind it, as you like. Shall we?"
+    },
+    "y4ExamDeclined": {
+      "1": "There's no hurry. They're asleep in there. It's warmer than outside."
+    },
+    "y4ExamFailed": {
+      "1": "It went back into its jar by itself. Catch your breath. We'll start again whenever you like."
+    },
+    "y4ExamKnockedOut": {
+      "1": "A little hard. It's sulking at the bottom of the jar. Give it time, and we'll start again."
+    },
+    "y4ExamPassed": {
+      "1": "Four years, and your hand no longer shakes. I wish everyone learned the way you do.",
+      "2": "Off you go. Tonight we ring the bell, and we don't ring it without you."
+    },
+    "y4BellsIn": {
+      "1": "The last night of the year. They brought the shrine's bell down to the courtyard, on a sled.",
+      "2": "A hundred and eight strokes, one by one, each in turn. One for each thing you want to leave behind."
+    },
+    "y4MioBell": {
+      "1": "I've already rung nine times. Ume says I'm cheating. I'm not cheating, I'm being generous."
+    },
+    "y4NaoBell": {
+      "1": "We do this back home, too. The bell is smaller. The cold is the same."
+    },
+    "y4TokiBell": {
+      "1": "I'm the one counting. Don't talk to me, I'll lose track."
+    },
+    "y4RenBell": {
+      "1": "We saved the last one for you. Don't miss it, there are forty people who want to go to bed."
+    },
+    "y4KikuBell": {
+      "1": "No more council, no more meetings, and my feet are frozen. A good evening."
+    },
+    "y4YukiBell": {
+      "1": "I haven't opened the register all week. I'm watching people. They take longer to read."
+    },
+    "y4HoshiBell": {
+      "1": "Everyone outside, warm, together. If only one could keep a night like this…"
+    },
+    "y4UmeBell": {
+      "1": "There are rice cakes for everyone. Chew properly. Every year there's one who doesn't."
+    },
+    "y4SoraBell": {
+      "1": "The sound goes down. Do you hear it? It takes a long time to arrive."
+    },
+    "y4ElderBell": {
+      "1": "Ours stayed in Asanagi, under the snow. This one will do. It's a bit proud."
+    },
+    "y4KidBlueBell": {
+      "1": "I'm not sleeping! It's my first night of not sleeping."
+    },
+    "y4KidRoseBell": {
+      "1": "A hundred and eight is more than all the numbers I know."
+    },
+    "y4BellReady": {
+      "1": "A hundred and three! Five to go. Mio, you're up."
+    },
+    "y4BellMio": {
+      "1": "This one's for everything I broke. Sorry, everyone!"
+    },
+    "y4BellNao": {
+      "1": "For the three nights I cried in the laundry. That's over now."
+    },
+    "y4BellToki": {
+      "1": "For my mother's pot. It stayed behind. We'll go and fetch it."
+    },
+    "y4BellRen": {
+      "1": "… I'm not saying what for.",
+      "2": "A hundred and seven. Your turn."
+    },
+    "y4BellLast": {
+      "1": "A hundred and eight."
+    },
+    "y4NewYear": {
+      "1": "Happy new year! Happy new year, happy new year, happy new year!"
+    },
+    "y4NewYearRen": {
+      "1": "Happy new year. … Stop smiling like that."
+    },
+    "y4NewYearFire": {
+      "1": "The fire crackles. People wish each other a happy new year, grab the wrong sleeve, start again.",
+      "2": "Then nobody speaks any more, all at once, the way it sometimes happens."
+    },
+    "y4BellStill": {
+      "1": "… A hundred and nine."
+    },
+    "y4BellBelow": {
+      "1": "The bell hasn't moved.",
+      "2": "It came from below."
+    },
+    "y4ShikiAwake": {
+      "1": "Your shiki isn't sleeping. It's the first time all winter."
+    },
+    "y4CountedWithUs": {
+      "1": "Behind it, someone has been counting with you."
+    },
+    "y5Sensei": {
+      "1": "You're back. The island needs hands like yours this year."
+    },
+    "y5Ren": {
+      "1": "See that? The snow is gone. No more excuse not to train."
+    },
+    "y5Mio": {
+      "1": "Fourth year! I counted my suitcase twice. There's only one, that's a good sign."
+    },
+    "y5Tomo": {
+      "1": "Half of the winter's creatures have gone home. The other half have settled in."
+    },
+    "y5Nao": {
+      "1": "I know all the new ones by name. They cry in the laundry, too."
+    },
+    "y5Caretaker": {
+      "1": "We gave the blankets back. I ended up with three more than we started with."
+    },
+    "y5Ume": {
+      "1": "Forty bowls fewer, all at once. I still cook for everyone, I can't help it."
+    },
+    "y5Sora": {
+      "1": "They put the tables back. She hasn't moved."
+    },
+    "y5Kiku": {
+      "1": "Sit down. I have no more meetings, I have all the time in the world."
+    },
+    "y5Yuki": {
+      "1": "I opened the register again. One page, no more. And only by daylight."
+    },
+    "y5Priest": {
+      "1": "The bell is back up here. It rings true, I checked it twice."
+    },
+    "y5TokiHigher": {
+      "1": "A hundred and twelve steps. I counted. But from up there, you can see the sea coming."
+    },
+    "y5TokiSame": {
+      "1": "The pot is where it belongs. We're building the rest around it."
+    },
+    "y5Elder": {
+      "1": "My key still works. It's the house that's new."
+    },
+    "y5Fisher": {
+      "1": "The sea holds no grudge. They've been biting since dawn."
+    },
+    "y4ShikiLooks": {
+      "1": "It is looking at the great hall and, at the far end, the door nobody opens."
+    },
+    "y4ExamPick": {
+      "1": "Then choose. This is the first year I've asked you to."
     }
   },
   "ceremony": {
@@ -2828,7 +3013,10 @@
         "tsuzumo": "catch a Tsuzumo.",
         "isabi": "catch an Isabi.",
         "tsuyuma": "catch a Tsuyuma.",
-        "hamatsu": "catch a Hamatsu."
+        "hamatsu": "catch a Hamatsu.",
+        "taruhi": "to catch a Taruhi.",
+        "obiko": "to catch an Obiko.",
+        "yudaki": "to catch a Yudaki."
       },
       "climax": {
         "year1": "deal with what still prowls the shrine at night.",
@@ -2850,6 +3038,10 @@
       "year3": {
         "end": "End of year 3",
         "passing": "The nights grow longer..."
+      },
+      "year4": {
+        "end": "End of year 4",
+        "passing": "The snow melts..."
       }
     },
     "recap": {
@@ -2900,7 +3092,8 @@
     "lightOut": "Put out",
     "lightHint": "Akari: make light",
     "darkHint": "Put Akari out, to see",
-    "shield": "Kabai: stand in front of them"
+    "shield": "Kabai: stand in front of them",
+    "ring": "Ring the bell"
   },
   "story": {
     "place": {
@@ -2963,7 +3156,9 @@
       "snowballs": "The duel is fought again with snowballs, until soup. Nobody knows who won.",
       "lakeNight": "Night falls over the lake. Ren hasn't said a word for an hour.",
       "iceOpens": "The ice opens.",
-      "downAgain": "You go back down before daybreak, holding on to each other's sleeves."
+      "downAgain": "You go back down before daybreak, holding on to each other's sleeves.",
+      "roofs": "You shake out the coats in the doorway. The smallest one has pockets full of snow.",
+      "yearEnds": "The last days go by sweeping, cooking rice and clearing the roofs."
     }
   },
   "objective": {
@@ -3043,7 +3238,6 @@
     "y3Trial": "Take Sensei Hoshi's test.",
     "y3Lanterns": "Set your lantern on the water, at the end of the pier.",
     "y3LeadWait": "Wait for Mio: your light is all she sees.",
-    "y4Soon": "Year 4 is coming soon.",
     "y4Quay": "Get off the boat.",
     "y4Reunion": "Find Sensei Hoshi, Mio and Sora at the school ({{found}}/{{total}}).",
     "y4Tired": "Night falls early. Go to bed.",
@@ -3068,7 +3262,8 @@
     "y4Exam": "Take the exam: go and see Kiku, in the courtyard.",
     "y4Guard": "Keep Mio and the children safe as far as the door.",
     "y4Trial": "Take Sensei Hoshi's test.",
-    "y4Bells": "Join the others by the bell."
+    "y4Bells": "Join the others by the bell.",
+    "y5Soon": "Year 5 is coming soon."
   },
   "team": {
     "title": "The walled garden",
@@ -3221,6 +3416,19 @@
     "y4HoshiTrust": {
       "1": "Of course.",
       "2": "Let them be, they were frightened."
+    },
+    "y4KikuExamAsk": {
+      "1": "Let's go.",
+      "2": "Not yet."
+    },
+    "y4ExamReady": {
+      "1": "Let's go.",
+      "2": "Not now."
+    },
+    "y4ExamPick": {
+      "1": "Taruhi.",
+      "2": "Obiko.",
+      "3": "Yudaki."
     }
   }
 }

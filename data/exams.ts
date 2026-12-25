@@ -21,13 +21,14 @@ export interface ExamDef {
   readonly step?: StepId;
   /** Text key of the examiner's name, as the fight says it. */
   readonly examiner: string;
-  /** The creature set loose: of the year's rank, so the school allows its capture. */
-  readonly creature: SpeciesId;
+  /** What may be set loose, of the year's rank, so the school allows its capture: one, or the player's choice. */
+  readonly creatures: readonly SpeciesId[];
   /** Not ready yet: what the examiner says before the list of what is missing. */
   readonly notReady: string;
-  /** Ready: the warning, then the answers; `accept` among them starts the exam. */
+  /** Ready: the warning, then two answers, to start or to put it off. */
   readonly ready: DialogueId;
-  readonly accept: number;
+  /** Several creatures: which one, an answer each, in their order. */
+  readonly pick?: DialogueId;
   /** What the examiner says: on « not now », after a fail, after a pass. */
   readonly declined: DialogueId;
   readonly failed: DialogueId;
@@ -53,10 +54,9 @@ export const EXAMS = {
     npc: 'sensei',
     examiner: 'npc.sensei.name',
     // Hayute: the quicker of the two, a fair test of the gestures.
-    creature: 'hayute',
+    creatures: ['hayute'],
     notReady: 'exam.notReady',
     ready: 'examReady',
-    accept: 0,
     declined: 'examDeclined',
     failed: 'examFailed',
     knockedOut: 'examKnockedOut',
@@ -77,10 +77,9 @@ export const EXAMS = {
     step: 'y2Trial',
     examiner: 'npc.sensei.name',
     // Tsuzumo: the drum who loves to hide.
-    creature: 'tsuzumo',
+    creatures: ['tsuzumo'],
     notReady: 'exam.notReady',
     ready: 'y2ExamReady',
-    accept: 0,
     declined: 'y2ExamDeclined',
     failed: 'y2ExamFailed',
     knockedOut: 'y2ExamKnockedOut',
@@ -100,10 +99,9 @@ export const EXAMS = {
     step: 'y3Trial',
     examiner: 'npc.sensei.name',
     // Hamatsu: it only moves when nobody looks.
-    creature: 'hamatsu',
+    creatures: ['hamatsu'],
     notReady: 'exam.notReady',
     ready: 'y3ExamReady',
-    accept: 0,
     declined: 'y3ExamDeclined',
     failed: 'y3ExamFailed',
     knockedOut: 'y3ExamKnockedOut',
@@ -114,6 +112,29 @@ export const EXAMS = {
     arrival: { zone: 'port', spawn: 'pier' },
     // A winter afternoon, already low (docs/year-4.md).
     arrivalHour: 15,
+  },
+  // Kiku has Mio and two children brought in under Kabai first (data/year4.ts); Sensei Hoshi has one captured.
+  year4: {
+    year: 4,
+    zone: 'outdoor',
+    npc: 'sensei',
+    step: 'y4Trial',
+    examiner: 'npc.sensei.name',
+    // For the first time, the player says which.
+    creatures: ['taruhi', 'obiko', 'yudaki'],
+    notReady: 'exam.notReady',
+    ready: 'y4ExamReady',
+    pick: 'y4ExamPick',
+    declined: 'y4ExamDeclined',
+    failed: 'y4ExamFailed',
+    knockedOut: 'y4ExamKnockedOut',
+    passed: 'y4ExamPassed',
+    beat: 'y4ExamPassed',
+    skip: 'y4Exam',
+    interlude: { before: ['exam.interlude.year4.end'], after: ['exam.interlude.year4.passing'] },
+    arrival: { zone: 'port', spawn: 'pier' },
+    // A spring morning, the snow gone.
+    arrivalHour: 9,
   },
 } as const satisfies Record<string, ExamDef>;
 

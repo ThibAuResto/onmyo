@@ -63,4 +63,9 @@ export type ActId =
   /** The third dream, awake on the ice: she holds out her hand, and they do not let go (data/dream.ts). */
   | 'dreamPromise'
   /** Arawa on the founder's screen: under the painted moon, an eye (data/screenMoon.ts). */
-  | 'screenMoon';
+  | 'screenMoon'
+  /** The exam (data/guardWalk.ts): what slides off the dormitory, then off the great hall. */
+  | 'roofFirst'
+  | 'roofLast'
+  /** The last strokes of the year, and one too many (data/bells.ts). */
+  | 'hundredEight';

@@ -144,7 +144,7 @@ interface WildFoe {
 export type BattleStart =
   | { readonly kind: 'wild'; readonly wild: WildFoe }
   | { readonly kind: 'duel'; readonly duel: DuelId }
-  | { readonly kind: 'exam'; readonly exam: ExamId }
+  | { readonly kind: 'exam'; readonly exam: ExamId; readonly species: SpeciesId }
   | { readonly kind: 'climax'; readonly climax: ClimaxId };
 
 /** A fight, and the zone it breaks out in: the place behind it. */
@@ -344,7 +344,7 @@ export class BattleScene extends Phaser.Scene {
       data.kind === 'wild'
         ? [data.wild.species]
         : data.kind === 'exam'
-          ? [EXAMS[data.exam].creature]
+          ? [data.species]
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
             : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
@@ -403,7 +403,7 @@ export class BattleScene extends Phaser.Scene {
       start.kind === 'wild'
         ? start.wild
         : start.kind === 'exam'
-          ? { species: EXAMS[start.exam].creature, hp: SPECIES[EXAMS[start.exam].creature].hp }
+          ? { species: start.species, hp: SPECIES[start.species].hp }
           : null;
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
     const climax = start.kind === 'climax' ? { id: start.climax, ...CLIMAXES[start.climax] } : null;

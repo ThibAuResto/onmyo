@@ -9,7 +9,8 @@ import { mistTurns, seaOpens, sealGiven } from './mist';
 import { firstStone } from './papers';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
-import { roadFirst, roadSecond, roadThird, yearOneEcho } from './guardWalk';
+import { roadFirst, roofFirst, roofLast, roadSecond, roadThird, yearOneEcho } from './guardWalk';
+import { hundredEight } from './bells';
 import { screenMoon } from './screenMoon';
 import { fieldSplits, firstTremor } from './tremors';
 import { renTakesFire, renWillGuard, tokiAnswers } from './village';
@@ -49,4 +50,7 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   wolfAgain,
   dreamPromise,
   screenMoon,
+  roofFirst,
+  roofLast,
+  hundredEight,
 };
