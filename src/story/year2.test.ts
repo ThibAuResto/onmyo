@@ -276,7 +276,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
       progress.live(EXAMS.year2.beat);
       // The first snow (#305): Ren invites, his guardian looks, and the mist ends the year.
       expect(stepOf(progress)).toBe('y2Snow');
-      expect(seasonNow(progress)).toBe('winter');
+      expect(seasonNow(progress)).toBe('firstSnow');
       expect(sceneIn('outdoor', progress, 'enter')?.enters?.npc).toBe('rival');
       progress.live('y2FirstSnow');
       expect(companionOf(progress)?.npc).toBe('rival');

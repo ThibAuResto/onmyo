@@ -173,7 +173,7 @@ export function riceRack(): Bitmap {
 }
 
 /** The fields' hut: thatch down to the shoulders, tools against its wall. */
-export function fieldHut(): Bitmap {
+export function fieldHut(snow = false): Bitmap {
   const f = new Figure(116, 104, INK);
   f.part(ROCK, [poly([16, 98], [100, 98], [102, 103], [14, 103])], { shade: 1 });
   f.part(TIMBER, [poly([18, 50], [98, 50], [98, 100], [18, 100])], { light: 1, shade: 5 });
@@ -188,17 +188,21 @@ export function fieldHut(): Bitmap {
   f.part(ROCK, [poly([78, 57], [90, 60], [88, 64], [79, 62])], { light: 1, shade: 1 });
   f.part(STRAW, [oval(30, 88, 9, 11)], { light: 2, shade: 3 });
   f.tint(c(P.vermilion[1]), poly([21, 85], [39, 85], [39, 87.6], [21, 87.6]));
-  f.part(STRAW, [poly([30, 10], [86, 10], [114, 56], [108, 62], [8, 62], [2, 56])], {
-    light: 3,
-    shade: 7,
-  });
+  f.part(
+    snow ? ramp(...P.snow) : STRAW,
+    [poly([30, 10], [86, 10], [114, 56], [108, 62], [8, 62], [2, 56])],
+    {
+      light: 3,
+      shade: 7,
+    },
+  );
   f.fill((x, y) => {
     if (y < 14 || y > 61 || !f.opaque(x, y) || !f.opaque(x - 2, y) || !f.opaque(x + 2, y))
       return null;
     const lean = Math.floor(x + (x - 58) * (y / 110));
     const tone = hash(lean, Math.floor(y / 7), 61);
-    if (tone > 0.84) return c(P.straw[0]);
-    return tone < 0.1 ? c(P.straw[3]) : null;
+    if (tone > 0.84) return c(snow ? P.straw[1] : P.straw[0]);
+    return tone < 0.1 && !snow ? c(P.straw[3]) : null;
   });
   f.part(TIMBER, [limb([26, 11], 3, [90, 11], 3)], { light: 1, shade: 2 });
   for (const x of [36, 50, 66, 80])

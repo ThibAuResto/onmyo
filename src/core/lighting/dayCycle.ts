@@ -10,6 +10,17 @@ export interface DayKeyframe {
   readonly lanterns: number;
 }
 
+/** Hours of the clock and the hours of the light they have, from 0 to 24, both going up. */
+export type SunHours = readonly (readonly [clock: number, sun: number])[];
+
+/** The hour the light has when the clock says `hour`: in between, it slides from one to the next. */
+export function sunHour(hour: number, hours: SunHours): number {
+  const next = hours.findIndex(([clock]) => clock > hour);
+  const [from, to] = [hours[next - 1], hours[next]];
+  if (from === undefined || to === undefined) throw new Error(`No sun at ${hour}`);
+  return from[1] + ((hour - from[0]) * (to[1] - from[1])) / (to[0] - from[0]);
+}
+
 export interface DayLight {
   readonly ambient: number;
   readonly lanterns: number;

@@ -343,9 +343,9 @@ const DECOR: readonly DecorDef[] = [
 const EVENINGS: Readonly<Partial<Record<StepId, EveningDef>>> = {
   y2Feast: { deserted: true, hour: 20.4, music: 'theme', moon: true },
   y2Departure: { deserted: true, hour: 20.4, music: 'night', moon: true },
-  y2Snow: { deserted: true, hour: 10, music: 'theme', season: 'winter', snowing: true },
-  y2Guardian: { deserted: true, hour: 10, music: 'theme', season: 'winter', snowing: true },
-  y2Mist: { deserted: true, hour: 13, music: 'theme', season: 'winter' },
+  y2Snow: { deserted: true, hour: 10, music: 'theme', season: 'firstSnow', snowing: true },
+  y2Guardian: { deserted: true, hour: 10, music: 'theme', season: 'firstSnow', snowing: true },
+  y2Mist: { deserted: true, hour: 13, music: 'theme', season: 'firstSnow' },
 };
 
 const CAST: readonly CastDef[] = [
@@ -1217,6 +1217,7 @@ export const year2: YearDef = {
   sought: SOUGHT,
   nights: NIGHTS,
   rains: [],
+  snows: [],
   mists: [],
   evenings: EVENINGS,
   garden: GARDEN_MOODS,

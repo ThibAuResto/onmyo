@@ -363,7 +363,7 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
   }
 }
 
-/** The first snow on what is not turf: trodden on the ways, blown into the corners of the paving. */
+/** Snow on what is not turf: trodden on the ways, blown into the corners of the paving; still water takes. */
 function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
   const lies = noise(x, y, 26, 78) * 0.6 + noise(x, y, 7, 79) * 0.4;
   switch (kind) {
@@ -375,6 +375,15 @@ function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
       return mixed(color, at(SNOW, 2), 0.7);
     case 'pond':
       return mixed(color, at(SNOW, 1), 0.4);
+    case 'paddy':
+      return lies > 0.5 ? at(SNOW, lies > 0.6 ? 2 : 1) : mixed(color, at(SNOW, 1), 0.5);
+    case 'rice':
+    case 'mud':
+      return lies > 0.4 ? at(SNOW, lies > 0.55 ? 2 : 1) : mixed(color, at(SNOW, 0), 0.3);
+    case 'sand':
+      return lies > 0.4 ? at(SNOW, lies > 0.52 ? 2 : 1) : mixed(color, at(SNOW, 1), 0.45);
+    case 'pier':
+      return lies > 0.58 ? at(SNOW, 2) : color;
     default:
       return color;
   }

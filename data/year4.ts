@@ -37,11 +37,12 @@ const SPOTS: readonly SpotDef[] = [
 ];
 
 export const year4: YearDef = {
-  season: 'autumn',
+  season: 'winter',
   steps: YEAR_4,
   sought: {},
   nights: [],
   rains: [],
+  snows: ALL,
   mists: [],
   evenings: {},
   garden: {},

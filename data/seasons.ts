@@ -6,6 +6,8 @@ import type { ZoneKey } from './maps/zones';
  * (GAME_DESIGN.md §3.1), declared with the year (data/story.ts). `spring` is the maps as their plans draw them.
  */
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+/** What the story asks of the sky: a season, or the first snow, that only the courtyard and the shrine have seen (#305). */
+export type Look = Season | 'firstSnow';
 
 /** What a season draws on top of the props (src/core/art/scenery/): never on a plan. */
 export type SeasonalKey =
@@ -33,7 +35,7 @@ export type SeasonalKey =
   | 'snowTuft'
   | `${Snowed}Snow`;
 
-/** What the first snow lies on, drawn once more with it: the courtyard's things and the shrine's. */
+/** What the snow lies on, drawn once more with it. */
 export const SNOWED = [
   'cedar0',
   'cedar1',
@@ -60,6 +62,28 @@ export const SNOWED = [
   'dormitory',
   'classrooms',
   'shrineHall',
+  // The port's, then the woods', the fields', the coast's (#386).
+  'inn',
+  'noodleStall',
+  'storehouse',
+  'crates',
+  'nets',
+  'boat',
+  'cliff',
+  'ropedRock',
+  'harvestLantern',
+  'riceRack',
+  'scarecrow',
+  'fieldHut',
+  'bentPine',
+  'bentPineSmall',
+  'turnedBoat',
+  'driftwood',
+  'seaRock',
+  'fisherHouse0',
+  'fisherHouse1',
+  'tokiHouse',
+  'fishRack',
 ] as const satisfies readonly PropKey[];
 type Snowed = (typeof SNOWED)[number];
 const SNOWY = Object.fromEntries(SNOWED.map((key) => [key, [`${key}Snow` as const]])) as Partial<
@@ -112,12 +136,14 @@ export const SEASON_LOOKS: Readonly<
     daisy: ['snowTuft'],
     bellflower: ['snowTuft'],
     spiderlily: ['snowTuft'],
+    rice0: ['snowTuft'],
+    rice1: ['snowTuft'],
     lilies: ['liliesFaded'],
     sealedDoor: ['sealedDoorMore'],
   },
 };
 
-/** The zones a year opens in its season, and that no other has a drawing for. */
+/** The zones a year opens in its season: no other has a drawing for them, but winter for some. */
 export const ONE_SEASON: Readonly<Partial<Record<ZoneKey, Season>>> = {
   fields: 'autumn',
   oldPath: 'autumn',
@@ -141,26 +167,34 @@ export const SEASON_ZONES = [
   'strand',
 ] as const satisfies readonly ZoneKey[];
 
-/** Where the story goes under the first snow (#305): nowhere else is drawn with it. */
-export const WINTER_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
+/** Where the winter goes (#386): the rest is not drawn with it, and keeps its autumn. */
+export const WINTER_ZONES: readonly ZoneKey[] = [
+  'outdoor',
+  'port',
+  'shrine',
+  'woods',
+  'fields',
+  'coast',
+  'village',
+];
+/** Where the story goes under the first snow (#305): nowhere else has it yet. */
+export const FIRST_SNOW_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
 
 /** The zones a season has a ground of its own for. */
 export const zonesIn = (season: Season): readonly ZoneKey[] =>
-  SEASON_ZONES.filter((zone) =>
-    season === 'winter'
-      ? WINTER_ZONES.includes(zone)
-      : (ONE_SEASON[zone as ZoneKey] ?? season) === season,
-  );
+  SEASON_ZONES.filter((zone) => wornIn(zone, season) === season);
 
-/** What a zone wears in a season: what is not drawn for it keeps its own, or its autumn. */
-export function wornIn(zone: ZoneKey, season: Season): Season {
-  const winter = season === 'winter' && !WINTER_ZONES.includes(zone);
-  return ONE_SEASON[zone] ?? (winter ? 'autumn' : season);
+/** What a zone wears: what is not drawn for a look keeps its own season, or its autumn. */
+export function wornIn(zone: ZoneKey, look: Look): Season {
+  const snowy = look === 'firstSnow' || look === 'winter';
+  if (!snowy) return ONE_SEASON[zone] ?? look;
+  const zones = look === 'winter' ? WINTER_ZONES : FIRST_SNOW_ZONES;
+  return zones.includes(zone) ? 'winter' : (ONE_SEASON[zone] ?? 'autumn');
 }
 
 /** The ground's file and texture for a zone in a season: indoors, nothing changes. */
-export function groundOf(zone: ZoneKey, season: Season): string {
-  const now = wornIn(zone, season);
+export function groundOf(zone: ZoneKey, look: Look): string {
+  const now = wornIn(zone, look);
   const changes = now !== 'spring' && SEASON_ZONES.some((z) => z === zone);
   return changes ? `ground-${zone}-${now}` : `ground-${zone}`;
 }

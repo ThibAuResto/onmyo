@@ -1,6 +1,6 @@
 import type { Direction } from '../src/core/movement/Walker';
 import type { SheetKey } from './characters';
-import type { DayKeyframe } from '../src/core/lighting/dayCycle';
+import type { DayKeyframe, SunHours } from '../src/core/lighting/dayCycle';
 import type { LanternLook } from '../src/core/lighting/lanterns';
 
 /** Real minutes for one game day at normal speed. */
@@ -21,6 +21,18 @@ export const DAY_KEYFRAMES: readonly DayKeyframe[] = [
   { hour: 17, ambient: 0xffffff, lanterns: 0 },
   { hour: 19, ambient: 0xf0a070, lanterns: 0.4 },
   { hour: 21, ambient: 0x3a3f78, lanterns: 1 },
+];
+
+/** The short days of winter: an hour of the clock, and the hour of the light above it has. */
+export const WINTER_SUN: SunHours = [
+  [0, 0],
+  [6.5, 4.5],
+  [8, 6.5],
+  [9, 8],
+  [15.5, 17],
+  [17, 19],
+  [18.5, 21],
+  [24, 24],
 ];
 
 /**

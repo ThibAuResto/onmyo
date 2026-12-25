@@ -53,8 +53,8 @@ function trunk(f: Figure, x: number, top: number, bottom: number, r: number, lea
   );
 }
 
-/** Boughs laden with the first snow: dark under it, white on top. */
-const LADEN = [P.cedar[0], P.cedar[1], P.cedar[2], P.snow[1], P.snow[2], P.snow[3]];
+/** Boughs laden with snow: dark under it, white on top. */
+export const LADEN = [P.cedar[0], P.cedar[1], P.cedar[2], P.snow[1], P.snow[2], P.snow[3]];
 
 /** New shoots, in summer. */
 const SHOOTS = [P.cedar[1], P.cedar[2], P.cedar[3], P.cedar[4], P.meadow[3]];

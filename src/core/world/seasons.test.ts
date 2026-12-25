@@ -19,14 +19,14 @@ import { layOut } from './scenery';
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
 
 describe('the season of a school year (#292)', () => {
-  it('is spring in year 1, autumn in year 2, summer in year 3, and the look of the maps after', () => {
+  it('is spring in year 1, autumn, summer, winter in year 4, and the look of the maps after', () => {
     expect(
-      [1, 2, 3, 7].map((year) => {
+      [1, 2, 3, 4, 7].map((year) => {
         const progress = new Progress();
         while (progress.year < year) progress.nextYear();
         return seasonNow(progress);
       }),
-    ).toEqual(['spring', 'autumn', 'summer', 'spring']);
+    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'spring']);
   });
 
   it('changes the ground of every zone under the sky, and only theirs', () => {
@@ -47,11 +47,15 @@ describe('the season of a school year (#292)', () => {
       expect(data.some((v, i) => i % 4 === 3 && v > 0)).toBe(true);
   });
 
-  it('snows on the courtyard and the shrine; elsewhere autumn lasts (#305)', () => {
-    for (const zone of SEASON_ZONES)
-      expect(groundOf(zone, 'winter')).toBe(
-        `ground-${zone}-${WINTER_ZONES.includes(zone) ? 'winter' : (ONE_SEASON[zone as ZoneKey] ?? 'autumn')}`,
-      );
+  it('snows first on the courtyard and the shrine; elsewhere autumn lasts (#305)', () => {
+    const kept = (zone: ZoneKey): string => ONE_SEASON[zone] ?? 'autumn';
+    for (const zone of SEASON_ZONES) {
+      const first = zone === 'outdoor' || zone === 'shrine' ? 'winter' : kept(zone);
+      expect(groundOf(zone, 'firstSnow')).toBe(`ground-${zone}-${first}`);
+      // The winter of year 4 goes further (#386).
+      const winter = WINTER_ZONES.includes(zone) ? 'winter' : kept(zone);
+      expect(groundOf(zone, 'winter')).toBe(`ground-${zone}-${winter}`);
+    }
     expect(groundOf('house', 'winter')).toBe('ground-house');
   });
 

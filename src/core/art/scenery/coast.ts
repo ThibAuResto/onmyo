@@ -4,7 +4,7 @@ import { both, Figure, limb, not, oval, poly } from '../figure';
 import { noise } from '../noise';
 import { parseHex, type Bitmap } from '../pixels';
 import { ramp } from '../sculpt';
-import { BARK, leaves, type Blob } from './plants';
+import { LADEN, BARK, leaves, type Blob } from './plants';
 import { ROCK, TIMBER } from './stones';
 
 const INK = parseHex(P.ink);
@@ -14,9 +14,11 @@ const LEAF_LINE = c(P.cedar[0]);
 const SALTED = ramp(P.stone[1], P.stone[2], P.stone[3], P.hairSilver[2]);
 
 /** A pine the sea wind has bent all its life: it leans inland, its needles in flat pads, all on one side. */
-export function bentPine(small: boolean): Bitmap {
+export function bentPine(small: boolean, snow = false): Bitmap {
   const f = small ? new Figure(72, 62, LEAF_LINE) : new Figure(124, 104, LEAF_LINE);
-  const needles = ramp(P.cedar[0], P.cedar[1], P.green[1], P.green[2], P.meadow[3]);
+  const needles = snow
+    ? ramp(...LADEN)
+    : ramp(P.cedar[0], P.cedar[1], P.green[1], P.green[2], P.meadow[3]);
   if (small) {
     f.part(
       BARK,

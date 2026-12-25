@@ -1,5 +1,5 @@
 import type { ZoneKey } from '../maps/zones';
-import type { Season } from '../seasons';
+import type { Look } from '../seasons';
 
 /** The places behind a fight (GAME_DESIGN.md §9.1): where it breaks out, by day or by night. */
 export const ARENA_IDS = [
@@ -19,6 +19,14 @@ export const ARENA_IDS = [
   'coastNight',
   'strand',
   'shrine',
+  'academyWinter',
+  'academyWinterNight',
+  'woodsWinter',
+  'woodsWinterNight',
+  'fieldsWinter',
+  'fieldsWinterNight',
+  'coastWinter',
+  'coastWinterNight',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
 
@@ -40,10 +48,28 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   coastNight: 'assets/gen/backdrops/coast-night.png',
   strand: 'assets/gen/backdrops/strand.png',
   shrine: 'assets/gen/backdrops/shrine.png',
+  academyWinter: 'assets/gen/backdrops/academy-winter.png',
+  academyWinterNight: 'assets/gen/backdrops/academy-winter-night.png',
+  woodsWinter: 'assets/gen/backdrops/woods-winter.png',
+  woodsWinterNight: 'assets/gen/backdrops/woods-winter-night.png',
+  fieldsWinter: 'assets/gen/backdrops/fields-winter.png',
+  fieldsWinterNight: 'assets/gen/backdrops/fields-winter-night.png',
+  coastWinter: 'assets/gen/backdrops/coast-winter.png',
+  coastWinterNight: 'assets/gen/backdrops/coast-winter-night.png',
 };
 
 /** Their size in world px, and where the ground starts: the fight's layout puts that line in place. */
 export const ARENA_ART = { width: 640, height: 640, horizon: 360 } as const;
+
+/** What a zone looks like behind a fight, unless it is the school. */
+const PLACE_OF: Readonly<Partial<Record<ZoneKey, 'woods' | 'fields' | 'coast'>>> = {
+  woods: 'woods',
+  oldPath: 'woods',
+  hearth: 'woods',
+  fields: 'fields',
+  coast: 'coast',
+  village: 'coast',
+};
 
 /** Hours the night's arenas show at: from the first, round midnight, to the second. */
 const NIGHT_FROM = 19;
@@ -58,19 +84,20 @@ export function arenaOf(
   zone: ZoneKey,
   storyNight: boolean,
   hour: number,
-  season: Season = 'spring',
+  season: Look = 'spring',
 ): ArenaId {
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
   if (zone === 'shrine' || gate) return 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
-  // One season opens each; the first snow has no fights, so no arena of its own.
-  if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
+  const night = dark ? 'Night' : '';
   // Bare for one night only: it has no day.
   if (zone === 'strand') return 'strand';
-  if (zone === 'coast' || zone === 'village') return dark ? 'coastNight' : 'coast';
-  const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
-  const night = dark ? 'Night' : '';
-  if (season === 'autumn' || season === 'winter') return `${place}Autumn${night}`;
+  const place = PLACE_OF[zone] ?? 'academy';
+  if (season === 'winter') return `${place}Winter${night}`;
+  // One season opens these.
+  if (place === 'fields' || place === 'coast') return `${place}${night}`;
+  // The first snow has no fights, so no arena of its own.
+  if (season === 'autumn' || season === 'firstSnow') return `${place}Autumn${night}`;
   // Under its cedars, the wood fights the same in spring and in summer.
   return place === 'academy' && season === 'summer' ? `academySummer${night}` : `${place}${night}`;
 }

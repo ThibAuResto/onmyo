@@ -32,7 +32,7 @@ const SHINGLE = ramp(
   P.vermilion[2],
 );
 
-/** Any roof under the first snow: only the hollows between its tiles still show. */
+/** Any roof under the snow: only the hollows between its tiles still show. */
 const SNOWY = ramp(P.indigo[1], P.snow[0], P.snow[1], P.snow[2], P.snow[3]);
 const cover = (colors: Ramp, snow: boolean): Ramp => (snow ? SNOWY : colors);
 
@@ -542,7 +542,7 @@ export function shrineHall(snow = false): Drawn {
 }
 
 /** A storehouse of the port: thick white plaster, a lattice of tiles round its foot. */
-export function storehouse(): Drawn {
+export function storehouse(snow = false): Drawn {
   const W = 144;
   const H = 128;
   const f = new Figure(W, H, INK);
@@ -562,12 +562,20 @@ export function storehouse(): Drawn {
   );
   for (const y of [90, 108]) f.tint(c(P.wood[0]), poly([56, y], [88, y], [88, y + 2], [56, y + 2]));
   f.part(GOLD, [oval(68, 102, 2, 2), oval(76, 102, 2, 2)], { light: 0, shade: 0 });
-  roof(f, { cx: W / 2, top: 14, eaves: 56, ridge: 42, half: 69, curl: 7, colors: SLATE });
+  roof(f, {
+    cx: W / 2,
+    top: 14,
+    eaves: 56,
+    ridge: 42,
+    half: 69,
+    curl: 7,
+    colors: cover(SLATE, snow),
+  });
   return finish(f, panes);
 }
 
 /** The harbour's noodle stall: a counter, stools, a red curtain. */
-export function noodleStall(): Drawn {
+export function noodleStall(snow = false): Drawn {
   const W = 112;
   const H = 112;
   const f = new Figure(W, H, INK);
@@ -618,13 +626,21 @@ export function noodleStall(): Drawn {
     poly([46, 48.6], [66, 48.6], [66, 50], [46, 50]),
     limb([52, 46], 0.7, [60, 43], 0.7),
   );
-  roof(f, { cx: W / 2, top: 14, eaves: 46, ridge: 28, half: 53, curl: 8, colors: SHINGLE });
+  roof(f, {
+    cx: W / 2,
+    top: 14,
+    eaves: 46,
+    ridge: 28,
+    half: 53,
+    curl: 8,
+    colors: cover(SHINGLE, snow),
+  });
   lanterns(f, 48, [7, 105], panes);
   return finish(f, panes);
 }
 
 /** The harbour office and inn: two floors, a balcony over the quay. */
-export function inn(): Drawn {
+export function inn(snow = false): Drawn {
   const W = 144;
   const H = 160;
   const f = new Figure(W, H, INK);
@@ -642,7 +658,7 @@ export function inn(): Drawn {
     ridge: 50,
     half: 70,
     curl: 8,
-    colors: SLATE,
+    colors: cover(SLATE, snow),
     lower: true,
   });
   wall(f, 24, 48, W - 24, 82, [26, 56, 88, 118], false);
@@ -651,13 +667,21 @@ export function inn(): Drawn {
   f.part(TIMBER, [poly([22, 67], [122, 67], [122, 69.4], [22, 69.4])], { light: 0, shade: 0 });
   for (let x = 24; x < 122; x += 12)
     f.part(TIMBER, [poly([x, 66], [x + 2.4, 66], [x + 2.4, 82], [x, 82])], { light: 0, shade: 0 });
-  roof(f, { cx: W / 2, top: 16, eaves: 52, ridge: 34, half: 68, curl: 9, colors: SLATE });
+  roof(f, {
+    cx: W / 2,
+    top: 16,
+    eaves: 52,
+    ridge: 34,
+    half: 68,
+    curl: 9,
+    colors: cover(SLATE, snow),
+  });
   lanterns(f, 101, [48, 96], panes);
   return finish(f, panes);
 }
 
 /** A house of Asanagi: planks grey with salt, a roof of boards held by stones. Its door is shut against the mist. */
-export function fisherHouse(variant: 0 | 1): Drawn {
+export function fisherHouse(variant: 0 | 1, snow = false): Drawn {
   const W = 152;
   const H = 122;
   const f = new Figure(W, H, INK);
@@ -699,8 +723,10 @@ export function fisherHouse(variant: 0 | 1): Drawn {
     ridge: 52,
     half: 73,
     curl: 2,
-    colors:
+    colors: cover(
       variant === 0 ? ramp(P.wood[0], P.stone[0], P.stone[1], P.stone[2], P.stone[3]) : THATCH,
+      snow,
+    ),
     thatch: variant === 1,
   });
   // The stones that keep it down when the wind comes from the sea.
@@ -727,7 +753,7 @@ export function fisherHouse(variant: 0 | 1): Drawn {
 }
 
 /** Toki's, the last before the sea: thatch, a blue curtain, a lantern on each side that never goes out. */
-export function tokiHouse(): Drawn {
+export function tokiHouse(snow = false): Drawn {
   const W = 192;
   const H = 156;
   const f = new Figure(W, H, INK);
@@ -746,7 +772,7 @@ export function tokiHouse(): Drawn {
     ridge: 48,
     half: 92,
     curl: 4,
-    colors: THATCH,
+    colors: cover(THATCH, snow),
     thatch: true,
   });
   for (let x = cx - 36; x <= cx + 36; x += 24)
