@@ -15,6 +15,8 @@ export const ARENA_IDS = [
   'woodsAutumnNight',
   'fields',
   'fieldsNight',
+  'coast',
+  'coastNight',
   'shrine',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
@@ -33,6 +35,8 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   woodsAutumnNight: 'assets/gen/backdrops/woods-autumn-night.png',
   fields: 'assets/gen/backdrops/fields.png',
   fieldsNight: 'assets/gen/backdrops/fields-night.png',
+  coast: 'assets/gen/backdrops/coast.png',
+  coastNight: 'assets/gen/backdrops/coast-night.png',
   shrine: 'assets/gen/backdrops/shrine.png',
 };
 
@@ -57,8 +61,9 @@ export function arenaOf(
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
   if (zone === 'shrine' || gate) return 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
-  // They only open in autumn; the first snow has no fights, so no arena of its own.
+  // One season opens each; the first snow has no fights, so no arena of its own.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
+  if (zone === 'coast') return dark ? 'coastNight' : 'coast';
   const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
   const night = dark ? 'Night' : '';
   if (season === 'autumn' || season === 'winter') return `${place}Autumn${night}`;

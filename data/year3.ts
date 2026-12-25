@@ -41,6 +41,8 @@ export const YEAR_3_BEATS = [
   'y3WoodsIn',
   'y3Shapes',
   'y3MirageWoods',
+  'y3SeaSeen',
+  'y3HillShapes',
   'y3MirageCoast',
   /** The echo of year 2, by what became of Okuro. */
   'y3Echo',
@@ -97,9 +99,9 @@ export const YEAR_3 = [
   { id: 'y3Lesson', done: (s) => s.taught },
   { id: 'y3Gathering', done: (s) => s.has('y3SetOff') },
   { id: 'y3Woods', done: (s) => s.has('y3Crossed') },
+  { id: 'y3Coast', done: (s) => s.has('y3Arrived') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y3Soon', done: () => false },
-  { id: 'y3Coast', done: (s) => s.has('y3Arrived') },
   { id: 'y3Toki', done: (s) => s.has('y3MetToki') },
   { id: 'y3Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
   { id: 'y3Tale', done: (s) => s.has('y3TokiTold') },
@@ -141,7 +143,8 @@ const MISTY = between('y3Quay', 'y3Return');
 /** Before the journey, everyone is at the school. */
 const TERM = between('y3Quay', 'y3Woods');
 /** On the road, one behind the other. */
-const WALKING = between('y3Woods', 'y3Toki');
+const IN_THE_WOODS = between('y3Woods', 'y3Coast');
+const ON_THE_COAST = between('y3Coast', 'y3Toki');
 /** Away from the school. */
 const JOURNEY = between('y3Woods', 'y3Home');
 const RAINY = between('y3Quay', 'y3Lesson');
@@ -153,6 +156,8 @@ const MISTS: readonly MistDef[] = [
   { zone: 'port', steps: ['y3Quay'], density: 0.92, clear: 3.6 },
   { zone: 'outdoor', steps: MISTY, density: 1, clear: 0.9, below: LINE_ROW, holds: true },
   { zone: 'woods', steps: MISTY, density: 1, clear: 0.9, holds: true },
+  // It opens on the sea: shreds, that hide nothing one must find.
+  { zone: 'coast', steps: MISTY, density: 0.42, clear: 3.2 },
 ];
 
 const DECOR: readonly DecorDef[] = [
@@ -227,18 +232,22 @@ const COMPANIONS: readonly CompanionDef[] = [
   {
     npc: 'rival',
     sheet: 'ren',
-    steps: WALKING,
+    steps: IN_THE_WOODS,
     dialogue: { beat: 'y3MirageWoods', yes: 'y3RenSeen', no: 'y3RenWoods' },
   },
-  { npc: 'kiku', sheet: 'kiku', steps: WALKING, dialogue: 'y3KikuWalks', behind: true },
+  { npc: 'kiku', sheet: 'kiku', steps: IN_THE_WOODS, dialogue: 'y3KikuWalks', behind: true },
   {
     npc: 'yuki',
     sheet: 'yuki',
-    steps: WALKING,
+    steps: IN_THE_WOODS,
     dialogue: { beat: 'y3MirageWoods', yes: 'y3YukiDrew', no: 'y3YukiWalks' },
     behind: true,
   },
-  { npc: 'nao', sheet: 'nao', steps: WALKING, dialogue: 'y3NaoWalks', behind: true },
+  { npc: 'nao', sheet: 'nao', steps: IN_THE_WOODS, dialogue: 'y3NaoWalks', behind: true },
+  { npc: 'rival', sheet: 'ren', steps: ON_THE_COAST, dialogue: 'y3RenCoast' },
+  { npc: 'kiku', sheet: 'kiku', steps: ON_THE_COAST, dialogue: 'y3KikuCoast', behind: true },
+  { npc: 'yuki', sheet: 'yuki', steps: ON_THE_COAST, dialogue: 'y3YukiCoast', behind: true },
+  { npc: 'nao', sheet: 'nao', steps: ON_THE_COAST, dialogue: 'y3NaoCoast', behind: true },
 ];
 
 /** Whoever walks into the mist without a light comes out where they went in. */
@@ -251,6 +260,13 @@ const HELD_WAYS: readonly HeldWayDef[] = [
     steps: ['y3Woods'],
     until: 'y3MirageWoods',
     dialogue: 'y3HoldWoods',
+  },
+  {
+    zone: 'coast',
+    to: { area: 'village-road' },
+    steps: ['y3Coast'],
+    until: 'y3MirageCoast',
+    dialogue: 'y3HoldCoast',
   },
 ];
 
@@ -372,6 +388,36 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y3OutOfWoods',
     area: 'coast-road',
   },
+  {
+    zone: 'coast',
+    steps: ['y3Coast'],
+    beat: 'y3SeaSeen',
+    before: 'seaOpens',
+    dialogue: 'y3NaoSea',
+  },
+  {
+    zone: 'coast',
+    steps: ['y3Coast'],
+    beat: 'y3HillShapes',
+    dialogue: 'y3ShapesCoast',
+    area: 'mirage',
+  },
+  {
+    zone: 'coast',
+    steps: ['y3Coast'],
+    beat: 'y3MirageCoast',
+    before: 'mirageCoast',
+    dialogue: 'y3YukiHill',
+    dark: 'mirage',
+    then: 'y3RenHill',
+  },
+  {
+    zone: 'coast',
+    steps: ['y3Coast'],
+    beat: 'y3Arrived',
+    dialogue: 'y3SmellSmoke',
+    area: 'village-road',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -393,7 +439,7 @@ export const year3: YearDef = {
   evenings: { y3Quay: { hour: 9, music: 'theme' } },
   garden: {},
   revealHints: ['y3Reveal'],
-  lightHints: ['y3Gathering', 'y3Woods', 'y3Soon'],
+  lightHints: ['y3Gathering', 'y3Woods', 'y3Coast', 'y3Soon'],
   fieldsOpen: [],
   decor: DECOR,
   companions: COMPANIONS,

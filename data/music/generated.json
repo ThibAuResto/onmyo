@@ -1,5 +1,5 @@
 {
-  "source": "42de3fd35a64056b",
+  "source": "4b7111094052d83c",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -11,6 +11,12 @@
       "duration": 40.8,
       "loopStart": 0.2,
       "loopEnd": 40.2,
+      "fade": 0.2
+    },
+    "coast": {
+      "duration": 54.8,
+      "loopStart": 0.2,
+      "loopEnd": 54.2,
       "fade": 0.2
     },
     "fields": {

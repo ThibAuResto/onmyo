@@ -49,6 +49,7 @@ export const TRACKS = {
   indoors: fromScore('indoors', 0.25),
   woods: fromScore('woods', 0.34),
   fields: fromScore('fields', 0.3),
+  coast: fromScore('coast', 0.3),
   night: fromScore('night', 0.3),
   battle: fromScore('battle', 0.26),
   climax: fromScore('climax', 0.32),

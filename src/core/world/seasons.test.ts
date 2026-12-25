@@ -5,10 +5,11 @@ import { ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import {
   groundOf,
+  ONE_SEASON,
   SEASON_LOOKS,
   SEASON_ZONES,
-  SUMMER_ZONES,
   WINTER_ZONES,
+  zonesIn,
 } from '../../../data/seasons';
 import * as snow from '../art/scenery/snow';
 import { Progress } from '../../progress/installProgress';
@@ -49,15 +50,15 @@ describe('the season of a school year (#292)', () => {
   it('snows on the courtyard and the shrine; elsewhere autumn lasts (#305)', () => {
     for (const zone of SEASON_ZONES)
       expect(groundOf(zone, 'winter')).toBe(
-        `ground-${zone}-${WINTER_ZONES.includes(zone) ? 'winter' : 'autumn'}`,
+        `ground-${zone}-${WINTER_ZONES.includes(zone) ? 'winter' : (ONE_SEASON[zone as ZoneKey] ?? 'autumn')}`,
       );
     expect(groundOf('house', 'winter')).toBe('ground-house');
   });
 
   it.each([
-    ...SUMMER_ZONES.map((zone) => [zone, 'summer'] as const),
-    ...SEASON_ZONES.map((zone) => [zone, 'autumn'] as const),
-    ...WINTER_ZONES.map((zone) => [zone, 'winter'] as const),
+    ...zonesIn('summer').map((zone) => [zone, 'summer'] as const),
+    ...zonesIn('autumn').map((zone) => [zone, 'autumn'] as const),
+    ...zonesIn('winter').map((zone) => [zone, 'winter'] as const),
   ])('%s keeps its ways, its lights and its places to hide in %s', (zone, season) => {
     const [spring, autumn] = (['spring', season] as const).map((s) =>
       layOut(PLANS[zone], atlas, LANTERN_DEFAULTS, s),

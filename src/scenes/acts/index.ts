@@ -2,8 +2,8 @@ import type { ActId } from '../../../data/acts';
 import { departure } from './departure';
 import { guardian } from './guardian';
 import { filePasses, fileReturns, wolfComes, wolfLeaps, wolfSits } from './march';
-import { heavySteps, mirageWoods } from './mirage';
-import { mistTurns, sealGiven } from './mist';
+import { heavySteps, mirageCoast, mirageWoods } from './mirage';
+import { mistTurns, seaOpens, sealGiven } from './mist';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
 
@@ -19,6 +19,8 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   guardian,
   mistTurns,
   sealGiven,
+  seaOpens,
+  mirageCoast,
   mirageWoods,
   heavySteps,
 };

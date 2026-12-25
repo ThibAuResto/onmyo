@@ -117,8 +117,13 @@ export const SEASON_LOOKS: Readonly<
   },
 };
 
-/** The zones that open in autumn, and that no other season has a drawing for. */
-export const AUTUMN_ONLY: readonly ZoneKey[] = ['fields', 'oldPath', 'hearth'];
+/** The zones a year opens in its season, and that no other has a drawing for. */
+export const ONE_SEASON: Readonly<Partial<Record<ZoneKey, Season>>> = {
+  fields: 'autumn',
+  oldPath: 'autumn',
+  hearth: 'autumn',
+  coast: 'summer',
+};
 
 /** The zones under the sky: a season changes their ground. */
 export const SEASON_ZONES = [
@@ -129,20 +134,24 @@ export const SEASON_ZONES = [
   'fields',
   'oldPath',
   'hearth',
+  'coast',
 ] as const satisfies readonly ZoneKey[];
 
 /** Where the story goes under the first snow (#305): nowhere else is drawn with it. */
 export const WINTER_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
 
-/** Drawn in summer: the zones the first year already had. */
-export const SUMMER_ZONES: readonly ZoneKey[] = SEASON_ZONES.filter(
-  (zone) => !AUTUMN_ONLY.includes(zone),
-);
+/** The zones a season has a ground of its own for. */
+export const zonesIn = (season: Season): readonly ZoneKey[] =>
+  SEASON_ZONES.filter((zone) =>
+    season === 'winter'
+      ? WINTER_ZONES.includes(zone)
+      : (ONE_SEASON[zone as ZoneKey] ?? season) === season,
+  );
 
-/** What a zone wears in a season: what is not drawn for it keeps its autumn. */
+/** What a zone wears in a season: what is not drawn for it keeps its own, or its autumn. */
 export function wornIn(zone: ZoneKey, season: Season): Season {
   const winter = season === 'winter' && !WINTER_ZONES.includes(zone);
-  return AUTUMN_ONLY.includes(zone) || winter ? 'autumn' : season;
+  return ONE_SEASON[zone] ?? (winter ? 'autumn' : season);
 }
 
 /** The ground's file and texture for a zone in a season: indoors, nothing changes. */

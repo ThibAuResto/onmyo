@@ -397,6 +397,81 @@ const woods: Plan = {
   ],
 };
 
+/** The coast of Asanagi, past the lost woods (docs/year-3.md, #355): pines the wind has bent, boats nobody turns back over. */
+const coast: Plan = {
+  // prettier-ignore
+  rows: [
+    '##################::########################', // 0
+    '##################::########################', // 1
+    '############..####::###########.......######', // 2
+    '#########.........::.#######.............###', // 3
+    '###...............::....,,,,................', // 4
+    '###..,,,,......,,.::....,,,,.....,,,,,......', // 5
+    '##...,,,,......,,.::.............,,,,,......', // 6
+    '##................::........................', // 7
+    '#.................::::::::::::::::::::::::::', // 8
+    '#...........,,,...::::::::::::::::::::::::::', // 9
+    '#...........,,,............::...............', // 10
+    '#...,,,....................::...............', // 11
+    '##..............dddddddddddd:.,,,,...,,,,...', // 12
+    '............dddddddddddddddddddd............', // 13
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 14
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 15
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 16
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 17
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 18
+    'dddddddddddddddddddddddddddddddddddddddddddd', // 19
+    'ddddddddddddddddddddzzzzzzzddddddddddddddddd', // 20
+    'dddddddddddddddzzzzzzzzzzzzzzzzzdddddddddddd', // 21
+    'dddddddddddzzzzzzzzzzzzzzzzzzzzzzzzddddddddd', // 22
+    'dddddddzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzdddd', // 23
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 24
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 25
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 26
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 27
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 28
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 29
+  ],
+  // prettier-ignore
+  props: [
+    ['bentPine', 7, 9],
+    ['bentPine', 22, 6],
+    ['bentPine', 31, 7],
+    ['bentPine', 38, 14],
+    ['bentPine', 13, 14],
+    ['bentPineSmall', 3, 13],
+    ['bentPineSmall', 24, 12],
+    ['bentPineSmall', 34, 12],
+    ['bentPineSmall', 41, 6],
+    ['turnedBoat', 8, 18],
+    ['turnedBoat', 21, 17],
+    ['turnedBoat', 32, 18],
+    ['nets', 26, 18],
+    ['driftwood', 15, 20],
+    ['driftwood', 37, 20],
+    ['seaRock', 2, 17],
+    ['seaRock', 4, 20],
+    ['seaRock', 29, 21],
+    ['seaRock', 41, 18],
+    ['cliff', 0, 16],
+    ['ropedRock', 11, 6],
+    ['pebble', 18, 15],
+    ['pebble', 39, 17],
+    ['azalea', 9, 11],
+    ['azalea', 28, 6],
+    ['azalea', 16, 10],
+    ['azalea', 36, 10],
+    ['bush', 5, 8],
+    ['bush', 34, 3],
+    ['jizo', 25, 7],
+    ['stoneLantern', 17, 7],
+    ['stoneLantern', 26, 10],
+    ['stoneLantern', 40, 7],
+    ['barrel', 30, 16],
+    ['crates', 24, 19],
+  ],
+};
+
 /** The rice fields west of the academy, from year 2 on (docs/year-2.md): terraces full of water, ripe rice, a field nobody tends. */
 const fields: Plan = {
   // prettier-ignore
@@ -579,6 +654,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   port,
   shrine,
   woods,
+  coast,
   fields,
   oldPath,
   hearth,

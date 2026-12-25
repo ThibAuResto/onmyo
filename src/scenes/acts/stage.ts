@@ -63,6 +63,8 @@ export interface ActStage {
   turnShiki(facing: Direction): void;
   /** The zone's mist closes on everything, `whole` from 0 to 1, or opens again. */
   mist(whole: number, ms: number): Promise<void>;
+  /** The camera goes back to the player, for good. */
+  watchPlayer(): void;
   /** The lanterns' brightness, on top of the hour's. */
   dimLanterns(level: number): void;
   /** Whoever walks with the player leaves their side, until they are given back. */

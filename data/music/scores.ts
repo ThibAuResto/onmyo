@@ -118,6 +118,63 @@ export const SCORES = {
       },
     ],
   },
+  /** The coast of Asanagi: the swell in the low strings, a tune for boats that stay ashore. */
+  coast: {
+    bpm: 80,
+    beatsPerBar: 3,
+    reverb: 0.36,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -27,
+        pan: 0,
+        patterns: { a: 'A2+E3/3', d: 'D3+A3/3', g: 'G2+D3/3', e: 'E2+B2/3' },
+        order: 'a a d a  g g a e  a a d a  g e a a  d d a a  g e a a',
+      },
+      {
+        instrument: 'koto',
+        level: -19,
+        pan: -0.3,
+        patterns: {
+          a: 'A3/0.5 E4/0.5 A4/0.5 B4/0.5 A4/0.5 E4/0.5',
+          b: 'D3/0.5 A3/0.5 D4/0.5 E4/0.5 D4/0.5 A3/0.5',
+          c: 'G3/0.5 D4/0.5 G4/0.5 A4/0.5 G4/0.5 D4/0.5',
+          d: 'E3/0.5 B3/0.5 E4/0.5 G4/0.5 E4/0.5 B3/0.5',
+          e: 'A3+E4/2 -/1',
+        },
+        order: 'a e b a  c c a d  a e b a  c d a e  b b a a  c d a e',
+      },
+      {
+        instrument: 'flute',
+        level: -18,
+        pan: 0.3,
+        patterns: {
+          a: 'E5/2 D5/0.5 B4/0.5',
+          b: 'A4/3',
+          c: 'D5/1 E5/1 G5/1',
+          d: 'E5/2.5 -/0.5',
+          e: 'G4/1 A4/1 B4/1',
+          f: 'A5/2 G5/0.5 E5/0.5',
+          g: 'D5/1.5 B4/1.5',
+        },
+        order: '. . . .  . . . .  a b c d  e g b .  f d a b  e g b .',
+      },
+      {
+        instrument: 'bell',
+        level: -33,
+        pan: 0.5,
+        patterns: { a: 'E6/3', b: '-/1.5 A5/1.5' },
+        order: 'a . . b  . . a .  . b . .  a . . b  . . a .  . . b .',
+      },
+      {
+        instrument: 'taiko',
+        level: -31,
+        pan: 0,
+        patterns: { a: 'A1/3' },
+        order: 'a . a .  a . a .  a . a .  a . a .  a . a .  a . a .',
+      },
+    ],
+  },
   /** The rice fields: a work song, a drum far off for the harvest, water between the notes. */
   fields: {
     bpm: 96,

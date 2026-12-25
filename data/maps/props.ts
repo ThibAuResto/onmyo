@@ -85,6 +85,13 @@ export const PROPS = {
   asleepIwabe: { foot: ONE },
   asleepTsuzumo: { foot: ONE },
   asleepTeruga: { foot: ONE },
+  // The coast of Asanagi.
+  bentPine: { foot: ONE },
+  bentPineSmall: { foot: ONE },
+  turnedBoat: { foot: ['####'], open: true },
+  driftwood: { foot: ['###'], open: true },
+  seaRock: { foot: TWO },
+  shells: { foot: GROUND, flat: true },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },
