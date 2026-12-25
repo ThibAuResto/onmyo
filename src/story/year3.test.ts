@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { duelOf } from '../../data/duels';
+import { examOf } from '../../data/exams';
+import { CAST } from '../../data/story';
 import { YEAR_3_BEATS } from '../../data/year3';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
@@ -251,6 +253,32 @@ describe('year 3 (#350)', () => {
     expect(parseGameSave(snapshotGame(kept, place, new Date(0)))?.beats).toContain('y3ToldHoshi');
   });
 
+  it('has Mio led through what is left of the mist, before Sensei Hoshi examines', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    for (const beat of YEAR_3_BEATS)
+      if (!['y3ExamBegun', 'y3MioLed', 'y3ExamPassed'].includes(beat)) progress.live(beat);
+    progress.learn(['light']);
+    for (const species of ['isabi', 'tsuyuma', 'hamatsu'] as const)
+      progress.record({ species, ...BOND });
+    progress.endClimax('year3', 'soothed');
+    expect(stepOf(progress)).toBe('y3Exam');
+    expect(mistIn('woods', progress)).toBeNull();
+    expect(companionOf(progress)).toBeNull();
+
+    progress.live('y3ExamBegun');
+    expect(stepOf(progress)).toBe('y3Lead');
+    expect(companionOf(progress)?.npc).toBe('mio');
+    expect(mistIn('woods', progress)?.holds).toBe(true);
+    // She stands nowhere else meanwhile.
+    expect(CAST.some((c) => c.npc === 'mio' && c.steps.includes('y3Lead'))).toBe(false);
+
+    progress.live('y3MioLed');
+    expect(mistIn('woods', progress)).toBeNull();
+    expect(companionOf(progress)).toBeNull();
+    expect(examOf('outdoor', 'sensei', 3, stepOf(progress) ?? undefined)).toBe('year3');
+  });
+
   it('stops where the rest is still to be made, and says so', () => {
     const progress = finished('soothed');
     progress.nextYear();
@@ -262,6 +290,10 @@ describe('year 3 (#350)', () => {
     progress.record({ species: 'isabi', ...BOND });
     expect(stepOf(progress)).toBe('y3Shinro');
     progress.endClimax('year3', 'soothed');
+    // The exam asks for every creature of the year.
+    expect(stepOf(progress)).toBe('y3Species');
+    progress.record({ species: 'tsuyuma', ...BOND });
+    progress.record({ species: 'hamatsu', ...BOND });
     expect(stepOf(progress)).toBe('y3Soon');
     expect(objectiveOf(progress)?.key).toBe('objective.y3Soon');
     expect(sceneIn('port', progress)).toBeNull();

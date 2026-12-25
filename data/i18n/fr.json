@@ -1904,6 +1904,67 @@
     },
     "y3MioHayuteAfter": {
       "1": "Il attend à trois pas. Il ne regarde plus le sud."
+    },
+    "y3PriestWaits": {
+      "1": "Il reste un peu de brume, au fond du bois. Elle ne gêne personne. Finis ce que tu as à faire, et reviens me voir."
+    },
+    "y3PriestExam": {
+      "1": "Il reste de la brume, au fond du bois. Mio n'y a jamais marché.",
+      "2": "À la nuit tombée, tu la conduis jusqu'au torii, de l'autre côté. Elle ne court pas, et elle ne voit que ta lumière."
+    },
+    "y3PriestExamAsk": {
+      "1": "Si tu la distances, on recommence. C'est tout. On y va ?"
+    },
+    "y3PriestExamGo": {
+      "1": "Je serai sous le torii. Allume avant d'entrer."
+    },
+    "y3PriestExamLater": {
+      "1": "La brume ne bouge pas. Moi non plus."
+    },
+    "y3MioReady": {
+      "1": "Kiku dit que ce n'est rien, la brume. Elle l'a dit très vite."
+    },
+    "y3MioWalks": {
+      "1": "Pas trop vite, d'accord ? Je suis ta lumière, moi. Si elle s'en va, je m'arrête."
+    },
+    "y3MioLost": {
+      "1": "{{player}} ? ... {{player}} ! Je ne vois plus la lumière !"
+    },
+    "y3PriestFinds": {
+      "1": "On l'entend jusqu'ici. Elle va bien, elle n'a pas bougé. On recommence, moins vite."
+    },
+    "y3MioArrives": {
+      "1": "Le torii ! On y est ! J'ai gardé les yeux ouverts. Presque tout le temps."
+    },
+    "y3PriestPasses": {
+      "1": "Vous êtes partis à deux, vous arrivez à deux. Je ne regarde rien d'autre.",
+      "2": "Va dormir. Demain, c'est au tour de Sensei Hoshi."
+    },
+    "y3MioProud": {
+      "1": "Lettre douze : j'ai traversé la brume. Celle-là, je peux te la donner en main propre."
+    },
+    "y3PriestProud": {
+      "1": "J'ai longtemps cru qu'il fallait éloigner la brume. Il suffisait d'y marcher à deux."
+    },
+    "y3SenseiSecond": {
+      "1": "Le prêtre d'abord, moi ensuite. Il a demandé à passer le premier. Je n'ai pas osé dire non."
+    },
+    "y3ExamReady": {
+      "1": "Mio m'a tout raconté. Deux fois. À moi : un Hamatsu, de rang 3. Il ne bouge que si on ne le regarde pas.",
+      "2": "Apprivoise-le ou lie-le, à toi de voir. On y va ?"
+    },
+    "y3ExamDeclined": {
+      "1": "Rien ne presse. Il est très bien dans son pot."
+    },
+    "y3ExamFailed": {
+      "1": "Il est retourné dans son pot. Respire. On recommence quand tu veux."
+    },
+    "y3ExamKnockedOut": {
+      "1": "Un peu fort. Il a perdu trois aiguilles. Il se repose, et on recommence."
+    },
+    "y3ExamPassed": {
+      "1": "Bien. Très bien, même. Je le ramène à la côte, il s'ennuie du sable.",
+      "2": "Voilà ta troisième année. Il ne reste que les lanternes."
     }
   },
   "ceremony": {
@@ -2177,11 +2238,15 @@
         "iwabe": "capturer un Iwabe.",
         "tadoro": "capturer un Tadoro.",
         "teruga": "capturer un Teruga.",
-        "tsuzumo": "capturer un Tsuzumo."
+        "tsuzumo": "capturer un Tsuzumo.",
+        "isabi": "capturer un Isabi.",
+        "tsuyuma": "capturer un Tsuyuma.",
+        "hamatsu": "capturer un Hamatsu."
       },
       "climax": {
         "year1": "régler ce qui rôde encore au sanctuaire, la nuit.",
-        "year2": "régler ce qui se passe au vieux foyer, là-haut."
+        "year2": "régler ce qui se passe au vieux foyer, là-haut.",
+        "year3": "régler ce qui arrive sur la grève, à marée basse."
       }
     },
     "party": "Fête de fin d'année",
@@ -2193,6 +2258,10 @@
       "year2": {
         "end": "Fin de l'année 2",
         "passing": "L'hiver passe..."
+      },
+      "year3": {
+        "end": "Fin de l'année 3",
+        "passing": "Les nuits rallongent..."
       }
     },
     "recap": {
@@ -2290,7 +2359,8 @@
       "greatTide": "Puis vient la grande marée. En pleine nuit, le feu baisse.",
       "mistParts": "La brume glisse. La colline, elle, est restée. Et elle respire.",
       "seaBack": "Au matin, la mer est revenue, et Ren aussi, noir de suie.",
-      "ownBeds": "Un bain. Un vrai lit. Le lendemain, quelqu'un arrache les neuf piquets."
+      "ownBeds": "Un bain. Un vrai lit. Le lendemain, quelqu'un arrache les neuf piquets.",
+      "endOfSummer": "L'été passe, et finit..."
     }
   },
   "objective": {
@@ -2366,10 +2436,11 @@
     "y3Home": "Rentre à l'école, par la forêt.",
     "y3Return": "Va voir Kiku et Sensei Hoshi ({{found}}/{{total}}).",
     "y3Species": "Avant l'examen, capture encore : {{names}}.",
-    "y3Exam": "Passe l'examen : va voir le prêtre, au sanctuaire.",
+    "y3Exam": "Passe l'examen : va voir le prêtre, au bord de la forêt.",
     "y3Lead": "Conduis Mio jusqu'au torii avec Akari.",
     "y3Trial": "Passe l'épreuve de Sensei Hoshi.",
-    "y3Lanterns": "Pose ta lanterne sur l'eau, au port."
+    "y3Lanterns": "Pose ta lanterne sur l'eau, au port.",
+    "y3LeadWait": "Attends Mio : elle ne voit que ta lumière."
   },
   "team": {
     "title": "Le jardin clos",
@@ -2497,6 +2568,10 @@
     "y3HoshiAsks": {
       "1": "Une porte. Et l'école, posée dessus.",
       "2": "Rien."
+    },
+    "y3PriestExamAsk": {
+      "1": "On y va.",
+      "2": "Pas encore."
     }
   }
 }
