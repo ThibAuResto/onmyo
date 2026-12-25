@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { KEY_PROMPT, OBJECTIVE_NOTE, PLACE_SIGN } from '../../data/ui/washi';
+import { KEY_PROMPT, OBJECTIVE_NOTE, SIGN } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
 import type { TextParams, Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
@@ -8,8 +8,8 @@ import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
-import { objectiveNote, placeSign } from '../core/ui/objectiveNote';
-import { PlaceSign } from '../core/ui/PlaceSign';
+import { objectiveNote, signs, signsTop } from '../core/ui/objectiveNote';
+import { Sign } from '../core/ui/Sign';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -52,6 +52,15 @@ interface Row {
   readonly label: Phaser.GameObjects.Text;
 }
 
+/** A sign and what draws it. */
+interface DrawnSign {
+  /** Text key of what it says. */
+  key: string;
+  readonly sign: Sign;
+  readonly paper: Phaser.GameObjects.Graphics;
+  readonly text: Phaser.GameObjects.Text;
+}
+
 /**
  * The key help over the map (#50): « (Space) Talk » over who the player faces.
  * The world says what to show each frame; it is drawn again only on a change.
@@ -77,10 +86,16 @@ export class PromptScene extends Phaser.Scene {
   private noteDrawn = '';
   /** Where the player is (#338), as a text key; null while nothing may show. */
   private place: string | null = null;
-  private sign = new PlaceSign();
-  private signPaper!: Phaser.GameObjects.Graphics;
-  private signText!: Phaser.GameObjects.Text;
-  private signDrawn = '';
+  /** The signs under the objective, top to bottom: the place, and the save (#341). */
+  private placeSign!: DrawnSign;
+  private savedSign!: DrawnSign;
+  private signsDrawn = '';
+  /** Where they start, under the objective as last drawn. */
+  private signsTop = signsTop(null);
+  /** How long the save is not said again, in ms. */
+  private savedRestMs = 0;
+  /** The game was written: to say at the next frame. */
+  private savedNow = false;
   /** How far it has faded in, 0 to 1. */
   private shown = 0;
   /** The prompt as last drawn, to draw again only when it changes. */
@@ -99,8 +114,9 @@ export class PromptScene extends Phaser.Scene {
     this.noteLines = [];
     this.noteDrawn = '';
     this.place = null;
-    this.sign = new PlaceSign();
-    this.signDrawn = '';
+    this.signsDrawn = '';
+    this.savedRestMs = 0;
+    this.savedNow = false;
     this.spellRows = [];
     this.spellNow = null;
     this.spellDrawn = '';
@@ -115,8 +131,9 @@ export class PromptScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.paper = this.add.graphics();
     this.notePaper = this.add.graphics();
-    this.signPaper = this.add.graphics();
-    this.signText = washiText(this, PLACE_SIGN.font, PLACE_SIGN.size, 1);
+    this.placeSign = this.addSign();
+    this.savedSign = this.addSign();
+    this.savedSign.key = 'save.done';
     this.spellPaper = this.add.graphics();
     this.corner = this.add.container(0, 0, this.spellPaper);
     onScreenResize(this, (layout) => {
@@ -127,7 +144,7 @@ export class PromptScene extends Phaser.Scene {
         label.setResolution(layout.uiZoom);
       }
       for (const line of this.noteLines) line.setResolution(layout.uiZoom);
-      this.signText.setResolution(layout.uiZoom);
+      for (const { text } of [this.placeSign, this.savedSign]) text.setResolution(layout.uiZoom);
       this.redraw();
     });
     this.events.once(
@@ -140,7 +157,7 @@ export class PromptScene extends Phaser.Scene {
   private redraw(): void {
     this.drawn = '';
     this.noteDrawn = '';
-    this.signDrawn = '';
+    this.signsDrawn = '';
     this.spellDrawn = '';
   }
 
@@ -159,6 +176,11 @@ export class PromptScene extends Phaser.Scene {
     this.place = place;
   }
 
+  /** The game was just written: said for a while, but not at every door. */
+  saved(): void {
+    this.savedNow = true;
+  }
+
   /** The spell to show from now on; null hides it. */
   spell(spell: Spell | null): void {
     this.spellNow = spell;
@@ -175,7 +197,7 @@ export class PromptScene extends Phaser.Scene {
       this.noteDrawn = objective;
       this.drawNote(this.objective);
     }
-    this.updateSign(delta);
+    this.updateSigns(delta);
     this.updateSpell(delta);
     const wanted = JSON.stringify(this.prompt);
     if (wanted !== this.drawn) {
@@ -190,22 +212,47 @@ export class PromptScene extends Phaser.Scene {
     }
   }
 
-  /** Under the objective as it is now drawn. */
-  private updateSign(delta: number): void {
-    this.sign.update(delta, this.place);
-    const { name, alpha } = this.sign;
-    this.signPaper.setAlpha(alpha);
-    this.signText.setAlpha(alpha);
-    if (name === null || alpha === 0) return;
-    const under = this.noteLines.filter((line) => line.visible).length;
-    const wanted = `${name} ${under}`;
-    if (wanted === this.signDrawn) return;
-    this.signDrawn = wanted;
-    showText(this.signText, this.texts.t(name));
-    const { panel, textX, lineY } = placeSign(this.signText.width, under);
+  private updateSigns(delta: number): void {
+    this.savedRestMs = Math.max(0, this.savedRestMs - delta);
+    if (this.savedNow && this.savedRestMs === 0) {
+      this.savedRestMs = SIGN.savedRestMs;
+      this.savedSign.sign.say();
+    }
+    this.savedNow = false;
+    const { place, placeSign } = this;
+    if (place !== null && place !== placeSign.key) {
+      placeSign.key = place;
+      placeSign.sign.say();
+    }
+    const all = [placeSign, this.savedSign];
+    for (const { sign, paper, text } of all) {
+      sign.update(delta, place !== null);
+      paper.setAlpha(sign.alpha);
+      text.setAlpha(sign.alpha);
+    }
+    // One that has faded leaves its room to the next.
+    const busy = all.filter(({ sign }) => sign.busy);
+    if (busy.length === 0) return;
+    const top = this.signsTop;
+    const wanted = JSON.stringify([top, ...busy.map(({ key }) => key)]);
+    if (wanted === this.signsDrawn) return;
+    this.signsDrawn = wanted;
+    for (const { key, text } of busy) showText(text, this.texts.t(key));
     const accent = accentOf(progressOf(this.game).year);
-    drawPaper(this.signPaper.clear(), panel, accent, { innerLine: false });
-    this.signText.setPosition(textX, centred(lineY, PLACE_SIGN.lineHeight, this.signText));
+    signs(
+      busy.map(({ text }) => text.width),
+      top,
+    ).forEach(({ panel, textX, lineY }, i) => {
+      const shown = busy[i];
+      if (shown === undefined) return;
+      drawPaper(shown.paper.clear(), panel, accent, { innerLine: false });
+      shown.text.setPosition(textX, centred(lineY, SIGN.lineHeight, shown.text));
+    });
+  }
+
+  private addSign(): DrawnSign {
+    const paper = this.add.graphics();
+    return { key: '', sign: new Sign(), paper, text: washiText(this, SIGN.font, SIGN.size, 1) };
   }
 
   private updateSpell(delta: number): void {
@@ -334,6 +381,7 @@ export class PromptScene extends Phaser.Scene {
         ? []
         : wrapText(this.texts.t(objective.key, objective.params), metrics, size, maxWidth);
     this.noteLines.forEach((line, i) => line.setVisible(i < lines.length));
+    this.signsTop = signsTop(null);
     if (lines.length === 0) return;
     const shown = lines.map((text, i) => {
       const line = (this.noteLines[i] ??= washiText(this, font, size, this.screen.uiZoom));
@@ -342,6 +390,7 @@ export class PromptScene extends Phaser.Scene {
     });
     // As drawn, not as computed: on a small screen the browser rounds each glyph up.
     const layout = objectiveNote(shown.map((line) => line.width));
+    this.signsTop = signsTop(layout.panel);
     drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
     shown.forEach((line, i) => {
       line.setPosition(layout.textX, centred(layout.lineYs[i] ?? 0, lineHeight, line));

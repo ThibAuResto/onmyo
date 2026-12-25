@@ -1,3 +1,4 @@
+import { GARDEN } from './garden';
 import type { ZoneKey } from './maps/zones';
 
 /** What a map is called, as a text key: shown as the player comes in (#338). */
@@ -22,5 +23,5 @@ interface NamedPart {
 }
 
 export const NAMED_PARTS: readonly NamedPart[] = [
-  { zone: 'outdoor', area: 'garden', name: 'story.place.garden' },
+  { zone: GARDEN.zone, area: GARDEN.area, name: 'story.place.garden' },
 ];

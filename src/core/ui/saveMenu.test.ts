@@ -73,7 +73,7 @@ describe('saveMenuLayout', () => {
     expect(bottom(slots[2]?.rect ?? panel)).toBeLessThanOrEqual(footerLine.y);
   });
 
-  it('puts settings, export, import, erase and close right of a dotted line, level with the slots', () => {
+  it('puts settings, export, import, erase, home and close right of a dotted line, level with the slots', () => {
     const { slots, buttons, divider, panel } = layout;
     expect(buttons).toHaveLength(SAVE_BUTTONS.length);
     expect(bottom(buttons.at(-1)?.rect ?? panel)).toBeLessThanOrEqual(bottom(divider));

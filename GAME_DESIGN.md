@@ -348,7 +348,8 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
 - Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
 - À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
-- À droite, Réglages, Exporter, Importer, Supprimer et Fermer, séparés par un trait pointillé.
+- À droite, Réglages, Exporter, Importer, Supprimer, Écran d'accueil et Fermer, séparés par un trait pointillé.
+- **Écran d'accueil** (#341) sauvegarde d'abord, puis revient à l'écran titre. Si la partie n'est pas sauvegardée, le menu demande avant de la quitter.
 - En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
 - **Supprimer** (#246, revu au #267) : valider le bouton demande « Quel emplacement supprimer ? » et le curseur passe sur les emplacements ; valider l'un d'eux le vide tout de suite, sans autre question, et Échap renonce. Le curseur revient alors sur le bouton. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
 
@@ -439,7 +440,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde
-- **Sauvegarde auto** à chaque changement de zone et après chaque combat.
+- **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Un petit papier **« Partie sauvegardée »** le dit une fois l'écriture réussie, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341). Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Réglages ».
   - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.

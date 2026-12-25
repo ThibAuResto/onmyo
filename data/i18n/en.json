@@ -1500,7 +1500,9 @@
     "undoFailed": "Could not undo: try again.",
     "takeConfirm": "Take this game back here? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?",
-    "detail": "{{name}}: {{creatures}}"
+    "detail": "{{name}}: {{creatures}}",
+    "home": "Title screen",
+    "done": "Game saved"
   },
   "settings": {
     "title": "Settings",

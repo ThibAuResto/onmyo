@@ -1500,7 +1500,9 @@
     "undoFailed": "Échec de l'annulation : réessaie.",
     "takeConfirm": "Reprendre cette partie ici ? Valide encore.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?",
-    "detail": "{{name}} : {{creatures}}"
+    "detail": "{{name}} : {{creatures}}",
+    "home": "Écran d'accueil",
+    "done": "Partie sauvegardée"
   },
   "settings": {
     "title": "Réglages",

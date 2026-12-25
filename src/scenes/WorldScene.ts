@@ -687,6 +687,7 @@ export class WorldScene extends Phaser.Scene {
     prompts.show(this.promptNow());
     prompts.spell(this.spellNow());
     prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
+    if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     if (this.companion !== null) {

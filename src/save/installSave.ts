@@ -45,6 +45,8 @@ export class AutoSave {
   private erased = false;
   /** Set while the last write failed: the slot holds an older game than the one played. */
   private failing = false;
+  /** A write has landed since the world last asked. */
+  private written = false;
   /** What the world was told of: the player hears of each once, until the page reloads. */
   private readonly told = new Set<SaveWarning>();
 
@@ -76,6 +78,13 @@ export class AutoSave {
     return warning;
   }
 
+  /** True once after a write landed, for the world to say so (#341); never while a reload loses it. */
+  takeWritten(): boolean {
+    const written = this.written && !this.volatile;
+    this.written = false;
+    return written;
+  }
+
   /** The player is back on this page: another tab may have taken the slot meanwhile (#162). */
   check(): Promise<void> {
     const checked = this.queue
@@ -103,6 +112,7 @@ export class AutoSave {
         : this.saves.write(save).then(
             (): SaveOutcome => {
               this.failing = false;
+              this.written = true;
               return 'saved';
             },
             (error: unknown): SaveOutcome => {
