@@ -76,7 +76,7 @@ Gagné ou perdu, il finit par le dire, assis au bord de la rizière : « Je l'av
 ### 7. L'enquête à deux
 **La nouveauté de l'année.** Ren accompagne le joueur sur la carte. Chacun a la moitié de la réponse : **le joueur révèle les traces, Ren sait les lire**, parce qu'il est né ici.
 
-Trois lieux, dans l'ordre que l'on veut :
+Trois lieux, **dans l'ordre où la file est passée** (décidé le 2026-12-25, #340). Tant que les traces d'un lieu ne sont pas lues, Ren retient le joueur au passage suivant, d'une phrase. L'objectif nomme le lieu où chercher.
 
 | Lieu | Ce que Révéler montre | Ce que Ren en dit |
 |---|---|---|

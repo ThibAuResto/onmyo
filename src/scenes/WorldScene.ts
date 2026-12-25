@@ -100,6 +100,7 @@ import {
   TYPES_TEACHING,
 } from '../../data/story';
 import {
+  heldBack,
   castIn,
   companionOf,
   decorIn,
@@ -540,6 +541,11 @@ export class WorldScene extends Phaser.Scene {
         if (underfoot !== undefined && landed) playSfx(this, underfoot);
         // No way out during the ceremony: it leads the player out itself.
         if (door !== null && this.ceremony === null) {
+          const held = heldBack(this.entry.zone, door.to, progressOf(this));
+          if (held !== null) {
+            void this.holdBack(held);
+            return true;
+          }
           this.leaveThrough(door);
           return true;
         }
@@ -2296,6 +2302,14 @@ export class WorldScene extends Phaser.Scene {
     });
     camera.flash(FIGHT_FLASH_MS, 255, 255, 255, true);
     return over;
+  }
+
+  /** Someone holds the player back on the doorstep, with a word: they turn around (#340). */
+  private async holdBack(dialogue: DialogueId): Promise<void> {
+    this.hold = 'talking';
+    this.mover.turn(opposite(this.mover.facing));
+    await this.say({ id: dialogue });
+    this.release('talking');
   }
 
   /** Fades out, then restarts the scene on the zone the door leads to. */

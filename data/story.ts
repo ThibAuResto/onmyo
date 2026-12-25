@@ -20,6 +20,7 @@ import {
   YEAR_2_DECOR,
   YEAR_2_DUELS,
   YEAR_2_EVENINGS,
+  YEAR_2_HELD_WAYS,
   YEAR_2_FILE_AWAY,
   YEAR_2_NIGHTS,
   YEAR_2_LINES,
@@ -147,6 +148,8 @@ export const YEARS: Readonly<Partial<Record<number, readonly StepDef<StepId, Sto
 export interface Sought {
   readonly beats: readonly BeatId[];
   readonly done?: DialogueId;
+  /** Looked for one after the other: the objective is then the text of the next beat, not of the step. */
+  readonly inOrder?: true;
 }
 
 export const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
@@ -302,6 +305,18 @@ export interface CompanionDef {
 }
 
 export const COMPANIONS: readonly CompanionDef[] = YEAR_2_COMPANIONS;
+
+/** A way the player is held back from, with a word, until a moment is lived (#340). */
+export interface HeldWayDef {
+  readonly zone: ZoneKey;
+  /** The zone the way leads to. */
+  readonly to: ZoneKey;
+  readonly steps: readonly StepId[];
+  readonly until: BeatId;
+  readonly dialogue: DialogueId;
+}
+
+export const HELD_WAYS: readonly HeldWayDef[] = YEAR_2_HELD_WAYS;
 
 /** Someone who stands elsewhere than usual, or only then: at a point of the zone's `story` layer. */
 export interface CastDef {
