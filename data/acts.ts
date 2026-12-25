@@ -30,5 +30,11 @@ export type ActId =
   | 'tokiAnswers'
   /** What Ren answers the elder; Toki puts wood on. */
   | 'renWillGuard'
+  /** Toki's fire falters, and Ren takes the wood out of her hands. */
+  | 'renTakesFire'
+  /** The great mirage: the door alone, the stone, then the school on top. */
+  | 'mirageStrand'
+  /** A knock under the sand: the hill starts, and mist comes out of it. */
+  | 'hillStarts'
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps';

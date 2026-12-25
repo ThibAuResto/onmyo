@@ -8,6 +8,7 @@ import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
   companionOf,
+  decorIn,
   endingNow,
   filedBehind,
   heldAt,
@@ -176,10 +177,38 @@ describe('year 3 (#350)', () => {
     expect(storyDuelOf(duelOf('village', 'rival', 3), progress)?.beat).toBe('y3RenFaced');
     // Won or lost, the beat alone moves the year on.
     progress.live('y3RenFaced');
-    expect(stepOf(progress)).toBe('y3Soon');
+    expect(stepOf(progress)).toBe('y3Fire');
     expect(sceneIn('village', progress)?.beat).toBe('y3RenWillGuard');
     progress.live('y3RenWillGuard');
     expect(sceneIn('village', progress)).toBeNull();
+  });
+
+  it('leads through the great tide to Shinro, and lets nobody on the sand but that night (#359)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['light']);
+    for (const beat of YEAR_3_BEATS.slice(0, YEAR_3_BEATS.indexOf('y3TideOut')))
+      progress.live(beat);
+    progress.record({ species: 'tsuyuma', ...BOND });
+    expect(stepOf(progress)).toBe('y3Fire');
+    expect(heldBack('coast', 'strand', progress)).toBe('y3NoStrand');
+    progress.live('y3TideOut');
+    expect(stepOf(progress)).toBe('y3Tide');
+    expect(sceneIn('village', progress, 'step')?.act).toBe('renTakesFire');
+    progress.live('y3RenStays');
+    expect(stepOf(progress)).toBe('y3Crossing');
+    expect(heldBack('coast', 'strand', progress)).toBeNull();
+    expect(heldBack('strand', 'strand', progress)).toBeNull();
+    progress.live('y3SandCrossed');
+    expect(stepOf(progress)).toBe('y3Mirage');
+    expect(heldBack('strand', 'strand', progress)).toBe('y3OnlySea');
+    // The great mirage is always seen before the choice.
+    progress.live('y3MirageStrand');
+    expect(stepOf(progress)).toBe('y3Shinro');
+    progress.endClimax('year3', 'repelled');
+    expect(stepOf(progress)).toBe('y3Soon');
+    expect(decorIn('strand', progress).map(([prop]) => prop)).toEqual(['shinroShut']);
+    expect(mistIn('village', progress)).toBeNull();
   });
 
   it('stops where the rest is still to be made, and says so', () => {
@@ -191,6 +220,8 @@ describe('year 3 (#350)', () => {
     progress.learn(['light']);
     expect(stepOf(progress)).toBe('y3Catch');
     progress.record({ species: 'isabi', ...BOND });
+    expect(stepOf(progress)).toBe('y3Shinro');
+    progress.endClimax('year3', 'soothed');
     expect(stepOf(progress)).toBe('y3Soon');
     expect(objectiveOf(progress)?.key).toBe('objective.y3Soon');
     expect(sceneIn('port', progress)).toBeNull();

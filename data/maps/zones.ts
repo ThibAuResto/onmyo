@@ -59,14 +59,14 @@ export const ZONES = {
     map: coastUrl,
     outdoors: true,
     music: 'coast',
-    spawns: ['woods', 'village'],
+    spawns: ['woods', 'village', 'strand'],
   },
   /** What the great tide leaves bare off the coast: one night a year, and never by day. */
   strand: {
     map: strandUrl,
     outdoors: true,
     music: 'night',
-    spawns: ['coast', 'shinro'],
+    spawns: ['coast', 'midway', 'shinro'],
     fixedHour: 23,
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */

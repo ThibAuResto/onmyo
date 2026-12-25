@@ -1680,6 +1680,90 @@
     },
     "y3NaoFeast": {
       "1": "They gave me the place of honour. The one next to the rice."
+    },
+    "y3BedTide": {
+      "1": "The wind has dropped. Even the sea is quieter than usual."
+    },
+    "y3FireLow": {
+      "1": "The sea's going out. Look, it isn't stopping.",
+      "2": "And my fire is sinking. I give it wood, it won't have it. It's blowing from over there, at the end of the sand."
+    },
+    "y3RenStays": {
+      "1": "Someone has to keep the fire. And someone has to go.",
+      "2": "In year 1, I'd have gone alone. Last year, the two of us.",
+      "3": "Go. I can see you from here."
+    },
+    "y3TokiGives": {
+      "1": "Toki puts the log in his hands. The fire climbs again."
+    },
+    "y3TokiTide": {
+      "1": "He won't let it go out. He's as stubborn as I am, that boy."
+    },
+    "y3KikuTide": {
+      "1": "I should say no. So I'll say this: light your light, keep the fire at your back, and come back."
+    },
+    "y3NaoTide": {
+      "1": "I'm keeping your bowl warm. It's all I'm good for at this hour."
+    },
+    "y3RenGo": {
+      "1": "The beach, then straight on east. I'm not going anywhere."
+    },
+    "y3NoStrand": {
+      "1": "Further on, there's only the sea."
+    },
+    "y3OnlySea": {
+      "1": "That way, there's only the sea, and it's waiting."
+    },
+    "y3StrandIn": {
+      "1": "Yesterday, here, the water would have been over your head.",
+      "2": "Behind, Ren's fire, very small. Ahead, nothing."
+    },
+    "y3SandEnd": {
+      "1": "The light shows nothing but white now. It won't be of use any further."
+    },
+    "y3MirageDoor": {
+      "1": "The hill. On it, a door, standing. And nothing round it."
+    },
+    "y3MirageSix": {
+      "1": "Five push the stone. The sixth stands apart."
+    },
+    "y3MirageSchool": {
+      "1": "The stone shuts the door. And on top of it, they build a school."
+    },
+    "y3MirageGone": {
+      "1": "Only the sand is left. And the hill."
+    },
+    "y3HillStarts": {
+      "1": "Far under the sand, something knocks. The hill starts, and the mist slips out of it."
+    },
+    "y3ShinroMeet": {
+      "1": "Shinro, the great clam. Her rank is far above yours: no one here could capture her.",
+      "2": "She is the one who remembers. And with every knock, she wakes a little more.",
+      "3": "Put her back to sleep, or shut her. Do you step forward?"
+    },
+    "y3ShinroDeclined": {
+      "1": "She breathes. Behind you, very far off, the fire holds."
+    },
+    "y3ShinroLost": {
+      "1": "Your team falls back, out of breath. The shell doesn't follow: it has never followed anyone.",
+      "2": "You can go back whenever you like. The sea is still waiting."
+    },
+    "y3ShinroSoothed": {
+      "1": "Her breath slows down. The shell lowers, like an eyelid."
+    },
+    "y3ShinroRepelled": {
+      "1": "The shell snaps shut. The mist drops all at once, like a sheet."
+    },
+    "y3NightSoothed": {
+      "1": "You stay by her side. There's nothing else to do, and that's fine.",
+      "2": "The mist leaves with the night, in no hurry. It will be back, some mornings."
+    },
+    "y3NightRepelled": {
+      "1": "You can see everything at once: the coast, the fire, someone standing next to it.",
+      "2": "The sea is free. What Shinro knew is locked up with her."
+    },
+    "y3ShinroSleeps": {
+      "1": "She's asleep. With an ear to the shell, you can hear the sea, and maybe something else."
     }
   },
   "ceremony": {
@@ -2061,7 +2145,11 @@
       "tokiBowls": "Toki counts the bowls, then the people, then puts more rice on.",
       "tokiNight": "Everyone sleeps where there is room. All night long, someone puts wood on.",
       "boatLanterns": "In the evening, the lanterns come off the boats and are hung along the path.",
-      "dishes": "The loser does Toki's washing-up. She does it again after."
+      "dishes": "The loser does Toki's washing-up. She does it again after.",
+      "stillDays": "Two days go by, without a breath of wind.",
+      "greatTide": "Then the great tide comes. In the middle of the night, the fire sinks.",
+      "mistParts": "The mist slides away. The hill, though, has stayed. And it's breathing.",
+      "seaBack": "By morning the sea is back, and so is Ren, black with soot."
     }
   },
   "objective": {
@@ -2260,6 +2348,10 @@
     "y3RenAsks": {
       "1": "For nothing, then!",
       "2": "Not just yet."
+    },
+    "y3ShinroMeet": {
+      "1": "I step forward.",
+      "2": "Not yet."
     }
   }
 }

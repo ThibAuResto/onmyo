@@ -2,11 +2,11 @@ import type { ActId } from '../../../data/acts';
 import { departure } from './departure';
 import { guardian } from './guardian';
 import { filePasses, fileReturns, wolfComes, wolfLeaps, wolfSits } from './march';
-import { heavySteps, mirageCoast, mirageWoods } from './mirage';
+import { heavySteps, hillStarts, mirageCoast, mirageStrand, mirageWoods } from './mirage';
 import { mistTurns, seaOpens, sealGiven } from './mist';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
-import { renWillGuard, tokiAnswers } from './village';
+import { renTakesFire, renWillGuard, tokiAnswers } from './village';
 
 /** Every set piece of the story, by the name its scenes call it (data/acts.ts). */
 export const ACTS: Readonly<Record<ActId, Act>> = {
@@ -24,6 +24,9 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   mirageCoast,
   tokiAnswers,
   renWillGuard,
+  renTakesFire,
+  mirageStrand,
+  hillStarts,
   mirageWoods,
   heavySteps,
 };

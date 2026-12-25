@@ -97,6 +97,8 @@ export const PROPS = {
   shells: { foot: GROUND, flat: true },
   // Where Shinro has lain, on the strand: she stands in the gap.
   clamHollow: { foot: ['#######', '#######', '###.###'], flat: true },
+  /** Shinro, shut for good. */
+  shinroShut: { foot: ['######'] },
   // Its village.
   fisherHouse0: { foot: ['####', '####', '####'] },
   fisherHouse1: { foot: ['####', '####', '####'] },

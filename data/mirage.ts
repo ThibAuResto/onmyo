@@ -72,3 +72,55 @@ export const BARE_HILL = {
 
 /** The steps behind the group, if the wolf was trusted: how many, how far apart. */
 export const HEAVY_STEPS = { count: 7, everyMs: 620 } as const;
+
+/** The third, the great one: a door on the bare hill, a stone pushed before it, then the school on top. */
+export const FIRST_STONE = {
+  hill: { tone: P.sea[2], height: 46, half: 236, round: 150 },
+  /** The door, standing: its posts, its lintel and its two leaves, in px from the middle of its foot. */
+  door: [
+    { x: -24, y: -66, width: 5, height: 66 },
+    { x: 19, y: -66, width: 5, height: 66 },
+    { x: -31, y: -72, width: 62, height: 6 },
+    { x: -27, y: -61, width: 54, height: 3 },
+    { x: -18, y: -57, width: 17, height: 57 },
+    { x: 1, y: -57, width: 17, height: 57 },
+  ],
+  /** The stone, larger than the door: half its width by row, from the top. */
+  stone: { height: 78, half: 40, from: 118, speed: 13 },
+  /** Five push, in px from the middle of the stone's foot; the sixth stands apart, from the door's. */
+  pushing: [
+    { sheet: 'caretaker', x: 56, y: -6 },
+    { sheet: 'guardianAobi', x: 82, y: 3 },
+    { sheet: 'student', x: 108, y: -5 },
+    { sheet: 'guardianTakoro', x: 136, y: 3 },
+    { sheet: 'guardianKawaro', x: 166, y: -4 },
+  ],
+  apart: { sheet: 'keeper', x: -112, y: 6 },
+  stepMs: 210,
+  /** The school, drawings of the scenery's atlas, each rising in its turn. */
+  school: [
+    { frame: 'greatHall', x: 0, y: 22 },
+    { frame: 'dormitory', x: -168, y: 34 },
+    { frame: 'classrooms', x: 168, y: 34 },
+  ],
+  riseMs: 2600,
+  nextMs: 900,
+  /** The middle of the door's foot, under the player, in px. */
+  under: 52,
+  looksMs: 2200,
+  says: { door: 'y3MirageDoor', six: 'y3MirageSix', school: 'y3MirageSchool' },
+} as const satisfies {
+  pushing: readonly { sheet: SheetKey; x: number; y: number }[];
+  apart: { sheet: SheetKey; x: number; y: number };
+  says: Record<string, DialogueId>;
+  [key: string]: unknown;
+};
+
+/** A knock under the sand: how strong the ground shakes, how long, and how far the mist closes. */
+export const HILL_STARTS = {
+  shake: 0.004,
+  ms: 420,
+  puff: 0.55,
+  puffMs: 500,
+  clearMs: 1800,
+} as const;

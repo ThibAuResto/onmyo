@@ -8,7 +8,7 @@ import { ART_PALETTE as P } from '../../../data/palette';
 import { BLINK, breathOf, INK, type Painter } from './creaturePose';
 import { both, Figure, limb, oval, type Point, type Shape } from './figure';
 import { hash, noise } from './noise';
-import { blit, parseHex, type Rgb } from './pixels';
+import { blit, parseHex, type Bitmap, type Rgb } from './pixels';
 import { leaves, type Blob } from './scenery/plants';
 import { ramp } from './sculpt';
 
@@ -200,6 +200,13 @@ export const shinro: Painter = (s, _view, step) => {
   breath(f, zoom, breathOf(step));
   blit(s.image, f.image, 0, 0);
 };
+
+/** Shut, by the seal: no breath, no dark between the two halves. It stands on the map as a rock would. */
+export function shinroShut(): Bitmap {
+  const f = new Figure(ON_MAP, ON_MAP, INK, false, { zoom: ON_MAP / SIDE, x: 0, y: 0 });
+  whole(f, ON_MAP / SIDE, -4, false);
+  return f.image;
+}
 
 /** In battle, awake: the shell stands wider. From behind, its hinge, and the hill whole. */
 export const shinroFights = ({ f, back }: { readonly f: Figure; readonly back: boolean }): void => {
