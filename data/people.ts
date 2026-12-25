@@ -160,6 +160,18 @@ export const PEOPLE = {
     trousers: STONE,
     extras: ['glasses', 'moustache', 'brush'],
   },
+  /** Who runs the academy and speaks to the new students (#336): a vermilion robe, white hair in a knot. */
+  director: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'bun', colors: WHITE_HAIR },
+    coat: VERMILION,
+    inner: WHITE,
+    sash: GOLD,
+    trousers: NIGHT,
+    extras: ['beard'],
+  },
   priest: {
     build: 'adult',
     skin: P.skinPale,

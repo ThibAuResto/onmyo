@@ -16,6 +16,7 @@ export const SHEETS = {
   mioSleeve: 'assets/gen/people/mioSleeve.png',
   student: 'assets/gen/people/student.png',
   sensei: 'assets/gen/people/sensei.png',
+  director: 'assets/gen/people/director.png',
   priest: 'assets/gen/people/priest.png',
   caretaker: 'assets/gen/people/caretaker.png',
   ume: 'assets/gen/people/ume.png',
@@ -129,6 +130,7 @@ export const PORTRAIT_FILES = {
   'portrait-sora': 'assets/gen/portraits/sora.png',
   'portrait-mio': 'assets/gen/portraits/mio.png',
   'portrait-sensei': 'assets/gen/portraits/sensei.png',
+  'portrait-director': 'assets/gen/portraits/director.png',
   'portrait-priest': 'assets/gen/portraits/priest.png',
   'portrait-caretaker': 'assets/gen/portraits/caretaker.png',
   'portrait-ume': 'assets/gen/portraits/ume.png',
@@ -152,6 +154,7 @@ export interface PortraitDef {
  */
 export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = {
   'npc.sensei.name': { texture: 'portrait-sensei' },
+  'npc.director.name': { texture: 'portrait-director' },
   'npc.priest.name': { texture: 'portrait-priest' },
   'npc.caretaker.name': { texture: 'portrait-caretaker' },
   [RIVAL.name]: { texture: 'portrait-ren' },

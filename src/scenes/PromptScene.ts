@@ -35,7 +35,7 @@ export interface Objective {
 export interface Prompt {
   readonly items: readonly PromptItem[];
   /** In world pixels from the view's top-left corner. */
-  readonly at: { readonly x: number; readonly y: number } | 'bottom';
+  readonly at: PromptAnchor;
 }
 
 /** The spell of the map, in the corner (#335). */
@@ -216,7 +216,7 @@ export class PromptScene extends Phaser.Scene {
       this.paper,
       this.rows,
       prompt.items,
-      at === 'bottom' ? at : { x: at.x * perWorld, y: at.y * perWorld },
+      typeof at === 'string' ? at : { x: at.x * perWorld, y: at.y * perWorld },
     );
   }
 

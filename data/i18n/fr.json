@@ -3,6 +3,9 @@
     "sensei": {
       "name": "Sensei Hoshi"
     },
+    "director": {
+      "name": "Directeur"
+    },
     "priest": {
       "name": "Prêtre du sanctuaire"
     },
@@ -52,9 +55,26 @@
       "2": "Ton shiki te suit déjà partout. C'est bon signe : il te fait confiance.",
       "3": "Prends soin de lui, et il prendra soin de toi. Va, maintenant !"
     },
+    "directorSpeech": {
+      "1": "Bienvenue à l'académie. Je dirige cette école, et ce soir, elle devient la vôtre.",
+      "2": "Cette île est peuplée de créatures. Ici, on apprend à vivre avec elles, et à les comprendre.",
+      "3": "Il y a deux façons de s'en faire une alliée.",
+      "4": "L'apprivoiser : gagner sa confiance, avec patience.",
+      "5": "La lier : la retenir par un sceau.",
+      "6": "Vos professeurs vous apprendront les deux. Laquelle choisir, personne ne le fera à votre place.",
+      "7": "Vos études durent sept ans. Chaque année a ses cours, ses mystères et son examen.",
+      "8": "Réussissez-le, et l'année suivante s'ouvre.",
+      "9": "Une seule règle : sous l'école, il y a une porte scellée. Elle le reste.",
+      "10": "Au bout de ce chemin, trois gardiens vous attendent. Vous rejoindrez la confrérie de l'un d'eux.",
+      "11": "Et il vous confiera un shiki, le compagnon de toutes vos années.",
+      "12": "Allez. La nuit est belle, et l'île vous regarde."
+    },
+    "director": {
+      "1": "Allez, les gardiens vous attendent au bout du chemin."
+    },
     "priestWelcome": {
-      "1": "Bienvenue au sanctuaire de l'école, jeunes gens. La lune monte : il est temps.",
-      "2": "Ce chemin mène aux trois gardiens. Suivez-le jusqu'au bout."
+      "1": "La lune monte, jeunes gens : il est temps.",
+      "2": "Suivez ce chemin jusqu'au bout."
     },
     "priest": {
       "1": "Le chemin mène aux gardiens. Va."
@@ -1590,7 +1610,8 @@
     "reveal": "Arawa : révéler les traces",
     "spell": "Révéler",
     "nothing": "Rien ici",
-    "dawn": "Attendre l'aube"
+    "dawn": "Attendre l'aube",
+    "skip": "Passer"
   },
   "story": {
     "place": {
