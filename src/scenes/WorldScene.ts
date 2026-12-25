@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import {
   BATTLE_ONLY_SHEETS,
   cyclesOf,
-  isPerson,
+  restOf,
   isSheetKey,
   SHEETS,
   sheetSize,
   standingOrigin,
   type SheetKey,
 } from '../../data/characters';
-import { IDLE, idleRow, PACES, SPEED, type Pace } from '../../data/gait';
+import { CREATURE_REST, CREATURE_RISE, IDLE, PACES, SPEED, type Pace } from '../../data/gait';
 import { CEREMONY } from '../../data/ceremony';
 import { HOUSE_TYPES } from '../../data/houses';
 import { TYPE_CHART } from '../../data/combat/types';
@@ -258,7 +258,7 @@ export class WorldScene extends Phaser.Scene {
   private pace: Pace = 'walk';
   private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
   /** Everyone who breathes when they stand, and how far ahead of the others, in ms. */
-  private people = new Map<Phaser.GameObjects.Sprite, number>();
+  private idlers = new Map<Phaser.GameObjects.Sprite, number>();
   /**
    * Wild creatures still standing in this zone, where they stand now: a hurt
    * one where it fled to (#115). A captured one leaves the map for good (#174).
@@ -372,7 +372,7 @@ export class WorldScene extends Phaser.Scene {
     this.entry = { zone, spawn, viaDoor };
     this.hold = 'free';
     this.npcSprites = new Map();
-    this.people = new Map();
+    this.idlers = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
     this.shining.clear();
@@ -573,10 +573,12 @@ export class WorldScene extends Phaser.Scene {
       const sheet = SPECIES[wild.species].sheet;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, sheet);
       sprite.setFrame(SHEET_COLUMN[wild.facing]).setDepth(sprite.y);
+      this.idles(sprite);
       this.wildSprites.set(wild.name, sprite);
     }
     this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? this.playerSheet, SHEET_COLUMN.down);
     this.shiki.setVisible(this.shikiSheet !== null);
+    this.idles(this.shiki);
     this.player = this.addCharacter(this.playerSheet, 0, 0);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, this.playerSheet, this.mover);
@@ -760,18 +762,23 @@ export class WorldScene extends Phaser.Scene {
   private addCharacter(sheet: SheetKey, x: number, y: number): Phaser.GameObjects.Sprite {
     const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down);
     stand(sprite, sheet);
-    if (isPerson(sheet)) {
-      this.people.set(sprite, Math.random() * IDLE.blinkEveryMs);
-      sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.people.delete(sprite));
-    }
+    this.idles(sprite);
     return sprite;
   }
 
-  /** Whoever does not walk breathes and blinks, each in their own time (#329). */
+  /** From now on it breathes whenever it stands. */
+  private idles(sprite: Phaser.GameObjects.Sprite): void {
+    this.idlers.set(sprite, Math.random() * IDLE.blinkEveryMs);
+    sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.idlers.delete(sprite));
+  }
+
+  /** Whoever does not walk breathes and blinks, each in their own time (#329, #333). */
   private breathe(): void {
-    for (const [sprite, ahead] of this.people) {
-      if (sprite.anims.isPlaying) continue;
-      sprite.setFrame(frameAt(cellOf(sprite).column, idleRow(this.time.now + ahead)));
+    for (const [sprite, ahead] of this.idlers) {
+      // The sheet it wears now: some change theirs.
+      const rowAt = restOf(sprite.texture.key as SheetKey);
+      if (rowAt === null || sprite.anims.isPlaying) continue;
+      sprite.setFrame(frameAt(cellOf(sprite).column, rowAt(this.time.now + ahead)));
     }
   }
 
@@ -786,9 +793,10 @@ export class WorldScene extends Phaser.Scene {
       const eyes = at[object.texture.key];
       if (eyes === undefined) continue;
       const { column, row } = cellOf(object);
+      if (row === CREATURE_REST.blink) continue;
       const facing = DIRECTIONS.find((dir) => SHEET_COLUMN[dir] === column);
-      // The head goes up a pixel every other step.
-      const up = row % 2;
+      // The head goes up a pixel every other step, and with its breath.
+      const up = CREATURE_RISE[row] ?? 0;
       const left = object.x - object.displayOriginX;
       const top = object.y - object.displayOriginY - up;
       this.eyes.fillStyle(EYES.color, object.alpha).setDepth(object.depth + 0.1);
@@ -1330,6 +1338,7 @@ export class WorldScene extends Phaser.Scene {
       const x = tile.x * TILE + TILE / 2;
       const y = tile.y * TILE + TILE / 2;
       const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
+      this.idles(sprite);
       this.light(sprite);
       this.shine(sprite, species);
       this.residents.push({ sprite, sheet: SPECIES[species].sheet, tile, method, own });
@@ -1812,6 +1821,8 @@ export class WorldScene extends Phaser.Scene {
     const [x0, y0] = [sprite.x, sprite.y];
     const [x1, y1] = [to.x * TILE + TILE / 2, to.y * TILE + TILE / 2];
     playSfx(this, 'stepEarth');
+    // In the air he holds his stride, and his breath.
+    this.idlers.delete(sprite);
     sprite.setFrame(frameAt(SHEET_COLUMN.right, 1));
     await new Promise<void>((resolve) => {
       this.tweens.addCounter({
@@ -1829,6 +1840,7 @@ export class WorldScene extends Phaser.Scene {
     });
     playSfx(this, 'stepEarth');
     sprite.setDepth(sprite.y).setFrame(SHEET_COLUMN.down);
+    this.idlers.set(sprite, 0);
     this.mover.turn('up');
     this.companion?.follower.turn('right');
     await this.wait(700);

@@ -1,32 +1,26 @@
 /**
  * Year 1's creatures (docs/bestiary.md), drawn in code: a 4×4 sheet each, in
  * the layout of every character sheet: a column by facing (down, up, left,
- * right), a row by step of the walk.
+ * right), a row by step of the walk, then those of one at rest (data/gait.ts):
+ * the feet stay, the body breathes, and something of its own moves.
  */
+import { CREATURE_POSES } from '../../../data/gait';
 import { ART_PALETTE as P } from '../../../data/palette';
 import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
+import { at, BLINK, breathOf, FOOT, INK, loop, riseOf, swayOf, type Painter } from './creaturePose';
 import { ramp, Sculpt } from './sculpt';
 import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 
 const FACINGS = ['down', 'up', 'left', 'right'] as const;
-type View = 'down' | 'up' | 'side';
-/** Draws one frame. `step` goes 0 to 3; `s` is a blank frame, `k` its scale over 32 px. */
-type Painter = (s: Sculpt, view: View, step: number) => void;
 
-const INK = parseHex(P.ink);
 const c = parseHex;
-/** The body's rise at each step, and which foot is forward. */
-const RISE = [0, 1, 0, 1] as const;
-const FOOT = [0, 1, 0, -1] as const;
-const at = (list: readonly number[], step: number): number => list[step] ?? 0;
 
 const FUR = ramp(P.stone[1], P.stone[2], P.stone[3], P.white);
 const DUSK = ramp(P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3]);
 const WATER = ramp(P.water[0], P.water[1], P.water[2]);
 
 /** A will-o'-the-wisp: a blue flame that hangs in the air, its tip leaning with the step. */
-function wisp(s: Sculpt, x: number, y: number, r: number, step: number): void {
-  const lean = at([0, 1, 0, -1], step);
+function wisp(s: Sculpt, x: number, y: number, r: number, lean: number): void {
   const flame = (k: number, color: string): void => {
     s.shape(
       [
@@ -47,12 +41,20 @@ function wisp(s: Sculpt, x: number, y: number, r: number, step: number): void {
 
 /** Aobi: a small dusk-blue fox under a white mask; its blue flames float apart from it. */
 const aobi: Painter = (s, view, step) => {
-  const y = -at(RISE, step);
+  const y = -riseOf(step);
   const f = at(FOOT, step);
+  /** At rest, the tail sweeps. */
+  const sway = swayOf(step);
   const mask = ramp(P.washi[2], P.washi[1], P.washi[0], P.white);
   const red = c(P.vermilion[1]);
   if (view === 'side') {
-    s.ball(24, 22 + y, 5.5, 2.8, DUSK, -0.7).ball(26.5, 18.5 + y, 2.4, 2, FUR);
+    s.ball(24, 22 + y, 5.5, 2.8, DUSK, -0.7 - sway * 0.12).ball(
+      26.5 - sway * 0.6,
+      18.5 + y - sway,
+      2.4,
+      2,
+      FUR,
+    );
     s.ball(12 - f, 27, 1.6, 3, DUSK).ball(20 + f, 27, 1.6, 3, DUSK);
     s.ball(17, 22.5 + y, 6.5, 4.2, DUSK);
     s.shape(
@@ -75,13 +77,9 @@ const aobi: Painter = (s, view, step) => {
       c(P.indigo[2]),
     );
     s.outline();
-    s.dots(INK, [7, 15 + y], [8, 15 + y], [9, 14 + y], [3, 17 + y]).dots(
-      red,
-      [9, 11 + y],
-      [10, 12 + y],
-      [9, 18 + y],
-      [10, 18 + y],
-    );
+    if (step === BLINK) s.dots(INK, [7, 15], [8, 15], [9, 15], [3, 17]);
+    else s.dots(INK, [7, 15 + y], [8, 15 + y], [9, 14 + y], [3, 17 + y]);
+    s.dots(red, [9, 11 + y], [10, 12 + y], [9, 18 + y], [10, 18 + y]);
   } else {
     const front = view === 'down';
     if (!front) s.ball(16, 28, 1, 1, DUSK);
@@ -112,15 +110,15 @@ const aobi: Painter = (s, view, step) => {
     );
     s.ball(16, 14.5 + y, 7.6, 6, DUSK);
     if (front) s.ball(16, 15.2 + y, 6, 5, mask).ball(16, 18 + y, 2.6, 2.2, mask);
-    else s.ball(16, 23 + y, 2.6, 4.6, DUSK).ball(16, 26.5 + y, 2, 1.8, FUR);
+    else s.ball(16 + sway, 23 + y, 2.6, 4.6, DUSK).ball(16 + sway * 2, 26.5 + y, 2, 1.8, FUR);
     s.outline();
     if (front) {
       s.dots(
         INK,
-        [11, 14 + y],
+        [11, (step === BLINK ? 15 : 14) + y],
         [12, 15 + y],
         [13, 15 + y],
-        [20, 14 + y],
+        [20, (step === BLINK ? 15 : 14) + y],
         [19, 15 + y],
         [18, 15 + y],
         [15, 18 + y],
@@ -139,14 +137,15 @@ const aobi: Painter = (s, view, step) => {
       );
     }
   }
-  const float = at([0, -1, -2, -1], step);
-  wisp(s, view === 'side' ? 25 : 27, 10 + float, 2.6, step);
-  wisp(s, view === 'side' ? 19.5 : 4.5, 6 - float, 2, step + 2);
+  const float = loop([0, -1, -2, -1], step);
+  const lean = f + sway;
+  wisp(s, view === 'side' ? 25 : 27, 10 + float, 2.6, lean);
+  wisp(s, view === 'side' ? 19.5 : 4.5, 6 - float, 2, -lean);
 };
 
 /** Kawaro: a small, sly river child, slim and wet, its dish of water among wet hair. No shell. */
 const kawaro: Painter = (s, view, step) => {
-  const y = -at(RISE, step);
+  const y = -riseOf(step);
   const f = at(FOOT, step);
   const skin = ramp(P.green[1], P.green[2], P.green[3], P.green[4]);
   const hair = ramp(P.green[0], P.indigo[0], P.indigo[1]);
@@ -182,44 +181,43 @@ const kawaro: Painter = (s, view, step) => {
   s.ball(side ? 15.5 : 16, 7 + y, 5, 1.9, ramp(P.washi[1], P.white));
   s.outline();
   s.ball(side ? 15.5 : 16, 6.9 + y, 3.8, 1.1, WATER);
-  s.dots(c(P.white), [side ? 14 : 14, 6 + y], [15, 6 + y]);
+  const glint = swayOf(step) * 2;
+  s.dots(c(P.white), [14 + glint, 6 + y], [15 + glint, 6 + y]);
   if (view === 'down') {
-    s.dots(c(P.white), [12, 13 + y], [20, 13 + y], [13, 14 + y], [19, 14 + y]);
-    s.dots(
-      INK,
-      [11, 12 + y],
-      [12, 12 + y],
-      [13, 13 + y],
-      [12, 14 + y],
-      [20, 12 + y],
-      [21, 12 + y],
-      [19, 13 + y],
-      [20, 14 + y],
-      [14, 16 + y],
-      [15, 17 + y],
-      [16, 17 + y],
-      [17, 17 + y],
-      [18, 16 + y],
-      [19, 15 + y],
-    );
+    if (step === BLINK) s.dots(INK, [11, 13], [12, 14], [13, 14], [19, 14], [20, 14], [21, 13]);
+    else
+      s.dots(c(P.white), [12, 13 + y], [20, 13 + y], [13, 14 + y], [19, 14 + y]).dots(
+        INK,
+        [11, 12 + y],
+        [12, 12 + y],
+        [13, 13 + y],
+        [12, 14 + y],
+        [20, 12 + y],
+        [21, 12 + y],
+        [19, 13 + y],
+        [20, 14 + y],
+      );
+    s.dots(INK, [14, 16 + y], [15, 17 + y], [16, 17 + y], [17, 17 + y], [18, 16 + y], [19, 15 + y]);
   } else if (side) {
-    s.dots(c(P.white), [11, 14 + y]).dots(
-      INK,
-      [10, 12 + y],
-      [11, 12 + y],
-      [12, 13 + y],
-      [10, 14 + y],
-      [8, 17 + y],
-      [9, 17 + y],
-      [10, 16 + y],
-    );
+    if (step === BLINK) s.dots(INK, [10, 14], [11, 14], [12, 13]);
+    else
+      s.dots(c(P.white), [11, 14 + y]).dots(
+        INK,
+        [10, 12 + y],
+        [11, 12 + y],
+        [12, 13 + y],
+        [10, 14 + y],
+      );
+    s.dots(INK, [8, 17 + y], [9, 17 + y], [10, 16 + y]);
   }
 };
 
 /** Takoro: a length of young bamboo with a face in its hollow, leaves for hair and hands. */
 const takoro: Painter = (s, view, step) => {
-  const y = -at(RISE, step);
+  const y = -riseOf(step);
   const f = at(FOOT, step);
+  /** Its leaves, in the wind. */
+  const wind = f + swayOf(step);
   const cane = ramp(P.green[1], P.green[2], P.green[3], P.green[4]);
   const leaf = (x: number, ly: number, dx: number, dy: number, dark = false): void => {
     const nx = -dy * 0.28;
@@ -248,8 +246,8 @@ const takoro: Painter = (s, view, step) => {
     1.7,
     ramp(P.wood[1], P.wood[2], P.wood[3]),
   );
-  leaf(16, 9 + y, -9, -5 + f, true);
-  leaf(16, 9 + y, 9, -6 - f, true);
+  leaf(16, 9 + y, -9, -5 + wind, true);
+  leaf(16, 9 + y, 9, -6 - wind, true);
   leaf(16, 9 + y, -4, -8, false);
   leaf(16, 9 + y, 5, -8, false);
   // Three lengths of cane, each a little proud of the joint under it.
@@ -282,8 +280,8 @@ const takoro: Painter = (s, view, step) => {
     );
   }
   const arm = view === 'side' ? 15 : 10;
-  leaf(arm, 21 + y, view === 'side' ? -7 : -8, 3 + f);
-  if (view !== 'side') leaf(22, 21 + y, 8, 3 - f);
+  leaf(arm, 21 + y, view === 'side' ? -7 : -8, 3 + wind);
+  if (view !== 'side') leaf(22, 21 + y, 8, 3 - wind);
   s.outline();
   if (view === 'up') return;
   const x0 = view === 'side' ? 12 : 16;
@@ -292,26 +290,33 @@ const takoro: Painter = (s, view, step) => {
   if (view === 'down')
     s.dots(
       INK,
-      [13, 16 + y],
-      [13, 17 + y],
-      [18, 16 + y],
-      [18, 17 + y],
+      ...(step === BLINK
+        ? ([12, 13, 18, 19] as const).map((x) => [x, 17] as const)
+        : ([13, 18] as const).flatMap((x) => [[x, 16 + y] as const, [x, 17 + y] as const])),
       [15, 19 + y],
       [16, 19 + y],
     ).dots(c(P.vermilion[3]), [12, 18 + y], [19, 18 + y]);
-  else s.dots(INK, [11, 16 + y], [11, 17 + y], [10, 19 + y]);
+  else s.dots(INK, step === BLINK ? [10, 17] : [11, 16 + y], [11, 17 + y], [10, 19 + y]);
 };
 
 /** Hayute: a gust with a weasel in it: long, pale, quick; its tail and scarf are wind. */
 const hayute: Painter = (s, view, step) => {
-  const y = -at(RISE, step) * 1.5;
+  const y = -riseOf(step) * 1.5;
   const f = at(FOOT, step) * 2;
+  const sway = swayOf(step);
   const coat = ramp(P.wood[2], P.wood[3], P.washi[2], P.washi[1]);
   const wind = ramp(P.water[1], P.water[2], P.white);
   const pale = ramp(P.washi[1], P.washi[0], P.white);
   const band = ramp(P.wood[1], P.wood[2], P.wood[2]);
   if (view === 'side') {
-    s.ball(23, 17 + y, 6.4, 2.2, wind, -0.75).ball(27, 12 + y, 3.2, 1.5, wind, -1.2);
+    s.ball(23, 17 + y, 6.4, 2.2, wind, -0.75 - sway * 0.1).ball(
+      27 - sway,
+      12 + y,
+      3.2,
+      1.5,
+      wind,
+      -1.2 - sway * 0.2,
+    );
     s.ball(11 - f, 26.5, 1.2, 2.8, coat, 0.3).ball(21 + f, 26.5, 1.2, 2.8, coat, -0.3);
     s.ball(16.5, 21.5 + y, 7.4, 3.4, coat, 0.12).ball(14, 23 + y, 5, 1.6, pale);
     s.ball(9.5, 17 + y, 4.8, 4, coat)
@@ -320,13 +325,15 @@ const hayute: Painter = (s, view, step) => {
     s.ball(11.8, 13 + y, 1.6, 1.7, coat);
     s.ball(13, 19.6 + y, 1.8, 2.8, wind, 0.3);
     s.outline();
-    s.dots(INK, [7, 16 + y], [8, 16 + y], [7, 17 + y], [3, 18 + y]).dots(c(P.white), [8, 17 + y]);
+    if (step === BLINK) s.dots(INK, [6, 17], [7, 17], [8, 17], [3, 18]);
+    else
+      s.dots(INK, [7, 16 + y], [8, 16 + y], [7, 17 + y], [3, 18 + y]).dots(c(P.white), [8, 17 + y]);
   } else {
     const front = view === 'down';
     if (front)
       s.ball(23, 21 + y, 2, 5, wind, 0.7)
-        .ball(26.5, 14 + y, 2.4, 4.4, wind, -0.1)
-        .ball(24.6, 8.6 + y, 1.8, 2.6, wind, -0.7);
+        .ball(26.5 + sway * 0.6, 14 + y, 2.4, 4.4, wind, -0.1)
+        .ball(24.6 + sway * 1.4, 8.6 + y, 1.8, 2.6, wind, -0.7);
     s.ball(12.8, 27 - Math.max(0, f / 2), 1.6, 2.2, coat).ball(
       19.2,
       27 - Math.max(0, -f / 2),
@@ -343,23 +350,25 @@ const hayute: Painter = (s, view, step) => {
         .ball(19.2, 14 + y, 2.3, 1.7, band, -0.25)
         .ball(16, 17 + y, 2.8, 2.2, pale);
     s.ball(16, 19.8 + y, 4.8, 1.5, wind);
-    if (!front) s.ball(16, 23 + y, 2, 5.4, wind, 0.1).ball(18, 28 + y, 2.6, 1.3, wind);
+    if (!front) s.ball(16, 23 + y, 2, 5.4, wind, 0.1).ball(18 + sway * 1.5, 28 + y, 2.6, 1.3, wind);
     s.outline();
-    if (front)
-      s.dots(
-        INK,
-        [12, 13 + y],
-        [13, 14 + y],
-        [12, 14 + y],
-        [20, 13 + y],
-        [19, 14 + y],
-        [20, 14 + y],
-        [15, 16 + y],
-        [16, 16 + y],
-      ).dots(c(P.white), [13, 13 + y], [19, 13 + y]);
+    if (front) {
+      if (step === BLINK) s.dots(INK, [12, 14], [13, 14], [19, 14], [20, 14]);
+      else
+        s.dots(
+          INK,
+          [12, 13 + y],
+          [13, 14 + y],
+          [12, 14 + y],
+          [20, 13 + y],
+          [19, 14 + y],
+          [20, 14 + y],
+        ).dots(c(P.white), [13, 13 + y], [19, 13 + y]);
+      s.dots(INK, [15, 16 + y], [16, 16 + y]);
+    }
   }
   // Two blades of wind go by, never the same way.
-  const go = at([0, 3, 6, 3], step);
+  const go = loop([0, 3, 6, 3], step);
   const streak = c(P.water[2]);
   s.dots(
     streak,
@@ -378,6 +387,8 @@ const iwabe: Painter = (s, view, step) => {
   // It is slow: it leans rather than hops.
   const lean = at(FOOT, step);
   const y = 0;
+  /** At rest, only its head of stone goes up and down. */
+  const head = -breathOf(step);
   const rock = ramp(P.stone[0], P.stone[1], P.stone[2], P.stone[3]);
   const warm = ramp(P.wood[0], P.wood[1], P.stone[2], P.washi[2]);
   const moss = ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
@@ -399,13 +410,21 @@ const iwabe: Painter = (s, view, step) => {
     rock,
     0.2,
   );
-  s.ball(16.5 + lean, 7.5 + y, 5.6, 3.6, rock, 0.1);
+  s.ball(16.5 + lean, 7.5 + head, 5.6, 3.6, rock, 0.1);
   s.outline();
-  s.ball(15.5 + lean, 5.6 + y, 5, 2, moss, 0.1)
+  s.ball(15.5 + lean, 5.6 + head, 5, 2, moss, 0.1)
     .ball(23 + lean * 0.5, 9.8 + y, 3, 1.4, moss, 0.4)
     .ball(8 + lean * 0.5, 9.8 + y, 2.6, 1.2, moss, -0.4);
   // Lichen, and the joints between the stones.
-  s.dots(c(P.green[4]), [13 + lean, 4], [18 + lean, 5], [24, 10], [7, 20], [24, 23], [20, 25]);
+  s.dots(
+    c(P.green[4]),
+    [13 + lean, 4 + head],
+    [18 + lean, 5 + head],
+    [24, 10],
+    [7, 20],
+    [24, 23],
+    [20, 25],
+  );
   s.dots(c(P.gold[1]), [21, 21], [22, 21], [22, 22], [9, 24]);
   for (let x = 6; x <= 26; x++) s.dots(INK, [x, 17 + (x % 5 === 0 ? 1 : 0)]);
   if (view === 'up') return;
@@ -419,13 +438,13 @@ const iwabe: Painter = (s, view, step) => {
       : [[7, 15]];
   for (const [x, ey] of dark as [number, number][]) {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) s.dots(INK, [x + i, ey + j]);
-    s.dots(glow, [x + 1, ey + 1], [x + 2, ey + 1]);
+    if (step !== BLINK) s.dots(glow, [x + 1, ey + 1], [x + 2, ey + 1]);
   }
 };
 
 /** Kuromoya, the lost yokai: a nue. A pale face, a striped body, a snake for a tail, all in a black cloud. */
 const kuromoya: Painter = (s, view, step) => {
-  const drift = at([0, 1, 2, 1], step);
+  const drift = loop([0, 1, 2, 1], step);
   const cloud = ramp(P.ink, P.ink, P.indigo[0], P.indigo[1]);
   const fur = ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]);
   const face = ramp(P.vermilion[0], P.vermilion[1], P.vermilion[2], P.vermilion[3]);
@@ -489,6 +508,7 @@ const kuromoya: Painter = (s, view, step) => {
   const eye = (x: number, ey: number, flip: number): void => {
     for (let i = 0; i < 5; i++)
       s.dots(INK, [x + i * flip, ey - 2 + (i < 2 ? 1 : 0)], [x + i * flip, ey + 1]);
+    if (step === BLINK) return;
     s.dots(
       gold,
       [x + flip, ey],
@@ -535,9 +555,9 @@ export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];
 /** The whole sheet of a creature. */
 export function creatureSheet(id: DrawnCreature): Bitmap {
   const { paint, size } = CREATURES[id];
-  const sheet = createBitmap(4 * size, 4 * size);
+  const sheet = createBitmap(4 * size, CREATURE_POSES * size);
   FACINGS.forEach((facing, column) => {
-    for (let step = 0; step < 4; step++) {
+    for (let step = 0; step < CREATURE_POSES; step++) {
       const view = facing === 'left' || facing === 'right' ? 'side' : facing;
       const s = new Sculpt(size, INK, facing === 'right');
       paint(s, view, step);

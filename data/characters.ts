@@ -1,4 +1,4 @@
-import { CREATURE_CYCLES, PERSON_CYCLES } from './gait';
+import { CREATURE_CYCLES, idleRow, PERSON_CYCLES, restRow } from './gait';
 import { PLAYER_SHEETS } from './player';
 
 /**
@@ -66,6 +66,12 @@ export const isPerson = (key: SheetKey): boolean => /\/(people|player)\//.test(S
 /** How the character of a sheet walks and runs. */
 export const cyclesOf = (key: SheetKey): typeof PERSON_CYCLES =>
   isPerson(key) ? PERSON_CYCLES : CREATURE_CYCLES;
+
+/** The row of a sheet at rest, by the time; null for a guardian, who stands still. */
+export function restOf(key: SheetKey): ((ms: number) => number) | null {
+  if (isPerson(key)) return idleRow;
+  return SHEETS[key].includes('/creatures/') ? restRow : null;
+}
 
 /**
  * The origin that stands a sprite on its tile, placed at the tile's centre:

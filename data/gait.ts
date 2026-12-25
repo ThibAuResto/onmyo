@@ -31,7 +31,17 @@ export const PERSON_CYCLES: Readonly<Record<Pace, Cycle>> = {
   walk: { rows: cycleFrom(POSE.walk), fps: 16 },
   run: { rows: cycleFrom(POSE.run), fps: 19 },
 };
-/** A creature's sheet is its walk, its first row standing. It runs with the same, faster. */
+/**
+ * A creature's sheet: the four rows of its walk, the first standing, then those
+ * of one at rest (#333): four to breathe in and out as something of its own
+ * moves, and one to blink. It blinks as its body is down, as the blink is drawn.
+ */
+export const CREATURE_REST = { first: 4, breaths: 4, blink: 8, blinkAtMs: 240 } as const;
+export const CREATURE_POSES = CREATURE_REST.blink + 1;
+/** How high its body is in each of its rows, in px. */
+export const CREATURE_RISE = [0, 1, 0, 1, 0, 1, 1, 0, 0] as const;
+
+/** A creature runs as it walks, faster. */
 const CREATURE_ROWS = [0, 1, 2, 3];
 export const CREATURE_CYCLES: Readonly<Record<Pace, Cycle>> = {
   walk: { rows: CREATURE_ROWS, fps: 8 },
@@ -53,9 +63,20 @@ export function strideOf(row: number): { readonly pace: Pace; readonly phase: nu
  */
 export const IDLE = { breathMs: 2400, blinkEveryMs: 4800, blinkAtMs: 700, blinkMs: 130 } as const;
 
-/** The row of one who stands, at that time. */
+const blinks = (ms: number, atMs: number): boolean => {
+  const since = (ms % IDLE.blinkEveryMs) - atMs;
+  return since >= 0 && since < IDLE.blinkMs;
+};
+
+/** The row of someone who stands, at that time. */
 export function idleRow(ms: number): number {
-  const sinceBlink = (ms % IDLE.blinkEveryMs) - IDLE.blinkAtMs;
-  if (sinceBlink >= 0 && sinceBlink < IDLE.blinkMs) return POSE.blink;
+  if (blinks(ms, IDLE.blinkAtMs)) return POSE.blink;
   return ms % IDLE.breathMs < IDLE.breathMs / 2 ? POSE.stand : POSE.breath;
+}
+
+/** The row of a creature at rest, at that time. */
+export function restRow(ms: number): number {
+  const { first, breaths, blink, blinkAtMs } = CREATURE_REST;
+  if (blinks(ms, blinkAtMs)) return blink;
+  return first + Math.floor(((ms % IDLE.breathMs) / IDLE.breathMs) * breaths);
 }
