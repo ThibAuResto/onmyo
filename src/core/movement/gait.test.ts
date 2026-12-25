@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CREATURE_POSES,
+  CREATURE_REST,
+  CREATURE_RISE,
   IDLE,
   idleRow,
   PACES,
-  PERSON_POSES,
   PERSON_CYCLES,
+  PERSON_POSES,
   POSE,
+  restRow,
   strideOf,
 } from '../../../data/gait';
 
@@ -36,5 +40,29 @@ describe('how people move (#329)', () => {
         expect(idleRow(ms - 1)).not.toBe(POSE.breath);
         expect(idleRow(ms + 1)).not.toBe(POSE.breath);
       }
+  });
+});
+
+describe('a creature at rest (#333)', () => {
+  it('breathes in and out through its rows, in one breath', () => {
+    const { first, breaths } = CREATURE_REST;
+    const from = IDLE.breathMs;
+    const rows = Array.from({ length: breaths }, (_, i) =>
+      restRow(from + ((i + 0.5) / breaths) * IDLE.breathMs),
+    );
+    expect(rows).toEqual(Array.from({ length: breaths }, (_, i) => first + i));
+  });
+
+  it('blinks as its body is down, so that only its eyes move', () => {
+    const { first, blink, blinkAtMs } = CREATURE_REST;
+    expect(restRow(blinkAtMs - 1)).toBe(first);
+    expect(restRow(blinkAtMs)).toBe(blink);
+    expect(restRow(blinkAtMs + IDLE.blinkMs)).toBe(first);
+    expect(CREATURE_RISE[blink]).toBe(CREATURE_RISE[first]);
+  });
+
+  it('says how high its body is in every row of its sheet', () => {
+    expect(CREATURE_RISE).toHaveLength(CREATURE_POSES);
+    expect(CREATURE_REST.first + CREATURE_REST.breaths).toBe(CREATURE_REST.blink);
   });
 });

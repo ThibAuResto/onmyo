@@ -4,19 +4,16 @@
  */
 import { ART_PALETTE as P } from '../../../data/palette';
 import { parseHex } from './pixels';
+import { at, BLINK, breathOf, FOOT, INK, loop, riseOf, swayOf, type Painter } from './creaturePose';
 import { ramp, type Sculpt } from './sculpt';
 
-type Painter = (s: Sculpt, view: 'down' | 'up' | 'side', step: number) => void;
-
 const c = parseHex;
-const INK = c(P.ink);
-const at = (list: readonly number[], step: number): number => list[step] ?? 0;
 
 /** Tadoro: a round clod of mud that asks for its field back, young rice on its head. */
 export const tadoro: Painter = (s, view, step) => {
   // Mud does not hop: it spreads, then gathers itself.
-  const wide = at([0, 1, 0, 1], step);
-  const lean = at([0, 1, 0, -1], step);
+  const wide = riseOf(step);
+  const lean = at(FOOT, step);
   const mud = ramp(P.wood[0], P.wood[1], P.wood[1], P.wood[2], P.wood[3]);
   const wet = ramp(P.wood[0], P.wood[0], P.wood[1]);
   const x0 = 16 + lean * 0.5;
@@ -31,7 +28,7 @@ export const tadoro: Painter = (s, view, step) => {
     s.shape(
       [
         [x0 + dx - 1.1, 14],
-        [x0 + tip + lean, 14 - h],
+        [x0 + tip + lean + swayOf(step), 14 - h],
         [x0 + dx + 1.1, 14],
       ],
       c(color),
@@ -55,6 +52,10 @@ export const tadoro: Painter = (s, view, step) => {
   if (view === 'up') return;
   // Tired, kind eyes under a heavy brow; a small round mouth that asks.
   const eye = (x: number): void => {
+    if (step === BLINK) {
+      s.dots(INK, [x - 1, 22], [x, 22], [x + 1, 22], [x + 2, 22]);
+      return;
+    }
     s.dots(INK, [x, 20], [x + 1, 20], [x, 21], [x + 1, 21], [x, 22], [x + 1, 22]).dots(c(P.white), [
       x,
       20,
@@ -79,6 +80,8 @@ export const teruga: Painter = (s, view, step) => {
   const back = ramp(P.lines.water, P.water[0], P.green[1], P.green[2]);
   const moon = ramp(P.gold[1], P.gold[0], P.white, P.white);
   const reach = hop > 0 ? 1.5 : 0;
+  /** At rest, its throat swells and the moon with it. */
+  const throat = breathOf(step) * 0.8;
   if (view === 'side') {
     s.ball(22 + reach, 25 + y * 0.4, 4.6, 3, skin, -0.4).ball(
       23 + reach * 2,
@@ -96,17 +99,15 @@ export const teruga: Painter = (s, view, step) => {
       skin,
     );
     s.ball(11, 17.5 + y, 6, 4.4, back).ball(12, 13 + y, 2.6, 2.6, skin);
-    s.ball(9.5, 22 + y, 4.2, 3.6, moon);
+    s.ball(9.5 - throat * 0.5, 22 + y, 4.2 + throat, 3.6 + throat * 0.6, moon);
     s.outline();
-    s.dots(c(P.gold[0]), [11, 12 + y], [12, 12 + y], [11, 13 + y], [12, 14 + y]).dots(
-      INK,
-      [12, 13 + y],
-      [5, 18 + y],
-      [6, 19 + y],
-      [7, 19 + y],
-      [8, 19 + y],
-      [9, 19 + y],
-    );
+    if (step === BLINK) s.dots(INK, [10, 14], [11, 14], [12, 14], [13, 14]);
+    else
+      s.dots(c(P.gold[0]), [11, 12 + y], [12, 12 + y], [11, 13 + y], [12, 14 + y]).dots(INK, [
+        12,
+        13 + y,
+      ]);
+    s.dots(INK, [5, 18 + y], [6, 19 + y], [7, 19 + y], [8, 19 + y], [9, 19 + y]);
     return;
   }
   const front = view === 'down';
@@ -114,25 +115,28 @@ export const teruga: Painter = (s, view, step) => {
     s.ball(16 + m * 8.2, 25 + y * 0.5, 3.4, 3.6, skin, -m * 0.4);
     s.ball(16 + m * (8.6 + reach * 0.6), 28.4 + y * 0.3, 3.2, 1.2, skin);
   }
-  s.ball(16, 22 + y, 8, 6, back);
+  s.ball(16, 22 + y, 8 + throat * 0.9, 6, back);
   s.ball(11, 13.4 + y, 2.9, 2.9, skin).ball(21, 13.4 + y, 2.9, 2.9, skin);
   s.ball(16, 17.4 + y, 7.8, 4.4, back);
   if (front) {
-    s.ball(16, 23.6 + y, 5.4, 4.4, moon);
+    s.ball(16, 23.6 + y, 5.4 + throat, 4.4 + throat * 0.5, moon);
     s.ball(11.4, 27.8 + y * 0.5, 1.5, 1.6, skin).ball(20.6, 27.8 + y * 0.5, 1.5, 1.6, skin);
   }
   s.outline();
   if (front) {
-    for (const x of [10, 20])
-      s.dots(
-        c(P.gold[0]),
-        [x, 12 + y],
-        [x + 1, 12 + y],
-        [x, 13 + y],
-        [x + 1, 13 + y],
-        [x, 14 + y],
-        [x + 1, 14 + y],
-      ).dots(INK, [x, 13 + y], [x + 1, 13 + y]);
+    if (step === BLINK)
+      s.dots(INK, ...[9, 10, 11, 12, 20, 21, 22, 23].map((x) => [x, 14] as const));
+    else
+      for (const x of [10, 20])
+        s.dots(
+          c(P.gold[0]),
+          [x, 12 + y],
+          [x + 1, 12 + y],
+          [x, 13 + y],
+          [x + 1, 13 + y],
+          [x, 14 + y],
+          [x + 1, 14 + y],
+        ).dots(INK, [x, 13 + y], [x + 1, 13 + y]);
     // A wide, still mouth; ripples across the moon it holds.
     s.dots(
       INK,
@@ -161,9 +165,10 @@ export const teruga: Painter = (s, view, step) => {
 
 /** Tsuzumo: a round tanuki that beats time on its belly. No mask, no stripe, no leaf. */
 export const tsuzumo: Painter = (s, view, step) => {
-  // One hand strikes, then the other: it dances as it walks.
-  const sway = at([0, 1, 0, -1], step);
-  const y = -at([0, 1, 0, 1], step);
+  // One hand strikes, then the other: it dances as it walks, and beats on at rest, its feet still.
+  const beat = loop(FOOT, step);
+  const sway = beat - swayOf(step);
+  const y = -riseOf(step);
   const fur = ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]);
   const dark = ramp(P.lines.wood, P.wood[0], P.wood[1]);
   const skin = ramp(P.washi[2], P.washi[1], P.washi[0], P.white);
@@ -177,12 +182,11 @@ export const tsuzumo: Painter = (s, view, step) => {
     s.ball(13.6, 13 + y, 6.6, 5.6, fur)
       .ball(13, 16.4 + y, 3.4, 2, dark, 0.2)
       .ball(8.2, 15 + y, 3, 2, skin);
-    s.ball(14 - (sway < 0 ? 2.5 : 0), 20.5 + y, 3.6, 1.7, dark, sway < 0 ? 0 : -0.5);
+    s.ball(14 - (beat < 0 ? 2.5 : 0), 20.5 + y, 3.6, 1.7, dark, beat < 0 ? 0 : -0.5);
     s.outline();
-    s.dots(INK, [10, 12 + y], [10, 13 + y], [5, 14 + y], [6, 14 + y], [7, 16 + y]).dots(
-      c(P.white),
-      [11, 12 + y],
-    );
+    if (step === BLINK) s.dots(INK, [9, 13], [10, 13], [11, 13]);
+    else s.dots(INK, [10, 12 + y], [10, 13 + y]).dots(c(P.white), [11, 12 + y]);
+    s.dots(INK, [5, 14 + y], [6, 14 + y], [7, 16 + y]);
     s.dots(red, ...[10, 11, 12, 13, 14, 15, 16, 17].map((x) => [x, 18 + y] as const));
     return;
   }
@@ -213,7 +217,7 @@ export const tsuzumo: Painter = (s, view, step) => {
     s.ball(16, 15 + y, 3.8, 2.6, skin);
     // The hand that strikes lies on the drum, the other is lifted.
     for (const m of [-1, 1] as const) {
-      const strikes = sway === m;
+      const strikes = beat === m;
       s.ball(
         16 + m * (strikes ? 5.5 : 9),
         (strikes ? 22 : 17.5) + y,
@@ -232,13 +236,15 @@ export const tsuzumo: Painter = (s, view, step) => {
     ),
   );
   if (!front) return;
-  s.dots(INK, [11, 12 + y], [12, 11 + y], [13, 12 + y], [18, 12 + y], [19, 11 + y], [20, 12 + y])
+  // Its eyes smile; shut, they are flat.
+  const lid = step === BLINK ? 12 : 11 + y;
+  s.dots(INK, [11, 12 + y], [12, lid], [13, 12 + y], [18, 12 + y], [19, lid], [20, 12 + y])
     .dots(INK, [15, 14 + y], [16, 14 + y], [14, 16 + y], [15, 17 + y], [16, 17 + y], [17, 16 + y])
     .dots(c(P.gold[0]), [15, 19 + y], [16, 19 + y], [15, 20 + y], [16, 20 + y]);
   // The beat, on both sides of the drum.
-  if (sway !== 0) {
-    const x = sway > 0 ? 28 : 3;
-    s.dots(c(P.water[2]), [x, 19], [x + sway, 20], [x + sway, 21], [x + sway, 22], [x, 23]);
+  if (beat !== 0) {
+    const x = beat > 0 ? 28 : 3;
+    s.dots(c(P.water[2]), [x, 19], [x + beat, 20], [x + beat, 21], [x + beat, 22], [x, 23]);
   }
 };
 
@@ -247,8 +253,12 @@ const NIGHT = ramp(P.hairInk[0], P.hairInk[1], P.hairInk[2], P.hairInk[3]);
 const ASH = ramp(P.hairInk[1], P.hairInk[3], P.stone[2], P.stone[3]);
 
 /** The eyes send the lanterns' light back: drawn last, over the ink. */
-function gleam(s: Sculpt, ...eyes: readonly (readonly [number, number])[]): void {
+function gleam(s: Sculpt, shut: boolean, ...eyes: readonly (readonly [number, number])[]): void {
   for (const [x, y] of eyes) {
+    if (shut) {
+      s.dots(INK, [x - 1, y + 1], [x, y + 1], [x + 1, y + 1], [x + 2, y + 1]);
+      continue;
+    }
     s.dots(c(P.gold[0]), [x, y], [x + 1, y]).dots(c(P.gold[1]), [x, y + 1], [x + 1, y + 1]);
   }
 }
@@ -312,7 +322,7 @@ function ruff(s: Sculpt, x: number, y: number): void {
 }
 
 /** The head from the side, its middle at `x`, `y`; closes the drawing: the line, then the eye. */
-function wolfProfile(s: Sculpt, x: number, y: number): void {
+function wolfProfile(s: Sculpt, x: number, y: number, shut: boolean): void {
   s.shape(
     [
       [x + 3, y - 4],
@@ -356,16 +366,26 @@ function wolfProfile(s: Sculpt, x: number, y: number): void {
   s.dots(INK, [x - 13, y + 2], [x - 12, y + 2], [x - 13, y + 3], [x - 12, y + 3]);
   for (let i = -11; i < -4; i++) s.dots(INK, [x + i, y + 5]);
   s.dots(INK, [x - 5, y - 2], [x - 4, y - 3], [x - 3, y - 3], [x - 2, y - 3]);
-  gleam(s, [x - 4, y - 2]);
+  gleam(s, shut, [x - 4, y - 2]);
 }
 
 /** Okuro, the wolf who sees travellers home: tall, thin, night-coloured. No white, no mark, no bone. */
 export const okuro: Painter = (s, view, step) => {
-  const y = -at([0, 1, 0, 1], step);
-  const f = at([0, 1, 0, -1], step) * 2.5;
+  const y = -riseOf(step);
+  const f = at(FOOT, step) * 2.5;
+  /** Its tail, at rest. */
+  const sweep = swayOf(step);
+  const shut = step === BLINK;
   if (view === 'side') {
     // The tail hangs low, and sweeps.
-    s.ball(53, 42 + y, 9, 4.4, NIGHT, 0.8).ball(58, 50 + y, 4.6, 3.2, ASH, 1);
+    s.ball(53, 42 + y, 9, 4.4, NIGHT, 0.8 + sweep * 0.06).ball(
+      58 - sweep,
+      50 + y,
+      4.6,
+      3.2,
+      ASH,
+      1,
+    );
     for (const [x, lift, far] of [
       [28, -f, true],
       [48, f, true],
@@ -379,7 +399,7 @@ export const okuro: Painter = (s, view, step) => {
     }
     s.ball(37, 38.5 + y, 15, 7.6, NIGHT, -0.04).ball(45, 38.5 + y, 8, 8, NIGHT);
     ruff(s, 25, 35 + y);
-    wolfProfile(s, 15, 25 + y);
+    wolfProfile(s, 15, 25 + y, shut);
     return;
   }
   const front = view === 'down';
@@ -406,30 +426,39 @@ export const okuro: Painter = (s, view, step) => {
   }
   wolfHead(s, 32, 36 + y, front);
   if (!front) {
-    s.ball(32 + f, 47 + y, 4.4, 10, NIGHT, f * 0.05).ball(32 + f * 1.4, 56 + y, 3, 3.6, ASH);
+    const tail = f + sweep * 1.5;
+    s.ball(32 + tail, 47 + y, 4.4, 10, NIGHT, tail * 0.05).ball(
+      32 + tail * 1.4,
+      56 + y,
+      3,
+      3.6,
+      ASH,
+    );
   }
   s.outline();
   if (front) {
-    gleam(s, [25, 23 + y], [37, 23 + y]);
+    gleam(s, shut, [25, 23 + y], [37, 23 + y]);
     s.dots(INK, [31, 32 + y], [32, 32 + y], [31, 33 + y], [32, 33 + y], [31, 36 + y], [32, 36 + y]);
   }
 };
 
 /** The same, sat down, as whoever he follows sits down: the tail round his feet. */
 export const okuroSit: Painter = (s, view, step) => {
-  const breath = step === 1 || step === 2 ? -0.6 : 0;
+  const breath = -riseOf(step);
+  const sweep = swayOf(step);
+  const shut = step === BLINK;
   if (view === 'side') {
-    s.ball(48, 57, 11, 3.6, NIGHT, 0.12).ball(58, 58, 3.8, 2.8, ASH);
+    s.ball(48, 57, 11, 3.6, NIGHT, 0.12).ball(58, 58 - Math.max(0, sweep), 3.8, 2.8, ASH);
     s.ball(41, 50, 10.5, 10, NIGHT).ball(35, 42, 10, 12, NIGHT, -0.5);
     s.ball(29, 50, 4, 10, NIGHT).ball(27, 59.8, 4.4, 2, ASH).ball(43, 59.6, 6.4, 2.2, ASH);
     ruff(s, 29, 36 + breath);
-    wolfProfile(s, 20, 24 + breath);
+    wolfProfile(s, 20, 24 + breath, shut);
     return;
   }
   const front = view === 'down';
   s.ball(32, 50, 14, 10.5, NIGHT).ball(32, 40, 10.5, 12, NIGHT);
   if (front) {
-    s.ball(43, 58, 9, 3, NIGHT, 0.1).ball(51, 58, 3.2, 2.4, ASH);
+    s.ball(43, 58, 9, 3, NIGHT, 0.1).ball(51, 58 - Math.max(0, sweep), 3.2, 2.4, ASH);
     for (const m of [-1, 1])
       s.ball(32 + m * 4.6, 51, 3, 9, NIGHT).ball(32 + m * 4.8, 59.6, 3.6, 2, ASH);
     s.shape(
@@ -444,11 +473,17 @@ export const okuroSit: Painter = (s, view, step) => {
       ],
       c(P.hairInk[3]),
     );
-  } else s.ball(34, 58, 12, 3.4, NIGHT, 0.08).ball(45, 58.6, 3.4, 2.4, ASH);
+  } else s.ball(34, 58, 12, 3.4, NIGHT, 0.08).ball(45, 58.6 - Math.max(0, sweep), 3.4, 2.4, ASH);
   wolfHead(s, 32, 36 + breath, front);
   s.outline();
   if (front) {
-    gleam(s, [25, 23], [37, 23]);
-    s.dots(INK, [31, 32], [32, 32], [31, 33], [32, 33], [31, 36], [32, 36]);
+    gleam(s, shut, [25, 23 + breath], [37, 23 + breath]);
+    s.dots(
+      INK,
+      ...([32, 33, 36] as const).flatMap((ny) => [
+        [31, ny + breath] as const,
+        [32, ny + breath] as const,
+      ]),
+    );
   }
 };
