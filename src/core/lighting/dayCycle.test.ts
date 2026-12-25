@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DayClock, isPlainDay, lightAt, type DayKeyframe } from './dayCycle';
+import { DAY_KEYFRAMES, WINTER_SUN } from '../../../data/lighting';
+import { DayClock, isPlainDay, lightAt, sunHour, type DayKeyframe } from './dayCycle';
 
 const KEYS: readonly DayKeyframe[] = [
   { hour: 6, ambient: 0x000000, lanterns: 1 },
@@ -72,5 +73,26 @@ describe('lightAt', () => {
 
   it('needs at least one keyframe', () => {
     expect(() => lightAt(3, [])).toThrow();
+  });
+});
+
+describe('the short days of winter (#386)', () => {
+  it('gets light later and dark sooner, and noon is still noon', () => {
+    expect(sunHour(8, WINTER_SUN)).toBe(6.5);
+    expect(sunHour(17, WINTER_SUN)).toBe(19);
+    expect(lightAt(sunHour(12, WINTER_SUN), DAY_KEYFRAMES)).toEqual({
+      ambient: 0xffffff,
+      lanterns: 0,
+    });
+  });
+
+  it('never goes back, from one midnight to the next', () => {
+    let before = -1;
+    for (let hour = 0; hour < 24; hour += 0.25) {
+      const now = sunHour(hour, WINTER_SUN);
+      expect(now).toBeGreaterThan(before);
+      expect(now).toBeLessThan(24);
+      before = now;
+    }
   });
 });

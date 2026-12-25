@@ -1,4 +1,4 @@
-import type { Season } from './seasons';
+import type { Look } from './seasons';
 import type { SheetKey } from './characters';
 import type { DuelId } from './duels';
 import type { ExamId } from './exams';
@@ -45,7 +45,7 @@ export function isBeatId(value: string): value is BeatId {
 /** A school year of the story, whole. */
 export interface YearDef {
   /** The island's look all year, but for the evenings that have their own. */
-  readonly season: Season;
+  readonly season: Look;
   /** What the player has to do, in order. */
   readonly steps: readonly StepDef<StepId, StoryState>[];
   readonly sought: Readonly<Partial<Record<StepId, Sought>>>;
@@ -54,6 +54,8 @@ export interface YearDef {
   readonly evenings: Readonly<Partial<Record<StepId, EveningDef>>>;
   /** The steps it rains at, in every zone under the sky. */
   readonly rains: readonly StepId[];
+  /** The steps it snows at, the same. */
+  readonly snows: readonly StepId[];
   /** Where the mist lies. */
   readonly mists: readonly MistDef[];
   /** How the walled garden is, step by step; as usual at the others. */
@@ -117,7 +119,7 @@ export interface EveningDef {
   /** How bright the lanterns stay, if they falter. */
   readonly lanterns?: number;
   /** The season it is then, if not the year's. */
-  readonly season?: Season;
+  readonly season?: Look;
   readonly snowing?: true;
   /** No wild creature comes near the courtyard. */
   readonly deserted?: true;
@@ -344,6 +346,7 @@ export const EVENINGS = byStep((year) => year.evenings);
 export const GARDEN_MOODS = byStep((year) => year.garden);
 export const NIGHT_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.nights));
 export const RAIN_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.rains));
+export const SNOW_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.snows));
 export const MISTS = all((year) => year.mists);
 export const REVEAL_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.revealHints));
 export const LIGHT_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.lightHints));

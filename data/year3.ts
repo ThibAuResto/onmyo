@@ -1006,6 +1006,7 @@ export const year3: YearDef = {
   sought: SOUGHT,
   nights: [],
   rains: RAINY,
+  snows: [],
   mists: MISTS,
   // The mist is white, whatever the hour a game is taken up at.
   evenings: {

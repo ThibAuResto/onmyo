@@ -71,6 +71,7 @@ import {
   LIGHT_HINTS,
   EVENINGS,
   RAIN_STEPS,
+  SNOW_STEPS,
   type EveningDef,
   CAST,
   SKIPS,
@@ -101,6 +102,7 @@ import {
   objectiveOf,
   sceneIn,
   seasonNow,
+  skyHour,
   type SceneCue,
   spotAt,
   spotsIn,
@@ -904,7 +906,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.evening !== null) return this.evening.hour;
     const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
     if (fixedHour !== undefined) return fixedHour;
-    return this.isStoryNight() ? NIGHT_HOUR : clock.hour;
+    return this.isStoryNight() ? NIGHT_HOUR : skyHour(clock.hour, progressOf(this));
   }
 
   /** The zone's track at this hour; the year's last evening has its own, indoors too. */
@@ -945,7 +947,8 @@ export class WorldScene extends Phaser.Scene {
 
   private fallsNow(): 'snow' | 'rain' | null {
     if (this.evening?.snowing === true) return 'snow';
-    return this.step !== null && RAIN_STEPS.has(this.step) ? 'rain' : null;
+    if (this.step === null) return null;
+    return SNOW_STEPS.has(this.step) ? 'snow' : RAIN_STEPS.has(this.step) ? 'rain' : null;
   }
 
   /** How much the fireflies show, from 0 to 1: with the dark, but never while the story has the night. */

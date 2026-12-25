@@ -33,6 +33,13 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('duel', 'village', false, 20.4, 'summer')).toBe('coastNight');
   });
 
+  it('has the winter of year 4; under the first snow, autumn lasts (#386)', () => {
+    expect(arenaOf('duel', 'outdoor', false, 12, 'winter')).toBe('academyWinter');
+    expect(arenaOf('wild', 'fields', false, 22, 'winter')).toBe('fieldsWinterNight');
+    expect(arenaOf('wild', 'village', false, 12, 'winter')).toBe('coastWinter');
+    expect(arenaOf('wild', 'woods', false, 12, 'firstSnow')).toBe('woodsAutumn');
+  });
+
   it('is dark on the nights of the story, whatever the clock says', () => {
     expect(arenaOf('wild', 'woods', true, 12)).toBe('woodsNight');
   });

@@ -84,7 +84,7 @@ import { SPELL_EFFECT } from '../../data/combat/spellEffects';
 import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
 import { NIGHT_STEPS } from '../../data/story';
 import { dayClockOf } from '../lighting/installDayClock';
-import { stepOf, seasonNow } from '../story/storyNow';
+import { seasonNow, skyHour, stepOf } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
@@ -349,7 +349,13 @@ export class BattleScene extends Phaser.Scene {
     ];
     const step = stepOf(progress);
     const night = step !== null && NIGHT_STEPS.has(step);
-    this.arenaId = arenaOf(data.kind, data.zone, night, dayClockOf(this).hour, seasonNow(progress));
+    this.arenaId = arenaOf(
+      data.kind,
+      data.zone,
+      night,
+      skyHour(dayClockOf(this).hour, progress),
+      seasonNow(progress),
+    );
     this.fading = true;
     this.casting = null;
     this.earlyConfirm = false;

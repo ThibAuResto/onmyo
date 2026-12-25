@@ -42,7 +42,9 @@ import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
 import { climaxesOf } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
-import type { Season } from '../../data/seasons';
+import type { Look } from '../../data/seasons';
+import { WINTER_SUN } from '../../data/lighting';
+import { sunHour } from '../core/lighting/dayCycle';
 import type { Progress } from '../progress/installProgress';
 
 type StoryNpc = Npc<SheetKey, DialogueId>;
@@ -70,12 +72,16 @@ export function stepOf(progress: Progress): StepId | null {
  * The season outside: the year's, but for the days the story has it snow. A year
  * whose story is not made yet keeps the look of the maps.
  */
-export function seasonNow(progress: Progress): Season {
+export function seasonNow(progress: Progress): Look {
   const step = stepOf(progress);
   return (
     (step === null ? undefined : EVENINGS[step]?.season) ?? STORY[progress.year]?.season ?? 'spring'
   );
 }
+
+/** The hour of the light when the clock says `hour`: the years of winter have short days. */
+export const skyHour = (hour: number, progress: Progress): number =>
+  STORY[progress.year]?.season === 'winter' ? sunHour(hour, WINTER_SUN) : hour;
 
 /** The duel the story brings now, from that challenger, or null. */
 export function storyDuelOf(duel: DuelId | null, progress: Progress): StoryDuel | null {
