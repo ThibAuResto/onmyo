@@ -139,7 +139,30 @@ Même force pour les trois sauvages de la côte : chaque shiki en rencontre un q
 
 ## Année 4 : les sauvages (à relire, #383)
 
-**Okuro** (Ténèbres), **Taruhi** (Lumière), **Obiko** (Esprit) et **Yudaki** (Roche), de rang 4, au col. **Yurazu** (Roche, rang 6) sous le lac. Idées et interdits dans [`year-4.md`](year-4.md) ; fiches complètes avec leur issue.
+Trois espèces de rang 4 au col ([`year-4.md`](year-4.md)), Okuro qu'on retrouve, et la créature du climax, **Yurazu** (Roche, rang 6), sous le lac.
+
+| Espèce | Type | Rang | Origine | Où |
+|---|---|---|---|---|
+| **Taruhi** | 光 Lumière | 4 | Créature originale : une grue. *Taruhi* (垂氷) est l'ancien nom du glaçon qui pend | Le lac |
+| **Obiko** | 霊 Esprit | 4 | *Yamabiko*, l'écho de la montagne (Sekien, *Gazu Hyakki Yagyō*, 1776) | Les pentes |
+| **Yudaki** | 岩 Roche | 4 | *Hanzaki*, la salamandre géante des contes de Yubara (Okayama), ville de sources chaudes. De *yu* (eau chaude) et *daki* (tenir contre soi) | Les sources |
+| **Okuro** | 闇 Ténèbres | 4 | Le loup de l'année 2, seul | Le col, la nuit |
+
+- **Taruhi** : grande, blanche, des plumes en glaçons dont la pointe garde la lumière du jour. Vraie source de lumière. 64×64, 128×128 en combat. **Interdits** : pas de crête de glace, pas de longue traîne.
+- **Obiko** : une boule de poils, les mains en porte-voix, qui répète tout un temps trop tard. 32×32. **Interdits** : pas de grandes oreilles rondes, pas de bouche en haut-parleur.
+- **Yudaki** : large, lente, des galets de source empilés sur le dos, chauds seulement là où ils touchent la peau, et de la vapeur. 64×64, 128×128 en combat. **Interdits** : ni branchies roses ni nageoires orange, et ni lave ni volcan sur le dos.
+
+| | PV | Attaque | Défense | Attaques |
+|---|---|---|---|---|
+| **Taruhi** | 42 | 9 | 6 | « Jour rendu » (retenir), « Carillon de glace » (viser) |
+| **Obiko** | 42 | 9 | 6 | « Redite » (viser vite), « Cri en retard » (retenir) |
+| **Yudaki** | 56 | 5 | 5 | « Galet brûlant » (viser), « Lourd demi-tour » (retenir) |
+| **Okuro** | 46 | 10 | 7 | celles de l'année 2 |
+
+- **Équité** : Lumière, Esprit et Ténèbres sont neutres face aux trois shiki. Roche ne l'est pas : Yudaki craint Aobi, et bat Kawaro et Takoro, comme Iwabe en année 1 : elle frappe donc moins fort et tient plus longtemps. Chaque shiki seul peut quand même l'apprivoiser ou la lier (testé).
+- **Okuro se souvient** : apaisé en année 2, il fait confiance plus vite mais se laisse mal lier. Refoulé, il faut lui demander plus longtemps, et la trace du premier sceau aide le second. Les deux sorts restent possibles dans les deux cas. Sa force du climax reste celle de cette nuit-là : dans l'équipe, il vaut un shiki.
+
+**Noms** : des recherches web générales (2026-12-25) n'ont relié Taruhi, Obiko ni Yudaki à Pokémon, Yo-kai Watch ou Digimon. Pour les attaques, rien trouvé non plus ; « Pierre chaude » a été écartée, trop proche de « Roche Chaude », un objet de Pokémon. **Pas vérifié** : les wikis eux-mêmes.
 
 ## Années 5 à 7
 

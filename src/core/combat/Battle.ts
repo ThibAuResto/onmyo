@@ -30,6 +30,8 @@ type Opponent =
       readonly rank: Rank;
       /** The HP it kept from an earlier fight (#115); full when left out. */
       readonly hp?: number;
+      /** Its own tuning of both spells, if it has met the player before. */
+      readonly rules?: StoryRules;
     }
   | { readonly kind: 'duel'; readonly team: readonly SpeciesDef[] }
   | {
@@ -299,10 +301,10 @@ export class Battle {
     return this.spellRules.tame.goal;
   }
 
-  /** The spells' tuning: the story encounter's own, or the capture's. */
+  /** The spells' tuning: the opponent's own, or the capture's. */
   private get spellRules(): StoryRules {
     const { opponent, capture } = this.setup;
-    return opponent.kind === 'story' ? opponent.rules : capture;
+    return opponent.kind === 'duel' ? capture : (opponent.rules ?? capture);
   }
 
   /** The captured creature, once `captured`. */

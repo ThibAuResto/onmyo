@@ -167,6 +167,48 @@
     "x": 57,
     "y": 80
   },
+  "dayGivenBack": {
+    "width": 137,
+    "height": 126,
+    "frames": 24,
+    "x": 66,
+    "y": 85
+  },
+  "iceChime": {
+    "width": 285,
+    "height": 140,
+    "frames": 26,
+    "x": 142,
+    "y": 129
+  },
+  "saidAgain": {
+    "width": 163,
+    "height": 86,
+    "frames": 24,
+    "x": 55,
+    "y": 118
+  },
+  "lateShout": {
+    "width": 144,
+    "height": 69,
+    "frames": 30,
+    "x": 72,
+    "y": 54
+  },
+  "scaldingPebble": {
+    "width": 135,
+    "height": 55,
+    "frames": 24,
+    "x": 69,
+    "y": 41
+  },
+  "slowTurn": {
+    "width": 200,
+    "height": 62,
+    "frames": 30,
+    "x": 97,
+    "y": 55
+  },
   "longBreath": {
     "width": 105,
     "height": 90,

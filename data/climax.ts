@@ -1,9 +1,9 @@
-import type { SpeciesId } from './combat/creatures';
+import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueId } from './dialogues';
 import type { DuelId } from './duels';
 import type { ZoneKey } from './maps/zones';
 import type { StepId } from './story';
-import type { StoryEnding, StoryRules } from '../src/core/combat/model';
+import type { SpeciesDef, StoryEnding, StoryRules } from '../src/core/combat/model';
 
 /**
  * A year's climax (docs/story.md, #176): a story encounter with a creature
@@ -21,6 +21,8 @@ export interface ClimaxDef {
   readonly npc: string;
   /** The creature fought: wild, of a rank above the year (the tests check it). */
   readonly species: SpeciesId;
+  /** Its strength that night, if not what it has when wild. */
+  readonly strength?: Pick<SpeciesDef, 'hp' | 'attack' | 'defense'>;
   /** Both spells, harder than at rank 1 (the tests check it). */
   readonly rules: StoryRules;
   /** Added to the hidden morale gauge, by ending: more than a capture moves it. */
@@ -69,6 +71,8 @@ export const CLIMAXES = {
     zone: 'hearth',
     npc: 'okuro',
     species: 'okuro',
+    // He stands between them and the sleepers: far stronger than alone (data/combat/creatures.ts).
+    strength: { hp: 95, attack: 17, defense: 11 },
     // A step above year 1, for a team of four: five healthy casts, three if every gesture lands.
     rules: {
       tame: { goal: 220, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
@@ -111,6 +115,12 @@ export const CLIMAX_IDS = Object.keys(CLIMAXES) as ClimaxId[];
 
 export function isClimaxId(value: string): value is ClimaxId {
   return Object.hasOwn(CLIMAXES, value);
+}
+
+/** Its creature as it fights that night. */
+export function climaxFoe(id: ClimaxId): SpeciesDef {
+  const { species, strength }: ClimaxDef = CLIMAXES[id];
+  return { ...SPECIES[species], ...strength };
 }
 
 /** The climax waiting in `zone` under that name, if any. */

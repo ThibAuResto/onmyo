@@ -2452,7 +2452,13 @@
     "inABlink": "In a Blink",
     "strayCone": "Stray Cone",
     "longBreath": "Long Breath",
-    "hillOfMist": "Hill of Mist"
+    "hillOfMist": "Hill of Mist",
+    "dayGivenBack": "Day given back",
+    "iceChime": "Ice chime",
+    "saidAgain": "Said again",
+    "lateShout": "Late shout",
+    "scaldingPebble": "Scalding pebble",
+    "slowTurn": "Heavy turn"
   },
   "spell": {
     "tame": "Tame",

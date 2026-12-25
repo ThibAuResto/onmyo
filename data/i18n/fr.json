@@ -2452,7 +2452,13 @@
     "inABlink": "Un clin d'œil",
     "strayCone": "Pigne égarée",
     "longBreath": "Long souffle",
-    "hillOfMist": "Colline de brume"
+    "hillOfMist": "Colline de brume",
+    "dayGivenBack": "Jour rendu",
+    "iceChime": "Carillon de glace",
+    "saidAgain": "Redite",
+    "lateShout": "Cri en retard",
+    "scaldingPebble": "Galet brûlant",
+    "slowTurn": "Lourd demi-tour"
   },
   "spell": {
     "tame": "Apprivoiser",

@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { isSheetKey } from '../../../data/characters';
 import { CAPTURE_RULES, SPELLS } from '../../../data/combat/capture';
 import { ATTACKS, COMBAT_RULES, SPECIES, TEAM_SIZE } from '../../../data/combat/creatures';
+import { climaxFoe } from '../../../data/climax';
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
 import { ATTACK_SLOTS } from '../ui/battleMenu';
 import { damage, effectiveness } from './damage';
 import { rollGesture } from './gestureRoll';
-import type { AttackDef } from './model';
+import type { AttackDef, SpeciesDef } from './model';
 
 /** The least time between a gesture's start and its zone, so a player can react. */
 const REACTION_MS = 300;
@@ -89,7 +90,7 @@ describe('combat data', () => {
     expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
   });
 
-  it('has the 6 species of year 1, the 3 of year 2 and the 3 of year 3 (docs/bestiary.md)', () => {
+  it('has the 6 species of year 1, the 3 of year 2, the 3 of year 3 and the 3 of year 4 (docs/bestiary.md)', () => {
     const origins = Object.fromEntries(
       Object.entries(SPECIES).map(([id, species]) => [id, species.origin]),
     );
@@ -107,6 +108,9 @@ describe('combat data', () => {
       tsuyuma: { kind: 'wild', rank: 3 },
       hamatsu: { kind: 'wild', rank: 3 },
       okuro: { kind: 'wild', rank: 4 },
+      taruhi: { kind: 'wild', rank: 4 },
+      obiko: { kind: 'wild', rank: 4 },
+      yudaki: { kind: 'wild', rank: 4 },
       shinro: { kind: 'wild', rank: 5 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
@@ -234,6 +238,41 @@ describe('combat data', () => {
       expect(wild.hp).toBeLessThan(SPECIES.aobi.hp);
       expect(wild.attack * wild.hp).toBeGreaterThan(SPECIES.teruga.attack * SPECIES.teruga.hp);
     }
+  });
+
+  it('keeps the creatures of the pass fair to the three shiki (#393)', () => {
+    const pass = [SPECIES.taruhi, SPECIES.obiko, SPECIES.yudaki];
+    // The two that no type favours are as strong as each other.
+    const { hp, attack, defense } = SPECIES.taruhi;
+    expect(SPECIES.obiko).toMatchObject({ hp, attack, defense });
+    // Rock beats two shiki of the three: it strikes softer, and lasts longer.
+    expect(SPECIES.yudaki.attack).toBeLessThan(attack);
+    expect(SPECIES.yudaki.hp).toBeGreaterThan(hp);
+    // All hit as hard.
+    for (const { attacks } of pass)
+      expect(attacks.map((id) => ATTACKS[id].power)).toEqual(
+        SPECIES.taruhi.attacks.map((id) => ATTACKS[id].power),
+      );
+    // Two of the three, like Okuro, treat every shiki alike.
+    const shiki = houseSpecies();
+    for (const wild of [SPECIES.taruhi, SPECIES.obiko, SPECIES.okuro])
+      for (const { type } of shiki) {
+        expect(effectiveness(type, wild.type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+        expect(effectiveness(wild.type, type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+      }
+    // A little harder than the coast, Yudaki against those rock beats; Okuro, a little harder still.
+    const strengthOf = ({ hp, attack }: SpeciesDef) => hp * attack;
+    for (const [wild, edge] of [
+      [SPECIES.taruhi, 1],
+      [SPECIES.obiko, 1],
+      [SPECIES.yudaki, COMBAT_RULES.strong],
+    ] as const) {
+      expect(strengthOf(wild) * edge).toBeGreaterThan(strengthOf(SPECIES.isabi));
+      expect(strengthOf(wild) * edge).toBeLessThan(strengthOf(SPECIES.okuro));
+    }
+    // In the team, he is worth a shiki, not the wolf of that night.
+    expect(SPECIES.okuro.attack).toBeLessThanOrEqual(SPECIES.aobi.attack);
+    expect(climaxFoe('year2').hp).toBeGreaterThan(SPECIES.okuro.hp * 2);
   });
 
   it('puts every timing target inside its gesture', () => {

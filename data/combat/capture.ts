@@ -3,7 +3,10 @@ import type {
   CaptureRules,
   GestureDef,
   GestureVariance,
+  StoryEnding,
+  StoryRules,
 } from '../../src/core/combat/model';
+import type { SpeciesId } from './creatures';
 
 /** A spell of the battle menu (GAME_DESIGN.md §7, §8). */
 export interface SpellDef {
@@ -62,6 +65,35 @@ export const CAPTURE_RULES: CaptureRules = {
   outcome: {
     tame: { morale: 10, loyalty: 1, mayTurnDark: false },
     bind: { morale: -10, loyalty: 0.5, mayTurnDark: true },
+  },
+};
+
+/**
+ * A creature met before, once the climax of a year: what it kept of it changes
+ * both spells, its capture otherwise as any other's (docs/bestiary.md). Soothed, it knows the
+ * hand held out, and bears a seal badly; repelled, it has to be asked for longer, and the
+ * mark of the first seal helps the second.
+ */
+export const MET_BEFORE: Readonly<
+  Partial<
+    Record<
+      SpeciesId,
+      { readonly year: number; readonly rules: Readonly<Record<StoryEnding, StoryRules>> }
+    >
+  >
+> = {
+  okuro: {
+    year: 2,
+    rules: {
+      soothed: {
+        tame: { ...CAPTURE_RULES.tame, goal: 90 },
+        bind: { maxHpShare: 0.3, gestureHpShare: 0.4 },
+      },
+      repelled: {
+        tame: { ...CAPTURE_RULES.tame, goal: 200 },
+        bind: { maxHpShare: 0.5, gestureHpShare: 0.6 },
+      },
+    },
   },
 };
 

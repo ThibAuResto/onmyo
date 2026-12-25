@@ -12,6 +12,7 @@ import { ramp, Sculpt } from './sculpt';
 import { shinro } from './shinro';
 import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
+import { obiko, taruhi, yudaki } from './creaturesYear4';
 
 const FACINGS = ['down', 'up', 'left', 'right'] as const;
 
@@ -554,6 +555,9 @@ export const CREATURES = {
   okuro: { paint: okuro, size: 64 },
   okuroSit: { paint: okuroSit, size: 64 },
   shinro: { paint: shinro, size: 192 },
+  taruhi: { paint: taruhi, size: 64 },
+  obiko: { paint: obiko, size: 32 },
+  yudaki: { paint: yudaki, size: 64 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type DrawnCreature = keyof typeof CREATURES;
 export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];
