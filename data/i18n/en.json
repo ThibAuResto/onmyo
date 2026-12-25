@@ -1579,7 +1579,13 @@
     "farDrum": "Far-off Drum",
     "gustInTime": "Gust in Time",
     "stepBehind": "One Step Behind",
-    "hillShadow": "Hillside Shadow"
+    "hillShadow": "Hillside Shadow",
+    "fireAtSea": "Fire at Sea",
+    "lanternKnock": "Lantern Knock",
+    "roundDrop": "Round Drop",
+    "slowShower": "Slow Shower",
+    "inABlink": "In a Blink",
+    "strayCone": "Stray Cone"
   },
   "spell": {
     "tame": "Tame",
