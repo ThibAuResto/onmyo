@@ -271,7 +271,7 @@ describe('year 3 (#350)', () => {
     expect(companionOf(progress)?.npc).toBe('mio');
     expect(mistIn('woods', progress)?.holds).toBe(true);
     // She stands nowhere else meanwhile.
-    expect(castIn('outdoor', progress).some(({ npc }) => npc === 'mio')).toBe(false);
+    expect(castIn('outdoor', [], new Map(), progress).some((n) => n.name === 'mio')).toBe(false);
 
     progress.live('y3MioLed');
     expect(mistIn('woods', progress)).toBeNull();
