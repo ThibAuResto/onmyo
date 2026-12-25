@@ -286,15 +286,15 @@ export const SAVE_PANEL = {
 } as const;
 
 /**
- * The key help on the map (#50, #245): a soft pebble of paper with a tail to
- * what it is about; in it, a pill with the key's name, then what it does.
+ * The key help on the map (#50, #245): a slip of paper with a tail to what it
+ * is about, its corners barely softened (#328); in it, a pill with the key's name, then what it does.
  */
 export const KEY_PROMPT = {
   height: 20,
-  radius: 9,
+  radius: 3,
   /** Room left of the first pill, and right of the last label. */
   padX: 5,
-  padEnd: 10,
+  padEnd: 8,
   colors: {
     edge: 0xc9b48a,
     paper: 0xf4ead5,
@@ -305,7 +305,7 @@ export const KEY_PROMPT = {
     key: '#6b4226',
     label: '#3b2418',
   },
-  cap: { height: 12, padX: 5, radius: 5, font: 'strong', size: 8.5 },
+  cap: { height: 12, padX: 5, radius: 2, font: 'strong', size: 8.5 },
   /** Between a pill and its label, then between two items. */
   capGap: 6,
   itemGap: 12,
