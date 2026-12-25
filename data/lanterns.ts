@@ -21,7 +21,7 @@ export const LANTERNS_OUT = {
   /** Where each is set down, and how far the stream takes it. */
   sent: [
     { from: { x: 14.6, y: 20.55 }, to: { x: 14.8, y: 22.9 } },
-    { from: { x: 16.3, y: 20.65 }, to: { x: 16.9, y: 21.7 }, tilts: true },
+    { from: { x: 16.3, y: 20.65 }, to: { x: 16.9, y: 21.7 } },
     { from: { x: 13.2, y: 20.65 }, to: { x: 12.6, y: 23.3 } },
     { from: { x: 11.8, y: 20.85 }, to: { x: 10.4, y: 22.4 } },
     { from: { x: 17.6, y: 20.95 }, to: { x: 19.2, y: 22.8 } },

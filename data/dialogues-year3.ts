@@ -243,4 +243,5 @@ export const YEAR_3_DIALOGUES = {
   y3ShikiSleeps: { speaker: 'story.place.port', lines: lines('y3ShikiSleeps', 1) },
   y3ShikiDreams: { speaker: 'story.place.port', lines: lines('y3ShikiDreams', 1) },
   y3StayLanterns: { speaker: 'story.place.port', lines: lines('y3StayLanterns', 1) },
+  y3ToPort: { speaker: 'story.place.school', lines: lines('y3ToPort', 1) },
 } as const satisfies Record<string, DialogueDef>;

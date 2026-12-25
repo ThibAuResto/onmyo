@@ -88,6 +88,7 @@ export const YEAR_3_BEATS = [
   'y3MioLed',
   'y3ExamPassed',
   /** The lanterns on the water: they went, and came back. */
+  'y3ToPort',
   'y3Lanterns',
   'y3Asleep',
 ] as const;
@@ -873,6 +874,14 @@ const SCENES: readonly SceneDef[] = [
     area: 'torii',
     skip: 'y3MioLed',
   },
+  // Taken up elsewhere: only this leads back to the port.
+  {
+    zone: 'outdoor',
+    steps: LAST_EVENING,
+    beat: 'y3ToPort',
+    dialogue: 'y3ToPort',
+    skip: 'y3ToPort',
+  },
   { zone: 'port', steps: LAST_EVENING, beat: 'y3Lanterns', dialogue: 'y3LanternsIn' },
   {
     zone: 'port',
@@ -958,6 +967,11 @@ export const YEAR_3_SKIPS = {
   },
   y3HomeAgain: { lines: ['story.skip.ownBeds'], hour: 9 },
   y3MioLed: { lines: ['story.skip.dawn'], hour: 9 },
+  y3ToPort: {
+    lines: ['story.skip.lastEvening'],
+    hour: 20.6,
+    to: { zone: 'port', spawn: 'quay' },
+  },
   y3Exam: {
     lines: ['story.skip.endOfSummer'],
     hour: 20.6,

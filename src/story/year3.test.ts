@@ -283,7 +283,7 @@ describe('year 3 (#350)', () => {
     const progress = finished('soothed');
     progress.nextYear();
     for (const beat of YEAR_3_BEATS)
-      if (beat !== 'y3Lanterns' && beat !== 'y3Asleep') progress.live(beat);
+      if (beat !== 'y3ToPort' && beat !== 'y3Lanterns' && beat !== 'y3Asleep') progress.live(beat);
     // The spell of the year is the priest's to give (#45).
     expect(stepOf(progress)).toBe('y3Lesson');
     progress.learn(['light']);
@@ -296,6 +296,9 @@ describe('year 3 (#350)', () => {
     progress.record({ species: 'tsuyuma', ...BOND });
     progress.record({ species: 'hamatsu', ...BOND });
     expect(stepOf(progress)).toBe('y3Lanterns');
+    // The port has no way in: a game taken up at the school is led back to it.
+    expect(sceneIn('outdoor', progress)?.skip).toBe('y3ToPort');
+    expect(heldBack('port', 'shrine', progress)).toBe('y3StayLanterns');
     expect(sceneIn('port', progress)?.beat).toBe('y3Lanterns');
     progress.live('y3Lanterns');
     const last = sceneIn('port', progress, 'step');
@@ -309,5 +312,10 @@ describe('year 3 (#350)', () => {
     expect(stepOf(next)).toBe('y4Soon');
     expect(objectiveOf(next)?.key).toBe('objective.y4Soon');
     expect(sceneIn('port', next)).toBeNull();
+    // What year 3 left on the coast stays.
+    expect(heldBack('coast', 'strand', next)).toBe('y3NoStrand');
+    expect(firesIn('village', next)).toEqual(['coastFire']);
+    const toki = tellingOf('village', 'toki', next);
+    expect(toki === null ? null : toldNow(toki.dialogue, next)).toBe('y3TokiOil');
   });
 });

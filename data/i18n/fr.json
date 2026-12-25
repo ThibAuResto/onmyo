@@ -2052,6 +2052,9 @@
     },
     "y3StayLanterns": {
       "1": "Ta lanterne est encore dans tes mains. On ne rentre pas avec."
+    },
+    "y3ToPort": {
+      "1": "La cour est vide. Tout le monde est déjà descendu au port, une lanterne dans les mains. Tu les rejoins."
     }
   },
   "ceremony": {
@@ -2447,7 +2450,8 @@
       "mistParts": "La brume glisse. La colline, elle, est restée. Et elle respire.",
       "seaBack": "Au matin, la mer est revenue, et Ren aussi, noir de suie.",
       "ownBeds": "Un bain. Un vrai lit. Le lendemain, quelqu'un arrache les neuf piquets.",
-      "endOfSummer": "L'été passe. Le dernier soir, toute l'école descend au port."
+      "endOfSummer": "L'été passe. Le dernier soir, toute l'école descend au port.",
+      "lastEvening": "Le dernier soir, au port"
     }
   },
   "objective": {

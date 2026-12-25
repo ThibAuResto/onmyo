@@ -182,13 +182,14 @@ export interface CompanionDef {
   readonly behind?: true;
 }
 
-/** A way the player is held back from, with a word, until a moment is lived (#340). */
+/** A way the player is held back from, with a word, maybe until a moment is lived (#340). */
 export interface HeldWayDef {
   readonly zone: ZoneKey;
   /** The zone the way leads to; or an area of the `story` layer, for a way inside the zone. */
   readonly to: ZoneKey | { readonly area: string };
   readonly steps: readonly StepId[];
-  readonly until: BeatId;
+  /** All through the steps without it. */
+  readonly until?: BeatId;
   readonly dialogue: DialogueId;
 }
 

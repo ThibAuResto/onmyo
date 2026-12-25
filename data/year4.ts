@@ -24,6 +24,10 @@ const USUAL: readonly LineDef[] = (
     ['classroom', 'kiku', 'y4Kiku'],
     ['classroom', 'yuki', 'y4Yuki'],
     ['shrine', 'priest', 'y4Priest'],
+    // The village goes on from the morning after.
+    ['village', 'toki', { soothed: 'y3TokiOil', repelled: 'y3TokiHands' }],
+    ['village', 'elder', { soothed: 'y3ElderSoothed', repelled: 'y3ElderRepelled' }],
+    ['village', 'fisher', 'y3FisherOut'],
   ] as const
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
@@ -44,9 +48,15 @@ export const year4: YearDef = {
   revealHints: [],
   lightHints: [],
   fieldsOpen: [],
-  decor: [{ zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] }],
+  decor: [
+    { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+    // Toki's fire, kept or put out.
+    { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed' },
+    { zone: 'village', steps: ALL, props: [['coastHearth', 27, 14]], ending: 'repelled' },
+  ],
   companions: [],
-  heldWays: [],
+  // Low tide was one night's: the strand is under the sea.
+  heldWays: [{ zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' }],
   cast: [
     {
       zone: 'outdoor',
@@ -56,6 +66,16 @@ export const year4: YearDef = {
       sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
       facing: 'right',
       dialogue: 'y4Mio',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'mioHayute',
+      sheet: 'hayute',
+      after: 'y2MioBind',
+      point: 'feast-hayute',
+      steps: ALL,
+      facing: 'down',
+      dialogue: 'y3MioHayuteAfter',
     },
   ],
   absent: [],
