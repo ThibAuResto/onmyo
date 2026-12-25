@@ -44,6 +44,23 @@ export const SHEETS = {
 
 export type SheetKey = keyof typeof SHEETS;
 
+/** Sheets first seen after year 1: a game loads them from that year on, never before (GAME_DESIGN.md §10.3). */
+const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
+  mio: 2,
+  mioSleeve: 2,
+  tadoro: 2,
+  teruga: 2,
+  tsuzumo: 2,
+  okuro: 2,
+  okuroSit: 2,
+};
+
+/** Every sheet a game may show on its maps in that school year. */
+export const sheetsOf = (year: number): SheetKey[] =>
+  (Object.keys(SHEETS) as SheetKey[]).filter(
+    (key) => !BATTLE_ONLY_SHEETS.has(key) && (SHEET_YEARS[key] ?? 1) <= year,
+  );
+
 /** Creatures one tile wide and high. Kuromoya and every person take a frame of 64 (GAME_DESIGN.md §9.1). */
 const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'aobi',

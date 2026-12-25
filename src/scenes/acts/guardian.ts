@@ -3,7 +3,7 @@ import { TYPE_CHART } from '../../../data/combat/types';
 import { HOUSE_TYPES } from '../../../data/houses';
 import { GREETING } from '../../../data/snow';
 import { rivalHouse } from '../../core/ceremony/ceremony';
-import { SCENERY } from '../keys';
+import { SCENERY } from '../../story/files';
 import { SHEET_COLUMN } from '../sheets';
 import type { Act } from './stage';
 

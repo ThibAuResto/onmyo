@@ -1,13 +1,5 @@
 import Phaser from 'phaser';
-import {
-  BATTLE_ONLY_SHEETS,
-  cyclesOf,
-  restOf,
-  isSheetKey,
-  SHEETS,
-  sheetSize,
-  type SheetKey,
-} from '../../data/characters';
+import { cyclesOf, restOf, isSheetKey, sheetsOf, type SheetKey } from '../../data/characters';
 import { CREATURE_REST, CREATURE_RISE, IDLE, PACES, SPEED, type Pace } from '../../data/gait';
 import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
@@ -15,7 +7,7 @@ import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import { DAY_KEYFRAMES, FIELD_MOON, SHINE, WINDOW_GLOW, EYES } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
-import { groundOf, wornIn } from '../../data/seasons';
+import { wornIn } from '../../data/seasons';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, layZone } from '../story/layZone';
 import { propId, type Scenery } from '../core/world/scenery';
@@ -125,7 +117,9 @@ import {
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { lanternHand, playerSheet } from '../../data/player';
-import { SCENERY, WORLD_SCENE } from './keys';
+import { groundKey, mapKey, SCENERY, zoneFiles } from '../story/files';
+import { WORLD_SCENE } from './keys';
+import { loadFiles } from './loadFiles';
 import { PROMPT_SCENE, type Prompt, type Spell, type PromptScene } from './PromptScene';
 import type { ActId } from '../../data/acts';
 import { NIGHT_HOUR, PARTY } from '../../data/year1';
@@ -377,26 +371,8 @@ export class WorldScene extends Phaser.Scene {
     // The interface fonts come with the first zone, not on the first dialogue or fight.
     // Also reports any file that fails to load.
     preloadWashi(this);
-    const { zone } = this.entry;
-    // On a restart, keep what is already loaded; load only what the new zone adds.
-    if (!this.cache.tilemap.exists(mapKey(zone))) {
-      this.load.tilemapTiledJSON(mapKey(zone), ZONES[zone].map);
-    }
-    if (!this.textures.exists(SCENERY)) this.load.image(SCENERY, SCENERY_URL);
+    loadFiles(this, zoneFiles(this.entry.zone, progressOf(this)));
     preloadEffects(this, ['fire']);
-    const ground = this.groundKey();
-    if (!this.textures.exists(ground)) this.load.image(ground, `assets/gen/${ground}.png`);
-    for (const [key, url] of Object.entries(SHEETS)) {
-      if (!BATTLE_ONLY_SHEETS.has(key as SheetKey) && !this.textures.exists(key)) {
-        const size = sheetSize(key as SheetKey);
-        this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
-      }
-    }
-  }
-
-  /** The ground of the zone, as this school year has it. */
-  private groundKey(): string {
-    return groundOf(this.entry.zone, seasonNow(progressOf(this)));
   }
 
   create(): void {
@@ -527,9 +503,7 @@ export class WorldScene extends Phaser.Scene {
     });
 
     // Every sheet on the map may walk: the player, any shiki, the ceremony's rival.
-    for (const key of Object.keys(SHEETS) as SheetKey[]) {
-      if (!BATTLE_ONLY_SHEETS.has(key)) this.createWalkAnimations(key);
-    }
+    for (const key of sheetsOf(progress.year)) this.createWalkAnimations(key);
     this.playerSheet = playerSheet(progress.avatar);
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
     for (const npc of this.npcs) {
@@ -801,7 +775,10 @@ export class WorldScene extends Phaser.Scene {
     for (const [name, { x, y, width, height }] of Object.entries(ATLAS)) {
       if (!texture.has(name)) texture.add(name, 0, x, y, width, height);
     }
-    const ground = this.add.image(0, 0, this.groundKey()).setOrigin(0).setDepth(-1);
+    const ground = this.add
+      .image(0, 0, groundKey(this.entry.zone, progressOf(this)))
+      .setOrigin(0)
+      .setDepth(-1);
     return [
       ground,
       ...scenery.placed.map(({ id, frame, x, y, depth, lit, fire }) => {
@@ -2245,12 +2222,6 @@ function walkKey(sheet: SheetKey, dir: Direction, pace: Pace = 'walk'): string {
 /** The hour and music a step has of its own, if any (data/story.ts). */
 const eveningAt = (step: StepId | null): EveningDef | null =>
   step === null ? null : (EVENINGS[step] ?? null);
-
-const SCENERY_URL = 'assets/gen/scenery.png';
-
-function mapKey(zone: ZoneKey): string {
-  return `map-${zone}`;
-}
 
 function sameTile(a: TilePoint, b: TilePoint): boolean {
   return a.x === b.x && a.y === b.y;

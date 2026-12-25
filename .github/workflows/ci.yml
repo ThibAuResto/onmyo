@@ -17,9 +17,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # First-load budget, GAME_DESIGN §10.3. Checked on the whole build, which can only
-  # weigh more: once dist/ nears it, measure what the first zone loads instead (#126).
-  BUILD_BUDGET_BYTES: 10485760
+  # What a new player downloads before they can walk, GAME_DESIGN §10.3 (#349).
+  FIRST_LOAD_BUDGET_BYTES: 10485760
 
 jobs:
   check:
@@ -36,25 +35,24 @@ jobs:
       - run: bun run test
       # Not `bun run build`: it would run the typecheck above a second time.
       - run: bunx vite build
+      # The rest loads zone by zone: shown, with no limit.
       - name: Build size
         run: |
-          size=$(du -sb dist | cut -f1)
-          mb=$(awk "BEGIN { printf \"%.2f\", $size / 1048576 }")
-          budget_mb=$(awk "BEGIN { printf \"%.0f\", $BUILD_BUDGET_BYTES / 1048576 }")
+          mb=$(du -sb dist | awk '{ printf "%.2f", $1 / 1048576 }')
           {
             echo "### Poids du build"
             echo ""
-            echo "\`dist/\` : **${mb} Mo** / budget ${budget_mb} Mo"
+            echo "\`dist/\` : **${mb} Mo**, chargés zone par zone"
             echo ""
             echo '```'
             (cd dist && find . -type f -printf '%s\t%p\n' | sort -rn | head -10 | awk -F'\t' '{ printf "%8.1f Ko  %s\n", $1 / 1024, $2 }')
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "dist/ = ${mb} MB (budget ${budget_mb} MB)"
-          if [ "$size" -gt "$BUILD_BUDGET_BYTES" ]; then
-            echo "::error::Build is ${mb} MB, over the ${budget_mb} MB budget"
-            exit 1
-          fi
+          echo "dist/ = ${mb} MB"
+      - name: First load
+        run: |
+          set -o pipefail
+          bun scripts/first-load.ts "$FIRST_LOAD_BUDGET_BYTES" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
