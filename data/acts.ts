@@ -59,4 +59,6 @@ export type ActId =
   /** The snow comes down in the woods, and whoever the first year left there warns of it, or not. */
   | 'yearOneEcho'
   /** The wolf of the second year, in his cedars: he waits, or he bristles. */
-  | 'wolfAgain';
+  | 'wolfAgain'
+  /** The third dream, awake on the ice: she holds out her hand, and they do not let go (data/dream.ts). */
+  | 'dreamPromise';

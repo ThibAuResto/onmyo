@@ -41,7 +41,7 @@ import { TRACES, type TraceDef } from '../../data/traces';
 import type { TilePoint } from '../core/movement/Walker';
 import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
-import { climaxesOf } from '../../data/climax';
+import { climaxesOf, type ClimaxId } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
 import type { Look } from '../../data/seasons';
 import { WINTER_SUN } from '../../data/lighting';
@@ -114,9 +114,13 @@ export function keptNow<T extends string>(kept: Kept<T>, progress: Progress): T 
 const holds = (entry: { readonly steps: readonly StepId[] }, step: StepId | null): boolean =>
   step !== null && entry.steps.includes(step);
 
-/** Whether the last climax ended the way this one needs, if it needs any. */
-const endedSo = ({ ending }: { readonly ending?: StoryEnding }, progress: Progress): boolean =>
-  ending === undefined || endingNow(progress) === ending;
+/** Whether the last climax, or the one it names, ended the way this one needs, if it needs any. */
+const endedSo = (
+  { ending, of }: { readonly ending?: StoryEnding; readonly of?: ClimaxId },
+  progress: Progress,
+): boolean =>
+  ending === undefined ||
+  (of === undefined ? endingNow(progress) : progress.endingOf(of)) === ending;
 
 /** Who stands in the zone during the story's step: its NPCs, less those elsewhere, plus the cast. */
 export function castIn(
@@ -304,26 +308,36 @@ const cueOf = ({ revealed, dark, area }: SceneDef): SceneCue => {
   return area !== undefined ? 'step' : 'enter';
 };
 
-/** The scene that plays in the zone now, on that cue or any, or null. */
-export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): SceneDef | null {
+/** The scenes that wait in the zone now, on that cue or any. */
+function scenesIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): readonly SceneDef[] {
   const step = stepOf(progress);
-  if (step === null) return null;
-  return (
-    SCENES.find(
-      (s) =>
-        s.zone === zone &&
-        holds(s, step) &&
-        !progress.has(s.beat) &&
-        (cue === undefined || cueOf(s) === cue) &&
-        // Told by an ending an old save may not have: then not at all.
-        !(
-          typeof s.dialogue === 'object' &&
-          'soothed' in s.dialogue &&
-          endingNow(progress) === null
-        ),
-    ) ?? null
+  if (step === null) return [];
+  return SCENES.filter(
+    (s) =>
+      s.zone === zone &&
+      holds(s, step) &&
+      !progress.has(s.beat) &&
+      (cue === undefined || cueOf(s) === cue) &&
+      // Told by an ending an old save may not have: then not at all.
+      !(typeof s.dialogue === 'object' && 'soothed' in s.dialogue && endingNow(progress) === null),
   );
 }
+
+/** The first scene that waits in the zone now, on that cue or any, or null. */
+export const sceneIn = (zone: ZoneKey, progress: Progress, cue?: SceneCue): SceneDef | null =>
+  scenesIn(zone, progress, cue)[0] ?? null;
+
+/** The scene that waits on this tile: several may wait in one zone, each on its own area. */
+export const sceneOn = (
+  zone: ZoneKey,
+  places: ReadonlyMap<string, TileArea>,
+  tile: TilePoint,
+  progress: Progress,
+): SceneDef | null =>
+  scenesIn(zone, progress, 'step').find(({ area }) => {
+    const place = places.get(area ?? '');
+    return place !== undefined && inArea(place, tile);
+  }) ?? null;
 
 /** What Arawa would show in the zone now. */
 export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {

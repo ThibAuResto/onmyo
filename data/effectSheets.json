@@ -223,6 +223,20 @@
     "x": 106,
     "y": 64
   },
+  "risingBack": {
+    "width": 200,
+    "height": 64,
+    "frames": 30,
+    "x": 106,
+    "y": 57
+  },
+  "deepSilt": {
+    "width": 211,
+    "height": 73,
+    "frames": 28,
+    "x": 106,
+    "y": 64
+  },
   "strong": {
     "width": 164,
     "height": 97,

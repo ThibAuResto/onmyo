@@ -9,6 +9,7 @@ import { both, Figure, limb, not, oval, poly, twins, type Point, type Shape } fr
 import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { ramp } from './sculpt';
 import { shinroFights } from './shinro';
+import { yurazuFights } from './yurazu';
 import { okuro, tadoro, teruga, tsuzumo } from './fightersYear2';
 import { hamatsu, isabi, tsuyuma } from './fightersYear3';
 import { obiko, taruhi, yudaki } from './fightersYear4';
@@ -913,6 +914,7 @@ export const FIGHTERS = {
   taruhi: { paint: taruhi, size: 128 },
   obiko: { paint: obiko, size: 96 },
   yudaki: { paint: yudaki, size: 128 },
+  yurazu: { paint: yurazuFights, size: 128 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type FighterId = keyof typeof FIGHTERS;
 export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CLIMAXES } from '../../data/climax';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
@@ -8,6 +9,7 @@ import { Progress } from '../progress/installProgress';
 import { firesIn, layZone } from './layZone';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
+  castIn,
   companionOf,
   decorIn,
   filedBehind,
@@ -15,6 +17,7 @@ import {
   heldBack,
   objectiveOf,
   sceneIn,
+  sceneOn,
   spotsIn,
   stepOf,
   storyDuelOf,
@@ -273,8 +276,11 @@ describe('year 4 (#387)', () => {
     progress.record({ species: 'taruhi', ...BOND });
     for (const now of [progress, withWolf]) expect(stepOf(now)).not.toBe('y4Catch');
     // Caught or not, he is met once, and the pass stays open.
+    const cedars = { x: 34, y: 21 };
+    const places = new Map([['wolf-wood', { x: 34, y: 20, width: 1, height: 3 }]]);
+    expect(sceneOn('pass', places, cedars, progress)?.act).toBe('wolfAgain');
     progress.live('y4OkuroSeen');
-    expect(sceneIn('pass', progress, 'step')).toBeNull();
+    expect(sceneOn('pass', places, cedars, progress)).toBeNull();
     expect(heldBack('outdoor', 'pass', progress)).toBeNull();
   });
 
@@ -283,6 +289,48 @@ describe('year 4 (#387)', () => {
     expect(heldBack('outdoor', 'pass', progress)).toBe('passShut');
     expect(heldBack('outdoor', 'pass', new Progress())).toBe('passShut');
   });
+
+  it.each(['soothed', 'repelled'] as const)(
+    'dreams on the lake before the choice, then keeps it: %s (#395)',
+    (ending) => {
+      const progress = started();
+      progress.learn(['shield']);
+      for (const beat of YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4LakeIn')))
+        if (beat !== 'y4DreamPromise') progress.live(beat);
+      progress.record({ species: 'taruhi', ...BOND });
+      expect(stepOf(progress)).toBe('y4Lake');
+      const everywhere = { x: 0, y: 0, width: 9, height: 9 };
+      const on = (area: string) =>
+        sceneOn('pass', new Map([[area, everywhere]]), { x: 1, y: 1 }, progress);
+      // Whoever never went to the wolf's cedars is not kept from the lake.
+      expect(on('lake-shore')?.beat).toBe('y4LakeIn');
+      const places = new Map(['shore-ren', 'yurazu'].map((name) => [name, everywhere]));
+      const there = (npc: string, now = progress) =>
+        castIn('pass', [], places, now).some(({ name }) => name === npc);
+      progress.live('y4LakeIn');
+      // Nobody meets him before the dream.
+      expect(there('yurazu')).toBe(false);
+      expect(on('lake-heart')?.act).toBe('dreamPromise');
+      progress.live('y4DreamPromise');
+      expect(stepOf(progress)).toBe(CLIMAXES.year4.step);
+      expect(there('yurazu')).toBe(true);
+      expect(there('rival')).toBe(true);
+
+      const before = progress.morale.value;
+      progress.endClimax('year4', ending);
+      expect(Math.sign(progress.morale.value - before)).toBe(ending === 'soothed' ? 1 : -1);
+      const kept = reload(progress);
+      expect(kept.endingOf('year4')).toBe(ending);
+      expect(stepOf(kept)).toBe('y4Soon');
+      expect(sceneIn('pass', kept)?.skip).toBe('y4DownAgain');
+      expect(there('yurazu', kept)).toBe(false);
+      // What Toki's fire became stays year 3's, whatever comes after.
+      const fire = decorIn('village', kept).map(([prop]) => prop);
+      expect(fire).toContain('coastFire');
+      const left = decorIn('pass', kept).map(([prop]) => prop);
+      expect(left).toEqual(ending === 'soothed' ? ['splitStone', 'yurazuDeep'] : ['nailStone']);
+    },
+  );
 
   it('stops where its story does, and says so', () => {
     const progress = started();

@@ -59,6 +59,8 @@ export const YEAR_4_BEATS = [
   'y4OkuroSeen',
   /** The lake, then what the screen of the founder hides. */
   'y4LakeIn',
+  /** What the night leaves on the ice, by what became of Yurazu. */
+  'y4LakeOver',
   'y4EyeSeen',
   /** What each says of how it ended. */
   'y4KikuAgain',
@@ -98,11 +100,11 @@ export const YEAR_4 = [
     // The wolf counts too, though no exam ever asks for him.
     done: (s) => s.caught.some((species) => species === 'okuro' || s.wanted.includes(species)),
   },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Lake', done: (s) => s.has('y4LakeIn') },
   { id: 'y4Promise', done: (s) => s.has('y4DreamPromise') },
   { id: 'y4Yurazu', done: (s) => s.climaxOver },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Eye', done: (s) => s.has('y4EyeSeen') },
   { id: 'y4Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
   { id: 'y4Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
@@ -130,6 +132,10 @@ const EMPTIED = from('y4Road');
 const SHELTERED = from('y4Hall');
 /** The evening everyone settles in. */
 const SETTLING: readonly StepId[] = ['y4Hall', 'y4Crowded', 'y4Visitors'];
+/** The night on the lake, Ren on the shore all along. */
+const ON_THE_ICE: readonly StepId[] = ['y4Promise', 'y4Yurazu'];
+/** Once Yurazu sleeps, or is nailed down again. */
+const LAKE_OVER = from('y4Soon');
 
 const USUAL: readonly LineDef[] = (
   [
@@ -210,6 +216,8 @@ const ROAD: readonly SceneDef[] = (
   act,
 }));
 
+const SPLIT_STONE = ['splitStone', 14, 8] as const;
+
 const SCENES: readonly SceneDef[] = [
   { zone: 'pass', steps: from('y4Climb'), beat: 'y4PassIn', dialogue: 'y4PassIn' },
   // The wolf again, at the edge of his cedars: nobody comes to him unawares.
@@ -220,6 +228,32 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y4WolfWood',
     area: 'wolf-wood',
     act: 'wolfAgain',
+  },
+  {
+    zone: 'pass',
+    steps: ['y4Lake'],
+    beat: 'y4LakeIn',
+    dialogue: 'y4RenShore',
+    area: 'lake-shore',
+    skip: 'y4LakeNight',
+  },
+  // On the ice, awake: before the choice, whichever it is.
+  {
+    zone: 'pass',
+    steps: ['y4Promise'],
+    beat: 'y4DreamPromise',
+    dialogue: 'y4IceQuiet',
+    area: 'lake-heart',
+    act: 'dreamPromise',
+    skip: 'y4IceOpens',
+  },
+  {
+    zone: 'pass',
+    steps: LAKE_OVER,
+    beat: 'y4LakeOver',
+    dialogue: { soothed: 'y4LakeSoothed', repelled: 'y4LakeRepelled' },
+    then: 'y4RenLowers',
+    skip: 'y4DownAgain',
   },
   // An older save stopped at the school, once the port was behind: the year begins there.
   {
@@ -398,6 +432,17 @@ export const YEAR_4_SKIPS = {
     hour: 19,
     to: { zone: 'hall', spawn: 'entrance' },
   },
+  y4LakeNight: {
+    lines: ['story.skip.lakeNight'],
+    hour: 21,
+    to: { zone: 'pass', spawn: 'shore' },
+  },
+  y4IceOpens: {
+    lines: ['story.skip.iceOpens'],
+    hour: 22,
+    to: { zone: 'pass', spawn: 'ice' },
+  },
+  y4DownAgain: { lines: ['story.skip.downAgain'], hour: 9 },
   y4FirstDream: {
     lines: ['story.skip.night', 'story.skip.lowEyes'],
     hour: 23,
@@ -438,6 +483,8 @@ export const year4: YearDef = {
     y4Hall: { hour: 20, music: 'night' },
     y4Crowded: { hour: 21, music: 'night' },
     y4Duel: { hour: 17, music: 'theme' },
+    y4Promise: { hour: 21, music: 'night' },
+    y4Yurazu: { hour: 22, music: 'night' },
   },
   garden: {},
   revealHints: [],
@@ -455,6 +502,17 @@ export const year4: YearDef = {
       ],
     },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+    // The stone of the lake, in two since that winter; closed on him, or left so over his sleep.
+    { zone: 'pass', steps: ALL.filter((id) => !LAKE_OVER.includes(id)), props: [SPLIT_STONE] },
+    {
+      zone: 'pass',
+      steps: LAKE_OVER,
+      props: [SPLIT_STONE, ['yurazuDeep', 19, 9]],
+      ending: 'soothed',
+    },
+    { zone: 'pass', steps: LAKE_OVER, props: [['nailStone', 14, 8]], ending: 'repelled' },
+    // Kabai, held on the shore.
+    { zone: 'pass', steps: ON_THE_ICE, props: [['guardRing', 28, 14]] },
     // Everyone sleeps there: futons where the tables were, and the fire before the door.
     {
       zone: 'hall',
@@ -473,8 +531,14 @@ export const year4: YearDef = {
       ],
     },
     // Toki's fire, kept or put out.
-    { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed' },
-    { zone: 'village', steps: ALL, props: [['coastHearth', 27, 14]], ending: 'repelled' },
+    { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed', of: 'year3' },
+    {
+      zone: 'village',
+      steps: ALL,
+      props: [['coastHearth', 27, 14]],
+      ending: 'repelled',
+      of: 'year3',
+    },
   ],
   companions: [
     { npc: 'rival', sheet: 'ren', steps: ['y4Village'], dialogue: 'y4RenRoad' },
@@ -570,6 +634,33 @@ export const year4: YearDef = {
       dialogue: 'y4SetOff',
     },
     {
+      zone: 'pass',
+      npc: 'rival',
+      point: 'shore-ren',
+      steps: ['y4Lake'],
+      sheet: 'ren',
+      facing: 'left',
+      dialogue: 'y4RenShore',
+    },
+    {
+      zone: 'pass',
+      npc: 'rival',
+      point: 'shore-ren',
+      steps: ON_THE_ICE,
+      sheet: 'ren',
+      facing: 'up',
+      dialogue: 'y4RenHolds',
+    },
+    {
+      zone: 'pass',
+      npc: 'yurazu',
+      point: 'yurazu',
+      steps: ['y4Yurazu'],
+      sheet: 'yurazu',
+      facing: 'down',
+      dialogue: 'y4YurazuMeet',
+    },
+    {
       zone: 'fields',
       npc: 'rival',
       point: 'split-ren',
@@ -618,7 +709,7 @@ export const year4: YearDef = {
     },
   ],
   absent: [
-    { zone: 'outdoor', npc: 'rival', steps: FETCHING },
+    { zone: 'outdoor', npc: 'rival', steps: [...FETCHING, 'y4Lake', ...ON_THE_ICE] },
     ...(['elder', 'fisher', 'toki'] as const).map((npc) => ({
       zone: 'village' as const,
       npc,

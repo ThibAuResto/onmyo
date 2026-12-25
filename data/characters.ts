@@ -53,6 +53,8 @@ export const SHEETS = {
   yudaki: 'assets/gen/creatures/yudaki.png',
   /** The great clam of the strand (src/core/art/shinro.ts). */
   shinro: 'assets/gen/creatures/shinro.png',
+  /** The catfish of the frozen lake (src/core/art/yurazu.ts). */
+  yurazu: 'assets/gen/creatures/yurazu.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -82,6 +84,7 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   taruhi: 4,
   obiko: 4,
   yudaki: 4,
+  yurazu: 4,
 };
 
 /** Every sheet a game may show on its maps in that school year. */
@@ -90,7 +93,7 @@ export const sheetsOf = (year: number): SheetKey[] =>
     (key) => !BATTLE_ONLY_SHEETS.has(key) && (SHEET_YEARS[key] ?? 1) <= year,
   );
 
-/** Creatures one tile wide and high. Every other one and every person take a frame of 64 (GAME_DESIGN.md §9.1), Shinro one of 192. */
+/** Creatures one tile wide and high. Every other one and every person take a frame of 64 (GAME_DESIGN.md §9.1), Shinro and Yurazu one of 192. */
 const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'aobi',
   'kawaro',
@@ -108,7 +111,7 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
 
 /** Side of one frame of a sheet, in pixels. */
 export function sheetSize(key: SheetKey): 32 | 64 | 192 {
-  if (key === 'shinro') return 192;
+  if (key === 'shinro' || key === 'yurazu') return 192;
   return SMALL_SHEETS.has(key) ? 32 : 64;
 }
 
@@ -153,6 +156,7 @@ const FIGHTER_SIZES = {
   taruhi: 128,
   obiko: 96,
   yudaki: 128,
+  yurazu: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {

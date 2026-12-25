@@ -107,6 +107,26 @@ export const CLIMAXES = {
     ended: { soothed: 'y3ShinroSoothed', repelled: 'y3ShinroRepelled' },
     after: 'shinro',
   },
+  // The catfish under the ice, nailed there by a stone: Ren holds the shore (docs/year-4.md).
+  year4: {
+    year: 4,
+    step: 'y4Yurazu',
+    zone: 'pass',
+    npc: 'yurazu',
+    species: 'yurazu',
+    // Seven healthy casts to calm him, five or so as gestures land.
+    rules: {
+      tame: { goal: 340, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+      bind: { maxHpShare: 0.25, gestureHpShare: 0.32 },
+    },
+    morale: { soothed: 25, repelled: -25 },
+    meet: 'y4YurazuMeet',
+    accept: 0,
+    declined: 'y4YurazuDeclined',
+    lost: 'y4YurazuLost',
+    ended: { soothed: 'y4YurazuSoothed', repelled: 'y4YurazuRepelled' },
+    after: 'ice',
+  },
 } as const satisfies Record<string, ClimaxDef>;
 
 export type ClimaxId = keyof typeof CLIMAXES;

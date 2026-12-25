@@ -36,6 +36,8 @@ describe('arenaOf (#49)', () => {
   it('has the pass, always under the snow (#394)', () => {
     expect(arenaOf('wild', 'pass', false, 12, 'winter')).toBe('pass');
     expect(arenaOf('wild', 'pass', false, 22, 'spring')).toBe('passNight');
+    // Out on the ice, by night.
+    expect(arenaOf('climax', 'pass', false, 12, 'winter')).toBe('lake');
   });
 
   it('has the winter of year 4; under the first snow, autumn lasts (#386)', () => {

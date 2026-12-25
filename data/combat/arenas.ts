@@ -29,6 +29,7 @@ export const ARENA_IDS = [
   'coastWinterNight',
   'pass',
   'passNight',
+  'lake',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
 
@@ -60,6 +61,7 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   coastWinterNight: 'assets/gen/backdrops/coast-winter-night.png',
   pass: 'assets/gen/backdrops/pass.png',
   passNight: 'assets/gen/backdrops/pass-night.png',
+  lake: 'assets/gen/backdrops/lake.png',
 };
 
 /** Their size in world px, and where the ground starts: the fight's layout puts that line in place. */
@@ -97,7 +99,7 @@ export function arenaOf(
   // Bare for one night only: it has no day.
   if (zone === 'strand') return 'strand';
   // The snow never leaves it.
-  if (zone === 'pass') return `pass${night}`;
+  if (zone === 'pass') return kind === 'climax' ? 'lake' : `pass${night}`;
   const place = PLACE_OF[zone] ?? 'academy';
   if (season === 'winter') return `${place}Winter${night}`;
   // One season opens these.

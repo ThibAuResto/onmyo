@@ -10,6 +10,7 @@ import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { at, BLINK, breathOf, FOOT, INK, loop, riseOf, swayOf, type Painter } from './creaturePose';
 import { ramp, Sculpt } from './sculpt';
 import { shinro } from './shinro';
+import { yurazu } from './yurazu';
 import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
 import { obiko, taruhi, yudaki } from './creaturesYear4';
@@ -558,6 +559,7 @@ export const CREATURES = {
   taruhi: { paint: taruhi, size: 64 },
   obiko: { paint: obiko, size: 32 },
   yudaki: { paint: yudaki, size: 64 },
+  yurazu: { paint: yurazu, size: 192 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type DrawnCreature = keyof typeof CREATURES;
 export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];

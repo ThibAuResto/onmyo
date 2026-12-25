@@ -108,3 +108,60 @@ export const DREAM_VISITORS = {
   last: DialogueId;
   [key: string]: unknown;
 };
+
+/**
+ * The third dream, awake on the ice of the pass (docs/year-4.md, step 8): it opens
+ * over the lake. Its places are shares of the picture, or px from its middle.
+ */
+export const DREAM_PROMISE = {
+  /** First, what lies under the ice goes by, from one shore to the other, and the ground shakes. */
+  back: { tone: P.indigo[0], alpha: 0.42, half: 210, high: 30, from: 420, ms: 6200 },
+  tremor: { shake: 0.0022, ms: 1800 },
+  stillMs: 700,
+  sky: P.indigo[0],
+  snow: {
+    tone: P.indigo[3],
+    light: P.snow[0],
+    at: 0.5,
+    rise: 26,
+    waves: [70, 112, 160],
+    shade: P.indigo[1],
+    shadeAlpha: 0.22,
+    stars: 46,
+  },
+  openMs: 1800,
+  moon: { y: 0.27 },
+  /** Her friends, without their beasts: nobody tells which of them steps back. */
+  who: [
+    { sheet: 'student', x: -58, y: 0 },
+    { sheet: 'keeper', x: -14, y: 6 },
+    { sheet: 'caretaker', x: 36, y: 2 },
+  ],
+  shoreY: 0.56,
+  sleeve: { x: -34, y: 0.47, downMs: 2600 },
+  touch: { tone: P.gold[0], radius: 82, ms: 1300 },
+  /** The one who does not take it. */
+  leaves: { by: 74, ms: 2200 },
+  /** The light folds, the door shuts, the stone rolls before it. */
+  foldMs: 2400,
+  door: { wood: P.wood[0], plank: P.lines.wood, seam: P.wood[1], ms: 1500 },
+  stone: {
+    tones: [P.ink, P.stone[0], P.stone[1], P.stone[2]],
+    radius: 74,
+    y: 0.4,
+    from: 460,
+    ms: 3000,
+  },
+  says: {
+    back: 'y4IceBack',
+    stops: 'y4ShikiStops',
+    hand: 'y4PromiseHand',
+    taken: 'y4PromiseTaken',
+    shut: 'y4PromiseShut',
+    tomorrow: 'y4PromiseTomorrow',
+  },
+} as const satisfies {
+  who: readonly { sheet: SheetKey; x: number; y: number }[];
+  says: Readonly<Record<string, DialogueId>>;
+  [key: string]: unknown;
+};

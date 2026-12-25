@@ -12,6 +12,7 @@ export class SteamSky {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly springs: readonly TilePoint[],
+    private readonly steaming: Parameters<typeof puffsAt>[0],
   ) {
     this.graphics = scene.add.graphics().setDepth(Number.MAX_SAFE_INTEGER - 1);
   }
@@ -25,7 +26,7 @@ export class SteamSky {
     this.ms += delta;
     this.graphics.clear();
     const view = this.scene.cameras.main.worldView;
-    for (const { x, y, radius, alpha } of puffsAt(STEAM, this.springs, this.ms, view))
+    for (const { x, y, radius, alpha } of puffsAt(this.steaming, this.springs, this.ms, view))
       this.graphics
         .fillStyle(hexNumber(STEAM.tone), alpha)
         .fillEllipse(x, y, radius * 2.6, radius * 1.3);

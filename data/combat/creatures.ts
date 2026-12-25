@@ -213,6 +213,15 @@ export const ATTACKS = {
     gesture: TAP,
     variance: LIVELY,
   },
+  // Yurazu, rock: he only turns over, and the island shakes.
+  risingBack: {
+    name: 'attack.risingBack',
+    type: 'rock',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  deepSilt: { name: 'attack.deepSilt', type: 'rock', power: 12, gesture: TAP, variance: STEADY },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -455,6 +464,20 @@ export const SPECIES = {
     attack: 16,
     defense: 11,
     attacks: ['longBreath', 'hillOfMist'],
+  },
+  /**
+   * Rock, rank 6: the catfish that shakes the ground, after the namazu a stone holds down.
+   * The climax of year 4, too high to be captured then (docs/bestiary.md).
+   */
+  yurazu: {
+    name: 'Yurazu',
+    type: 'rock',
+    origin: { kind: 'wild', rank: 6 },
+    sheet: 'yurazu',
+    hp: 100,
+    attack: 16,
+    defense: 10,
+    attacks: ['risingBack', 'deepSilt'],
   },
 } as const satisfies Record<string, Species>;
 
