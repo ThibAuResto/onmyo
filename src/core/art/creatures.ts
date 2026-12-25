@@ -10,6 +10,7 @@ import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { at, BLINK, breathOf, FOOT, INK, loop, riseOf, swayOf, type Painter } from './creaturePose';
 import { ramp, Sculpt } from './sculpt';
 import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
+import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
 
 const FACINGS = ['down', 'up', 'left', 'right'] as const;
 
@@ -546,6 +547,9 @@ export const CREATURES = {
   tadoro: { paint: tadoro, size: 32 },
   teruga: { paint: teruga, size: 32 },
   tsuzumo: { paint: tsuzumo, size: 32 },
+  isabi: { paint: isabi, size: 32 },
+  tsuyuma: { paint: tsuyuma, size: 32 },
+  hamatsu: { paint: hamatsu, size: 32 },
   okuro: { paint: okuro, size: 64 },
   okuroSit: { paint: okuroSit, size: 64 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;

@@ -126,7 +126,15 @@ Trois espèces de rang 3, sur la côte d'Asanagi ([`year-3.md`](year-3.md)), et 
 - **Shinro** : *shin* et *rō* (la tour), et aussi « le cap » d'un bateau. Décor plus que bête : on voit une colline, puis elle respire. 128×128 en combat. **Interdits** : pas de perle, pas de visage dans la coquille, pas de langue.
 - **Shinro** compte parmi les sauvages des années suivantes, comme Okuro : le total de 28 ne bouge pas.
 
-**Noms** : une recherche web générale (2026-12-25) n'a relié aucun des quatre à Pokémon ou à Yo-kai Watch. À revérifier sur les wikis avant de coder, avec leurs attaques.
+| | PV | Attaque | Défense | Attaques |
+|---|---|---|---|---|
+| **Isabi** | 38 | 8 | 5 | « Feu au large » (viser), « Coup de lanterne » (retenir) |
+| **Tsuyuma** | 38 | 8 | 5 | « Goutte ronde » (viser), « Averse lente » (retenir) |
+| **Hamatsu** | 38 | 8 | 5 | « Un clin d'œil » (viser), « Pigne égarée » (retenir) |
+
+Même force pour les trois : chaque shiki en rencontre un qu'il bat, un qu'il craint et un pareil à lui.
+
+**Noms** : des recherches web générales (2026-12-25) n'ont relié ni les quatre noms ni ces attaques à Pokémon ou à Yo-kai Watch. **Pas vérifié sur les wikis** : Bulbapedia et le wiki Yo-kai Watch refusent la lecture automatique, et la liste des capacités de Poképédia n'a été lue qu'en partie (rien d'identique).
 
 ## Années 4 à 7
 

@@ -12,6 +12,9 @@ const WILD = [
   'tadoro',
   'teruga',
   'tsuzumo',
+  'isabi',
+  'tsuyuma',
+  'hamatsu',
 ] as const satisfies readonly SpeciesId[];
 const FIGHTS = 400;
 
@@ -41,7 +44,7 @@ function play(method: CaptureMethod, shiki: SpeciesId, wild: (typeof WILD)[numbe
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
-      year: 2,
+      year: 3,
       random,
     });
     const gesture = () => (random() < skill ? 'success' : 'miss');

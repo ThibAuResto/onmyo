@@ -33,6 +33,10 @@ export const SHEETS = {
   tadoro: 'assets/gen/creatures/tadoro.png',
   teruga: 'assets/gen/creatures/teruga.png',
   tsuzumo: 'assets/gen/creatures/tsuzumo.png',
+  /** Year 3's, on the coast (src/core/art/creaturesYear3.ts). */
+  isabi: 'assets/gen/creatures/isabi.png',
+  tsuyuma: 'assets/gen/creatures/tsuyuma.png',
+  hamatsu: 'assets/gen/creatures/hamatsu.png',
   /** The wolf of the old path, up, then sat down. */
   okuro: 'assets/gen/creatures/okuro.png',
   okuroSit: 'assets/gen/creatures/okuroSit.png',
@@ -53,6 +57,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   tsuzumo: 2,
   okuro: 2,
   okuroSit: 2,
+  isabi: 3,
+  tsuyuma: 3,
+  hamatsu: 3,
 };
 
 /** Every sheet a game may show on its maps in that school year. */
@@ -71,6 +78,9 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'tadoro',
   'teruga',
   'tsuzumo',
+  'isabi',
+  'tsuyuma',
+  'hamatsu',
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
@@ -110,6 +120,9 @@ const FIGHTER_SIZES = {
   tadoro: 96,
   teruga: 96,
   tsuzumo: 96,
+  isabi: 96,
+  tsuyuma: 96,
+  hamatsu: 96,
   okuro: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 

@@ -1579,7 +1579,13 @@
     "farDrum": "Tambour lointain",
     "gustInTime": "Vent en mesure",
     "stepBehind": "Un pas derrière",
-    "hillShadow": "Ombre de la côte"
+    "hillShadow": "Ombre de la côte",
+    "fireAtSea": "Feu au large",
+    "lanternKnock": "Coup de lanterne",
+    "roundDrop": "Goutte ronde",
+    "slowShower": "Averse lente",
+    "inABlink": "Un clin d'œil",
+    "strayCone": "Pigne égarée"
   },
   "spell": {
     "tame": "Apprivoiser",
