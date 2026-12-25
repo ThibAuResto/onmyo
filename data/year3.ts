@@ -522,7 +522,13 @@ const LINES: readonly LineDef[] = [
     steps: MORNING_AFTER,
     dialogue,
   })),
-  { zone: 'tokiHouse', npc: 'yuki', steps: ['y3Stone'], dialogue: 'y3YukiMorning' },
+  // Still by the hearth as the step moves on, until the player goes out.
+  {
+    zone: 'tokiHouse',
+    npc: 'yuki',
+    steps: ['y3Stone', 'y3Farewell'],
+    dialogue: 'y3YukiMorning',
+  },
   // Back at the school: what each makes of it, once.
   {
     zone: 'classroom',
