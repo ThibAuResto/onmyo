@@ -36,6 +36,7 @@ const hit = (over: Partial<Hit>): Hit => ({
   matchup: 'neutral',
   amplified: false,
   parried: false,
+  guarded: false,
   ...over,
 });
 

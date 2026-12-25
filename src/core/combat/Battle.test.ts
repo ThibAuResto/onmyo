@@ -12,6 +12,7 @@ const RULES: CombatRules = {
   holdBarSpan: 1.3,
   disobey: 0.3,
   heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
+  shield: { missed: { through: 0.5, blows: 1 }, landed: { through: 0.2, blows: 2 }, casts: 1 },
 };
 
 const TAP = { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 } as const;
@@ -616,5 +617,43 @@ describe('Itawari, the care of year 2 (#296)', () => {
   it('works in a duel, where nothing may be captured', () => {
     const battle = hurt({ ...setup(), opponent: { kind: 'duel', team: [WILD] } });
     expect(battle.heal('miss')).toBeGreaterThan(0);
+  });
+});
+
+describe('Kabai, the guard of year 4 (#390)', () => {
+  /** What the foe's next blow takes, the player's creature striking in between. */
+  const blow = (battle: Battle): number => {
+    if (battle.phase === 'choose') {
+      battle.choose(1);
+      battle.resolveAttack('miss');
+    }
+    return battle.resolveDefense('miss').damage;
+  };
+  const plain = { ...setup(), opponent: { kind: 'duel', team: [{ ...WILD, hp: 9999 }] } } as const;
+
+  it('costs the turn, softens the next blow, far more on a landed gesture, which holds twice', () => {
+    const team = [{ ...SHIKI, hp: 9999 }];
+    const whole = blow(new Battle({ ...plain, team }));
+    const missed = new Battle({ ...plain, team });
+    missed.shield('miss');
+    expect(missed.phase).toBe('defend');
+    expect(missed.guarded).toBe(true);
+    expect(blow(missed)).toBe(whole / 2);
+    expect(missed.guarded).toBe(false);
+    expect(blow(missed)).toBe(whole);
+    const landed = new Battle({ ...plain, team });
+    landed.shield('success');
+    expect(blow(landed)).toBe(whole / 5);
+    expect(blow(landed)).toBe(whole / 5);
+    expect(blow(landed)).toBe(whole);
+  });
+
+  it('is cast once a fight, in a duel too', () => {
+    const battle = new Battle(plain);
+    battle.shield('success');
+    battle.resolveDefense('miss');
+    expect(battle.mayShield).toBe(false);
+    expect(() => battle.shield('success')).toThrow();
+    expect(battle.phase).toBe('choose');
   });
 });

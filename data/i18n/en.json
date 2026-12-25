@@ -2140,6 +2140,38 @@
     "y4SnowPaws": {
       "1": "Morning. Your shiki stretches. There is snow on its paws.",
       "2": "The door is shut. It has been all night."
+    },
+    "y4RenFields": {
+      "1": "Listen.",
+      "2": "Nothing. Not one frog, not one drum. The whole plain has gone quiet."
+    },
+    "y4CreaturesRun": {
+      "1": "They didn't even look at us."
+    },
+    "y4FieldOpens": {
+      "1": "The rice field. It's… in two.",
+      "2": "Step back. Slowly. Walk where I walked."
+    },
+    "y4DirectorShuts": {
+      "1": "You are both in one piece. Good. I am closing the plain.",
+      "2": "We will not open it again this year.",
+      "3": "The creatures that ran to the school will stay there. They were wiser than we were."
+    },
+    "y4OldPathSnow": {
+      "1": "The snow has wiped out the old path. Nobody has been up there since the summer."
+    },
+    "y4Guard": {
+      "1": "Stay in the snow, I won't be long. Look at the roofs.",
+      "2": "When it shakes, someone will be underneath. A child, someone old, someone who didn't hear. You will have time for one gesture.",
+      "3": "This spell pushes nothing away. It heals nothing. It only says: not them, me.",
+      "4": "One step forward, hand open. And the word: Kabai."
+    },
+    "y4GuardAfter": {
+      "1": "Good. You moved your foot before you thought. That is the right order.",
+      "2": "I learned this spell late. Too late for someone. I would rather you had it early."
+    },
+    "y4KikuAfter": {
+      "1": "One step forward. Not two: after that, you fall along with it."
     }
   },
   "ceremony": {
@@ -2233,7 +2265,8 @@
   "spell": {
     "tame": "Tame",
     "bind": "Bind",
-    "heal": "Heal"
+    "heal": "Heal",
+    "shield": "Shield"
   },
   "capture": {
     "casts": "You cast {{spell}}: {{incantation}}!",
@@ -2316,6 +2349,12 @@
       "done": "{{name}} gets {{hp}} HP back.",
       "spent": "Itawari can only be traced once a fight.",
       "full": "{{name}} needs no healing."
+    },
+    "shield": {
+      "done": "{{name}} steps in front. The next blow will be softened.",
+      "strong": "{{name}} steps in front, and stands firm!",
+      "takes": "The guard softens the blow.",
+      "spent": "Kabai is only drawn once a fight."
     }
   },
   "save": {
@@ -2395,7 +2434,8 @@
       "bind": "You can cast Bind: Fuin.",
       "heal": "You can cast Heal, in a fight: Itawari.",
       "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks.",
-      "light": "You can now cast Light, on the map: Akari goes on and off."
+      "light": "You can now cast Light, on the map: Akari goes on and off.",
+      "shield": "You can cast Shield, in a fight: Kabai."
     }
   },
   "exam": {
@@ -2406,7 +2446,8 @@
       "lesson": {
         "captureYear1": "take my lesson on capture.",
         "careYear2": "take Kiku's lesson, in the walled garden.",
-        "lightYear3": "take the priest's lesson, at the shrine."
+        "lightYear3": "take the priest's lesson, at the shrine.",
+        "guardYear4": "taking Kiku's lesson, in the courtyard."
       },
       "species": {
         "hayute": "catch a Hayute.",
@@ -2539,7 +2580,8 @@
       "endOfSummer": "Summer goes by. On the last evening, the whole school walks down to the port.",
       "lastEvening": "The last evening, at the port",
       "atThePort": "At the port",
-      "lowEyes": "You open your eyes. The ground is very close."
+      "lowEyes": "You open your eyes. The ground is very close.",
+      "fieldsShut": "Before noon, the bamboo gate was back up, with twice the rope."
     }
   },
   "objective": {
@@ -2624,7 +2666,7 @@
     "y4Reunion": "Find Sensei Hoshi, Mio and Sora at the school ({{found}}/{{total}}).",
     "y4Tired": "Night falls early. Go to bed.",
     "y4Hill": "Follow the tracks, in the dream.",
-    "y4Fields": "Go and see the rice fields with Ren.",
+    "y4Fields": "Go and see Ren, in the rice fields.",
     "y4Lesson": "Go to Kiku's lesson, in the courtyard.",
     "y4Gathering": "Join Ren and Mio at the edge of the woods.",
     "y4Village": "Go to Asanagi, and talk to those who are left ({{found}}/{{total}}).",
@@ -2776,6 +2818,11 @@
     "y3PriestExamAsk": {
       "1": "Let's go.",
       "2": "Not yet."
+    },
+    "y4Guard": {
+      "1": "And who steps in front of you?",
+      "2": "What if I'm too late?",
+      "3": "Kabai!"
     }
   }
 }

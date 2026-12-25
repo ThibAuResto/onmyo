@@ -41,9 +41,14 @@ export function missingChars(text: string, metrics: FontMetrics): string[] {
  * stays on the safe side; the font tests (`missingChars`) catch it.
  */
 export function measureText(text: string, metrics: FontMetrics, size: number): number {
+  return (unitsOf(text, metrics) * size) / metrics.unitsPerEm;
+}
+
+/** The same in font units: whole numbers, that add up exactly. */
+function unitsOf(text: string, metrics: FontMetrics): number {
   let units = 0;
   for (const char of text) units += metrics.advances[char] ?? metrics.unitsPerEm;
-  return (units * size) / metrics.unitsPerEm;
+  return units;
 }
 
 /** French puts a space before these, but they never start a line. */
@@ -78,15 +83,23 @@ export function wrapText(
   width: number,
 ): string[] {
   const lines: string[] = [];
+  const space = unitsOf(' ', metrics);
   for (const paragraph of text.split('\n')) {
     let line = '';
+    let units = 0;
     for (const word of wordsOf(paragraph)) {
-      const longer = line === '' ? word : `${line} ${word}`;
-      if (line !== '' && measureText(longer, metrics, size) > width) {
+      const added = unitsOf(word, metrics);
+      const longer = units + space + added;
+      if (line === '') {
+        line = word;
+        units = added;
+      } else if ((longer * size) / metrics.unitsPerEm > width) {
         lines.push(line);
         line = word;
+        units = added;
       } else {
-        line = longer;
+        line = `${line} ${word}`;
+        units = longer;
       }
     }
     lines.push(line);

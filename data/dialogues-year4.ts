@@ -1,4 +1,4 @@
-import { lines, type DialogueDef } from './dialogueLines';
+import { answers, lines, type DialogueDef } from './dialogueLines';
 
 /** The lines of year 4: only what everyone says as it opens, until its story is made. Provisional. */
 export const YEAR_4_DIALOGUES = {
@@ -35,4 +35,12 @@ export const YEAR_4_DIALOGUES = {
   y4BedAgain: { speaker: 'story.place.bed', lines: lines('y4BedAgain', 1) },
   y4NoOut: { speaker: 'story.place.bed', lines: lines('y4NoOut', 1) },
   y4SnowPaws: { speaker: 'story.place.bed', lines: lines('y4SnowPaws', 2) },
+  y4RenFields: { speaker: 'npc.rival.name', lines: lines('y4RenFields', 2) },
+  y4CreaturesRun: { speaker: 'npc.rival.name', lines: lines('y4CreaturesRun', 1) },
+  y4FieldOpens: { speaker: 'npc.rival.name', lines: lines('y4FieldOpens', 2) },
+  y4DirectorShuts: { speaker: 'npc.director.name', lines: lines('y4DirectorShuts', 3) },
+  y4OldPathSnow: { speaker: 'story.place.fields', lines: lines('y4OldPathSnow', 1) },
+  y4Guard: { speaker: 'npc.kiku.name', lines: lines('y4Guard', 4), choices: answers('y4Guard', 3) },
+  y4GuardAfter: { speaker: 'npc.kiku.name', lines: lines('y4GuardAfter', 2) },
+  y4KikuAfter: { speaker: 'npc.kiku.name', lines: lines('y4KikuAfter', 1) },
 } as const satisfies Record<string, DialogueDef>;

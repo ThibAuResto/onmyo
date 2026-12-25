@@ -53,6 +53,7 @@ export function spellFrame(
   const front: Dab[] = [];
   if (look.method === 'tame') tame(behind, front, look.landed, ms, target, fade);
   else if (look.method === 'heal') heal(behind, front, look.landed, ms, caster, fade);
+  else if (look.method === 'shield') shield(behind, front, look.landed, ms, caster, fade);
   else bind(behind, front, look, ms, caster, target, fade);
   return { behind, front };
 }
@@ -115,6 +116,51 @@ function heal(
       alpha: Math.sin(life * Math.PI) * fade,
     });
   }
+}
+
+/** The guard: papers stand up one by one in an arc before the creature, on the foe's side. */
+function shield(
+  behind: Dab[],
+  front: Dab[],
+  landed: boolean,
+  ms: number,
+  at: Spot,
+  fade: number,
+): void {
+  const { papers, everyMs, riseMs, rise, reach, spread } = E.shield;
+  const count = landed ? papers.landed : papers.missed;
+  ring(behind, at, 1, clamp(ms / 420), landed ? E.colors.gold : E.colors.light, fade * 0.9);
+  if (landed) ring(behind, at, 1.12, clamp((ms - 200) / 420), E.colors.light, fade * 0.7);
+  for (let i = 0; i < count; i++) {
+    const up = clamp((ms - i * everyMs) / riseMs);
+    if (up === 0) continue;
+    const angle = (i / (count - 1) - 0.5) * spread - Math.PI / 5;
+    paper(
+      front,
+      at.x + Math.cos(angle) * reach,
+      at.y + Math.sin(angle) * reach + (1 - up) * rise,
+      // Each turns to show its face as it comes up.
+      Math.min(1, 0.2 + up),
+      0,
+      fade * up,
+    );
+  }
+}
+
+/** What stays of the guard while it stands: an arc of beads that breathes, inked to show on snow. */
+export function guardDabs(ms: number, at: Spot): readonly Dab[] {
+  const { reach, spread, beads } = E.shield;
+  const alpha = 0.8 + 0.2 * Math.sin(ms / 420);
+  return Array.from({ length: beads }, (_, i) => {
+    const angle = (i / (beads - 1) - 0.5) * spread * 1.2 - Math.PI / 5;
+    const x = Math.round(at.x + Math.cos(angle) * reach);
+    const y = Math.round(at.y + Math.sin(angle) * reach);
+    const color = i % 4 === 0 ? E.colors.seal : E.colors.gold;
+    return [
+      { x: x - 1, y: y - 1, w: 5, h: 5, color: E.colors.ink, alpha },
+      { x, y, w: 3, h: 3, color, alpha },
+    ];
+  }).flat();
 }
 
 /** Papers fly to the creature. Held, they stick and the star closes on it; else they tear and fall. */

@@ -388,6 +388,19 @@ export const SFX = {
     room: 0.4,
     loudness: -14,
   }),
+  /** Kabai: papers snap upright, one low string, and a drum that holds. */
+  shield: spell({
+    layers: [
+      { kind: 'struck', hz: 1150, modes: WOOD, level: 0.6 },
+      { kind: 'struck', at: 70, hz: 1280, modes: WOOD, level: 0.6 },
+      { kind: 'struck', at: 140, hz: 1420, modes: WOOD, level: 0.7 },
+      { kind: 'struck', at: 210, hz: 98, modes: SKIN, level: 0.9 },
+      { kind: 'plucked', at: 210, hz: NOTE.D4, ms: 1000, bright: 0.3, level: 0.8 },
+      { kind: 'plucked', at: 210, hz: NOTE.A3, ms: 1100, bright: 0.25, level: 0.7 },
+    ],
+    room: 0.35,
+    loudness: -14,
+  }),
   /** Ink runs over the ground: a wet brush drawn long, one clear note behind it. */
   reveal: spell({
     layers: [

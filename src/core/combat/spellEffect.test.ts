@@ -6,11 +6,12 @@ const CASTER = { x: 100, y: 150 };
 const TARGET = { x: 380, y: 90 };
 const at = (look: SpellLook, ms: number) => spellFrame(look, ms, CASTER, TARGET);
 const TAME: SpellLook = { method: 'tame', landed: true, held: true };
+const SHIELD: SpellLook = { method: 'shield', landed: true, held: true };
 const BIND: SpellLook = { method: 'bind', landed: true, held: true };
 
 describe('spellFrame (#182)', () => {
   it('ends, faded to nothing', () => {
-    for (const look of [TAME, BIND]) {
+    for (const look of [TAME, BIND, SHIELD]) {
       const last = at(look, SPELL_EFFECT.durationMs - 1);
       const dabs = [...(last?.behind ?? []), ...(last?.front ?? [])];
       expect(Math.max(...dabs.map((d) => d.alpha))).toBeLessThan(0.05);
@@ -29,6 +30,7 @@ describe('spellFrame (#182)', () => {
     for (const [look, ms] of [
       [TAME, 600],
       [BIND, 150],
+      [SHIELD, 700],
     ] as const) {
       const count = (landed: boolean): number => {
         const frame = at({ ...look, landed }, ms);

@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
-import { FIRST_TREMOR, type Tremor } from '../../../data/tremors';
+import { FIELD_SPLITS, FIRST_TREMOR, type Tremor } from '../../../data/tremors';
 import { playSfx } from '../../audio/playSfx';
 import { TILE } from '../screen';
+import { hash } from '../../core/art/noise';
 import { toneOf } from './mirage';
 import type { Act } from './stage';
 
@@ -66,4 +67,65 @@ export const firstTremor: Act = async (stage) => {
   await stage.wait(stillMs);
   await Promise.all(spread);
   await stage.say({ id: says });
+};
+
+/** The ground open from north to south, down to `share` of the way, its edges torn. */
+function drawCrack(crack: Phaser.GameObjects.Graphics, share: number): void {
+  const { line, half, ragged, dark, lip, earth } = FIELD_SPLITS.crack;
+  const [first, last] = [line[0], line[line.length - 1]];
+  if (first === undefined || last === undefined) return;
+  crack.clear();
+  const bottom = (first.y + (last.y - first.y) * share) * TILE;
+  for (let y = first.y * TILE; y < bottom; y += 2) {
+    const next = line.findIndex((point) => point.y * TILE > y);
+    const [a, b] = [line[next - 1], line[next]];
+    if (a === undefined || b === undefined) continue;
+    const middle = (a.x + ((b.x - a.x) * (y / TILE - a.y)) / (b.y - a.y)) * TILE;
+    // It opens from the north: the further south, the narrower still.
+    const open = half * Math.min(1, ((bottom - y) / TILE) * 0.28);
+    const torn = (side: number): number =>
+      Math.round(open + (hash(y >> 3, side, 390) - 0.5) * ragged * Math.min(1, open / 6));
+    const [left, right] = [Math.round(middle) - torn(1), Math.round(middle) + torn(2)];
+    if (right - left < 2) continue;
+    crack.fillStyle(toneOf(lip)).fillRect(left - 3, y, right - left + 6, 2);
+    crack.fillStyle(toneOf(earth)).fillRect(left, y, right - left, 2);
+    if (right - left > 9) crack.fillStyle(toneOf(dark)).fillRect(left + 5, y, right - left - 7, 2);
+  }
+}
+
+/** The creatures run by without a look, the field opens in two, and the headmaster shuts it. */
+export const fieldSplits: Act = async (stage) => {
+  const { scene } = stage;
+  const { runs, out, speed, tremor, crack, comes, says } = FIELD_SPLITS;
+  const fleeing = [
+    ...stage.takeWilds(),
+    ...runs.map(({ sheet, x, y }) => stage.addActor(sheet, { x, y })),
+  ];
+  const gone = fleeing.map(async (actor, i) => {
+    await stage.wait(runs[i - (fleeing.length - runs.length)]?.late ?? i * 120);
+    await stage.walk(actor, [{ x: out, y: Math.floor(actor.sprite.y / TILE) }], speed);
+    actor.sprite.setVisible(false);
+  });
+  await stage.wait(1500);
+  await stage.say({ id: says.run });
+  await Promise.all(gone);
+  tremble(scene, tremor);
+  const drawn = scene.add.graphics().setDepth(0.4);
+  stage.light(drawn);
+  await new Promise<void>((resolve) => {
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: crack.openMs,
+      ease: 'Sine.easeIn',
+      onUpdate: (counter) => drawCrack(drawn, counter.getValue() ?? 1),
+      onComplete: () => resolve(),
+    });
+  });
+  await stage.wait(700);
+  await stage.say({ id: says.split });
+  const director = stage.addActor('director', comes.from);
+  await stage.walk(director, [comes.to], comes.speed);
+  stage.turn('right');
+  await stage.say({ id: says.shut });
 };

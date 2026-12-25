@@ -6,7 +6,16 @@ import { YEAR_4, YEAR_4_BEATS } from '../../data/year4';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { endingNow, heldBack, objectiveOf, sceneIn, spotsIn, stepOf, tellingOf } from './storyNow';
+import {
+  decorIn,
+  endingNow,
+  heldBack,
+  objectiveOf,
+  sceneIn,
+  spotsIn,
+  stepOf,
+  tellingOf,
+} from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -101,6 +110,25 @@ describe('year 4 (#387)', () => {
     progress.live('y4DreamHill');
     expect(sceneIn('house', progress)?.beat).toBe('y4SnowPaws');
     expect(heldBack('house', 'outdoor', progress)).toBeNull();
+  });
+
+  it('loses the rice field, not the creatures of the plain, then learns to stand guard (#390)', () => {
+    const progress = started();
+    const before = YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4FieldSplit'));
+    for (const beat of before) progress.live(beat);
+    expect(stepOf(progress)).toBe('y4Fields');
+    expect(decorIn('outdoor', progress).some(([prop]) => prop === 'fieldGate')).toBe(false);
+    // Nobody has drawn the old path under the snow.
+    expect(heldBack('fields', 'oldPath', progress)).toBe('y4OldPathSnow');
+    const scene = sceneIn('fields', progress, 'step');
+    expect(scene?.act).toBe('fieldSplits');
+    expect(scene?.skip).toBe('y4FieldsShut');
+    progress.live('y4FieldSplit');
+    expect(stepOf(progress)).toBe('y4Lesson');
+    expect(decorIn('outdoor', progress).some(([prop]) => prop === 'fieldGate')).toBe(true);
+    progress.learn(['shield']);
+    expect(stepOf(progress)).not.toBe('y4Lesson');
+    expect(reload(progress).knows('shield')).toBe(true);
   });
 
   it('stops where its story does, and says so', () => {

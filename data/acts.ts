@@ -47,4 +47,6 @@ export type ActId =
   /** The ground hardly shakes, and the water of the port draws rings (data/tremors.ts). */
   | 'firstTremor'
   /** The first dream: a sleeve of light plays with the moon in the pond (data/dream.ts). */
-  | 'dreamHill';
+  | 'dreamHill'
+  /** The creatures of the plain run by, then the rice field opens in two (data/tremors.ts). */
+  | 'fieldSplits';

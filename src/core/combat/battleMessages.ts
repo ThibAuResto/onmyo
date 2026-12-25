@@ -27,6 +27,7 @@ export function hitLines(hit: Hit, attackerName: string, targetName: string): Li
   } else if (hit.parried) {
     lines.push((t) => t.t('battle.parried'));
   }
+  if (hit.guarded) lines.push((t) => t.t('battle.shield.takes'));
   const { matchup } = hit;
   if (matchup !== 'neutral') lines.push((t) => t.t(`battle.${matchup}`));
   lines.push((t) => t.t('battle.damage', { name: targetName, damage: hit.damage }));
@@ -84,6 +85,14 @@ export function healLines(spell: SpellName, name: string, hp: number): Line[] {
   return [
     (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
     (t) => t.t('battle.heal.done', { name, hp }),
+  ];
+}
+
+/** Whoever is out stands guard: once, or twice on a landed gesture. */
+export function shieldLines(spell: SpellName, name: string, landed: boolean): Line[] {
+  return [
+    (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+    (t) => t.t(landed ? 'battle.shield.strong' : 'battle.shield.done', { name }),
   ];
 }
 

@@ -78,10 +78,10 @@ export const YEAR_4 = [
   { id: 'y4Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
   { id: 'y4Tired', done: (s) => s.has('y4FirstSleep') },
   { id: 'y4Hill', done: (s) => s.has('y4DreamHill') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Fields', done: (s) => s.has('y4FieldSplit') },
   { id: 'y4Lesson', done: (s) => s.taught },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Gathering', done: (s) => s.has('y4SetOff') },
   { id: 'y4Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
   { id: 'y4Road', done: (s) => s.has('y4Sheltered') },
@@ -178,7 +178,16 @@ const SCENES: readonly SceneDef[] = [
     act: 'dreamHill',
     skip: 'y4Woken',
   },
-  { zone: 'house', steps: ['y4Soon', 'y4Fields'], beat: 'y4SnowPaws', dialogue: 'y4SnowPaws' },
+  { zone: 'house', steps: ['y4Fields'], beat: 'y4SnowPaws', dialogue: 'y4SnowPaws' },
+  {
+    zone: 'fields',
+    steps: ['y4Fields'],
+    beat: 'y4FieldSplit',
+    dialogue: 'y4RenFields',
+    area: 'split',
+    act: 'fieldSplits',
+    skip: 'y4FieldsShut',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -231,6 +240,11 @@ export const YEAR_4_SKIPS = {
     hour: 23,
     to: { zone: 'dream', spawn: 'foot' },
   },
+  y4FieldsShut: {
+    lines: ['story.skip.fieldsShut'],
+    hour: 14,
+    to: { zone: 'outdoor', spawn: 'fields-path' },
+  },
   y4Woken: { lines: ['story.skip.dawn'], hour: 8 },
   y4ToQuay: {
     lines: ['story.skip.atThePort'],
@@ -255,7 +269,8 @@ export const year4: YearDef = {
   garden: {},
   revealHints: [],
   lightHints: [],
-  fieldsOpen: [],
+  // Until they open in two.
+  fieldsOpen: ALL.slice(0, ALL.indexOf('y4Lesson')),
   decor: [
     // What the last boat brings: Ren carries it up.
     {
@@ -274,11 +289,32 @@ export const year4: YearDef = {
   companions: [],
   // Low tide was one night's: the strand is under the sea.
   heldWays: [
+    // Nobody has seen to the old path since the summer.
+    { zone: 'fields', to: 'oldPath', steps: ALL, dialogue: 'y4OldPathSnow' },
     // Awake in the middle of the dream: the shiki is still in it.
     { zone: 'house', to: 'outdoor', steps: ['y4Hill'], dialogue: 'y4NoOut' },
     { zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' },
   ],
   cast: [
+    {
+      zone: 'fields',
+      npc: 'rival',
+      point: 'split-ren',
+      steps: ['y4Fields'],
+      sheet: 'ren',
+      facing: 'left',
+      dialogue: 'y4RenFields',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'kiku',
+      point: 'party-kiku',
+      steps: ['y4Lesson'],
+      sheet: 'kiku',
+      facing: 'left',
+      dialogue: 'y4KikuAfter',
+      works: true,
+    },
     {
       zone: 'port',
       npc: 'rival',
