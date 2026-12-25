@@ -1,6 +1,6 @@
 # Sorts et incantations
 
-> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 est validée (#289) ; les années 3 à 7 sont des pistes.
+> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 (#289) et l'année 3 (#348) sont validées ; les années 4 à 7 sont des pistes.
 
 ## L'outil : le pinceau et l'ofuda
 
@@ -55,11 +55,20 @@ Deux sorts, enseignés ensemble par la professeure Kiku au jardin clos ([`year-2
 - **Revérifiés avant de coder** (#296) : *Itawari* et *Arawa* n'ont aucun résultat sur Bulbapedia ni Poképédia, ni en recherche générale. Les wikis de Yo-kai Watch et de Naruto n'ont pas pu être consultés.
 - **Révéler ne sert pas qu'une fois** : l'enquête, le vieux chemin, la pierre du fragment et l'examen.
 
-## Années 3 à 7 (pistes, provisoires)
+## Année 3 (validée, #348)
+
+Un sort, enseigné par le prêtre du sanctuaire ([`year-3.md`](year-3.md), étape 3).
+
+| Sort (FR / EN) | Famille | Incantation | Sens | Effet |
+|---|---|---|---|---|
+| Lumière / Light | exploration | *Akari* | 明かり, la lumière | S'allume et s'éteint. Allumé, un halo suit le joueur et la brume recule de quelques pas. Éteint, on voit les mirages (#45) |
+
+- **Vérifié** le 2026-12-25 par recherche web générale : aucune attaque Pokémon trouvée à ce nom. C'est aussi celui de l'héroïne de *Légendes Pokémon : Arceus* : gardé, le mot est courant. À revérifier sur les wikis avant de coder.
+
+## Années 4 à 7 (pistes, provisoires)
 
 | Année | Sort | Famille | Incantation (à vérifier) |
 |---|---|---|---|
-| 3 | Lumière : un halo autour du joueur, pour les grottes quand le jeu s'assombrit (#45) | exploration | *Akari* |
 | 4 | Protection | soutien | *Mamori* (proche de *mamoru*, Abri dans Pokémon JP : à revoir) |
 | 5–6 | Sorts tactiques (révéler une faiblesse, ralentir), dissiper une barrière | soutien, exploration | à choisir |
 | 7 | **Le grand sort du sceau**, appris en cérémonie | à part | à choisir |
