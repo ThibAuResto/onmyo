@@ -6,15 +6,16 @@ import type { ZoneKey } from '../../data/maps/zones';
 import { wornIn } from '../../data/seasons';
 import { layOut, type AtlasFrame, type Plan, type Scenery } from '../core/world/scenery';
 import type { Progress } from '../progress/installProgress';
-import { decorIn, seasonNow } from './storyNow';
+import { decorIn, putAwayIn, seasonNow } from './storyNow';
 
 /** Every drawing of the scenery's atlas, by name. */
 export const ATLAS: Readonly<Record<string, AtlasFrame>> = atlasJson;
 
-const propsNow = (zone: ZoneKey, progress: Progress): Plan['props'] => [
-  ...PLANS[zone].props,
-  ...decorIn(zone, progress),
-];
+function propsNow(zone: ZoneKey, progress: Progress): Plan['props'] {
+  const away = putAwayIn(zone, progress);
+  const own = PLANS[zone].props.filter(([key]) => !away.includes(key));
+  return [...own, ...decorIn(zone, progress)];
+}
 
 /** How the fires of the zone burn at this moment: what has to be loaded for them. */
 export function firesIn(zone: ZoneKey, progress: Progress): readonly FireLook[] {

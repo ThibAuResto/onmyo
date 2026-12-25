@@ -1730,6 +1730,7 @@ export class WorldScene extends Phaser.Scene {
       const end = await this.battle({ kind: 'duel', duel }, 'talking');
       if (end === undefined) return;
       await this.say({ id: end.outcome === 'won' ? told.won : told.lost });
+      if (told.then !== undefined) await this.say({ id: told.then });
       await this.timeSkip(told.skip, told.beat);
     } finally {
       this.release('talking');

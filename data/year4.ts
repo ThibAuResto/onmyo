@@ -9,6 +9,7 @@ import type {
   Sought,
   SpotDef,
   StepId,
+  StoryDuel,
   StoryState,
   TimeSkip,
   YearDef,
@@ -31,6 +32,7 @@ export const YEAR_4_BEATS = [
   'y4DreamHill',
   'y4SnowPaws',
   'y4SecondSleep',
+  'y4DreamAgain',
   'y4DreamVisitors',
   'y4DreamPromise',
   /** The rice field opens in two, and Sensei Hoshi shuts the fields. */
@@ -86,12 +88,12 @@ export const YEAR_4 = [
   { id: 'y4Gathering', done: (s) => s.has('y4SetOff') },
   { id: 'y4Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
   { id: 'y4Road', done: (s) => s.has('y4Sheltered') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Hall', done: (s) => REFUGEES.every((beat) => s.has(beat)) },
   { id: 'y4Crowded', done: (s) => s.has('y4SecondSleep') },
   { id: 'y4Visitors', done: (s) => s.has('y4DreamVisitors') },
   { id: 'y4Duel', done: (s) => s.has('y4RenFaced') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Climb', done: (s) => s.has('y4PassIn') },
   { id: 'y4Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y4Lake', done: (s) => s.has('y4LakeIn') },
@@ -120,6 +122,10 @@ const from = (id: (typeof YEAR_4)[number]['id']): readonly StepId[] => ALL.slice
 const FETCHING: readonly StepId[] = ['y4Village', 'y4Road'];
 /** Nobody lives at Asanagi any more. */
 const EMPTIED = from('y4Road');
+/** They live in the great hall. */
+const SHELTERED = from('y4Hall');
+/** The evening everyone settles in. */
+const SETTLING: readonly StepId[] = ['y4Hall', 'y4Crowded', 'y4Visitors'];
 
 const USUAL: readonly LineDef[] = (
   [
@@ -167,6 +173,23 @@ const LEAVING: readonly LineDef[] = (
   { zone: 'village', npc, steps: ['y4Village'], dialogue: after },
 ]);
 
+/** The first evening at the school: what each makes of it, once. */
+const SETTLED: readonly LineDef[] = (
+  [
+    ['house', 'nao', 'y4SeenNao', 'y4NaoBeds', 'y4NaoFull'],
+    ['hall', 'ume', 'y4SeenUme', 'y4UmeBowls', 'y4UmeBowls'],
+    ['hall', 'toki', 'y4SeenToki', 'y4TokiDoor', 'y4TokiHearth'],
+  ] as const
+).flatMap(([zone, npc, beat, dialogue, after]): LineDef[] => [
+  { zone, npc, steps: ['y4Hall'], until: beat, beat, dialogue },
+  { zone, npc, steps: SETTLING, dialogue: after },
+]);
+
+/** The duel fought: what a child asked. */
+const AFTER_SHOW: readonly LineDef[] = [
+  { zone: 'outdoor', npc: 'rival', steps: from('y4Soon'), dialogue: 'y4RenShowDone' },
+];
+
 /** Up to the third fall, one after the other: each bars the whole road. */
 const ROAD: readonly SceneDef[] = (
   [
@@ -213,6 +236,16 @@ const SCENES: readonly SceneDef[] = [
     area: 'summit',
     act: 'dreamHill',
     skip: 'y4Woken',
+  },
+  { zone: 'dream', steps: ['y4Visitors'], beat: 'y4DreamAgain', dialogue: 'y4DreamAgain' },
+  {
+    zone: 'dream',
+    steps: ['y4Visitors'],
+    beat: 'y4DreamVisitors',
+    dialogue: 'y4DreamTopAgain',
+    area: 'summit',
+    act: 'dreamVisitors',
+    skip: 'y4WokenSad',
   },
   { zone: 'house', steps: ['y4Fields'], beat: 'y4SnowPaws', dialogue: 'y4SnowPaws' },
   {
@@ -271,6 +304,36 @@ const SPOTS: readonly SpotDef[] = [
     skip: 'y4FirstDream',
   },
   {
+    zone: 'house',
+    area: 'bed',
+    steps: ['y4Crowded'],
+    prompt: 'prompt.sleep',
+    dialogue: 'y4BedCrowded',
+    beat: 'y4SecondSleep',
+    skip: 'y4SecondDream',
+  },
+  {
+    zone: 'house',
+    area: 'bed',
+    steps: ['y4Visitors'],
+    prompt: 'prompt.sleep',
+    dialogue: 'y4BedAgain',
+    skip: 'y4SecondDream',
+  },
+  ...(
+    [
+      ['tracks-foot', 'y4StepsFoot'],
+      ['tracks-turn', 'y4StepsTurn'],
+      ['tracks-seat', 'y4StepsSeat'],
+    ] as const
+  ).map(([area, dialogue]): SpotDef => ({
+    zone: 'dream',
+    area,
+    steps: ['y4Visitors'],
+    dialogue,
+    look: 'tracks',
+  })),
+  {
     zone: 'dream',
     area: 'tracks-foot',
     steps: ['y4Hill'],
@@ -295,7 +358,32 @@ const SPOTS: readonly SpotDef[] = [
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
 
+const DUELS: readonly StoryDuel[] = [
+  {
+    duel: 'rivalYear4',
+    step: 'y4Duel',
+    challenge: 'y4RenShow',
+    declined: 'y4RenShowLater',
+    won: 'y4RenShowWon',
+    lost: 'y4RenShowLost',
+    then: 'y4RenGuardian',
+    beat: 'y4RenFaced',
+    skip: 'y4Snowballs',
+  },
+];
+
 export const YEAR_4_SKIPS = {
+  y4SecondDream: {
+    lines: ['story.skip.night', 'story.skip.lowEyes'],
+    hour: 23,
+    to: { zone: 'dream', spawn: 'foot' },
+  },
+  y4WokenSad: { lines: ['story.skip.shikiCries', 'story.skip.woodAndWater'], hour: 17 },
+  y4Snowballs: {
+    lines: ['story.skip.snowballs'],
+    hour: 19,
+    to: { zone: 'hall', spawn: 'entrance' },
+  },
   y4FirstDream: {
     lines: ['story.skip.night', 'story.skip.lowEyes'],
     hour: 23,
@@ -334,6 +422,8 @@ export const year4: YearDef = {
     // The days are short: it is dark before the forest.
     y4Road: { hour: 21, music: 'night' },
     y4Hall: { hour: 20, music: 'night' },
+    y4Crowded: { hour: 21, music: 'night' },
+    y4Duel: { hour: 17, music: 'theme' },
   },
   garden: {},
   revealHints: [],
@@ -351,6 +441,23 @@ export const year4: YearDef = {
       ],
     },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+    // Everyone sleeps there: futons where the tables were, and the fire before the door.
+    {
+      zone: 'hall',
+      steps: SHELTERED,
+      without: 'mealTable',
+      props: [
+        ['oldHearthLit', 9, 6],
+        ['futonBlue', 4, 7],
+        ['futonRose', 6, 7],
+        ['futonRose', 4, 10],
+        ['futonBlue', 6, 10],
+        ['futonBlue', 13, 7],
+        ['futonRose', 15, 7],
+        ['mealTable', 12, 10],
+        ['crates', 15, 9],
+      ],
+    },
     // Toki's fire, kept or put out.
     { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed' },
     { zone: 'village', steps: ALL, props: [['coastHearth', 27, 14]], ending: 'repelled' },
@@ -379,10 +486,50 @@ export const year4: YearDef = {
     // Nobody has seen to the old path since the summer.
     { zone: 'fields', to: 'oldPath', steps: ALL, dialogue: 'y4OldPathSnow' },
     // Awake in the middle of the dream: the shiki is still in it.
-    { zone: 'house', to: 'outdoor', steps: ['y4Hill'], dialogue: 'y4NoOut' },
+    { zone: 'house', to: 'outdoor', steps: ['y4Hill', 'y4Visitors'], dialogue: 'y4NoOut' },
     { zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' },
   ],
   cast: [
+    ...(
+      [
+        ['toki', 'hall-toki', 'down', 'y4TokiHearth'],
+        ['elder', 'hall-elder', 'down', 'y4ElderHall'],
+        ['fisher', 'hall-fisher', 'down', 'y4FisherHall'],
+      ] as const
+    ).map(([npc, point, facing, dialogue]) => ({
+      zone: 'hall' as const,
+      npc,
+      point,
+      steps: SHELTERED,
+      sheet: npc,
+      facing,
+      dialogue,
+    })),
+    ...(
+      [
+        ['kidBlue', 'house-mio', 'show-blue', 'y4KidBlue', 'y4KidBlueShow'],
+        ['kidRose', 'house-step', 'show-rose', 'y4KidRose', 'y4KidRoseShow'],
+      ] as const
+    ).flatMap(([npc, indoors, out, dialogue, show]) => [
+      {
+        zone: 'house' as const,
+        npc,
+        point: indoors,
+        steps: SETTLING,
+        sheet: npc,
+        facing: 'left' as const,
+        dialogue,
+      },
+      {
+        zone: 'outdoor' as const,
+        npc,
+        point: out,
+        steps: from('y4Duel'),
+        sheet: npc,
+        facing: 'right' as const,
+        dialogue: show,
+      },
+    ]),
     {
       zone: 'outdoor',
       npc: 'rival',
@@ -457,9 +604,9 @@ export const year4: YearDef = {
       steps: EMPTIED,
     })),
   ],
-  lines: [...LINES, ...LEAVING],
+  lines: [...LINES, ...LEAVING, ...SETTLED, ...AFTER_SHOW],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,
-  duels: [],
+  duels: DUELS,
 };

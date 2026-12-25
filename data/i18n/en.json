@@ -56,6 +56,12 @@
     },
     "elder": {
       "name": "Village elder"
+    },
+    "kidBlue": {
+      "name": "Child with the scarf"
+    },
+    "kidRose": {
+      "name": "Child with the bunches"
     }
   },
   "dialogue": {
@@ -2266,6 +2272,98 @@
       "1": "One, two… six. And two pots. Come in, come in, there is soup.",
       "2": "I didn't ask how long you're staying. Nobody has told me either.",
       "3": "Toki. Put the fire wherever you like."
+    },
+    "y4NaoBeds": {
+      "1": "My bed? I made three out of it. You just have to sleep sideways.",
+      "2": "There are two children in your trunk, by the way. I think they found the biscuits.",
+      "3": "No, I'm fine. I'm laughing because if I stop, I'll count the blankets."
+    },
+    "y4NaoFull": {
+      "1": "Shh. The ones at the back have just fallen asleep."
+    },
+    "y4UmeBowls": {
+      "1": "Forty-one bowls. I have thirty. So we eat in two sittings, and the second one gets the bottom of the pot. That's the best part.",
+      "2": "They asked how long my rice will last. I said: until spring. I didn't say which one."
+    },
+    "y4TokiDoor": {
+      "1": "Nobody wanted to sleep in front of that door. So I put the fire there.",
+      "2": "The hearth, I mean. In front of it. Don't make that face.",
+      "3": "Funny thing. It doesn't smoke. It leans. As if someone were breathing, on the other side."
+    },
+    "y4TokiHearth": {
+      "1": "Put a log on as you go by. Here, everyone puts a log on as they go by."
+    },
+    "y4ElderHall": {
+      "1": "Sixty years I've been saying I'd never leave my house. In the end, it left first."
+    },
+    "y4FisherHall": {
+      "1": "You can't hear the sea from here. I can't sleep. I never knew it was what put me to sleep."
+    },
+    "y4KidBlue": {
+      "1": "Is it true your beast sleeps all the time? So would I, if they let me."
+    },
+    "y4KidRose": {
+      "1": "Nao says the snow here is the same as back home. I tasted it. It isn't."
+    },
+    "y4BedCrowded": {
+      "1": "Someone snores, someone laughs, someone looks for a sock. Then nothing.",
+      "2": "Your shiki has fallen asleep against a child. Its paws are running again."
+    },
+    "y4DreamAgain": {
+      "1": "The hill. But the snow is trampled: someone has come here, and often."
+    },
+    "y4StepsFoot": {
+      "1": "Footprints. Three people, and three beasts. All much the same size, the smaller ones in front."
+    },
+    "y4StepsTurn": {
+      "1": "Yesterday's footprints, the day before's, the ones before that. Nobody took the same path twice, except at the end."
+    },
+    "y4StepsSeat": {
+      "1": "An empty bowl, rinsed clean. Beside it, in the snow, the mark of a huge sleeve, laid down very gently."
+    },
+    "y4DreamTopAgain": {
+      "1": "Someone is coming. Your shiki lies down in the snow, and watches."
+    },
+    "y4VisitFirst": {
+      "1": "Three small figures and their beasts. They stop far from the water. The moon in it has gone still."
+    },
+    "y4VisitBowl": {
+      "1": "The next evening, they come back. Someone sets a bowl down at the edge, and steps back. Not very far."
+    },
+    "y4VisitTouch": {
+      "1": "Every evening, a little closer. So she bends down, very low, for them to be able to touch her."
+    },
+    "y4VisitLast": {
+      "1": "Nobody has a spell in their hands. None was needed.",
+      "2": "It is your oldest happy memory. It isn't yours."
+    },
+    "y4RenShow": {
+      "1": "They've been shut in for three days. They've counted the beams. Twice.",
+      "2": "So I promised them a show. You, me, the snow. Four against whatever you've got."
+    },
+    "y4RenShowLater": {
+      "1": "All right. But you're the one telling them."
+    },
+    "y4RenShowWon": {
+      "1": "Four. I had four! And they're still clapping.",
+      "2": "Not for me, I know. It's fine. Look at them, that's why we did it."
+    },
+    "y4RenShowLost": {
+      "1": "I won! In front of everyone! … Fine. They say you went down with more style.",
+      "2": "Look at them. That's why we did it."
+    },
+    "y4RenGuardian": {
+      "1": "My guardian? No, he didn't come to watch. He sleeps a lot in winter it's normal in winter.",
+      "2": "Right. Shall we go in? Their lips are blue."
+    },
+    "y4RenShowDone": {
+      "1": "The child with the scarf wants to be a guardian. Question of the day: what it takes. I said: carrying crates."
+    },
+    "y4KidBlueShow": {
+      "1": "I'm on Ren's side. You already have a shiki, that's enough."
+    },
+    "y4KidRoseShow": {
+      "1": "I'm on the snow's side."
     }
   },
   "ceremony": {
@@ -2677,7 +2775,10 @@
       "atThePort": "At the port",
       "lowEyes": "You open your eyes. The ground is very close.",
       "fieldsShut": "Before noon, the bamboo gate was back up, with twice the rope.",
-      "futons": "Futons are laid out late into the night."
+      "futons": "Futons are laid out late into the night.",
+      "shikiCries": "In the morning, your shiki is still asleep. It is crying, without a sound.",
+      "woodAndWater": "You carry wood, you carry water. The day is already over.",
+      "snowballs": "The duel is fought again with snowballs, until soup. Nobody knows who won."
     }
   },
   "objective": {
@@ -2769,7 +2870,7 @@
     "y4Road": "Bring everyone back to the school.",
     "y4Hall": "See who sleeps in the great hall ({{found}}/{{total}}).",
     "y4Crowded": "Go to bed, if there is room left.",
-    "y4Visitors": "Follow the lights.",
+    "y4Visitors": "Follow the footprints, in the dream.",
     "y4Duel": "Go and see Ren, in the courtyard.",
     "y4Climb": "Climb to the pass, by the north of the woods.",
     "y4Catch": "Capture a creature of the mountain.",
@@ -2923,6 +3024,10 @@
     "y4SetOff": {
       "1": "We bring them all back.",
       "2": "Stay close to us."
+    },
+    "y4RenShow": {
+      "1": "Let's give them their money's worth.",
+      "2": "Let me catch my breath first."
     }
   }
 }

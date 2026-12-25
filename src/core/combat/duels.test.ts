@@ -163,6 +163,20 @@ describe('the duels', () => {
     }
   });
 
+  it('of year 4, four against four, in front of the children (#392)', () => {
+    const mates = ['tadoro', 'teruga', 'isabi'] as const;
+    for (const house of HOUSE_IDS) {
+      const team = teamOf('rivalYear4', house);
+      expect(team).toHaveLength(4);
+      expect(SPECIES[team[3] ?? 'aobi'].type).toBe(SPECIES[shikiOf(house)].type);
+      const met = play('rivalYear4', house, mates, 0.5);
+      expect(met.won, house).toBeGreaterThan(0.7);
+      expect(met.down, house).toBeGreaterThan(1);
+      expect(play('rivalYear4', house, mates, 0).won, house).toBeLessThan(0.2);
+      expect(play('rivalYear4', house, mates.slice(0, 2), 0.85).won, house).toBeGreaterThan(0.5);
+    }
+  });
+
   it('challenge with answers, `accept` among them, and talk after it with no answer', () => {
     for (const id of DUEL_IDS) {
       const duel = DUELS[id];

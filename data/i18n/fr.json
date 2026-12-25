@@ -56,6 +56,12 @@
     },
     "elder": {
       "name": "Doyen du village"
+    },
+    "kidBlue": {
+      "name": "Enfant au foulard"
+    },
+    "kidRose": {
+      "name": "Enfant aux couettes"
     }
   },
   "dialogue": {
@@ -2266,6 +2272,98 @@
       "1": "Un, deux… six. Et deux marmites. Entrez, entrez, il y a de la soupe.",
       "2": "Je n'ai pas demandé combien de temps vous restez. Moi non plus, on ne me l'a pas dit.",
       "3": "Toki. Le feu, mettez-le où vous voulez."
+    },
+    "y4NaoBeds": {
+      "1": "Mon lit ? J'en ai fait trois. Il suffisait de dormir en travers.",
+      "2": "Il y a deux enfants dans ta malle, au fait. Je crois qu'ils ont trouvé les biscuits.",
+      "3": "Non, ça va. Je ris parce que si je m'arrête, je compte les couvertures."
+    },
+    "y4NaoFull": {
+      "1": "Chut. Ceux du fond viennent de s'endormir."
+    },
+    "y4UmeBowls": {
+      "1": "Quarante-et-un bols. J'en ai trente. Alors on mange en deux fois, et le deuxième service a droit au fond de la marmite. C'est le meilleur.",
+      "2": "On m'a demandé jusqu'à quand j'ai du riz. J'ai dit : jusqu'au printemps. Je n'ai pas dit lequel."
+    },
+    "y4TokiDoor": {
+      "1": "Personne ne voulait dormir devant cette porte. Alors j'y ai mis le feu.",
+      "2": "Le feu, je veux dire. Devant. Ne fais pas cette tête.",
+      "3": "C'est drôle. Il ne fume pas. Il penche. Comme si quelqu'un respirait, de l'autre côté."
+    },
+    "y4TokiHearth": {
+      "1": "Remets une bûche en passant. Ici, tout le monde remet une bûche en passant."
+    },
+    "y4ElderHall": {
+      "1": "Soixante ans que je dis que je ne quitterai pas ma maison. C'est elle qui est partie la première."
+    },
+    "y4FisherHall": {
+      "1": "On n'entend pas la mer, ici. Je ne dors pas. Je ne savais pas que c'était elle qui m'endormait."
+    },
+    "y4KidBlue": {
+      "1": "C'est vrai que ta bête dort tout le temps ? Moi aussi, si on me laissait."
+    },
+    "y4KidRose": {
+      "1": "Nao dit que la neige, ici, est la même que chez nous. Je l'ai goûtée. C'est faux."
+    },
+    "y4BedCrowded": {
+      "1": "Quelqu'un ronfle, quelqu'un rit, quelqu'un cherche sa chaussette. Puis plus rien.",
+      "2": "Ton shiki s'est endormi contre un enfant. Ses pattes courent, de nouveau."
+    },
+    "y4DreamAgain": {
+      "1": "La colline. Mais la neige est piétinée : on est venu, et souvent."
+    },
+    "y4StepsFoot": {
+      "1": "Des pas. Trois personnes, et trois bêtes. Tous de la même taille, les petits devant."
+    },
+    "y4StepsTurn": {
+      "1": "Les pas d'hier, ceux d'avant-hier, ceux d'avant. Personne n'a pris le même chemin deux fois, sauf à la fin."
+    },
+    "y4StepsSeat": {
+      "1": "Un bol vide, bien rincé. À côté, dans la neige, la marque d'une manche immense, posée tout doucement."
+    },
+    "y4DreamTopAgain": {
+      "1": "Quelqu'un arrive. Ton shiki se couche dans la neige, et regarde."
+    },
+    "y4VisitFirst": {
+      "1": "Trois petites silhouettes et leurs bêtes. Elles s'arrêtent loin de l'eau. La lune, dedans, ne bouge plus."
+    },
+    "y4VisitBowl": {
+      "1": "Le lendemain soir, elles reviennent. On pose un bol au bord, et on recule. Pas très loin."
+    },
+    "y4VisitTouch": {
+      "1": "Tous les soirs, un peu plus près. Alors elle se baisse, tout bas, pour qu'on puisse la toucher."
+    },
+    "y4VisitLast": {
+      "1": "Personne n'a de sort dans les mains. Il n'y en avait pas besoin.",
+      "2": "C'est ton plus vieux souvenir heureux. Il n'est pas à toi."
+    },
+    "y4RenShow": {
+      "1": "Ça fait trois jours qu'ils sont enfermés. Ils ont compté les poutres. Deux fois.",
+      "2": "Alors j'ai promis un spectacle. Toi, moi, la neige. Quatre contre ce que tu as."
+    },
+    "y4RenShowLater": {
+      "1": "D'accord. Mais c'est toi qui leur dis."
+    },
+    "y4RenShowWon": {
+      "1": "Quatre. J'en avais quatre ! Et ils applaudissent encore.",
+      "2": "Pas pour moi, je sais. Ça va. Regarde-les, c'est pour ça qu'on l'a fait."
+    },
+    "y4RenShowLost": {
+      "1": "Gagné ! Devant tout le monde ! … Bon. Ils disent que ta façon de tomber était plus élégante.",
+      "2": "Regarde-les. C'est pour ça qu'on l'a fait."
+    },
+    "y4RenGuardian": {
+      "1": "Mon gardien ? Non, il n'est pas venu voir. Il dort beaucoup l'hiver c'est normal l'hiver.",
+      "2": "Bon. On rentre ? Ils ont les lèvres bleues."
+    },
+    "y4RenShowDone": {
+      "1": "L'enfant au foulard veut devenir gardien. La question du jour : ce qu'il faut pour ça. J'ai dit : porter des caisses."
+    },
+    "y4KidBlueShow": {
+      "1": "Moi, je suis pour Ren. Toi, tu as déjà un shiki, ça suffit."
+    },
+    "y4KidRoseShow": {
+      "1": "Moi, je suis pour la neige."
     }
   },
   "ceremony": {
@@ -2677,7 +2775,10 @@
       "atThePort": "Au port",
       "lowEyes": "Tu ouvres les yeux. Le sol est tout près.",
       "fieldsShut": "Avant midi, on a remis la barrière de bambou, et doublé les cordes.",
-      "futons": "On étale des futons jusque tard."
+      "futons": "On étale des futons jusque tard.",
+      "shikiCries": "Au matin, ton shiki dort encore. Il pleure sans faire de bruit.",
+      "woodAndWater": "On porte du bois, on porte de l'eau. La journée est déjà finie.",
+      "snowballs": "On refait le duel en boules de neige, jusqu'à la soupe. Personne ne sait qui a gagné."
     }
   },
   "objective": {
@@ -2769,7 +2870,7 @@
     "y4Road": "Ramène tout le monde à l'école.",
     "y4Hall": "Va voir qui dort dans la grande salle ({{found}}/{{total}}).",
     "y4Crowded": "Va dormir, s'il reste de la place.",
-    "y4Visitors": "Suis les lumières.",
+    "y4Visitors": "Suis les pas, dans le rêve.",
     "y4Duel": "Va voir Ren, dans la cour.",
     "y4Climb": "Monte au col, par le nord de la forêt.",
     "y4Catch": "Capture une créature de la montagne.",
@@ -2923,6 +3024,10 @@
     "y4SetOff": {
       "1": "On les ramène tous.",
       "2": "Reste près de nous."
+    },
+    "y4RenShow": {
+      "1": "On leur en donne pour leur argent.",
+      "2": "Laisse-moi souffler un peu."
     }
   }
 }
