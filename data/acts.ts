@@ -28,5 +28,7 @@ export type ActId =
   | 'mirageCoast'
   /** Ren goes red, then Toki says why she did not write. */
   | 'tokiAnswers'
+  /** What Ren answers the elder; Toki puts wood on. */
+  | 'renWillGuard'
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps';
