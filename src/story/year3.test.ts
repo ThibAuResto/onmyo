@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { YEAR_1_BEATS } from '../../data/year1';
+import { YEAR_2_BEATS } from '../../data/year2';
+import { YEAR_3_BEATS } from '../../data/year3';
+import type { StoryEnding } from '../core/combat/model';
+import { Progress } from '../progress/installProgress';
+import { parseGameSave, snapshotGame } from '../save/gameSave';
+import { endingNow, objectiveOf, sceneIn, stepOf } from './storyNow';
+
+const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
+
+/** Years 1 and 2 behind, whole: every spell, every bond, how each climax went. */
+function finished(ending: StoryEnding): Progress {
+  const progress = new Progress();
+  progress.join('sylvegarde');
+  progress.learn(['tame', 'bind']);
+  progress.record({ species: 'iwabe', ...BOND });
+  for (const beat of YEAR_1_BEATS) progress.live(beat);
+  progress.endClimax('year1', ending);
+  progress.nextYear();
+  progress.learn(['heal', 'reveal']);
+  progress.record({ species: 'tadoro', ...BOND });
+  for (const beat of YEAR_2_BEATS) progress.live(beat);
+  progress.endClimax('year2', ending);
+  return progress;
+}
+
+const reload = (progress: Progress): Progress => {
+  const place = { zone: 'port', spawn: 'pier' } as const;
+  const save = parseGameSave(
+    JSON.parse(JSON.stringify(snapshotGame(progress, place, new Date(0)))) as unknown,
+  );
+  return Progress.restore(save);
+};
+
+describe('year 3 (#350)', () => {
+  it.each(['soothed', 'repelled'] as const)('goes on from a finished year 2, %s', (ending) => {
+    const before = finished(ending);
+    const progress = reload(before);
+    progress.nextYear();
+    expect(progress.year).toBe(3);
+    expect(progress.house).toBe(before.house);
+    expect(progress.bonds).toEqual(before.bonds);
+    expect(endingNow(progress)).toBe(ending);
+    for (const spell of ['tame', 'bind', 'heal', 'reveal'] as const)
+      expect(progress.knows(spell)).toBe(true);
+    for (const beat of [...YEAR_1_BEATS, ...YEAR_2_BEATS]) expect(progress.has(beat)).toBe(true);
+    // And kept so by a save of the third year.
+    expect(reload(progress)).toEqual(progress);
+  });
+
+  it('stops where the rest is still to be made, and says so', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    for (const beat of YEAR_3_BEATS) progress.live(beat);
+    expect(stepOf(progress)).toBe('y3Soon');
+    expect(objectiveOf(progress)?.key).toBe('objective.y3Soon');
+    expect(sceneIn('port', progress)).toBeNull();
+  });
+});
