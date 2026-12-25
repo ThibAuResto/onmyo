@@ -257,7 +257,7 @@ export interface SceneDef {
   readonly beat: BeatId;
   readonly dialogue: Told;
   readonly area?: string;
-  /** Waits for Arawa to show these traces, by their name (data/traces.ts). */
+  /** Waits for Arawa to show these traces, by their name (data/traces.ts), or cast by that area of the `story` layer. */
   readonly revealed?: string;
   /** Waits for Akari to go out on that area of the `story` layer. */
   readonly dark?: string;

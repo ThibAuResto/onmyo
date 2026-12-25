@@ -1225,13 +1225,21 @@ export class WorldScene extends Phaser.Scene {
       })),
     );
     const art = this.add.graphics().setDepth(0.5);
-    const found = prints.some((p) => reachedByInk(p.distance));
-    this.ink = { art, ms: 0, from, prints, found };
-    const near = new Set(
-      prints.filter((p) => p.distance < REVEAL.reach * TILE * 0.7).map((p) => p.name),
-    );
     const scene = sceneIn(this.entry.zone, progressOf(this), 'reveal');
-    if (scene?.revealed === undefined || !near.has(scene.revealed)) return;
+    // It may wait for a place of the zone, not for prints: the ink climbs on what stands there.
+    const place = this.storyPlaces.get(scene?.revealed ?? '');
+    const away =
+      place === undefined
+        ? Infinity
+        : Math.hypot(
+            (place.x + place.width / 2) * TILE - from.x,
+            (place.y + place.height / 2) * TILE - from.y,
+          );
+    const found = [...prints.map((p) => p.distance), away].some(reachedByInk);
+    this.ink = { art, ms: 0, from, prints, found };
+    const close = (distance: number): boolean => distance < REVEAL.reach * TILE * 0.7;
+    const shown = prints.some((p) => p.name === scene?.revealed && close(p.distance));
+    if (scene === null || !(shown || close(away))) return;
     this.hold = 'talking';
     await this.wait(REVEAL.runMs + 900);
     await this.playScene('reveal');

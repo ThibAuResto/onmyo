@@ -2446,6 +2446,95 @@
     "y4RenLowers": {
       "1": "Is it over? Tell me it's over. I can't feel my arms.",
       "2": "Nobody fell in. Nobody, you hear? Let's go home."
+    },
+    "y4YukiProof": {
+      "1": "You saw her. You really saw her. And I slept like a log.",
+      "2": "I believe you. But \"someone dreamt it\" doesn't go in a register. I need proof.",
+      "3": "Three years I've been copying this screen. The hill, the man, the stone, I know by heart. I never looked at the moon.",
+      "4": "Cast Arawa. Here, close by."
+    },
+    "y4MoonStirs": {
+      "1": "The ink runs over the floorboards, touches the foot of the screen, and climbs."
+    },
+    "y4MoonUnder": {
+      "1": "Under the painted moon, there is an older ink."
+    },
+    "y4MoonEye": {
+      "1": "It wasn't a moon. It was an eye, open.",
+      "2": "And someone covered it over, very carefully."
+    },
+    "y4YukiOnSomeone": {
+      "1": "\"The Founder, alone, laid the first stone.\"",
+      "2": "He didn't lay the first stone.",
+      "3": "He laid it on someone."
+    },
+    "y4YukiAfraid": {
+      "1": "I have what I wanted. I wrote it down, dried the ink, closed the register.",
+      "2": "And now I'm afraid to open it. Clever me."
+    },
+    "y4DirectorThanks": {
+      "1": "A fish, a dream, and some paint. I heard you out. Thank you.",
+      "2": "Don't speak of it to anyone before spring. There are forty-one people sleeping in this hall.",
+      "3": "I know. I used to look at the moon, too."
+    },
+    "y4KikuSilent": {
+      "1": "…",
+      "2": "You're cold. Go and sit by the fire."
+    },
+    "y4KikuLeft": {
+      "1": "My list is shorter since this morning. It's easier to breathe."
+    },
+    "y4HoshiLakeSoothed": {
+      "1": "He sleeps, and nobody is holding him. It's lovely. We'll just have to hope he sleeps for long."
+    },
+    "y4HoshiLakeRepelled": {
+      "1": "Not one tremor left. The people of Asanagi owe you a whole night's sleep. So do I."
+    },
+    "y4HoshiTrust": {
+      "1": "And your dream… A creature bound by trust. It's the surest way.",
+      "2": "It's sad, of course.",
+      "3": "Those from the plain are sleeping badly, in the courtyard. Would you help me calm them, one of these evenings?"
+    },
+    "y4HoshiHelped": {
+      "1": "I knew I could count on you. Bring gloves."
+    },
+    "y4HoshiAlone": {
+      "1": "You may be right. I'll just go by and check."
+    },
+    "y4RenLakeSoothed": {
+      "1": "He'll turn over again, you know. We'll rebuild the village higher up. Toki's already grumbling about the stairs.",
+      "2": "I'm not saying you were right. I'm saying I'd have watched him sleep, too."
+    },
+    "y4RenLakeRepelled": {
+      "1": "We rebuild in spring. On the same spot. Toki has already picked where the pot goes.",
+      "2": "I'm not saying you were right. I'm saying someone will have to go up and check that stone, in winter. Put me down for it."
+    },
+    "y4TokiCold": {
+      "1": "Ren told me your dream. Badly, as usual. So I'll ask you just one thing.",
+      "2": "Is she cold, down there?"
+    },
+    "y4TokiLog": {
+      "1": "I put on two logs, now. One for us."
+    },
+    "y4ElderSoothed": {
+      "1": "Higher up, higher up… Fine. I'll have a view. And if he turns over, we'll turn over with him."
+    },
+    "y4ElderRepelled": {
+      "1": "My house, on the same spot. I never asked for so much. I still have the key."
+    },
+    "y4SoraListens": {
+      "1": "I'm not listening any more. I stopped last night.",
+      "2": "Now she's the one who listens."
+    },
+    "y4NaoSoothed": {
+      "1": "It stirred a little last night. Just a little. Nobody woke up, so I didn't say anything."
+    },
+    "y4NaoRepelled": {
+      "1": "Nothing moved all night. I counted the blankets anyway. Habit."
+    },
+    "y4UmeKiku": {
+      "1": "You didn't hear it from me: Kiku left the council this morning. One letter, three lines.",
+      "2": "She came to eat afterwards. She had rice three times over."
     }
   },
   "ceremony": {
@@ -2973,7 +3062,7 @@
     "y4Lake": "Join Ren at the edge of the lake.",
     "y4Promise": "Walk out on the ice, towards the split stone.",
     "y4Yurazu": "Go up to Yurazu.",
-    "y4Eye": "Go and see Yuki by the founder's screen.",
+    "y4Eye": "Join Yuki by the founder's screen, and cast Arawa.",
     "y4Return": "Tell Kiku, Sensei Hoshi and Ren about the lake ({{found}}/{{total}}).",
     "y4Species": "Before the exam, still to capture: {{names}}.",
     "y4Exam": "Take the exam: go and see Kiku, in the courtyard.",
@@ -3128,6 +3217,10 @@
     "y4YurazuMeet": {
       "1": "I step forward.",
       "2": "Not yet."
+    },
+    "y4HoshiTrust": {
+      "1": "Of course.",
+      "2": "Let them be, they were frightened."
     }
   }
 }
