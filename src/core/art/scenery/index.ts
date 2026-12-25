@@ -4,6 +4,7 @@ import { SNOWED, type SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
+import { shinroShut } from '../shinro';
 import * as coast from './coast';
 import * as fields from './fields';
 import * as hearth from './hearth';
@@ -96,6 +97,7 @@ const BARE = {
   driftwood: () => plain(coast.driftwood()),
   seaRock: () => plain(coast.seaRock()),
   clamHollow: () => plain(coast.clamHollow()),
+  shinroShut: () => plain(shinroShut()),
   shells: () => plain(coast.shells()),
   fisherHouse0: () => buildings.fisherHouse(0),
   fisherHouse1: () => buildings.fisherHouse(1),

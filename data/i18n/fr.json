@@ -1680,6 +1680,90 @@
     },
     "y3NaoFeast": {
       "1": "On m'a donné la place d'honneur. Celle à côté du riz."
+    },
+    "y3BedTide": {
+      "1": "Le vent est tombé. Même la mer fait moins de bruit que d'habitude."
+    },
+    "y3FireLow": {
+      "1": "La mer s'en va. Regarde, elle ne s'arrête pas.",
+      "2": "Et mon feu baisse. Je lui donne du bois, il n'en veut pas. C'est là-bas que ça souffle, au bout du sable."
+    },
+    "y3RenStays": {
+      "1": "Quelqu'un doit tenir le feu. Et quelqu'un doit y aller.",
+      "2": "L'an 1, j'y serais allé seul. L'an dernier, à deux.",
+      "3": "Vas-y. Je te vois, d'ici."
+    },
+    "y3TokiGives": {
+      "1": "Toki lui met la bûche dans les mains. Le feu remonte."
+    },
+    "y3TokiTide": {
+      "1": "Il ne le laissera pas tomber. Il a ma tête, ce petit."
+    },
+    "y3KikuTide": {
+      "1": "Je devrais dire non. Alors je dis : allume ta lumière, garde le feu dans ton dos, et reviens."
+    },
+    "y3NaoTide": {
+      "1": "Je garde ton bol au chaud. C'est tout ce que je sais faire à cette heure-ci."
+    },
+    "y3RenGo": {
+      "1": "La plage, puis tout droit vers l'est. Je ne bouge pas."
+    },
+    "y3NoStrand": {
+      "1": "Plus loin, il n'y a que la mer."
+    },
+    "y3OnlySea": {
+      "1": "De ce côté, il n'y a que la mer, et elle attend."
+    },
+    "y3StrandIn": {
+      "1": "Hier, ici, on aurait eu de l'eau par-dessus la tête.",
+      "2": "Derrière, le feu de Ren, tout petit. Devant, rien."
+    },
+    "y3SandEnd": {
+      "1": "La lumière n'éclaire plus que du blanc. Elle ne servira pas plus loin."
+    },
+    "y3MirageDoor": {
+      "1": "La colline. Dessus, une porte, debout. Et rien autour."
+    },
+    "y3MirageSix": {
+      "1": "Cinq poussent la pierre. Le sixième se tient à l'écart."
+    },
+    "y3MirageSchool": {
+      "1": "La pierre ferme la porte. Et par-dessus, on bâtit une école."
+    },
+    "y3MirageGone": {
+      "1": "Il ne reste que le sable. Et la colline."
+    },
+    "y3HillStarts": {
+      "1": "Loin sous le sable, quelque chose cogne. La colline sursaute, et la brume lui échappe."
+    },
+    "y3ShinroMeet": {
+      "1": "Shinro, la grande palourde. Son rang dépasse le tien de loin : personne ici ne pourrait la capturer.",
+      "2": "C'est elle qui se souvient. Et à chaque secousse, elle se réveille un peu plus.",
+      "3": "La rendormir, ou la refermer. Tu t'avances ?"
+    },
+    "y3ShinroDeclined": {
+      "1": "Elle respire. Derrière toi, très loin, le feu tient."
+    },
+    "y3ShinroLost": {
+      "1": "Ton équipe recule, à bout de souffle. La coquille ne vous suit pas : elle n'a jamais suivi personne.",
+      "2": "Tu peux y retourner quand tu veux. La mer attend encore."
+    },
+    "y3ShinroSoothed": {
+      "1": "Son souffle ralentit. La coquille se baisse, comme une paupière."
+    },
+    "y3ShinroRepelled": {
+      "1": "La coquille claque. La brume tombe d'un coup, comme un drap."
+    },
+    "y3NightSoothed": {
+      "1": "Tu restes près d'elle. Il n'y a rien d'autre à faire, et c'est bien.",
+      "2": "La brume s'en va avec la nuit, sans se presser. Elle reviendra, certains matins."
+    },
+    "y3NightRepelled": {
+      "1": "On voit tout, d'un coup : la côte, le feu, quelqu'un debout à côté.",
+      "2": "La mer est libre. Ce que Shinro savait est enfermé avec elle."
+    },
+    "y3ShinroSleeps": {
+      "1": "Elle dort. En collant l'oreille, on entend la mer, et peut-être autre chose."
     }
   },
   "ceremony": {
@@ -2061,7 +2145,11 @@
       "tokiBowls": "Toki compte les bols, puis les gens, puis elle remet du riz.",
       "tokiNight": "On dort où il y a de la place. Toute la nuit, quelqu'un remet du bois.",
       "boatLanterns": "Le soir, on décroche les lanternes des barques, et on les pend au bord du chemin.",
-      "dishes": "Le perdant fait la vaisselle de Toki. Elle repasse derrière."
+      "dishes": "Le perdant fait la vaisselle de Toki. Elle repasse derrière.",
+      "stillDays": "Deux jours passent, sans un souffle de vent.",
+      "greatTide": "Puis vient la grande marée. En pleine nuit, le feu baisse.",
+      "mistParts": "La brume glisse. La colline, elle, est restée. Et elle respire.",
+      "seaBack": "Au matin, la mer est revenue, et Ren aussi, noir de suie."
     }
   },
   "objective": {
@@ -2260,6 +2348,10 @@
     "y3RenAsks": {
       "1": "Pour rien, alors !",
       "2": "Pas tout de suite."
+    },
+    "y3ShinroMeet": {
+      "1": "Je m'avance.",
+      "2": "Pas encore."
     }
   }
 }

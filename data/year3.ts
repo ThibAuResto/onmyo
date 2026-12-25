@@ -66,9 +66,13 @@ export const YEAR_3_BEATS = [
   /** The great tide: the fire falters, Ren stays and keeps it. */
   'y3TideOut',
   'y3RenStays',
+  'y3StrandIn',
   /** Across the sand to the end of the light, then what the dark shows. */
   'y3SandCrossed',
   'y3MirageStrand',
+  'y3HillStarts',
+  /** What the night leaves, by what became of Shinro. */
+  'y3NightOver',
   /** The morning: Yuki's drawings beside the sentence of the screen. */
   'y3FirstStone',
   /** What each says of how it ended. */
@@ -109,13 +113,13 @@ export const YEAR_3 = [
   { id: 'y3Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y3Eve', done: (s) => s.has('y3Feast') },
   { id: 'y3Duel', done: (s) => s.has('y3RenFaced') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Fire', done: (s) => s.has('y3TideOut') },
   { id: 'y3Tide', done: (s) => s.has('y3RenStays') },
   { id: 'y3Crossing', done: (s) => s.has('y3SandCrossed') },
   { id: 'y3Mirage', done: (s) => s.has('y3MirageStrand') },
   { id: 'y3Shinro', done: (s) => s.climaxOver },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   { id: 'y3Stone', done: (s) => s.has('y3FirstStone') },
   { id: 'y3Farewell', done: (s) => FAREWELLS.every((beat) => s.has(beat)) },
   { id: 'y3Home', done: (s) => s.has('y3HomeAgain') },
@@ -149,10 +153,16 @@ const TERM = between('y3Quay', 'y3Woods');
 const IN_THE_WOODS = between('y3Woods', 'y3Coast');
 const ON_THE_COAST = between('y3Coast', 'y3Village');
 /** Guests of Toki; while she sleeps, then tells, Ren keeps the fire. */
-const AT_ASANAGI = between('y3Village', 'y3Fire').filter((step) => step !== 'y3Duel');
+const AT_ASANAGI = between('y3Village', 'y3Soon').filter((step) => step !== 'y3Duel');
 const TOKI_IN: readonly StepId[] = ['y3Village', 'y3Tale'];
 /** The evening goes on after the duel, until the great tide. */
-const AFTER_FEAST = between('y3Soon', 'y3Tide');
+const AFTER_FEAST: readonly StepId[] = ['y3Fire'];
+/** The night of the great tide, from the fire to the end of the sand. */
+const GREAT_TIDE = between('y3Tide', 'y3Soon');
+/** Once Shinro sleeps, or is shut: the same night, then the morning. */
+const NIGHT_OVER = between('y3Soon', 'y3Farewell');
+/** The mist goes with her: it lies until then. */
+const MIST_LIES = between('y3Quay', 'y3Soon');
 const FIRE_BURNS = between('y3Coast', 'y3Stone');
 /** Away from the school. */
 const JOURNEY = between('y3Woods', 'y3Home');
@@ -163,16 +173,21 @@ const LINE_ROW = 25;
 
 const MISTS: readonly MistDef[] = [
   { zone: 'port', steps: ['y3Quay'], density: 0.92, clear: 3.6 },
-  { zone: 'outdoor', steps: MISTY, density: 1, clear: 0.9, below: LINE_ROW, holds: true },
-  { zone: 'woods', steps: MISTY, density: 1, clear: 0.9, holds: true },
+  { zone: 'outdoor', steps: MIST_LIES, density: 1, clear: 0.9, below: LINE_ROW, holds: true },
+  { zone: 'woods', steps: MIST_LIES, density: 1, clear: 0.9, holds: true },
   // It opens on the sea: shreds, that hide nothing one must find.
-  { zone: 'coast', steps: MISTY, density: 0.42, clear: 3.2 },
-  { zone: 'village', steps: MISTY, density: 0.34, clear: 3.6 },
+  { zone: 'coast', steps: MIST_LIES, density: 0.42, clear: 3.2 },
+  { zone: 'village', steps: MIST_LIES, density: 0.34, clear: 3.6 },
+  // Nothing but the light, then nothing at all; and round her, once she shows, only what she breathes.
+  { zone: 'strand', steps: ['y3Crossing'], density: 1, clear: 0.9, holds: true },
+  { zone: 'strand', steps: ['y3Mirage'], density: 1, clear: 1.7 },
+  { zone: 'strand', steps: ['y3Shinro'], density: 0.4, clear: 4 },
 ];
 
 const DECOR: readonly DecorDef[] = [
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
   { zone: 'village', steps: FIRE_BURNS, props: [['coastFire', 27, 14]] },
+  { zone: 'strand', steps: NIGHT_OVER, props: [['shinroShut', 39, 9]], ending: 'repelled' },
   {
     zone: 'village',
     steps: ['y3Duel'],
@@ -278,6 +293,25 @@ const CAST: readonly CastDef[] = [
     facing,
     dialogue,
   })),
+  {
+    zone: 'strand',
+    npc: 'shinro',
+    point: 'shell',
+    steps: ['y3Shinro'],
+    sheet: 'shinro',
+    facing: 'down',
+    dialogue: 'y3ShinroMeet',
+  },
+  {
+    zone: 'strand',
+    npc: 'shinroSleeps',
+    point: 'shell',
+    steps: NIGHT_OVER,
+    ending: 'soothed',
+    sheet: 'shinro',
+    facing: 'down',
+    dialogue: 'y3ShinroSleeps',
+  },
   // In second year: hers in her sleeve, or three steps behind her.
   {
     zone: 'outdoor',
@@ -342,6 +376,29 @@ const HELD_WAYS: readonly HeldWayDef[] = [
     until: 'y3MirageCoast',
     dialogue: 'y3HoldCoast',
   },
+  // Bare for one night.
+  {
+    zone: 'coast',
+    to: 'strand',
+    steps: between('y3Coast', 'y3Crossing'),
+    until: 'y3RenStays',
+    dialogue: 'y3NoStrand',
+  },
+  {
+    zone: 'coast',
+    to: 'strand',
+    steps: between('y3Stone', 'y3Lanterns'),
+    until: 'y3Lanterns',
+    dialogue: 'y3NoStrand',
+  },
+  // She is there: nobody goes astray any more.
+  {
+    zone: 'strand',
+    to: 'strand',
+    steps: ['y3Mirage', 'y3Shinro', ...NIGHT_OVER],
+    until: 'y3Lanterns',
+    dialogue: 'y3OnlySea',
+  },
 ];
 
 const ABSENT: readonly AbsentDef[] = (
@@ -388,6 +445,10 @@ const LINES: readonly LineDef[] = [
       ['rival', ['y3Catch', 'y3Eve'], 'y3RenFound'],
       ['toki', ['y3Eve'], 'y3TokiEve'],
       ['rival', AFTER_FEAST, 'y3RenKeeps'],
+      ['toki', GREAT_TIDE, 'y3TokiTide'],
+      ['kiku', GREAT_TIDE, 'y3KikuTide'],
+      ['nao', GREAT_TIDE, 'y3NaoTide'],
+      ['rival', GREAT_TIDE, 'y3RenGo'],
     ] as const
   ).map(([npc, steps, dialogue]): LineDef => ({ zone: 'village', npc, steps, dialogue })),
   { zone: 'outdoor', npc: 'rival', steps: ['y3Lesson'], dialogue: 'y3RenWaits' },
@@ -545,6 +606,45 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y3ElderAsks',
     act: 'renWillGuard',
   },
+  {
+    zone: 'village',
+    steps: ['y3Tide'],
+    beat: 'y3RenStays',
+    dialogue: 'y3FireLow',
+    area: 'fire',
+    act: 'renTakesFire',
+  },
+  { zone: 'strand', steps: ['y3Crossing'], beat: 'y3StrandIn', dialogue: 'y3StrandIn' },
+  {
+    zone: 'strand',
+    steps: ['y3Crossing'],
+    beat: 'y3SandCrossed',
+    dialogue: 'y3SandEnd',
+    area: 'hill',
+  },
+  {
+    zone: 'strand',
+    steps: ['y3Mirage'],
+    beat: 'y3MirageStrand',
+    before: 'mirageStrand',
+    dialogue: 'y3MirageGone',
+    dark: 'hill',
+    skip: 'y3MistParts',
+  },
+  {
+    zone: 'strand',
+    steps: ['y3Shinro'],
+    beat: 'y3HillStarts',
+    before: 'hillStarts',
+    dialogue: 'y3HillStarts',
+  },
+  {
+    zone: 'strand',
+    steps: NIGHT_OVER,
+    beat: 'y3NightOver',
+    dialogue: { soothed: 'y3NightSoothed', repelled: 'y3NightRepelled' },
+    skip: 'y3Dawn',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -560,6 +660,15 @@ const SPOTS: readonly SpotDef[] = [
     dialogue: 'y3BedEve',
     beat: 'y3Feast',
     skip: 'y3Feast',
+  },
+  {
+    zone: 'tokiHouse',
+    area: 'bed',
+    prompt: 'prompt.sleep',
+    steps: ['y3Fire'],
+    dialogue: 'y3BedTide',
+    beat: 'y3TideOut',
+    skip: 'y3GreatTide',
   },
 ];
 
@@ -593,6 +702,21 @@ export const YEAR_3_SKIPS = {
     hour: 22,
     to: { zone: 'village', spawn: 'fire' },
   },
+  y3GreatTide: {
+    lines: ['story.skip.stillDays', 'story.skip.greatTide'],
+    hour: 22.5,
+    to: { zone: 'village', spawn: 'toki-door' },
+  },
+  y3MistParts: {
+    lines: ['story.skip.mistParts'],
+    hour: 23,
+    to: { zone: 'strand', spawn: 'shinro' },
+  },
+  y3Dawn: {
+    lines: ['story.skip.seaBack'],
+    hour: 7,
+    to: { zone: 'tokiHouse', spawn: 'entrance' },
+  },
 } as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {
@@ -603,10 +727,15 @@ export const year3: YearDef = {
   rains: RAINY,
   mists: MISTS,
   // The mist is white, whatever the hour a game is taken up at.
-  evenings: { y3Quay: { hour: 9, music: 'theme' }, y3Duel: { hour: 20.4, music: 'theme' } },
+  evenings: {
+    y3Quay: { hour: 9, music: 'theme' },
+    y3Duel: { hour: 20.4, music: 'theme' },
+    y3Tide: { hour: 22.5, music: 'night', lanterns: 0.45 },
+    y3Crossing: { hour: 22.5, music: 'night' },
+  },
   garden: {},
   revealHints: ['y3Reveal'],
-  lightHints: ['y3Gathering', 'y3Woods', 'y3Coast', 'y3Soon'],
+  lightHints: ['y3Gathering', 'y3Woods', 'y3Coast', 'y3Crossing', 'y3Mirage'],
   fieldsOpen: [],
   decor: DECOR,
   companions: COMPANIONS,
