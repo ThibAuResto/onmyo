@@ -30,6 +30,39 @@ export function drawInk(g: Phaser.GameObjects.Graphics, from: Point, ms: number)
   }
 }
 
+interface Dab {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/** The prints already worked out, by foot and turn: dozens show at once, each frame. */
+const prints = new Map<string, readonly Dab[]>();
+
+/** A print in as few rectangles as its rows allow. */
+function dabsOf(foot: Foot, turn: Print['turn']): readonly Dab[] {
+  const key = `${foot}:${turn}`;
+  const known = prints.get(key);
+  if (known !== undefined) return known;
+  const art: readonly string[] = FEET[foot].art;
+  const size = { x: art[0]?.length ?? 0, y: art.length };
+  const dabs = art.flatMap((row, j) =>
+    [...row.matchAll(/#+/g)].map(({ index, 0: run }) => {
+      const a = turned(index, j, size, turn);
+      const b = turned(index + run.length - 1, j, size, turn);
+      return {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        w: Math.abs(a.x - b.x) + 1,
+        h: Math.abs(a.y - b.y) + 1,
+      };
+    }),
+  );
+  prints.set(key, dabs);
+  return dabs;
+}
+
 /** One print, lit from within, its shadow under it: it shows on grass as on earth, by day and by night. */
 export function drawPrint(
   g: Phaser.GameObjects.Graphics,
@@ -37,13 +70,9 @@ export function drawPrint(
   { x, y, turn }: Print,
   shown: number,
 ): void {
-  const art: readonly string[] = FEET[foot].art;
-  const size = { x: art[0]?.length ?? 0, y: art.length };
-  const cells = art.flatMap((row, j) =>
-    [...row].flatMap((cell, i) => (cell === '#' ? [turned(i, j, size, turn)] : [])),
-  );
+  const dabs = dabsOf(foot, turn);
   g.fillStyle(REVEAL.ink, shown * 0.7);
-  for (const c of cells) g.fillRect(x + c.x, y + c.y + 1, 1, 1);
+  for (const d of dabs) g.fillRect(x + d.x, y + d.y + 1, d.w, d.h);
   g.fillStyle(REVEAL.light, shown);
-  for (const c of cells) g.fillRect(x + c.x, y + c.y, 1, 1);
+  for (const d of dabs) g.fillRect(x + d.x, y + d.y, d.w, d.h);
 }

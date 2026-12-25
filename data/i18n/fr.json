@@ -531,8 +531,8 @@
       "2": "Qui prends-tu, et qui reste ?"
     },
     "y2Sensei": {
-      "1": "{{player}} ! L'été t'a fait du bien. Ton shiki se tient plus droit.",
-      "2": "Cette année, c'est Professeure Kiku qui donne le premier cours. Repose-toi d'abord."
+      "1": "Toujours en chemin, {{player}} ? Bien.",
+      "2": "Repose ton équipe avant qu'elle te le demande. Elle, elle ne le demandera pas."
     },
     "y2Ren": {
       "1": "Pas aujourd'hui, j'ai dit. Demain non plus.",
@@ -1263,6 +1263,13 @@
     },
     "y2RenDown": {
       "1": "Il m'a regardé. Ne le raconte à personne. Enfin, pas tout de suite."
+    },
+    "y2SenseiFirst": {
+      "1": "{{player}} ! L'été t'a fait du bien. Ton shiki se tient plus droit.",
+      "2": "Cette année, c'est Professeure Kiku qui donne le premier cours. Repose-toi d'abord."
+    },
+    "y2MioHayuteBound": {
+      "1": "Il attend, à trois pas. Il ne renifle plus le vent."
     }
   },
   "ceremony": {

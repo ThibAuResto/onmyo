@@ -11,6 +11,24 @@ function gradient(width: number, height: number): Buffer {
   return encodePng(image);
 }
 
+describe('encodePng', () => {
+  it('gives every pixel back, by a palette up to 256 colours and whole past them', () => {
+    for (const [count, type] of [
+      [256, 3],
+      [257, 6],
+    ] as const) {
+      const image = createBitmap(count, 2);
+      for (let p = 0; p < count * 2; p++) {
+        const i = p % count;
+        image.data.set([i & 255, i >> 8, 7, i % 3 === 0 ? i & 255 : 255], p * 4);
+      }
+      const png = encodePng(image);
+      expect(png[25]).toBe(type);
+      expect(decodePng(png)).toEqual(image);
+    }
+  });
+});
+
 describe('trimPngHeight', () => {
   it('drops the bottom rows down to a multiple of the step', () => {
     const { png, trimmed } = trimPngHeight(gradient(32, 37), 16);

@@ -6,7 +6,7 @@ import { CAPTURE_RULES } from '../../data/combat/capture';
 import { DEPARTURE } from '../../data/departure';
 import { duelOf } from '../../data/duels';
 import { lessonOf } from '../../data/lessons';
-import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
+import { YEAR_2_UNEASY, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -23,6 +23,7 @@ import {
   tellingOf,
   tracesIn,
 } from './storyNow';
+import { layZone } from './layZone';
 import { yearRecap } from './yearRecap';
 
 /** What a capture leaves behind: any will do. */
@@ -272,6 +273,35 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(lineOf('shrine', 'priest', feast)).toBe('y2Priest');
   });
 
+  it('keeps everyone true to the moment once a scene has moved it on', () => {
+    const progress = secondYear();
+    progress.learn(['heal', 'reveal']);
+    progress.record({ species: 'teruga', ...BOND });
+    for (const beat of YEAR_2_BEATS.slice(0, YEAR_2_BEATS.indexOf('y2MioTame') + 1))
+      progress.live(beat);
+    // Advised a moment ago, she no longer waits to dare; her lesson past, nobody announces it.
+    expect(stepOf(progress)).toBe('y2Eve');
+    expect(lineOf('fields', 'mio', progress)).toBe('y2MioTameDone');
+    expect(lineOf('fields', 'mioHayute', progress)).toBe('y2MioHayuteBound');
+    expect(lineOf('outdoor', 'sensei', progress)).not.toBe('y2SenseiFirst');
+  });
+
+  it('shuts the old path below the hearth while the trunk lies across it', () => {
+    const progress = nights(secondYear());
+    expect(stepOf(progress)).toBe('y2Inquiry');
+    const { blocks } = layZone('oldPath', progress);
+    const seen = new Set<string>();
+    const next = [{ x: 27, y: 29 }];
+    for (let at = next.pop(); at !== undefined; at = next.pop()) {
+      const { x, y } = at;
+      if (blocks(x, y) || seen.has(`${x},${y}`)) continue;
+      seen.add(`${x},${y}`);
+      next.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+    }
+    expect(seen.has('13,5')).toBe(true);
+    expect(seen.has('13,0')).toBe(false);
+  });
+
   it('clears Tomo and Sora of what Nao and Yuki noticed by day', () => {
     const progress = nights(secondYear());
     expect(tellingOf('outdoor', 'keeper', progress)?.beat).toBe('y2TomoCleared');
@@ -406,6 +436,6 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(castIn('house', [], PLACES, progress)).toEqual([]);
     progress.live('y2MioJoined');
     expect(castIn('house', [], PLACES, progress).map((npc) => npc.name)).toEqual(['mio']);
-    expect(UNEASY_STEPS.has('y2FirstNight')).toBe(true);
+    expect(YEAR_2_UNEASY.has('y2FirstNight')).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import type { SpeciesId } from './combat/creatures';
-import type { StepId } from './story';
+import type { StepId, Told } from './story';
+import type { DialogueId } from './dialogues';
 import type { CaptureMethod } from '../src/core/combat/model';
 
 /**
@@ -39,8 +40,17 @@ export const DEPARTURE = {
   gap: 1.1,
   /** What the camera looks at: the garden, then the road, in tiles. */
   looks: { garden: { x: 22, y: 18 }, road: { x: 13, y: 14 } },
+  /** What is told meanwhile, in that order. */
+  says: {
+    turnBack: 'y2TurnBack',
+    gateOpens: 'y2GateOpens',
+    stops: 'y2SenseiStops',
+    thanks: 'y2KikuThanks',
+    mio: { beat: 'y2MioTame', yes: 'y2MioSleeveEmpty', no: 'y2MioPaperFell' },
+  },
 } as const satisfies {
   steps: readonly StepId[];
   file: readonly { species: SpeciesId; method: CaptureMethod }[];
+  says: { [part: string]: DialogueId | Told };
   [key: string]: unknown;
 };
