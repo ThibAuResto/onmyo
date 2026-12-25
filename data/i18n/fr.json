@@ -1764,6 +1764,146 @@
     },
     "y3ShinroSleeps": {
       "1": "Elle dort. En collant l'oreille, on entend la mer, et peut-être autre chose."
+    },
+    "y3YukiLays": {
+      "1": "Personne n'a dormi ? Tant mieux, moi non plus. Regardez.",
+      "2": "La forêt : six, et une pierre. La côte : la colline, et rien dessus. Et ça, c'est ce que tu viens de me raconter."
+    },
+    "y3YukiCopy": {
+      "1": "Et ma copie du paravent : « Le Fondateur, seul, posa la première pierre. »"
+    },
+    "y3YukiTrue": {
+      "1": "La pierre, c'est vrai. « Première », c'est vrai aussi.",
+      "2": "Mais ce n'est pas celle de l'école."
+    },
+    "y3YukiBack": {
+      "1": "L'académie n'a pas une porte dans sa cave.",
+      "2": "C'est la porte qui a une académie sur le dos."
+    },
+    "y3YukiKeeps": {
+      "1": "Je garde les dessins sur moi. Et je ne dors pas dessus, ça les plierait."
+    },
+    "y3YukiMorning": {
+      "1": "Le bibliothécaire va me demander où ça se range. Je n'ai pas de réponse."
+    },
+    "y3TokiKeeps": {
+      "1": "Rendormie. Bien. Elle a l'âge de se coucher tôt.",
+      "2": "La brume reviendra, des matins. Alors je garde mon feu. J'ai fait commander de l'huile."
+    },
+    "y3TokiPutOut": {
+      "1": "Je l'ai éteint. La première fois depuis l'hiver. Regarde, on voit le large.",
+      "2": "J'ai dormi cinq heures. Et puis je me suis levée pour mettre du bois."
+    },
+    "y3TokiOil": {
+      "1": "Deux jarres. Le petit veut les porter. Laisse-le faire, ça lui fera les bras."
+    },
+    "y3TokiHands": {
+      "1": "Je ne sais pas quoi faire de mes mains. Tu n'aurais pas quelque chose à recoudre ?"
+    },
+    "y3RenSoothed": {
+      "1": "Je t'ai vu tout du long. Un point, tout petit. Et puis plus rien.",
+      "2": "Je n'ai pas bougé. C'est ça, le plus dur, en fait. Elle dort ? Bon."
+    },
+    "y3RenRepelled": {
+      "1": "D'un coup, j'ai tout vu. Toi, le sable, la mer. Comme si on tirait un rideau.",
+      "2": "Je n'avais plus besoin du feu. Je l'ai tenu quand même, jusqu'à ce que tu rentres."
+    },
+    "y3RenSoot": {
+      "1": "C'est de la suie. Ça part. Elle dit que ça me va bien, et je préfère ne pas savoir pourquoi."
+    },
+    "y3ElderSoothed": {
+      "1": "Une brume qui se lève à midi ! Voilà. C'est tout ce qu'on demandait."
+    },
+    "y3ElderRepelled": {
+      "1": "Pas un voile. Mon grand-père disait qu'elle montrait les morts, certains matins. Enfin. On voit les bateaux."
+    },
+    "y3FisherOut": {
+      "1": "On sort ce soir ! J'ai oublié comment on rame. Mes bras, non."
+    },
+    "y3KikuMorning": {
+      "1": "J'ai vu les dessins, par-dessus son épaule. On en parlera à l'école."
+    },
+    "y3NaoMorning": {
+      "1": "On m'a donné du poisson séché pour la route. Et pour après la route. Et pour l'hiver."
+    },
+    "y3KikuHome": {
+      "1": "Tout le monde est prêt ? La forêt est rouverte. Cette fois, on verra où on marche."
+    },
+    "y3RenGoesHome": {
+      "1": "Elle m'a dit d'écrire. J'ai dit que j'écrivais. Elle a dit : des lettres plus longues."
+    },
+    "y3KikuGoesHome": {
+      "1": "Une journée de marche à l'aller, une demi-journée au retour. C'est toujours comme ça, et personne ne sait pourquoi."
+    },
+    "y3YukiGoesHome": {
+      "1": "C'était ici, les six. Exactement ici. Maintenant, il y a une souche."
+    },
+    "y3NaoGoesHome": {
+      "1": "Je ferme la marche. Pour de vrai, cette fois : il y a un sac de poisson derrière moi."
+    },
+    "y3HoshiHome": {
+      "1": "Ah ! Vous voilà. Tous. J'ai compté deux fois.",
+      "2": "Un matin, plus de brume devant mes piquets. Je me suis senti un peu bête, avec mes neuf papiers."
+    },
+    "y3MioRuns": {
+      "1": "{{player}} ! Je t'ai écrit onze lettres ! Je ne savais pas où les envoyer, alors je les ai gardées. Toutes."
+    },
+    "y3KikuDrawings": {
+      "1": "Six. Une porte. Une pierre.",
+      "2": "L'an dernier, je t'aurais parlé du temps qu'il fait.",
+      "3": "J'ai dit à Yuki : range-les bien. Et pas à la bibliothèque."
+    },
+    "y3HoshiSoothed": {
+      "1": "Rendormie, m'a dit Kiku. C'est joliment fait. Et mon sceau ? Tu peux me le rendre, ou le garder. Garde-le."
+    },
+    "y3HoshiRepelled": {
+      "1": "Refermée, m'a dit Kiku. Un sceau net, et la mer est libre. Les pêcheurs te doivent une fière chandelle."
+    },
+    "y3HoshiAsks": {
+      "1": "Et dans cette brume, tu as vu quelque chose ?"
+    },
+    "y3HoshiTold": {
+      "1": "Une porte. Tiens.",
+      "2": "La brume montre de belles choses. Merci de me l'avoir dit."
+    },
+    "y3HoshiNothing": {
+      "1": "Rien. Bon. C'est souvent ce qu'il y a, dans la brume."
+    },
+    "y3SenseiAfter": {
+      "1": "J'ai rangé mes piquets. On ne jette pas un piquet, ça ressert toujours."
+    },
+    "y3MioLetters": {
+      "1": "Lettre trois : il pleut. Lettre quatre : il pleut encore. La sept est mieux, il y a une grenouille."
+    },
+    "y3RenAfter": {
+      "1": "Du toit du dortoir, on voit la côte. J'y suis monté hier. Ne le dis pas à la concierge."
+    },
+    "y3TomoAfter": {
+      "1": "Elles ont toutes levé le nez le même matin. Depuis, elles courent. Qui prends-tu, et qui reste ?"
+    },
+    "y3NaoAfter": {
+      "1": "Mon linge est sec. Sec ! Il sent un peu le poisson, mais il est sec."
+    },
+    "y3UmeAfter": {
+      "1": "Des nouilles froides, en plein soleil ! Voilà. Là, c'est un été."
+    },
+    "y3SoraSoothed": {
+      "1": "Elle respire toujours. Mais mieux. Comme si quelqu'un, quelque part, s'était rendormi aussi."
+    },
+    "y3SoraRepelled": {
+      "1": "Elle respire toujours. Plus court. Comme quelqu'un qui aurait entendu claquer une porte."
+    },
+    "y3KikuAfter": {
+      "1": "J'écris une phrase au tableau, et je l'efface. Ça fait trois fois. Va donc voir dehors, il fait beau."
+    },
+    "y3YukiAfter": {
+      "1": "Ils sont en lieu sûr. Si je te dis où, ce n'est plus un lieu sûr."
+    },
+    "y3PriestClear": {
+      "1": "Les lanternes brûlent droit. On voit de nouveau les visages. Vingt et un, et c'étaient bien les bons."
+    },
+    "y3MioHayuteAfter": {
+      "1": "Il attend à trois pas. Il ne regarde plus le sud."
     }
   },
   "ceremony": {
@@ -2149,7 +2289,8 @@
       "stillDays": "Deux jours passent, sans un souffle de vent.",
       "greatTide": "Puis vient la grande marée. En pleine nuit, le feu baisse.",
       "mistParts": "La brume glisse. La colline, elle, est restée. Et elle respire.",
-      "seaBack": "Au matin, la mer est revenue, et Ren aussi, noir de suie."
+      "seaBack": "Au matin, la mer est revenue, et Ren aussi, noir de suie.",
+      "ownBeds": "Un bain. Un vrai lit. Le lendemain, quelqu'un arrache les neuf piquets."
     }
   },
   "objective": {
@@ -2352,6 +2493,10 @@
     "y3ShinroMeet": {
       "1": "Je m'avance.",
       "2": "Pas encore."
+    },
+    "y3HoshiAsks": {
+      "1": "Une porte. Et l'école, posée dessus.",
+      "2": "Rien."
     }
   }
 }

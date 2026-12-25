@@ -36,5 +36,7 @@ export type ActId =
   | 'mirageStrand'
   /** A knock under the sand: the hill starts, and mist comes out of it. */
   | 'hillStarts'
+  /** Yuki lays the drawings out, and adds the school to the last one. */
+  | 'firstStone'
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps';

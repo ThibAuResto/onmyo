@@ -19,6 +19,7 @@ import {
   stepOf,
   storyDuelOf,
   tellingOf,
+  toldNow,
 } from './storyNow';
 import { firesIn } from './layZone';
 
@@ -206,9 +207,48 @@ describe('year 3 (#350)', () => {
     progress.live('y3MirageStrand');
     expect(stepOf(progress)).toBe('y3Shinro');
     progress.endClimax('year3', 'repelled');
-    expect(stepOf(progress)).toBe('y3Soon');
+    expect(stepOf(progress)).toBe('y3Stone');
     expect(decorIn('strand', progress).map(([prop]) => prop)).toEqual(['shinroShut']);
     expect(mistIn('village', progress)).toBeNull();
+  });
+
+  it('has the fire kept or put out, then keeps what Sensei Hoshi was told (#360)', () => {
+    const after = (ending: StoryEnding): Progress => {
+      const progress = finished('soothed');
+      progress.nextYear();
+      progress.learn(['light']);
+      const seen = YEAR_3_BEATS.slice(0, YEAR_3_BEATS.indexOf('y3TokiAgain'));
+      for (const beat of seen) progress.live(beat);
+      progress.record({ species: 'tsuyuma', ...BOND });
+      progress.endClimax('year3', ending);
+      return progress;
+    };
+    const kept = after('soothed');
+    expect(stepOf(kept)).toBe('y3Farewell');
+    expect(firesIn('village', kept)).toEqual(['coastFire']);
+    const out = after('repelled');
+    expect(firesIn('village', out)).toEqual([]);
+    expect(decorIn('village', out).map(([prop]) => prop)).toEqual(['coastHearth']);
+    const told = (progress: Progress) => {
+      const telling = tellingOf('village', 'toki', progress);
+      return telling === null ? null : toldNow(telling.dialogue, progress);
+    };
+    expect(told(kept)).toBe('y3TokiKeeps');
+    expect(told(out)).toBe('y3TokiPutOut');
+
+    kept.live('y3TokiAgain');
+    kept.live('y3RenAgain');
+    expect(stepOf(kept)).toBe('y3Home');
+    expect(mistIn('woods', kept)).toBeNull();
+    expect(filedBehind(kept).map(({ npc }) => npc)).toEqual(['kiku', 'yuki', 'nao']);
+    kept.live('y3HomeAgain');
+    kept.live('y3KikuAgain');
+    const { morale } = kept;
+    const place = { zone: 'outdoor', spawn: 'house-door' } as const;
+    kept.live('y3ToldHoshi');
+    kept.live('y3HoshiAsked');
+    expect(kept.morale).toBe(morale);
+    expect(parseGameSave(snapshotGame(kept, place, new Date(0)))?.beats).toContain('y3ToldHoshi');
   });
 
   it('stops where the rest is still to be made, and says so', () => {
