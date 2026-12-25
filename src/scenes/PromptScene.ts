@@ -39,12 +39,24 @@ export interface Prompt {
   readonly at: PromptAnchor;
 }
 
-/** The spell of the map, in the corner (#335). */
+/** A spell of the map, in the corner (#335). */
 export interface Spell {
+  readonly action: 'reveal' | 'light';
   /** Text key: what it does, or that it found nothing. */
   readonly label: string;
   /** 0 to 1: at 1, it may be cast again. */
   readonly ready: number;
+}
+
+/** A paper of the corner, its texts and what it says: they shake as one. */
+interface Corner {
+  readonly box: Phaser.GameObjects.Container;
+  readonly paper: Phaser.GameObjects.Graphics;
+  readonly rows: Row[];
+  spell: Spell | null;
+  drawn: string;
+  /** What is left of the shake of a press too early, in ms. */
+  shakeMs: number;
 }
 
 interface Row {
@@ -71,14 +83,8 @@ export class PromptScene extends Phaser.Scene {
   private paper!: Phaser.GameObjects.Graphics;
   private rows: Row[] = [];
   private prompt: Prompt | null = null;
-  /** The spell in the corner, its paper and texts together: they shake as one. */
-  private corner!: Phaser.GameObjects.Container;
-  private spellPaper!: Phaser.GameObjects.Graphics;
-  private spellRows: Row[] = [];
-  private spellNow: Spell | null = null;
-  private spellDrawn = '';
-  /** What is left of the shake of a press too early, in ms. */
-  private shakeMs = 0;
+  /** The spells in the corner, one paper under the other. */
+  private corners: Corner[] = [];
   /** What the story asks for, in the top left corner (#220); null hides it. */
   private objective: Objective | null = null;
   private notePaper!: Phaser.GameObjects.Graphics;
@@ -117,10 +123,7 @@ export class PromptScene extends Phaser.Scene {
     this.signsDrawn = '';
     this.savedRestMs = 0;
     this.savedNow = false;
-    this.spellRows = [];
-    this.spellNow = null;
-    this.spellDrawn = '';
-    this.shakeMs = 0;
+    this.corners = [];
   }
 
   preload(): void {
@@ -134,12 +137,10 @@ export class PromptScene extends Phaser.Scene {
     this.placeSign = this.addSign();
     this.savedSign = this.addSign();
     this.savedSign.key = 'save.done';
-    this.spellPaper = this.add.graphics();
-    this.corner = this.add.container(0, 0, this.spellPaper);
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
-      for (const { key, label } of [...this.rows, ...this.spellRows]) {
+      for (const { key, label } of [...this.rows, ...this.corners.flatMap((c) => c.rows)]) {
         key.setResolution(layout.uiZoom);
         label.setResolution(layout.uiZoom);
       }
@@ -158,7 +159,7 @@ export class PromptScene extends Phaser.Scene {
     this.drawn = '';
     this.noteDrawn = '';
     this.signsDrawn = '';
-    this.spellDrawn = '';
+    for (const corner of this.corners) corner.drawn = '';
   }
 
   /** What to show from now on; null hides it. */
@@ -181,14 +182,16 @@ export class PromptScene extends Phaser.Scene {
     this.savedNow = true;
   }
 
-  /** The spell to show from now on; null hides it. */
-  spell(spell: Spell | null): void {
-    this.spellNow = spell;
+  /** The spells to show from now on, from the top; none hides them. */
+  spells(spells: readonly Spell[]): void {
+    while (this.corners.length < spells.length) this.corners.push(this.addCorner());
+    this.corners.forEach((corner, i) => (corner.spell = spells[i] ?? null));
   }
 
   /** The spell was asked for before it was ready. */
-  refuse(): void {
-    this.shakeMs = KEY_PROMPT.spell.shakeMs;
+  refuse(action: Spell['action']): void {
+    const corner = this.corners.find(({ spell }) => spell?.action === action);
+    if (corner !== undefined) corner.shakeMs = KEY_PROMPT.spell.shakeMs;
   }
 
   override update(_time: number, delta: number): void {
@@ -198,7 +201,7 @@ export class PromptScene extends Phaser.Scene {
       this.drawNote(this.objective);
     }
     this.updateSigns(delta);
-    this.updateSpell(delta);
+    this.corners.forEach((corner, i) => this.updateSpell(corner, i, delta));
     const wanted = JSON.stringify(this.prompt);
     if (wanted !== this.drawn) {
       this.drawn = wanted;
@@ -255,37 +258,47 @@ export class PromptScene extends Phaser.Scene {
     return { key: '', sign: new Sign(), paper, text: washiText(this, SIGN.font, SIGN.size, 1) };
   }
 
-  private updateSpell(delta: number): void {
-    const { shakeMs, shakePx } = KEY_PROMPT.spell;
-    this.shakeMs = Math.max(0, this.shakeMs - delta);
-    const left = this.shakeMs / shakeMs;
-    this.corner.setX(Math.round(Math.sin(left * Math.PI * 6) * left * shakePx));
-    const spell = this.spellNow;
-    // Drawn again as its ink moves, not at each frame.
-    const wanted = JSON.stringify(spell && [spell.label, Math.floor(spell.ready * 60)]);
-    if (wanted === this.spellDrawn) return;
-    this.spellDrawn = wanted;
-    this.drawSpell(spell);
+  private addCorner(): Corner {
+    const paper = this.add.graphics();
+    const box = this.add.container(0, 0, paper);
+    return { box, paper, rows: [], spell: null, drawn: '', shakeMs: 0 };
   }
 
-  private drawSpell(spell: Spell | null): void {
-    this.corner.setVisible(spell !== null);
+  private updateSpell(corner: Corner, place: number, delta: number): void {
+    const { shakeMs, shakePx, gap } = KEY_PROMPT.spell;
+    corner.shakeMs = Math.max(0, corner.shakeMs - delta);
+    const left = corner.shakeMs / shakeMs;
+    corner.box.setPosition(
+      Math.round(Math.sin(left * Math.PI * 6) * left * shakePx),
+      place * (KEY_PROMPT.height + gap),
+    );
+    const { spell } = corner;
+    // Drawn again as its ink moves, not at each frame.
+    const wanted = JSON.stringify(
+      spell && [spell.action, spell.label, Math.floor(spell.ready * 60)],
+    );
+    if (wanted === corner.drawn) return;
+    corner.drawn = wanted;
+    this.drawSpell(corner, spell);
+  }
+
+  private drawSpell({ box, paper, rows }: Corner, spell: Spell | null): void {
+    box.setVisible(spell !== null);
     if (spell === null) return;
     const { spell: look, colors, radius } = KEY_PROMPT;
-    const items = [{ action: 'reveal', label: spell.label }] as const;
     const waiting = spell.ready < 1;
     const { x, y, width, height } = this.lay(
-      this.spellPaper,
-      this.spellRows,
-      items,
+      paper,
+      rows,
+      [spell],
       'corner',
       waiting ? look.dimmed : 1,
     );
-    for (const { key, label } of this.spellRows) this.corner.add([key, label]);
+    for (const { key, label } of rows) box.add([key, label]);
     if (!waiting) return;
     const line = width - 2 * radius;
     const top = y + height - look.gauge - 1;
-    this.spellPaper
+    paper
       .fillStyle(colors.pill, 1)
       .fillRect(x + radius, top, line, look.gauge)
       .fillStyle(look.ink, 1)

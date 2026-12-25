@@ -61,9 +61,10 @@ Un sort, enseigné par le prêtre du sanctuaire ([`year-3.md`](year-3.md), étap
 
 | Sort (FR / EN) | Famille | Incantation | Sens | Effet |
 |---|---|---|---|---|
-| Lumière / Light | exploration | *Akari* | 明かり, la lumière | S'allume et s'éteint. Allumé, un halo suit le joueur et la brume recule de quelques pas. Éteint, on voit les mirages (#45) |
+| Lumière / Light | exploration | *Akari* | 明かり, la lumière | S'allume et s'éteint. Allumé, un halo suit le joueur et la brume recule de quelques pas. Éteint, on voit les mirages (#45). Touche E, dehors seulement |
 
-- **Vérifié** le 2026-12-25 par recherche web générale : aucune attaque Pokémon trouvée à ce nom. C'est aussi celui de l'héroïne de *Légendes Pokémon : Arceus* : gardé, le mot est courant. À revérifier sur les wikis avant de coder.
+- **Vérifié** le 2026-12-25 par recherche web générale : aucune attaque Pokémon trouvée à ce nom. C'est aussi celui de l'héroïne de *Légendes Pokémon : Arceus* : gardé, le mot est courant.
+- **Revérifié avant de coder** (#45) par recherche web : sur Bulbapedia, *Akari* ne donne que l'héroïne, pas d'attaque ; rien trouvé pour Yo-kai Watch. Les wikis eux-mêmes n'ont pas pu être fouillés, et Harry Potter n'a pas eu de recherche concluante.
 
 ## Années 4 à 7 (pistes, provisoires)
 

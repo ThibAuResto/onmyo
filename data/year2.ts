@@ -1219,6 +1219,7 @@ export const year2: YearDef = {
   evenings: EVENINGS,
   garden: GARDEN_MOODS,
   revealHints: REVEAL_HINTS,
+  lightHints: [],
   fieldsOpen: FIELDS_OPEN,
   decor: DECOR,
   companions: COMPANIONS,

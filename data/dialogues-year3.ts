@@ -1,4 +1,4 @@
-import { lines, type DialogueDef } from './dialogueLines';
+import { answers, lines, type DialogueDef } from './dialogueLines';
 
 /** Every dialogue of year 3 (docs/year-3.md), part of data/dialogues.ts. */
 export const YEAR_3_DIALOGUES = {
@@ -32,4 +32,11 @@ export const YEAR_3_DIALOGUES = {
   y3Priest: { speaker: 'npc.priest.name', lines: lines('y3Priest', 1) },
   y3Door: { speaker: 'story.place.door', lines: lines('y3Door', 1) },
   y3Mist: { speaker: 'story.place.gate', lines: lines('y3Mist', 1) },
+  y3Lantern: {
+    speaker: 'npc.priest.name',
+    lines: lines('y3Lantern', 4),
+    choices: answers('y3Lantern', 3),
+  },
+  y3LanternAfter: { speaker: 'npc.priest.name', lines: lines('y3LanternAfter', 2) },
+  y3PriestAfter: { speaker: 'npc.priest.name', lines: lines('y3PriestAfter', 1) },
 } as const satisfies Record<string, DialogueDef>;

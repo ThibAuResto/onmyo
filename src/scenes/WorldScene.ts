@@ -56,6 +56,7 @@ import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
+import { LIGHT } from '../../data/light';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
 import { examGaps } from '../core/story/exam';
@@ -65,6 +66,7 @@ import {
   HAND_LANTERN,
   NIGHT_STEPS,
   REVEAL_HINTS,
+  LIGHT_HINTS,
   EVENINGS,
   RAIN_STEPS,
   type EveningDef,
@@ -129,6 +131,7 @@ import { NIGHT_HOUR, PARTY } from '../../data/year1';
 import { ACTS } from './acts';
 import type { ActStage, Companion, Resident, Standing, ZoneNpc } from './acts/stage';
 import { cellOf, centreOf, facingTo, frameAt, SHEET_COLUMN, stand } from './sheets';
+import { Akari } from './Akari';
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
@@ -323,6 +326,8 @@ export class WorldScene extends Phaser.Scene {
   private air: AirSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
   private hand: { art: Phaser.GameObjects.Graphics; light: Phaser.GameObjects.Light } | null = null;
+  /** Akari, outdoors once known: its stroke and its glow, and how lit it is, from 0 to 1. */
+  private akari: Akari | null = null;
   /** True once the player has walked: the walking keys need no reminder any more. */
   private walked = false;
   private isBlocked: (x: number, y: number) => boolean = () => false;
@@ -367,6 +372,7 @@ export class WorldScene extends Phaser.Scene {
     this.spotArt = null;
     this.glint = null;
     this.hand = null;
+    this.akari = null;
     this.hanabi = null;
     this.weather = null;
     this.mist = null;
@@ -634,7 +640,7 @@ export class WorldScene extends Phaser.Scene {
     }
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
-    prompts.spell(this.spellNow());
+    prompts.spells([this.arawaNow(), this.akariNow()].filter((spell) => spell !== null));
     prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
@@ -645,6 +651,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.show(this.player, this.playerSheet, this.mover);
     this.breathe();
+    this.shedLight(delta);
     this.applyDaylight();
     this.drawEyes();
     this.runInk(delta);
@@ -693,6 +700,7 @@ export class WorldScene extends Phaser.Scene {
       light: this.lights.addLight(0, 0, radius, color, 0, radius * LANTERN_HEIGHT),
     };
     drawHandLantern(this.hand.art);
+    this.akari = new Akari(this, progressOf(this).lit);
     this.applyDaylight();
   }
 
@@ -931,9 +939,18 @@ export class WorldScene extends Phaser.Scene {
     const { art, light } = this.hand;
     const held = this.isStoryNight();
     art.setVisible(held);
-    light.intensity = held ? HAND_LANTERN.intensity : 0;
+    // One light for both (data/light.ts): the brighter of the two takes it.
+    const akari = LIGHT.intensity * (this.akari?.shown ?? 0);
+    const lantern = held ? HAND_LANTERN.intensity : 0;
+    const { radius, color } = akari > lantern ? LIGHT : HAND_LANTERN;
+    light.intensity = Math.max(akari, lantern);
+    light.radius = radius;
+    light.z = radius * LANTERN_HEIGHT;
+    light.setColor(color);
     // Put away, it takes no part in the sums.
-    light.setVisible(held);
+    light.setVisible(light.intensity > 0);
+    light.x = this.player.x;
+    light.y = this.player.y;
     if (!held) return;
     const { facing } = this.mover;
     // The frame drawn now, not the walk's clock: the hand swings with it.
@@ -945,8 +962,20 @@ export class WorldScene extends Phaser.Scene {
       .setPosition(x, y)
       .setScale(side, 1)
       .setDepth(this.player.depth + 0.5);
-    light.x = x;
-    light.y = y;
+    if (akari <= lantern) light.setPosition(x, y);
+  }
+
+  /** Akari follows the player, and the mist draws back before it. */
+  private shedLight(delta: number): void {
+    const { akari, mist } = this;
+    if (akari === null) return;
+    akari.update(delta, progressOf(this).lit, this.player);
+    if (mist !== null)
+      mist.clear = Phaser.Math.Linear(
+        mist.def.clear,
+        Math.max(mist.def.clear, LIGHT.clears),
+        akari.shown,
+      );
   }
 
   /** Opens at most one window this frame: dialogue, fight or menu (#123). */
@@ -955,10 +984,11 @@ export class WorldScene extends Phaser.Scene {
     const front = tileInFront(tile, facing);
     const confirm = this.actions.justPressed('confirm');
     if (this.actions.justPressed('reveal')) {
-      const spell = this.spellNow();
+      const spell = this.arawaNow();
       if (spell?.ready === 1) this.casting = true;
-      else if (spell !== null) this.scene.get<PromptScene>(PROMPT_SCENE).refuse();
+      else if (spell !== null) this.scene.get<PromptScene>(PROMPT_SCENE).refuse('reveal');
     }
+    if (this.actions.justPressed('light') && this.akariNow() !== null) this.switchLight();
     if (this.casting && !this.mover.moving) {
       this.casting = false;
       if (this.mayReveal()) {
@@ -1002,6 +1032,12 @@ export class WorldScene extends Phaser.Scene {
     // Someone in front would hide the one key the player has yet to learn.
     if (this.step !== null && REVEAL_HINTS.has(this.step) && this.mayReveal())
       return { items: [{ action: 'reveal', label: 'prompt.reveal' }], at: 'bottom' };
+    if (
+      this.step !== null &&
+      LIGHT_HINTS.has(this.step) &&
+      this.akariNow()?.label === 'prompt.light'
+    )
+      return { items: [{ action: 'light', label: 'prompt.lightHint' }], at: 'bottom' };
     const front = tileInFront(this.mover.tile, this.mover.facing);
     const npc = this.someoneAt(front);
     const wild = wildAt(this.wilds, front);
@@ -1037,18 +1073,32 @@ export class WorldScene extends Phaser.Scene {
     };
   }
 
-  /** The spell in the corner, once learned: how near it is to being ready, or that it found nothing (#335). */
-  private spellNow(): Spell | null {
+  /** Arawa in the corner, once learned: how near it is to being ready, or that it found nothing (#335). */
+  private arawaNow(): Spell | null {
     if (this.hold !== 'free' || !progressOf(this).knows('reveal')) return null;
-    if (this.ink === null) return { label: 'prompt.spell', ready: 1 };
+    const action = 'reveal';
+    if (this.ink === null) return { action, label: 'prompt.spell', ready: 1 };
     const { ms, found } = this.ink;
     const nothing = !found && ms >= REVEAL.runMs;
-    return { label: nothing ? 'prompt.nothing' : 'prompt.spell', ready: revealReady(ms) };
+    return { action, label: nothing ? 'prompt.nothing' : 'prompt.spell', ready: revealReady(ms) };
+  }
+
+  /** Akari in the corner, once learned: what its key would do. It only burns outdoors. */
+  private akariNow(): Spell | null {
+    const progress = progressOf(this);
+    if (this.hold !== 'free' || this.akari === null || !progress.knows('light')) return null;
+    return { action: 'light', label: progress.lit ? 'prompt.lightOut' : 'prompt.light', ready: 1 };
+  }
+
+  private switchLight(): void {
+    const progress = progressOf(this);
+    progress.lit = !progress.lit;
+    playSfx(this, progress.lit ? 'light' : 'lightOut');
   }
 
   /** Arawa is learned, and its last ink is dry. */
   private mayReveal(): boolean {
-    return this.spellNow()?.ready === 1;
+    return this.arawaNow()?.ready === 1;
   }
 
   /**
@@ -1195,6 +1245,12 @@ export class WorldScene extends Phaser.Scene {
       void this.examine(due);
       return;
     }
+    const lesson = lessonOf(zone, npc.name, progress.year, this.step);
+    // One given at this step of the year is what is going on.
+    if (lesson !== null && 'step' in LESSONS[lesson] && !this.isTaught(lesson)) {
+      void this.teach(lesson);
+      return;
+    }
     // On the story's nights and around them, what is going on comes before the usual business.
     const telling = tellingOf(zone, npc.name, progress);
     if (telling !== null) {
@@ -1211,7 +1267,6 @@ export class WorldScene extends Phaser.Scene {
     }
     // A teacher teaches once the player has a shiki: before the ceremony, they only talk.
     // Their lesson comes first; once taught, the examiner among them gives the year's exam.
-    const lesson = lessonOf(zone, npc.name, progress.year);
     const exam = examOf(zone, npc.name, progress.year);
     if (progress.shiki !== null) {
       if (exam !== null && (lesson === null || this.isTaught(lesson))) {

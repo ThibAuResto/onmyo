@@ -1403,6 +1403,19 @@
     },
     "y3Door": {
       "1": "The sealed door. The ofuda rise a little, then fall back. Rise, then fall back."
+    },
+    "y3Lantern": {
+      "1": "I saw you come back out of the mist. Twice. You walked straight, and you came back all the same.",
+      "2": "When I light the lanterns in the evening, people thank me for chasing the night away.",
+      "3": "A lantern does not chase the night away. It tells you where you are. That is already a lot.",
+      "4": "One stroke of the brush, in the air. Only one, and don't correct it. And the word: Akari."
+    },
+    "y3LanternAfter": {
+      "1": "It follows you. It doesn't light very far, and that is just as well: you only walk where you can see.",
+      "2": "Put it out too, now and then. You learn things in the dark. I have been sweeping here for thirty years, I know what I'm talking about."
+    },
+    "y3PriestAfter": {
+      "1": "A single stroke. If you correct it, it flickers."
     }
   },
   "ceremony": {
@@ -1649,7 +1662,8 @@
       "tame": "You can cast Tame: Nagomi.",
       "bind": "You can cast Bind: Fuin.",
       "heal": "You can cast Heal, in a fight: Itawari.",
-      "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks."
+      "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks.",
+      "light": "You can now cast Light, on the map: Akari goes on and off."
     }
   },
   "exam": {
@@ -1705,7 +1719,8 @@
     "Escape": "Esc",
     "Tab": "Tab",
     "KeyR": "R",
-    "ShiftLeft": "Shift"
+    "ShiftLeft": "Shift",
+    "KeyE": "E"
   },
   "types": {
     "title": "The two circles",
@@ -1726,7 +1741,10 @@
     "spell": "Reveal",
     "nothing": "Nothing",
     "dawn": "Wait for dawn",
-    "skip": "Skip"
+    "skip": "Skip",
+    "light": "Light",
+    "lightOut": "Put out",
+    "lightHint": "Akari: make light"
   },
   "story": {
     "place": {
@@ -1945,6 +1963,11 @@
     "y2RenInvites": {
       "1": "I'm right behind you.",
       "2": "It's cold..."
+    },
+    "y3Lantern": {
+      "1": "What if I lose sight of it?",
+      "2": "Will that be enough against the mist?",
+      "3": "Akari!"
     }
   }
 }

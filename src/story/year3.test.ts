@@ -77,6 +77,9 @@ describe('year 3 (#350)', () => {
     const progress = finished('soothed');
     progress.nextYear();
     for (const beat of YEAR_3_BEATS) progress.live(beat);
+    // The spell of the year is the priest's to give (#45).
+    expect(stepOf(progress)).toBe('y3Lesson');
+    progress.learn(['light']);
     expect(stepOf(progress)).toBe('y3Soon');
     expect(objectiveOf(progress)?.key).toBe('objective.y3Soon');
     expect(sceneIn('port', progress)).toBeNull();

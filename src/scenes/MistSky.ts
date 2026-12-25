@@ -63,7 +63,7 @@ const EVERYWHERE = -100000;
 export class MistSky {
   /** From 0, as the zone has it, to 1: nothing else shows. */
   whole = 0;
-  /** How far one sees round the player, in tiles. */
+  /** How far one sees round the player, in tiles: farther by the light of Akari. */
   clear: number;
   /** The light of the hour on it. */
   ambient = 0xffffff;

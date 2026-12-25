@@ -91,9 +91,9 @@ export const YEAR_3 = [
   { id: 'y3Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
   { id: 'y3Edge', done: (s) => s.has('y3Turned') },
   { id: 'y3Reveal', done: (s) => s.has('y3Called') },
+  { id: 'y3Lesson', done: (s) => s.taught },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y3Soon', done: () => false },
-  { id: 'y3Lesson', done: (s) => s.taught },
   { id: 'y3Gathering', done: (s) => s.has('y3SetOff') },
   { id: 'y3Woods', done: (s) => s.has('y3Crossed') },
   { id: 'y3Coast', done: (s) => s.has('y3Arrived') },
@@ -137,7 +137,7 @@ type Step = (typeof YEAR_3)[number]['id'];
 const MISTY = between('y3Quay', 'y3Return');
 /** Before the journey, everyone is at the school. */
 const TERM = between('y3Quay', 'y3Woods');
-const RAINY = between('y3Quay', 'y3Lesson').filter((step) => step !== 'y3Soon');
+const RAINY = between('y3Quay', 'y3Lesson');
 
 /** Where the mist stops, on the way to the woods: just past the ofuda. */
 const LINE_ROW = 25;
@@ -222,7 +222,8 @@ const LINES: readonly LineDef[] = [
     beat,
     dialogue,
   })),
-  { zone: 'outdoor', npc: 'rival', steps: ['y3Soon', 'y3Lesson'], dialogue: 'y3RenWaits' },
+  { zone: 'outdoor', npc: 'rival', steps: ['y3Lesson'], dialogue: 'y3RenWaits' },
+  { zone: 'shrine', npc: 'priest', steps: ['y3Soon', 'y3Gathering'], dialogue: 'y3PriestAfter' },
 ];
 
 /** What each says at their place all year, when the moment asks for nothing else. */
@@ -290,6 +291,7 @@ export const year3: YearDef = {
   evenings: { y3Quay: { hour: 9, music: 'theme' } },
   garden: {},
   revealHints: ['y3Reveal'],
+  lightHints: ['y3Soon', 'y3Gathering'],
   fieldsOpen: [],
   decor: DECOR,
   companions: COMPANIONS,

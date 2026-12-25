@@ -56,6 +56,31 @@ const LOOKS: Readonly<Record<SpotLook, readonly string[]>> = {
   ],
 };
 
+/** Akari's stroke, one character per pixel: a brush turned once in the air, open at the end. */
+const STROKE = [
+  '    oyyyo   ',
+  '  oywwwwyo  ',
+  ' oywyo oywo ',
+  ' ywo    oyy ',
+  'oyy      yo ',
+  'oyy      o  ',
+  ' ywo    o   ',
+  ' oywyooyyo  ',
+  '  oywwwyo   ',
+  '    ooo     ',
+];
+
+/** The stroke of light, centred on its own origin. */
+export function drawStroke(g: Phaser.GameObjects.Graphics): void {
+  STROKE.forEach((row, y) =>
+    [...row].forEach((char, x) => {
+      const color = char === 'w' ? 0xfffbe8 : COLORS[char];
+      if (color === undefined) return;
+      g.fillStyle(color, 1).fillRect(x - row.length / 2, y - STROKE.length / 2, 1, 1);
+    }),
+  );
+}
+
 /**
  * The hand lantern, one character per pixel: a paper chōchin hung from a short
  * stick. `*` is where the hand holds it; mirrored when it is held to the left.
