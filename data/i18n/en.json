@@ -1514,7 +1514,7 @@
       "tame": "You can cast Tame: Nagomi.",
       "bind": "You can cast Bind: Fuin.",
       "heal": "You can cast Heal, in a fight: Itawari.",
-      "reveal": "You can cast Reveal, on the map: Arawa."
+      "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks."
     }
   },
   "exam": {
@@ -1587,7 +1587,9 @@
     "look": "Look",
     "sleep": "Sleep",
     "listen": "Listen",
-    "reveal": "Cast Arawa",
+    "reveal": "Arawa: reveal tracks",
+    "spell": "Reveal",
+    "nothing": "Nothing",
     "dawn": "Wait for dawn"
   },
   "story": {

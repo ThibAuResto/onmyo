@@ -318,6 +318,12 @@ export const KEY_PROMPT = {
   /** The least room to the screen's edges. */
   margin: 4,
   fadeMs: 140,
+  /**
+   * The spell of the map, in the top right corner once learned (#335): its key
+   * is dim while the ink dries, a line of ink filling under it, and a press too
+   * early shakes the paper.
+   */
+  spell: { gauge: 2, dimmed: 0.4, ink: 0x3b2418, shakeMs: 280, shakePx: 3 },
 } as const;
 
 /** What the story asks for next (#220): a small paper in the top left corner of the map. */

@@ -64,7 +64,7 @@ import { DEPARTURE } from '../../data/departure';
 import { MARCH } from '../../data/march';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { REVEAL, type Foot } from '../../data/traces';
-import { printShown, printsOf, revealOver, type Print } from '../core/world/traces';
+import { printShown, printsOf, reachedByInk, revealReady, type Print } from '../core/world/traces';
 import { musicFor } from '../core/audio/musicFor';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
@@ -136,7 +136,7 @@ import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { lanternHand, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
-import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
+import { PROMPT_SCENE, type Prompt, type Spell, type PromptScene } from './PromptScene';
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
@@ -311,7 +311,11 @@ export class WorldScene extends Phaser.Scene {
     ms: number;
     from: Point;
     prints: Shown[];
+    /** Whether it reaches any of them. */
+    found: boolean;
   } | null = null;
+  /** The spell was asked for in the middle of a step: cast as it ends. */
+  private casting = false;
   /** The moon lying in each flooded field, at night. */
   private moons: { pool: MoonPool; image: Phaser.GameObjects.Image }[] = [];
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
@@ -376,6 +380,7 @@ export class WorldScene extends Phaser.Scene {
     this.gates = [];
     this.wolf = null;
     this.ink = null;
+    this.casting = false;
     this.spell = null;
     this.soothed = progressOf(this).knows('heal');
     this.hideouts = [];
@@ -650,7 +655,7 @@ export class WorldScene extends Phaser.Scene {
     this.pace = this.hold === 'free' && this.actions.isDown('run') ? 'run' : 'walk';
     const tiles = frameTiles(delta, SPEED[this.pace]);
     // Player first: its new step feeds the shiki's trail this same frame.
-    this.mover.update(tiles, this.hold === 'free' ? this.heldDirection() : null);
+    this.mover.update(tiles, this.hold === 'free' && !this.casting ? this.heldDirection() : null);
     this.follower.update(tiles);
     this.companion?.follower.update(tiles);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
@@ -671,6 +676,7 @@ export class WorldScene extends Phaser.Scene {
     }
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
+    prompts.spell(this.spellNow());
     prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     if (this.companion !== null) {
@@ -957,9 +963,17 @@ export class WorldScene extends Phaser.Scene {
     const { tile, facing } = this.mover;
     const front = tileInFront(tile, facing);
     const confirm = this.actions.justPressed('confirm');
-    if (this.actions.justPressed('reveal') && this.mayReveal() && !this.mover.moving) {
-      void this.reveal();
-      return;
+    if (this.actions.justPressed('reveal')) {
+      const spell = this.spellNow();
+      if (spell?.ready === 1) this.casting = true;
+      else if (spell !== null) this.scene.get<PromptScene>(PROMPT_SCENE).refuse();
+    }
+    if (this.casting && !this.mover.moving) {
+      this.casting = false;
+      if (this.mayReveal()) {
+        void this.reveal();
+        return;
+      }
     }
     const opening = chooseOpening({
       hold: this.hold,
@@ -1020,9 +1034,18 @@ export class WorldScene extends Phaser.Scene {
     };
   }
 
+  /** The spell in the corner, once learned: how near it is to being ready, or that it found nothing (#335). */
+  private spellNow(): Spell | null {
+    if (this.hold !== 'free' || !progressOf(this).knows('reveal')) return null;
+    if (this.ink === null) return { label: 'prompt.spell', ready: 1 };
+    const { ms, found } = this.ink;
+    const nothing = !found && ms >= REVEAL.runMs;
+    return { label: nothing ? 'prompt.nothing' : 'prompt.spell', ready: revealReady(ms) };
+  }
+
   /** Arawa is learned, and its last ink is dry. */
   private mayReveal(): boolean {
-    return this.hold === 'free' && this.ink === null && progressOf(this).knows('reveal');
+    return this.spellNow()?.ready === 1;
   }
 
   /**
@@ -1042,7 +1065,8 @@ export class WorldScene extends Phaser.Scene {
       })),
     );
     const art = this.add.graphics().setDepth(0.5);
-    this.ink = { art, ms: 0, from, prints };
+    const found = prints.some((p) => reachedByInk(p.distance));
+    this.ink = { art, ms: 0, from, prints, found };
     const near = new Set(
       prints.filter((p) => p.distance < REVEAL.reach * TILE * 0.7).map((p) => p.name),
     );
@@ -1063,7 +1087,7 @@ export class WorldScene extends Phaser.Scene {
     if (!held) this.ink.ms += delta;
     const { ms } = this.ink;
     art.clear();
-    if (revealOver(ms)) {
+    if (revealReady(ms) === 1) {
       art.destroy();
       this.ink = null;
       return;

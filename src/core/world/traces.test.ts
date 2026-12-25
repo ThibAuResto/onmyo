@@ -3,7 +3,7 @@ import { FEET, REVEAL, TRACES } from '../../../data/traces';
 import { PLANS } from '../../../data/maps/plans';
 import { SCENES } from '../../../data/story';
 import { TILE } from '../scale';
-import { inkReach, printShown, printsOf, revealOver, turned } from './traces';
+import { inkReach, printShown, printsOf, reachedByInk, revealReady, turned } from './traces';
 
 describe('the prints Arawa shows (#296)', () => {
   it('follow the way, one foot after the other, toes ahead', () => {
@@ -40,8 +40,9 @@ describe('the prints Arawa shows (#296)', () => {
     expect(printShown(REVEAL.runMs + REVEAL.holdMs, far)).toBeGreaterThan(0.5);
     const end = REVEAL.runMs + REVEAL.holdMs + REVEAL.fadeMs;
     expect(printShown(end, far)).toBe(0);
-    expect(revealOver(end - 1)).toBe(false);
-    expect(revealOver(end)).toBe(true);
+    expect(revealReady(end / 2)).toBe(0.5);
+    expect(revealReady(end - 1)).toBeLessThan(1);
+    expect(revealReady(end)).toBe(1);
     expect(inkReach(REVEAL.runMs)).toBe(REVEAL.reach * TILE);
   });
 
@@ -55,6 +56,12 @@ describe('the prints Arawa shows (#296)', () => {
     expect(turned(2, 0, size, 1)).toMatchObject({ x: 2 });
     expect(turned(2, 0, size, 2)).toMatchObject({ y: 2 });
     expect(turned(2, 0, size, 3)).toMatchObject({ x: -2 });
+  });
+
+  it('are found as far as the ink runs, and no farther (#335)', () => {
+    const reach = REVEAL.reach * TILE;
+    expect(reachedByInk(reach)).toBe(true);
+    expect(reachedByInk(reach + 1)).toBe(false);
   });
 
   it('lie on their map, and those of the garden all go west', () => {

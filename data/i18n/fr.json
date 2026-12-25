@@ -1514,7 +1514,7 @@
       "tame": "Tu sais lancer Apprivoiser : Nagomi.",
       "bind": "Tu sais lancer Lier : Fuin.",
       "heal": "Tu sais lancer Soin, en combat : Itawari.",
-      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa."
+      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées."
     }
   },
   "exam": {
@@ -1587,7 +1587,9 @@
     "look": "Regarder",
     "sleep": "Dormir",
     "listen": "Écouter",
-    "reveal": "Lancer Arawa",
+    "reveal": "Arawa : révéler les traces",
+    "spell": "Révéler",
+    "nothing": "Rien ici",
     "dawn": "Attendre l'aube"
   },
   "story": {
