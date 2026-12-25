@@ -277,7 +277,7 @@ const SLEEPERS: DecorDef['props'] = [
 ];
 
 /** The mist on the woods, across their way: it is still there the next year. */
-export const WOODS_MIST: DecorDef['props'] = [
+const WOODS_MIST: DecorDef['props'] = [
   ['mistBank', 12, 29],
   ['mistBank', 20, 27],
   ['mistBank', 17, 28],
@@ -1215,6 +1215,7 @@ export const year2: YearDef = {
   sought: SOUGHT,
   nights: NIGHTS,
   rains: [],
+  mists: [],
   evenings: EVENINGS,
   garden: GARDEN_MOODS,
   revealHints: REVEAL_HINTS,

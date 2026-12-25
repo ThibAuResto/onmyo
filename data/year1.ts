@@ -216,6 +216,7 @@ export const year1: YearDef = {
   },
   nights: NIGHTS,
   rains: [],
+  mists: [],
   evenings: {
     party: {
       hour: PARTY.hours.party,

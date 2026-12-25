@@ -152,7 +152,25 @@ const SIX = [
   ['paw', [12.4, 8.4], [12.4, 7.9]],
 ] as const;
 
+/** Before the mist (docs/year-3.md, step 2): every one of them turned round, and none got through. */
+const LOST = [
+  ['small', [21, 25.8], [21, 23.4], [18.4, 23.4]],
+  ['small', [22.4, 25.9], [24.4, 24], [24.4, 22.4]],
+  ['paw', [20, 26], [22.6, 24.6], [20.4, 22.6]],
+  ['paw', [23.4, 26], [21.4, 24.9], [23.6, 23.2]],
+  ['small', [18.6, 25.4], [20.6, 25.6], [19.6, 24.2]],
+  ['small', [25.4, 25], [22.8, 25.4], [22.2, 22.6]],
+  ['paw', [21.8, 26.4], [21.8, 22.4]],
+] as const;
+
 export const TRACES: readonly TraceDef[] = [
+  ...LOST.map(([foot, ...path]): TraceDef => ({
+    zone: 'outdoor',
+    name: 'mist',
+    steps: ['y3Edge', 'y3Reveal'],
+    foot,
+    path,
+  })),
   // The one hidden for the exam: along the road from Kiku, then behind the rock of the pond.
   {
     zone: 'outdoor',

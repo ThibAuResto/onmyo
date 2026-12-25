@@ -4,14 +4,29 @@
  * wherever the rest is still to be made.
  */
 import type { StepDef } from '../src/core/story/steps';
-import type { Sought, StepId, StoryState, TimeSkip, YearDef } from './story';
-import { WOODS_MIST } from './year2';
+import type { MistDef } from './mist';
+import type {
+  CastDef,
+  CompanionDef,
+  DecorDef,
+  HeldWayDef,
+  LineDef,
+  SceneDef,
+  Sought,
+  SpotDef,
+  StepId,
+  StoryState,
+  TimeSkip,
+  YearDef,
+} from './story';
 
 /** Moments no other part of the save tells. A save keeps these names: never rename one. */
 export const YEAR_3_BEATS = [
   /** Off the boat in the mist: Ren waits for the mail, not for the player. */
+  'y3Landed',
   'y3MetRen',
   /** The school, and the line of ofuda the mist does not cross. */
+  'y3Back',
   'y3SeenSensei',
   'y3SeenMio',
   'y3SeenSora',
@@ -72,12 +87,12 @@ const FAREWELLS = ['y3TokiAgain', 'y3RenAgain'] as const;
 const AGAIN = ['y3KikuAgain', 'y3HoshiAsked'] as const;
 
 export const YEAR_3 = [
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Quay', done: (s) => s.has('y3MetRen') },
   { id: 'y3Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
   { id: 'y3Edge', done: (s) => s.has('y3Turned') },
   { id: 'y3Reveal', done: (s) => s.has('y3Called') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   { id: 'y3Lesson', done: (s) => s.taught },
   { id: 'y3Gathering', done: (s) => s.has('y3SetOff') },
   { id: 'y3Woods', done: (s) => s.has('y3Crossed') },
@@ -112,6 +127,156 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y3Return: { beats: AGAIN },
 };
 
+const ALL: readonly StepId[] = YEAR_3.map(({ id }) => id);
+/** The steps from this one until that one, the last left out. */
+const between = (from: Step, until: Step): readonly StepId[] =>
+  ALL.slice(ALL.indexOf(from), ALL.indexOf(until));
+type Step = (typeof YEAR_3)[number]['id'];
+
+/** The mist lies on the woods, until the climax lifts it; Sensei Hoshi keeps his line before it. */
+const MISTY = between('y3Quay', 'y3Return');
+/** Before the journey, everyone is at the school. */
+const TERM = between('y3Quay', 'y3Woods');
+const RAINY = between('y3Quay', 'y3Lesson').filter((step) => step !== 'y3Soon');
+
+/** Where the mist stops, on the way to the woods: just past the ofuda. */
+const LINE_ROW = 25;
+
+const MISTS: readonly MistDef[] = [
+  { zone: 'port', steps: ['y3Quay'], density: 0.92, clear: 3.6 },
+  { zone: 'outdoor', steps: MISTY, density: 1, clear: 0.9, below: LINE_ROW },
+];
+
+const DECOR: readonly DecorDef[] = [
+  { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+  {
+    zone: 'outdoor',
+    steps: MISTY,
+    props: [7, 9, 18, 20, 23, 25].map((x) => ['ofudaStake', x, 24] as const),
+  },
+];
+
+const CAST: readonly CastDef[] = [
+  {
+    zone: 'port',
+    npc: 'rival',
+    point: 'quay-rival',
+    steps: ['y3Quay'],
+    sheet: 'ren',
+    facing: 'down',
+    dialogue: 'y3RenQuay',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    point: 'line-sensei',
+    steps: MISTY,
+    sheet: 'sensei',
+    facing: 'down',
+    dialogue: 'y3Sensei',
+  },
+  // In second year: hers in her sleeve, or three steps behind her.
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    point: 'party-nao',
+    steps: ALL,
+    sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+    facing: 'right',
+    dialogue: 'y3Mio',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'mioHayute',
+    sheet: 'hayute',
+    after: 'y2MioBind',
+    point: 'feast-hayute',
+    steps: ALL,
+    facing: 'down',
+    dialogue: 'y3MioHayute',
+  },
+];
+
+const COMPANIONS: readonly CompanionDef[] = [
+  { npc: 'rival', sheet: 'ren', steps: ['y3Edge'], dialogue: 'y3RenTries' },
+  { npc: 'rival', sheet: 'ren', steps: ['y3Reveal'], dialogue: 'y3RenShiki' },
+];
+
+/** Whoever walks into the mist without a light comes out where they went in. */
+const HELD_WAYS: readonly HeldWayDef[] = [
+  { zone: 'outdoor', to: 'woods', steps: TERM, until: 'y3SetOff', dialogue: 'y3Mist' },
+];
+
+const LINES: readonly LineDef[] = [
+  ...(
+    [
+      ['outdoor', 'sensei', 'y3SeenSensei', 'y3SenseiLine'],
+      ['outdoor', 'mio', 'y3SeenMio', 'y3MioBack'],
+      ['hall', 'sora', 'y3SeenSora', 'y3SoraBack'],
+    ] as const
+  ).map(([zone, npc, beat, dialogue]): LineDef => ({
+    zone,
+    npc,
+    steps: ['y3Reunion'],
+    until: beat,
+    beat,
+    dialogue,
+  })),
+  { zone: 'outdoor', npc: 'rival', steps: ['y3Soon', 'y3Lesson'], dialogue: 'y3RenWaits' },
+];
+
+/** What each says at their place all year, when the moment asks for nothing else. */
+const USUAL: readonly LineDef[] = (
+  [
+    ['outdoor', 'rival', 'y3Ren'],
+    ['outdoor', 'keeper', 'y3Tomo'],
+    ['house', 'nao', 'y3Nao'],
+    ['house', 'caretaker', 'y3Caretaker'],
+    ['hall', 'ume', 'y3Ume'],
+    ['hall', 'sora', 'y3Sora'],
+    ['classroom', 'kiku', 'y3Kiku'],
+    ['classroom', 'yuki', 'y3Yuki'],
+    ['shrine', 'priest', 'y3Priest'],
+  ] as const
+).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
+
+const SCENES: readonly SceneDef[] = [
+  { zone: 'port', steps: ['y3Quay'], beat: 'y3Landed', dialogue: 'y3Landed' },
+  {
+    zone: 'port',
+    steps: ['y3Quay'],
+    beat: 'y3MetRen',
+    dialogue: 'y3RenQuay',
+    area: 'quay',
+    leaves: { npc: 'rival', by: ['way-out'], speed: 4 },
+    then: 'y3RenLeaves',
+  },
+  { zone: 'outdoor', steps: ['y3Reunion'], beat: 'y3Back', dialogue: 'y3Back' },
+  {
+    zone: 'outdoor',
+    steps: ['y3Edge'],
+    beat: 'y3Turned',
+    dialogue: 'y3StepIn',
+    area: 'mist-in',
+    act: 'mistTurns',
+    then: 'y3RenShiki',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y3Reveal'],
+    beat: 'y3Called',
+    dialogue: 'y3TracksAll',
+    revealed: 'mist',
+    then: 'y3RenCalled',
+  },
+];
+
+const SPOTS: readonly SpotDef[] = [
+  { zone: 'outdoor', area: 'line', steps: MISTY, dialogue: 'y3Line' },
+  { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y3Door' },
+  { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
+];
+
 export const YEAR_3_SKIPS = {} as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {
@@ -119,19 +284,21 @@ export const year3: YearDef = {
   steps: YEAR_3,
   sought: SOUGHT,
   nights: [],
-  rains: ['y3Soon', 'y3Quay', 'y3Reunion', 'y3Edge', 'y3Reveal'],
-  evenings: {},
+  rains: RAINY,
+  mists: MISTS,
+  // The mist is white, whatever the hour a game is taken up at.
+  evenings: { y3Quay: { hour: 9, music: 'theme' } },
   garden: {},
-  revealHints: [],
+  revealHints: ['y3Reveal'],
   fieldsOpen: [],
-  decor: [{ zone: 'outdoor', steps: ['y3Soon'], props: WOODS_MIST }],
-  companions: [],
-  heldWays: [],
-  cast: [],
+  decor: DECOR,
+  companions: COMPANIONS,
+  heldWays: HELD_WAYS,
+  cast: CAST,
   absent: [],
-  lines: [],
-  usual: [],
-  scenes: [],
-  spots: [{ zone: 'outdoor', area: 'woods-way', steps: ['y3Soon'], dialogue: 'y3Mist' }],
+  lines: LINES,
+  usual: USUAL,
+  scenes: SCENES,
+  spots: SPOTS,
   duels: [],
 };

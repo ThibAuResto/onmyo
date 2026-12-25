@@ -4,6 +4,7 @@ import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
 import { SPECIES } from '../../data/combat/creatures';
+import type { MistDef } from '../../data/mist';
 import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
@@ -15,6 +16,7 @@ import {
   LINES,
   SCENES,
   HELD_WAYS,
+  MISTS,
   SOUGHT,
   SPOTS,
   STORY_DUELS,
@@ -155,6 +157,14 @@ export function barriersIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[nu
   const step = stepOf(progress);
   return DECOR.filter((d) => d.barrier && d.zone === zone && holds(d, step)).flatMap(
     (d) => d.props,
+  );
+}
+
+/** The mist that lies on the zone during the step, or null. */
+export function mistIn(zone: ZoneKey, progress: Progress): MistDef | null {
+  return during(
+    MISTS.filter((mist) => mist.zone === zone),
+    stepOf(progress),
   );
 }
 

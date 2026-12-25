@@ -1285,7 +1285,7 @@
       "1": "Je balaie les marches. Elle retombe. Je balaie. C'est une bonne journée."
     },
     "y3Mist": {
-      "1": "La brume est toujours là, depuis l'hiver. Ton shiki n'avance pas."
+      "1": "Du blanc, et rien derrière. Tu avances, et tu te retrouves dos à la brume, comme si elle t'avait retourné."
     },
     "y2RenDown": {
       "1": "Il m'a regardé. Ne le raconte à personne. Enfin, pas tout de suite."
@@ -1296,6 +1296,113 @@
     },
     "y2MioHayuteBound": {
       "1": "Il attend, à trois pas. Il ne renifle plus le vent."
+    },
+    "y3Landed": {
+      "1": "La cloche du port sonne, mais on ne voit pas le quai. La brume a tout pris, même le bruit des vagues.",
+      "2": "Il pleut, une pluie d'été, fine et tiède. Quelqu'un attend, au bout du ponton."
+    },
+    "y3RenQuay": {
+      "1": "… Ah. C'est toi.",
+      "2": "Je n'attendais pas le bateau. J'attendais le courrier. Il n'y en a pas.",
+      "3": "Mon village est de l'autre côté de la forêt. Ma grand-mère n'a pas écrit depuis l'hiver.",
+      "4": "Elle écrit tous les mois. Même pour ne rien dire. Surtout pour ne rien dire."
+    },
+    "y3RenLeaves": {
+      "1": "Il remonte le quai sans se retourner. Trois pas, et la brume l'a repris."
+    },
+    "y3Back": {
+      "1": "Les hortensias ont bleui sous la pluie. L'école est là, entière, et tout le monde parle un peu trop fort.",
+      "2": "Au sud, il n'y a plus de forêt. Il y a du blanc."
+    },
+    "y3SenseiLine": {
+      "1": "{{player}} ! Regarde bien : ici, l'herbe. Là, plus rien. Et entre les deux, neuf bouts de papier.",
+      "2": "Elle avançait d'un pas chaque nuit. J'ai planté cette ligne au printemps, et elle s'est arrêtée net.",
+      "3": "Derrière, l'école ne risque rien. Tu peux dormir tranquille."
+    },
+    "y3Sensei": {
+      "1": "Je tiens ma ligne. Un ofuda mouillé, ça se remplace. Une école, moins facilement."
+    },
+    "y3MioBack": {
+      "1": "Tu es là ! Je suis en deuxième année. C'est moi qui guide les nouveaux, maintenant.",
+      "2": "La grande salle, c'est par là. Non. Par là. Je les ai envoyés aux cuisines, tout à l'heure. Ils étaient contents.",
+      "3": "Et Ren ? Il est passé sans me voir. Il avait la tête de l'an dernier."
+    },
+    "y3Mio": {
+      "1": "Une fois sur deux, je me trompe. Mais une fois sur deux, non !"
+    },
+    "y3MioHayute": {
+      "1": "Il attend à trois pas, tourné vers la brume."
+    },
+    "y3SoraBack": {
+      "1": "Tu l'entends ? Non, bien sûr. Il faut coller l'oreille.",
+      "2": "Depuis la brume, la porte ne souffle plus. Elle respire.",
+      "3": "J'ai voulu le dire au conseil. On m'a demandé si j'avais fini mon rouleau."
+    },
+    "y3Sora": {
+      "1": "Une respiration lente. Comme quelqu'un qui dort, et qui dort mal."
+    },
+    "y3Ren": {
+      "1": "De l'autre côté, il y a la côte, et un feu. Quand le ciel est clair, on le voit du toit du dortoir.",
+      "2": "Le ciel n'a pas été clair depuis l'hiver."
+    },
+    "y3RenTries": {
+      "1": "J'ai essayé quatre fois, tout seul. Je veux essayer avec quelqu'un.",
+      "2": "Tout droit, au sud, après les ofuda. On ne se lâche pas."
+    },
+    "y3StepIn": {
+      "1": "Vous passez entre deux ofuda. Un pas. Trois pas. Au dixième, tu ne vois plus tes mains."
+    },
+    "y3StepOut": {
+      "1": "… L'herbe. Les ofuda. C'est par là qu'on est entrés.",
+      "2": "Et je n'ai pas tourné. J'ai compté mes pas, et je n'ai pas tourné."
+    },
+    "y3ShikiTurns": {
+      "1": "Ton shiki n'a pas avancé. Il tourne la tête à gauche. À droite. Derrière."
+    },
+    "y3RenShiki": {
+      "1": "Il ne nous a pas suivis. Ce n'est pas la brume qu'il regarde. Il cherche quelque chose.",
+      "2": "Révèle-moi le sol, ici."
+    },
+    "y3TracksAll": {
+      "1": "L'encre court jusqu'à la brume, et des empreintes montent de partout. Des dizaines. Elles partent dans tous les sens, et aucune ne va au bout."
+    },
+    "y3RenCalled": {
+      "1": "Il n'a pas peur. On dirait qu'on l'appelle de partout.",
+      "2": "Et si je ne peux pas suivre un shiki, là-dedans, je suivrai quoi ?"
+    },
+    "y3RenWaits": {
+      "1": "Le prêtre dit qu'il a peut-être une idée. Le prêtre ! Je l'ai toujours vu balayer."
+    },
+    "y3Line": {
+      "1": "Neuf ofuda sur neuf piquets. La brume vient jusqu'à eux et s'arrête, comme au bord d'une vitre."
+    },
+    "y3Nao": {
+      "1": "{{player}} ! Tout mon linge est humide depuis mars. Tout. Même celui que je n'ai pas lavé.",
+      "2": "Et ne me demande pas d'aller voir la brume. Je la vois très bien d'ici."
+    },
+    "y3Yuki": {
+      "1": "J'ai cherché tout l'hiver. Dans les rouleaux, cette brume n'existe pas. Jamais vue, jamais nommée.",
+      "2": "Alors je dessine. Au moins, ce sera écrit quelque part."
+    },
+    "y3Kiku": {
+      "1": "Une chose qu'on ne comprend pas, on l'écoute d'abord. On la classe ensuite.",
+      "2": "J'écoute. Pour l'instant, elle n'a rien dit."
+    },
+    "y3Tomo": {
+      "1": "Elles dorment, cette année. Un peu trop, même. Et toutes le nez au sud.",
+      "2": "Qui prends-tu, et qui reste ?"
+    },
+    "y3Ume": {
+      "1": "Des nouilles froides ! C'est la saison. Enfin, sous la pluie, je les fais tièdes."
+    },
+    "y3Caretaker": {
+      "1": "Les sandales mouillées, dehors. Les parapluies mouillés, dehors. Les élèves mouillés… bon, entrez."
+    },
+    "y3Priest": {
+      "1": "Vingt et un nouveaux cette année. Je les ai comptés aux lanternes : on ne voyait pas les visages."
+    },
+    "y3Door": {
+      "1": "La porte scellée. Les ofuda se soulèvent un peu, puis retombent. Se soulèvent, puis retombent."
     }
   },
   "ceremony": {

@@ -59,6 +59,10 @@ export interface ActStage {
   breathes(sprite: Phaser.GameObjects.Sprite, on: boolean): void;
   /** Turns the player, and whoever walks with them. */
   turn(player: Direction, companion?: Direction): void;
+  /** Turns the shiki, without the player. */
+  turnShiki(facing: Direction): void;
+  /** The zone's mist closes on everything, `whole` from 0 to 1, or opens again. */
+  mist(whole: number, ms: number): Promise<void>;
   /** The lanterns' brightness, on top of the hour's. */
   dimLanterns(level: number): void;
   /** Whoever walks with the player leaves their side, until they are given back. */

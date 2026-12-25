@@ -294,7 +294,6 @@ export const YEAR_2_DIALOGUES = {
   y2MioSnow: { speaker: 'npc.mio.name', lines: lines('y2MioSnow', 1) },
   y2NaoSnow: { speaker: 'npc.nao.name', lines: lines('y2NaoSnow', 1) },
   y2PriestSnow: { speaker: 'npc.priest.name', lines: lines('y2PriestSnow', 1) },
-  y3Mist: { speaker: 'story.place.gate', lines: lines('y3Mist', 1) },
   y2BedFirst: { speaker: 'story.place.bed', lines: lines('y2BedFirst', 1) },
   y2Door: { speaker: 'story.place.door', lines: lines('y2Door', 2) },
 } as const satisfies Record<string, DialogueDef>;

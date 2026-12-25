@@ -1,5 +1,6 @@
 import { lines, type DialogueDef } from './dialogueLines';
 import { YEAR_2_DIALOGUES } from './dialogues-year2';
+import { YEAR_3_DIALOGUES } from './dialogues-year3';
 
 export type { DialogueDef };
 
@@ -205,6 +206,7 @@ export const DIALOGUES = {
     choices: ['duel.accept', 'duel.decline'],
   },
   ...YEAR_2_DIALOGUES,
+  ...YEAR_3_DIALOGUES,
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

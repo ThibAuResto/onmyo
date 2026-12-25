@@ -89,7 +89,8 @@ export const EXAMS = {
     skip: 'y2Exam',
     interlude: { before: ['exam.interlude.year2.end'], after: ['exam.interlude.year2.passing'] },
     arrival: { zone: 'port', spawn: 'pier' },
-    arrivalHour: 17,
+    // A grey morning, in the mist (docs/year-3.md).
+    arrivalHour: 9,
   },
 } as const satisfies Record<string, ExamDef>;
 

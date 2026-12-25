@@ -5,7 +5,7 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { endingNow, objectiveOf, sceneIn, stepOf } from './storyNow';
+import { companionOf, endingNow, heldBack, mistIn, objectiveOf, sceneIn, stepOf } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -47,6 +47,30 @@ describe('year 3 (#350)', () => {
     for (const beat of [...YEAR_1_BEATS, ...YEAR_2_BEATS]) expect(progress.has(beat)).toBe(true);
     // And kept so by a save of the third year.
     expect(reload(progress)).toEqual(progress);
+  });
+
+  it('comes back in the mist, and out of it where one went in (#352)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    expect(stepOf(progress)).toBe('y3Quay');
+    expect(mistIn('port', progress)).not.toBeNull();
+    progress.live('y3MetRen');
+    expect(stepOf(progress)).toBe('y3Reunion');
+    expect(mistIn('port', progress)).toBeNull();
+    // Sensei Hoshi's line: the school is out of it, the way to the woods is not.
+    expect(mistIn('outdoor', progress)?.below).toBeGreaterThan(24);
+    expect(heldBack('outdoor', 'woods', progress)).toBe('y3Mist');
+    for (const beat of ['y3SeenSensei', 'y3SeenMio', 'y3SeenSora'] as const) progress.live(beat);
+    expect(stepOf(progress)).toBe('y3Edge');
+    expect(companionOf(progress)?.npc).toBe('rival');
+    expect(sceneIn('outdoor', progress, 'step')?.act).toBe('mistTurns');
+    progress.live('y3Back');
+    progress.live('y3Turned');
+    expect(stepOf(progress)).toBe('y3Reveal');
+    expect(sceneIn('outdoor', progress, 'reveal')?.revealed).toBe('mist');
+    progress.live('y3Called');
+    expect(companionOf(progress)).toBeNull();
+    expect(heldBack('outdoor', 'woods', progress)).toBe('y3Mist');
   });
 
   it('stops where the rest is still to be made, and says so', () => {
