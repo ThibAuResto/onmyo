@@ -94,3 +94,16 @@ describe('Shinro, with nobody beside the player (#359)', () => {
     }
   });
 });
+
+describe('Yurazu, under the ice (#395)', () => {
+  it.each(HOUSE_IDS)('is calmed or nailed down by %s', (house) => {
+    for (const method of ['tame', 'bind'] as const) {
+      const full = night('year4', house, method, 0.5, ['taruhi', 'okuro', 'hamatsu']);
+      expect(full.over, method).toBeGreaterThan(0.9);
+      expect(full.down, method).toBeGreaterThan(0.5);
+      // One creature of the mountain, and whoever was there since year 1.
+      const weak = night('year4', house, method, 0.6, ['hayute', 'iwabe', 'yudaki']);
+      expect(weak.over, method).toBeGreaterThan(0.5);
+    }
+  });
+});

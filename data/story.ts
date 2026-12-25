@@ -4,6 +4,7 @@ import type { SheetKey } from './characters';
 import type { DuelId } from './duels';
 import type { ExamId } from './exams';
 import type { DialogueId } from './dialogues';
+import type { ClimaxId } from './climax';
 import type { TrackId } from './music/tracks';
 import type { ActId } from './acts';
 import type { Plan } from '../src/core/world/scenery';
@@ -138,6 +139,8 @@ export interface DecorDef {
   readonly without?: PropKey;
   /** Only if the last climax ended so. */
   readonly ending?: StoryEnding;
+  /** That climax, whichever came after it. */
+  readonly of?: ClimaxId;
   /** It shuts a way: gone at once when the story opens it, not on the next visit. */
   readonly barrier?: true;
 }

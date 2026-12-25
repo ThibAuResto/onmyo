@@ -2385,6 +2385,67 @@
     "y4WolfBristles": {
       "1": "Okuro is on his feet, his fur up. The ground shook, and the seal of the second year came open by itself.",
       "2": "He knows very well who you are."
+    },
+    "y4RenShore": {
+      "1": "Walk softly. I've counted the cracks, there are three more since this morning.",
+      "2": "Toki used to say a stone held something down, at the bottom. Look at it: split in two. Like ours.",
+      "3": "We wait for night. He moves more at night."
+    },
+    "y4RenHolds": {
+      "1": "I'm holding the shore. As long as I'm here, the ice won't give way under you.",
+      "2": "So don't take your time. My arms are shaking, and it isn't the ground."
+    },
+    "y4IceQuiet": {
+      "1": "Under your feet the ice is black. The stars are in it."
+    },
+    "y4IceBack": {
+      "1": "A back goes by. It goes on going by."
+    },
+    "y4ShikiStops": {
+      "1": "Your shiki has stopped. It isn't asleep, and yet it's dreaming. You dream with it."
+    },
+    "y4PromiseHand": {
+      "1": "She holds out her hand. She has the whole winter before her, and friends."
+    },
+    "y4PromiseTaken": {
+      "1": "They take it. All but one, who steps back.",
+      "2": "And they don't let go."
+    },
+    "y4PromiseShut": {
+      "1": "The light folds, the way a sheet is folded. The door shuts. The stone rolls."
+    },
+    "y4PromiseTomorrow": {
+      "1": "She didn't cry out. She asked if they would come back tomorrow."
+    },
+    "y4YurazuMeet": {
+      "1": "Yurazu, the catfish of the lake. You only see his head: the rest is still below.",
+      "2": "A shard of the stone is stuck in his back. Each time he turns over to be rid of it, the island shakes.",
+      "3": "Calm him, or nail him down. You've just seen what being nailed down is. Do you step forward?"
+    },
+    "y4YurazuDeclined": {
+      "1": "He waits, his mouth open on the black water. Behind you, Ren's circle still holds."
+    },
+    "y4YurazuLost": {
+      "1": "Your team backs away over the ice, out of breath. He doesn't come after you: he hurts too much for that.",
+      "2": "You can go back whenever you like. Ren is holding on."
+    },
+    "y4YurazuSoothed": {
+      "1": "He lays his head on the ice. You take the shard in both hands, and pull."
+    },
+    "y4YurazuRepelled": {
+      "1": "The ofuda touches the shard, and the shard finds its stone again. It goes down, all of a piece."
+    },
+    "y4LakeSoothed": {
+      "1": "Under the ice he curls up, tail against mouth. The ground makes one last sound, a small one.",
+      "2": "He sleeps. He'll still turn over, now and then, like anyone."
+    },
+    "y4LakeRepelled": {
+      "1": "The crack in the stone has closed. Nothing moves any more. Nobody had heard this silence since autumn.",
+      "2": "Further down, the springs steam less. Someone will have to watch the stone. Always."
+    },
+    "y4RenLowers": {
+      "1": "Is it over? Tell me it's over. I can't feel my arms.",
+      "2": "Nobody fell in. Nobody, you hear? Let's go home."
     }
   },
   "ceremony": {
@@ -2479,7 +2540,9 @@
     "saidAgain": "Said again",
     "lateShout": "Late shout",
     "scaldingPebble": "Scalding pebble",
-    "slowTurn": "Heavy turn"
+    "slowTurn": "Heavy turn",
+    "risingBack": "Rising back",
+    "deepSilt": "Silt from below"
   },
   "spell": {
     "tame": "Tame",
@@ -2681,7 +2744,8 @@
       "climax": {
         "year1": "deal with what still prowls the shrine at night.",
         "year2": "settle what is going on at the old hearth, up there.",
-        "year3": "deal with what comes up on the strand, at low tide."
+        "year3": "deal with what comes up on the strand, at low tide.",
+        "year4": "settle what turns over under the lake of the pass."
       }
     },
     "party": "End-of-year party",
@@ -2774,7 +2838,8 @@
       "tokiHouse": "Toki's house",
       "strand": "The Strand",
       "dream": "A dream",
-      "pass": "The pass"
+      "pass": "The pass",
+      "lake": "The frozen lake"
     },
     "skip": {
       "night": "That night...",
@@ -2806,7 +2871,10 @@
       "futons": "Futons are laid out late into the night.",
       "shikiCries": "In the morning, your shiki is still asleep. It is crying, without a sound.",
       "woodAndWater": "You carry wood, you carry water. The day is already over.",
-      "snowballs": "The duel is fought again with snowballs, until soup. Nobody knows who won."
+      "snowballs": "The duel is fought again with snowballs, until soup. Nobody knows who won.",
+      "lakeNight": "Night falls over the lake. Ren hasn't said a word for an hour.",
+      "iceOpens": "The ice opens.",
+      "downAgain": "You go back down before daybreak, holding on to each other's sleeves."
     }
   },
   "objective": {
@@ -2902,9 +2970,9 @@
     "y4Duel": "Go and see Ren, in the courtyard.",
     "y4Climb": "Climb to the pass, by the path north of the courtyard.",
     "y4Catch": "Capture a creature of the mountain.",
-    "y4Lake": "Go down to the lake with Ren.",
-    "y4Promise": "Stay close to them.",
-    "y4Yurazu": "Walk out on the ice.",
+    "y4Lake": "Join Ren at the edge of the lake.",
+    "y4Promise": "Walk out on the ice, towards the split stone.",
+    "y4Yurazu": "Go up to Yurazu.",
     "y4Eye": "Go and see Yuki by the founder's screen.",
     "y4Return": "Tell Kiku, Sensei Hoshi and Ren about the lake ({{found}}/{{total}}).",
     "y4Species": "Before the exam, still to capture: {{names}}.",
@@ -3056,6 +3124,10 @@
     "y4RenShow": {
       "1": "Let's give them their money's worth.",
       "2": "Let me catch my breath first."
+    },
+    "y4YurazuMeet": {
+      "1": "I step forward.",
+      "2": "Not yet."
     }
   }
 }

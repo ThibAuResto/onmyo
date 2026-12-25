@@ -1,6 +1,6 @@
 import type { ActId } from '../../../data/acts';
 import { departure } from './departure';
-import { dreamHill, dreamVisitors } from './dreams';
+import { dreamHill, dreamPromise, dreamVisitors } from './dreams';
 import { guardian } from './guardian';
 import { filePasses, fileReturns, wolfAgain, wolfComes, wolfLeaps, wolfSits } from './march';
 import { lanternsReturn, shikiDreams } from './lanterns';
@@ -46,4 +46,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   roadThird,
   yearOneEcho,
   wolfAgain,
+  dreamPromise,
 };

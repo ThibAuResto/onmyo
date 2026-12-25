@@ -538,6 +538,20 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     hitMs: 120,
     colors: HAZE,
   },
+  risingBack: {
+    parts: [
+      { fx: 'nature/quake', from: 0.1, speed: 2, options: { palette: ICE, glow: ICE, reach: 92 } },
+    ],
+    seconds: 1.5,
+    hitMs: 150,
+    colors: ICE,
+  },
+  deepSilt: {
+    parts: [{ fx: 'water/wave-crash', speed: 2.3, options: { palette: MUD } }],
+    seconds: 1.4,
+    hitMs: 120,
+    colors: MUD,
+  },
 };
 
 /** Over the attack's own effect: a gesture that lands, or a parry. */

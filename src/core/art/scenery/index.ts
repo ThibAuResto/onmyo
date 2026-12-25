@@ -5,6 +5,7 @@ import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
 import { shinroShut } from '../shinro';
+import { yurazuDeep } from '../yurazu';
 import * as coast from './coast';
 import * as fields from './fields';
 import * as hearth from './hearth';
@@ -111,6 +112,10 @@ const BARE = {
   snowPole: () => plain(pass.snowPole()),
   icicleRock: () => plain(pass.icicleRock()),
   iceCliff: () => plain(pass.iceCliff()),
+  splitStone: () => plain(pass.nailStone(true)),
+  nailStone: () => plain(pass.nailStone(false)),
+  yurazuDeep: () => plain(yurazuDeep()),
+  guardRing: () => plain(pass.guardRing()),
   bathBucket: () => plain(pass.bathBucket()),
   rice0: () => plain(fields.rice(0)),
   rice1: () => plain(fields.rice(1)),

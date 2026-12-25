@@ -139,3 +139,99 @@ export function spring(x: number, y: number): ReturnType<typeof parseHex> {
   if (hash(x >> 1, y >> 1, 413) > 0.99) return c(P.white);
   return c(swell > 0.62 ? P.water[2] : swell > 0.4 ? '#7fc4cc' : P.water[1]);
 }
+
+/** The stone that nailed him to the bottom: in two since that winter, its rope hanging, or whole again. */
+export function nailStone(split: boolean): Bitmap {
+  const f = new Figure(96, 88, INK);
+  const stone = ramp(P.stone[0], P.stone[1], P.stone[2], P.stone[3]);
+  const rope = ramp(P.lines.washi, P.washi[2], P.washi[1], P.washi[0]);
+  const paper = (x: number, y: number): void => {
+    f.part(
+      rope,
+      [
+        poly(
+          [x, y],
+          [x + 6, y],
+          [x + 3, y + 6],
+          [x + 7, y + 6],
+          [x + 1, y + 14],
+          [x + 3, y + 7],
+          [x - 1, y + 7],
+        ),
+      ],
+      {
+        light: 1,
+        shade: 1,
+      },
+    );
+  };
+  if (split) {
+    f.part(
+      stone,
+      [poly([12, 84], [9, 46], [18, 20], [32, 10], [37, 26], [33, 44], [40, 60], [38, 85])],
+      {
+        light: 3,
+        shade: 7,
+      },
+    );
+    f.part(stone, [poly([49, 85], [52, 66], [47, 52], [58, 36], [70, 34], [84, 52], [88, 85])], {
+      light: 3,
+      shade: 8,
+    });
+    f.part(rope, [limb([10, 48], 3, [32, 45], 3)], { light: 1, shade: 1 });
+    f.part(rope, [limb([32, 45], 2.4, [39, 66], 2), limb([39, 66], 2, [44, 80], 1.4)], {
+      light: 1,
+      shade: 1,
+    });
+    paper(17, 50);
+  } else {
+    f.part(
+      stone,
+      [poly([16, 85], [12, 48], [22, 20], [40, 6], [58, 9], [76, 28], [84, 54], [82, 85])],
+      {
+        light: 3,
+        shade: 10,
+      },
+    );
+    // Where it closed, a line of light.
+    for (const [a, b] of [
+      [
+        [49, 9],
+        [44, 28],
+      ],
+      [
+        [44, 28],
+        [52, 44],
+      ],
+      [
+        [52, 44],
+        [45, 62],
+      ],
+      [
+        [45, 62],
+        [50, 84],
+      ],
+    ] as const)
+      f.tint(c(P.gold[0]), limb([a[0], a[1]], 1, [b[0], b[1]], 1));
+    f.part(rope, [limb([13, 48], 3.4, [48, 54], 3.4), limb([48, 54], 3.4, [82, 48], 3.4)], {
+      light: 1,
+      shade: 2,
+    });
+    for (const x of [24, 45, 66]) paper(x, 55);
+  }
+  return snowy(f.outline().image, 5);
+}
+
+/** The circle Ren holds on the shore (data/guardWalk.ts): beads of light on the snow. */
+export function guardRing(): Bitmap {
+  const f = new Figure(96, 48, INK);
+  for (let i = 0; i < 16; i++) {
+    const angle = (i / 16) * Math.PI * 2;
+    const [x, y] = [48 + Math.cos(angle) * 43, 24 + Math.sin(angle) * 19];
+    f.part(ramp(P.lines.gold, P.gold[1], P.gold[0], P.white), [oval(x, y, 3, 2.6)], {
+      light: 1,
+      shade: 1,
+    });
+  }
+  return f.image;
+}

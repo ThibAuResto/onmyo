@@ -114,6 +114,7 @@ import {
   tellingOf,
   objectiveOf,
   sceneIn,
+  sceneOn,
   seasonNow,
   skyHour,
   type SceneCue,
@@ -158,6 +159,7 @@ import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
 import { MistSky } from './MistSky';
 import { SteamSky } from './SteamSky';
+import { STEAM } from '../../data/steam';
 import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
@@ -557,10 +559,9 @@ export class WorldScene extends Phaser.Scene {
           void this.holdBack(heldHere);
           return true;
         }
-        const scene = sceneIn(this.entry.zone, progressOf(this), 'step');
-        const area = this.storyPlaces.get(scene?.area ?? '');
-        if (area !== undefined && inArea(area, tile)) {
-          void this.playScene('step');
+        const scene = sceneOn(this.entry.zone, this.storyPlaces, tile, progressOf(this));
+        if (scene !== null) {
+          void this.playScene('step', scene);
           return true;
         }
         // What waits on the way comes before the door at its end.
@@ -638,7 +639,9 @@ export class WorldScene extends Phaser.Scene {
       this.light(this.air.drifting);
       const springs = springsIn(scenery);
       if (springs.length > 0) {
-        this.steam = new SteamSky(this, springs);
+        const { climax, ending, share } = STEAM.cooled;
+        const cooled = progress.endingOf(climax) === ending;
+        this.steam = new SteamSky(this, springs, cooled ? { ...STEAM, share } : STEAM);
         this.light(this.steam.drawn);
       }
     }
@@ -1805,8 +1808,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The scene that plays by itself as the player comes in during a step (data/story.ts), if any. */
-  private async playScene(how: SceneCue = 'enter'): Promise<void> {
-    const scene = sceneIn(this.entry.zone, progressOf(this), how);
+  private async playScene(
+    how: SceneCue = 'enter',
+    scene = sceneIn(this.entry.zone, progressOf(this), how),
+  ): Promise<void> {
     if (scene === null || this.ceremony !== null) return;
     this.hold = 'talking';
     try {
@@ -2178,10 +2183,11 @@ export class WorldScene extends Phaser.Scene {
         await this.say({ id: climax.lost });
         return;
       }
-      this.removeNpc(npc.name);
+      const { after }: ClimaxDef = climax;
+      // Laid out anew once all is black, the place still holds them while it is told.
+      if (after === undefined) this.removeNpc(npc.name);
       await this.say({ id: climax.ended[end.outcome] });
       // The place as the ending leaves it: who lies down there, and who has gone.
-      const { after }: ClimaxDef = climax;
       if (after !== undefined) {
         await this.fadeOut(YEAR_END_FADE_MS / 2);
         this.goTo(climax.zone, after, 0);

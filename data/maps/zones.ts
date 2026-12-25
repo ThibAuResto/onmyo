@@ -88,7 +88,7 @@ export const ZONES = {
     map: passUrl,
     outdoors: true,
     music: 'pass',
-    spawns: ['academy'],
+    spawns: ['academy', 'shore', 'ice'],
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
   village: {

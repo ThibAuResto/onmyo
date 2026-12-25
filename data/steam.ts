@@ -4,6 +4,8 @@ import { ART_PALETTE as P } from './palette';
 export const STEAM = {
   /** Of the springs' tiles, the share that steams. */
   share: 0.85,
+  /** Once Yurazu is nailed down: the springs cool (docs/year-4.md, step 8). */
+  cooled: { climax: 'year4', ending: 'repelled', share: 0.3 },
   /** From the water to nothing, and how high it goes, in px. */
   lifeMs: 4200,
   rise: 62,

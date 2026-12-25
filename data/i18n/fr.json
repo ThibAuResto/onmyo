@@ -2385,6 +2385,67 @@
     "y4WolfBristles": {
       "1": "Okuro est debout, le poil dressé. La terre a tremblé, et le sceau de la deuxième année s'est ouvert tout seul.",
       "2": "Il sait très bien qui tu es."
+    },
+    "y4RenShore": {
+      "1": "Marche doucement. J'ai compté les fissures, il y en a trois de plus depuis ce matin.",
+      "2": "Toki disait qu'une pierre tenait quelque chose, au fond. Regarde-la : fendue en deux. Comme la nôtre.",
+      "3": "On attend la nuit. Il bouge plus, la nuit."
+    },
+    "y4RenHolds": {
+      "1": "Je tiens la rive. Tant que je suis là, la glace ne cédera pas sous toi.",
+      "2": "Alors ne traîne pas. J'ai les bras qui tremblent, et ce n'est pas la terre."
+    },
+    "y4IceQuiet": {
+      "1": "Sous tes pieds, la glace est noire. Les étoiles sont dedans."
+    },
+    "y4IceBack": {
+      "1": "Un dos passe. Il n'en finit pas de passer."
+    },
+    "y4ShikiStops": {
+      "1": "Ton shiki s'est arrêté. Il ne dort pas, et pourtant il rêve. Tu rêves avec lui."
+    },
+    "y4PromiseHand": {
+      "1": "Elle tend la main. Elle a tout l'hiver devant elle, et des amis."
+    },
+    "y4PromiseTaken": {
+      "1": "Ils la prennent. Tous, sauf un, qui recule.",
+      "2": "Et ils ne la lâchent plus."
+    },
+    "y4PromiseShut": {
+      "1": "La lumière se plie, comme on plie un drap. La porte se referme. La pierre roule."
+    },
+    "y4PromiseTomorrow": {
+      "1": "Elle n'a pas crié. Elle a demandé s'ils reviendraient demain."
+    },
+    "y4YurazuMeet": {
+      "1": "Yurazu, le poisson-chat du lac. Tu n'en vois que la tête : le reste est encore dessous.",
+      "2": "Un éclat de la pierre est planté dans son dos. Chaque fois qu'il se retourne pour l'ôter, l'île tremble.",
+      "3": "Le calmer, ou le clouer. Tu viens de voir ce que c'est, être cloué. Tu t'avances ?"
+    },
+    "y4YurazuDeclined": {
+      "1": "Il attend, la bouche ouverte sur l'eau noire. Derrière toi, le cercle de Ren tient toujours."
+    },
+    "y4YurazuLost": {
+      "1": "Ton équipe recule sur la glace, à bout de souffle. Il ne vous poursuit pas : il a trop mal pour ça.",
+      "2": "Tu peux y retourner quand tu veux. Ren tient bon."
+    },
+    "y4YurazuSoothed": {
+      "1": "Il pose la tête sur la glace. Tu prends l'éclat à deux mains, et tu tires."
+    },
+    "y4YurazuRepelled": {
+      "1": "L'ofuda touche l'éclat, et l'éclat retrouve sa pierre. Elle descend, d'un bloc."
+    },
+    "y4LakeSoothed": {
+      "1": "Sous la glace, il s'enroule sur lui-même, la queue contre la bouche. La terre fait un dernier bruit, un petit.",
+      "2": "Il dort. Il se retournera encore, parfois, comme tout le monde."
+    },
+    "y4LakeRepelled": {
+      "1": "La fente de la pierre s'est refermée. Plus rien ne bouge. On n'avait pas entendu ce silence depuis l'automne.",
+      "2": "Plus bas, les sources fument moins. Il faudra quelqu'un pour garder la pierre. Toujours."
+    },
+    "y4RenLowers": {
+      "1": "C'est fini ? Dis-moi que c'est fini. Je ne sens plus mes bras.",
+      "2": "Personne n'est tombé. Personne, tu entends ? On rentre."
     }
   },
   "ceremony": {
@@ -2479,7 +2540,9 @@
     "saidAgain": "Redite",
     "lateShout": "Cri en retard",
     "scaldingPebble": "Galet brûlant",
-    "slowTurn": "Lourd demi-tour"
+    "slowTurn": "Lourd demi-tour",
+    "risingBack": "Dos qui se lève",
+    "deepSilt": "Vase du fond"
   },
   "spell": {
     "tame": "Apprivoiser",
@@ -2681,7 +2744,8 @@
       "climax": {
         "year1": "régler ce qui rôde encore au sanctuaire, la nuit.",
         "year2": "régler ce qui se passe au vieux foyer, là-haut.",
-        "year3": "régler ce qui arrive sur la grève, à marée basse."
+        "year3": "régler ce qui arrive sur la grève, à marée basse.",
+        "year4": "régler ce qui se retourne sous le lac du col."
       }
     },
     "party": "Fête de fin d'année",
@@ -2774,7 +2838,8 @@
       "tokiHouse": "Chez Toki",
       "strand": "La grève",
       "dream": "Un rêve",
-      "pass": "Le col"
+      "pass": "Le col",
+      "lake": "Le lac gelé"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -2806,7 +2871,10 @@
       "futons": "On étale des futons jusque tard.",
       "shikiCries": "Au matin, ton shiki dort encore. Il pleure sans faire de bruit.",
       "woodAndWater": "On porte du bois, on porte de l'eau. La journée est déjà finie.",
-      "snowballs": "On refait le duel en boules de neige, jusqu'à la soupe. Personne ne sait qui a gagné."
+      "snowballs": "On refait le duel en boules de neige, jusqu'à la soupe. Personne ne sait qui a gagné.",
+      "lakeNight": "La nuit tombe sur le lac. Ren n'a rien dit depuis une heure.",
+      "iceOpens": "La glace s'ouvre.",
+      "downAgain": "Vous redescendez avant le jour, sans vous lâcher la manche."
     }
   },
   "objective": {
@@ -2902,9 +2970,9 @@
     "y4Duel": "Va voir Ren, dans la cour.",
     "y4Climb": "Monte au col, par le sentier au nord de la cour.",
     "y4Catch": "Capture une créature de la montagne.",
-    "y4Lake": "Descends au lac avec Ren.",
-    "y4Promise": "Reste près de lui.",
-    "y4Yurazu": "Avance sur la glace.",
+    "y4Lake": "Rejoins Ren au bord du lac.",
+    "y4Promise": "Avance sur la glace, vers la pierre fendue.",
+    "y4Yurazu": "Approche de Yurazu.",
     "y4Eye": "Va voir Yuki devant le paravent du Fondateur.",
     "y4Return": "Raconte le lac à Kiku, à Sensei Hoshi et à Ren ({{found}}/{{total}}).",
     "y4Species": "Avant l'examen, capture encore : {{names}}.",
@@ -3056,6 +3124,10 @@
     "y4RenShow": {
       "1": "On leur en donne pour leur argent.",
       "2": "Laisse-moi souffler un peu."
+    },
+    "y4YurazuMeet": {
+      "1": "Je m'avance.",
+      "2": "Pas encore."
     }
   }
 }

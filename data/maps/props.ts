@@ -111,6 +111,11 @@ export const PROPS = {
   icicleRock: { foot: TWO },
   iceCliff: { foot: ['####', '####'] },
   bathBucket: { foot: ONE },
+  // On its lake: the stone that nailed Yurazu, broken or closed again, and he, asleep under the ice.
+  splitStone: { foot: ['###'] },
+  nailStone: { foot: ['###'] },
+  yurazuDeep: { foot: ['........'], flat: true },
+  guardRing: { foot: ['...'], flat: true },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },

@@ -12,7 +12,7 @@ import { classrooms, dormitory, greatHall, type Drawn } from './scenery/building
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
 import { grass, sand, seabed, water } from './scenery/ground';
 import { bentPine, driftwood, seaRock, turnedBoat } from './scenery/coast';
-import { ice, icicleRock, snowPole } from './scenery/pass';
+import { ice, icicleRock, nailStone, snowPole } from './scenery/pass';
 import { bareTree, snowed, tuft } from './scenery/snow';
 import {
   bamboo,
@@ -385,13 +385,14 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
   coast: [[438, 58]],
   strand: [],
   pass: [],
+  lake: [],
   shrine: [
     [236, 16],
     [404, 16],
   ],
 };
 
-type Place = 'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine' | 'pass';
+type Place = 'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine' | 'pass' | 'lake';
 const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, season: Season]>> = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
@@ -419,6 +420,7 @@ const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, se
   coastWinterNight: ['coast', true, 'winter'],
   pass: ['pass', false, 'winter'],
   passNight: ['pass', true, 'winter'],
+  lake: ['lake', true, 'winter'],
 };
 
 /** The harvest lanterns of the fields: their middle and their foot. */
@@ -469,6 +471,13 @@ function standing(place: Place, season: Season): Stands {
       [24, on(bentPine(false, winter)), 62],
       [110, on(driftwood()), 60],
       [622, on(bentPine(false, winter)), 84],
+    ];
+  }
+  if (place === 'lake') {
+    return [
+      [214, far(icicleRock()), 4],
+      [462, far(icicleRock()), 3],
+      [96, nailStone(true), 34],
     ];
   }
   if (place === 'pass') {
@@ -545,7 +554,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
   // Off the coast, there is only the sea, and far away a cape.
   const sea = place === 'coast' || place === 'strand';
   // From the pass, the peaks are near.
-  const open = sea ? 0.4 : place === 'pass' ? 1.75 : 1;
+  const open = sea ? 0.4 : place === 'pass' || place === 'lake' ? 1.75 : 1;
   mountains(
     image,
     horizon - (sea ? SEA_RISE : 0),
@@ -591,7 +600,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
     fill(land, horizon - SEA_RISE, horizon, (x, y) =>
       y === horizon - SEA_RISE ? c(P.water[1]) : water(x * 2, y * 4, true),
     );
-  else if (place !== 'pass') woodline(land, horizon + 2, 1, 0, true, season);
+  else if (place !== 'pass' && place !== 'lake') woodline(land, horizon + 2, 1, 0, true, season);
   fill(land, horizon, height, (x, y) => {
     // The ground runs away from the eye: its grain widens as it comes near.
     const d = y - horizon;
@@ -602,6 +611,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
     if (place === 'coast') return shore(x, d, winter);
     if (place === 'strand') return bareBed(x, d);
     if (place === 'pass') return snowfield(x, d);
+    if (place === 'lake') return ice(u, Math.floor(v * 1.7));
     if (place === 'fields') return terraces(x, d, grass(u, v, season), winter);
     return place === 'woods' ? forestFloor(x, d, season) : alley(x, d, grass(u, v, season));
   });
