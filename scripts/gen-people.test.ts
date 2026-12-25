@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PORTRAIT_FILES, PORTRAIT_SIZE, SHEETS, sheetSize } from '../data/characters';
+import { isPerson, PORTRAIT_FILES, PORTRAIT_SIZE, SHEETS, sheetSize } from '../data/characters';
+import { PERSON_POSES, PERSON_WALK, POSE } from '../data/gait';
 import { ART_PALETTE } from '../data/palette';
 import { PERSON_IDS } from '../data/people';
 import { LANTERN_HANDS, PLAYER_SHEETS } from '../data/player';
@@ -32,6 +33,36 @@ describe('code-drawn people (#233)', () => {
     }
   });
 
+  it('has every pose of the walk and of the rest, for people only (#329)', () => {
+    for (const [key, path] of Object.entries(SHEETS)) {
+      const image = files[`public/${path}`];
+      expect(isPerson(key as keyof typeof SHEETS), key).toBe(image !== undefined);
+      if (image !== undefined) expect(image.height).toBe(PERSON_POSES * PERSON_FRAME);
+    }
+  });
+
+  it('moves at each step, however they face, and at rest too', () => {
+    for (const [path, image] of Object.entries(files)) {
+      if (path.includes('portraits')) continue;
+      const cell = (row: number, column: number): string => {
+        let pixels = '';
+        for (let y = 0; y < PERSON_FRAME; y++) {
+          const at = ((row * PERSON_FRAME + y) * image.width + column * PERSON_FRAME) * 4;
+          pixels += Buffer.from(image.data.subarray(at, at + PERSON_FRAME * 4)).toString('latin1');
+        }
+        return pixels;
+      };
+      for (let column = 0; column < 4; column++) {
+        const walk = PERSON_WALK.rows.map((row) => cell(row, column));
+        // A long robe hides which leg passes: two far apart may match, never two in a row.
+        walk.forEach((pose, i) =>
+          expect(pose, `${path} ${String(column)}`).not.toBe(walk[(i + 1) % walk.length]),
+        );
+        expect(cell(POSE.breath, column)).not.toBe(cell(POSE.stand, column));
+      }
+    }
+  });
+
   it('has a hand where the lantern is held, at every step of every player (#251)', () => {
     const columns = { down: 0, up: 1, left: 2, right: 3 } as const;
     // Skin has a hue the clothes, all blue, green or yellow, do not come near: any of its tones will do.
@@ -42,7 +73,9 @@ describe('code-drawn people (#233)', () => {
       const image = files[`public/${path}`];
       if (image === undefined) throw new Error(`${path} is not drawn`);
       for (const [facing, column] of Object.entries(columns)) {
-        LANTERN_HANDS[facing as keyof typeof columns].steps.forEach(([x, y], step) => {
+        const { steps } = LANTERN_HANDS[facing as keyof typeof columns];
+        expect(steps).toHaveLength(1 + PERSON_WALK.rows.length);
+        steps.forEach(([x, y], step) => {
           let hand = false;
           for (let dy = -1; dy <= 1; dy++)
             for (let dx = -1; dx <= 1; dx++) {
@@ -83,7 +116,7 @@ describe('code-drawn people (#233)', () => {
     for (const [path, image] of Object.entries(files)) {
       if (path.includes('portraits')) continue;
       const opaque = (x: number, y: number) => (image.data[(y * image.width + x) * 4 + 3] ?? 0) > 0;
-      for (let row = 0; row < 4; row++) {
+      for (let row = 0; row < PERSON_POSES; row++) {
         for (let column = 0; column < 4; column++) {
           const left = column * PERSON_FRAME;
           const top = row * PERSON_FRAME;

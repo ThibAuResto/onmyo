@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
 import {
   BATTLE_ONLY_SHEETS,
+  isPerson,
   isSheetKey,
   SHEETS,
   sheetSize,
   standingOrigin,
+  walkOf,
   type SheetKey,
 } from '../../data/characters';
+import { IDLE, idleRow } from '../../data/gait';
 import { CEREMONY } from '../../data/ceremony';
 import { HOUSE_TYPES } from '../../data/houses';
 import { TYPE_CHART } from '../../data/combat/types';
@@ -158,7 +161,6 @@ const FADE_MS = 250;
 const FIGHT_FLASH_MS = 200;
 /** The slow fade to black after the year's last scene, before the time skip, in ms. */
 const YEAR_END_FADE_MS = 1500;
-const WALK_FPS = 8;
 /**
  * Lantern height over the ground, as a share of its radius. Our art has no
  * normal maps (flat ground): a higher light spreads a wider, softer pool.
@@ -166,9 +168,8 @@ const WALK_FPS = 8;
 const LANTERN_HEIGHT = 0.5;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
-/** Character sheets: one column per direction, walk cycle down rows 0–3. */
+/** Character sheets: one column per direction, a row by pose (data/gait.ts). */
 const SHEET_COLUMNS = 4;
-const WALK_FRAMES = 4;
 const SHEET_COLUMN: Record<Direction, number> = { down: 0, up: 1, left: 2, right: 3 };
 
 /** Anything that walks the grid: where it stands, where it looks, whether it walks. */
@@ -255,6 +256,8 @@ export class WorldScene extends Phaser.Scene {
   private hold: Hold = 'free';
   private npcs: ZoneNpc[] = [];
   private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
+  /** Everyone who breathes when they stand, and how far ahead of the others, in ms. */
+  private people = new Map<Phaser.GameObjects.Sprite, number>();
   /**
    * Wild creatures still standing in this zone, where they stand now: a hurt
    * one where it fled to (#115). A captured one leaves the map for good (#174).
@@ -364,6 +367,7 @@ export class WorldScene extends Phaser.Scene {
     this.entry = { zone, spawn, viaDoor };
     this.hold = 'free';
     this.npcSprites = new Map();
+    this.people = new Map();
     this.wilds = [];
     this.wildSprites = new Map();
     this.shining.clear();
@@ -555,6 +559,7 @@ export class WorldScene extends Phaser.Scene {
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
       stand(sprite, npc.sheet);
+      this.enliven(sprite, npc.sheet);
       this.wade(sprite, npc.tile);
       this.npcSprites.set(npc, sprite);
     }
@@ -569,6 +574,7 @@ export class WorldScene extends Phaser.Scene {
     this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? this.playerSheet, SHEET_COLUMN.down);
     this.shiki.setVisible(this.shikiSheet !== null);
     this.player = this.add.sprite(0, 0, this.playerSheet, SHEET_COLUMN.down);
+    this.enliven(this.player, this.playerSheet);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, this.playerSheet, this.mover);
 
@@ -673,6 +679,7 @@ export class WorldScene extends Phaser.Scene {
       this.show(sprite, npc.sheet, follower);
     }
     this.show(this.player, this.playerSheet, this.mover);
+    this.breathe();
     this.applyDaylight();
     this.drawEyes();
     this.runInk(delta);
@@ -742,6 +749,22 @@ export class WorldScene extends Phaser.Scene {
       this.shining.delete(shining);
       this.lights.removeLight(light);
     });
+  }
+
+  /** From now on this sprite breathes when it stands, if it is someone's. */
+  private enliven(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey): void {
+    if (!isPerson(sheet)) return;
+    this.people.set(sprite, Math.random() * IDLE.blinkEveryMs);
+    sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.people.delete(sprite));
+  }
+
+  /** Whoever does not walk breathes and blinks, each in their own time (#329). */
+  private breathe(): void {
+    for (const [sprite, ahead] of this.people) {
+      if (sprite.anims.isPlaying) continue;
+      const column = Number(sprite.frame.name) % SHEET_COLUMNS;
+      sprite.setFrame(column + idleRow(this.time.now + ahead) * SHEET_COLUMNS);
+    }
   }
 
   /** Eyes that shine in the dark, over a sheet that has some (data/lighting.ts). */
@@ -1052,8 +1075,10 @@ export class WorldScene extends Phaser.Scene {
 
   /** The top of what a sprite's frame draws, in world pixels: heads leave more or less room above them. */
   private headOf(sprite: Phaser.GameObjects.Sprite): number {
-    const { cutX, cutY, cutWidth, cutHeight, source } = sprite.frame;
-    const key = `${sprite.texture.key}:${String(sprite.frame.name)}`;
+    // As they stand, that way: what hangs over a head must not follow each breath.
+    const standing = Number(sprite.frame.name) % SHEET_COLUMNS;
+    const { cutX, cutY, cutWidth, cutHeight, source } = sprite.texture.get(standing);
+    const key = `${sprite.texture.key}:${String(standing)}`;
     let room = this.headRooms.get(key);
     if (room === undefined) {
       const canvas = document.createElement('canvas');
@@ -1093,6 +1118,7 @@ export class WorldScene extends Phaser.Scene {
     if (found !== undefined) this.removeNpc(def.npc);
     const tile = found?.tile ?? { ...this.follower.tile };
     const sprite = this.add.sprite(0, 0, def.sheet);
+    this.enliven(sprite, def.sheet);
     this.light(sprite);
     const npc: ZoneNpc = {
       name: def.npc,
@@ -1826,6 +1852,7 @@ export class WorldScene extends Phaser.Scene {
     const { x, y } = centreOf(tile);
     const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
     stand(sprite, sheet);
+    this.enliven(sprite, sheet);
     this.light(sprite);
     return { sprite, sheet };
   }
@@ -2359,17 +2386,15 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private createWalkAnimations(sheet: SheetKey): void {
+    const { rows, fps } = walkOf(sheet);
     for (const dir of DIRECTIONS) {
       const key = walkKey(sheet, dir);
       if (this.anims.exists(key)) continue;
-      const frames = Array.from(
-        { length: WALK_FRAMES },
-        (_, row) => SHEET_COLUMN[dir] + row * SHEET_COLUMNS,
-      );
+      const frames = rows.map((row) => SHEET_COLUMN[dir] + row * SHEET_COLUMNS);
       this.anims.create({
         key,
         frames: this.anims.generateFrameNumbers(sheet, { frames }),
-        frameRate: WALK_FPS,
+        frameRate: fps,
         repeat: -1,
       });
     }
