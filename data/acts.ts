@@ -1,0 +1,18 @@
+/**
+ * The set pieces of the story, played by the world (src/scenes/acts/): a scene
+ * or an answer names the one it calls (data/story.ts). Each has its own data.
+ */
+export type ActId =
+  /** The moon veils itself and the lanterns falter: the end of year 1. */
+  | 'moonVeils'
+  /** The garden's creatures leave in file (data/departure.ts). */
+  | 'departure'
+  /** The last of the file goes by, then comes home by itself if the climax was soothed (data/march.ts). */
+  | 'filePasses'
+  | 'fileReturns'
+  /** The wolf comes up behind the player, then does as in the tale (data/march.ts). */
+  | 'wolfComes'
+  | 'wolfSits'
+  | 'wolfLeaps'
+  /** The rival asks his guardian (data/snow.ts). */
+  | 'guardian';

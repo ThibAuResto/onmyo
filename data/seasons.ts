@@ -3,14 +3,9 @@ import type { ZoneKey } from './maps/zones';
 
 /**
  * The look of the island, a school year each: a decor, not a season to manage
- * (GAME_DESIGN.md §3.1). `spring` is the maps as their plans draw them.
+ * (GAME_DESIGN.md §3.1), declared with the year (data/story.ts). `spring` is the maps as their plans draw them.
  */
 export type Season = 'spring' | 'autumn' | 'winter';
-
-const YEARS: Readonly<Partial<Record<number, Season>>> = { 2: 'autumn' };
-
-/** A year whose story is not made yet keeps the look of the maps. */
-export const seasonOf = (year: number): Season => YEARS[year] ?? 'spring';
 
 /** What a season draws on top of the props (src/core/art/scenery/): never on a plan. */
 export type SeasonalKey =

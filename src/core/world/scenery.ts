@@ -72,8 +72,13 @@ export interface AtlasFrame {
 /** The drawing of what shines in another one at night. */
 export const litFrame = (frame: string): string => `${frame}-lit`;
 
+/** A prop of a plan by its key and place: the same in every season. */
+export const propId = (key: string, x: number, y: number): string => `${key}@${x},${y}`;
+
 /** A thing on the map, in world px. */
 interface Placed {
+  /** Which prop it is, whatever it wears: `propId`. */
+  readonly id: string;
   /** Its drawing in the atlas. */
   readonly frame: string;
   /** Top left corner of the drawing. */
@@ -156,7 +161,7 @@ export function layOut(
   }
 
   const placed = standing
-    .map((one) => place({ ...one, frame: dressed(one, season) }, atlas))
+    .map((one) => place(one, dressed(one, season), atlas))
     .sort((a, b) => a.depth - b.depth);
   const tall = placed.filter((p) => p.hides);
   return {
@@ -242,7 +247,8 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
 }
 
 function place(
-  { frame, def, x, y, shift = 0 }: Standing,
+  { frame: key, def, x, y, shift = 0 }: Standing,
+  frame: string,
   atlas: Readonly<Record<string, AtlasFrame>>,
 ): Placed {
   const art = atlas[frame];
@@ -253,6 +259,7 @@ function place(
   const middle = (y + 0.5) * TILE;
   const flat = def.flat === true;
   return {
+    id: propId(key, x, y),
     frame,
     x: left,
     y: top,

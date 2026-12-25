@@ -1,23 +1,25 @@
 /**
- * Year 2 of the story (docs/year-2.md), on the engine of data/story.ts, which
- * adds these lists to its own. Texts are provisional.
+ * Year 2 of the story (docs/year-2.md), on the engine of data/story.ts. Texts are
+ * provisional.
  */
 import type {
+  AbsentDef,
   CastDef,
   CompanionDef,
   DecorDef,
-  HeldWayDef,
   EveningDef,
-  AbsentDef,
-  StoryDuel,
   Exchange,
+  GardenMood,
+  HeldWayDef,
   LineDef,
   SceneDef,
-  SpotDef,
-  StoryState,
-  StepId,
   Sought,
+  SpotDef,
+  StepId,
+  StoryDuel,
+  StoryState,
   TimeSkip,
+  YearDef,
 } from './story';
 import { CEREMONY } from './ceremony';
 import { GARDEN } from './garden';
@@ -175,41 +177,43 @@ const HOME = ['y2Return', 'y2Species', ...EXAM] as const satisfies readonly Step
 const BACK = [...HOME, ...SNOW] as const satisfies readonly StepId[];
 /** Every night out with Ren. */
 const WITH_REN = [...INQUIRY, ...MARCHING] as const;
-export const YEAR_2_NIGHTS = [...VIGIL, ...WITH_REN] as const;
-/** The students' creatures are up there, not in the garden. */
-export const YEAR_2_FILE_AWAY: ReadonlySet<StepId> = new Set<StepId>(MARCHING);
+const NIGHTS = [...VIGIL, ...WITH_REN] as const;
 /** The garden shut and guarded, once they are gone: the days, then the nights too. */
 const AFTER = ['y2Morning', 'y2Dusk', 'y2Pact', 'y2Moon'] as const satisfies readonly StepId[];
 const SHUT = [...AFTER, ...VIGIL, ...INQUIRY] as const;
 
 /** Steps that remind the player of Arawa's key, low on the screen. */
-export const YEAR_2_REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
-  'y2Reveal',
-  'y2Vigil',
-  'y2Inquiry',
-  'y2Stone',
-  'y2Seek',
-]);
+const REVEAL_HINTS: readonly StepId[] = ['y2Reveal', 'y2Vigil', 'y2Inquiry', 'y2Stone', 'y2Seek'];
 
-export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
+const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y2Reunion: { beats: FRIENDS },
   y2Feast: { beats: FEAST },
   y2Inquiry: { beats: PLACES, inOrder: true },
   y2Return: { beats: AGAIN },
 };
 
-/** Before the creatures leave: those of the garden sleep badly (docs/year-2.md). */
-export const YEAR_2_UNEASY: ReadonlySet<StepId> = new Set<StepId>([
-  'y2Reunion',
-  'y2FirstNight',
-  ...LESSON,
-  ...FIELDS,
-  'y2Eve',
-  'y2Feast',
-]);
+/** The garden, step by step: they sleep badly, leave, and come home (docs/year-2.md). */
+const GARDEN_MOODS: Readonly<Partial<Record<StepId, GardenMood>>> = {
+  y2Reunion: { mood: 'uneasy' },
+  y2FirstNight: { mood: 'uneasy' },
+  y2Lesson: { mood: 'uneasy' },
+  y2Reveal: { mood: 'uneasy' },
+  y2Catch: { mood: 'uneasy' },
+  y2Advice: { mood: 'uneasy' },
+  y2Eve: { mood: 'uneasy' },
+  y2Feast: { students: 'gathered', mood: 'uneasy' },
+  y2Departure: { students: 'gathered', mood: 'frozen' },
+  // Gone again, the nights one follows them.
+  y2March: { students: 'away' },
+  y2Wolf: { students: 'away' },
+  y2Stone: { students: 'away' },
+  y2Watch: { students: 'away' },
+  // Those that come home by themselves are not there before they do.
+  y2Return: { students: 'away', until: { beat: 'y2FileBack', ending: 'soothed' } },
+};
 
 /** The rice fields are open: their gate stands across the way at any other step (docs/year-2.md). */
-export const FIELDS_OPEN: readonly StepId[] = [
+const FIELDS_OPEN: readonly StepId[] = [
   ...FIELDS,
   'y2Eve',
   ...MOON,
@@ -219,7 +223,7 @@ export const FIELDS_OPEN: readonly StepId[] = [
   ...HOME,
 ];
 
-export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
+const COMPANIONS: readonly CompanionDef[] = [
   { npc: 'rival', sheet: 'ren', steps: ['y2Inquiry'], dialogue: 'y2RenWith' },
   { npc: 'rival', sheet: 'ren', steps: ['y2Report'], dialogue: 'y2RenBack' },
   { npc: 'rival', sheet: 'ren', steps: ['y2March'], dialogue: 'y2RenMarch' },
@@ -241,7 +245,7 @@ export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
 ];
 
 /** One place after the other: Ren goes no further until the traces of this one are read (#340). */
-export const YEAR_2_HELD_WAYS: readonly HeldWayDef[] = [
+const HELD_WAYS: readonly HeldWayDef[] = [
   {
     zone: 'outdoor',
     to: 'fields',
@@ -259,7 +263,7 @@ export const YEAR_2_HELD_WAYS: readonly HeldWayDef[] = [
 ];
 
 /** The bamboo across the old path, at the fields' west end: only the story's nights open it. */
-export const PATH_GATE = { zone: 'fields', area: 'path-gate' } as const;
+const PATH_GATE = { zone: 'fields', area: 'path-gate' } as const;
 const PATH_SHUT = FIELDS_OPEN.filter((step) => !WITH_REN.some((open) => open === step));
 
 /** The creatures of the garden, asleep for the first time this year, against each other. */
@@ -281,8 +285,8 @@ export const WOODS_MIST: DecorDef['props'] = [
   ['mistBank', 30, 29],
 ];
 
-export const YEAR_2_DECOR: readonly DecorDef[] = [
-  { zone: PATH_GATE.zone, steps: PATH_SHUT, props: [['fieldGate', 1, 15]] },
+const DECOR: readonly DecorDef[] = [
+  { zone: PATH_GATE.zone, steps: PATH_SHUT, props: [['fieldGate', 1, 15]], barrier: true },
   // The nights with Ren, one goes no higher.
   { zone: 'oldPath', steps: INQUIRY, props: [['fallenCedar', 12, 4]] },
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
@@ -334,15 +338,15 @@ export const YEAR_2_DECOR: readonly DecorDef[] = [
 ];
 
 /** The harvest moon: night, and lanterns. Then the first snow, a morning that lasts, up at the shrine too. */
-export const YEAR_2_EVENINGS = {
+const EVENINGS: Readonly<Partial<Record<StepId, EveningDef>>> = {
   y2Feast: { deserted: true, hour: 20.4, music: 'theme', moon: true },
   y2Departure: { deserted: true, hour: 20.4, music: 'night', moon: true },
   y2Snow: { deserted: true, hour: 10, music: 'theme', season: 'winter', snowing: true },
   y2Guardian: { deserted: true, hour: 10, music: 'theme', season: 'winter', snowing: true },
   y2Mist: { deserted: true, hour: 13, music: 'theme', season: 'winter' },
-} as const satisfies Partial<Record<StepId, EveningDef>>;
+};
 
-export const YEAR_2_CAST: readonly CastDef[] = [
+const CAST: readonly CastDef[] = [
   {
     zone: 'port',
     npc: 'mio',
@@ -688,7 +692,7 @@ const MIO_ADVICE: readonly Exchange[] = [
   },
 ];
 
-export const YEAR_2_LINES: readonly LineDef[] = [
+const LINES: readonly LineDef[] = [
   ...(
     [
       ['outdoor', 'sensei', 'y2SenseiSnow'],
@@ -814,7 +818,7 @@ export const YEAR_2_LINES: readonly LineDef[] = [
 ];
 
 /** What each says at their place all year, when the moment asks for nothing else. */
-export const YEAR_2_USUAL: readonly LineDef[] = (
+const USUAL: readonly LineDef[] = (
   [
     ['outdoor', 'sensei', 'y2Sensei'],
     ['outdoor', 'rival', 'y2Ren'],
@@ -845,7 +849,7 @@ const MIO_ON_THE_PIER: readonly Exchange[] = [
   },
 ];
 
-export const YEAR_2_SCENES: readonly SceneDef[] = [
+const SCENES: readonly SceneDef[] = [
   {
     zone: 'port',
     steps: ['y2Quay'],
@@ -960,7 +964,7 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     steps: ['y2March'],
     beat: 'y2GateAgain',
     dialogue: 'y2GateAgain',
-    passes: true,
+    act: 'filePasses',
     then: 'y2RenFollows',
   },
   { zone: 'oldPath', steps: ['y2March'], beat: 'y2StepsHeard', dialogue: 'y2StepsHeard' },
@@ -970,13 +974,13 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     beat: 'y2Stumbled',
     dialogue: 'y2Stumble',
     area: 'stumble',
-    wolf: true,
+    before: 'wolfComes',
     chat: [
       {
         ask: 'y2StumbleAsk',
         replies: [
-          { say: 'y2StumbleSit', wolf: 'sits' },
-          { say: 'y2StumbleRun', wolf: 'leaps' },
+          { say: 'y2StumbleSit', act: 'wolfSits' },
+          { say: 'y2StumbleRun', act: 'wolfLeaps' },
         ],
       },
     ],
@@ -1017,7 +1021,7 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     steps: ['y2Return'],
     beat: 'y2FileBack',
     dialogue: { soothed: 'y2BackSoothed', repelled: 'y2BackRepelled' },
-    returns: 'soothed',
+    act: 'fileReturns',
     then: 'y2Council',
   },
   // Wherever the last of it was done, even here: she comes out of the school.
@@ -1077,7 +1081,7 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
 ];
 
 /** Who is not where they usually stand: seen elsewhere, or out looking. */
-export const YEAR_2_ABSENT: readonly AbsentDef[] = [
+const ABSENT: readonly AbsentDef[] = [
   ...(
     [
       ['house', 'nao'],
@@ -1089,15 +1093,15 @@ export const YEAR_2_ABSENT: readonly AbsentDef[] = [
   ).map(([zone, npc]) => ({ zone, npc, steps: MOON })),
   { zone: 'house', npc: 'nao', steps: VIGIL },
   { zone: 'hall', npc: 'ume', steps: WITH_REN },
-  { zone: 'classroom', npc: 'kiku', steps: YEAR_2_NIGHTS },
-  { zone: 'classroom', npc: 'yuki', steps: YEAR_2_NIGHTS },
-  { zone: 'outdoor', npc: 'sensei', steps: YEAR_2_NIGHTS },
-  { zone: 'outdoor', npc: 'rival', steps: YEAR_2_NIGHTS },
+  { zone: 'classroom', npc: 'kiku', steps: NIGHTS },
+  { zone: 'classroom', npc: 'yuki', steps: NIGHTS },
+  { zone: 'outdoor', npc: 'sensei', steps: NIGHTS },
+  { zone: 'outdoor', npc: 'rival', steps: NIGHTS },
   { zone: 'outdoor', npc: 'rival', steps: ['y2Guardian', 'y2Mist'] },
 ];
 
 /** The year's duel: his shiki alone, the second place empty (docs/year-2.md, step 6). */
-export const YEAR_2_DUELS: readonly StoryDuel[] = [
+const DUELS: readonly StoryDuel[] = [
   {
     duel: 'rivalYear2',
     step: 'y2Track',
@@ -1150,7 +1154,7 @@ export const YEAR_2_SKIPS = {
   },
 } as const satisfies Record<string, TimeSkip>;
 
-export const YEAR_2_SPOTS: readonly SpotDef[] = [
+const SPOTS: readonly SpotDef[] = [
   // To bed: each of these steps ends there, by the skip of its name.
   ...(
     [
@@ -1204,3 +1208,24 @@ export const YEAR_2_SPOTS: readonly SpotDef[] = [
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y2Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
+
+export const year2: YearDef = {
+  season: 'autumn',
+  steps: YEAR_2,
+  sought: SOUGHT,
+  nights: NIGHTS,
+  evenings: EVENINGS,
+  garden: GARDEN_MOODS,
+  revealHints: REVEAL_HINTS,
+  fieldsOpen: FIELDS_OPEN,
+  decor: DECOR,
+  companions: COMPANIONS,
+  heldWays: HELD_WAYS,
+  cast: CAST,
+  absent: ABSENT,
+  lines: LINES,
+  usual: USUAL,
+  scenes: SCENES,
+  spots: SPOTS,
+  duels: DUELS,
+};
