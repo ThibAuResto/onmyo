@@ -84,11 +84,20 @@ Elle suit [`year-2.md`](year-2.md) (#289).
 5. **Après** : il retrouve sa créature. Il réagit au choix du joueur sans prendre parti.
 6. **Dernière scène** : il demande à son gardien s'il a connu les fondateurs. Pas de réponse. Le gardien met longtemps à lever la tête : un premier signe, neutre, de l'année 5.
 
-## Années 3 à 7 (pistes)
+## Année 3 (détaillée)
+
+Elle suit [`year-3.md`](year-3.md) (#348).
+
+1. **Sans nouvelles** : son village, Asanagi, est coupé par la brume. Il attend une lettre de sa grand-mère, Toki.
+2. **Chez lui** : on voit d'où il vient. Il parlait du joueur dans ses lettres.
+3. **Le duel, pour rien** : une fête, aucun enjeu, rien à cacher. Il engage trois créatures : son shiki, celle qu'il a retrouvée, et une nouvelle, du même type que le shiki du joueur (donc neutre).
+4. **Le petit signe neutre** : un ancien lui demande s'il reviendra tenir le feu. « Non. Je serai gardien. »
+5. **Le climax** : il reste tenir le feu de la côte et laisse le joueur y aller seul. Il réagit au choix sans prendre parti.
+
+## Années 4 à 7 (pistes)
 
 | Année | Le rival |
 |---|---|
-| 3 | Duel de l'année. L'amitié grandit. |
 | 4 | Duel de l'année. Petits signes neutres. |
 | 5 | Son gardien s'éteint. Deuil et colère, il doute. |
 | 6 | Il glisse vers la voie inverse du joueur. |
@@ -105,6 +114,6 @@ Le duel de chaque année tombe le plus souvent avant l'examen.
 
 ## Ce qui reste ouvert
 - **Nom et genre** : avec les dialogues (#16). « Ren » est provisoire.
-- **L'équipe du rival** aux duels des années 3 à 7 (en année 2, son shiki seul) : avec le bestiaire (#19).
+- **L'équipe du rival** aux duels des années 4 à 7 : avec le bestiaire (#19).
 
 Ces textes deviendront des **données** (dialogues, années), jamais du code, traduites en FR et EN.

@@ -1,12 +1,12 @@
 # Année 3 : la mer de brume
 
-> **Proposition du 2026-12-25 (#348), à valider.** L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la troisième année.
+> Validée le 2026-12-25 (#348). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la troisième année.
 > Les textes entre guillemets donnent le ton, ils sont provisoires. Les noms nouveaux aussi.
 
 ## En une phrase
 La brume posée sur la forêt n'est jamais repartie, et elle a coupé l'école du village de Ren. Le joueur la traverse, une lumière à la main, et découvre ce qu'elle montre : l'île d'avant l'académie.
 
-## Ce qui était déjà écrit, et ce que la proposition ajoute
+## Ce qui était déjà écrit, et ce que l'année ajoute
 
 | Déjà écrit | Où | Dans l'année 3 |
 |---|---|---|
@@ -182,36 +182,25 @@ L'année 1 pose le geste, l'année 2 montre ce qu'il fait aux créatures. L'ann�
 
 Trois sauvages de rang 3 et la créature du climax. Le total de 28 ne bouge pas : il reste ensuite 13 sauvages à choisir pour les années 4 à 7, en plus d'Okuro et de Shinro.
 
-**Changement proposé** : les types du triangle arrivent dans la nature, **un de chaque**. Chaque shiki en bat un, craint l'autre et reste neutre face au troisième : l'équité tient.
+**Nouveau** : les types du triangle arrivent dans la nature, **un de chaque**. Chaque shiki en bat un, craint l'autre et reste neutre face au troisième : l'équité tient.
 
-| Espèce | Type | Rang | Origine | Où |
-|---|---|---|---|---|
-| **Isabi** | 火 Feu | 3 | *Shiranui*, les feux inexpliqués vus sur la mer (Sekien, 1779). De *isaribi*, le feu des pêcheurs | Les rochers, la nuit surtout |
-| **Tsuyuma** | 水 Eau | 3 | Créature originale, d'après la saison des pluies (*tsuyu*) et l'escargot (*maimai*) | Hortensias, au bord de la route |
-| **Hamatsu** | 森 Forêt | 3 | Les vieux pins qui ont une âme. De *hama* (plage) et *matsu* (pin) | Les pins tordus de la côte |
-| **Shinro** | 霊 Esprit | 5 | Le *shin*, la palourde géante dont le souffle fait les mirages (Sekien, *Konjaku Hyakki Shūi*, 1781) | La grève. Ne se capture pas cette année |
-
-- **Isabi** : un bernard-l'ermite logé dans une vieille lanterne de pêche. 32×32, vraie source de lumière. **Interdits** : pas de bougie vivante, pas de rocher ni de tranche de roche sur le dos.
-- **Tsuyuma** : un escargot rond, une goutte toujours prête à tomber de la coquille. 32×32. **Interdits** : pas de dragon gluant, pas de lave, pas de coquille à pointes.
-- **Hamatsu** : un petit pin penché, qui ne bouge que si on ne le regarde pas. 32×32. **Interdits** : pas de faux arbre aux bras en branches, pas de palmier, pas de têtes dans le feuillage.
-- **Shinro** : *shin* et *rō* (la tour), et aussi « le cap » d'un bateau. Décor plus que bête : on voit une colline, puis elle respire. 128×128 en combat. **Interdits** : pas de perle, pas de visage dans la coquille, pas de langue.
-- **L'équipe de Ren** : sa troisième créature est du même type que le shiki du joueur, donc neutre. La règle de `rival.md` tient : jamais un type fort contre lui.
+**Isabi** (Feu), **Tsuyuma** (Eau) et **Hamatsu** (Forêt), de rang 3, sur la côte. **Shinro** (Esprit, rang 5) sur la grève. Fiches dans [`bestiary.md`](bestiary.md).
 
 ## Ce que l'année demande au jeu
-À découper en issues une fois l'histoire validée.
+Découpé en issues dans le milestone `Jalon 3`.
 
 - **Lieux** : la côte d'Asanagi (zone sauvage), le village et la maison de Toki, la grève. La forêt existante sous la brume. L'école et le port en été.
 - **Personnages à dessiner** : Toki, deux ou trois villageois.
 - **Mécaniques nouvelles** : *Akari* (allumer, éteindre), la brume qui recule, les mirages, un groupe en voyage, la traversée sous le feu.
 - **Mécaniques réutilisées** : zone dans l'ordre, duel, climax à deux issues, fragment, examen, bilan.
 - **D'abord** : préparer le moteur (#324), prévu pour être fait juste avant l'année 3.
-- **Le poids** : `dist/` faisait 9,03 Mo après l'année 2 (#325), et la CI échoue à 10. Il faudra mesurer le premier chargement plutôt que le build entier (#126) **avant** d'ajouter des cartes.
+- **Le poids** : `dist/` faisait 9,03 Mo après l'année 2 (#325), et la CI échoue à 10. Il faudra mesurer le premier chargement plutôt que le build entier (#349) **avant** d'ajouter des cartes.
 
-## À trancher avant de valider
-1. **Le sens du fragment** : la porte est plus vieille que l'école, et l'école sert à la cacher. C'est ma lecture de « l'académie est bâtie sur la porte ».
-2. **Les types du triangle dans la nature** : les années 1 et 2 les évitaient exprès.
-3. **Le nom *Akari*** : aucune attaque Pokémon trouvée à ce nom, mais c'est celui de l'héroïne de *Légendes Pokémon : Arceus*. Le mot est courant, je le garderais. Repli possible : *Tomoshi* (灯し), à vérifier.
-4. **La réponse à Hoshi**, retenue pour l'année 5 : un engagement léger, mais un engagement.
+## Décidé à la validation (2026-12-25)
+1. **Le fragment** : la porte est plus vieille que l'école, et l'école sert à la cacher.
+2. **Les types du triangle** arrivent chez les sauvages, un de chaque (les années 1 et 2 les évitaient).
+3. ***Akari*** est gardé. Aucune attaque Pokémon trouvée à ce nom ; c'est aussi celui de l'héroïne de *Légendes Pokémon : Arceus*, mais le mot est courant.
+4. **La réponse à Hoshi** est retenue dans la sauvegarde, pour l'année 5.
 
 ## Ce qui reste ouvert
 - **Réglages** : portée d'*Akari*, statistiques des créatures, équipe exacte de Ren.
