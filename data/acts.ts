@@ -49,4 +49,10 @@ export type ActId =
   /** The first dream: a sleeve of light plays with the moon in the pond (data/dream.ts). */
   | 'dreamHill'
   /** The creatures of the plain run by, then the rice field opens in two (data/tremors.ts). */
-  | 'fieldSplits';
+  | 'fieldSplits'
+  /** The road back from the village: the ground gives way, and Kabai holds, or everyone steps back (data/guardWalk.ts). */
+  | 'roadFirst'
+  | 'roadSecond'
+  | 'roadThird'
+  /** The snow comes down in the woods, and whoever the first year left there warns of it, or not. */
+  | 'yearOneEcho';

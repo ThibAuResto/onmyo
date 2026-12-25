@@ -9,6 +9,7 @@ import { mistTurns, seaOpens, sealGiven } from './mist';
 import { firstStone } from './papers';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
+import { roadFirst, roadSecond, roadThird, yearOneEcho } from './guardWalk';
 import { fieldSplits, firstTremor } from './tremors';
 import { renTakesFire, renWillGuard, tokiAnswers } from './village';
 
@@ -39,4 +40,8 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   firstTremor,
   dreamHill,
   fieldSplits,
+  roadFirst,
+  roadSecond,
+  roadThird,
+  yearOneEcho,
 };

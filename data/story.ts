@@ -183,6 +183,8 @@ export interface CompanionDef {
   readonly dialogue: Told;
   /** In file behind the first, in their order. */
   readonly behind?: true;
+  /** What they hold before them, that shines (data/embers.ts). */
+  readonly carries?: 'embers';
 }
 
 /** A way the player is held back from, with a word, maybe until a moment is lived (#340). */

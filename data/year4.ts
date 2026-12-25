@@ -41,6 +41,9 @@ export const YEAR_4_BEATS = [
   'y4SeenElder',
   'y4SeenFisher',
   'y4TokiComes',
+  'y4StonesHeld',
+  'y4SnowHeld',
+  'y4CliffHeld',
   'y4Echo',
   'y4Sheltered',
   /** The great hall, where everyone sleeps now; then the duel in the snow. */
@@ -80,11 +83,11 @@ export const YEAR_4 = [
   { id: 'y4Hill', done: (s) => s.has('y4DreamHill') },
   { id: 'y4Fields', done: (s) => s.has('y4FieldSplit') },
   { id: 'y4Lesson', done: (s) => s.taught },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Gathering', done: (s) => s.has('y4SetOff') },
   { id: 'y4Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
   { id: 'y4Road', done: (s) => s.has('y4Sheltered') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Hall', done: (s) => REFUGEES.every((beat) => s.has(beat)) },
   { id: 'y4Crowded', done: (s) => s.has('y4SecondSleep') },
   { id: 'y4Visitors', done: (s) => s.has('y4DreamVisitors') },
@@ -112,6 +115,11 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 };
 
 const ALL: readonly StepId[] = YEAR_4.map((step) => step.id);
+const from = (id: (typeof YEAR_4)[number]['id']): readonly StepId[] => ALL.slice(ALL.indexOf(id));
+/** Ren and Mio are away from the school: they fetch the village. */
+const FETCHING: readonly StepId[] = ['y4Village', 'y4Road'];
+/** Nobody lives at Asanagi any more. */
+const EMPTIED = from('y4Road');
 
 const USUAL: readonly LineDef[] = (
   [
@@ -145,6 +153,34 @@ const LINES: readonly LineDef[] = (
   until: beat,
   beat,
   dialogue,
+}));
+
+/** Whoever still lives at Asanagi: why they stayed so long, then that they are ready. */
+const LEAVING: readonly LineDef[] = (
+  [
+    ['elder', 'y4SeenElder', 'y4ElderLeaves', 'y4ElderWaits'],
+    ['fisher', 'y4SeenFisher', 'y4FisherLeaves', 'y4FisherWaits'],
+    ['toki', 'y4TokiComes', { soothed: 'y4TokiHalf', repelled: 'y4TokiLights' }, 'y4TokiWaits'],
+  ] as const
+).flatMap(([npc, beat, dialogue, after]): LineDef[] => [
+  { zone: 'village', npc, steps: ['y4Village'], until: beat, beat, dialogue },
+  { zone: 'village', npc, steps: ['y4Village'], dialogue: after },
+]);
+
+/** Up to the third fall, one after the other: each bars the whole road. */
+const ROAD: readonly SceneDef[] = (
+  [
+    ['y4StonesHeld', 'y4RoadLoud', 'fall-first', 'roadFirst'],
+    ['y4SnowHeld', 'y4RoadSnow', 'fall-second', 'roadSecond'],
+    ['y4CliffHeld', 'y4RoadCliff', 'fall-third', 'roadThird'],
+  ] as const
+).map(([beat, dialogue, area, act]) => ({
+  zone: 'coast',
+  steps: ['y4Road'],
+  beat,
+  dialogue,
+  area,
+  act,
 }));
 
 const SCENES: readonly SceneDef[] = [
@@ -187,6 +223,31 @@ const SCENES: readonly SceneDef[] = [
     area: 'split',
     act: 'fieldSplits',
     skip: 'y4FieldsShut',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y4Gathering'],
+    beat: 'y4SetOff',
+    dialogue: 'y4RenGather',
+    area: 'woods-edge',
+    then: 'y4SetOff',
+  },
+  { zone: 'village', steps: ['y4Village'], beat: 'y4VillageIn', dialogue: 'y4VillageIn' },
+  ...ROAD,
+  {
+    zone: 'woods',
+    steps: ['y4Road'],
+    beat: 'y4Echo',
+    dialogue: 'y4EchoNight',
+    area: 'clearing',
+    act: 'yearOneEcho',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y4Road'],
+    beat: 'y4Sheltered',
+    dialogue: 'y4Sheltered',
+    skip: 'y4Futons',
   },
 ];
 
@@ -245,6 +306,11 @@ export const YEAR_4_SKIPS = {
     hour: 14,
     to: { zone: 'outdoor', spawn: 'fields-path' },
   },
+  y4Futons: {
+    lines: ['story.skip.futons'],
+    hour: 20,
+    to: { zone: 'hall', spawn: 'entrance' },
+  },
   y4Woken: { lines: ['story.skip.dawn'], hour: 8 },
   y4ToQuay: {
     lines: ['story.skip.atThePort'],
@@ -265,6 +331,9 @@ export const year4: YearDef = {
   evenings: {
     y4Quay: { hour: 15, music: 'theme' },
     y4Tired: { hour: 19, music: 'night' },
+    // The days are short: it is dark before the forest.
+    y4Road: { hour: 21, music: 'night' },
+    y4Hall: { hour: 20, music: 'night' },
   },
   garden: {},
   revealHints: [],
@@ -286,9 +355,27 @@ export const year4: YearDef = {
     { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed' },
     { zone: 'village', steps: ALL, props: [['coastHearth', 27, 14]], ending: 'repelled' },
   ],
-  companions: [],
+  companions: [
+    { npc: 'rival', sheet: 'ren', steps: ['y4Village'], dialogue: 'y4RenRoad' },
+    {
+      npc: 'mio',
+      sheet: 'mio',
+      steps: ['y4Village'],
+      dialogue: 'y4MioRoad',
+      behind: true,
+    },
+    // Toki first, with the fire, then the two who hold each other up; Ren closes the file.
+    { npc: 'toki', sheet: 'toki', steps: ['y4Road'], dialogue: 'y4TokiWaits', carries: 'embers' },
+    { npc: 'elder', sheet: 'elder', steps: ['y4Road'], dialogue: 'y4ElderWaits', behind: true },
+    { npc: 'fisher', sheet: 'fisher', steps: ['y4Road'], dialogue: 'y4FisherWaits', behind: true },
+    { npc: 'mio', sheet: 'mio', steps: ['y4Road'], dialogue: 'y4MioColumn', behind: true },
+    { npc: 'rival', sheet: 'ren', steps: ['y4Road'], dialogue: 'y4RenColumn', behind: true },
+  ],
   // Low tide was one night's: the strand is under the sea.
   heldWays: [
+    // Nobody is left behind, and nobody goes back.
+    { zone: 'village', to: 'coast', steps: ['y4Village'], dialogue: 'y4VillageHeld' },
+    { zone: 'coast', to: 'village', steps: EMPTIED, dialogue: 'y4NoWayBack' },
     // Nobody has seen to the old path since the summer.
     { zone: 'fields', to: 'oldPath', steps: ALL, dialogue: 'y4OldPathSnow' },
     // Awake in the middle of the dream: the shiki is still in it.
@@ -296,6 +383,24 @@ export const year4: YearDef = {
     { zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' },
   ],
   cast: [
+    {
+      zone: 'outdoor',
+      npc: 'rival',
+      point: 'gather-ren',
+      steps: ['y4Gathering'],
+      sheet: 'ren',
+      facing: 'up',
+      dialogue: 'y4RenGather',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'mio',
+      point: 'gather-yuki',
+      steps: ['y4Gathering'],
+      sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+      facing: 'left',
+      dialogue: 'y4SetOff',
+    },
     {
       zone: 'fields',
       npc: 'rival',
@@ -328,7 +433,7 @@ export const year4: YearDef = {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
-      steps: ALL,
+      steps: ALL.filter((id) => id !== 'y4Gathering' && !FETCHING.includes(id)),
       sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
       facing: 'right',
       dialogue: 'y4Mio',
@@ -344,8 +449,15 @@ export const year4: YearDef = {
       dialogue: 'y3MioHayuteAfter',
     },
   ],
-  absent: [],
-  lines: LINES,
+  absent: [
+    { zone: 'outdoor', npc: 'rival', steps: FETCHING },
+    ...(['elder', 'fisher', 'toki'] as const).map((npc) => ({
+      zone: 'village' as const,
+      npc,
+      steps: EMPTIED,
+    })),
+  ],
+  lines: [...LINES, ...LEAVING],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,

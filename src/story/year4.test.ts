@@ -7,7 +7,9 @@ import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
+  companionOf,
   decorIn,
+  filedBehind,
   endingNow,
   heldBack,
   objectiveOf,
@@ -130,6 +132,48 @@ describe('year 4 (#387)', () => {
     expect(stepOf(progress)).not.toBe('y4Lesson');
     expect(reload(progress).knows('shield')).toBe(true);
   });
+
+  it.each(['soothed', 'repelled'] as const)(
+    'empties Asanagi, the fire carried as the third year left it, %s (#391)',
+    (ending) => {
+      const progress = started(ending);
+      for (const beat of YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4SetOff')))
+        progress.live(beat);
+      progress.learn(['shield']);
+      expect(stepOf(progress)).toBe('y4Gathering');
+      expect(sceneIn('outdoor', progress, 'step')?.beat).toBe('y4SetOff');
+      progress.live('y4SetOff');
+      expect(companionOf(progress)?.npc).toBe('rival');
+      // Nobody is left behind.
+      expect(heldBack('village', 'coast', progress)).toBe('y4VillageHeld');
+      expect(tellingOf('village', 'toki', progress)?.dialogue).toEqual({
+        soothed: 'y4TokiHalf',
+        repelled: 'y4TokiLights',
+      });
+      for (const beat of ['y4SeenElder', 'y4SeenFisher', 'y4TokiComes'] as const)
+        progress.live(beat);
+      expect(stepOf(progress)).toBe('y4Road');
+      expect(heldBack('village', 'coast', progress)).toBeNull();
+      expect(companionOf(progress)?.carries).toBe('embers');
+      expect(filedBehind(progress).map(({ npc }) => npc)).toEqual([
+        'elder',
+        'fisher',
+        'mio',
+        'rival',
+      ]);
+      // One fall after the other: the next waits for the one before to be held.
+      for (const beat of ['y4StonesHeld', 'y4SnowHeld', 'y4CliffHeld'] as const) {
+        expect(sceneIn('coast', progress, 'step')?.beat).toBe(beat);
+        progress.live(beat);
+      }
+      expect(sceneIn('woods', progress, 'step')?.act).toBe('yearOneEcho');
+      expect(sceneIn('outdoor', progress)?.skip).toBe('y4Futons');
+      progress.live('y4Echo');
+      progress.live('y4Sheltered');
+      expect(stepOf(progress)).not.toBe('y4Road');
+      expect(heldBack('coast', 'village', progress)).toBe('y4NoWayBack');
+    },
+  );
 
   it('stops where its story does, and says so', () => {
     const progress = started();
