@@ -10,6 +10,7 @@ import type {
   CastDef,
   CompanionDef,
   DecorDef,
+  Exchange,
   HeldWayDef,
   LineDef,
   SceneDef,
@@ -118,12 +119,12 @@ export const YEAR_3 = [
   { id: 'y3Crossing', done: (s) => s.has('y3SandCrossed') },
   { id: 'y3Mirage', done: (s) => s.has('y3MirageStrand') },
   { id: 'y3Shinro', done: (s) => s.climaxOver },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Stone', done: (s) => s.has('y3FirstStone') },
   { id: 'y3Farewell', done: (s) => FAREWELLS.every((beat) => s.has(beat)) },
   { id: 'y3Home', done: (s) => s.has('y3HomeAgain') },
   { id: 'y3Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   { id: 'y3Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y3Exam', done: (s) => s.has('y3ExamBegun') },
   { id: 'y3Lead', done: (s) => s.has('y3MioLed') },
@@ -135,7 +136,7 @@ export const YEAR_3 = [
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y3Reunion: { beats: SCHOOL },
   y3Village: { beats: VILLAGERS, done: 'y3TokiCalls' },
-  y3Farewell: { beats: FAREWELLS },
+  y3Farewell: { beats: FAREWELLS, done: 'y3KikuHome' },
   y3Return: { beats: AGAIN },
 };
 
@@ -153,19 +154,25 @@ const TERM = between('y3Quay', 'y3Woods');
 const IN_THE_WOODS = between('y3Woods', 'y3Coast');
 const ON_THE_COAST = between('y3Coast', 'y3Village');
 /** Guests of Toki; while she sleeps, then tells, Ren keeps the fire. */
-const AT_ASANAGI = between('y3Village', 'y3Soon').filter((step) => step !== 'y3Duel');
+const AT_ASANAGI = between('y3Village', 'y3Home').filter((step) => step !== 'y3Duel');
 const TOKI_IN: readonly StepId[] = ['y3Village', 'y3Tale'];
 /** The evening goes on after the duel, until the great tide. */
 const AFTER_FEAST: readonly StepId[] = ['y3Fire'];
 /** The night of the great tide, from the fire to the end of the sand. */
-const GREAT_TIDE = between('y3Tide', 'y3Soon');
+const GREAT_TIDE = between('y3Tide', 'y3Stone');
 /** Once Shinro sleeps, or is shut: the same night, then the morning. */
-const NIGHT_OVER = between('y3Soon', 'y3Farewell');
+const NIGHT_OVER: readonly StepId[] = ['y3Stone'];
 /** The mist goes with her: it lies until then. */
-const MIST_LIES = between('y3Quay', 'y3Soon');
-const FIRE_BURNS = between('y3Coast', 'y3Stone');
+const MIST_LIES = between('y3Quay', 'y3Stone');
+const FIRE_BURNS = between('y3Coast', 'y3Farewell');
+/** From the morning after on: the fire, the people, the sea without its mist. */
+const MORNING_AFTER = ALL.slice(ALL.indexOf('y3Stone'));
+const FIRE_KEPT_OR_NOT = ALL.slice(ALL.indexOf('y3Farewell'));
 /** Away from the school. */
-const JOURNEY = between('y3Woods', 'y3Home');
+const JOURNEY = between('y3Woods', 'y3Return');
+const GOING_HOME: readonly StepId[] = ['y3Home'];
+/** Everyone back at the school. */
+const BACK = ALL.slice(ALL.indexOf('y3Return'));
 const RAINY = between('y3Quay', 'y3Lesson');
 
 /** Where the mist stops, on the way to the woods: just past the ofuda. */
@@ -187,6 +194,14 @@ const MISTS: readonly MistDef[] = [
 const DECOR: readonly DecorDef[] = [
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
   { zone: 'village', steps: FIRE_BURNS, props: [['coastFire', 27, 14]] },
+  // Toki keeps it for whoever comes in from the sea, or puts it out at last.
+  { zone: 'village', steps: FIRE_KEPT_OR_NOT, props: [['coastFire', 27, 14]], ending: 'soothed' },
+  {
+    zone: 'village',
+    steps: FIRE_KEPT_OR_NOT,
+    props: [['coastHearth', 27, 14]],
+    ending: 'repelled',
+  },
   { zone: 'strand', steps: NIGHT_OVER, props: [['shinroShut', 39, 9]], ending: 'repelled' },
   {
     zone: 'village',
@@ -282,7 +297,6 @@ const CAST: readonly CastDef[] = [
       ['village', 'rival', 'ren', 'fire-ren', 'right', 'y3RenFire'],
       ['village', 'kiku', 'kiku', 'square-kiku', 'left', 'y3KikuVillage'],
       ['village', 'nao', 'nao', 'square-nao', 'down', 'y3NaoVillage'],
-      ['tokiHouse', 'yuki', 'yuki', 'hearth-yuki', 'left', 'y3YukiVillage'],
     ] as const
   ).map(([zone, npc, sheet, point, facing, dialogue]): CastDef => ({
     zone,
@@ -292,6 +306,20 @@ const CAST: readonly CastDef[] = [
     sheet,
     facing,
     dialogue,
+  })),
+  ...(
+    [
+      ['tokiHouse', 'hearth-yuki', 'left', AT_ASANAGI.filter((step) => step !== 'y3Farewell')],
+      ['village', 'feast-yuki', 'right', ['y3Farewell']],
+    ] as const
+  ).map(([zone, point, facing, steps]): CastDef => ({
+    zone,
+    npc: 'yuki',
+    point,
+    steps,
+    sheet: 'yuki',
+    facing,
+    dialogue: 'y3YukiVillage',
   })),
   {
     zone: 'strand',
@@ -330,7 +358,7 @@ const CAST: readonly CastDef[] = [
     point: 'feast-hayute',
     steps: ALL,
     facing: 'down',
-    dialogue: 'y3MioHayute',
+    dialogue: { beat: 'y3HomeAgain', yes: 'y3MioHayuteAfter', no: 'y3MioHayute' },
   },
 ];
 
@@ -356,6 +384,10 @@ const COMPANIONS: readonly CompanionDef[] = [
   { npc: 'kiku', sheet: 'kiku', steps: ON_THE_COAST, dialogue: 'y3KikuCoast', behind: true },
   { npc: 'yuki', sheet: 'yuki', steps: ON_THE_COAST, dialogue: 'y3YukiCoast', behind: true },
   { npc: 'nao', sheet: 'nao', steps: ON_THE_COAST, dialogue: 'y3NaoCoast', behind: true },
+  { npc: 'rival', sheet: 'ren', steps: GOING_HOME, dialogue: 'y3RenGoesHome' },
+  { npc: 'kiku', sheet: 'kiku', steps: GOING_HOME, dialogue: 'y3KikuGoesHome', behind: true },
+  { npc: 'yuki', sheet: 'yuki', steps: GOING_HOME, dialogue: 'y3YukiGoesHome', behind: true },
+  { npc: 'nao', sheet: 'nao', steps: GOING_HOME, dialogue: 'y3NaoGoesHome', behind: true },
 ];
 
 /** Whoever walks into the mist without a light comes out where they went in. */
@@ -410,6 +442,14 @@ const ABSENT: readonly AbsentDef[] = (
   ] as const
 ).map(([zone, npc]) => ({ zone, npc, steps: JOURNEY }));
 
+/** « Et dans cette brume, tu as vu quelque chose ? » The answer is kept for year 5; it weighs nothing. */
+const HOSHI_ASKS: readonly Exchange[] = [
+  {
+    ask: 'y3HoshiAsks',
+    replies: [{ say: 'y3HoshiTold', beat: 'y3ToldHoshi' }, { say: 'y3HoshiNothing' }],
+  },
+];
+
 const LINES: readonly LineDef[] = [
   ...(
     [
@@ -452,6 +492,75 @@ const LINES: readonly LineDef[] = [
     ] as const
   ).map(([npc, steps, dialogue]): LineDef => ({ zone: 'village', npc, steps, dialogue })),
   { zone: 'outdoor', npc: 'rival', steps: ['y3Lesson'], dialogue: 'y3RenWaits' },
+  // The morning after, by how it went.
+  ...(
+    [
+      ['toki', 'y3TokiAgain', { soothed: 'y3TokiKeeps', repelled: 'y3TokiPutOut' }],
+      ['rival', 'y3RenAgain', { soothed: 'y3RenSoothed', repelled: 'y3RenRepelled' }],
+    ] as const
+  ).map(([npc, beat, dialogue]): LineDef => ({
+    zone: 'village',
+    npc,
+    steps: ['y3Farewell'],
+    until: beat,
+    beat,
+    dialogue,
+  })),
+  ...(
+    [
+      ['toki', { soothed: 'y3TokiOil', repelled: 'y3TokiHands' }],
+      ['rival', 'y3RenSoot'],
+      ['elder', { soothed: 'y3ElderSoothed', repelled: 'y3ElderRepelled' }],
+      ['fisher', 'y3FisherOut'],
+      ['kiku', 'y3KikuMorning'],
+      ['yuki', 'y3YukiMorning'],
+      ['nao', 'y3NaoMorning'],
+    ] as const
+  ).map(([npc, dialogue]): LineDef => ({
+    zone: 'village',
+    npc,
+    steps: MORNING_AFTER,
+    dialogue,
+  })),
+  // Still by the hearth as the step moves on, until the player goes out.
+  {
+    zone: 'tokiHouse',
+    npc: 'yuki',
+    steps: ['y3Stone', 'y3Farewell'],
+    dialogue: 'y3YukiMorning',
+  },
+  // Back at the school: what each makes of it, once.
+  {
+    zone: 'classroom',
+    npc: 'kiku',
+    steps: ['y3Return'],
+    until: 'y3KikuAgain',
+    beat: 'y3KikuAgain',
+    dialogue: 'y3KikuDrawings',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: ['y3Return'],
+    until: 'y3HoshiAsked',
+    beat: 'y3HoshiAsked',
+    dialogue: { soothed: 'y3HoshiSoothed', repelled: 'y3HoshiRepelled' },
+    chat: HOSHI_ASKS,
+  },
+  ...(
+    [
+      ['outdoor', 'sensei', 'y3SenseiAfter'],
+      ['outdoor', 'mio', 'y3MioLetters'],
+      ['outdoor', 'rival', 'y3RenAfter'],
+      ['outdoor', 'keeper', 'y3TomoAfter'],
+      ['house', 'nao', 'y3NaoAfter'],
+      ['hall', 'ume', 'y3UmeAfter'],
+      ['hall', 'sora', { soothed: 'y3SoraSoothed', repelled: 'y3SoraRepelled' }],
+      ['classroom', 'kiku', 'y3KikuAfter'],
+      ['classroom', 'yuki', 'y3YukiAfter'],
+      ['shrine', 'priest', 'y3PriestClear'],
+    ] as const
+  ).map(([zone, npc, dialogue]): LineDef => ({ zone, npc, steps: BACK, dialogue })),
   {
     zone: 'shrine',
     npc: 'priest',
@@ -645,6 +754,21 @@ const SCENES: readonly SceneDef[] = [
     dialogue: { soothed: 'y3NightSoothed', repelled: 'y3NightRepelled' },
     skip: 'y3Dawn',
   },
+  {
+    zone: 'tokiHouse',
+    steps: ['y3Stone'],
+    beat: 'y3FirstStone',
+    before: 'firstStone',
+    dialogue: 'y3YukiKeeps',
+  },
+  {
+    zone: 'outdoor',
+    steps: GOING_HOME,
+    beat: 'y3HomeAgain',
+    dialogue: 'y3HoshiHome',
+    then: 'y3MioRuns',
+    skip: 'y3HomeAgain',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -717,6 +841,7 @@ export const YEAR_3_SKIPS = {
     hour: 7,
     to: { zone: 'tokiHouse', spawn: 'entrance' },
   },
+  y3HomeAgain: { lines: ['story.skip.ownBeds'], hour: 9 },
 } as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {

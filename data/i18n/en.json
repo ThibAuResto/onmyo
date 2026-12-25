@@ -1764,6 +1764,146 @@
     },
     "y3ShinroSleeps": {
       "1": "She's asleep. With an ear to the shell, you can hear the sea, and maybe something else."
+    },
+    "y3YukiLays": {
+      "1": "Nobody slept? Good, neither did I. Look.",
+      "2": "The woods: six people, and a stone. The coast: the hill, and nothing on it. And this is what you've just told me."
+    },
+    "y3YukiCopy": {
+      "1": "And my copy of the screen: \"The Founder, alone, laid the first stone.\""
+    },
+    "y3YukiTrue": {
+      "1": "The stone is true. \"First\" is true too.",
+      "2": "But it isn't the school's."
+    },
+    "y3YukiBack": {
+      "1": "The academy doesn't have a door in its cellar.",
+      "2": "The door has an academy on its back."
+    },
+    "y3YukiKeeps": {
+      "1": "I'm keeping the drawings on me. And I won't sleep on them, it would crease them."
+    },
+    "y3YukiMorning": {
+      "1": "The librarian will ask me where these go. I don't have an answer."
+    },
+    "y3TokiKeeps": {
+      "1": "Back to sleep. Good. She's old enough to go to bed early.",
+      "2": "The mist will be back, some mornings. So I'm keeping my fire. I've had oil sent for."
+    },
+    "y3TokiPutOut": {
+      "1": "I put it out. The first time since winter. Look, you can see the open sea.",
+      "2": "I slept five hours. And then I got up to put wood on."
+    },
+    "y3TokiOil": {
+      "1": "Two jars. The boy wants to carry them. Let him, it'll build his arms."
+    },
+    "y3TokiHands": {
+      "1": "I don't know what to do with my hands. You wouldn't have something to mend, would you?"
+    },
+    "y3RenSoothed": {
+      "1": "I could see you the whole way. A dot, very small. And then nothing.",
+      "2": "I didn't move. That's the hardest part, actually. She's asleep? Good."
+    },
+    "y3RenRepelled": {
+      "1": "All at once, I saw everything. You, the sand, the sea. Like someone pulling a curtain.",
+      "2": "I didn't need the fire any more. I kept it anyway, until you got back."
+    },
+    "y3RenSoot": {
+      "1": "It's soot. It comes off. She says it suits me, and I'd rather not know why."
+    },
+    "y3ElderSoothed": {
+      "1": "A mist that lifts by noon! There. That's all we asked for."
+    },
+    "y3ElderRepelled": {
+      "1": "Not a wisp. My grandfather used to say it showed the dead, some mornings. Well. We can see the boats."
+    },
+    "y3FisherOut": {
+      "1": "We go out tonight! I've forgotten how to row. My arms haven't."
+    },
+    "y3KikuMorning": {
+      "1": "I saw the drawings, over a shoulder. We'll talk about it at school."
+    },
+    "y3NaoMorning": {
+      "1": "They gave me dried fish for the road. And for after the road. And for the winter."
+    },
+    "y3KikuHome": {
+      "1": "Is everyone ready? The forest is open again. This time, we'll see where we're walking."
+    },
+    "y3RenGoesHome": {
+      "1": "She told me to write. I said I do write. She said: longer letters."
+    },
+    "y3KikuGoesHome": {
+      "1": "A day's walk there, half a day back. It's always like that, and no one knows why."
+    },
+    "y3YukiGoesHome": {
+      "1": "It was here, the six of them. Exactly here. Now there's a stump."
+    },
+    "y3NaoGoesHome": {
+      "1": "I'm bringing up the rear. For real, this time: there's a bag of fish behind me."
+    },
+    "y3HoshiHome": {
+      "1": "Ah! There you are. All of you. I counted twice.",
+      "2": "One morning, no more mist in front of my stakes. I felt a little silly, with my nine papers."
+    },
+    "y3MioRuns": {
+      "1": "{{player}}! I wrote you eleven letters! I didn't know where to send them, so I kept them. All of them."
+    },
+    "y3KikuDrawings": {
+      "1": "Six people. A door. A stone.",
+      "2": "Last year, I would have talked to you about the weather.",
+      "3": "I told Yuki: put them somewhere safe. And not in the library."
+    },
+    "y3HoshiSoothed": {
+      "1": "Back to sleep, Kiku tells me. Nicely done. And my seal? You can give it back, or keep it. Keep it."
+    },
+    "y3HoshiRepelled": {
+      "1": "Shut, Kiku tells me. A clean seal, and the sea is free. The fishermen owe you a great deal."
+    },
+    "y3HoshiAsks": {
+      "1": "And in that mist, did you see anything?"
+    },
+    "y3HoshiTold": {
+      "1": "A door. Well, well.",
+      "2": "The mist shows beautiful things. Thank you for telling me."
+    },
+    "y3HoshiNothing": {
+      "1": "Nothing. Right. That's often what there is, in a mist."
+    },
+    "y3SenseiAfter": {
+      "1": "I've put my stakes away. You never throw a stake out, it always comes in handy."
+    },
+    "y3MioLetters": {
+      "1": "Letter three: it's raining. Letter four: still raining. Seven is better, there's a frog."
+    },
+    "y3RenAfter": {
+      "1": "You can see the coast from the dormitory roof. I climbed up yesterday. Don't tell the caretaker."
+    },
+    "y3TomoAfter": {
+      "1": "They all looked up on the same morning. They've been running ever since. Who comes with you, and who stays?"
+    },
+    "y3NaoAfter": {
+      "1": "My laundry is dry. Dry! It smells a bit of fish, but it's dry."
+    },
+    "y3UmeAfter": {
+      "1": "Cold noodles, in full sun! There. Now that's a summer."
+    },
+    "y3SoraSoothed": {
+      "1": "It's still breathing. But better. As if someone, somewhere, had gone back to sleep too."
+    },
+    "y3SoraRepelled": {
+      "1": "It's still breathing. Shorter breaths. Like someone who heard a door slam."
+    },
+    "y3KikuAfter": {
+      "1": "I write a sentence on the board, and I wipe it off. That's three times now. Go on out, the weather's fine."
+    },
+    "y3YukiAfter": {
+      "1": "They're in a safe place. If I tell you where, it isn't a safe place any more."
+    },
+    "y3PriestClear": {
+      "1": "The lanterns burn straight. We can see the faces again. Twenty-one, and they were the right ones."
+    },
+    "y3MioHayuteAfter": {
+      "1": "It waits three steps away. It no longer looks south."
     }
   },
   "ceremony": {
@@ -2149,7 +2289,8 @@
       "stillDays": "Two days go by, without a breath of wind.",
       "greatTide": "Then the great tide comes. In the middle of the night, the fire sinks.",
       "mistParts": "The mist slides away. The hill, though, has stayed. And it's breathing.",
-      "seaBack": "By morning the sea is back, and so is Ren, black with soot."
+      "seaBack": "By morning the sea is back, and so is Ren, black with soot.",
+      "ownBeds": "A bath. A real bed. The next day, someone pulls up the nine stakes."
     }
   },
   "objective": {
@@ -2352,6 +2493,10 @@
     "y3ShinroMeet": {
       "1": "I step forward.",
       "2": "Not yet."
+    },
+    "y3HoshiAsks": {
+      "1": "A door. And the school, built on top.",
+      "2": "Nothing."
     }
   }
 }
