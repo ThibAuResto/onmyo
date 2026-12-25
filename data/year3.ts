@@ -87,9 +87,10 @@ export const YEAR_3_BEATS = [
   'y3ExamBegun',
   'y3MioLed',
   'y3ExamPassed',
-  /** The lanterns on the water: they went, and came back. */
+  /** A game taken up at the school is led to the port, that has no way in: the first day, the last. */
   'y3ToQuay',
   'y3ToPort',
+  /** The lanterns on the water: they went, and came back. */
   'y3Lanterns',
   'y3Asleep',
 ] as const;
