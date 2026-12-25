@@ -4,6 +4,7 @@ import { SNOWED, type SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
+import * as coast from './coast';
 import * as fields from './fields';
 import * as hearth from './hearth';
 import * as indoors from './indoors';
@@ -89,6 +90,12 @@ const BARE = {
   asleepTsuzumo: () => plain(hearth.asleep('tsuzumo')),
   asleepTeruga: () => plain(hearth.asleep('teruga')),
   moonStand: () => plain(fields.moonStand()),
+  bentPine: () => plain(coast.bentPine(false)),
+  bentPineSmall: () => plain(coast.bentPine(true)),
+  turnedBoat: () => plain(coast.turnedBoat()),
+  driftwood: () => plain(coast.driftwood()),
+  seaRock: () => plain(coast.seaRock()),
+  shells: () => plain(coast.shells()),
   rice0: () => plain(fields.rice(0)),
   rice1: () => plain(fields.rice(1)),
   fieldMoon0: () => plain(fields.fieldMoon(0)),

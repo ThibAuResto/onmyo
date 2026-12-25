@@ -1499,6 +1499,46 @@
     },
     "y3NaoWalks": {
       "1": "Je ne ferme pas la marche. Je surveille l'arrière. C'est différent."
+    },
+    "y3SeaSeen": {
+      "1": "La brume s'ouvre. Devant toi, la mer, plate et blanche, et une longue plage où toutes les barques sont retournées.",
+      "2": "Personne ne les a remises à l'eau. L'herbe a commencé à pousser contre leurs coques."
+    },
+    "y3NaoSea": {
+      "1": "Je ne dis rien. Je signale juste qu'on voit nos pieds. Ça m'avait manqué."
+    },
+    "y3ShapesCoast": {
+      "1": "Ça recommence. Là, au-dessus du chemin. C'est grand, cette fois.",
+      "2": "Ta lumière, s'il te plaît. J'ai taillé mon crayon."
+    },
+    "y3MirageHill": {
+      "1": "La colline de l'académie. Tu connais sa forme. Mais il n'y a rien dessus : pas un mur, pas un toit.",
+      "2": "Des villageois la regardent, sans bouger. Puis, l'un après l'autre, ils lui tournent le dos."
+    },
+    "y3YukiHill": {
+      "1": "Il n'y a rien, là-haut. Alors pourquoi ils ont peur ?"
+    },
+    "y3RenHill": {
+      "1": "Chez moi, les vieux ne regardent jamais vers la colline. Je croyais que c'était à cause du soleil."
+    },
+    "y3HoldCoast": {
+      "1": "Attends. Yuki s'est arrêtée au milieu du chemin, et elle fixe le vide. On sait comment ça finit."
+    },
+    "y3SmellSmoke": {
+      "1": "De la fumée. C'est son feu. … Elle l'a gardé allumé.",
+      "2": "Bon. J'y vais le premier. Non. Toi d'abord."
+    },
+    "y3RenCoast": {
+      "1": "Le village est à l'est, au bout du chemin. Ne marche pas sur les filets. Quelqu'un les réparera."
+    },
+    "y3KikuCoast": {
+      "1": "Trois espèces que tu n'as jamais vues, et elles ne se cachent même pas. Personne ne les dérange, depuis l'hiver."
+    },
+    "y3YukiCoast": {
+      "1": "Le gros coquillage a une lanterne sur le dos. Ou c'est la lanterne qui a des pattes. Je dessine les deux."
+    },
+    "y3NaoCoast": {
+      "1": "J'ai vu un pin s'asseoir. Je ne le dirai qu'une fois."
     }
   },
   "ceremony": {
@@ -1856,7 +1896,8 @@
       "hall": "Grande salle",
       "classroom": "Salle de classe",
       "lostWoods": "Forêt perdue",
-      "mirage": "Mirage"
+      "mirage": "Mirage",
+      "coast": "La côte d'Asanagi"
     },
     "skip": {
       "night": "Cette nuit-là...",

@@ -1499,6 +1499,46 @@
     },
     "y3NaoWalks": {
       "1": "I'm not last in line. I'm guarding the rear. It's different."
+    },
+    "y3SeaSeen": {
+      "1": "The mist opens. In front of you is the sea, flat and white, and a long beach where every boat lies upside down.",
+      "2": "Nobody has put them back in the water. Grass has started to grow against their hulls."
+    },
+    "y3NaoSea": {
+      "1": "I'm not saying anything. I'm just pointing out that we can see our feet. I'd missed that."
+    },
+    "y3ShapesCoast": {
+      "1": "It's happening again. There, above the road. It's big this time.",
+      "2": "Your light, please. I've sharpened my pencil."
+    },
+    "y3MirageHill": {
+      "1": "The academy's hill. You know its shape. But there is nothing on it: not a wall, not a roof.",
+      "2": "Villagers look at it, without moving. Then, one after the other, they turn their backs on it."
+    },
+    "y3YukiHill": {
+      "1": "There's nothing up there. So why are they afraid?"
+    },
+    "y3RenHill": {
+      "1": "Back home, the old folk never look towards the hill. I thought it was because of the sun."
+    },
+    "y3HoldCoast": {
+      "1": "Wait. Yuki has stopped in the middle of the road, and is staring at nothing. We know how that ends."
+    },
+    "y3SmellSmoke": {
+      "1": "Smoke. That's her fire. … She kept it burning.",
+      "2": "Right. I'll go first. No. You go first."
+    },
+    "y3RenCoast": {
+      "1": "The village is east, at the end of the road. Don't step on the nets. Somebody will mend them."
+    },
+    "y3KikuCoast": {
+      "1": "Three species you've never seen, and they aren't even hiding. Nobody has bothered them since the winter."
+    },
+    "y3YukiCoast": {
+      "1": "That big shell has a lantern on its back. Or the lantern has legs. I'm drawing both."
+    },
+    "y3NaoCoast": {
+      "1": "I saw a pine tree sit down. I'll only say it once."
     }
   },
   "ceremony": {
@@ -1856,7 +1896,8 @@
       "hall": "Great hall",
       "classroom": "Classroom",
       "lostWoods": "Lost woods",
-      "mirage": "Mirage"
+      "mirage": "Mirage",
+      "coast": "The coast of Asanagi"
     },
     "skip": {
       "night": "That night...",

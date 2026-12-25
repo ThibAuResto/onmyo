@@ -74,6 +74,9 @@ function load(zone: ZoneKey, evening = false) {
 
 const zones = Object.keys(ZONES) as ZoneKey[];
 
+/** Of what rank are the wild creatures of a zone, if not the first. */
+const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = { fields: 2, coast: 3 };
+
 /** Students who look at their desk: the player comes from the side. */
 const AT_A_DESK: ReadonlySet<string> = new Set(['yuki']);
 
@@ -135,13 +138,13 @@ describe('zone maps', () => {
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
     for (const { name, tile, species } of wilds) {
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
-      // A house species is never wild; the fields open in year 2, the rest in year 1 (GAME_DESIGN.md §3.2).
+      // A house species is never wild; the fields open in year 2, the coast in year 3, the rest in year 1 (GAME_DESIGN.md §3.2).
       if (isSpeciesId(species)) {
         const { sheet } = SPECIES[species];
         expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
         expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
-          rank: zone === 'fields' ? 2 : 1,
+          rank: RANKS[zone] ?? 1,
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);

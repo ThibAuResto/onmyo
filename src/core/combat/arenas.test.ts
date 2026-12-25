@@ -26,6 +26,11 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('wild', 'fields', false, 22, 'autumn')).toBe('fieldsNight');
   });
 
+  it('has the coast of Asanagi, day and night (#355)', () => {
+    expect(arenaOf('wild', 'coast', false, 12, 'summer')).toBe('coast');
+    expect(arenaOf('wild', 'coast', false, 22, 'summer')).toBe('coastNight');
+  });
+
   it('is dark on the nights of the story, whatever the clock says', () => {
     expect(arenaOf('wild', 'woods', true, 12)).toBe('woodsNight');
   });

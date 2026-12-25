@@ -15,10 +15,16 @@ const RUST_LINE = parseHex(P.hairCopper[0]);
 const pick = (colors: Ramp, i: number): Rgb =>
   colors[Math.max(0, Math.min(colors.length - 1, Math.floor(i)))] ?? INK;
 
-type Blob = readonly [x: number, y: number, rx: number, ry: number];
+export type Blob = readonly [x: number, y: number, rx: number, ry: number];
 
 /** Foliage: overlapping balls of leaves, the later ones in front, lit from the top left. */
-function leaves(f: Figure, blobs: readonly Blob[], colors: Ramp, seed: number, clump = 4): void {
+export function leaves(
+  f: Figure,
+  blobs: readonly Blob[],
+  colors: Ramp,
+  seed: number,
+  clump = 4,
+): void {
   const n = colors.length;
   f.fill((x, y) => {
     let found: Rgb | null = null;

@@ -1755,6 +1755,9 @@ export class WorldScene extends Phaser.Scene {
           if (mist === null) return resolve();
           this.tweens.add({ targets: mist, whole, duration: ms, onComplete: () => resolve() });
         }),
+      watchPlayer: () => {
+        this.cameras.main.startFollow(this.player, true);
+      },
       dimLanterns: (level) => this.dimLanterns(level),
       takeCompanion: () => {
         const { companion } = this;

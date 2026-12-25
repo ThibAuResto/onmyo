@@ -10,14 +10,7 @@ import { dirname } from 'node:path';
 import { LANTERN_DEFAULTS, WINDOW_GLOW, WINDOW_HALO } from '../data/lighting';
 import { PLANS } from '../data/maps/plans';
 import type { ZoneKey } from '../data/maps/zones';
-import {
-  AUTUMN_ONLY,
-  groundOf,
-  SEASON_ZONES,
-  SUMMER_ZONES,
-  WINTER_ZONES,
-  type Season,
-} from '../data/seasons';
+import { groundOf, ONE_SEASON, zonesIn, type Season } from '../data/seasons';
 import { createBitmap, type Bitmap } from '../src/core/art/pixels';
 import { groundImage } from '../src/core/art/scenery/ground';
 import { PAINTERS, WALL_MASKS } from '../src/core/art/scenery/index';
@@ -112,10 +105,9 @@ export function sceneryFiles(): ReadonlyMap<string, Buffer> {
     files.set(`${GEN}/${groundOf(zone, season)}.png`, encodePng(ground));
   };
   for (const zone of Object.keys(PLANS) as ZoneKey[])
-    if (!AUTUMN_ONLY.includes(zone)) draw(zone, 'spring');
-  for (const zone of SUMMER_ZONES) draw(zone, 'summer');
-  for (const zone of SEASON_ZONES) draw(zone, 'autumn');
-  for (const zone of WINTER_ZONES) draw(zone, 'winter');
+    if (ONE_SEASON[zone] === undefined) draw(zone, 'spring');
+  for (const season of ['summer', 'autumn', 'winter'] as const)
+    for (const zone of zonesIn(season)) draw(zone, season);
   return files;
 }
 

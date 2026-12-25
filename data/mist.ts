@@ -1,3 +1,4 @@
+import type { DialogueId } from './dialogues';
 import type { ZoneKey } from './maps/zones';
 import { ART_PALETTE as P } from './palette';
 import type { StepId } from './story';
@@ -15,6 +16,15 @@ export interface MistDef {
   /** Without Akari, once learned, nobody walks in it. */
   readonly holds?: true;
 }
+
+/** Out of the woods, the eye goes down to the beach: how fast, in ms, and how long it stays before a word. */
+export const SEA_OPENS = {
+  to: { x: 21, y: 19 },
+  ms: 2600,
+  stayMs: 700,
+  backMs: 1300,
+  says: 'y3SeaSeen',
+} as const satisfies { says: DialogueId; [key: string]: unknown };
 
 /** How it is drawn (src/scenes/MistSky.ts): flat tones, torn edges, whole pixels. */
 export const MIST = {

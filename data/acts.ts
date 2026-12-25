@@ -22,5 +22,9 @@ export type ActId =
   | 'sealGiven'
   /** The first mirage: three people, three beasts, a stone. */
   | 'mirageWoods'
+  /** The eye goes down to the sea, and comes back (data/mist.ts). */
+  | 'seaOpens'
+  /** The second: the hill of the academy, bare. */
+  | 'mirageCoast'
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps';

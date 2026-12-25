@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { isPerson } from '../../../data/characters';
-import { HEAVY_STEPS, MIRAGE, STONE_HAULED } from '../../../data/mirage';
+import { BARE_HILL, HEAVY_STEPS, MIRAGE, STONE_HAULED } from '../../../data/mirage';
 import { playSfx } from '../../audio/playSfx';
 import { parseHex } from '../../core/art/pixels';
 import { PERSON_CYCLES } from '../../../data/gait';
@@ -10,7 +10,8 @@ import { snapToArt } from '../screen';
 import { frameAt, SHEET_COLUMN } from '../sheets';
 import type { Act, ActStage } from './stage';
 
-const SHAPE = Phaser.Display.Color.GetColor(...parseHex(MIRAGE.shape));
+const toneOf = (hex: string): number => Phaser.Display.Color.GetColor(...parseHex(hex));
+const SHAPE = toneOf(MIRAGE.shape);
 
 type Shape = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 
@@ -72,6 +73,49 @@ export const mirageWoods: Act = (stage) =>
     await stage.wait(3800);
     await stage.say({ id: says });
     await over;
+  });
+
+/** The hill with no school on it: they look at it, then turn their backs, one after the other. */
+export const mirageCoast: Act = (stage) =>
+  mirage(stage, async (on) => {
+    const { scene } = stage;
+    const { hill, watchers, above, looksMs, nextMs, speed, walksPx, stepMs, says } = BARE_HILL;
+    const { centerX, centerY } = scene.cameras.main.worldView;
+    const ground = scene.add.graphics().fillStyle(toneOf(hill.tone));
+    for (let x = -hill.half; x < hill.half; x++) {
+      const rise = Math.round(hill.height * Math.exp(-((x / hill.round) ** 2)));
+      // Its foot is lost in the mist, a little round too.
+      const foot = Math.round(8 * (1 - (x / hill.half) ** 2));
+      ground.fillRect(x, -rise, 1, rise + foot);
+    }
+    const people = watchers.map(({ sheet, x, y }) =>
+      shape(scene.add.sprite(x, y, sheet, SHEET_COLUMN.up)),
+    );
+    on.add([ground, ...people]);
+    on.setPosition(snapToArt(centerX), snapToArt(centerY - above));
+    await stage.wait(looksMs);
+    await stage.say({ id: says });
+    const { rows } = PERSON_CYCLES.walk;
+    await Promise.all(
+      people.map(async (sprite, i) => {
+        await stage.wait(i * nextMs);
+        const from = sprite.y;
+        await new Promise<void>((resolve) => {
+          scene.tweens.add({
+            targets: sprite,
+            y: from + walksPx,
+            alpha: 0,
+            duration: (walksPx / speed) * 1000,
+            ease: 'Linear',
+            onUpdate: (tween) => {
+              const step = Math.floor(tween.elapsed / stepMs);
+              sprite.setFrame(frameAt(SHEET_COLUMN.down, rows[step % rows.length] ?? 0));
+            },
+            onComplete: () => resolve(),
+          });
+        });
+      }),
+    );
   });
 
 /** Trusted, the wolf sees them home; pushed back, there is only silence. */

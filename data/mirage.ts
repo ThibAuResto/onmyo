@@ -43,5 +43,32 @@ export const STONE_HAULED = {
   [key: string]: unknown;
 };
 
+/** The second: the hill of the academy with nothing on it, and those who turn their backs to it. */
+export const BARE_HILL = {
+  /** Its tone, farther than the people; its height, its half width and how round it is, in px. */
+  hill: { tone: P.sea[2], height: 88, half: 210, round: 78 },
+  /** Villagers before it, in px from the same point; they leave one after the other. */
+  watchers: [
+    { sheet: 'caretaker', x: -62, y: 26 },
+    { sheet: 'student', x: -34, y: 36 },
+    { sheet: 'keeper', x: -4, y: 28 },
+    { sheet: 'priest', x: 30, y: 38 },
+    { sheet: 'student', x: 60, y: 27 },
+  ],
+  /** Over the player, in px. */
+  above: 62,
+  /** How long they look; then each turns, that long after the last, and goes, in px per second. */
+  looksMs: 3600,
+  nextMs: 650,
+  speed: 22,
+  walksPx: 40,
+  stepMs: 190,
+  says: 'y3MirageHill',
+} as const satisfies {
+  watchers: readonly { sheet: SheetKey; x: number; y: number }[];
+  says: DialogueId;
+  [key: string]: unknown;
+};
+
 /** The steps behind the group, if the wolf was trusted: how many, how far apart. */
 export const HEAVY_STEPS = { count: 7, everyMs: 620 } as const;

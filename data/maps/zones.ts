@@ -1,4 +1,5 @@
 import classroomUrl from './classroom.tmj?url';
+import coastUrl from './coast.tmj?url';
 import fieldsUrl from './fields.tmj?url';
 import hearthUrl from './hearth.tmj?url';
 import hallUrl from './hall.tmj?url';
@@ -48,7 +49,14 @@ export const ZONES = {
     map: woodsUrl,
     outdoors: true,
     music: 'woods',
-    spawns: ['academy'],
+    spawns: ['academy', 'coast'],
+  },
+  /** The coast of Asanagi, past the woods: wild creatures of rank 3 (docs/year-3.md). */
+  coast: {
+    map: coastUrl,
+    outdoors: true,
+    music: 'coast',
+    spawns: ['woods'],
   },
   /** The rice fields west of the academy, from year 2 on: wild creatures of rank 2 (docs/year-2.md). */
   fields: {

@@ -106,8 +106,28 @@ describe('year 3 (#350)', () => {
       expect(heldAt('woods', places, road, progress)).toBeNull();
       expect(sceneIn('woods', progress, 'dark')).toBeNull();
       progress.live('y3Crossed');
-      expect(stepOf(progress)).toBe('y3Soon');
+      expect(stepOf(progress)).toBe('y3Coast');
     }
+  });
+
+  it('shows the bare hill before the village, by day or by night (#355)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    for (const beat of YEAR_3_BEATS.slice(0, YEAR_3_BEATS.indexOf('y3MirageCoast')))
+      progress.live(beat);
+    progress.live('y3Crossed');
+    progress.learn(['light']);
+    expect(stepOf(progress)).toBe('y3Coast');
+    expect(mistIn('coast', progress)?.holds).toBeUndefined();
+    expect(filedBehind(progress).map(({ npc }) => npc)).toEqual(['kiku', 'yuki', 'nao']);
+    const places = new Map([['village-road', { x: 41, y: 8, width: 3, height: 2 }]]);
+    const road = { x: 41, y: 8 };
+    expect(heldAt('coast', places, road, progress)).toBe('y3HoldCoast');
+    expect(sceneIn('coast', progress, 'dark')?.before).toBe('mirageCoast');
+    progress.live('y3MirageCoast');
+    expect(heldAt('coast', places, road, progress)).toBeNull();
+    progress.live('y3Arrived');
+    expect(stepOf(progress)).toBe('y3Soon');
   });
 
   it('stops where the rest is still to be made, and says so', () => {

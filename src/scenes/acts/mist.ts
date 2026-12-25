@@ -1,3 +1,5 @@
+import { SEA_OPENS } from '../../../data/mist';
+import { TILE } from '../screen';
 import { SHEET_COLUMN } from '../sheets';
 import type { Act } from './stage';
 
@@ -28,4 +30,18 @@ export const sealGiven: Act = async (stage) => {
   if (hoshi === null) return;
   await stage.walk(hoshi, [hoshi.tile], 3);
   hoshi.sprite.setFrame(SHEET_COLUMN.down);
+};
+
+/** Out of the woods at last: the eye goes down to the beach, then comes back to the player. */
+export const seaOpens: Act = async (stage) => {
+  const { to, ms, stayMs, backMs, says } = SEA_OPENS;
+  const camera = stage.scene.cameras.main;
+  const { centerX, centerY } = camera.worldView;
+  camera.stopFollow();
+  camera.pan((to.x + 0.5) * TILE, (to.y + 0.5) * TILE, ms, 'Sine.easeInOut');
+  await stage.wait(ms + stayMs);
+  await stage.say({ id: says });
+  camera.pan(centerX, centerY, backMs, 'Sine.easeInOut');
+  await stage.wait(backMs);
+  stage.watchPlayer();
 };

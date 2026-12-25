@@ -26,6 +26,8 @@ const LETTERS = {
   u: 'mud',
   T: 'terrace',
   s: 'sea',
+  d: 'sand',
+  z: 'surf',
   Q: 'quayWall',
   H: 'pier',
   ' ': 'void',
@@ -47,6 +49,7 @@ const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
   'paddy',
   'terrace',
   'sea',
+  'surf',
   'quayWall',
   'void',
   'plaster',
@@ -225,6 +228,8 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
       return one(roll < 0.5 ? 'bamboo0' : 'bamboo1', Math.round((hash(x, y, 12) - 0.5) * 10));
     case 'tallGrass':
       return one(roll < 0.5 ? 'reeds0' : 'reeds1');
+    case 'sand':
+      return roll < 0.03 ? one('shells') : [];
     case 'rice':
       return one(roll < 0.5 ? 'rice0' : 'rice1');
     case 'wall': {
