@@ -71,6 +71,13 @@ jobs:
       name: ${{ github.ref_name }}
       url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
     steps:
+      # The password of the test sites (#34). Prod has none: it gets the files alone.
+      - if: github.ref_name != 'main'
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: functions/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           name: dist
@@ -87,6 +94,19 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=onmyo --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }}
+      # A site that opens without its password is a failure, not a detail.
+      - name: Password asked
+        if: github.ref_name != 'main'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          for _ in $(seq 10); do
+            status=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$URL" || true)
+            [ "$status" = 401 ] && exit 0
+            sleep 3
+          done
+          echo "::error::$URL answers $status instead of asking for the password"
+          exit 1
       - name: Summary
         run: |
           {
