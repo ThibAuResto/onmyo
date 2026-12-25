@@ -18,5 +18,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "data", "vite.config.ts", "eslint.config.js"]
+  "include": ["src", "data", "functions", "vite.config.ts", "eslint.config.js"]
 }

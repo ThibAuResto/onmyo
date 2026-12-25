@@ -64,7 +64,7 @@ feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ─�
 
 Workflow `.github/workflows/ci.yml` :
 - **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build, puis poids de `dist/` dans le résumé du run (échec au-delà de 10 Mo). C'est le build entier, donc un majorant du premier chargement (§10.3) : quand il approchera de 10 Mo, on mesurera ce que charge la première zone (#126). Check obligatoire pour fusionner vers `qlt` et `main`.
-- **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` sur Cloudflare Pages, projet `onmyo`.
+- **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` (et de `functions/`, sauf pour `main`) sur Cloudflare Pages, projet `onmyo`.
 
 | Environnement | Branche | URL |
 |---|---|---|
@@ -72,10 +72,13 @@ Workflow `.github/workflows/ci.yml` :
 | qualité | `qlt` | https://qlt.onmyo-cms.pages.dev |
 | prod | `main` | https://onmyo-cms.pages.dev |
 
+`intg` et `qlt` demandent un **mot de passe** (#34, `functions/_middleware.ts` ; tout fichier de ce dossier devient une route, son test est donc dans `scripts/`), sans nom d'utilisateur à respecter. Il est rangé dans Cloudflare, jamais dans le dépôt : projet `onmyo` → *Settings → Variables and Secrets*, environnement **Preview**, secret `PREVIEW_PASSWORD`. Un nouveau mot de passe ne vaut qu'à partir du déploiement suivant. Sans mot de passe réglé, le site reste fermé ; et le déploiement échoue si le site s'ouvre sans rien demander.
+
 Promotion sans taper de commande : onglet **Actions → Promote → Run workflow**, cible `qlt` ou `main`. Le workflow **ouvre** la PR, tu la fusionnes en merge commit. En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
 
 Réglages faits une fois, à la main :
 - Cloudflare : projet Pages `onmyo` en *Direct Upload*, branche de production `main`, sous-domaine `onmyo-cms.pages.dev` (`onmyo.pages.dev` était pris). Token d'API limité au compte perso, avec la permission « Cloudflare Pages: Edit ».
+- Cloudflare, *Settings → Runtime → Fail open / closed* : **Fail closed**. Sinon, une fois les 100 000 requêtes gratuites du jour passées, Cloudflare servirait `intg` et `qlt` sans demander le mot de passe.
 - GitHub, *Settings → Secrets and variables → Actions* : `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
 - GitHub, *Settings → Actions → General* : cocher « Allow GitHub Actions to create and approve pull requests » (pour Promote).
 
