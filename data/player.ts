@@ -41,44 +41,64 @@ export const PLAYER_SHEETS = Object.fromEntries(
 
 /**
  * The hand that carries the lantern (#251), in px from the top left of its
- * frame, one per step of the walk, and which way the lantern hangs from it.
+ * frame: standing, then one per step of the walk (data/gait.ts), and which way the lantern hangs from it.
  * The arms swing in src/core/art/people.ts: a test holds these to the sheets.
  */
 export const LANTERN_HANDS = {
   down: {
     side: -1,
     steps: [
+      [21, 52],
       [20, 52],
-      [20, 54],
+      [22, 49],
+      [23, 50],
+      [24, 50],
+      [22, 52],
+      [21, 51],
       [20, 52],
-      [20, 51],
+      [19, 52],
     ],
   },
   up: {
     side: 1,
     steps: [
-      [43, 52],
-      [43, 51],
-      [43, 52],
+      [42, 52],
+      [41, 52],
+      [42, 52],
       [43, 54],
+      [44, 53],
+      [43, 52],
+      [41, 49],
+      [40, 50],
+      [39, 50],
     ],
   },
   left: {
     side: -1,
     steps: [
       [33, 52],
-      [38, 52],
       [33, 52],
+      [37, 51],
+      [38, 52],
+      [37, 52],
+      [33, 52],
+      [28, 51],
       [27, 52],
+      [28, 52],
     ],
   },
   right: {
     side: 1,
     steps: [
       [31, 52],
-      [25, 52],
       [31, 52],
-      [37, 52],
+      [26, 51],
+      [25, 52],
+      [26, 52],
+      [31, 52],
+      [35, 51],
+      [36, 52],
+      [35, 52],
     ],
   },
 } as const satisfies Record<

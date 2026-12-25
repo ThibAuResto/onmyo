@@ -445,7 +445,7 @@ export const AVATAR_PANEL = {
   /** The middle of the drawn body in its frame, from the top: heads leave room for tall hats. */
   figureMiddle: 0.59,
   zoom: 3,
-  stepMs: 180,
+  stepMs: 90,
   row: {
     height: 36,
     gap: 10,
