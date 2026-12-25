@@ -49,10 +49,12 @@ export class KeyboardSource implements InputSource {
     // macOS sends no keyup for a key let go while Cmd is held: let go of all of
     // them with Cmd. One still held sends repeats, which press it again.
     if (key.key === 'Meta') this.sink?.releaseAll(PREFIX, key.timeStamp);
-    const action = this.mapping.get(key.code);
+    // Windows says nothing of the first of two Shift keys let go: either one lets go of the left.
+    const code = key.key === 'Shift' ? 'ShiftLeft' : key.code;
+    const action = this.mapping.get(code);
     if (!action || !this.sink) return;
     key.preventDefault();
-    this.sink.release(action, PREFIX + key.code, key.timeStamp);
+    this.sink.release(action, PREFIX + code, key.timeStamp);
   };
 
   /** Keys released while the window has no focus never send keyup. */

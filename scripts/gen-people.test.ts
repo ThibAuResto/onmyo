@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { isPerson, PORTRAIT_FILES, PORTRAIT_SIZE, SHEETS, sheetSize } from '../data/characters';
-import { PERSON_POSES, PERSON_WALK, POSE } from '../data/gait';
+import { PERSON_POSES, PERSON_CYCLES, POSE } from '../data/gait';
 import { ART_PALETTE } from '../data/palette';
 import { PERSON_IDS } from '../data/people';
-import { LANTERN_HANDS, PLAYER_SHEETS } from '../data/player';
+import { lanternHand, PLAYER_SHEETS } from '../data/player';
 import { PERSON_FRAME } from '../src/core/art/people';
 import { hexesOf } from '../src/testing/palette';
 import { peopleFiles } from './gen-people';
@@ -53,11 +53,13 @@ describe('code-drawn people (#233)', () => {
         return pixels;
       };
       for (let column = 0; column < 4; column++) {
-        const walk = PERSON_WALK.rows.map((row) => cell(row, column));
-        // A long robe hides which leg passes: two far apart may match, never two in a row.
-        walk.forEach((pose, i) =>
-          expect(pose, `${path} ${String(column)}`).not.toBe(walk[(i + 1) % walk.length]),
-        );
+        for (const { rows } of Object.values(PERSON_CYCLES)) {
+          // A long robe hides which leg passes: two far apart may match, never two in a row.
+          const poses = rows.map((row) => cell(row, column));
+          poses.forEach((pose, i) =>
+            expect(pose, `${path} ${String(column)}`).not.toBe(poses[(i + 1) % poses.length]),
+          );
+        }
         expect(cell(POSE.breath, column)).not.toBe(cell(POSE.stand, column));
       }
     }
@@ -73,21 +75,20 @@ describe('code-drawn people (#233)', () => {
       const image = files[`public/${path}`];
       if (image === undefined) throw new Error(`${path} is not drawn`);
       for (const [facing, column] of Object.entries(columns)) {
-        const { steps } = LANTERN_HANDS[facing as keyof typeof columns];
-        expect(steps).toHaveLength(1 + PERSON_WALK.rows.length);
-        steps.forEach(([x, y], step) => {
+        for (const row of [POSE.stand, ...PERSON_CYCLES.walk.rows, ...PERSON_CYCLES.run.rows]) {
+          const [x, y] = lanternHand(facing as keyof typeof columns, row).at;
           let hand = false;
           for (let dy = -1; dy <= 1; dy++)
             for (let dx = -1; dx <= 1; dx++) {
               const px = column * PERSON_FRAME + x + dx;
-              const at = ((step * PERSON_FRAME + y + dy) * image.width + px) * 4;
+              const at = ((row * PERSON_FRAME + y + dy) * image.width + px) * 4;
               const hex = [...image.data.subarray(at, at + 3)]
                 .map((v) => v.toString(16).padStart(2, '0'))
                 .join('');
               hand ||= skins.includes(`#${hex}`);
             }
-          expect(hand, `${path}, ${facing}, step ${String(step)}`).toBe(true);
-        });
+          expect(hand, `${path}, ${facing}, row ${String(row)}`).toBe(true);
+        }
       }
     }
   });
@@ -134,7 +135,9 @@ describe('code-drawn people (#233)', () => {
             all.some((i) => opaque(left + 63, top + i)),
             `${where} cut right`,
           ).toBe(false);
-          const feet = [60, 61, 62].some((y) => all.some((i) => opaque(left + i, top + y)));
+          // Between two steps of a run, both feet are off the ground, by 2 px at most.
+          const ground = row < POSE.run ? [60, 61, 62] : [58, 59, 60, 61, 62];
+          const feet = ground.some((y) => all.some((i) => opaque(left + i, top + y)));
           expect(feet, `${where} on the ground`).toBe(true);
         }
       }
