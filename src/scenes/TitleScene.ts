@@ -42,6 +42,7 @@ import { autoSaveOf } from '../save/installSave';
 import { reloadIntoGame, takeResume } from '../save/resume';
 import { TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
+import { frameAt, SHEET_COLUMN } from './sheets';
 import { fitUiCamera, onScreenResize } from './screen';
 import { SETTINGS_SCENE } from './SettingsScene';
 import {
@@ -61,7 +62,6 @@ type Entry = 'continue' | 'begin' | 'settings';
 const BOXES = 3;
 /** The steps of a walk on the spot, by row of the sheet, facing us. */
 const STEPS = PERSON_CYCLES.walk.rows;
-const SHEET_COLUMNS = 4;
 
 const TITLE_ART_KEY = 'title-art';
 
@@ -167,7 +167,7 @@ export class TitleScene extends Phaser.Scene {
       loop: true,
       callback: () => {
         this.step = (this.step + 1) % STEPS.length;
-        this.figure.setFrame((STEPS[this.step] ?? 0) * SHEET_COLUMNS);
+        this.figure.setFrame(frameAt(SHEET_COLUMN.down, STEPS[this.step] ?? 0));
       },
     });
     onScreenResize(this, (layout) => {
