@@ -309,7 +309,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - **Geste réussi** : la zone éclate en or de lune un court instant, en plus du texte « Amplifié ! » (attaque), « Renforcé ! » (sort de capture, #58) ou « Paré ! ». Un geste raté ne clignote pas.
 
 **Aide aux touches** (#50)
-- Sur la carte, un **galet de papier** au-dessus de la tête de qui l'on regarde, sans jamais cacher son visage : bords ronds, liseré sable, pointe vers la cible, apparition en fondu (#245). La touche dans une pastille, puis ce qu'elle fait (`(Espace) Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas. De même la touche de Révéler (`(R) Lancer Arawa`), le temps du cours de Kiku (#296).
+- Sur la carte, une **bulle de papier** au-dessus de la tête de qui l'on regarde, sans jamais cacher son visage : coins à peine adoucis (2 à 3 px, #328 : le reste de l'interface est carré), liseré sable, pointe vers la cible, apparition en fondu (#245). La touche dans une pastille aux mêmes coins, puis ce qu'elle fait (`(Espace) Parler`). Au lancement, les touches pour marcher et ouvrir le menu, jusqu'au premier pas. De même la touche de Révéler (`(R) Lancer Arawa`), le temps du cours de Kiku (#296).
 - En combat, une explication d'une ou deux phrases avant le premier menu, le premier geste de chaque sorte et la première parade, une fois par appareil. La consigne d'un geste nomme toujours la touche.
 - On nomme la première touche de chaque action (Espace pour confirmer ; Entrée et Z marchent aussi), toujours une touche au même endroit et au même nom en QWERTY et en AZERTY.
 
