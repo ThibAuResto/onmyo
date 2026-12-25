@@ -165,6 +165,39 @@ export const ATTACKS = {
     gesture: HOLD,
     variance: LIVELY,
   },
+  // Taruhi, light: the day, kept until the evening.
+  dayGivenBack: {
+    name: 'attack.dayGivenBack',
+    type: 'light',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  iceChime: { name: 'attack.iceChime', type: 'light', power: 12, gesture: TAP, variance: LIVELY },
+  // Obiko, spirit: everything twice, the second time too late.
+  saidAgain: {
+    name: 'attack.saidAgain',
+    type: 'spirit',
+    power: 11,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  lateShout: {
+    name: 'attack.lateShout',
+    type: 'spirit',
+    power: 12,
+    gesture: HOLD,
+    variance: WILD,
+  },
+  // Yudaki, rock: heavy, and hot.
+  scaldingPebble: {
+    name: 'attack.scaldingPebble',
+    type: 'rock',
+    power: 11,
+    gesture: TAP,
+    variance: STEADY,
+  },
+  slowTurn: { name: 'attack.slowTurn', type: 'rock', power: 12, gesture: HOLD, variance: STEADY },
   // Shinro, spirit: she sleeps, and what she dreams comes out.
   longBreath: {
     name: 'attack.longBreath',
@@ -194,7 +227,7 @@ type Species = SpeciesDef & {
 };
 
 /**
- * The species of years 1 to 3 (docs/bestiary.md, #114, #294), by id. A wild creature in
+ * The species of years 1 to 4 (docs/bestiary.md, #114, #294), by id. A wild creature in
  * Tiled names one with its `species` property. Sheets are provisional (§9.2).
  * The three house species stay fair to each other: same HP, attack and
  * defense, same total power (the data test checks it).
@@ -354,17 +387,60 @@ export const SPECIES = {
   },
   /**
    * Darkness, rank 4: the wolf who sees travellers home, after the okuri-ōkami.
-   * The climax of year 2, too high to be captured then (docs/bestiary.md).
+   * The climax of year 2, too high to be captured then: his strength that night is the climax's (data/climax.ts).
+   * Alone on the pass in year 4, he is no longer defending anyone.
    */
   okuro: {
     name: 'Okuro',
     type: 'darkness',
     origin: { kind: 'wild', rank: 4 },
     sheet: 'okuro',
-    hp: 95,
-    attack: 17,
-    defense: 11,
+    hp: 46,
+    attack: 10,
+    defense: 7,
     attacks: ['stepBehind', 'hillShadow'],
+  },
+  /**
+   * Rank 4, on the pass: as strong as each other, a little under Okuro. Light: the crane of
+   * the frozen lake, who gives back at night the light of the day.
+   */
+  taruhi: {
+    name: 'Taruhi',
+    type: 'light',
+    origin: { kind: 'wild', rank: 4 },
+    sheet: 'taruhi',
+    hp: 42,
+    attack: 9,
+    defense: 6,
+    attacks: ['dayGivenBack', 'iceChime'],
+    light: { radius: 150, color: 0xffe6b0, intensity: 1.5 },
+  },
+  /** Spirit, rank 4: the echo of the mountain, after the yamabiko. Always a beat late. */
+  obiko: {
+    name: 'Obiko',
+    type: 'spirit',
+    origin: { kind: 'wild', rank: 4 },
+    sheet: 'obiko',
+    hp: 42,
+    attack: 9,
+    defense: 6,
+    attacks: ['saidAgain', 'lateShout'],
+    tempo: 1.1,
+  },
+  /**
+   * Rock, rank 4: the giant salamander of the hot springs, after the hanzaki. In no hurry: it
+   * lasts longer and strikes softer, since rock beats two shiki of the three.
+   */
+  yudaki: {
+    name: 'Yudaki',
+    type: 'rock',
+    origin: { kind: 'wild', rank: 4 },
+    sheet: 'yudaki',
+    hp: 56,
+    attack: 5,
+    defense: 5,
+    attacks: ['scaldingPebble', 'slowTurn'],
+    tempo: 0.85,
   },
   /**
    * Spirit, rank 5: the clam as large as a hill, after the shin, whose breath draws towns on the sea.

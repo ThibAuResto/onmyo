@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CAPTURE_RULES } from '../../../data/combat/capture';
+import { CAPTURE_RULES, MET_BEFORE } from '../../../data/combat/capture';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
 import { Battle, type Phase } from './Battle';
-import type { CaptureMethod } from './model';
+import type { CaptureMethod, StoryEnding } from './model';
 
 const SHIKI = ['aobi', 'kawaro', 'takoro'] as const satisfies readonly SpeciesId[];
 const WILD = [
@@ -15,6 +15,9 @@ const WILD = [
   'isabi',
   'tsuyuma',
   'hamatsu',
+  'taruhi',
+  'obiko',
+  'yudaki',
 ] as const satisfies readonly SpeciesId[];
 const FIGHTS = 400;
 
@@ -31,7 +34,14 @@ const after = (battle: Battle): Phase => battle.phase;
  * Plays fights to a capture: taming from the first turn, or the weakest
  * attack until the seal may hold. `skill` is the share of landed gestures.
  */
-function play(method: CaptureMethod, shiki: SpeciesId, wild: (typeof WILD)[number], skill: number) {
+function play(
+  method: CaptureMethod,
+  shiki: SpeciesId,
+  wild: (typeof WILD)[number] | 'okuro',
+  skill: number,
+  ending?: StoryEnding,
+) {
+  const rules = ending === undefined ? undefined : MET_BEFORE[wild]?.rules[ending];
   const random = draws(7);
   let captured = 0;
   let lost = 0;
@@ -39,19 +49,25 @@ function play(method: CaptureMethod, shiki: SpeciesId, wild: (typeof WILD)[numbe
   for (let n = 0; n < FIGHTS; n++) {
     const battle = new Battle({
       team: [SPECIES[shiki]],
-      opponent: { kind: 'wild', species: SPECIES[wild], id: wild, rank: SPECIES[wild].origin.rank },
+      opponent: {
+        kind: 'wild',
+        species: SPECIES[wild],
+        id: wild,
+        rank: SPECIES[wild].origin.rank,
+        ...(rules === undefined ? {} : { rules }),
+      },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
-      year: 3,
+      year: 4,
       random,
     });
     const gesture = () => (random() < skill ? 'success' : 'miss');
     let played = 0;
     while (battle.phase === 'choose') {
       played++;
-      const ready = battle.foe.hp <= battle.foe.maxHp * CAPTURE_RULES.bind.maxHpShare;
+      const ready = battle.foe.hp <= battle.foe.maxHp * (rules ?? CAPTURE_RULES).bind.maxHpShare;
       if (method === 'tame' || ready) battle.cast(method, gesture());
       else {
         const powers = battle.playerAttacks.map((attack) => attack.power);
@@ -85,5 +101,26 @@ describe.each(pairs)('the capture balance, %s against %s (#183)', (shiki, wild) 
     expect(lost).toBe(0);
     // The slowest way there is: the weakest attack, no gesture, sometimes a type that resists.
     expect(turns).toBeLessThan(5);
+  });
+});
+
+describe.each(SHIKI)('Okuro, met again, against %s (#393)', (shiki) => {
+  it('remembers what was done: trust comes sooner to the one he trusted', () => {
+    const [trusted, wary] = (['soothed', 'repelled'] as const).map((ending) =>
+      play('tame', shiki, 'okuro', 1, ending),
+    );
+    // Either way he may stay: only longer to ask.
+    expect(trusted?.captured).toBe(1);
+    expect(wary?.captured).toBeGreaterThan(0.9);
+    expect(trusted?.turns).toBeLessThan(wary?.turns ?? 0);
+  });
+
+  it('and the first seal helps the second', () => {
+    const [trusted, wary] = (['soothed', 'repelled'] as const).map((ending) =>
+      play('bind', shiki, 'okuro', 0.5, ending),
+    );
+    expect(wary?.captured).toBeGreaterThan(0.6);
+    expect(trusted?.captured).toBeGreaterThan(0.2);
+    expect(wary?.captured).toBeGreaterThan(trusted?.captured ?? 1);
   });
 });

@@ -11,6 +11,7 @@ import { ramp } from './sculpt';
 import { shinroFights } from './shinro';
 import { okuro, tadoro, teruga, tsuzumo } from './fightersYear2';
 import { hamatsu, isabi, tsuyuma } from './fightersYear3';
+import { obiko, taruhi, yudaki } from './fightersYear4';
 
 type Pose = 'front' | 'back';
 interface Scene {
@@ -909,6 +910,9 @@ export const FIGHTERS = {
   hamatsu: { paint: hamatsu, size: 96 },
   okuro: { paint: okuro, size: 128 },
   shinro: { paint: shinroFights, size: 128 },
+  taruhi: { paint: taruhi, size: 128 },
+  obiko: { paint: obiko, size: 96 },
+  yudaki: { paint: yudaki, size: 128 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type FighterId = keyof typeof FIGHTERS;
 export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];

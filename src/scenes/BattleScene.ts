@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { fighterArt } from '../../data/characters';
-import { CAPTURE_RULES, SPELLS } from '../../data/combat/capture';
-import { allyOf, CLIMAXES, type ClimaxId } from '../../data/climax';
+import { CAPTURE_RULES, MET_BEFORE, SPELLS } from '../../data/combat/capture';
+import { allyOf, climaxesOf, climaxFoe, CLIMAXES, type ClimaxId } from '../../data/climax';
 import { DUELS, duelists, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
@@ -48,7 +48,14 @@ import { matchupOf, type Matchup } from '../core/combat/damage';
 import { guardDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
-import type { AttackDef, BattleSpell, CareSpell, Rank, StoryEnding } from '../core/combat/model';
+import type {
+  AttackDef,
+  BattleSpell,
+  CareSpell,
+  Rank,
+  StoryEnding,
+  StoryRules,
+} from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -78,7 +85,7 @@ import { textsOf } from '../i18n/installI18n';
 import { tipBefore, type TipMoment } from '../core/help/tips';
 import { actionsOf, controlNameOf } from '../input/installInput';
 import { preferencesOf } from '../preferences/installPreferences';
-import { progressOf } from '../progress/installProgress';
+import { progressOf, type Progress } from '../progress/installProgress';
 import { emitBattleEnd } from './gameEvents';
 import { ATTACK_EFFECTS, GESTURE_PAUSE_MS } from '../../data/effects';
 import { SPELL_EFFECT } from '../../data/combat/spellEffects';
@@ -399,7 +406,7 @@ export class BattleScene extends Phaser.Scene {
           ? { species: EXAMS[start.exam].creature, hp: SPECIES[EXAMS[start.exam].creature].hp }
           : null;
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
-    const climax = start.kind === 'climax' ? CLIMAXES[start.climax] : null;
+    const climax = start.kind === 'climax' ? { id: start.climax, ...CLIMAXES[start.climax] } : null;
     this.battle = new Battle({
       team: [
         ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((id) => SPECIES[id]),
@@ -423,11 +430,12 @@ export class BattleScene extends Phaser.Scene {
               rank: rankOf(wild.species),
               // A creature heals with fractions: the fight counts whole HP.
               hp: Math.max(1, Math.floor(wild.hp)),
+              ...metBefore(wild.species, progressOf(this.game)),
             }
           : climax !== null
             ? {
                 kind: 'story',
-                species: SPECIES[climax.species],
+                species: climaxFoe(climax.id),
                 id: climax.species,
                 rules: climax.rules,
               }
@@ -1750,6 +1758,14 @@ function setVisible(texts: CellTexts, visible: boolean): void {
   texts.badge.kanji.setVisible(visible);
   texts.badge.name.setVisible(visible);
   texts.tag.setVisible(visible);
+}
+
+/** Both spells' own tuning, against one the player already soothed or repelled (data/combat/capture.ts). */
+function metBefore(species: SpeciesId, progress: Progress): { rules?: StoryRules } {
+  const met = MET_BEFORE[species];
+  const climax = met === undefined ? undefined : climaxesOf(met.year)[0];
+  const ending = climax === undefined ? null : progress.endingOf(climax);
+  return met === undefined || ending === null ? {} : { rules: met.rules[ending] };
 }
 
 /** A wild species' danger rank. A house species is never met wild: a data error. */

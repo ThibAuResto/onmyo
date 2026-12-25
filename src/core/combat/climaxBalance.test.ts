@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allyOf, CLIMAXES, type ClimaxId } from '../../../data/climax';
+import { allyOf, climaxFoe, CLIMAXES, type ClimaxId } from '../../../data/climax';
 import { CAPTURE_RULES } from '../../../data/combat/capture';
 import {
   ATTACKS,
@@ -40,7 +40,7 @@ function night(
     expect(team.length).toBeLessThanOrEqual(TEAM_SIZE);
     const battle = new Battle({
       team,
-      opponent: { kind: 'story', species: SPECIES[species], id: species, rules },
+      opponent: { kind: 'story', species: climaxFoe(climax), id: species, rules },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,

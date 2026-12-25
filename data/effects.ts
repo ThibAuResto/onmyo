@@ -97,6 +97,8 @@ const MUD = [
 const SPIRIT = [P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3], P.snow[1], P.white];
 /** What Shinro breathes out: the mist of data/mist.ts. */
 const HAZE = [P.indigo[2], P.snow[0], P.snow[0], P.snow[1], P.snow[2], P.white];
+const ICE = [P.indigo[2], P.indigo[3], P.snow[0], P.snow[1], P.snow[2], P.white];
+const ECHO = [P.indigo[0], P.indigo[2], P.plum[2], P.plum[3], P.snow[1], P.white];
 const MOON = [P.lines.gold, P.gold[2], P.gold[1], P.gold[0], P.washi[0], P.white];
 const PAPER = [P.stone[2], P.washi[2], P.washi[1], P.washi[0], P.white];
 const SEAL = [P.ink, P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[3], P.white];
@@ -432,6 +434,90 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     seconds: 1.2,
     hitMs: 150,
     colors: NIGHT,
+  },
+  dayGivenBack: {
+    parts: [
+      { fx: 'holy/sunburst', y: -40, speed: 1.3, until: 0.75, options: { palette: MOON } },
+      {
+        fx: 'holy/feather-burst',
+        y: -40,
+        speed: 1.8,
+        until: 1,
+        options: { palette: ICE, glow: P.gold[0] },
+      },
+    ],
+    seconds: 1.2,
+    hitMs: 150,
+    colors: [...MOON, ...ICE],
+  },
+  iceChime: {
+    parts: every(
+      [
+        { x: -30, y: 2 },
+        { x: 4, y: -4, delay: 0.14, options: { seed: 4 } },
+        { x: 34, y: 4, delay: 0.28, options: { seed: 8 } },
+      ],
+      {
+        fx: 'nature/earth-spike',
+        from: 0.2,
+        until: 1,
+        speed: 2,
+        options: { palette: ICE, glow: MOON, height: 40 },
+      },
+    ),
+    seconds: 1.3,
+    hitMs: 150,
+    colors: [...ICE, ...MOON],
+  },
+  // The same blow twice: the echo comes a beat late, and paler.
+  saidAgain: {
+    parts: [
+      { fx: 'impacts/crit-hit', y: -34, speed: 1.6, options: { palette: ECHO } },
+      {
+        fx: 'impacts/crit-hit',
+        x: 12,
+        y: -44,
+        delay: 0.42,
+        speed: 1.6,
+        options: { palette: HAZE },
+      },
+    ],
+    seconds: 1.2,
+    hitMs: 80,
+    colors: [...ECHO, ...HAZE],
+  },
+  lateShout: {
+    parts: every([{}, { delay: 0.3, options: { palette: HAZE, reach: 70 } }], {
+      fx: 'fire/fire-ring',
+      until: 1.05,
+      speed: 1.8,
+      options: { palette: ECHO, reach: 50 },
+    }),
+    seconds: 1.5,
+    hitMs: 100,
+    colors: [...ECHO, ...HAZE],
+  },
+  scaldingPebble: {
+    parts: [
+      { fx: 'impacts/heavy-landing', speed: 1.5, options: { palette: STONE, stone: P.stone[1] } },
+      { fx: 'fire/fire-ring', until: 0.8, speed: 2.2, options: { palette: FIRE, reach: 30 } },
+    ],
+    seconds: 1.2,
+    hitMs: 100,
+    colors: [...STONE, ...FIRE, P.stone[1]],
+  },
+  slowTurn: {
+    parts: [
+      {
+        fx: 'nature/quake',
+        from: 0.1,
+        speed: 2,
+        options: { palette: STONE, glow: FIRE, reach: 84 },
+      },
+    ],
+    seconds: 1.5,
+    hitMs: 150,
+    colors: [...STONE, ...FIRE],
   },
   longBreath: {
     parts: every(

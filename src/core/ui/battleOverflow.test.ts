@@ -52,8 +52,8 @@ const keys = (t: Translator): { key: string; move: string } => ({
   move: t.t(controlNameKey(mapping, 'move')),
 });
 
-/** Every message a hit can make, for every pair of creatures and every attack. */
-function hitMessages(): Line[][] {
+/** Every message a hit of the `side` can make, for every pair of creatures and every attack. */
+function hitMessages(side: Hit['attacker']): Line[][] {
   const messages: Line[][] = [];
   for (const attack of attacks) {
     for (const [matchup, effectiveness] of [
@@ -78,6 +78,7 @@ function hitMessages(): Line[][] {
           ],
         ],
       ] as const) {
+        if (attacker !== side) continue;
         for (const flag of flags) {
           const hit: Hit = {
             attacker,
@@ -146,12 +147,21 @@ const holds = (ui: Size): void => {
       expect(fitText(text, textMetrics, B.text.size, area), text).toMatchObject({ fits: true });
     };
 
-    it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
-      // Tens of thousands: one assertion for them all, that names whichever do not fit.
-      const tooLong = [...hitMessages(), ...castMessages()]
+    /** Tens of thousands: one assertion for them all, that names whichever do not fit. */
+    const allFit = (messages: Line[][]): void => {
+      const tooLong = messages
         .map((lines) => joinLines(lines, t))
         .filter((text) => !fitText(text, textMetrics, B.text.size, short.message).fits);
       expect(tooLong).toEqual([]);
+    };
+
+    it.each(['player', 'foe'] as const)(
+      `${locale}: each hit of the %s fits in ${B.messageLines} lines`,
+      (side) => allFit(hitMessages(side)),
+    );
+
+    it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
+      allFit(castMessages());
       // The school rule, at its widest: rank 7 against year 6.
       for (const name of names) {
         fits(forbiddenLine(name, 7, 6)(t), short.message);
