@@ -132,6 +132,8 @@ export const YEAR_2_DIALOGUES = {
   y2BedPact: { speaker: 'story.place.bed', lines: lines('y2BedPact', 1) },
   y2BedReport: { speaker: 'story.place.bed', lines: lines('y2BedReport', 1) },
   y2RenWith: { speaker: 'npc.rival.name', lines: lines('y2RenWith', 2) },
+  y2RenHoldsGate: { speaker: 'npc.rival.name', lines: lines('y2RenHoldsGate', 1) },
+  y2RenHoldsFields: { speaker: 'npc.rival.name', lines: lines('y2RenHoldsFields', 1) },
   y2RenBack: { speaker: 'npc.rival.name', lines: lines('y2RenBack', 1) },
   y2NaoLead: { speaker: 'npc.nao.name', lines: lines('y2NaoLead', 2) },
   y2YukiLead: { speaker: 'npc.yuki.name', lines: lines('y2YukiLead', 2) },

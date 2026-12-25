@@ -6,6 +6,7 @@ import type {
   CastDef,
   CompanionDef,
   DecorDef,
+  HeldWayDef,
   EveningDef,
   AbsentDef,
   StoryDuel,
@@ -104,7 +105,7 @@ export const YEAR_2_BEATS = [
 ] as const;
 
 const FEAST = ['y2FeastUme', 'y2FeastNao', 'y2FeastMio'] as const;
-/** The three places, in any order. */
+/** The three places, in the order the file went through them (#340). */
 const PLACES = ['y2ClueGate', 'y2ClueFields', 'y2CluePath'] as const;
 /** Whoever wants a word, the morning after the wolf. */
 const AGAIN = ['y2MioAgain', 'y2RenAgain', 'y2YukiThree'] as const;
@@ -193,7 +194,7 @@ export const YEAR_2_REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
 export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y2Reunion: { beats: FRIENDS },
   y2Feast: { beats: FEAST },
-  y2Inquiry: { beats: PLACES },
+  y2Inquiry: { beats: PLACES, inOrder: true },
   y2Return: { beats: AGAIN },
 };
 
@@ -237,6 +238,24 @@ export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
     dialogue: { beat: 'y2MistSeen', yes: 'y2RenMist', no: 'y2RenDown' },
   },
   { npc: 'mio', sheet: 'mio', steps: ['y2Escort'], dialogue: 'y2MioEscort' },
+];
+
+/** One place after the other: Ren goes no further until the traces of this one are read (#340). */
+export const YEAR_2_HELD_WAYS: readonly HeldWayDef[] = [
+  {
+    zone: 'outdoor',
+    to: 'fields',
+    steps: ['y2Inquiry'],
+    until: 'y2ClueGate',
+    dialogue: 'y2RenHoldsGate',
+  },
+  {
+    zone: 'fields',
+    to: 'oldPath',
+    steps: ['y2Inquiry'],
+    until: 'y2ClueFields',
+    dialogue: 'y2RenHoldsFields',
+  },
 ];
 
 /** The bamboo across the old path, at the fields' west end: only the story's nights open it. */

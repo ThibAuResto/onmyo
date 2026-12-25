@@ -14,13 +14,15 @@ import {
   castIn,
   companionOf,
   decorIn,
+  heldBack,
   lineOf,
+  objectiveOf,
   sceneIn,
   seasonNow,
-  toldNow,
   stepOf,
   storyDuelOf,
   tellingOf,
+  toldNow,
   tracesIn,
 } from './storyNow';
 import { layZone } from './layZone';
@@ -135,30 +137,62 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(stepOf(progress)).toBe('y2Pact');
   });
 
-  it('searches three places in any order, with Ren behind, and he remembers the answers (#300)', () => {
-    const places = [
-      ['outdoor', 'y2ClueGate', 'gate'],
-      ['fields', 'y2ClueFields', 'fields'],
-      ['oldPath', 'y2CluePath', 'fall'],
-    ] as const;
-    for (const order of [places, [...places].reverse()]) {
-      const progress = nights(secondYear());
-      for (const [zone, beat, trace] of order) {
-        expect(stepOf(progress)).toBe('y2Inquiry');
-        expect(companionOf(progress)?.npc).toBe('rival');
-        const scene = sceneIn(zone, progress, 'reveal');
-        expect(scene).toMatchObject({ beat, revealed: trace });
-        // Any answer goes, and is kept.
-        expect(scene?.chat?.[0]?.replies.every((r) => r.beat !== undefined)).toBe(true);
-        progress.live(beat);
+  const TRAIL = [
+    ['outdoor', 'y2ClueGate', 'gate'],
+    ['fields', 'y2ClueFields', 'fields'],
+    ['oldPath', 'y2CluePath', 'fall'],
+  ] as const;
+
+  it('searches three places one after the other, with Ren behind, and he remembers the answers (#300, #340)', () => {
+    const progress = nights(secondYear());
+    for (const [i, [zone, beat, trace]] of TRAIL.entries()) {
+      expect(stepOf(progress)).toBe('y2Inquiry');
+      expect(companionOf(progress)?.npc).toBe('rival');
+      expect(objectiveOf(progress)).toMatchObject({
+        key: `objective.${beat}`,
+        params: { found: i, total: 3 },
+      });
+      // No further until this place is read, and never held from going back.
+      const next = TRAIL[i + 1]?.[0];
+      const before = TRAIL[i - 1]?.[0];
+      if (next !== undefined) expect(heldBack(zone, next, progress)).not.toBeNull();
+      if (before !== undefined) expect(heldBack(zone, before, progress)).toBeNull();
+      const scene = sceneIn(zone, progress, 'reveal');
+      expect(scene).toMatchObject({ beat, revealed: trace });
+      // Any answer goes, and is kept.
+      expect(scene?.chat?.[0]?.replies.every((r) => r.beat !== undefined)).toBe(true);
+      progress.live(beat);
+      if (next !== undefined) expect(heldBack(zone, next, progress)).toBeNull();
+    }
+    expect(stepOf(progress)).toBe('y2Report');
+    const sums = () => toldNow(sceneIn('house', progress)?.dialogue ?? 'nao', progress);
+    expect(sums()).toBe('y2SumOther');
+    progress.live('y2SaidThief');
+    expect(sums()).toBe('y2SumThief');
+    progress.live('y2Reported');
+    expect(stepOf(progress)).toBe('y2Moon');
+  });
+
+  it('lets a save made out of order finish, from any of the three places (#340)', () => {
+    const beats = TRAIL.map(([, beat]) => beat);
+    for (let found = 0; found < 2 ** beats.length; found++) {
+      for (let at = 0; at < TRAIL.length; at++) {
+        const progress = nights(secondYear());
+        beats.filter((_, i) => found & (1 << i)).forEach((beat) => progress.live(beat));
+        let here = at;
+        for (let moves = 0; stepOf(progress) === 'y2Inquiry'; moves++) {
+          expect(moves).toBeLessThan(12);
+          const key = objectiveOf(progress)?.key;
+          const goal = beats.findIndex((beat) => key === `objective.${beat}`);
+          const [zone] = TRAIL[here] ?? ['outdoor'];
+          if (goal === here) progress.live(beats[here] ?? 'y2ClueGate');
+          else {
+            const to = here + Math.sign(goal - here);
+            expect(heldBack(zone, TRAIL[to]?.[0] ?? '', progress)).toBeNull();
+            here = to;
+          }
+        }
       }
-      expect(stepOf(progress)).toBe('y2Report');
-      const sums = () => toldNow(sceneIn('house', progress)?.dialogue ?? 'nao', progress);
-      expect(sums()).toBe('y2SumOther');
-      progress.live('y2SaidThief');
-      expect(sums()).toBe('y2SumThief');
-      progress.live('y2Reported');
-      expect(stepOf(progress)).toBe('y2Moon');
     }
   });
 

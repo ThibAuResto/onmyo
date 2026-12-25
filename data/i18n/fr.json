@@ -839,7 +839,13 @@
     },
     "y2RenWith": {
       "1": "Toi, tu révèles. Moi, je lis.",
-      "2": "Le portail, les rizières, et le vieux chemin, tout à l'ouest. Dans l'ordre que tu veux."
+      "2": "On suit la piste : le portail, les rizières, puis le vieux chemin, tout à l'ouest."
+    },
+    "y2RenHoldsGate": {
+      "1": "Pas si vite. Elles sont parties du portail du jardin. On commence par là."
+    },
+    "y2RenHoldsFields": {
+      "1": "On n'a pas fini de chercher ici. Elles ont traversé les rizières : trouve-moi leurs traces."
     },
     "y2RenBack": {
       "1": "On a tout vu. On rentre au dortoir."
@@ -1675,7 +1681,9 @@
     "y2Vigil": "Lance Révéler devant le portail du jardin.",
     "y2Track": "Suis les empreintes, vers les rizières.",
     "y2Pact": "Parle à tes amis, puis repose-toi : cette nuit, tu cherches avec Ren.",
-    "y2Inquiry": "Révèle les traces : jardin, rizières, vieux chemin ({{found}}/{{total}}).",
+    "y2ClueGate": "Révèle les traces devant le portail du jardin ({{found}}/{{total}}).",
+    "y2ClueFields": "Révèle les traces dans les rizières, à l'ouest ({{found}}/{{total}}).",
+    "y2CluePath": "Révèle les traces sur le vieux chemin, à l'ouest des rizières ({{found}}/{{total}}).",
     "y2Report": "Rentre au dortoir avec Ren.",
     "y2Moon": "Repose-toi jusqu'à la pleine lune.",
     "y2March": "Suis la file : les rizières, le vieux chemin, jusqu'en haut.",

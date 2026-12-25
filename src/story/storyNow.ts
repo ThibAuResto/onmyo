@@ -14,6 +14,7 @@ import {
   EVENINGS,
   LINES,
   SCENES,
+  HELD_WAYS,
   SOUGHT,
   SPOTS,
   STORY_DUELS,
@@ -147,6 +148,15 @@ export function companionOf(progress: Progress): CompanionDef | null {
   return during(COMPANIONS, stepOf(progress));
 }
 
+/** What is said to hold the player back from the way to that zone, or null: it is open. */
+export function heldBack(zone: ZoneKey, to: string, progress: Progress): DialogueId | null {
+  const step = stepOf(progress);
+  const way = HELD_WAYS.find(
+    (w) => w.zone === zone && w.to === to && holds(w, step) && !progress.has(w.until),
+  );
+  return way?.dialogue ?? null;
+}
+
 /** What someone says during the step whatever else they do, or null. */
 export function lineOf(zone: ZoneKey, npc: string, progress: Progress): DialogueId | null {
   const telling = tellingOf(zone, npc, progress);
@@ -248,9 +258,10 @@ export function objectiveOf(
   const missing = examRequired(progress.year).species.filter(
     (id) => !progress.bonds.some((bond) => bond.species === id),
   );
-  const sought = SOUGHT[step]?.beats ?? [];
+  const { beats: sought = [], inOrder = false } = SOUGHT[step] ?? {};
+  const next = inOrder ? sought.find((beat) => !progress.has(beat)) : undefined;
   return {
-    key: `objective.${step}`,
+    key: `objective.${next ?? step}`,
     params: {
       found: sought.filter((beat) => progress.has(beat)).length,
       total: sought.length,

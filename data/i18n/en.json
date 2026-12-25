@@ -839,7 +839,13 @@
     },
     "y2RenWith": {
       "1": "You reveal. I read.",
-      "2": "The gate, the fields, and the old path, far to the west. In any order you like."
+      "2": "We follow the trail: the gate, the fields, then the old path, far to the west."
+    },
+    "y2RenHoldsGate": {
+      "1": "Not so fast. They left from the garden gate. We start there."
+    },
+    "y2RenHoldsFields": {
+      "1": "We're not done searching here. They crossed the fields: find me their prints."
     },
     "y2RenBack": {
       "1": "We have seen it all. Back to the dormitory."
@@ -1675,7 +1681,9 @@
     "y2Vigil": "Cast Reveal before the garden's gate.",
     "y2Track": "Follow the prints, to the fields.",
     "y2Pact": "See your friends, then rest: tonight, you search with Ren.",
-    "y2Inquiry": "Reveal the prints: garden, fields, old path ({{found}}/{{total}}).",
+    "y2ClueGate": "Reveal the prints by the garden gate ({{found}}/{{total}}).",
+    "y2ClueFields": "Reveal the prints in the fields, to the west ({{found}}/{{total}}).",
+    "y2CluePath": "Reveal the prints on the old path, west of the fields ({{found}}/{{total}}).",
     "y2Report": "Go back to the dormitory with Ren.",
     "y2Moon": "Rest until the full moon.",
     "y2March": "Follow the file: the rice fields, the old path, all the way up.",

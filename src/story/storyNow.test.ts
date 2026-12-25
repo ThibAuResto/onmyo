@@ -8,6 +8,7 @@ import {
   PARTY_FRIENDS,
   SCENES,
   SKIPS,
+  SOUGHT,
   SPOTS,
   STORY_DUELS,
   YEAR_1,
@@ -268,7 +269,14 @@ describe('the story’s texts', () => {
     const texts = new Translator(TEXTS, locale);
     it(`tell every objective on a small paper, ${locale}`, () => {
       const params = { found: 3, total: 3, names: 'Hayute, Iwabe' };
-      for (const { id } of Object.values(YEARS).flatMap((steps) => steps ?? [])) {
+      const ids: string[] = Object.values(YEARS)
+        .flatMap((steps) => steps ?? [])
+        // Looked for in order, each has its own.
+        .flatMap(({ id }): readonly string[] => {
+          const sought = SOUGHT[id];
+          return sought?.inOrder === true ? sought.beats : [id];
+        });
+      for (const id of ids) {
         const text = texts.t(`objective.${id}`, params);
         expect(text).not.toBe(`objective.${id}`);
         const lines = wrapText(text, metricsOf(font), size, maxWidth);
