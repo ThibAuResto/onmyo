@@ -95,6 +95,7 @@ const BARE = {
   turnedBoat: () => plain(coast.turnedBoat()),
   driftwood: () => plain(coast.driftwood()),
   seaRock: () => plain(coast.seaRock()),
+  clamHollow: () => plain(coast.clamHollow()),
   shells: () => plain(coast.shells()),
   fisherHouse0: () => buildings.fisherHouse(0),
   fisherHouse1: () => buildings.fisherHouse(1),

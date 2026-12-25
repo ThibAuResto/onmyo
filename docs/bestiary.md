@@ -123,7 +123,7 @@ Trois espèces de rang 3, sur la côte d'Asanagi ([`year-3.md`](year-3.md)), et 
 - **Isabi** : un bernard-l'ermite logé dans une vieille lanterne de pêche. 32×32, vraie source de lumière. **Interdits** : pas de bougie vivante, pas de rocher ni de tranche de roche sur le dos.
 - **Tsuyuma** : un escargot rond, une goutte toujours prête à tomber de la coquille. 32×32. **Interdits** : pas de dragon gluant, pas de lave, pas de coquille à pointes.
 - **Hamatsu** : un petit pin penché, qui ne bouge que si on ne le regarde pas. 32×32. **Interdits** : pas de faux arbre aux bras en branches, pas de palmier, pas de têtes dans le feuillage.
-- **Shinro** : *shin* et *rō* (la tour), et aussi « le cap » d'un bateau. Décor plus que bête : on voit une colline, puis elle respire. 128×128 en combat. **Interdits** : pas de perle, pas de visage dans la coquille, pas de langue.
+- **Shinro** : *shin* et *rō* (la tour), et aussi « le cap » d'un bateau. Décor plus que bête : on voit une colline, puis elle respire. 128×128 en combat, 192×192 sur la carte. **Interdits** : pas de perle, pas de visage dans la coquille, pas de langue.
 - **Shinro** compte parmi les sauvages des années suivantes, comme Okuro : le total de 28 ne bouge pas.
 
 | | PV | Attaque | Défense | Attaques |
@@ -131,8 +131,9 @@ Trois espèces de rang 3, sur la côte d'Asanagi ([`year-3.md`](year-3.md)), et 
 | **Isabi** | 38 | 8 | 5 | « Feu au large » (viser), « Coup de lanterne » (retenir) |
 | **Tsuyuma** | 38 | 8 | 5 | « Goutte ronde » (viser), « Averse lente » (retenir) |
 | **Hamatsu** | 38 | 8 | 5 | « Un clin d'œil » (viser), « Pigne égarée » (retenir) |
+| **Shinro** | 100 | 16 | 11 | « Long souffle » (retenir), « Colline de brume » (viser) |
 
-Même force pour les trois : chaque shiki en rencontre un qu'il bat, un qu'il craint et un pareil à lui.
+Même force pour les trois sauvages de la côte : chaque shiki en rencontre un qu'il bat, un qu'il craint et un pareil à lui.
 
 **Noms** : des recherches web générales (2026-12-25) n'ont relié ni les quatre noms ni ces attaques à Pokémon ou à Yo-kai Watch. **Pas vérifié sur les wikis** : Bulbapedia et le wiki Yo-kai Watch refusent la lecture automatique, et la liste des capacités de Poképédia n'a été lue qu'en partie (rien d'identique).
 

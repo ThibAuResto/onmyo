@@ -17,6 +17,7 @@ export const ARENA_IDS = [
   'fieldsNight',
   'coast',
   'coastNight',
+  'strand',
   'shrine',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
@@ -37,6 +38,7 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   fieldsNight: 'assets/gen/backdrops/fields-night.png',
   coast: 'assets/gen/backdrops/coast.png',
   coastNight: 'assets/gen/backdrops/coast-night.png',
+  strand: 'assets/gen/backdrops/strand.png',
   shrine: 'assets/gen/backdrops/shrine.png',
 };
 
@@ -63,6 +65,8 @@ export function arenaOf(
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   // One season opens each; the first snow has no fights, so no arena of its own.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
+  // Bare for one night only: it has no day.
+  if (zone === 'strand') return 'strand';
   if (zone === 'coast' || zone === 'village') return dark ? 'coastNight' : 'coast';
   const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
   const night = dark ? 'Night' : '';

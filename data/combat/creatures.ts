@@ -165,6 +165,21 @@ export const ATTACKS = {
     gesture: HOLD,
     variance: LIVELY,
   },
+  // Shinro, spirit: she sleeps, and what she dreams comes out.
+  longBreath: {
+    name: 'attack.longBreath',
+    type: 'spirit',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  hillOfMist: {
+    name: 'attack.hillOfMist',
+    type: 'spirit',
+    power: 13,
+    gesture: TAP,
+    variance: LIVELY,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -350,6 +365,20 @@ export const SPECIES = {
     attack: 17,
     defense: 11,
     attacks: ['stepBehind', 'hillShadow'],
+  },
+  /**
+   * Spirit, rank 5: the clam as large as a hill, after the shin, whose breath draws towns on the sea.
+   * The climax of year 3, too high to be captured then (docs/bestiary.md).
+   */
+  shinro: {
+    name: 'Shinro',
+    type: 'spirit',
+    origin: { kind: 'wild', rank: 5 },
+    sheet: 'shinro',
+    hp: 100,
+    attack: 16,
+    defense: 11,
+    attacks: ['longBreath', 'hillOfMist'],
   },
 } as const satisfies Record<string, Species>;
 

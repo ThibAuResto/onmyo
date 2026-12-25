@@ -8,6 +8,7 @@ import { ART_PALETTE as P } from '../../../data/palette';
 import { both, Figure, limb, not, oval, poly, twins, type Point, type Shape } from './figure';
 import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { ramp } from './sculpt';
+import { shinroFights } from './shinro';
 import { okuro, tadoro, teruga, tsuzumo } from './fightersYear2';
 import { hamatsu, isabi, tsuyuma } from './fightersYear3';
 
@@ -907,6 +908,7 @@ export const FIGHTERS = {
   tsuyuma: { paint: tsuyuma, size: 96 },
   hamatsu: { paint: hamatsu, size: 96 },
   okuro: { paint: okuro, size: 128 },
+  shinro: { paint: shinroFights, size: 128 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type FighterId = keyof typeof FIGHTERS;
 export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];

@@ -95,6 +95,8 @@ const MUD = [
   P.washi[0],
 ];
 const SPIRIT = [P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3], P.snow[1], P.white];
+/** What Shinro breathes out: the mist of data/mist.ts. */
+const HAZE = [P.indigo[2], P.snow[0], P.snow[0], P.snow[1], P.snow[2], P.white];
 const MOON = [P.lines.gold, P.gold[2], P.gold[1], P.gold[0], P.washi[0], P.white];
 const PAPER = [P.stone[2], P.washi[2], P.washi[1], P.washi[0], P.white];
 const SEAL = [P.ink, P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[3], P.white];
@@ -430,6 +432,25 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     seconds: 1.2,
     hitMs: 150,
     colors: NIGHT,
+  },
+  longBreath: {
+    parts: every(
+      [
+        { x: -30, y: 2 },
+        { x: 4, y: -4, delay: 0.14, options: { seed: 5 } },
+        { x: 34, y: 4, delay: 0.28, options: { seed: 9 } },
+      ],
+      { fx: 'shadow/shadow-flames', speed: 1.1, until: 1.1, options: { palette: HAZE } },
+    ),
+    seconds: 1.4,
+    hitMs: 200,
+    colors: HAZE,
+  },
+  hillOfMist: {
+    parts: [{ fx: 'water/wave-crash', speed: 2.3, options: { palette: HAZE } }],
+    seconds: 1.4,
+    hitMs: 120,
+    colors: HAZE,
   },
 };
 

@@ -1766,7 +1766,9 @@
     "roundDrop": "Round Drop",
     "slowShower": "Slow Shower",
     "inABlink": "In a Blink",
-    "strayCone": "Stray Cone"
+    "strayCone": "Stray Cone",
+    "longBreath": "Long Breath",
+    "hillOfMist": "Hill of Mist"
   },
   "spell": {
     "tame": "Tame",
@@ -2040,7 +2042,8 @@
       "mirage": "Mirage",
       "coast": "The coast of Asanagi",
       "village": "Asanagi",
-      "tokiHouse": "Toki's house"
+      "tokiHouse": "Toki's house",
+      "strand": "The Strand"
     },
     "skip": {
       "night": "That night...",

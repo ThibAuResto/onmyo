@@ -95,6 +95,8 @@ export const PROPS = {
   driftwood: { foot: ['###'], open: true },
   seaRock: { foot: TWO },
   shells: { foot: GROUND, flat: true },
+  // Where Shinro has lain, on the strand: she stands in the gap.
+  clamHollow: { foot: ['#######', '#######', '###.###'], flat: true },
   // Its village.
   fisherHouse0: { foot: ['####', '####', '####'] },
   fisherHouse1: { foot: ['####', '####', '####'] },
