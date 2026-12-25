@@ -732,6 +732,8 @@ export const year3: YearDef = {
     y3Duel: { hour: 20.4, music: 'theme' },
     y3Tide: { hour: 22.5, music: 'night', lanterns: 0.45 },
     y3Crossing: { hour: 22.5, music: 'night' },
+    y3Mirage: { hour: 23, music: 'night' },
+    y3Shinro: { hour: 23, music: 'night' },
   },
   garden: {},
   revealHints: ['y3Reveal'],
