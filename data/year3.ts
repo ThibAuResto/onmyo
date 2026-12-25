@@ -115,10 +115,11 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 export const YEAR_3_SKIPS = {} as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {
-  season: 'spring',
+  season: 'summer',
   steps: YEAR_3,
   sought: SOUGHT,
   nights: [],
+  rains: ['y3Soon', 'y3Quay', 'y3Reunion', 'y3Edge', 'y3Reveal'],
   evenings: {},
   garden: {},
   revealHints: [],

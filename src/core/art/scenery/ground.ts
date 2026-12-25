@@ -24,6 +24,12 @@ const TURFS: Readonly<Record<Season, Turf>> = {
     moss: ramp(P.green[1], P.meadow[0], P.meadow[1]),
     floor: ramp(P.cedar[1], P.cedar[2], P.green[1], P.meadow[0]),
   },
+  // Deep and wet, in the rains.
+  summer: {
+    meadow: ramp(P.green[1], P.meadow[0], '#539146', P.meadow[2]),
+    moss: ramp(P.green[1], P.green[1], P.meadow[0]),
+    floor: ramp(P.cedar[0], P.cedar[1], P.cedar[2], P.green[1]),
+  },
   autumn: {
     meadow: ramp(...P.straw),
     moss: ramp(P.tea[1], P.straw[0], P.straw[1]),
@@ -344,6 +350,20 @@ function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
   }
 }
 
+/** The rains of summer: the ways are darker, and puddles lie on them with the sky inside. */
+function afterRain(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
+  if (kind !== 'earth' && kind !== 'paving' && kind !== 'pier') return color;
+  const wet = shaded(color, 0.12);
+  if (kind === 'pier') return wet;
+  // Flat pools: wider than they are deep.
+  const lies = noise(x * 0.6, y * 1.5, 24, 83) * 0.8 + noise(x, y * 2, 7, 84) * 0.2;
+  const edge = kind === 'earth' ? 0.69 : 0.74;
+  if (lies < edge) return wet;
+  if (lies < edge + 0.018) return shaded(color, 0.34);
+  const sky = noise(x * 0.5, y * 2.4, 14, 85);
+  return mixed(wet, c(sky > 0.62 ? P.water[2] : sky > 0.4 ? P.water[1] : P.sea[3]), 0.55);
+}
+
 const mixed = ([r, g, b]: Rgb, [tr, tg, tb]: Rgb, k: number): Rgb => [
   Math.round(r + (tr - r) * k),
   Math.round(g + (tg - g) * k),
@@ -381,6 +401,7 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
       const kind = kindAt(x, y);
       let color = surface(kind, x, y, season);
       if (season === 'winter') color = underSnow(kind, x, y, color);
+      if (season === 'summer') color = afterRain(kind, x, y, color);
       const turf = TURF.has(kind);
       if (!turf && kind !== 'sea' && kind !== 'pier' && kind !== 'quayWall' && kind !== 'terrace') {
         // Blades lean over what they edge, and throw a line of shadow on it.
