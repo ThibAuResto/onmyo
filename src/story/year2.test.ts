@@ -6,7 +6,7 @@ import { CAPTURE_RULES } from '../../data/combat/capture';
 import { DEPARTURE } from '../../data/departure';
 import { duelOf } from '../../data/duels';
 import { lessonOf } from '../../data/lessons';
-import { UNEASY_STEPS, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
+import { YEAR_2_UNEASY, YEAR_2, YEAR_2_BEATS, YEAR_2_LINES } from '../../data/year2';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -23,10 +23,7 @@ import {
   tellingOf,
   tracesIn,
 } from './storyNow';
-import atlas from '../../data/maps/scenery.json';
-import { LANTERN_DEFAULTS } from '../../data/lighting';
-import { PLANS } from '../../data/maps/plans';
-import { layOut } from '../core/world/scenery';
+import { layZone } from './layZone';
 import { yearRecap } from './yearRecap';
 
 /** What a capture leaves behind: any will do. */
@@ -292,13 +289,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
   it('shuts the old path below the hearth while the trunk lies across it', () => {
     const progress = nights(secondYear());
     expect(stepOf(progress)).toBe('y2Inquiry');
-    const plan = PLANS.oldPath;
-    const { blocks } = layOut(
-      { ...plan, props: [...plan.props, ...decorIn('oldPath', progress)] },
-      atlas,
-      LANTERN_DEFAULTS,
-      'autumn',
-    );
+    const { blocks } = layZone('oldPath', progress);
     const seen = new Set<string>();
     const next = [{ x: 27, y: 29 }];
     for (let at = next.pop(); at !== undefined; at = next.pop()) {
@@ -445,6 +436,6 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     expect(castIn('house', [], PLACES, progress)).toEqual([]);
     progress.live('y2MioJoined');
     expect(castIn('house', [], PLACES, progress).map((npc) => npc.name)).toEqual(['mio']);
-    expect(UNEASY_STEPS.has('y2FirstNight')).toBe(true);
+    expect(YEAR_2_UNEASY.has('y2FirstNight')).toBe(true);
   });
 });

@@ -176,13 +176,13 @@ const BACK = [...HOME, ...SNOW] as const satisfies readonly StepId[];
 const WITH_REN = [...INQUIRY, ...MARCHING] as const;
 export const YEAR_2_NIGHTS = [...VIGIL, ...WITH_REN] as const;
 /** The students' creatures are up there, not in the garden. */
-export const FILE_AWAY: ReadonlySet<StepId> = new Set<StepId>(MARCHING);
+export const YEAR_2_FILE_AWAY: ReadonlySet<StepId> = new Set<StepId>(MARCHING);
 /** The garden shut and guarded, once they are gone: the days, then the nights too. */
 const AFTER = ['y2Morning', 'y2Dusk', 'y2Pact', 'y2Moon'] as const satisfies readonly StepId[];
 const SHUT = [...AFTER, ...VIGIL, ...INQUIRY] as const;
 
 /** Steps that remind the player of Arawa's key, low on the screen. */
-export const REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
+export const YEAR_2_REVEAL_HINTS: ReadonlySet<StepId> = new Set<StepId>([
   'y2Reveal',
   'y2Vigil',
   'y2Inquiry',
@@ -198,7 +198,7 @@ export const YEAR_2_SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 };
 
 /** Before the creatures leave: those of the garden sleep badly (docs/year-2.md). */
-export const UNEASY_STEPS: ReadonlySet<StepId> = new Set<StepId>([
+export const YEAR_2_UNEASY: ReadonlySet<StepId> = new Set<StepId>([
   'y2Reunion',
   'y2FirstNight',
   ...LESSON,
@@ -241,8 +241,7 @@ export const YEAR_2_COMPANIONS: readonly CompanionDef[] = [
 
 /** The bamboo across the old path, at the fields' west end: only the story's nights open it. */
 export const PATH_GATE = { zone: 'fields', area: 'path-gate' } as const;
-export const PATH_OPEN: readonly StepId[] = WITH_REN;
-const PATH_SHUT = FIELDS_OPEN.filter((step) => !PATH_OPEN.includes(step));
+const PATH_SHUT = FIELDS_OPEN.filter((step) => !WITH_REN.some((open) => open === step));
 
 /** The creatures of the garden, asleep for the first time this year, against each other. */
 const SLEEPERS: DecorDef['props'] = [
@@ -317,11 +316,11 @@ export const YEAR_2_DECOR: readonly DecorDef[] = [
 
 /** The harvest moon: night, and lanterns. Then the first snow, a morning that lasts, up at the shrine too. */
 export const YEAR_2_EVENINGS = {
-  y2Feast: { hour: 20.4, music: 'theme', moon: true },
-  y2Departure: { hour: 20.4, music: 'night', moon: true },
-  y2Snow: { hour: 10, music: 'theme', season: 'winter', snowing: true },
-  y2Guardian: { hour: 10, music: 'theme', season: 'winter', snowing: true },
-  y2Mist: { hour: 13, music: 'theme', season: 'winter' },
+  y2Feast: { deserted: true, hour: 20.4, music: 'theme', moon: true },
+  y2Departure: { deserted: true, hour: 20.4, music: 'night', moon: true },
+  y2Snow: { deserted: true, hour: 10, music: 'theme', season: 'winter', snowing: true },
+  y2Guardian: { deserted: true, hour: 10, music: 'theme', season: 'winter', snowing: true },
+  y2Mist: { deserted: true, hour: 13, music: 'theme', season: 'winter' },
 } as const satisfies Partial<Record<StepId, EveningDef>>;
 
 export const YEAR_2_CAST: readonly CastDef[] = [
@@ -700,7 +699,7 @@ export const YEAR_2_LINES: readonly LineDef[] = [
     beat: 'y2RenAgain',
     dialogue: { soothed: 'y2RenAgainSoothed', repelled: 'y2RenAgainRepelled' },
   },
-  { zone: 'outdoor', npc: 'rival', steps: BACK, dialogue: 'y2RenAsks' },
+  { zone: 'outdoor', npc: 'rival', steps: HOME, dialogue: 'y2RenAsks' },
   {
     zone: 'classroom',
     npc: 'yuki',
@@ -726,7 +725,6 @@ export const YEAR_2_LINES: readonly LineDef[] = [
   { zone: 'house', npc: 'nao', steps: BACK, dialogue: 'y2NaoSoup' },
   { zone: 'hall', npc: 'sora', steps: BACK, dialogue: 'y2SoraQuiet' },
   { zone: 'hall', npc: 'ume', steps: BACK, dialogue: 'y2UmeBack' },
-  { zone: 'outdoor', npc: 'sensei', steps: LESSON, dialogue: 'y2SenseiLesson' },
   { zone: 'fields', npc: 'mio', steps: ['y2Advice'], dialogue: 'y2MioWatched', chat: MIO_ADVICE },
   // They still stand there, until the player leaves the fields.
   {
@@ -899,57 +897,29 @@ export const YEAR_2_SCENES: readonly SceneDef[] = [
     revealed: 'departure',
   },
   // The inquiry: the player reveals, Ren reads, and asks.
-  {
-    zone: 'outdoor',
+  ...(
+    [
+      ['outdoor', 'Gate', 'gate'],
+      ['fields', 'Fields', 'fields'],
+      ['oldPath', 'Path', 'fall'],
+    ] as const
+  ).map(([zone, place, revealed]): SceneDef => ({
+    zone,
     steps: ['y2Inquiry'],
-    beat: 'y2ClueGate',
-    dialogue: 'y2ClueGate',
-    revealed: 'gate',
+    beat: `y2Clue${place}`,
+    dialogue: `y2Clue${place}`,
+    revealed,
     chat: [
       {
-        ask: 'y2AskGate',
+        ask: `y2Ask${place}`,
         replies: [
-          { say: 'y2GateThief', beat: 'y2SaidThief' },
-          { say: 'y2GateBeast', beat: 'y2SaidBeast' },
-          { say: 'y2GateAlone', beat: 'y2SaidAlone' },
+          { say: `y2${place}Thief`, beat: 'y2SaidThief' },
+          { say: `y2${place}Beast`, beat: 'y2SaidBeast' },
+          { say: `y2${place}Alone`, beat: 'y2SaidAlone' },
         ],
       },
     ],
-  },
-  {
-    zone: 'fields',
-    steps: ['y2Inquiry'],
-    beat: 'y2ClueFields',
-    dialogue: 'y2ClueFields',
-    revealed: 'fields',
-    chat: [
-      {
-        ask: 'y2AskFields',
-        replies: [
-          { say: 'y2FieldsThief', beat: 'y2SaidThief' },
-          { say: 'y2FieldsBeast', beat: 'y2SaidBeast' },
-          { say: 'y2FieldsAlone', beat: 'y2SaidAlone' },
-        ],
-      },
-    ],
-  },
-  {
-    zone: 'oldPath',
-    steps: ['y2Inquiry'],
-    beat: 'y2CluePath',
-    dialogue: 'y2CluePath',
-    revealed: 'fall',
-    chat: [
-      {
-        ask: 'y2AskPath',
-        replies: [
-          { say: 'y2PathThief', beat: 'y2SaidThief' },
-          { say: 'y2PathBeast', beat: 'y2SaidBeast' },
-          { say: 'y2PathAlone', beat: 'y2SaidAlone' },
-        ],
-      },
-    ],
-  },
+  })),
   // The echo of year 1, by how it ended.
   {
     zone: 'oldPath',
@@ -1121,98 +1091,66 @@ export const YEAR_2_DUELS: readonly StoryDuel[] = [
   },
 ];
 
+const COURTYARD = { zone: 'outdoor', spawn: 'player' } as const;
+const NIGHT_HOUR = 22.5;
+
 export const YEAR_2_SKIPS = {
   y2FirstNight: { lines: ['story.skip.dawn'], hour: 8 },
   y2Eve: {
     lines: ['story.skip.week', 'story.skip.harvestMoon'],
     hour: 20.4,
-    to: { zone: 'outdoor', spawn: 'player' },
+    to: COURTYARD,
   },
   y2Departure: { lines: ['story.skip.dawn'], hour: 8 },
   y2Dusk: {
     lines: ['story.skip.nextNight'],
-    hour: 22.5,
-    to: { zone: 'outdoor', spawn: 'player' },
+    hour: NIGHT_HOUR,
+    to: COURTYARD,
   },
   y2RenFaced: { lines: ['story.skip.dawn'], hour: 8 },
   y2Pact: {
     lines: ['story.skip.night'],
-    hour: 22.5,
-    to: { zone: 'outdoor', spawn: 'player' },
+    hour: NIGHT_HOUR,
+    to: COURTYARD,
   },
   y2Report: { lines: ['story.skip.dawn'], hour: 8 },
   y2Moon: {
     lines: ['story.skip.threeDays', 'story.skip.secondMoon'],
-    hour: 22.5,
-    to: { zone: 'outdoor', spawn: 'player' },
+    hour: NIGHT_HOUR,
+    to: COURTYARD,
   },
   y2Exam: {
     lines: ['story.skip.weeks', 'story.skip.firstSnow'],
     hour: 10,
-    to: { zone: 'outdoor', spawn: 'player' },
+    to: COURTYARD,
   },
   y2Watch: {
     lines: ['story.skip.dawn'],
     hour: 7,
-    to: { zone: 'outdoor', spawn: 'player' },
+    to: COURTYARD,
   },
 } as const satisfies Record<string, TimeSkip>;
 
 export const YEAR_2_SPOTS: readonly SpotDef[] = [
-  {
+  // To bed: each of these steps ends there, by the skip of its name.
+  ...(
+    [
+      ['y2FirstNight', 'y2BedFirst', 'y2Settled'],
+      ['y2Eve', 'y2BedEve', 'y2Moonrise'],
+      ['y2Dusk', 'y2BedDusk', 'y2NightFell'],
+      ['y2Pact', 'y2BedPact', 'y2NightAgreed'],
+      ['y2Report', 'y2BedReport', 'y2Reported'],
+      ['y2Moon', 'y2BedMoon', 'y2FullMoon'],
+    ] as const
+  ).map(([step, dialogue, beat]): SpotDef => ({
     zone: 'house',
     area: 'bed',
     prompt: 'prompt.sleep',
-    steps: ['y2FirstNight'],
-    dialogue: 'y2BedFirst',
-    beat: 'y2Settled',
-    skip: 'y2FirstNight',
-  },
-  {
-    zone: 'house',
-    area: 'bed',
-    prompt: 'prompt.sleep',
-    steps: ['y2Eve'],
-    dialogue: 'y2BedEve',
-    beat: 'y2Moonrise',
-    skip: 'y2Eve',
-  },
-  {
-    zone: 'house',
-    area: 'bed',
-    prompt: 'prompt.sleep',
-    steps: ['y2Dusk'],
-    dialogue: 'y2BedDusk',
-    beat: 'y2NightFell',
-    skip: 'y2Dusk',
-  },
-  {
-    zone: 'house',
-    area: 'bed',
-    prompt: 'prompt.sleep',
-    steps: ['y2Pact'],
-    dialogue: 'y2BedPact',
-    beat: 'y2NightAgreed',
-    skip: 'y2Pact',
-  },
-  {
-    zone: 'house',
-    area: 'bed',
-    prompt: 'prompt.sleep',
-    steps: ['y2Report'],
-    dialogue: 'y2BedReport',
-    beat: 'y2Reported',
-    skip: 'y2Report',
-  },
-  {
-    zone: 'house',
-    area: 'bed',
-    prompt: 'prompt.sleep',
-    steps: ['y2Moon'],
-    dialogue: 'y2BedMoon',
-    beat: 'y2FullMoon',
-    skip: 'y2Moon',
-  },
+    steps: [step],
+    dialogue,
+    beat,
+    skip: step,
+  })),
   {
     zone: 'hearth',
     area: 'hearth-fire',

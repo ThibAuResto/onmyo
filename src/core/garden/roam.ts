@@ -1,5 +1,5 @@
 import type { CaptureMethod } from '../combat/model';
-import type { TilePoint } from '../movement/Walker';
+import { tilesApart, type TilePoint } from '../movement/Walker';
 
 const SIDES = [
   { x: 0, y: -1 },
@@ -7,8 +7,6 @@ const SIDES = [
   { x: -1, y: 0 },
   { x: 1, y: 0 },
 ] as const;
-
-const away = (a: TilePoint, b: TilePoint): number => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 /** How far a tamed one strolls from the player, and how close a bound one lets them come, in tiles. */
 const NEAR = 3;
@@ -34,14 +32,14 @@ export function roam(
     random() < 0.5 ? null : pick(tiles);
   if (player === null) return stroll(free);
 
-  const now = away(from, player);
-  const further = free.filter((tile) => away(tile, player) > now);
+  const now = tilesApart(from, player);
+  const further = free.filter((tile) => tilesApart(tile, player) > now);
   // The player walked onto it: it steps aside, tamed or not.
   if (now === 0) return pick(further);
   if (method === 'tame') {
-    if (now > NEAR) return pick(free.filter((tile) => away(tile, player) < now));
-    return stroll(free.filter((tile) => away(tile, player) <= NEAR));
+    if (now > NEAR) return pick(free.filter((tile) => tilesApart(tile, player) < now));
+    return stroll(free.filter((tile) => tilesApart(tile, player) <= NEAR));
   }
   if (now < NEAR) return pick(further);
-  return stroll(free.filter((tile) => away(tile, player) >= NEAR));
+  return stroll(free.filter((tile) => tilesApart(tile, player) >= NEAR));
 }

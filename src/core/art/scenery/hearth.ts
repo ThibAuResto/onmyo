@@ -2,17 +2,16 @@
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { both, Figure, limb, not, oval, poly, type Point } from '../figure';
 import { hash } from '../noise';
-import { parseHex, type Bitmap } from '../pixels';
+import { parseHex, stamp, type Bitmap } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
 import { flames, PAPER, ROCK, TIMBER } from './stones';
 
 const INK = parseHex(P.ink);
 const c = parseHex;
 /** Thatch and beams that nobody mends: straw gone grey, moss over it. */
-const OLD_STRAW = ramp(P.lines.wood, P.wood[0], P.wood[1], P.wood[2]);
+const OLD_STRAW = TIMBER;
 const MOSS = ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
 const FUR = ramp(P.stone[1], P.stone[3], P.hairSilver[2], P.white);
-const DARK = ramp(P.lines.wood, P.wood[0], P.wood[1], P.wood[2]);
 
 /** A house of the hamlet: the roof come down on one side, a fern where the door was. */
 export function ruin(variant: 0 | 1): Bitmap {
@@ -57,7 +56,7 @@ export function ruin(variant: 0 | 1): Bitmap {
     shade: 0,
   });
   f.part(
-    DARK,
+    TIMBER,
     [limb([x(66), 24], 1.8, [x(76), 52], 1.8), limb([x(76), 26], 1.8, [x(87), 52], 1.8)],
     {
       light: 1,
@@ -93,11 +92,11 @@ export function lowWall(): Bitmap {
       },
     );
   }
-  f.part(DARK, [limb([6, 6], 3.4, [6, 44], 3.4), limb([90, 16], 3.4, [90, 44], 3.4)], {
+  f.part(TIMBER, [limb([6, 6], 3.4, [6, 44], 3.4), limb([90, 16], 3.4, [90, 44], 3.4)], {
     light: 1,
     shade: 2,
   });
-  f.part(DARK, [limb([5, 30], 2, [91, 33], 2)], { light: 1, shade: 1 });
+  f.part(TIMBER, [limb([5, 30], 2, [91, 33], 2)], { light: 1, shade: 1 });
   f.part(MOSS, [oval(30, 42, 10, 3.4), oval(70, 43, 8, 3)], { light: 1, shade: 1, line: false });
   return f.outline().image;
 }
@@ -117,31 +116,20 @@ export function oldHearth(lit: boolean): Bitmap {
     },
   );
   f.tint(c(P.stone[3]), oval(34, 39, 15, 5), oval(44, 36, 9, 4));
-  f.part(DARK, [limb([20, 42], 2.6, [46, 35], 2.2), limb([28, 34], 2.2, [50, 42], 2.4)], {
+  f.part(TIMBER, [limb([20, 42], 2.6, [46, 35], 2.2), limb([28, 34], 2.2, [50, 42], 2.4)], {
     light: 1,
     shade: 1,
   });
   f.outline();
-  if (lit) laid(f, 6, 1);
+  if (lit) stamp(f.image, flames(), 6, 1);
   return f.image;
 }
 
 /** The fire of the hearth alone: what still shines in the dark. */
 export function hearthFire(): Bitmap {
   const f = new Figure(72, 60, INK);
-  laid(f, 6, 1);
+  stamp(f.image, flames(), 6, 1);
   return f.image;
-}
-
-function laid(f: Figure, left: number, top: number): void {
-  const fire = flames();
-  f.fill((x, y) => {
-    const [i, j] = [x - left, y - top];
-    if (i < 0 || j < 0 || i >= fire.width || j >= fire.height) return null;
-    const at = (j * fire.width + i) * 4;
-    const { data } = fire;
-    return (data[at + 3] ?? 0) === 0 ? null : [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
-  });
 }
 
 /** The engraved stone by the hearth: one name chiselled away, and what the ink will bring out. */
@@ -169,7 +157,7 @@ export function namedStone(): Bitmap {
 /** A cedar down across the old path. Nobody cut it. */
 export function fallenCedar(): Bitmap {
   const f = new Figure(144, 60, INK);
-  f.part(DARK, [limb([20, 42], 11, [122, 36], 6)], { light: 3, shade: 4 });
+  f.part(TIMBER, [limb([20, 42], 11, [122, 36], 6)], { light: 3, shade: 4 });
   f.part(ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]), [oval(15, 42, 8, 12)], {
     light: 1,
     shade: 2,
@@ -216,7 +204,7 @@ export function asleep(who: 'hayute' | 'iwabe' | 'tsuzumo' | 'teruga'): Bitmap {
     shut(8, 17);
     shut(17, 17);
   } else {
-    f.orb(ramp(P.green[0], P.green[1], P.green[2], P.green[3]), 17, 17, 13, 7.6);
+    f.orb(MOSS, 17, 17, 13, 7.6);
     f.part(ramp(P.gold[2], P.gold[2], P.gold[1], P.gold[0]), [oval(16, 21, 7, 3)], { shade: 1 });
     f.part(MOSS, [oval(10, 11, 3.6, 3), oval(21, 11, 3.6, 3)], { shade: 1 });
     shut(8, 11);

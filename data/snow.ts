@@ -1,3 +1,5 @@
+import type { DialogueId } from './dialogues';
+
 /** The first snow (docs/year-2.md, step 12): how it falls, and what the guardian does. */
 export const SNOWFLAKES = {
   /** How many over the view, how wide each may be in px, and how fast it falls, in px per second. */
@@ -26,4 +28,5 @@ export const GREETING = {
     { x: 26, y: 40 },
   ],
   meltMs: 900,
-} as const;
+  says: { asks: 'y2RenFire', looks: 'y2GuardianLooks', breath: 'y2GuardianBreath' },
+} as const satisfies { says: Readonly<Record<string, DialogueId>>; [key: string]: unknown };

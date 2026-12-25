@@ -20,12 +20,15 @@ import {
   YEAR_2_DECOR,
   YEAR_2_DUELS,
   YEAR_2_EVENINGS,
+  YEAR_2_FILE_AWAY,
   YEAR_2_NIGHTS,
   YEAR_2_LINES,
   YEAR_2_SCENES,
   YEAR_2_SKIPS,
+  YEAR_2_REVEAL_HINTS,
   YEAR_2_SOUGHT,
   YEAR_2_SPOTS,
+  YEAR_2_UNEASY,
   YEAR_2_USUAL,
   WOODS_MIST,
 } from './year2';
@@ -90,7 +93,6 @@ export const PARTY_BEATS: readonly BeatId[] = Object.values(PARTY_FRIENDS);
 
 /** What the steps look at. */
 export interface StoryState {
-  readonly year: number;
   readonly joined: boolean;
   /** Every spell of the year's first lesson is known. */
   readonly taught: boolean;
@@ -200,13 +202,29 @@ export interface EveningDef {
   /** The season it is then, if not the year's. */
   readonly season?: Season;
   readonly snowing?: true;
+  /** No wild creature comes near the courtyard. */
+  readonly deserted?: true;
+  /** Fireworks over the courtyard. */
+  readonly fireworks?: true;
 }
 
 export const EVENINGS: Readonly<Partial<Record<StepId, EveningDef>>> = {
-  party: { hour: PARTY.hours.party, music: PARTY.music.party },
-  call: { hour: PARTY.hours.call, music: PARTY.music.call, lanterns: PARTY.veiled },
+  party: {
+    hour: PARTY.hours.party,
+    music: PARTY.music.party,
+    deserted: true,
+    fireworks: true,
+  },
+  call: { hour: PARTY.hours.call, music: PARTY.music.call, deserted: true, lanterns: PARTY.veiled },
   ...YEAR_2_EVENINGS,
 };
+
+/** The students' creatures are away from the garden. */
+export const FILE_AWAY: ReadonlySet<StepId> = new Set(YEAR_2_FILE_AWAY);
+/** Those of the garden sleep badly. */
+export const UNEASY_STEPS: ReadonlySet<StepId> = new Set(YEAR_2_UNEASY);
+/** Arawa has something to show: its key is recalled. */
+export const REVEAL_HINTS: ReadonlySet<StepId> = new Set(YEAR_2_REVEAL_HINTS);
 
 /** What stands in a zone during some steps, on top of its plan. */
 export interface DecorDef {
@@ -223,10 +241,12 @@ export const FIELD_GATE = {
   area: 'field-gate',
   props: [['fieldGate', 1, 15]],
 } as const satisfies { zone: ZoneKey; area: string; props: Plan['props'] };
-export const fieldsOpen = (step: StepId | null): boolean =>
-  step !== null && FIELDS_OPEN.includes(step);
+const FIELDS_SHUT: readonly StepId[] = [...YEAR_1, ...YEAR_2, ...YEAR_3]
+  .map((step) => step.id)
+  .filter((id) => !FIELDS_OPEN.includes(id));
 
 export const DECOR: readonly DecorDef[] = [
+  { zone: FIELD_GATE.zone, steps: FIELDS_SHUT, props: FIELD_GATE.props },
   { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
   ...YEAR_2_DECOR,
   { zone: 'outdoor', steps: ['y3Soon'], props: WOODS_MIST },
@@ -290,7 +310,6 @@ export interface CastDef {
   readonly point: string;
   readonly steps: readonly StepId[];
   readonly sheet: Kept<SheetKey>;
-  readonly tint?: number;
   /** Only there once this is past. */
   readonly after?: BeatId;
   readonly until?: BeatId;
@@ -524,7 +543,7 @@ export interface SceneDef {
   /** Said last, once they are gone. */
   readonly then?: DialogueId;
   /** Time goes by after it (`SKIPS`). */
-  readonly skip?: string;
+  readonly skip?: keyof typeof SKIPS;
   /** The year is over once all is said. */
   readonly endsYear?: ExamId;
 }
@@ -623,7 +642,7 @@ export const SPOTS: readonly SpotDef[] = [
   {
     zone: FIELD_GATE.zone,
     area: FIELD_GATE.area,
-    steps: [...YEAR_1, ...YEAR_2, ...YEAR_3].map((step) => step.id).filter((id) => !fieldsOpen(id)),
+    steps: FIELDS_SHUT,
     dialogue: 'fieldGate',
   },
   {

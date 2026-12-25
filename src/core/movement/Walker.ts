@@ -5,6 +5,10 @@ export interface TilePoint {
   y: number;
 }
 
+/** How far two tiles are from each other, by the grid. */
+export const tilesApart = (a: Readonly<TilePoint>, b: Readonly<TilePoint>): number =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
 export const STEP: Record<Direction, TilePoint> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },

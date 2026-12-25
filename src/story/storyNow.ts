@@ -12,8 +12,6 @@ import {
   COMPANIONS,
   DECOR,
   EVENINGS,
-  FIELD_GATE,
-  fieldsOpen,
   LINES,
   SCENES,
   SOUGHT,
@@ -46,7 +44,6 @@ type StoryNpc = Npc<SheetKey, DialogueId>;
 function storyState(progress: Progress): StoryState {
   const { lessons, species } = examRequired(progress.year);
   return {
-    year: progress.year,
     joined: progress.house !== null,
     taught: lessons.every((id) => LESSONS[id].teaches.every((spell) => progress.knows(spell))),
     caught: progress.bonds.map((bond) => bond.species),
@@ -95,8 +92,9 @@ export function keptNow<T extends string>(kept: Kept<T>, progress: Progress): T 
   return progress.has(kept.beat) ? kept.yes : kept.no;
 }
 
-const isCast = (cast: CastDef, step: StepId | null): boolean =>
-  step !== null && cast.steps.includes(step);
+/** Whether an entry of the story holds during the step. */
+const holds = (entry: { readonly steps: readonly StepId[] }, step: StepId | null): boolean =>
+  step !== null && entry.steps.includes(step);
 
 /** Whether the last climax ended the way this one needs, if it needs any. */
 const endedSo = ({ ending }: { readonly ending?: StoryEnding }, progress: Progress): boolean =>
@@ -111,19 +109,17 @@ export function castIn(
 ): StoryNpc[] {
   const step = stepOf(progress);
   const isGone = (cast: CastDef): boolean =>
-    isCast(cast, step) &&
+    holds(cast, step) &&
     !(cast.backAfter === true && cast.until !== undefined && progress.has(cast.until));
   const usual = npcs.filter(
     (npc) =>
       !CAST.some((cast) => cast.npc === npc.name && isGone(cast)) &&
-      !ABSENT.some(
-        (a) => a.zone === zone && a.npc === npc.name && step !== null && a.steps.includes(step),
-      ),
+      !ABSENT.some((a) => a.zone === zone && a.npc === npc.name && holds(a, step)),
   );
   const cast = CAST.filter(
     (c) =>
       c.zone === zone &&
-      isCast(c, step) &&
+      holds(c, step) &&
       endedSo(c, progress) &&
       (c.after === undefined || progress.has(c.after)) &&
       (c.until === undefined || !progress.has(c.until)),
@@ -138,18 +134,12 @@ export function castIn(
   return [...usual, ...cast];
 }
 
-/** The tint of someone's sheet, if the story gives them one. */
-export function tintOf(name: string): number | null {
-  return CAST.find((c) => c.npc === name)?.tint ?? null;
-}
-
 /** What is laid out in the zone during the step, on top of its plan. */
 export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
   const step = stepOf(progress);
-  const props = DECOR.filter(
-    (d) => d.zone === zone && step !== null && d.steps.includes(step) && endedSo(d, progress),
-  ).flatMap((d) => d.props);
-  return zone === FIELD_GATE.zone && !fieldsOpen(step) ? [...props, ...FIELD_GATE.props] : props;
+  return DECOR.filter((d) => d.zone === zone && holds(d, step) && endedSo(d, progress)).flatMap(
+    (d) => d.props,
+  );
 }
 
 /** Who walks with the player during the step, or null. */
@@ -230,7 +220,7 @@ export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): Scen
     SCENES.find(
       (s) =>
         s.zone === zone &&
-        s.steps.includes(step) &&
+        holds(s, step) &&
         !progress.has(s.beat) &&
         (cue === undefined || cueOf(s) === cue) &&
         // Told by an ending an old save may not have: then not at all.
@@ -246,7 +236,7 @@ export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): Scen
 /** What Arawa would show in the zone now. */
 export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {
   const step = stepOf(progress);
-  return TRACES.filter((t) => t.zone === zone && step !== null && t.steps.includes(step));
+  return TRACES.filter((t) => t.zone === zone && holds(t, step));
 }
 
 /** What to do next, as a text key and its values; null when the story asks for nothing. */

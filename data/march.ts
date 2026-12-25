@@ -1,4 +1,5 @@
 import type { SheetKey } from './characters';
+import type { DialogueId } from './dialogues';
 
 /**
  * The night one follows the creatures (docs/year-2.md, step 8): the file seen
@@ -37,8 +38,9 @@ export const MARCH = {
       { x: 13.5, y: 7.5 },
     ],
     offSpeed: 6,
+    says: { sits: 'y2WolfSits', leaps: 'y2WolfLeaps' },
   },
 } as const satisfies {
   file: { readonly sheets: readonly SheetKey[]; [key: string]: unknown };
-  wolf: unknown;
+  wolf: { readonly says: Readonly<Record<string, DialogueId>>; [key: string]: unknown };
 };
