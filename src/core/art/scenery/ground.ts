@@ -143,6 +143,19 @@ export function sand(x: number, y: number): Rgb {
   return at(SAND, lies > 0.6 ? 3 : 2);
 }
 
+/** What the great tide leaves bare: dark sand in long ribs, a film of sea still lying between them. */
+export function seabed(x: number, y: number): Rgb {
+  const rib = (((y + noise(x, y, 60, 150) * 16 + noise(x, y, 12, 151) * 6) % 9) + 9) % 9;
+  const film = noise(x * 0.35, y * 1.7, 22, 152) * 0.8 + noise(x, y * 2, 7, 153) * 0.2;
+  if (film > 0.6) return rib < 1 ? c(P.water[1]) : c(film > 0.68 ? P.sea[3] : P.sea[2]);
+  // Each rib dies out here and there, and starts again.
+  const long = noise(x, y * 2, 17, 157);
+  if (rib < 1 && long > 0.4) return c(P.earth[0]);
+  if (rib < 2.2 && long > 0.55) return c(P.earth[2]);
+  // Darker near the film: the sand there has only just come out.
+  return c(film > 0.53 || noise(x, y, 26, 154) > 0.68 ? P.earth[0] : P.earth[1]);
+}
+
 /** Calm water: broad bands of light, and short crests that lie flat. */
 export function water(x: number, y: number, deep: boolean): Rgb {
   const swell = noise(x * 0.5, y * 2, 24, 12) * 0.75 + noise(x, y * 3, 12, 13) * 0.25;
@@ -327,6 +340,8 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
       return water(x, y, true);
     case 'sand':
       return sand(x, y);
+    case 'seabed':
+      return seabed(x, y);
     case 'pier': {
       const board = y % 11;
       if (board === 10) return c(P.lines.wood);
@@ -396,6 +411,7 @@ function beach(scenery: Scenery, x: number, y: number): Terrain | null {
   const [u, v] = [(x + 0.5) / TILE - 0.5, (y + 0.5) / TILE - 0.5];
   const [x0, y0] = [Math.floor(u), Math.floor(v)];
   let wet = 0;
+  let bare = false;
   // A tile further on each side, less the farther it is.
   for (let j = y0 - 1; j <= y0 + 2; j++) {
     for (let i = x0 - 1; i <= x0 + 2; i++) {
@@ -403,12 +419,22 @@ function beach(scenery: Scenery, x: number, y: number): Terrain | null {
         Math.max(0, Math.min(scenery.width - 1, i)),
         Math.max(0, Math.min(scenery.height - 1, j)),
       );
-      if (kind !== 'sand' && kind !== 'surf') return null;
+      if (kind !== 'sand' && kind !== 'surf' && kind !== 'seabed') return null;
       const weight = Math.max(0, 1 - Math.abs(i - u) / 2) * Math.max(0, 1 - Math.abs(j - v) / 2);
       if (kind === 'surf') wet += weight / 4;
+      if (kind === 'seabed') bare = true;
     }
   }
-  return wet + (noise(x, y, 30, 128) - 0.5) * 0.12 > 0.5 ? 'surf' : 'sand';
+  if (wet + (noise(x, y, 30, 128) - 0.5) * 0.12 > 0.5) return 'surf';
+  // Where the dry sand ends is a line of the tide too: it wanders.
+  const wander = (seed: number): number => (noise(x, y, 40, seed) - 0.5) * 1.6;
+  const kind = scenery.terrain(
+    Math.max(0, Math.min(scenery.width - 1, Math.round(u + wander(155)))),
+    Math.max(0, Math.min(scenery.height - 1, Math.round(v + wander(156)))),
+  );
+  if (kind === 'seabed') return kind;
+  // Under the edge of a pool, what it lies in.
+  return kind === 'surf' && bare ? 'seabed' : 'sand';
 }
 
 export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap {
@@ -422,7 +448,7 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
         kinds[y * width + x] = straight;
         continue;
       }
-      if (straight === 'sand' || straight === 'surf') {
+      if (straight === 'sand' || straight === 'surf' || straight === 'seabed') {
         const wave = beach(scenery, x, y);
         if (wave !== null) {
           kinds[y * width + x] = wave;
@@ -495,7 +521,8 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
         else if (bank === 1) color = c(P.wood[0]);
         else if (bank === 2) color = shaded(color, 0.3);
       }
-      if (kind === 'surf' || kind === 'sand') color = shoreline(kind, x, y, color, kindAt);
+      if (kind === 'surf' || kind === 'sand' || kind === 'seabed')
+        color = shoreline(kind, x, y, color, kindAt);
       if (kindAt(x, y - 4) === 'terrace' && kind !== 'terrace') color = shaded(color, 0.3);
       if (kind === 'sea') {
         const up = (d: number): Terrain => kindAt(x, y - d);
@@ -523,7 +550,7 @@ function shoreline(
   color: Rgb,
   kindAt: (x: number, y: number) => Terrain,
 ): Rgb {
-  const other: Terrain = kind === 'surf' ? 'sand' : 'surf';
+  const others: readonly Terrain[] = kind === 'surf' ? ['sand', 'seabed'] : ['surf'];
   // The last wave went further here than there.
   const reach = Math.floor(noise(x, y, 26, 126) * 7);
   const near = (d: number): boolean =>
@@ -532,7 +559,8 @@ function shoreline(
       [-d, 0],
       [0, d],
       [0, -d],
-    ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) === other);
+    ].some(([ox = 0, oy = 0]) => others.includes(kindAt(x + ox, y + oy)));
+  if (kind === 'seabed') return near(3 + (reach >> 1)) ? c(P.wood[2]) : color;
   if (kind === 'sand') {
     if (near(4) || near(6 + reach)) return c(P.earth[1]);
     return near(12 + reach) ? c(P.earth[2]) : color;

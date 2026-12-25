@@ -167,6 +167,20 @@
     "x": 57,
     "y": 80
   },
+  "longBreath": {
+    "width": 105,
+    "height": 90,
+    "frames": 28,
+    "x": 50,
+    "y": 82
+  },
+  "hillOfMist": {
+    "width": 211,
+    "height": 73,
+    "frames": 28,
+    "x": 106,
+    "y": 64
+  },
   "strong": {
     "width": 164,
     "height": 97,

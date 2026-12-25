@@ -9,6 +9,7 @@ import outdoorUrl from './outdoor.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
+import strandUrl from './strand.tmj?url';
 import villageUrl from './village.tmj?url';
 import woodsUrl from './woods.tmj?url';
 import type { TrackId } from '../music/tracks';
@@ -59,6 +60,14 @@ export const ZONES = {
     outdoors: true,
     music: 'coast',
     spawns: ['woods', 'village'],
+  },
+  /** What the great tide leaves bare off the coast: one night a year, and never by day. */
+  strand: {
+    map: strandUrl,
+    outdoors: true,
+    music: 'night',
+    spawns: ['coast', 'shinro'],
+    fixedHour: 23,
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
   village: {

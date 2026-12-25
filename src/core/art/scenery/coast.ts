@@ -222,3 +222,19 @@ export function coastHearth(lit: boolean): Bitmap {
     });
   return f.outline().image;
 }
+
+/** The bed Shinro has made herself: the sand pushed up in rings round where she lies, water in the lowest. */
+export function clamHollow(): Bitmap {
+  const f = new Figure(256, 128, INK);
+  return f.fill((x, y) => {
+    const u = (x + 0.5 - 128) / 126;
+    const v = (y + 0.5 - 70) / 57;
+    const d = Math.sqrt(u * u + v * v) + (noise(x, y, 20, 160) - 0.5) * 0.12;
+    if (d > 1 || (d > 0.93 && noise(x, y, 3, 161) > 0.5)) return null;
+    const ring = (d * 9) % 1;
+    if (d < 0.8 && d > 0.7) return c(noise(x * 0.5, y * 2, 9, 162) > 0.55 ? P.sea[3] : P.sea[2]);
+    if (ring < 0.16) return c(P.earth[0]);
+    if (ring < 0.4) return c(P.earth[2]);
+    return c(noise(x, y, 14, 163) > 0.35 ? P.earth[1] : P.earth[0]);
+  }).image;
+}

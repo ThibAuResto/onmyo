@@ -1766,7 +1766,9 @@
     "roundDrop": "Goutte ronde",
     "slowShower": "Averse lente",
     "inABlink": "Un clin d'œil",
-    "strayCone": "Pigne égarée"
+    "strayCone": "Pigne égarée",
+    "longBreath": "Long souffle",
+    "hillOfMist": "Colline de brume"
   },
   "spell": {
     "tame": "Apprivoiser",
@@ -2040,7 +2042,8 @@
       "mirage": "Mirage",
       "coast": "La côte d'Asanagi",
       "village": "Asanagi",
-      "tokiHouse": "Chez Toki"
+      "tokiHouse": "Chez Toki",
+      "strand": "La grève"
     },
     "skip": {
       "night": "Cette nuit-là...",

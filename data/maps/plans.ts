@@ -472,6 +472,62 @@ const coast: Plan = {
   ],
 };
 
+/** The strand past the coast (docs/year-3.md, #358): what the great tide leaves bare, for one night. She lies at the end of it. */
+const strand: Plan = {
+  // prettier-ignore
+  rows: [
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 0
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 1
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeezzzzzzzzzzz', // 2
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeezzzzzz', // 3
+    'zzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeezzzz', // 4
+    'zzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 5
+    'zzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 6
+    'dddzzzzzzzzzzzzzzeeeeeeeeeezzzzzeeeeeeeeeeeeeeeezzzz', // 7
+    'dddddddezzzzzzzzzzeeeeeeeezzzzzzzeeeeeeeeeeeeeeezzzz', // 8
+    'dddddddeeeeezzzzzeeeeeeeeeezzzzzeeeeeeeeeeeeeeeezzzz', // 9
+    'dddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 10
+    'dddddddeeeeeeeeeeeeeezzzeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 11
+    'ddddddddeeeeeeeeeeeezzzzzeeeeeeeeeeeeeeeeeeeeeeezzzz', // 12
+    'ddddddddeeeeeeeeeeezzzzzzzeeeeeeeeeezzzeeeeeeeeezzzz', // 13
+    'ddddddddeeeeeeeeeeeezzzzzeeeeeeeeeeezzzeeeeeeeeezzzz', // 14
+    'ddddddddeeeeeeeeeeeeezzzeeeeeeeeeeeezzzeeeeeeeeezzzz', // 15
+    'dddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 16
+    'ddddddeeeezzzzzzzeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 17
+    'dddddeeeezzzzzzzzzeeeeeeeeezzzzzzzeeeeeeeeeeeeeezzzz', // 18
+    'dddddeeeeezzzzzzzeeeeeeeeezzzzzzzzzeeeeeeeeeeeeezzzz', // 19
+    'ddddddeeeeeeeeeeeeeeeeeeeeezzzzzzzeeeeeeeeeeeeeezzzz', // 20
+    'dddddeeeeeeeeezzzzzzzzzzeeeeeeeeeeeeeeeeeeeeeeeezzzz', // 21
+    'dddeeeeeeeezzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeeeeeeezzzz', // 22
+    'ddeeeeeezzzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeeeeeezzzzzz', // 23
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeeeeezzzzzzzzz', // 24
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzeeeeeeeeezzzzzzzzzzzz', // 25
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 26
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 27
+  ],
+  // prettier-ignore
+  props: [
+    ['cliff', 0, 6],
+    ['azalea', 0, 8],
+    ['azalea', 1, 23],
+    ['seaRock', 2, 9],
+    ['seaRock', 1, 20],
+    ['driftwood', 5, 18],
+    ['seaRock', 10, 10],
+    ['seaRock', 18, 17],
+    ['nets', 9, 17],
+    ['seaRock', 25, 11],
+    ['driftwood', 26, 15],
+    ['seaRock', 33, 11],
+    ['seaRock', 34, 17],
+    // Where she lies.
+    ['clamHollow', 39, 9],
+    ['seaRock', 36, 8],
+    ['seaRock', 47, 11],
+    ['seaRock', 46, 5],
+  ],
+};
+
 /** The rice fields west of the academy, from year 2 on (docs/year-2.md): terraces full of water, ripe rice, a field nobody tends. */
 const fields: Plan = {
   // prettier-ignore
@@ -760,6 +816,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   shrine,
   woods,
   coast,
+  strand,
   village,
   tokiHouse,
   fields,

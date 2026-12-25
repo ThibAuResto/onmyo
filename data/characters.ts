@@ -44,6 +44,8 @@ export const SHEETS = {
   /** The wolf of the old path, up, then sat down. */
   okuro: 'assets/gen/creatures/okuro.png',
   okuroSit: 'assets/gen/creatures/okuroSit.png',
+  /** The great clam of the strand (src/core/art/shinro.ts). */
+  shinro: 'assets/gen/creatures/shinro.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -67,6 +69,7 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   isabi: 3,
   tsuyuma: 3,
   hamatsu: 3,
+  shinro: 3,
 };
 
 /** Every sheet a game may show on its maps in that school year. */
@@ -75,7 +78,7 @@ export const sheetsOf = (year: number): SheetKey[] =>
     (key) => !BATTLE_ONLY_SHEETS.has(key) && (SHEET_YEARS[key] ?? 1) <= year,
   );
 
-/** Creatures one tile wide and high. Kuromoya and every person take a frame of 64 (GAME_DESIGN.md §9.1). */
+/** Creatures one tile wide and high. Every other one and every person take a frame of 64 (GAME_DESIGN.md §9.1), Shinro one of 192. */
 const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'aobi',
   'kawaro',
@@ -91,7 +94,8 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
-export function sheetSize(key: SheetKey): 32 | 64 {
+export function sheetSize(key: SheetKey): 32 | 64 | 192 {
+  if (key === 'shinro') return 192;
   return SMALL_SHEETS.has(key) ? 32 : 64;
 }
 
@@ -110,10 +114,11 @@ export function restOf(key: SheetKey): ((ms: number) => number) | null {
 
 /**
  * The origin that stands a sprite on its tile, placed at the tile's centre:
- * a frame of 64 rises over the tile and half a tile out on each side.
+ * a frame of 64 rises over the tile and half a tile out on each side, a larger one as much as it needs.
  */
 export function standingOrigin(key: SheetKey): { readonly x: number; readonly y: number } {
-  return { x: 0.5, y: sheetSize(key) === 64 ? 0.75 : 0.5 };
+  const size = sheetSize(key);
+  return { x: 0.5, y: size === 32 ? 0.5 : 1 - 16 / size };
 }
 
 /** Each creature as it stands in battle: two frames, front then back (src/core/art/fighters.ts). */
@@ -131,6 +136,7 @@ const FIGHTER_SIZES = {
   tsuyuma: 96,
   hamatsu: 96,
   okuro: 128,
+  shinro: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {

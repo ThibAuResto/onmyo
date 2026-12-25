@@ -9,6 +9,7 @@ import { ART_PALETTE as P } from '../../../data/palette';
 import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { at, BLINK, breathOf, FOOT, INK, loop, riseOf, swayOf, type Painter } from './creaturePose';
 import { ramp, Sculpt } from './sculpt';
+import { shinro } from './shinro';
 import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
 
@@ -552,6 +553,7 @@ export const CREATURES = {
   hamatsu: { paint: hamatsu, size: 32 },
   okuro: { paint: okuro, size: 64 },
   okuroSit: { paint: okuroSit, size: 64 },
+  shinro: { paint: shinro, size: 192 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type DrawnCreature = keyof typeof CREATURES;
 export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];

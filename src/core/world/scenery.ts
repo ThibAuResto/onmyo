@@ -28,6 +28,7 @@ const LETTERS = {
   s: 'sea',
   d: 'sand',
   z: 'surf',
+  e: 'seabed',
   Q: 'quayWall',
   H: 'pier',
   ' ': 'void',
@@ -229,6 +230,7 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
     case 'tallGrass':
       return one(roll < 0.5 ? 'reeds0' : 'reeds1');
     case 'sand':
+    case 'seabed':
       return roll < 0.03 ? one('shells') : [];
     case 'rice':
       return one(roll < 0.5 ? 'rice0' : 'rice1');
