@@ -1,0 +1,18 @@
+import type { ActId } from '../../../data/acts';
+import { departure } from './departure';
+import { guardian } from './guardian';
+import { filePasses, fileReturns, wolfComes, wolfLeaps, wolfSits } from './march';
+import { moonVeils } from './moonVeils';
+import type { Act } from './stage';
+
+/** Every set piece of the story, by the name its scenes call it (data/acts.ts). */
+export const ACTS: Readonly<Record<ActId, Act>> = {
+  moonVeils,
+  departure,
+  filePasses,
+  fileReturns,
+  wolfComes,
+  wolfSits,
+  wolfLeaps,
+  guardian,
+};

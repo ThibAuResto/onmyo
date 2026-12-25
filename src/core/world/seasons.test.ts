@@ -3,21 +3,23 @@ import atlas from '../../../data/maps/scenery.json';
 import { PLANS } from '../../../data/maps/plans';
 import { ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
-import {
-  groundOf,
-  SEASON_LOOKS,
-  SEASON_ZONES,
-  seasonOf,
-  WINTER_ZONES,
-} from '../../../data/seasons';
+import { groundOf, SEASON_LOOKS, SEASON_ZONES, WINTER_ZONES } from '../../../data/seasons';
 import * as snow from '../art/scenery/snow';
+import { Progress } from '../../progress/installProgress';
+import { seasonNow } from '../../story/storyNow';
 import { layOut } from './scenery';
 
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
 
 describe('the season of a school year (#292)', () => {
   it('is spring in year 1, autumn in year 2, and the look of the maps after', () => {
-    expect([1, 2, 7].map(seasonOf)).toEqual(['spring', 'autumn', 'spring']);
+    expect(
+      [1, 2, 7].map((year) => {
+        const progress = new Progress();
+        while (progress.year < year) progress.nextYear();
+        return seasonNow(progress);
+      }),
+    ).toEqual(['spring', 'autumn', 'spring']);
   });
 
   it('changes the ground of every zone under the sky, and only theirs', () => {

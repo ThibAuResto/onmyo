@@ -6,25 +6,19 @@ import {
   isSheetKey,
   SHEETS,
   sheetSize,
-  standingOrigin,
   type SheetKey,
 } from '../../data/characters';
 import { CREATURE_REST, CREATURE_RISE, IDLE, PACES, SPEED, type Pace } from '../../data/gait';
 import { CEREMONY } from '../../data/ceremony';
-import { HOUSE_TYPES } from '../../data/houses';
-import { TYPE_CHART } from '../../data/combat/types';
-import { rivalHouse } from '../core/ceremony/ceremony';
 import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import { DAY_KEYFRAMES, FIELD_MOON, SHINE, WINDOW_GLOW, EYES } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { groundOf, wornIn } from '../../data/seasons';
-import { GREETING } from '../../data/snow';
-import type { PropKey } from '../../data/maps/props';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, layZone } from '../story/layZone';
-import type { Scenery } from '../core/world/scenery';
+import { propId, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
 import { isPlainDay, lightAt, type DayClock } from '../core/lighting/dayCycle';
@@ -51,7 +45,6 @@ import {
   parseSpawns,
   tileInFront,
   type Door,
-  type Npc,
   type TileArea,
 } from '../core/world/zone';
 import type { TrackId } from '../../data/music/tracks';
@@ -60,9 +53,8 @@ import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
 import { SPELL_EFFECT } from '../../data/combat/spellEffects';
-import { ACCENTS, WASHI_COLORS } from '../../data/ui/washi';
+import { ACCENTS } from '../../data/ui/washi';
 import { DEPARTURE } from '../../data/departure';
-import { MARCH } from '../../data/march';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { REVEAL, type Foot } from '../../data/traces';
 import { printShown, printsOf, reachedByInk, revealReady, type Print } from '../core/world/traces';
@@ -78,12 +70,8 @@ import {
   BED,
   DETOURS,
   HAND_LANTERN,
-  NIGHT_HOUR,
   NIGHT_STEPS,
-  FILE_AWAY,
-  PARTY,
   REVEAL_HINTS,
-  UNEASY_STEPS,
   EVENINGS,
   type EveningDef,
   CAST,
@@ -102,11 +90,11 @@ import {
 } from '../../data/story';
 import {
   heldBack,
+  barriersIn,
   castIn,
+  gardenNow,
   companionOf,
-  decorIn,
   tracesIn,
-  endingNow,
   tellingOf,
   objectiveOf,
   sceneIn,
@@ -137,8 +125,13 @@ import {
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { lanternHand, playerSheet } from '../../data/player';
-import { WORLD_SCENE } from './keys';
+import { SCENERY, WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type Spell, type PromptScene } from './PromptScene';
+import type { ActId } from '../../data/acts';
+import { NIGHT_HOUR, PARTY } from '../../data/year1';
+import { ACTS } from './acts';
+import type { ActStage, Companion, Resident, Standing, ZoneNpc } from './acts/stage';
+import { cellOf, centreOf, facingTo, frameAt, SHEET_COLUMN, stand } from './sheets';
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
@@ -150,7 +143,6 @@ import { TEAM_SCENE } from './TeamScene';
 import { TYPES_SCENE } from './TypesScene';
 import { GARDEN } from '../../data/garden';
 import { roam } from '../core/garden/roam';
-import type { CaptureMethod } from '../core/combat/model';
 import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import { emitZoneChange } from './gameEvents';
 import { preloadWashi } from './washi';
@@ -169,19 +161,12 @@ const YEAR_END_FADE_MS = 1500;
 const LANTERN_HEIGHT = 0.5;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
-/** Character sheets: one column per direction, a row by pose (data/gait.ts). */
-const SHEET_COLUMNS = 4;
-const SHEET_COLUMN: Record<Direction, number> = { down: 0, up: 1, left: 2, right: 3 };
-
 /** Anything that walks the grid: where it stands, where it looks, whether it walks. */
 interface Walker {
   readonly position: TilePoint;
   readonly facing: Direction;
   readonly moving: boolean;
 }
-
-/** An NPC of a zone: their sheet and dialogue are the game's, checked as the map is read. */
-type ZoneNpc = Npc<SheetKey, DialogueId>;
 
 /** Anything the scene's lights may shine on. */
 type Lightable = Phaser.GameObjects.GameObject & { setLighting(enable: boolean): unknown };
@@ -203,34 +188,12 @@ const WADING = {
   ],
 } as const;
 
-const centreOf = (tile: TilePoint): Point => ({
-  x: tile.x * TILE + TILE / 2,
-  y: tile.y * TILE + TILE / 2,
-});
-
-/** A creature of the walled garden: its sprite, and the tile it is on or going to. */
-interface Resident {
-  readonly sprite: Phaser.GameObjects.Sprite;
-  readonly sheet: SheetKey;
-  readonly method: CaptureMethod;
-  /** The player's, or a student's. */
-  readonly own: boolean;
-  tile: TilePoint;
-}
-
 /** A print Arawa may show, and how far it is from the caster, in world px. */
 interface Shown {
   readonly foot: Foot;
   readonly name: string;
   readonly print: Print;
   readonly distance: number;
-}
-
-/** Someone who walks with the player, behind the shiki. */
-interface Companion {
-  readonly npc: ZoneNpc;
-  readonly sprite: Phaser.GameObjects.Sprite;
-  readonly follower: Follower;
 }
 
 /**
@@ -243,8 +206,8 @@ export class WorldScene extends Phaser.Scene {
   private follower!: Follower;
   /** Eyes in the dark, drawn again each frame. */
   private eyes: Phaser.GameObjects.Graphics | null = null;
-  /** The wolf behind the player, while a scene holds him there. */
-  private wolf: Actor | null = null;
+  /** Who an act of the story keeps on the map for the next one, by name. */
+  private actActors = new Map<string, Actor>();
   /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
   private companion: Companion | null = null;
   private player!: Phaser.GameObjects.Sprite;
@@ -293,8 +256,9 @@ export class WorldScene extends Phaser.Scene {
   private clock: DayClock | null = null;
   /** What the zone's ground is made of. */
   private ground: Scenery | null = null;
-  /** The bamboo across the ways the story keeps shut, on this map. */
-  private barriers: Phaser.GameObjects.Image[] = [];
+  /** What each prop of the map is drawn with, and those that shut a way: by `propId`. */
+  private standingArt = new Map<string, Phaser.GameObjects.GameObject[]>();
+  private barriers: string[] = [];
   /** The leaves of the walled garden's gates, when they are shut. */
   private gates: Phaser.GameObjects.Image[] = [];
   /** The spell of a lesson, over the creature it is tried on. */
@@ -380,7 +344,7 @@ export class WorldScene extends Phaser.Scene {
     this.shining.clear();
     this.residents = [];
     this.gates = [];
-    this.wolf = null;
+    this.actActors = new Map();
     this.ink = null;
     this.casting = false;
     this.spell = null;
@@ -395,7 +359,7 @@ export class WorldScene extends Phaser.Scene {
     this.glows = [];
     this.fires = [];
     this.night = 0;
-    this.barriers = [];
+    this.standingArt = new Map();
     this.ceremony = null;
     this.lanternLevel = 1;
     this.step = null;
@@ -449,6 +413,7 @@ export class WorldScene extends Phaser.Scene {
 
     const scenery = layZone(zone, progress);
     this.ground = scenery;
+    this.barriers = barriersIn(zone, progress).map((prop) => propId(...prop));
     const drawn = this.showScenery(scenery);
     // Under whoever walks; unlit, it keeps its colour whatever the ambient.
     this.moons = moonPools(scenery, evening?.moon === true ? ['paddy', 'pond'] : ['paddy']).map(
@@ -839,29 +804,27 @@ export class WorldScene extends Phaser.Scene {
     const ground = this.add.image(0, 0, this.groundKey()).setOrigin(0).setDepth(-1);
     return [
       ground,
-      ...scenery.placed.map(({ frame, x, y, depth, lit, fire }) => {
+      ...scenery.placed.map(({ id, frame, x, y, depth, lit, fire }) => {
         const image = this.add.image(x, y, SCENERY, frame).setOrigin(0).setDepth(depth);
+        const parts: Phaser.GameObjects.GameObject[] = [image];
         // No setLighting on it: it keeps its own colour whatever the ambient.
         if (lit !== null) {
-          this.glows.push(
-            this.add
-              .image(x, y, SCENERY, lit)
-              .setOrigin(0)
-              .setDepth(depth + 0.5),
-          );
+          const glow = this.add.image(x, y, SCENERY, lit).setOrigin(0);
+          this.glows.push(glow.setDepth(depth + 0.5));
+          parts.push(glow);
         }
         // Nor on a fire: it lights itself.
         if (fire !== null) {
           const burning = addEffectSprite(this).setDepth(depth + 0.5);
           playEffect(burning, 'fire', { at: fire });
           this.fires.push(burning);
+          parts.push(burning);
         }
-        if (frame === BARRIER) this.barriers.push(image);
+        this.standingArt.set(id, parts);
         if (frame === DEPARTURE.gate) {
           this.gates.push(image);
           // The second time, nobody shut them again: one follows.
-          const step = stepOf(progressOf(this));
-          if (step !== null && FILE_AWAY.has(step)) image.setFrame('gardenGateOpen');
+          if (gardenNow(progressOf(this)).students === 'away') image.setFrame(DEPARTURE.gateOpen);
         }
         return image;
       }),
@@ -925,15 +888,22 @@ export class WorldScene extends Phaser.Scene {
     return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
   }
 
-  /** A way the story just opened: its bamboo goes at once, not on the next visit. */
+  /** A way the story just opened: what shut it goes at once, not on the next visit. */
   private openWays(): void {
-    if (this.barriers.length === 0) return;
     const { zone } = this.entry;
     const progress = progressOf(this);
-    if (decorIn(zone, progress).some(([prop]) => prop === BARRIER)) return;
+    const ids = barriersIn(zone, progress).map((prop) => propId(...prop));
+    const opened = this.barriers.filter((id) => !ids.includes(id));
+    if (opened.length === 0) return;
+    this.barriers = ids;
     this.ground = layZone(zone, progress);
-    for (const image of this.barriers) image.destroy();
-    this.barriers = [];
+    for (const id of opened) {
+      const parts = this.standingArt.get(id) ?? [];
+      this.glows = this.glows.filter((glow) => !parts.includes(glow));
+      this.fires = this.fires.filter((fire) => !parts.includes(fire));
+      for (const part of parts) part.destroy();
+      this.standingArt.delete(id);
+    }
   }
 
   private isSnowing(): boolean {
@@ -1271,7 +1241,7 @@ export class WorldScene extends Phaser.Scene {
       if (reply === undefined) continue;
       await this.say({ id: reply.say });
       if (reply.casts !== undefined) await this.watch(reply.casts);
-      if (reply.wolf !== undefined) await this.wolfDoes(reply.wolf);
+      if (reply.act !== undefined) await this.act(reply.act);
       if (reply.morale !== undefined) progressOf(this).morale.shift(reply.morale);
       if (reply.beat !== undefined) this.live(reply.beat);
       if (reply.then !== undefined) await this.say({ id: reply.then });
@@ -1333,7 +1303,8 @@ export class WorldScene extends Phaser.Scene {
     const area = this.storyPlaces.get(GARDEN.area);
     if (area === undefined) return;
     const { bonds, team } = progressOf(this);
-    const leaving = DEPARTURE.steps.some((step) => step === this.step);
+    const { students: where } = gardenNow(progressOf(this));
+    const leaving = where === 'gathered';
     const out = bonds
       .filter((_, i) => !team.includes(i))
       .slice(-(leaving ? DEPARTURE.own : GARDEN.shown))
@@ -1343,12 +1314,7 @@ export class WorldScene extends Phaser.Scene {
       y: area.y + Math.floor(i / area.width),
     }));
     // The students' own rest there too, from year 2 on.
-    // They are gone again, the nights one follows them.
-    // Those that come home by themselves are not there before they do (`returns`).
-    const awaited = sceneIn(GARDEN.zone, progressOf(this), 'enter')?.returns;
-    const coming = !home && awaited !== undefined && awaited === endingNow(progressOf(this));
-    const away = coming || (this.step !== null && FILE_AWAY.has(this.step));
-    const usual = progressOf(this).year > 1 && !away ? GARDEN.school : [];
+    const usual = progressOf(this).year > 1 && (home || where !== 'away') ? GARDEN.school : [];
     const students = leaving ? DEPARTURE.file : usual;
     const school = students.map((s) => ({ ...s, own: false }));
     const shown = leaving ? out.length + school.length : GARDEN.shown;
@@ -1368,18 +1334,17 @@ export class WorldScene extends Phaser.Scene {
 
   /** Each creature of the garden takes a step: towards the player, or away (GAME_DESIGN.md §5.4). */
   private stirGarden(): void {
+    const { mood } = gardenNow(progressOf(this));
     // Nothing moves any more: they are about to leave.
-    if (this.hold === 'talking' && this.step !== null && DEPARTURE.steps.at(-1) === this.step)
-      return;
+    if (this.hold === 'talking' && mood === 'frozen') return;
     const area = this.storyPlaces.get(GARDEN.area);
     const inside = area !== undefined && inArea(area, this.mover.tile);
-    const uneasy = this.step !== null && UNEASY_STEPS.has(this.step);
     // The one the lesson is about, until someone takes care of it.
     const sick = this.standing(GARDEN.patient)?.sprite;
     if (sick !== undefined && !this.soothed) this.tremble(sick);
     for (const resident of this.residents) {
       const { sprite, tile, method } = resident;
-      if (uneasy) {
+      if (mood === 'uneasy') {
         // The bound ones do not stir at all (docs/year-2.md).
         if (method === 'tame') this.tremble(sprite);
         continue;
@@ -1629,18 +1594,11 @@ export class WorldScene extends Phaser.Scene {
     this.hold = 'talking';
     try {
       if (how === 'enter') await this.wait(FADE_MS);
-      if (scene.veil === true) await this.veilMoon();
       if (scene.enters !== undefined) await this.walkIn(scene.enters);
-      if (scene.wolf === true) await this.wolfBehind();
+      if (scene.before !== undefined) await this.act(scene.before);
       await this.converse(scene);
       if (scene.bolts !== undefined) await this.walkIn(scene.bolts);
-      if (scene.passes === true) await this.filePasses();
-      if (scene.returns !== undefined && scene.returns === endingNow(progressOf(this))) {
-        await this.filePasses(true);
-        this.fillGarden(true);
-      }
-      if (scene.act === 'departure') await this.departure();
-      if (scene.act === 'guardian') await this.greetGuardian();
+      if (scene.act !== undefined) await this.act(scene.act);
       // A scene that ends on black keeps its beat there.
       const { endsYear } = scene;
       if (scene.skip === undefined && endsYear === undefined) this.live(scene.beat);
@@ -1653,221 +1611,60 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /**
-   * The harvest moon (docs/year-2.md): the creatures of the garden turn their
-   * backs to it, the gate opens from the inside and they leave in file, west.
-   * Sensei Hoshi stops the most. The player's own never leave.
-   */
-  private async departure(): Promise<void> {
-    const D = DEPARTURE;
-    const camera = this.cameras.main;
-    const pan = ({ x, y }: TilePoint, ms: number): void => {
-      camera.pan((x + 0.5) * TILE, (y + 0.5) * TILE, ms, 'Sine.easeInOut');
-    };
-    camera.stopFollow();
-    pan(D.looks.garden, 900);
-    await this.wait(1000);
-    for (const { sprite } of this.residents) sprite.setFrame(SHEET_COLUMN.left);
-    await this.wait(600);
-    await this.say({ id: D.says.turnBack });
-
-    const students = this.residents.filter((r) => !r.own);
-    this.residents = this.residents.filter((r) => r.own);
-    for (const { sprite, method } of students) if (method === 'bind') this.dropOfuda(sprite);
-    await this.wait(900);
-    playSfx(this, 'door');
-    for (const gate of this.gates) gate.setFrame('gardenGateOpen');
-    await this.say({ id: D.says.gateOpens });
-
-    const { x, y } = D.way;
-    const inside = { x, y: y + 3 };
-    const file = students
-      .map(({ sprite, sheet, tile }) => ({ actor: { sprite, sheet }, tile }))
-      .sort((a, b) => tilesApart(a.tile, inside) - tilesApart(b.tile, inside));
-    /** Out of the garden, then along the road to there. */
-    const way = (from: TilePoint, to: number): TilePoint[] => [
-      { x, y: from.y },
-      { x, y },
-      { x: to, y },
-    ];
-    const setOff = async (i: number): Promise<void> => this.wait(i * D.everyMs);
-    const past = file.slice(0, D.passing).map(async ({ actor, tile }, i) => {
-      await setOff(i);
-      await this.walk(actor, way(tile, D.line - 1), D.speed);
-      // Nobody waits for them any more.
-      void this.walk(actor, [{ x: D.out, y }], D.speed);
-    });
-    const held = file.slice(D.passing).map(async ({ actor, tile }, i) => {
-      await setOff(D.passing + 1 + i);
-      await this.walk(actor, way(tile, D.line + 1 + (i + 1) * D.gap), D.speed);
-    });
-    pan(D.looks.road, 2600);
-    // Mio's own, out of her sleeve or from behind her, is the last to get through.
-    const mio = this.standing('mio');
-    const hers = this.standing('mioHayute');
-    if (mio !== null) {
-      const from = hers?.tile ?? mio.tile;
-      const actor = hers ?? this.addActor('hayute', from);
-      if (hers === null) mio.sprite.setTexture('mio', mio.sprite.frame.name);
-      else this.dropOfuda(hers.sprite);
-      past.push(
-        setOff(D.passing).then(async () => {
-          await this.walk(
-            actor,
-            [
-              { x: from.x, y },
-              { x: D.line - 1, y },
-            ],
-            D.speed,
-          );
-          void this.walk(actor, [{ x: D.out, y }], D.speed);
-        }),
-      );
-    }
-    // Ren goes after them, and nobody sees him go.
-    const ren = this.standing('rival');
-    await Promise.all(past);
-    if (ren !== null) void this.walk(ren, [{ x: D.out, y: y - 1 }], 4);
-
-    const hoshi = this.standing('sensei');
-    if (hoshi !== null) {
-      await this.walk(hoshi, [{ x: D.line, y }], 5);
-      hoshi.sprite.setFrame(SHEET_COLUMN.right);
-      const first = file[D.passing]?.actor.sprite;
-      if (first !== undefined) {
-        playSfx(this, 'bound');
-        await this.castAt({ method: 'bind', landed: true, held: true }, hoshi.sprite, first);
-      }
-    }
-    await Promise.all(held);
-    await this.say({ id: D.says.stops });
-    await this.say({ id: D.says.thanks });
-    await this.say({ id: toldNow(D.says.mio, progressOf(this)) });
+  /** A set piece of the story (src/scenes/acts/), until it is over. */
+  private act(id: ActId): Promise<void> {
+    return ACTS[id](this.actStage());
   }
 
-  /**
-   * The rival walks up to his guardian and asks what he kept since the hearth
-   * (docs/rival.md): no answer, but a long look, and three rounds in the snow.
-   */
-  private async greetGuardian(): Promise<void> {
-    const { house } = progressOf(this);
-    const { companion } = this;
-    if (house === null || companion === null) return;
-    const name = CEREMONY.guardians[rivalHouse(house, HOUSE_TYPES, TYPE_CHART)].npc;
-    const guardian = this.standing(name);
-    if (guardian === null) return;
-    const { speed, silenceMs, lookMs, melts, meltMs, says } = GREETING;
-    const { x, y } = guardian.tile;
-    // He leaves the player's side, then comes back behind the shiki.
-    this.companion = null;
-    const ren = { sprite: companion.sprite, sheet: companion.npc.sheet };
-    const back = companion.follower.tile;
-    this.mover.turn('up');
-    // Round the player and the shiki, then along the row before them: nothing stands on it.
-    const aside = back.x + (x < back.x ? -1 : 1);
-    const way = [
-      { x: aside, y: back.y },
-      { x: aside, y: y + 2 },
-      { x, y: y + 2 },
-    ];
-    await this.walk(ren, way, speed);
-    ren.sprite.setFrame(SHEET_COLUMN.up);
-    await this.say({ id: says.asks });
-    await this.wait(silenceMs);
-    guardian.sprite.setFrame(SHEET_COLUMN.down);
-    await this.wait(lookMs);
-    await this.say({ id: says.looks });
-    for (const melt of melts) {
-      const round = this.add
-        .image(guardian.sprite.x + melt.x, guardian.sprite.y + melt.y, SCENERY, 'snowMelt')
-        .setDepth(-0.5)
-        .setAlpha(0);
-      this.light(round);
-      this.tweens.add({ targets: round, alpha: 1, duration: meltMs });
-      await this.wait(meltMs);
-    }
-    await this.say({ id: says.breath });
-    await this.walk(ren, [...way.slice(0, -1).reverse(), back], speed);
-    this.companion = companion;
-  }
-
-  /** The last of the file leave the garden again, one behind the other, and nobody stops them; or come `back`. */
-  private async filePasses(back = false): Promise<void> {
-    const { sheets, speed, everyMs } = MARCH.file;
-    const [from, ...path] = back ? MARCH.file.back : MARCH.file.way;
-    await Promise.all(
-      sheets.map(async (sheet, i) => {
-        await this.wait(i * everyMs);
-        const actor = this.addActor(sheet, from);
-        await this.walk(actor, path, speed);
-        actor.sprite.destroy();
-      }),
-    );
-  }
-
-  /** The wolf comes up behind the player, on the old path, and stops when they do. */
-  private async wolfBehind(): Promise<void> {
-    const { from, stops, speed, stepMs } = MARCH.wolf;
-    const wolf = this.addActor('okuro', from);
-    this.wolf = wolf;
-    this.mover.turn('left');
-    this.companion?.follower.turn('left');
-    const steps = this.time.addEvent({
-      delay: stepMs,
-      loop: true,
-      startAt: stepMs,
-      callback: () => playSfx(this, 'stepEarth'),
-    });
-    await this.walk(wolf, [stops], speed);
-    steps.remove();
-  }
-
-  /** As in the tale: whoever sits down has him sit; whoever runs is outrun, and waited for. */
-  private async wolfDoes(what: 'sits' | 'leaps'): Promise<void> {
-    const { wolf } = this;
-    if (wolf === null) return;
-    this.wolf = null;
-    const { sprite } = wolf;
-    if (what === 'sits') {
-      await this.wait(500);
-      sprite.setTexture('okuroSit', SHEET_COLUMN.right);
-      await this.wait(1400);
-      await this.say({ id: MARCH.wolf.says.sits });
-      sprite.setTexture('okuro', SHEET_COLUMN.right);
-      // One looks away, and he is no longer there.
-      await this.gone(sprite);
-      return;
-    }
-    const { to, height, ms } = MARCH.wolf.leap;
-    const [x0, y0] = [sprite.x, sprite.y];
-    const [x1, y1] = [to.x * TILE + TILE / 2, to.y * TILE + TILE / 2];
-    playSfx(this, 'stepEarth');
-    // In the air he holds his stride, and his breath.
-    this.idlers.delete(sprite);
-    sprite.setFrame(frameAt(SHEET_COLUMN.right, 1));
-    await new Promise<void>((resolve) => {
-      this.tweens.addCounter({
-        from: 0,
-        to: 1,
-        duration: ms,
-        onUpdate: (counter) => {
-          const t = counter.getValue() ?? 0;
-          const ground = y0 + (y1 - y0) * t;
-          const up = Math.sin(Math.PI * t) * height;
-          sprite.setPosition(snapToArt(x0 + (x1 - x0) * t), snapToArt(ground - up)).setDepth(y0);
+  private actStage(): ActStage {
+    return {
+      scene: this,
+      progress: progressOf(this),
+      actors: this.actActors,
+      say: (start) => this.say(start),
+      wait: (ms) => this.wait(ms),
+      walk: (actor, path, tilesPerSecond) => this.walk(actor, path, tilesPerSecond),
+      addActor: (sheet, tile) => this.addActor(sheet, tile),
+      standing: (name) => this.standing(name),
+      gone: (sprite) => this.gone(sprite),
+      light: (object) => this.light(object),
+      castAt: (look, caster, target) => this.castAt(look, caster, target),
+      breathes: (sprite, on) => {
+        if (on) this.idlers.set(sprite, 0);
+        else this.idlers.delete(sprite);
+      },
+      turn: (player, companion) => {
+        this.mover.turn(player);
+        if (companion !== undefined) this.companion?.follower.turn(companion);
+      },
+      dimLanterns: (level) => this.dimLanterns(level),
+      takeCompanion: () => {
+        const { companion } = this;
+        this.companion = null;
+        return companion;
+      },
+      giveBack: (companion) => {
+        this.companion = companion;
+      },
+      garden: {
+        residents: () => this.residents,
+        takeStudents: () => {
+          const students = this.residents.filter((r) => !r.own);
+          this.residents = this.residents.filter((r) => r.own);
+          return students;
         },
-        onComplete: () => resolve(),
-      });
-    });
-    playSfx(this, 'stepEarth');
-    sprite.setDepth(sprite.y).setFrame(SHEET_COLUMN.down);
-    this.idlers.set(sprite, 0);
-    this.mover.turn('up');
-    this.companion?.follower.turn('right');
-    await this.wait(700);
-    await this.say({ id: MARCH.wolf.says.leaps });
-    await this.walk(wolf, MARCH.wolf.off, MARCH.wolf.offSpeed);
-    await this.gone(sprite);
+        openGates: () => {
+          for (const gate of this.gates) gate.setFrame(DEPARTURE.gateOpen);
+        },
+        fill: () => this.fillGarden(true),
+      },
+    };
+  }
+
+  /** The lanterns' brightness, on top of the hour's. */
+  private dimLanterns(level: number): void {
+    this.lanternLevel = level;
+    this.applyDaylight();
   }
 
   /** Fades out where it stands, and leaves the map. */
@@ -1886,9 +1683,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Someone of the zone, with their sprite. */
-  private standing(
-    name: string,
-  ): (Actor & { readonly npc: ZoneNpc; readonly tile: TilePoint }) | null {
+  private standing(name: string): Standing | null {
     const npc = this.npcs.find((n) => n.name === name);
     const sprite = npc === undefined ? undefined : this.npcSprites.get(npc);
     if (npc === undefined || sprite === undefined) return null;
@@ -1976,31 +1771,6 @@ export class WorldScene extends Phaser.Scene {
         onComplete: () => resolve(),
       });
     });
-  }
-
-  /** The ofuda of a bound creature comes off by itself, and falls. */
-  private dropOfuda({ x, y, depth }: Phaser.GameObjects.Sprite): void {
-    const paper = this.add.graphics({ x: x - 3, y: y - 10 }).setDepth(depth + 0.5);
-    paper.fillStyle(WASHI_COLORS.ink, 1).fillRect(-1, -1, 8, 12);
-    paper.fillStyle(WASHI_COLORS.paper, 1).fillRect(0, 0, 6, 10);
-    paper.fillStyle(ACCENTS.firstYear, 1).fillRect(2, 2, 2, 5);
-    this.tweens.add({ targets: paper, x: x + 5, duration: 260, yoyo: true, repeat: 1 });
-    this.tweens.add({
-      targets: paper,
-      y: y + 10,
-      duration: 900,
-      ease: 'Sine.easeIn',
-      onComplete: () => paper.setDepth(0.4),
-    });
-  }
-
-  /** The moon veils itself: the lanterns falter, and stay low. */
-  private async veilMoon(): Promise<void> {
-    for (const level of [0.5, 0.9, 0.3, 0.6, 0.15, PARTY.veiled]) {
-      this.lanternLevel = level;
-      this.applyDaylight();
-      await this.wait(140);
-    }
   }
 
   /** Someone comes in through the map's points, and stands on the last one, as the cast has them. */
@@ -2387,10 +2157,7 @@ export class WorldScene extends Phaser.Scene {
         else this.release('ceremony');
       },
       say: (start) => this.say(start),
-      dimLanterns: (level) => {
-        this.lanternLevel = level;
-        this.applyDaylight();
-      },
+      dimLanterns: (level) => this.dimLanterns(level),
       npc: (name) => this.standing(name),
       removeNpc: (name) => this.removeNpc(name),
       behindPlayer: () =>
@@ -2471,35 +2238,9 @@ export class WorldScene extends Phaser.Scene {
   }
 }
 
-const frameAt = (column: number, row: number): number => column + row * SHEET_COLUMNS;
-
-/** Where in its character sheet the frame a sprite shows is. */
-function cellOf(sprite: Phaser.GameObjects.Sprite): { column: number; row: number } {
-  const frame = Number(sprite.frame.name);
-  return { column: frame % SHEET_COLUMNS, row: Math.floor(frame / SHEET_COLUMNS) };
-}
-
-/** Stands a sprite on its tile, whatever the size of its frame. */
-function stand(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey): void {
-  const { x, y } = standingOrigin(sheet);
-  sprite.setOrigin(x, y);
-}
-
-/** Which way a walker faces going from `a` to `b`: the larger move wins. */
-function facingTo(a: Point, b: Point): Direction {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
-  return dy > 0 ? 'down' : 'up';
-}
-
 function walkKey(sheet: SheetKey, dir: Direction, pace: Pace = 'walk'): string {
   return `${sheet}-${pace}-${dir}`;
 }
-
-/** What stands on the maps, all in one image (`bun run scenery:gen`), and each zone's ground. */
-const SCENERY = 'scenery';
-const BARRIER: PropKey = 'fieldGate';
 
 /** The hour and music a step has of its own, if any (data/story.ts). */
 const eveningAt = (step: StepId | null): EveningDef | null =>

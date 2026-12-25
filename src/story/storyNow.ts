@@ -19,7 +19,9 @@ import {
   SPOTS,
   STORY_DUELS,
   USUAL,
-  YEARS,
+  STORY,
+  GARDEN_MOODS,
+  type GardenMood,
   type BeatId,
   type CastDef,
   type CompanionDef,
@@ -37,7 +39,7 @@ import type { StoryEnding } from '../core/combat/model';
 import { currentStep, during } from '../core/story/steps';
 import { climaxesOf } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
-import { seasonOf, type Season } from '../../data/seasons';
+import type { Season } from '../../data/seasons';
 import type { Progress } from '../progress/installProgress';
 
 type StoryNpc = Npc<SheetKey, DialogueId>;
@@ -57,14 +59,19 @@ function storyState(progress: Progress): StoryState {
 
 /** The step of the story the player is on, in their school year; null in a year without a story. */
 export function stepOf(progress: Progress): StepId | null {
-  const steps = YEARS[progress.year];
+  const steps = STORY[progress.year]?.steps;
   return steps === undefined ? null : currentStep<StepId, StoryState>(steps, storyState(progress));
 }
 
-/** The season outside: the year's, but for the days the story has it snow. */
+/**
+ * The season outside: the year's, but for the days the story has it snow. A year
+ * whose story is not made yet keeps the look of the maps.
+ */
 export function seasonNow(progress: Progress): Season {
   const step = stepOf(progress);
-  return (step === null ? undefined : EVENINGS[step]?.season) ?? seasonOf(progress.year);
+  return (
+    (step === null ? undefined : EVENINGS[step]?.season) ?? STORY[progress.year]?.season ?? 'spring'
+  );
 }
 
 /** The duel the story brings now, from that challenger, or null. */
@@ -141,6 +148,24 @@ export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[numbe
   return DECOR.filter((d) => d.zone === zone && holds(d, step) && endedSo(d, progress)).flatMap(
     (d) => d.props,
   );
+}
+
+/** Those of them that shut a way, and go as soon as the story opens it. */
+export function barriersIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
+  const step = stepOf(progress);
+  return DECOR.filter((d) => d.barrier && d.zone === zone && holds(d, step)).flatMap(
+    (d) => d.props,
+  );
+}
+
+/** How the walled garden is now: its usual self, or as the step has it. */
+export function gardenNow(progress: Progress): GardenMood {
+  const step = stepOf(progress);
+  const mood = step === null ? undefined : GARDEN_MOODS[step];
+  if (mood?.until === undefined) return mood ?? {};
+  const { until, students, ...rest } = mood;
+  const holds = !progress.has(until.beat) && endingNow(progress) === until.ending;
+  return holds && students !== undefined ? { ...rest, students } : rest;
 }
 
 /** Who walks with the player during the step, or null. */
