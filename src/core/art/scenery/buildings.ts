@@ -19,8 +19,6 @@ export interface Drawn {
   readonly image: Bitmap;
   /** Lit windows. */
   readonly panes: readonly Pane[];
-  /** What shines by itself besides them, such as a fire: same size as the image. */
-  readonly fire?: Bitmap;
 }
 
 const SLATE = ramp(P.ink, P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3]);

@@ -65,9 +65,8 @@ function pack(drawings: readonly (readonly [string, Bitmap])[]): {
   return { image: atlas, frames };
 }
 
-/** What shines in a drawing at night, alone: its lit panes with a rim of light, its fire. */
-function shining({ image, panes, fire }: Drawn): Bitmap | null {
-  if (fire !== undefined) return fire;
+/** What shines in a drawing at night, alone: its lit panes with a rim of light. */
+function shining({ image, panes }: Drawn): Bitmap | null {
   if (panes.length === 0) return null;
   const lit = createBitmap(image.width, image.height);
   const glow = [WINDOW_GLOW >> 16, (WINDOW_GLOW >> 8) & 255, WINDOW_GLOW & 255];

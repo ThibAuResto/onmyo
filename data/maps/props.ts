@@ -13,6 +13,8 @@ export interface PropDef {
   readonly open?: true;
   /** A light that burns at night: its height over the ground, in px. */
   readonly light?: number;
+  /** A fire: where it burns in the drawing, in px. */
+  readonly fire?: { readonly x: number; readonly y: number };
 }
 
 const BUILDING = ['#######', '#######', '#######', '###.###'] as const;
@@ -54,7 +56,7 @@ export const PROPS = {
   foxRight: { foot: ONE },
   moonStone: { foot: ['##', '##'] },
   jizo: { foot: TWO },
-  campfire: { foot: TWO, light: 24 },
+  campfire: { foot: TWO, light: 24, fire: { x: 30, y: 40 } },
   noticeBoard: { foot: TWO },
   scarecrow: { foot: ONE, open: true },
   harvestLantern: { foot: ONE, open: true, light: 40 },
@@ -71,7 +73,7 @@ export const PROPS = {
   ruin1: { foot: ['####', '####'] },
   lowWall: { foot: ['###'] },
   oldHearth: { foot: TWO },
-  oldHearthLit: { foot: TWO, light: 34 },
+  oldHearthLit: { foot: TWO, light: 34, fire: { x: 36, y: 42 } },
   namedStone: { foot: ONE },
   fallenCedar: { foot: ['####'] },
   threeFigures: { foot: ['##'] },

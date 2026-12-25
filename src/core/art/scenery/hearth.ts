@@ -2,9 +2,9 @@
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { both, Figure, limb, not, oval, poly, type Point } from '../figure';
 import { hash } from '../noise';
-import { parseHex, stamp, type Bitmap } from '../pixels';
+import { parseHex, type Bitmap } from '../pixels';
 import { ramp, type Ramp } from '../sculpt';
-import { flames, PAPER, ROCK, TIMBER } from './stones';
+import { PAPER, ROCK, TIMBER } from './stones';
 
 const INK = parseHex(P.ink);
 const c = parseHex;
@@ -101,8 +101,8 @@ export function lowWall(): Bitmap {
   return f.outline().image;
 }
 
-/** The hearth of six: a square of stone sunk in the floor, cold ash, or a fire to watch by. */
-export function oldHearth(lit: boolean): Bitmap {
+/** The hearth of six: a square of stone sunk in the floor, cold ash. Lit, a fire burns over it (data/effects.ts). */
+export function oldHearth(): Bitmap {
   const f = new Figure(72, 60, INK);
   f.part(ROCK, [poly([4, 20], [68, 20], [70, 58], [2, 58])], { light: 2, shade: 3 });
   for (const x of [20, 36, 52])
@@ -120,16 +120,7 @@ export function oldHearth(lit: boolean): Bitmap {
     light: 1,
     shade: 1,
   });
-  f.outline();
-  if (lit) stamp(f.image, flames(), 6, 1);
-  return f.image;
-}
-
-/** The fire of the hearth alone: what still shines in the dark. */
-export function hearthFire(): Bitmap {
-  const f = new Figure(72, 60, INK);
-  stamp(f.image, flames(), 6, 1);
-  return f.image;
+  return f.outline().image;
 }
 
 /** The engraved stone by the hearth: one name chiselled away, and what the ink will bring out. */

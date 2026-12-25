@@ -263,6 +263,8 @@ Planche de référence : [`docs/art-direction.md`](docs/art-direction.md).
   - **Les années** : un **filtre de couleur global par année** (shader), sans rien redessiner. Année 1 chaude et vive, année 7 froide et éteinte, et le vermillon tire vers le sang. Le choix technique du filtre (LUT ou autre) fera l'objet d'un ADR quand on le codera.
 - **Effets de magie** : **encre et papier**. Traits de pinceau façon *Ōkami*, ofuda qui volent, étoile de Seimei tracée pour les sorts et la capture. Une lueur légère accompagne l'effet, et elle compte comme une source de lumière.
   - L'étoile se dresse derrière la créature : au sol, la créature et la fiche de PV la cachaient. **Apprivoiser** la trace en or ; geste réussi, un cercle la ferme et de la lumière monte. **Lier** lance un ofuda, trois si le geste réussit : s'ils tiennent, l'étoile se referme en vermillon, sinon ils se déchirent (#182, `data/combat/spellEffects.ts`).
+  - **Chaque attaque a son effet sur sa cible** (#326, `data/effects.ts`) : mains de boue pour la Supplique boueuse, feuilles d'érable pour le Vent en mesure, tentacules d'ombre pour Un pas derrière… Il part après le geste et touche quand la cible tremble : le rythme du combat ne change pas. Un geste réussi ou une parade ajoute son éclat. Un combat fini par un sort se termine en lumière et en papier (apprivoisé, apaisé) ou aspiré par le sceau (lié, refoulé).
+- **L'air vit** (#326, `data/air.ts`) : pétales de cerisier en année 1, feuilles d'érable et de ginkgo en automne, quelques lucioles les nuits de l'année 1, jamais une nuit de l'histoire. Les feux brûlent vraiment.
 - **Typographie** : **vectorielle** (ADR 0005 le permet), on quitte la police pixel m5x7.
   - Titres : **Shippori Mincho**, une serif japonaise au pinceau fin.
   - Texte et chiffres : **Zen Maru Gothic**, arrondie et douce, avec des chiffres à largeur fixe.
@@ -366,7 +368,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
   - Chaque dessin part d'une **description** (fiches du bestiaire, histoire, planche) et de la **palette maîtresse** : jamais d'un sprite existant.
   - Un script écrit les PNG, commités ; un test échoue s'ils ne correspondent plus au code.
   - **Personnages et portraits** : `data/people.ts` décrit chacun (carrure, coiffure, tenue, accessoires), `bun run people:gen` les dessine.
-  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`. Le fond d'un combat est le lieu où il éclate (#49) : la cour de l'académie, les bois ou le sanctuaire, de jour ou de nuit.
+  - **Créatures et portraits** : `bun run creatures:gen`. **Sols, arbres, bâtiments et objets** : `bun run scenery:gen` (ADR 0012). **Écran titre et fonds de combat** : `bun run backdrops:gen`. **Effets** : `bun run effects:gen` (ADR 0014). Le fond d'un combat est le lieu où il éclate (#49) : la cour de l'académie, les bois ou le sanctuaire, de jour ou de nuit.
 - **Transition faite** (#75) : personnages (#233), créatures (#234), extérieurs (#235), intérieurs (#236), écran titre et combats (#243). Plus aucun fichier de Ninja Adventure dans le jeu.
 - **Pipeline IA abandonné** (#74) : le spike (#12, `docs/spikes/12-ai-art.md`) réduisait des images générées, et les tuiles ne tenaient pas. Dessiner en code ne passe par aucune image générée.
 - **Règle de licence** : une IA **ne voit jamais les sprites d'un pack**, seulement notre palette et des descriptions de style.

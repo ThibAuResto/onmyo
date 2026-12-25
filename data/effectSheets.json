@@ -1,0 +1,163 @@
+{
+  "wispDance": {
+    "width": 128,
+    "height": 75,
+    "frames": 26,
+    "x": 64,
+    "y": 62
+  },
+  "cinderLeap": {
+    "width": 167,
+    "height": 142,
+    "frames": 26,
+    "x": 84,
+    "y": 127
+  },
+  "waterJet": {
+    "width": 156,
+    "height": 72,
+    "frames": 22,
+    "x": 83,
+    "y": 54
+  },
+  "flashFlood": {
+    "width": 227,
+    "height": 82,
+    "frames": 28,
+    "x": 128,
+    "y": 70
+  },
+  "bambooLash": {
+    "width": 140,
+    "height": 82,
+    "frames": 19,
+    "x": 116,
+    "y": 79
+  },
+  "rootGrip": {
+    "width": 111,
+    "height": 63,
+    "frames": 27,
+    "x": 59,
+    "y": 54
+  },
+  "galeDash": {
+    "width": 119,
+    "height": 98,
+    "frames": 17,
+    "x": 26,
+    "y": 95
+  },
+  "rockShove": {
+    "width": 225,
+    "height": 137,
+    "frames": 28,
+    "x": 109,
+    "y": 124
+  },
+  "nightCry": {
+    "width": 113,
+    "height": 56,
+    "frames": 22,
+    "x": 60,
+    "y": 64
+  },
+  "blackCloud": {
+    "width": 247,
+    "height": 200,
+    "frames": 28,
+    "x": 124,
+    "y": 185
+  },
+  "muddyPlea": {
+    "width": 105,
+    "height": 80,
+    "frames": 27,
+    "x": 52,
+    "y": 70
+  },
+  "oldPlough": {
+    "width": 167,
+    "height": 64,
+    "frames": 28,
+    "x": 90,
+    "y": 57
+  },
+  "throatGleam": {
+    "width": 88,
+    "height": 87,
+    "frames": 16,
+    "x": 49,
+    "y": 88
+  },
+  "sleepingMoon": {
+    "width": 159,
+    "height": 135,
+    "frames": 26,
+    "x": 87,
+    "y": 126
+  },
+  "farDrum": {
+    "width": 145,
+    "height": 41,
+    "frames": 28,
+    "x": 79,
+    "y": 28
+  },
+  "gustInTime": {
+    "width": 145,
+    "height": 96,
+    "frames": 24,
+    "x": 72,
+    "y": 86
+  },
+  "stepBehind": {
+    "width": 127,
+    "height": 77,
+    "frames": 27,
+    "x": 59,
+    "y": 68
+  },
+  "hillShadow": {
+    "width": 114,
+    "height": 88,
+    "frames": 24,
+    "x": 57,
+    "y": 80
+  },
+  "strong": {
+    "width": 164,
+    "height": 97,
+    "frames": 14,
+    "x": 60,
+    "y": 95
+  },
+  "parried": {
+    "width": 168,
+    "height": 86,
+    "frames": 16,
+    "x": 82,
+    "y": 88
+  },
+  "freed": {
+    "width": 140,
+    "height": 128,
+    "frames": 32,
+    "x": 67,
+    "y": 89
+  },
+  "sealed": {
+    "width": 165,
+    "height": 165,
+    "frames": 24,
+    "x": 86,
+    "y": 130
+  },
+  "fire": {
+    "width": 68,
+    "height": 89,
+    "frames": 48,
+    "x": 33,
+    "y": 84
+  }
+}

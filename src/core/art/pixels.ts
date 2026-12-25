@@ -25,11 +25,16 @@ export function createBitmap(width: number, height: number): Bitmap {
   return { width, height, data: new Uint8ClampedArray(width * height * 4) };
 }
 
-/** Parses `#rrggbb` (or `rrggbb`). */
-export function parseHex(hex: string): Rgb {
+/** `#rrggbb` (or `rrggbb`) as Phaser takes it. */
+export function hexNumber(hex: string): number {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!match?.[1]) throw new Error(`Bad color "${hex}"`);
-  const n = Number.parseInt(match[1], 16);
+  return Number.parseInt(match[1], 16);
+}
+
+/** Parses `#rrggbb` (or `rrggbb`). */
+export function parseHex(hex: string): Rgb {
+  const n = hexNumber(hex);
   return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
 }
 

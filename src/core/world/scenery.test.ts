@@ -42,7 +42,11 @@ describe('layOut', () => {
   it('lights what burns, over its foot', () => {
     const { lights, placed } = lay(['::', '::'], [['campfire', 0, 1]]);
     expect(lights).toEqual([{ ...LOOK, x: TILE, y: 2 * TILE - 24 }]);
-    expect(placed[0]?.lit).toBe('campfire-lit');
+    const [fire] = placed;
+    if (fire?.fire == null) throw new Error('no fire');
+    expect(fire.fire.x).toBeGreaterThan(fire.x);
+    expect(fire.fire.x).toBeLessThan(fire.x + fire.width);
+    expect(fire.fire.y).toBeLessThan(fire.y + fire.height);
   });
 
   it('refuses a plan it cannot read', () => {
