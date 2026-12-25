@@ -43,4 +43,6 @@ export type ActId =
   /** The shiki falls asleep against the player, and dreams. */
   | 'shikiDreams'
   /** The wolf's steps behind the group, then no more. */
-  | 'heavySteps';
+  | 'heavySteps'
+  /** The ground hardly shakes, and the water of the port draws rings (data/tremors.ts). */
+  | 'firstTremor';

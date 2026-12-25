@@ -8,6 +8,7 @@ import { mistTurns, seaOpens, sealGiven } from './mist';
 import { firstStone } from './papers';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
+import { firstTremor } from './tremors';
 import { renTakesFire, renWillGuard, tokiAnswers } from './village';
 
 /** Every set piece of the story, by the name its scenes call it (data/acts.ts). */
@@ -34,4 +35,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   hillStarts,
   mirageWoods,
   heavySteps,
+  firstTremor,
 };

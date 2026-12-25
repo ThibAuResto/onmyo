@@ -338,6 +338,33 @@ export const SFX = {
     minGapMs: 200,
   },
 
+  /** The ground shakes: something turns over, very far down; the shelves answer. */
+  rumble: {
+    family: 'interface',
+    sound: {
+      layers: [
+        { kind: 'rub', ms: 950, swell: 0.35, from: 150, to: 80, focus: 0.8, level: 1 },
+        { kind: 'struck', at: 120, hz: 58, modes: SKIN, bend: { from: 3, ms: 300 }, level: 0.7 },
+        { kind: 'struck', at: 420, hz: 49, modes: SKIN, level: 0.6 },
+        {
+          kind: 'grains',
+          at: 160,
+          ms: 640,
+          count: 34,
+          low: 260,
+          high: 900,
+          grainMs: 9,
+          level: 0.45,
+        },
+      ],
+      stray: 0.8,
+      loudness: -20,
+    },
+    variants: 3,
+    pitchSpread: 0.05,
+    minGapMs: 300,
+  },
+
   // The two ways to capture (GAME_DESIGN.md §6): a bond that opens, a seal that closes.
   /** Taming reaches the creature: a bell, and three strings that rise. */
   tame: spell({

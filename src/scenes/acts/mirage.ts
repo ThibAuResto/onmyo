@@ -16,6 +16,7 @@ import { SCENERY } from '../../story/files';
 import { snapToArt } from '../screen';
 import { frameAt, SHEET_COLUMN } from '../sheets';
 import type { Act, ActStage } from './stage';
+import { tremble } from './tremors';
 
 export const toneOf = (hex: string): number => Phaser.Display.Color.GetColor(...parseHex(hex));
 const SHAPE = toneOf(MIRAGE.shape);
@@ -251,8 +252,7 @@ export const mirageStrand: Act = (stage) =>
 export const hillStarts: Act = async (stage) => {
   const { shake, ms, puff, puffMs, clearMs } = HILL_STARTS;
   await stage.wait(700);
-  playSfx(stage.scene, 'stepEarth');
-  stage.scene.cameras.main.shake(ms, shake);
+  tremble(stage.scene, { shake, ms });
   await stage.mist(puff, puffMs);
   await stage.mist(0, clearMs);
 };
