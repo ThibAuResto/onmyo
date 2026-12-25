@@ -100,7 +100,7 @@ export type CaptureMethod = 'tame' | 'bind';
 export type BattleSpell = CaptureMethod | 'heal';
 
 /** Every spell learned in class: those of the menu, and the one cast on the map. */
-export type SpellId = BattleSpell | 'reveal';
+export type SpellId = BattleSpell | 'reveal' | 'light';
 
 /** What a capture leaves behind, by method. */
 interface CaptureOutcome {

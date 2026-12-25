@@ -233,6 +233,7 @@ export const year1: YearDef = {
   },
   garden: {},
   revealHints: [],
+  lightHints: [],
   fieldsOpen: [],
   decor: [{ zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props }],
   companions: [],

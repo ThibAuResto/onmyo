@@ -405,7 +405,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     for (const beat of YEAR_2_BEATS) if (beat !== 'y2Traces') progress.live(beat);
     expect(stepOf(progress)).toBe('y2Lesson');
     const kiku = { ...castIn('outdoor', [], PLACES, progress).find((npc) => npc.name === 'kiku') };
-    expect(lessonOf('outdoor', kiku.name ?? '', 2)).toBe('careYear2');
+    expect(lessonOf('outdoor', kiku.name ?? '', 2, 'y2Lesson')).toBe('careYear2');
     // Nothing she says stands in the way of her lesson.
     expect(tellingOf('outdoor', 'kiku', progress)).toBeNull();
     expect(tracesIn('outdoor', progress).length).toBeGreaterThan(0);

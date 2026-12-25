@@ -59,6 +59,8 @@ export interface YearDef {
   readonly garden: Readonly<Partial<Record<StepId, GardenMood>>>;
   /** Arawa has something to show: its key is recalled. */
   readonly revealHints: readonly StepId[];
+  /** Akari would help, and does not burn: its key is recalled. */
+  readonly lightHints: readonly StepId[];
   /** The way to the rice fields is open: bamboo stands across it at any other step. */
   readonly fieldsOpen: readonly StepId[];
   readonly decor: readonly DecorDef[];
@@ -333,6 +335,7 @@ export const NIGHT_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.night
 export const RAIN_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.rains));
 export const MISTS = all((year) => year.mists);
 export const REVEAL_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.revealHints));
+export const LIGHT_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.lightHints));
 export const COMPANIONS = all((year) => year.companions);
 export const HELD_WAYS = all((year) => year.heldWays);
 /**

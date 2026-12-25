@@ -1,6 +1,7 @@
 import type { SpellId } from '../src/core/combat/model';
 import type { DialogueDef, DialogueId } from './dialogues';
 import type { ZoneKey } from './maps/zones';
+import type { StepId } from './story';
 
 /**
  * A lesson (GAME_DESIGN.md §3.3, §6): a short scene with a teacher on the map,
@@ -10,6 +11,8 @@ import type { ZoneKey } from './maps/zones';
 export interface LessonDef {
   /** The school year it is part of: the year's exam asks for it (docs/story.md). */
   readonly year: number;
+  /** The step it is given at; at any of the year when left out. */
+  readonly step?: StepId;
   /** Where the teacher stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
@@ -50,18 +53,39 @@ export const LESSONS = {
     teaches: ['heal', 'reveal'],
     triedOn: 'patient',
   },
+  /** The lantern: the priest of the shrine (docs/year-3.md, step 3). */
+  lightYear3: {
+    year: 3,
+    step: 'y3Lesson',
+    zone: 'shrine',
+    npc: 'priest',
+    lesson: 'y3Lantern',
+    after: 'y3LanternAfter',
+    done: 'y3PriestAfter',
+    teaches: ['light'],
+  },
 } as const satisfies Record<string, LessonDef>;
 
 export type LessonId = keyof typeof LESSONS;
 
 export const LESSON_IDS = Object.keys(LESSONS) as LessonId[];
 
-/** The year's lesson whose teacher stands in `zone` under that name, if any. */
-export function lessonOf(zone: ZoneKey, npc: string, year: number): LessonId | null {
+/** The lesson whose teacher stands in `zone` under that name, that year and at that step, if any. */
+export function lessonOf(
+  zone: ZoneKey,
+  npc: string,
+  year: number,
+  step: StepId | null,
+): LessonId | null {
   return (
     LESSON_IDS.find((id) => {
       const def: LessonDef = LESSONS[id];
-      return def.year === year && def.zone === zone && def.npc === npc;
+      return (
+        def.year === year &&
+        def.zone === zone &&
+        def.npc === npc &&
+        (def.step === undefined || def.step === step)
+      );
     }) ?? null
   );
 }

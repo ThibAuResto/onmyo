@@ -1403,6 +1403,19 @@
     },
     "y3Door": {
       "1": "La porte scellée. Les ofuda se soulèvent un peu, puis retombent. Se soulèvent, puis retombent."
+    },
+    "y3Lantern": {
+      "1": "Je t'ai vu revenir de la brume. Deux fois. Tu marchais droit, et tu es revenu quand même.",
+      "2": "Quand j'allume les lanternes, le soir, on me remercie de chasser la nuit.",
+      "3": "Une lanterne ne chasse pas la nuit. Elle dit où tu es. C'est déjà beaucoup.",
+      "4": "Un trait de pinceau, en l'air. Un seul, sans le corriger. Et le mot : Akari."
+    },
+    "y3LanternAfter": {
+      "1": "Elle te suit. Elle n'éclaire pas loin, et c'est très bien : on ne marche que là où l'on voit.",
+      "2": "Éteins-la aussi, de temps en temps. On apprend des choses, dans le noir. Je balaie ici depuis trente ans, je sais de quoi je parle."
+    },
+    "y3PriestAfter": {
+      "1": "Un seul trait. Si tu le corriges, elle tremble."
     }
   },
   "ceremony": {
@@ -1649,7 +1662,8 @@
       "tame": "Tu sais lancer Apprivoiser : Nagomi.",
       "bind": "Tu sais lancer Lier : Fuin.",
       "heal": "Tu sais lancer Soin, en combat : Itawari.",
-      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées."
+      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées.",
+      "light": "Tu sais lancer Lumière, sur la carte : Akari s'allume et s'éteint."
     }
   },
   "exam": {
@@ -1705,7 +1719,8 @@
     "Escape": "Échap",
     "Tab": "Tab",
     "KeyR": "R",
-    "ShiftLeft": "Maj"
+    "ShiftLeft": "Maj",
+    "KeyE": "E"
   },
   "types": {
     "title": "Les deux cercles",
@@ -1726,7 +1741,10 @@
     "spell": "Révéler",
     "nothing": "Rien ici",
     "dawn": "Attendre l'aube",
-    "skip": "Passer"
+    "skip": "Passer",
+    "light": "Lumière",
+    "lightOut": "Éteindre",
+    "lightHint": "Akari : allumer la lumière"
   },
   "story": {
     "place": {
@@ -1945,6 +1963,11 @@
     "y2RenInvites": {
       "1": "Je te suis.",
       "2": "Il fait froid..."
+    },
+    "y3Lantern": {
+      "1": "Et si je la perds de vue ?",
+      "2": "Ça suffira, contre la brume ?",
+      "3": "Akari !"
     }
   }
 }

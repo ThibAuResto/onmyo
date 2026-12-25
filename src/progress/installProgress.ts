@@ -41,6 +41,8 @@ export class Progress {
   private schoolYear: number;
   private readonly climaxesEnded: SavedClimax<ClimaxId>[];
   private readonly lived: BeatId[];
+  /** Akari burns, from one zone to the next. Not saved: a game taken up starts without. */
+  lit = false;
 
   constructor(
     morale = 0,

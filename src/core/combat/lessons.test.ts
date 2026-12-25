@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { SPELLS } from '../../../data/combat/capture';
 import { DIALOGUES } from '../../../data/dialogues';
 import { TEXTS } from '../../../data/i18n/texts';
-import { learnedDialogue, LESSON_IDS, LESSONS, lessonOf } from '../../../data/lessons';
+import {
+  learnedDialogue,
+  LESSON_IDS,
+  LESSONS,
+  lessonOf,
+  type LessonDef,
+} from '../../../data/lessons';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
 
@@ -33,9 +39,11 @@ describe('the lessons', () => {
 
   it('are found by their teacher’s zone and name, and only there', () => {
     for (const id of LESSON_IDS) {
-      const { zone, npc } = LESSONS[id];
-      expect(lessonOf(zone, npc, LESSONS[id].year)).toBe(id);
-      expect(lessonOf(zone, `${npc}-not`, LESSONS[id].year)).toBeNull();
+      const { zone, npc, year, step }: LessonDef = LESSONS[id];
+      expect(lessonOf(zone, npc, year, step ?? null)).toBe(id);
+      expect(lessonOf(zone, `${npc}-not`, year, step ?? null)).toBeNull();
+      // One given at a step waits for it: until then its teacher only talks.
+      if (step !== undefined) expect(lessonOf(zone, npc, year, null)).toBeNull();
     }
   });
 

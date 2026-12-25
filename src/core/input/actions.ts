@@ -15,6 +15,8 @@ export const ACTIONS = [
   'run',
   /** Casts Arawa on the map, once learned (docs/spells.md). */
   'reveal',
+  /** Lights Akari on the map, or puts it out. */
+  'light',
   'debugTime',
   'debugFps',
 ] as const;
