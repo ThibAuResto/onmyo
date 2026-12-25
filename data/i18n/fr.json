@@ -1633,7 +1633,10 @@
       "garden": "Le jardin clos",
       "fields": "Les rizières",
       "oldPath": "Le vieux chemin",
-      "hearth": "Le vieux foyer"
+      "hearth": "Le vieux foyer",
+      "forest": "Forêt",
+      "hall": "Grande salle",
+      "classroom": "Salle de classe"
     },
     "skip": {
       "night": "Cette nuit-là...",

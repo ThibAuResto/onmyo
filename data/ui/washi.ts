@@ -339,6 +339,19 @@ export const OBJECTIVE_NOTE = {
   maxLines: 3,
 } as const;
 
+/** Where the player is (#338): a paper under the objective, for a while. */
+export const PLACE_SIGN = {
+  /** Between the objective's paper and it. */
+  gap: 5,
+  padX: 8,
+  padY: 3,
+  font: 'title',
+  size: 11,
+  lineHeight: 14,
+  fadeMs: 250,
+  shownMs: 2800,
+} as const;
+
 /**
  * The settings (#40), in the save menu's style: a panel centred on the world,
  * one row per setting with its value between two arrows, then « close ».

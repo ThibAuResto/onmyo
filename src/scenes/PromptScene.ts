@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { KEY_PROMPT, OBJECTIVE_NOTE } from '../../data/ui/washi';
+import { KEY_PROMPT, OBJECTIVE_NOTE, PLACE_SIGN } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
 import type { TextParams, Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
@@ -8,7 +8,8 @@ import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
-import { objectiveNote } from '../core/ui/objectiveNote';
+import { objectiveNote, placeSign } from '../core/ui/objectiveNote';
+import { PlaceSign } from '../core/ui/PlaceSign';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -74,6 +75,12 @@ export class PromptScene extends Phaser.Scene {
   private notePaper!: Phaser.GameObjects.Graphics;
   private noteLines: Phaser.GameObjects.Text[] = [];
   private noteDrawn = '';
+  /** Where the player is (#338), as a text key; null while nothing may show. */
+  private place: string | null = null;
+  private sign = new PlaceSign();
+  private signPaper!: Phaser.GameObjects.Graphics;
+  private signText!: Phaser.GameObjects.Text;
+  private signDrawn = '';
   /** How far it has faded in, 0 to 1. */
   private shown = 0;
   /** The prompt as last drawn, to draw again only when it changes. */
@@ -91,6 +98,9 @@ export class PromptScene extends Phaser.Scene {
     this.objective = null;
     this.noteLines = [];
     this.noteDrawn = '';
+    this.place = null;
+    this.sign = new PlaceSign();
+    this.signDrawn = '';
     this.spellRows = [];
     this.spellNow = null;
     this.spellDrawn = '';
@@ -105,6 +115,8 @@ export class PromptScene extends Phaser.Scene {
     this.texts = textsOf(this);
     this.paper = this.add.graphics();
     this.notePaper = this.add.graphics();
+    this.signPaper = this.add.graphics();
+    this.signText = washiText(this, PLACE_SIGN.font, PLACE_SIGN.size, 1);
     this.spellPaper = this.add.graphics();
     this.corner = this.add.container(0, 0, this.spellPaper);
     onScreenResize(this, (layout) => {
@@ -115,6 +127,7 @@ export class PromptScene extends Phaser.Scene {
         label.setResolution(layout.uiZoom);
       }
       for (const line of this.noteLines) line.setResolution(layout.uiZoom);
+      this.signText.setResolution(layout.uiZoom);
       this.redraw();
     });
     this.events.once(
@@ -127,6 +140,7 @@ export class PromptScene extends Phaser.Scene {
   private redraw(): void {
     this.drawn = '';
     this.noteDrawn = '';
+    this.signDrawn = '';
     this.spellDrawn = '';
   }
 
@@ -138,6 +152,11 @@ export class PromptScene extends Phaser.Scene {
   /** The objective to show from now on; null hides it. */
   note(objective: Objective | null): void {
     this.objective = objective;
+  }
+
+  /** Where the player is, as a text key: said for a while each time it changes. Null hides it. */
+  where(place: string | null): void {
+    this.place = place;
   }
 
   /** The spell to show from now on; null hides it. */
@@ -156,6 +175,7 @@ export class PromptScene extends Phaser.Scene {
       this.noteDrawn = objective;
       this.drawNote(this.objective);
     }
+    this.updateSign(delta);
     this.updateSpell(delta);
     const wanted = JSON.stringify(this.prompt);
     if (wanted !== this.drawn) {
@@ -168,6 +188,24 @@ export class PromptScene extends Phaser.Scene {
       key.setAlpha(this.shown);
       label.setAlpha(this.shown);
     }
+  }
+
+  /** Under the objective as it is now drawn. */
+  private updateSign(delta: number): void {
+    this.sign.update(delta, this.place);
+    const { name, alpha } = this.sign;
+    this.signPaper.setAlpha(alpha);
+    this.signText.setAlpha(alpha);
+    if (name === null || alpha === 0) return;
+    const under = this.noteLines.filter((line) => line.visible).length;
+    const wanted = `${name} ${under}`;
+    if (wanted === this.signDrawn) return;
+    this.signDrawn = wanted;
+    showText(this.signText, this.texts.t(name));
+    const { panel, textX, lineY } = placeSign(this.signText.width, under);
+    const accent = accentOf(progressOf(this.game).year);
+    drawPaper(this.signPaper.clear(), panel, accent, { innerLine: false });
+    this.signText.setPosition(textX, centred(lineY, PLACE_SIGN.lineHeight, this.signText));
   }
 
   private updateSpell(delta: number): void {

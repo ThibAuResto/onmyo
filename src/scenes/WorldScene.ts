@@ -22,6 +22,7 @@ import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/
 import { groundOf, wornIn } from '../../data/seasons';
 import { GREETING } from '../../data/snow';
 import type { PropKey } from '../../data/maps/props';
+import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, layZone } from '../story/layZone';
 import type { Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
@@ -686,6 +687,7 @@ export class WorldScene extends Phaser.Scene {
     prompts.show(this.promptNow());
     prompts.spell(this.spellNow());
     prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
+    prompts.where(this.hold === 'free' ? this.placeNow() : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     if (this.companion !== null) {
       const { npc, sprite, follower } = this.companion;
@@ -1002,6 +1004,16 @@ export class WorldScene extends Phaser.Scene {
     else if (opening?.kind === 'fight') this.fight(opening.wild, facing);
     else if (opening?.kind === 'look') void this.look(opening.spot);
     else if (opening?.kind === 'menu') this.openSaveMenu();
+  }
+
+  /** What the place the player stands in is called (#338). */
+  private placeNow(): string {
+    const { zone } = this.entry;
+    const part = NAMED_PARTS.find((p) => {
+      const area = p.zone === zone ? this.storyPlaces.get(p.area) : undefined;
+      return area !== undefined && inArea(area, this.mover.tile);
+    });
+    return part?.name ?? PLACE_NAMES[zone];
   }
 
   /**

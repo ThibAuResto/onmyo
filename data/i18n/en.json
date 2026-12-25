@@ -1633,7 +1633,10 @@
       "garden": "The walled garden",
       "fields": "The rice fields",
       "oldPath": "The old path",
-      "hearth": "The old hearth"
+      "hearth": "The old hearth",
+      "forest": "Woods",
+      "hall": "Great hall",
+      "classroom": "Classroom"
     },
     "skip": {
       "night": "That night...",

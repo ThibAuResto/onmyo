@@ -1,0 +1,26 @@
+import type { ZoneKey } from './maps/zones';
+
+/** What a map is called, as a text key: shown as the player comes in (#338). */
+export const PLACE_NAMES: Readonly<Record<ZoneKey, string>> = {
+  outdoor: 'story.place.school',
+  woods: 'story.place.forest',
+  fields: 'story.place.fields',
+  oldPath: 'story.place.oldPath',
+  hearth: 'story.place.hearth',
+  port: 'story.place.port',
+  shrine: 'story.place.shrine',
+  house: 'story.place.bed',
+  hall: 'story.place.hall',
+  classroom: 'story.place.classroom',
+};
+
+/** A part of a map with a name of its own: an area of its `story` layer. */
+interface NamedPart {
+  readonly zone: ZoneKey;
+  readonly area: string;
+  readonly name: string;
+}
+
+export const NAMED_PARTS: readonly NamedPart[] = [
+  { zone: 'outdoor', area: 'garden', name: 'story.place.garden' },
+];
