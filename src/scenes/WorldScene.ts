@@ -28,6 +28,7 @@ import { groundOf, wornIn } from '../../data/seasons';
 import { GREETING } from '../../data/snow';
 import { FILE_AWAY, UNEASY_STEPS } from '../../data/year2';
 import atlasJson from '../../data/maps/scenery.json';
+import type { PropKey } from '../../data/maps/props';
 import { layOut, type AtlasFrame, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
@@ -136,7 +137,7 @@ import {
   type DialogueScene,
   type DialogueStart,
 } from './DialogueScene';
-import { progressOf } from '../progress/installProgress';
+import { progressOf, type Progress } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { LANTERN_HANDS, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
@@ -293,7 +294,9 @@ export class WorldScene extends Phaser.Scene {
   /** Outdoors only: the clock that tints the zone, and each lantern with its light. */
   private clock: DayClock | null = null;
   /** What the zone's ground is made of. */
-  private ground: Pick<Scenery, 'terrain'> | null = null;
+  private ground: Scenery | null = null;
+  /** The bamboo across the ways the story keeps shut, on this map. */
+  private barriers: Phaser.GameObjects.Image[] = [];
   /** The leaves of the walled garden's gates, when they are shut. */
   private gates: Phaser.GameObjects.Image[] = [];
   /** The spell of a lesson, over the creature it is tried on. */
@@ -338,8 +341,10 @@ export class WorldScene extends Phaser.Scene {
   private glint: Phaser.GameObjects.Graphics | null = null;
   /**
    * The year's last evening, the party then the call (#278): from the first map
-   * shown after the exam, not while the examiner still speaks.
+   * shown after the exam, not while the examiner still speaks. So does any step
+   * with an hour of its own (data/story.ts).
    */
+  private evening: EveningDef | null = null;
   /** The fireworks of the party; null the rest of the year. */
   private hanabi: HanabiSky | null = null;
   /** The first snow; null when none falls. */
@@ -378,6 +383,7 @@ export class WorldScene extends Phaser.Scene {
     this.lit = new Set();
     this.dark = false;
     this.glows = [];
+    this.barriers = [];
     this.ceremony = null;
     this.lanternLevel = 1;
     this.step = null;
@@ -422,20 +428,13 @@ export class WorldScene extends Phaser.Scene {
 
     const progress = progressOf(this);
     this.step = stepOf(progress);
-    const evening = this.evening();
+    this.evening = eveningAt(this.step);
+    const { evening } = this;
     // The story has set the courtyard for the step: a feast, or the snow.
     const staged = evening !== null && zone === PARTY.zone;
-    const season = seasonNow(progress);
-    const decor = decorIn(zone, progress);
     if (evening?.lanterns !== undefined) this.lanternLevel = evening.lanterns;
 
-    const plan = PLANS[zone];
-    const scenery = layOut(
-      { ...plan, props: [...plan.props, ...decor] },
-      ATLAS,
-      LANTERN_DEFAULTS,
-      wornIn(zone, season),
-    );
+    const scenery = layZone(zone, progress);
     this.ground = scenery;
     const drawn = this.showScenery(scenery);
     // Under whoever walks; unlit, it keeps its colour whatever the ambient.
@@ -472,9 +471,24 @@ export class WorldScene extends Phaser.Scene {
       return [at === undefined ? wild : { ...wild, tile: at.tile }];
     });
 
+    // A challenger needs a shiki to face: before the ceremony, they are not there yet.
+    if (progress.shiki === null) {
+      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name, progress.year) === null);
+    }
+    // The ceremony over, its attendants leave the shrine or say something else (#191).
+    if (zone === CEREMONY.zone && progress.house !== null) {
+      this.npcs = attendantsAfter(this.npcs, CEREMONY.afterwards);
+    }
+    // The climax's creature waits for both spells, learned at the first lesson, and only once.
+    this.npcs = this.npcs.filter((npc) => {
+      const climax = climaxOf(zone, npc.name);
+      return climax === null || this.climaxWaits(climax);
+    });
+    this.storyPlaces = parseMarks(objectsOf(map, 'story'), TILE);
+    this.npcs = castIn(zone, this.npcs, this.storyPlaces, progress);
     // An NPC or a wild creature stands on its tile: nobody walks through.
     const isBlocked = (x: number, y: number): boolean =>
-      scenery.blocks(x, y) ||
+      this.ground?.blocks(x, y) !== false ||
       npcAt(this.npcs, { x, y }) !== null ||
       wildAt(this.wilds, { x, y }) !== null;
     this.isBlocked = isBlocked;
@@ -535,21 +549,6 @@ export class WorldScene extends Phaser.Scene {
     }
     this.playerSheet = playerSheet(progress.avatar);
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
-    // A challenger needs a shiki to face: before the ceremony, they are not there yet.
-    if (progress.shiki === null) {
-      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name, progress.year) === null);
-    }
-    // The ceremony over, its attendants leave the shrine or say something else (#191).
-    if (zone === CEREMONY.zone && progress.house !== null) {
-      this.npcs = attendantsAfter(this.npcs, CEREMONY.afterwards);
-    }
-    // The climax's creature waits for both spells, learned at the first lesson, and only once.
-    this.npcs = this.npcs.filter((npc) => {
-      const climax = climaxOf(zone, npc.name);
-      return climax === null || this.climaxWaits(climax);
-    });
-    this.storyPlaces = parseMarks(objectsOf(map, 'story'), TILE);
-    this.npcs = castIn(zone, this.npcs, this.storyPlaces, progress);
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
       const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
@@ -656,6 +655,9 @@ export class WorldScene extends Phaser.Scene {
     const step = stepOf(progressOf(this));
     if (step !== this.step) {
       this.step = step;
+      // Only what an evening turns into: the one to come waits for the next map.
+      if (this.evening !== null) this.evening = eveningAt(step) ?? this.evening;
+      this.openWays();
       this.showSpots();
       this.joinCompanion(this.mover.facing);
     }
@@ -796,6 +798,7 @@ export class WorldScene extends Phaser.Scene {
               .setDepth(depth + 0.5),
           );
         }
+        if (frame === BARRIER) this.barriers.push(image);
         if (frame === DEPARTURE.gate) {
           this.gates.push(image);
           // The second time, nobody shut them again: one follows.
@@ -850,8 +853,7 @@ export class WorldScene extends Phaser.Scene {
    * then a zone's fixed hour (the ceremony's night), whatever the clock says.
    */
   private hourOf(clock: { readonly hour: number }): number {
-    const evening = this.evening();
-    if (evening !== null) return evening.hour;
+    if (this.evening !== null) return this.evening.hour;
     const { fixedHour }: ZoneDef = ZONES[this.entry.zone];
     if (fixedHour !== undefined) return fixedHour;
     return this.isStoryNight() ? NIGHT_HOUR : clock.hour;
@@ -859,18 +861,23 @@ export class WorldScene extends Phaser.Scene {
 
   /** The zone's track at this hour; the year's last evening has its own, indoors too. */
   private musicNow(): TrackId {
-    const evening = this.evening();
-    if (evening !== null) return evening.music;
+    if (this.evening !== null) return this.evening.music;
     return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
   }
 
-  /** The evening of the step, if it has its own hour and music (data/story.ts). */
-  private evening(): EveningDef | null {
-    return this.step === null ? null : (EVENINGS[this.step] ?? null);
+  /** A way the story just opened: its bamboo goes at once, not on the next visit. */
+  private openWays(): void {
+    if (this.barriers.length === 0) return;
+    const { zone } = this.entry;
+    const progress = progressOf(this);
+    if (decorIn(zone, progress).some(([prop]) => prop === BARRIER)) return;
+    this.ground = layZone(zone, progress);
+    for (const image of this.barriers) image.destroy();
+    this.barriers = [];
   }
 
   private isSnowing(): boolean {
-    return this.evening()?.snowing === true;
+    return this.evening?.snowing === true;
   }
 
   /** The story's nights: outdoors, by lantern, whatever the clock says (docs/story.md). */
@@ -2390,6 +2397,23 @@ function walkKey(sheet: SheetKey, dir: Direction): string {
 
 /** What stands on the maps, all in one image (`bun run scenery:gen`), and each zone's ground. */
 const SCENERY = 'scenery';
+const BARRIER: PropKey = 'fieldGate';
+
+/** The hour and music a step has of its own, if any (data/story.ts). */
+const eveningAt = (step: StepId | null): EveningDef | null =>
+  step === null ? null : (EVENINGS[step] ?? null);
+
+/** The zone's plan, dressed for this moment of the story. */
+function layZone(zone: ZoneKey, progress: Progress): Scenery {
+  const plan = PLANS[zone];
+  return layOut(
+    { ...plan, props: [...plan.props, ...decorIn(zone, progress)] },
+    ATLAS,
+    LANTERN_DEFAULTS,
+    wornIn(zone, seasonNow(progress)),
+  );
+}
+
 const SCENERY_URL = 'assets/gen/scenery.png';
 const ATLAS: Readonly<Record<string, AtlasFrame>> = atlasJson;
 

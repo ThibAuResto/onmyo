@@ -531,8 +531,8 @@
       "2": "Who comes with you, and who stays?"
     },
     "y2Sensei": {
-      "1": "{{player}}! Summer did you good. Your shiki stands taller.",
-      "2": "This year, Professor Kiku gives the first lesson. Get some rest first."
+      "1": "Still on the move, {{player}}? Good.",
+      "2": "Rest your team before it asks. It won't ask."
     },
     "y2Ren": {
       "1": "Not today, I said. Not tomorrow either.",
@@ -1263,6 +1263,13 @@
     },
     "y2RenDown": {
       "1": "He looked at me. Don't tell anyone. Well, not right away."
+    },
+    "y2SenseiFirst": {
+      "1": "{{player}}! Summer did you good. Your shiki stands taller.",
+      "2": "This year, Professor Kiku gives the first lesson. Get some rest first."
+    },
+    "y2MioHayuteBound": {
+      "1": "It waits, three steps away. It no longer sniffs the wind."
     }
   },
   "ceremony": {

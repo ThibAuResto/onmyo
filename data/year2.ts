@@ -728,6 +728,20 @@ export const YEAR_2_LINES: readonly LineDef[] = [
   { zone: 'hall', npc: 'ume', steps: BACK, dialogue: 'y2UmeBack' },
   { zone: 'outdoor', npc: 'sensei', steps: LESSON, dialogue: 'y2SenseiLesson' },
   { zone: 'fields', npc: 'mio', steps: ['y2Advice'], dialogue: 'y2MioWatched', chat: MIO_ADVICE },
+  // They still stand there, until the player leaves the fields.
+  {
+    zone: 'fields',
+    npc: 'mio',
+    steps: ['y2Eve'],
+    dialogue: { beat: 'y2MioTame', yes: 'y2MioTameDone', no: 'y2MioBindDone' },
+  },
+  { zone: 'fields', npc: 'mioHayute', steps: ['y2Eve'], dialogue: 'y2MioHayuteBound' },
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: ['y2Reunion', 'y2FirstNight'],
+    dialogue: 'y2SenseiFirst',
+  },
   {
     zone: 'outdoor',
     npc: 'sensei',

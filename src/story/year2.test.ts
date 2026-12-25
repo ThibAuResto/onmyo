@@ -23,6 +23,10 @@ import {
   tellingOf,
   tracesIn,
 } from './storyNow';
+import atlas from '../../data/maps/scenery.json';
+import { LANTERN_DEFAULTS } from '../../data/lighting';
+import { PLANS } from '../../data/maps/plans';
+import { layOut } from '../core/world/scenery';
 import { yearRecap } from './yearRecap';
 
 /** What a capture leaves behind: any will do. */
@@ -270,6 +274,41 @@ describe('year 2, back to school (docs/year-2.md)', () => {
     ]);
     // Elsewhere, whoever has nothing new says what they always do.
     expect(lineOf('shrine', 'priest', feast)).toBe('y2Priest');
+  });
+
+  it('keeps everyone true to the moment once a scene has moved it on', () => {
+    const progress = secondYear();
+    progress.learn(['heal', 'reveal']);
+    progress.record({ species: 'teruga', ...BOND });
+    for (const beat of YEAR_2_BEATS.slice(0, YEAR_2_BEATS.indexOf('y2MioTame') + 1))
+      progress.live(beat);
+    // Advised a moment ago, she no longer waits to dare; her lesson past, nobody announces it.
+    expect(stepOf(progress)).toBe('y2Eve');
+    expect(lineOf('fields', 'mio', progress)).toBe('y2MioTameDone');
+    expect(lineOf('fields', 'mioHayute', progress)).toBe('y2MioHayuteBound');
+    expect(lineOf('outdoor', 'sensei', progress)).not.toBe('y2SenseiFirst');
+  });
+
+  it('shuts the old path below the hearth while the trunk lies across it', () => {
+    const progress = nights(secondYear());
+    expect(stepOf(progress)).toBe('y2Inquiry');
+    const plan = PLANS.oldPath;
+    const { blocks } = layOut(
+      { ...plan, props: [...plan.props, ...decorIn('oldPath', progress)] },
+      atlas,
+      LANTERN_DEFAULTS,
+      'autumn',
+    );
+    const seen = new Set<string>();
+    const next = [{ x: 27, y: 29 }];
+    for (let at = next.pop(); at !== undefined; at = next.pop()) {
+      const { x, y } = at;
+      if (blocks(x, y) || seen.has(`${x},${y}`)) continue;
+      seen.add(`${x},${y}`);
+      next.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+    }
+    expect(seen.has('13,5')).toBe(true);
+    expect(seen.has('13,0')).toBe(false);
   });
 
   it('clears Tomo and Sora of what Nao and Yuki noticed by day', () => {
