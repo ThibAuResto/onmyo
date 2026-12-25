@@ -22,6 +22,10 @@ export const SHEETS = {
   ume: 'assets/gen/people/ume.png',
   kiku: 'assets/gen/people/kiku.png',
   keeper: 'assets/gen/people/keeper.png',
+  /** The village of Asanagi (docs/year-3.md). */
+  toki: 'assets/gen/people/toki.png',
+  fisher: 'assets/gen/people/fisher.png',
+  elder: 'assets/gen/people/elder.png',
   /** Year 1's creatures, drawn in code (src/core/art/creatures.ts, `bun run creatures:gen`). */
   aobi: 'assets/gen/creatures/aobi.png',
   kawaro: 'assets/gen/creatures/kawaro.png',
@@ -57,6 +61,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   tsuzumo: 2,
   okuro: 2,
   okuroSit: 2,
+  toki: 3,
+  fisher: 3,
+  elder: 3,
   isabi: 3,
   tsuyuma: 3,
   hamatsu: 3,
@@ -166,6 +173,9 @@ export const PORTRAIT_FILES = {
   'portrait-ume': 'assets/gen/portraits/ume.png',
   'portrait-kiku': 'assets/gen/portraits/kiku.png',
   'portrait-keeper': 'assets/gen/portraits/keeper.png',
+  'portrait-toki': 'assets/gen/portraits/toki.png',
+  'portrait-fisher': 'assets/gen/portraits/fisher.png',
+  'portrait-elder': 'assets/gen/portraits/elder.png',
   'portrait-aobi': 'assets/gen/portraits/aobi.png',
   'portrait-kawaro': 'assets/gen/portraits/kawaro.png',
   'portrait-takoro': 'assets/gen/portraits/takoro.png',
@@ -200,6 +210,9 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.nao.name': { texture: 'portrait-nao' },
   'npc.kiku.name': { texture: 'portrait-kiku' },
   'npc.keeper.name': { texture: 'portrait-keeper' },
+  'npc.toki.name': { texture: 'portrait-toki' },
+  'npc.fisher.name': { texture: 'portrait-fisher' },
+  'npc.elder.name': { texture: 'portrait-elder' },
   'npc.yuki.name': { texture: 'portrait-yuki' },
 };
 

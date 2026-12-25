@@ -26,5 +26,7 @@ export type ActId =
   | 'seaOpens'
   /** The second: the hill of the academy, bare. */
   | 'mirageCoast'
+  /** Ren goes red, then Toki says why she did not write. */
+  | 'tokiAnswers'
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps';

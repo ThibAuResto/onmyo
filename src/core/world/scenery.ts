@@ -3,7 +3,7 @@
  * its lights and its lit windows. Pure: the scene only shows it, and the maps'
  * tests walk on it.
  */
-import { PROPS, type PropDef, type PropKey } from '../../../data/maps/props';
+import { PROPS, type FireLook, type PropDef, type PropKey } from '../../../data/maps/props';
 import { SEASON_LOOKS, type Season } from '../../../data/seasons';
 import { hash } from '../art/noise';
 import type { Lantern, LanternLook } from '../lighting/lanterns';
@@ -98,7 +98,7 @@ interface Placed {
   /** The drawing of what shines in it at night, laid over it; null if nothing does. */
   readonly lit: string | null;
   /** Where a fire burns in it, on the map; null if none does. */
-  readonly fire: { readonly x: number; readonly y: number } | null;
+  readonly fire: { readonly x: number; readonly y: number; readonly look: FireLook } | null;
 }
 
 export interface Scenery {
@@ -275,6 +275,9 @@ function place(
     row: y,
     hides: !flat && def.open !== true,
     lit: Object.hasOwn(atlas, litFrame(frame)) ? litFrame(frame) : null,
-    fire: def.fire === undefined ? null : { x: left + def.fire.x, y: top + def.fire.y },
+    fire:
+      def.fire === undefined
+        ? null
+        : { x: left + def.fire.x, y: top + def.fire.y, look: def.fire.look ?? 'fire' },
   };
 }

@@ -485,6 +485,27 @@ export const OTHER_EFFECTS = {
     loop: true,
     colors: [...FIRE, P.ink, P.lines.wood, P.wood[0], P.wood[1], P.wood[2], P.stone[1], P.stone[2]],
   },
+  /** The fire of Asanagi, that boats look for: three in one, high enough to be seen from the sea. */
+  coastFire: {
+    parts: every(
+      [
+        { x: -15, y: -3, options: { height: 26, seed: 5 } },
+        { x: 15, y: -3, options: { height: 28, seed: 9 } },
+        { x: 0, y: 0, options: { height: 46, seed: 3 } },
+      ],
+      {
+        fx: 'fire/campfire',
+        speed: 1.25,
+        options: {
+          palette: FIRE,
+          wood: [P.ink, P.lines.wood, P.wood[0], P.wood[1], P.wood[2], P.wood[3]],
+        },
+      },
+    ),
+    seconds: 2.4,
+    loop: true,
+    colors: [...FIRE, P.ink, P.lines.wood, P.wood[0], P.wood[1], P.wood[2], P.stone[1], P.stone[2]],
+  },
 } as const satisfies Record<string, EffectRecipe>;
 
 export type EffectId = AttackId | keyof typeof HIT_EFFECTS | keyof typeof OTHER_EFFECTS;
