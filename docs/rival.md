@@ -94,11 +94,19 @@ Elle suit [`year-3.md`](year-3.md) (#348).
 4. **Le petit signe neutre** : un ancien lui demande s'il reviendra tenir le feu. « Non. Je serai gardien. »
 5. **Le climax** : il reste tenir le feu de la côte et laisse le joueur y aller seul. Il réagit au choix sans prendre parti.
 
-## Années 4 à 7 (pistes)
+## Année 4 (à relire, #383)
+
+Elle suit [`year-4.md`](year-4.md).
+
+1. **L'évacuation** : il va chercher les siens avec le joueur.
+2. **Le duel** : un spectacle dans la neige pour les enfants réfugiés. Quatre créatures.
+3. **Le petit signe neutre** : son gardien n'est pas venu regarder. « Il dort beaucoup, l'hiver. »
+4. **Le climax** : il tient la rive du lac. Il réagit au choix sans prendre parti.
+
+## Années 5 à 7 (pistes)
 
 | Année | Le rival |
 |---|---|
-| 4 | Duel de l'année. Petits signes neutres. |
 | 5 | Son gardien s'éteint. Deuil et colère, il doute. |
 | 6 | Il glisse vers la voie inverse du joueur. |
 | 7 | Avec le joueur, il bat le prof. Puis la porte s'ouvre, leurs voies se séparent : **duel contre le rival**, puis la légendaire. |

@@ -137,9 +137,13 @@ Même force pour les trois sauvages de la côte : chaque shiki en rencontre un q
 
 **Noms** : des recherches web générales (2026-12-25) n'ont relié ni les quatre noms ni ces attaques à Pokémon ou à Yo-kai Watch. **Pas vérifié sur les wikis** : Bulbapedia et le wiki Yo-kai Watch refusent la lecture automatique, et la liste des capacités de Poképédia n'a été lue qu'en partie (rien d'identique).
 
-## Années 4 à 7
+## Année 4 : les sauvages (à relire, #383)
 
-Il reste 15 sauvages (dont Okuro et Shinro), 3 ou 4 par an, de rang 4 à 7. On les choisit au moment de détailler chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
+**Okuro** (Ténèbres), **Taruhi** (Lumière), **Obiko** (Esprit) et **Yudaki** (Roche), de rang 4, au col. **Yurazu** (Roche, rang 6) sous le lac. Idées et interdits dans [`year-4.md`](year-4.md) ; fiches complètes avec leur issue.
+
+## Années 5 à 7
+
+Il reste 11 sauvages (dont Shinro et Yurazu), 3 ou 4 par an, de rang 5 à 7. On les choisit au moment de détailler chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -168,5 +172,5 @@ Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/a
 
 ## Ce qui reste ouvert
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
-- **Les 13 sauvages** encore à choisir pour les années 4 à 7, en plus d'Okuro et de Shinro.
+- **Les 9 sauvages** encore à choisir pour les années 5 à 7, en plus de Shinro et de Yurazu.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.

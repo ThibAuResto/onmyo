@@ -509,6 +509,17 @@ Décidé le 2026-12-25 (#348). L'histoire : [`docs/year-3.md`](docs/year-3.md). 
 - L'année 3 s'enchaîne après l'année 2, sur la même sauvegarde.
 - **Terminé quand** les trois années se jouent d'une traite, avec les trois confréries et les deux voies.
 
+#### Bilan du Jalon 3 (2026-12-25)
+- **Terminé** : un robot a joué les trois années au clavier, avec les trois confréries et les deux voies, sans erreur console (#363).
+- **Poids** : premier chargement de **4,19 Mo** sur 10 ; les fichiers d'une année se chargent à la demande (#349).
+- **Fps** : 0,7 à 1,5 ms de calcul par image dans les zones de l'année 3. La mesure sur GPU intégré manque toujours (#119).
+- **À faire à la main** : noms des créatures sur les wikis, écoute de la musique de la côte.
+
+### Jalon 4 — Année 4
+Ouvert le 2026-12-25 (#383). L'histoire : [`docs/year-4.md`](docs/year-4.md), écrite en autonomie et **à relire**. Sept lots, dans l'ordre : préparer, la rentrée et le premier rêve, la protection, l'évacuation, la grande salle, la montagne, le lac et la fin.
+- L'année 4 s'enchaîne après l'année 3, sur la même sauvegarde.
+- **Terminé quand** les quatre années se jouent d'une traite, avec les trois confréries et les deux voies.
+
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)

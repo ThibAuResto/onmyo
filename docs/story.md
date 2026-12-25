@@ -129,13 +129,16 @@ Validée le 2026-12-24 (#289), détail : [`year-2.md`](year-2.md). À l'automne,
 
 Validée le 2026-12-25 (#348), détail : [`year-3.md`](year-3.md). En été, la brume a coupé l'école du village de Ren. Le joueur la traverse avec *Akari* : allumé, il marche ; éteint, il voit des mirages de l'île d'autrefois. Une palourde géante, **Shinro**, souffle cette brume : on la rendort (lumière) ou on la referme (ténèbres). Le fragment : la « première pierre » du Fondateur fermait la porte, et l'académie a été bâtie dessus, pour la cacher.
 
-## Années 4 à 7 (pistes)
+## Année 4 (à relire)
+
+Écrite en autonomie (#383), détail : [`year-4.md`](year-4.md). En hiver, la terre tremble, les zones tombent et Asanagi se réfugie à l'école. En rêve, on joue le shiki, et l'on voit une créature de la lune et les amis qui l'ont trahie. Sous un lac gelé, on calme **Yurazu** (lumière) ou on le cloue (ténèbres).
+
+## Années 5 à 7 (pistes)
 
 Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au moment de la coder.
 
 | Année | Signe de la révolte | Fragment du secret | Nouveauté |
 |---|---|---|---|
-| 4 | Des zones tombent, un hameau est évacué | Les fondateurs ont lié une créature de la lune | Le shiki fait voir la légendaire en rêve |
 | 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |
 | 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
 | 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |
