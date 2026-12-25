@@ -50,6 +50,7 @@ export const YEAR_3_BEATS = [
   'y3Crossed',
   'y3Arrived',
   /** Toki, who had not written, and what she tells of the great clam. */
+  'y3VillageIn',
   'y3MetToki',
   'y3TokiTold',
   /** The people of the village, tired of the winter. */
@@ -100,11 +101,11 @@ export const YEAR_3 = [
   { id: 'y3Gathering', done: (s) => s.has('y3SetOff') },
   { id: 'y3Woods', done: (s) => s.has('y3Crossed') },
   { id: 'y3Coast', done: (s) => s.has('y3Arrived') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Toki', done: (s) => s.has('y3MetToki') },
   { id: 'y3Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
   { id: 'y3Tale', done: (s) => s.has('y3TokiTold') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   { id: 'y3Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y3Eve', done: (s) => s.has('y3Feast') },
   { id: 'y3Duel', done: (s) => s.has('y3RenFaced') },
@@ -127,7 +128,7 @@ export const YEAR_3 = [
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y3Reunion: { beats: SCHOOL },
-  y3Village: { beats: VILLAGERS },
+  y3Village: { beats: VILLAGERS, done: 'y3TokiCalls' },
   y3Farewell: { beats: FAREWELLS },
   y3Return: { beats: AGAIN },
 };
@@ -144,7 +145,11 @@ const MISTY = between('y3Quay', 'y3Return');
 const TERM = between('y3Quay', 'y3Woods');
 /** On the road, one behind the other. */
 const IN_THE_WOODS = between('y3Woods', 'y3Coast');
-const ON_THE_COAST = between('y3Coast', 'y3Toki');
+const ON_THE_COAST = between('y3Coast', 'y3Village');
+/** Guests of Toki; while she sleeps, then tells, Ren keeps the fire. */
+const AT_ASANAGI = between('y3Village', 'y3Fire');
+const TOKI_IN: readonly StepId[] = ['y3Village', 'y3Tale'];
+const FIRE_BURNS = between('y3Coast', 'y3Stone');
 /** Away from the school. */
 const JOURNEY = between('y3Woods', 'y3Home');
 const RAINY = between('y3Quay', 'y3Lesson');
@@ -158,10 +163,12 @@ const MISTS: readonly MistDef[] = [
   { zone: 'woods', steps: MISTY, density: 1, clear: 0.9, holds: true },
   // It opens on the sea: shreds, that hide nothing one must find.
   { zone: 'coast', steps: MISTY, density: 0.42, clear: 3.2 },
+  { zone: 'village', steps: MISTY, density: 0.34, clear: 3.6 },
 ];
 
 const DECOR: readonly DecorDef[] = [
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+  { zone: 'village', steps: FIRE_BURNS, props: [['coastFire', 27, 14]] },
   {
     zone: 'outdoor',
     steps: MISTY,
@@ -201,6 +208,31 @@ const CAST: readonly CastDef[] = [
     point,
     steps: ['y3Gathering'],
     sheet: npc === 'rival' ? 'ren' : npc,
+    facing,
+    dialogue,
+  })),
+  {
+    zone: 'tokiHouse',
+    npc: 'toki',
+    point: 'hearth-toki',
+    steps: TOKI_IN,
+    sheet: 'toki',
+    facing: 'down',
+    dialogue: { beat: 'y3TokiTold', yes: 'y3TokiFire', no: 'y3TokiTired' },
+  },
+  ...(
+    [
+      ['village', 'rival', 'ren', 'fire-ren', 'right', 'y3RenFire'],
+      ['village', 'kiku', 'kiku', 'square-kiku', 'left', 'y3KikuVillage'],
+      ['village', 'nao', 'nao', 'square-nao', 'down', 'y3NaoVillage'],
+      ['tokiHouse', 'yuki', 'yuki', 'hearth-yuki', 'left', 'y3YukiVillage'],
+    ] as const
+  ).map(([zone, npc, sheet, point, facing, dialogue]): CastDef => ({
+    zone,
+    npc,
+    point,
+    steps: AT_ASANAGI,
+    sheet,
     facing,
     dialogue,
   })),
@@ -290,6 +322,20 @@ const LINES: readonly LineDef[] = [
     zone,
     npc,
     steps: ['y3Reunion'],
+    until: beat,
+    beat,
+    dialogue,
+  })),
+  ...(
+    [
+      ['fisher', 'y3SeenFisher', 'y3FisherTired'],
+      ['elder', 'y3SeenElder', 'y3ElderBoats'],
+      ['nao', 'y3SeenNao', 'y3NaoBowl'],
+    ] as const
+  ).map(([npc, beat, dialogue]): LineDef => ({
+    zone: 'village',
+    npc,
+    steps: ['y3Village'],
     until: beat,
     beat,
     dialogue,
@@ -418,15 +464,45 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y3SmellSmoke',
     area: 'village-road',
   },
+  {
+    zone: 'village',
+    steps: ['y3Toki'],
+    beat: 'y3VillageIn',
+    dialogue: 'y3VillageIn',
+    then: 'y3RenHome',
+  },
+  {
+    zone: 'village',
+    steps: ['y3Toki'],
+    beat: 'y3MetToki',
+    dialogue: 'y3TokiMeets',
+    area: 'fire',
+    act: 'tokiAnswers',
+    skip: 'y3Meal',
+  },
+  {
+    zone: 'tokiHouse',
+    steps: ['y3Tale'],
+    beat: 'y3TokiTold',
+    dialogue: 'y3TokiTale',
+    then: 'y3YukiHeard',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
   { zone: 'outdoor', area: 'line', steps: MISTY, dialogue: 'y3Line' },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y3Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
+  { zone: 'tokiHouse', area: 'letters', dialogue: 'y3Letters' },
 ];
 
-export const YEAR_3_SKIPS = {} as const satisfies Record<string, TimeSkip>;
+export const YEAR_3_SKIPS = {
+  y3Meal: {
+    lines: ['story.skip.tokiBowls', 'story.skip.tokiNight'],
+    hour: 10,
+    to: { zone: 'village', spawn: 'square' },
+  },
+} as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {
   season: 'summer',

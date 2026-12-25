@@ -8,6 +8,8 @@ import oldPathUrl from './oldPath.tmj?url';
 import outdoorUrl from './outdoor.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
+import tokiHouseUrl from './tokiHouse.tmj?url';
+import villageUrl from './village.tmj?url';
 import woodsUrl from './woods.tmj?url';
 import type { TrackId } from '../music/tracks';
 
@@ -56,7 +58,20 @@ export const ZONES = {
     map: coastUrl,
     outdoors: true,
     music: 'coast',
-    spawns: ['woods'],
+    spawns: ['woods', 'village'],
+  },
+  /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
+  village: {
+    map: villageUrl,
+    outdoors: true,
+    music: 'coast',
+    spawns: ['coast', 'square', 'toki-door'],
+  },
+  /** Toki's house. */
+  tokiHouse: {
+    map: tokiHouseUrl,
+    outdoors: false,
+    spawns: ['entrance', 'bed'],
   },
   /** The rice fields west of the academy, from year 2 on: wild creatures of rank 2 (docs/year-2.md). */
   fields: {

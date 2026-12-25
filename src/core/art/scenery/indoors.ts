@@ -256,7 +256,7 @@ export function blackboard(): Bitmap {
 }
 
 /** A hanging picture: ink mountains, or the stars of the five natures. */
-export function scroll(kind: 'mountain' | 'stars'): Bitmap {
+export function scroll(kind: 'mountain' | 'stars' | 'tide'): Bitmap {
   const f = new Figure(30, 60, INK);
   const night = kind === 'stars';
   f.part(ramp(...P.plum), [box(4, 5, 22, 48)], { light: 0, shade: 0 });
@@ -278,6 +278,16 @@ export function scroll(kind: 'mountain' | 'stars'): Bitmap {
       f.tint(c(P.indigo[3]), limb(from, 0.4, stars[(i + 1) % 5] ?? from, 0.4)),
     );
     for (const [x, y] of stars) f.dots(c(P.white), [x, y], [x + 1, y], [x, y + 1]);
+  } else if (kind === 'tide') {
+    // The sea of Asanagi, wave behind wave, and something round asleep far out.
+    f.tint(c(P.water[2]), oval(15, 27, 5, 3));
+    for (const [i, y] of [30, 35, 40, 45].entries())
+      f.fill((x, py) =>
+        x >= 6 && x < 24 && py < 47 && py === y + Math.round(Math.sin((x + i * 3) * 0.9) * 1.4)
+          ? c(i % 2 === 0 ? P.water[0] : P.water[1])
+          : null,
+      );
+    f.tint(c(P.vermilion[2]), oval(18, 17, 2.6, 2.6));
   } else {
     f.tint(c(P.stone[3]), poly([6, 40], [13, 24], [19, 38], [24, 30], [24, 47], [6, 47]));
     f.tint(c(P.stone[1]), poly([6, 47], [11, 33], [18, 47]));
@@ -287,6 +297,24 @@ export function scroll(kind: 'mountain' | 'stars'): Bitmap {
     light: 1,
     shade: 0,
   });
+  return f.outline().image;
+}
+
+/** Letters on a small stand, under a sea stone: those that came, and those that never left. */
+export function letterTray(): Bitmap {
+  const f = new Figure(32, 40, INK);
+  f.part(TIMBER, [box(3, 24, 26, 4), box(5, 28, 4, 11), box(23, 28, 4, 11)], {
+    light: 1,
+    shade: 1,
+  });
+  for (const [x, y, w] of [
+    [5, 19, 21],
+    [7, 15, 20],
+    [5, 11, 20],
+  ] as const)
+    f.part(PAPER, [box(x, y, w, 5)], { light: 1, shade: 1 });
+  f.tint(c(P.vermilion[1]), box(20, 12, 3, 3), box(9, 16, 3, 3));
+  f.part(ROCK, [oval(15, 8, 6, 4)], { light: 1, shade: 2 });
   return f.outline().image;
 }
 

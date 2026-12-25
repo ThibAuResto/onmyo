@@ -201,5 +201,12 @@
     "frames": 48,
     "x": 33,
     "y": 84
+  },
+  "coastFire": {
+    "width": 89,
+    "height": 102,
+    "frames": 48,
+    "x": 48,
+    "y": 94
   }
 }

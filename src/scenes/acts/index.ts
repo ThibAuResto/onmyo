@@ -6,6 +6,7 @@ import { heavySteps, mirageCoast, mirageWoods } from './mirage';
 import { mistTurns, seaOpens, sealGiven } from './mist';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
+import { tokiAnswers } from './village';
 
 /** Every set piece of the story, by the name its scenes call it (data/acts.ts). */
 export const ACTS: Readonly<Record<ActId, Act>> = {
@@ -21,6 +22,7 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   sealGiven,
   seaOpens,
   mirageCoast,
+  tokiAnswers,
   mirageWoods,
   heavySteps,
 };

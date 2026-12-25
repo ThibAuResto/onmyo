@@ -2,6 +2,9 @@
  * What stands on the maps (#235): how much ground each thing takes, and the
  * light it gives. How it looks is drawn by src/core/art/scenery/.
  */
+/** How a fire burns (data/effects.ts). */
+export type FireLook = 'fire' | 'coastFire';
+
 export interface PropDef {
   /** Rows of tiles it stands on, the lowest last: `#` blocks the way, `.` lets through. */
   readonly foot: readonly string[];
@@ -14,7 +17,7 @@ export interface PropDef {
   /** A light that burns at night: its height over the ground, in px. */
   readonly light?: number;
   /** A fire: where it burns in the drawing, in px. */
-  readonly fire?: { readonly x: number; readonly y: number };
+  readonly fire?: { readonly x: number; readonly y: number; readonly look?: FireLook };
 }
 
 const BUILDING = ['#######', '#######', '#######', '###.###'] as const;
@@ -92,6 +95,13 @@ export const PROPS = {
   driftwood: { foot: ['###'], open: true },
   seaRock: { foot: TWO },
   shells: { foot: GROUND, flat: true },
+  // Its village.
+  fisherHouse0: { foot: ['####', '####', '####'] },
+  fisherHouse1: { foot: ['####', '####', '####'] },
+  tokiHouse: { foot: ['#####', '#####', '#####', '##.##'] },
+  fishRack: { foot: ['###'], open: true },
+  coastHearth: { foot: ['###', '###'] },
+  coastFire: { foot: ['###', '###'], light: 74, fire: { x: 56, y: 42, look: 'coastFire' } },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },
@@ -127,6 +137,8 @@ export const PROPS = {
   pillar: { foot: ONE },
   bonsai: { foot: ONE },
   starGlobe: { foot: ONE },
+  letterTray: { foot: ONE },
+  tideScroll: { foot: ONE },
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;

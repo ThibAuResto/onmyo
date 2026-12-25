@@ -47,6 +47,15 @@
     },
     "hidden": {
       "name": "Tsuzumo"
+    },
+    "toki": {
+      "name": "Toki"
+    },
+    "fisher": {
+      "name": "Pêcheuse d'Asanagi"
+    },
+    "elder": {
+      "name": "Doyen du village"
     }
   },
   "dialogue": {
@@ -1539,6 +1548,81 @@
     },
     "y3NaoCoast": {
       "1": "J'ai vu un pin s'asseoir. Je ne le dirai qu'une fois."
+    },
+    "y3VillageIn": {
+      "1": "Asanagi. Une douzaine de toits, et toutes les barques à terre, la quille en l'air.",
+      "2": "Au bout du chemin, un feu brûle en plein jour."
+    },
+    "y3RenHome": {
+      "1": "C'est là. C'est... plus petit que dans mes lettres.",
+      "2": "Passe devant, si tu veux. Elle aime bien voir qui arrive."
+    },
+    "y3TokiMeets": {
+      "1": "Tu as maigri.",
+      "2": "Et voilà donc la personne des lettres ?"
+    },
+    "y3RenRed": {
+      "1": "Grand-mère ! ... Je parlais de tout le monde. En général."
+    },
+    "y3TokiWhy": {
+      "1": "Trois pages sur tout le monde en général, oui.",
+      "2": "Et moi, à qui la donner, ma lettre ? Le messager est parti avant l'hiver. Aucun n'est repassé.",
+      "3": "Je garde le feu jour et nuit, pour les barques. Allez, asseyez-vous. Vous sentez tous la forêt."
+    },
+    "y3TokiTired": {
+      "1": "Ren me garde le feu, je me repose un œil. L'autre te regarde.",
+      "2": "Va saluer les gens. Ils n'ont pas eu de visage neuf depuis l'hiver."
+    },
+    "y3TokiCalls": {
+      "1": "Hé, toi, dehors ! J'ai dormi, et il reste du thé. Viens, j'ai une histoire à placer."
+    },
+    "y3TokiTale": {
+      "1": "Le loup qui raccompagne, Ren te l'a raconté ? C'est de moi qu'il le tient. J'en ai une autre.",
+      "2": "Au large dort une palourde. Grande comme une colline. Elle était là avant les barques, et avant les noms.",
+      "3": "Quand elle rêve, elle souffle. Son souffle monte, et il dessine des villes sur la mer.",
+      "4": "Des villes qui n'y sont pas. Ma mère disait : qui n'y sont plus.",
+      "5": "D'habitude, ça dure un matin. Cette fois, elle rêve depuis l'hiver."
+    },
+    "y3YukiHeard": {
+      "1": "Qui n'y sont plus... Attendez. Ne bougez pas. Il faut que je reprenne mes dessins depuis la forêt."
+    },
+    "y3TokiFire": {
+      "1": "Un feu, ça ne se garde pas avec les yeux. Avec les oreilles. Quand il se tait, tu te lèves."
+    },
+    "y3FisherTired": {
+      "1": "Personne n'a pris la mer depuis l'hiver. Les poissons doivent se demander ce qu'ils nous ont fait.",
+      "2": "On n'a pas peur, hein. On est juste las de regarder du blanc."
+    },
+    "y3Fisher": {
+      "1": "Je recouds le même filet depuis trois mois. Il n'a jamais été aussi bien recousu."
+    },
+    "y3ElderBoats": {
+      "1": "La nuit, j'entends Toki remettre du bois. Toutes les heures. Alors je dors.",
+      "2": "Les barques sont toutes rentrées, tu sais. Elle garde le feu quand même. Au cas où."
+    },
+    "y3Elder": {
+      "1": "De mon temps, la brume se levait à midi. Elle avait de l'éducation."
+    },
+    "y3NaoBowl": {
+      "1": "J'ai dit bonjour, on m'a donné un bol. J'ai dit merci, on m'en a donné un autre.",
+      "2": "Je crois que j'ai une nouvelle famille. Ou huit. Je n'ose plus rien dire."
+    },
+    "y3NaoVillage": {
+      "1": "La terre a arrêté de bouger. C'est le riz, je pense. Ça me tient au sol."
+    },
+    "y3RenFire": {
+      "1": "Elle me laisse le feu. Elle ne l'avait jamais laissé à personne.",
+      "2": "Ne le dis pas : il a failli s'éteindre deux fois."
+    },
+    "y3KikuVillage": {
+      "1": "Ils m'ont demandé si l'école savait, pour la brume. J'ai dit que nous y travaillions.",
+      "2": "C'est vrai. Ce n'est pas tout, mais c'est vrai."
+    },
+    "y3YukiVillage": {
+      "1": "Je note tout ce qu'elle dit. Même les recettes. Surtout les recettes, elles changent à chaque fois."
+    },
+    "y3Letters": {
+      "1": "Les lettres de Ren, ouvertes, relues, rangées par saison. Dessous, celles de Toki, jamais parties."
     }
   },
   "ceremony": {
@@ -1897,7 +1981,9 @@
       "classroom": "Salle de classe",
       "lostWoods": "Forêt perdue",
       "mirage": "Mirage",
-      "coast": "La côte d'Asanagi"
+      "coast": "La côte d'Asanagi",
+      "village": "Asanagi",
+      "tokiHouse": "Chez Toki"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -1911,7 +1997,9 @@
       "nextNight": "La nuit suivante",
       "threeDays": "Trois jours plus tard",
       "weeks": "Quelques semaines plus tard",
-      "firstSnow": "La première neige"
+      "firstSnow": "La première neige",
+      "tokiBowls": "Toki compte les bols, puis les gens, puis elle remet du riz.",
+      "tokiNight": "On dort où il y a de la place. Toute la nuit, quelqu'un remet du bois."
     }
   },
   "objective": {

@@ -123,6 +123,7 @@ export const ONE_SEASON: Readonly<Partial<Record<ZoneKey, Season>>> = {
   oldPath: 'autumn',
   hearth: 'autumn',
   coast: 'summer',
+  village: 'summer',
 };
 
 /** The zones under the sky: a season changes their ground. */
@@ -135,6 +136,7 @@ export const SEASON_ZONES = [
   'oldPath',
   'hearth',
   'coast',
+  'village',
 ] as const satisfies readonly ZoneKey[];
 
 /** Where the story goes under the first snow (#305): nowhere else is drawn with it. */

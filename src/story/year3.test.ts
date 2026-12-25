@@ -15,7 +15,9 @@ import {
   objectiveOf,
   sceneIn,
   stepOf,
+  tellingOf,
 } from './storyNow';
+import { firesIn } from './layZone';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -127,6 +129,35 @@ describe('year 3 (#350)', () => {
     progress.live('y3MirageCoast');
     expect(heldAt('coast', places, road, progress)).toBeNull();
     progress.live('y3Arrived');
+    expect(stepOf(progress)).toBe('y3Toki');
+  });
+
+  it('meets Toki by her fire, then hears of the great clam at her house (#356)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['light']);
+    for (const beat of YEAR_3_BEATS.slice(0, YEAR_3_BEATS.indexOf('y3VillageIn')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y3Toki');
+    // They still walk together, whatever way one comes back by.
+    expect(filedBehind(progress).map(({ npc }) => npc)).toEqual(['kiku', 'yuki', 'nao']);
+    expect(firesIn('village', progress)).toEqual(['coastFire']);
+    progress.live('y3VillageIn');
+    expect(sceneIn('village', progress, 'step')?.skip).toBe('y3Meal');
+    progress.live('y3MetToki');
+    expect(stepOf(progress)).toBe('y3Village');
+    expect(companionOf(progress)).toBeNull();
+    for (const [npc, beat] of [
+      ['fisher', 'y3SeenFisher'],
+      ['elder', 'y3SeenElder'],
+      ['nao', 'y3SeenNao'],
+    ] as const) {
+      expect(tellingOf('village', npc, progress)?.beat).toBe(beat);
+      expect(sceneIn('tokiHouse', progress)).toBeNull();
+      progress.live(beat);
+    }
+    expect(sceneIn('tokiHouse', progress)?.dialogue).toBe('y3TokiTale');
+    progress.live('y3TokiTold');
     expect(stepOf(progress)).toBe('y3Soon');
   });
 

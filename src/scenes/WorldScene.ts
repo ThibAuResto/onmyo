@@ -10,7 +10,7 @@ import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/
 import { wornIn } from '../../data/seasons';
 import { RAIN } from '../../data/rain';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
-import { ATLAS, layZone } from '../story/layZone';
+import { ATLAS, firesIn, layZone } from '../story/layZone';
 import { propId, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
@@ -391,7 +391,7 @@ export class WorldScene extends Phaser.Scene {
     // Also reports any file that fails to load.
     preloadWashi(this);
     loadFiles(this, zoneFiles(this.entry.zone, progressOf(this)));
-    preloadEffects(this, ['fire']);
+    preloadEffects(this, firesIn(this.entry.zone, progressOf(this)));
   }
 
   create(): void {
@@ -821,7 +821,7 @@ export class WorldScene extends Phaser.Scene {
         // Nor on a fire: it lights itself.
         if (fire !== null) {
           const burning = addEffectSprite(this).setDepth(depth + 0.5);
-          playEffect(burning, 'fire', { at: fire });
+          playEffect(burning, fire.look, { at: fire });
           this.fires.push(burning);
           parts.push(burning);
         }
@@ -1307,8 +1307,8 @@ export class WorldScene extends Phaser.Scene {
     const telling = tellingOf(zone, npc.name, progress);
     if (telling !== null) {
       this.hold = 'talking';
-      void this.converse(telling).then(() => {
-        if (telling.beat !== undefined) this.live(telling.beat);
+      void this.converse(telling).then(async () => {
+        if (telling.beat !== undefined) await this.find(telling.beat);
         this.afterTalk(npc);
       });
       return;
@@ -1678,17 +1678,21 @@ export class WorldScene extends Phaser.Scene {
         await this.timeSkip(spot.skip, spot.beat);
         return;
       }
-      const { beat } = spot;
-      const progress = progressOf(this);
-      // What the step had to be found, before this one ends it.
-      const step = stepOf(progress);
-      this.live(beat);
-      const sought = step === null ? undefined : SOUGHT[step];
-      if (sought?.done === undefined || !sought.beats.includes(beat)) return;
-      if (sought.beats.every((b) => progress.has(b))) await this.say({ id: sought.done });
+      await this.find(spot.beat);
     } finally {
       this.release('talking');
     }
+  }
+
+  /** Keeps a beat, then says what comes once all the step looked for is found. */
+  private async find(beat: BeatId): Promise<void> {
+    const progress = progressOf(this);
+    // Before this one ends the step.
+    const step = stepOf(progress);
+    this.live(beat);
+    const sought = step === null ? undefined : SOUGHT[step];
+    if (sought?.done === undefined || !sought.beats.includes(beat)) return;
+    if (sought.beats.every((b) => progress.has(b))) await this.say({ id: sought.done });
   }
 
   /** Keeps a moment of the story, saved at once. */

@@ -154,3 +154,71 @@ export function shells(): Bitmap {
   f.dots(c(P.green[1]), [11, 4], [12, 3], [13, 3], [14, 4], [15, 3]);
   return f.image;
 }
+
+/** Fish drying on two poles, in the sea wind. */
+export function fishRack(): Bitmap {
+  const f = new Figure(96, 60, INK);
+  f.part(
+    TIMBER,
+    [
+      limb([9, 59], 2, [13, 6], 1.6),
+      limb([87, 59], 2, [83, 6], 1.6),
+      limb([4, 12], 1.6, [92, 12], 1.6),
+      limb([6, 34], 1.6, [90, 34], 1.6),
+    ],
+    { shade: 1 },
+  );
+  const fish = ramp(P.stone[1], P.stone[2], P.stone[3], P.hairSilver[2]);
+  for (const [row, y] of [15, 37].entries())
+    for (let i = 0; i < 7; i++) {
+      const x = 19 + i * 9.6 + row * 2;
+      f.part(
+        fish,
+        [oval(x, y + 6, 2.6, 6.4), poly([x, y + 10], [x + 3, y + 16], [x - 3, y + 16])],
+        {
+          light: 1,
+          shade: 1,
+        },
+      );
+    }
+  return f.outline().image;
+}
+
+/** Where the fire of the coast burns: a drum of sea stones, as high as a man, black at the top; its logs, `lit`, are the fire's own. */
+export function coastHearth(lit: boolean): Bitmap {
+  const f = new Figure(112, 84, INK);
+  f.part(ROCK, [poly([14, 40], [98, 40], [106, 82], [6, 82])], { light: 3, shade: 6 });
+  // Its courses, each stone a hand wide.
+  for (const [row, y] of [50, 61, 72].entries()) {
+    f.tint(c(P.stone[0]), poly([4, y], [108, y], [108, y + 1.2], [4, y + 1.2]));
+    for (let x = 10 + (row % 2) * 8; x < 104; x += 16)
+      f.tint(c(P.stone[0]), poly([x, y], [x + 1.2, y], [x + 1.2, y + 11], [x, y + 11]));
+  }
+  f.part(ROCK, [oval(56, 40, 43, 10)], { light: 2, shade: 2 });
+  f.part(ramp(P.ink, P.stone[0], P.stone[1]), [oval(56, 40, 35, 7)], { light: 0, shade: 2 });
+  f.fill((x, y) =>
+    f.opaque(x, y) && y > 41 && y < 58 && noise(x, y, 5, 140) > 0.35 + (y - 41) / 28
+      ? c(P.stone[0])
+      : null,
+  );
+  if (!lit) {
+    f.tint(c(P.stone[3]), oval(50, 40, 18, 3.4), oval(66, 41, 9, 2));
+    f.part(TIMBER, [limb([34, 42], 3, [70, 33], 2.6), limb([44, 34], 2.6, [80, 42], 3)], {
+      light: 1,
+      shade: 1,
+    });
+  }
+  // Wood for the night, against its foot.
+  for (const [x, y] of [
+    [82, 78],
+    [91, 78],
+    [100, 78],
+    [86.5, 71],
+    [95.5, 71],
+  ] as const)
+    f.part(ramp(P.lines.wood, P.wood[1], P.wood[2], P.wood[3]), [oval(x, y, 4.8, 4.4)], {
+      light: 1,
+      shade: 1,
+    });
+  return f.outline().image;
+}
