@@ -151,6 +151,7 @@ export const ONE_SEASON: Readonly<Partial<Record<ZoneKey, Season>>> = {
   coast: 'summer',
   village: 'summer',
   strand: 'summer',
+  dream: 'winter',
 };
 
 /** The zones under the sky: a season changes their ground. */
@@ -165,6 +166,7 @@ export const SEASON_ZONES = [
   'coast',
   'village',
   'strand',
+  'dream',
 ] as const satisfies readonly ZoneKey[];
 
 /** Where the winter goes (#386): the rest is not drawn with it, and keeps its autumn. */

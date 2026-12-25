@@ -27,7 +27,9 @@ export const YEAR_4_BEATS = [
   'y4SeenSora',
   /** The three dreams, the shiki's: the hill, the visitors, the promise. */
   'y4FirstSleep',
+  'y4DreamIn',
   'y4DreamHill',
+  'y4SnowPaws',
   'y4SecondSleep',
   'y4DreamVisitors',
   'y4DreamPromise',
@@ -74,10 +76,10 @@ const AGAIN = ['y4KikuAgain', 'y4HoshiAgain', 'y4RenAgain'] as const;
 export const YEAR_4 = [
   { id: 'y4Quay', done: (s) => s.has('y4MetRen') },
   { id: 'y4Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Tired', done: (s) => s.has('y4FirstSleep') },
   { id: 'y4Hill', done: (s) => s.has('y4DreamHill') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Fields', done: (s) => s.has('y4FieldSplit') },
   { id: 'y4Lesson', done: (s) => s.taught },
   { id: 'y4Gathering', done: (s) => s.has('y4SetOff') },
@@ -166,14 +168,70 @@ const SCENES: readonly SceneDef[] = [
     then: 'y4RenLeaves',
   },
   { zone: 'outdoor', steps: ['y4Reunion'], beat: 'y4Back', dialogue: 'y4Back' },
+  { zone: 'dream', steps: ['y4Hill'], beat: 'y4DreamIn', dialogue: 'y4DreamIn' },
+  {
+    zone: 'dream',
+    steps: ['y4Hill'],
+    beat: 'y4DreamHill',
+    dialogue: 'y4DreamTop',
+    area: 'summit',
+    act: 'dreamHill',
+    skip: 'y4Woken',
+  },
+  { zone: 'house', steps: ['y4Soon', 'y4Fields'], beat: 'y4SnowPaws', dialogue: 'y4SnowPaws' },
 ];
 
 const SPOTS: readonly SpotDef[] = [
+  {
+    zone: 'house',
+    area: 'bed',
+    steps: ['y4Tired'],
+    prompt: 'prompt.sleep',
+    dialogue: 'y4BedTired',
+    beat: 'y4FirstSleep',
+    skip: 'y4FirstDream',
+  },
+  // Awake before the end of the dream: one may always go back to it.
+  {
+    zone: 'house',
+    area: 'bed',
+    steps: ['y4Hill'],
+    prompt: 'prompt.sleep',
+    dialogue: 'y4BedAgain',
+    skip: 'y4FirstDream',
+  },
+  {
+    zone: 'dream',
+    area: 'tracks-foot',
+    steps: ['y4Hill'],
+    dialogue: 'y4TracksFoot',
+    look: 'tracks',
+  },
+  {
+    zone: 'dream',
+    area: 'tracks-turn',
+    steps: ['y4Hill'],
+    dialogue: 'y4TracksTurn',
+    look: 'tracks',
+  },
+  {
+    zone: 'dream',
+    area: 'tracks-seat',
+    steps: ['y4Hill'],
+    dialogue: 'y4TracksSeat',
+    look: 'tracks',
+  },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y3Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
 
 export const YEAR_4_SKIPS = {
+  y4FirstDream: {
+    lines: ['story.skip.night', 'story.skip.lowEyes'],
+    hour: 23,
+    to: { zone: 'dream', spawn: 'foot' },
+  },
+  y4Woken: { lines: ['story.skip.dawn'], hour: 8 },
   y4ToQuay: {
     lines: ['story.skip.atThePort'],
     hour: 15,
@@ -190,7 +248,10 @@ export const year4: YearDef = {
   snows: ALL,
   mists: [],
   // The last boat is in at three, whatever the hour a game is taken up at.
-  evenings: { y4Quay: { hour: 15, music: 'theme' } },
+  evenings: {
+    y4Quay: { hour: 15, music: 'theme' },
+    y4Tired: { hour: 19, music: 'night' },
+  },
   garden: {},
   revealHints: [],
   lightHints: [],
@@ -212,7 +273,11 @@ export const year4: YearDef = {
   ],
   companions: [],
   // Low tide was one night's: the strand is under the sea.
-  heldWays: [{ zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' }],
+  heldWays: [
+    // Awake in the middle of the dream: the shiki is still in it.
+    { zone: 'house', to: 'outdoor', steps: ['y4Hill'], dialogue: 'y4NoOut' },
+    { zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' },
+  ],
   cast: [
     {
       zone: 'port',

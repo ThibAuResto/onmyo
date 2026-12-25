@@ -23,6 +23,7 @@ describe('musicFor (#77)', () => {
   it('suits the zones that keep their hour: dusk at the port, night at the shrine', () => {
     expect(musicFor('port', ZONES.port.fixedHour)).toBe('theme');
     expect(musicFor('shrine', ZONES.shrine.fixedHour)).toBe('night');
+    expect(musicFor('dream', ZONES.dream.fixedHour)).toBe('dream');
   });
 
   it('has a track for every zone', () => {

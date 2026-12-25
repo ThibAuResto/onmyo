@@ -56,7 +56,9 @@ import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
+import { DREAM, DREAM_LIGHT } from '../../data/dream';
 import { LEAD } from '../../data/lead';
+import { DreamMoon } from './DreamMoon';
 import { LIGHT } from '../../data/light';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
@@ -541,8 +543,10 @@ export class WorldScene extends Phaser.Scene {
 
     // Every sheet on the map may walk: the player, any shiki, the ceremony's rival.
     for (const key of sheetsOf(progress.year)) this.createWalkAnimations(key);
-    this.playerSheet = playerSheet(progress.avatar);
-    this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
+    const shiki = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
+    const asShiki = this.asShiki();
+    this.playerSheet = asShiki && shiki !== null ? shiki : playerSheet(progress.avatar);
+    this.shikiSheet = asShiki ? null : shiki;
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
       const sprite = this.addCharacter(npc.sheet, x * TILE + TILE / 2, y * TILE + TILE / 2);
@@ -602,6 +606,7 @@ export class WorldScene extends Phaser.Scene {
       this.light(this.air.drifting);
     }
     this.layMist();
+    if (zone === DREAM) new DreamMoon(this);
     if (zone === GARDEN.zone) {
       this.fillGarden();
       this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
@@ -729,7 +734,7 @@ export class WorldScene extends Phaser.Scene {
       light: this.lights.addLight(0, 0, radius, color, 0, radius * LANTERN_HEIGHT),
     };
     drawHandLantern(this.hand.art);
-    this.akari = new Akari(this, progressOf(this).lit);
+    if (!this.asShiki()) this.akari = new Akari(this, progressOf(this).lit);
     this.applyDaylight();
   }
 
@@ -861,7 +866,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.clock === null) return;
     const clear = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
     const now = this.weather?.kind === 'rain' ? under(RAIN.sky, clear, this.weather.left) : clear;
-    const { ambient, lanterns } = now;
+    const { lanterns } = now;
+    const ambient = this.asShiki() ? DREAM_LIGHT : now.ambient;
     this.night = lanterns;
     const dark = !isPlainDay(now);
     if (dark !== this.dark) {
@@ -1107,12 +1113,18 @@ export class WorldScene extends Phaser.Scene {
 
   /** Arawa in the corner, once learned: how near it is to being ready, or that it found nothing (#335). */
   private arawaNow(): Spell | null {
-    if (this.hold !== 'free' || !progressOf(this).knows('reveal')) return null;
+    if (this.hold !== 'free' || this.asShiki() || !progressOf(this).knows('reveal')) return null;
     const action = 'reveal';
     if (this.ink === null) return { action, label: 'prompt.spell', ready: 1 };
     const { ms, found } = this.ink;
     const nothing = !found && ms >= REVEAL.runMs;
     return { action, label: nothing ? 'prompt.nothing' : 'prompt.spell', ready: revealReady(ms) };
+  }
+
+  /** In a dream, the player is their shiki (data/dream.ts). */
+  private asShiki(): boolean {
+    const { asShiki }: ZoneDef = ZONES[this.entry.zone];
+    return asShiki === true;
   }
 
   /** Akari in the corner, once learned: what its key would do. It only burns outdoors. */
@@ -1714,11 +1726,11 @@ export class WorldScene extends Phaser.Scene {
         this.openTypes();
         return;
       }
-      if (spot.beat === undefined) return;
       if (spot.skip !== undefined) {
         await this.timeSkip(spot.skip, spot.beat);
         return;
       }
+      if (spot.beat === undefined) return;
       await this.find(spot.beat);
     } finally {
       this.release('talking');
@@ -2001,10 +2013,10 @@ export class WorldScene extends Phaser.Scene {
    * Time goes by on black, then the player is where the skip leads. The beat is kept
    * once all is black, with the place: a tab closed meanwhile comes back there.
    */
-  private async timeSkip(id: keyof typeof SKIPS, beat: BeatId): Promise<void> {
+  private async timeSkip(id: keyof typeof SKIPS, beat?: BeatId): Promise<void> {
     const { lines, hour, to = BED }: TimeSkip = SKIPS[id];
     await this.fadeOut(YEAR_END_FADE_MS / 2);
-    progressOf(this).live(beat);
+    if (beat !== undefined) progressOf(this).live(beat);
     const save = autoSaveOf(this);
     save.place = { ...to };
     void save.save();

@@ -526,7 +526,52 @@ const WINTER = {
   }),
 } as const satisfies Record<string, Score>;
 
-export const SCORES = { ...FIRST_YEARS, ...WINTER } as const satisfies Record<string, Score>;
+/** Five notes for the one under the school (docs/year-4.md): first heard in the dreams, slow and far away. */
+const HER_NOTES = 'D4/1.5 A4/1.5 Bb4/1 G4/2 A4/2';
+
+const DREAMS = {
+  /** The shiki's dreams: her five notes, a held breath, and nothing to be afraid of. */
+  dream: {
+    bpm: 50,
+    beatsPerBar: 8,
+    reverb: 0.6,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -25,
+        pan: 0,
+        patterns: { d: 'D2+A2/8', g: 'G2+D3/8', e: 'Eb2+Bb2/8' },
+        order: 'd g d e d',
+      },
+      {
+        instrument: 'bell',
+        level: -21,
+        pan: -0.2,
+        patterns: { a: HER_NOTES, b: 'D5/3 A4/5', r: '-/8' },
+        order: 'a r a b r',
+      },
+      {
+        instrument: 'flute',
+        level: -24,
+        pan: 0.35,
+        patterns: { a: '-/2 D5/2 Eb5/1 D5/3', r: '-/8', b: 'A4/4 -/4' },
+        order: 'r a r b r',
+      },
+      {
+        instrument: 'koto',
+        level: -26,
+        pan: 0.1,
+        patterns: { a: '-/4 D3/2 A3/2', b: '-/6 G3/2' },
+        order: 'a b a b a',
+      },
+    ],
+  },
+} as const satisfies Record<string, Score>;
+
+export const SCORES = { ...FIRST_YEARS, ...WINTER, ...DREAMS } as const satisfies Record<
+  string,
+  Score
+>;
 
 export type ScoreId = keyof typeof SCORES;
 
