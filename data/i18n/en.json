@@ -1285,7 +1285,7 @@
       "1": "I sweep the steps. It falls again. I sweep. It is a good day."
     },
     "y3Mist": {
-      "1": "The mist is still there, since winter. Your shiki will not go on."
+      "1": "White, and nothing behind it. You walk forward, and find yourself with your back to the mist, as if it had turned you around."
     },
     "y2RenDown": {
       "1": "He looked at me. Don't tell anyone. Well, not right away."
@@ -1296,6 +1296,113 @@
     },
     "y2MioHayuteBound": {
       "1": "It waits, three steps away. It no longer sniffs the wind."
+    },
+    "y3Landed": {
+      "1": "The harbour bell rings, but the quay is nowhere to be seen. The mist has taken everything, even the sound of the waves.",
+      "2": "It is raining, a thin, warm summer rain. Someone is waiting at the end of the pier."
+    },
+    "y3RenQuay": {
+      "1": "… Oh. It's you.",
+      "2": "I wasn't waiting for the boat. I was waiting for the mail. There isn't any.",
+      "3": "My village is on the other side of the woods. My grandmother hasn't written since winter.",
+      "4": "She writes every month. Even to say nothing. Especially to say nothing."
+    },
+    "y3RenLeaves": {
+      "1": "He walks up the quay without looking back. Three steps, and the mist has taken him again."
+    },
+    "y3Back": {
+      "1": "The hydrangeas have turned blue in the rain. The school is there, whole, and everyone is talking a little too loudly.",
+      "2": "To the south, there are no more woods. There is white."
+    },
+    "y3SenseiLine": {
+      "1": "{{player}}! Look closely: here, grass. There, nothing. And between the two, nine bits of paper.",
+      "2": "It came one step closer every night. I planted this line in spring, and it stopped dead.",
+      "3": "Behind it, the school is safe. You can sleep soundly."
+    },
+    "y3Sensei": {
+      "1": "I am holding my line. A wet ofuda can be replaced. A school, less easily."
+    },
+    "y3MioBack": {
+      "1": "You're here! I'm in second year. I'm the one who shows the new ones around now.",
+      "2": "The great hall is that way. No. That way. I sent them to the kitchens earlier. They were happy.",
+      "3": "And Ren? He walked right past me. He had last year's face on."
+    },
+    "y3Mio": {
+      "1": "Half the time, I get it wrong. But half the time, I don't!"
+    },
+    "y3MioHayute": {
+      "1": "It waits three steps away, facing the mist."
+    },
+    "y3SoraBack": {
+      "1": "Do you hear it? No, of course not. You have to press your ear to it.",
+      "2": "Since the mist came, the door doesn't blow any more. It breathes.",
+      "3": "I tried to tell the council. They asked me whether I had finished my scroll."
+    },
+    "y3Sora": {
+      "1": "A slow breath. Like someone asleep, and sleeping badly."
+    },
+    "y3Ren": {
+      "1": "On the other side there is the coast, and a fire. When the sky is clear, you can see it from the dormitory roof.",
+      "2": "The sky hasn't been clear since winter."
+    },
+    "y3RenTries": {
+      "1": "I tried four times, on my own. I want to try with someone.",
+      "2": "Straight on, south, past the ofuda. We don't let go of each other."
+    },
+    "y3StepIn": {
+      "1": "You pass between two ofuda. One step. Three steps. At the tenth, you can no longer see your hands."
+    },
+    "y3StepOut": {
+      "1": "… Grass. The ofuda. This is where we went in.",
+      "2": "And I didn't turn. I counted my steps, and I didn't turn."
+    },
+    "y3ShikiTurns": {
+      "1": "Your shiki did not move forward. It turns its head to the left. To the right. Behind it."
+    },
+    "y3RenShiki": {
+      "1": "It didn't follow us. It isn't looking at the mist. It's searching for something.",
+      "2": "Show me the ground, here."
+    },
+    "y3TracksAll": {
+      "1": "The ink runs up to the mist, and prints rise from everywhere. Dozens of them. They go off in every direction, and none of them gets anywhere."
+    },
+    "y3RenCalled": {
+      "1": "It isn't afraid. It's as if it were being called from all sides at once.",
+      "2": "And if I can't follow a shiki in there, what do I follow?"
+    },
+    "y3RenWaits": {
+      "1": "The priest says he may have an idea. The priest! I've only ever seen him sweep."
+    },
+    "y3Line": {
+      "1": "Nine ofuda on nine stakes. The mist comes right up to them and stops, as if against a pane of glass."
+    },
+    "y3Nao": {
+      "1": "{{player}}! All my laundry has been damp since March. All of it. Even what I never washed.",
+      "2": "And don't ask me to go and look at the mist. I can see it perfectly well from here."
+    },
+    "y3Yuki": {
+      "1": "I searched all winter. In the scrolls, this mist does not exist. Never seen, never named.",
+      "2": "So I draw. At least it will be written down somewhere."
+    },
+    "y3Kiku": {
+      "1": "When you don't understand a thing, you listen to it first. You sort it afterwards.",
+      "2": "I am listening. So far, it has said nothing."
+    },
+    "y3Tomo": {
+      "1": "They sleep, this year. A little too much, even. And all with their noses to the south.",
+      "2": "Who are you taking, and who stays?"
+    },
+    "y3Ume": {
+      "1": "Cold noodles! It's the season. Well, in the rain, I make them lukewarm."
+    },
+    "y3Caretaker": {
+      "1": "Wet sandals, outside. Wet umbrellas, outside. Wet students… all right, come in."
+    },
+    "y3Priest": {
+      "1": "Twenty-one new ones this year. I counted them by their lanterns: you couldn't see their faces."
+    },
+    "y3Door": {
+      "1": "The sealed door. The ofuda rise a little, then fall back. Rise, then fall back."
     }
   },
   "ceremony": {

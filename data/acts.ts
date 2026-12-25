@@ -15,4 +15,6 @@ export type ActId =
   | 'wolfSits'
   | 'wolfLeaps'
   /** The rival asks his guardian (data/snow.ts). */
-  | 'guardian';
+  | 'guardian'
+  /** Ten steps into the mist, and out where one went in (docs/year-3.md, step 2). */
+  | 'mistTurns';

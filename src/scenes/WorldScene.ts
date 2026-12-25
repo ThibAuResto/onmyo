@@ -84,6 +84,7 @@ import {
 } from '../../data/story';
 import {
   heldBack,
+  mistIn,
   barriersIn,
   castIn,
   gardenNow,
@@ -131,6 +132,7 @@ import { cellOf, centreOf, facingTo, frameAt, SHEET_COLUMN, stand } from './shee
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
+import { MistSky } from './MistSky';
 import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
@@ -315,6 +317,8 @@ export class WorldScene extends Phaser.Scene {
   private hanabi: HanabiSky | null = null;
   /** The first snow, or the rain; null when none falls. */
   private weather: WeatherSky | null = null;
+  /** The mist of year 3; null where none lies. */
+  private mist: MistSky | null = null;
   /** Petals, leaves and fireflies; null indoors. */
   private air: AirSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
@@ -365,6 +369,7 @@ export class WorldScene extends Phaser.Scene {
     this.hand = null;
     this.hanabi = null;
     this.weather = null;
+    this.mist = null;
     this.air = null;
     this.companion = null;
   }
@@ -565,6 +570,7 @@ export class WorldScene extends Phaser.Scene {
       this.air = new AirSky(this, zone, wornIn(zone, seasonNow(progress)));
       this.light(this.air.drifting);
     }
+    this.layMist();
     if (zone === GARDEN.zone) {
       this.fillGarden();
       this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
@@ -622,6 +628,7 @@ export class WorldScene extends Phaser.Scene {
       // Only what an evening turns into: the one to come waits for the next map.
       if (this.evening !== null) this.evening = eveningAt(step) ?? this.evening;
       this.openWays();
+      this.layMist();
       this.showSpots();
       this.joinCompanion(this.mover.facing);
     }
@@ -644,6 +651,7 @@ export class WorldScene extends Phaser.Scene {
     this.runSpell(delta);
     // None once the moon is veiled.
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
+    this.mist?.update(delta);
     this.weather?.update(delta, this.fallsNow() === this.weather.kind);
     this.air?.update(delta, this.firefliesNow());
     // Through the flash and the fade before a fight, its own track stays asked for.
@@ -824,6 +832,7 @@ export class WorldScene extends Phaser.Scene {
       for (const object of this.lit) object.setLighting(dark);
     }
     this.lights.setAmbientColor(ambient);
+    if (this.mist !== null) this.mist.ambient = ambient;
     for (const { lantern, light } of this.lanterns) {
       light.intensity = lantern.intensity * lanterns * this.lanternLevel;
     }
@@ -885,6 +894,16 @@ export class WorldScene extends Phaser.Scene {
       for (const part of parts) part.destroy();
       this.standingArt.delete(id);
     }
+  }
+
+  /** The mist as the step has it: another one, or none any more. */
+  private layMist(): void {
+    const def = mistIn(this.entry.zone, progressOf(this));
+    if (def === (this.mist?.def ?? null)) return;
+    this.mist?.destroy();
+    const { width = 0, height = 0 } = this.ground ?? {};
+    const size = [width * TILE, height * TILE] as const;
+    this.mist = def === null ? null : new MistSky(this, def, this.player, size);
   }
 
   private fallsNow(): 'snow' | 'rain' | null {
@@ -1620,6 +1639,13 @@ export class WorldScene extends Phaser.Scene {
         this.mover.turn(player);
         if (companion !== undefined) this.companion?.follower.turn(companion);
       },
+      turnShiki: (facing) => this.follower.turn(facing),
+      mist: (whole, ms) =>
+        new Promise((resolve) => {
+          const { mist } = this;
+          if (mist === null) return resolve();
+          this.tweens.add({ targets: mist, whole, duration: ms, onComplete: () => resolve() });
+        }),
       dimLanterns: (level) => this.dimLanterns(level),
       takeCompanion: () => {
         const { companion } = this;

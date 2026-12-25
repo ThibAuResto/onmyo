@@ -292,7 +292,7 @@ describe('year 2, back to school (docs/year-2.md)', () => {
           .join(),
       ).not.toMatch(/morale/i);
       progress.nextYear();
-      expect(stepOf(progress)).toBe('y3Soon');
+      expect(stepOf(progress)).toBe('y3Quay');
       expect(seasonNow(progress)).toBe('summer');
     }
   });
