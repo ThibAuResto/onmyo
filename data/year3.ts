@@ -353,7 +353,8 @@ const CAST: readonly CastDef[] = [
     zone: 'outdoor',
     npc: 'mio',
     point: 'party-nao',
-    steps: ALL.filter((step) => !BY_THE_WOODS.includes(step)),
+    // During the first half of the exam she walks behind, from wherever they come in.
+    steps: ALL.filter((step) => !BY_THE_WOODS.includes(step) && step !== 'y3Lead'),
     sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
     facing: 'right',
     dialogue: 'y3Mio',
