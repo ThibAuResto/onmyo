@@ -495,6 +495,16 @@ Décidé le 2026-12-24. L'histoire : [`docs/year-2.md`](docs/year-2.md). Sept lo
 - Promotions vers `qlt` : après la fête de la lune, puis à la fin.
 - **Terminé quand** les deux années se jouent d'une traite, avec les trois confréries et les deux voies.
 
+#### Bilan du Jalon 2 (#348, 2026-12-25)
+- **Terminé** : un robot a joué les deux années au clavier, avec les trois confréries et les deux voies, sans erreur console (#306). L'année 2 est sur `qlt`, pas encore sur `main`.
+- **Histoire** : les 12 étapes de [`docs/year-2.md`](docs/year-2.md) sont en jeu. Depuis, la piste se suit dans l'ordre (#340).
+- **Poids** : `dist/` à **9,03 Mo** (#325), pour une limite de 10 en CI. À régler avant d'ajouter des cartes (#126).
+- **Fps** : environ 0,3 ms de calcul par image dans les zones de l'année 2. La mesure sur GPU intégré manque toujours (#119).
+- **Moteur** : à préparer avant d'écrire l'année 3 en code (#324).
+
+### Jalon 3 — Année 3
+Histoire **proposée, à valider** (#348) : [`docs/year-3.md`](docs/year-3.md). Le découpage en issues vient après la validation.
+
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)
