@@ -63,6 +63,14 @@ const BELL: Struck['modes'] = [
   [5.4, 0.2, 320],
   [8.93, 0.08, 160],
 ];
+/** A temple's great bell: low, its upper partials gone at once, the lowest that stays. */
+const GREAT_BELL: Struck['modes'] = [
+  [1, 1, 1700],
+  [1.68, 0.5, 1200],
+  [2.41, 0.45, 800],
+  [3.9, 0.2, 360],
+  [5.6, 0.1, 160],
+];
 /** A block of hard wood: short, a little hollow. */
 const WOOD: Struck['modes'] = [
   [1, 1, 70],
@@ -445,6 +453,27 @@ export const SFX = {
     ],
     room: 0.35,
     loudness: -12,
+  }),
+  /** The great bell of the new year (#397): the log, then bronze that beats slowly as it dies. */
+  bell: spell({
+    layers: [
+      { kind: 'struck', hz: 190, modes: WOOD, level: 0.5 },
+      { kind: 'struck', at: 4, hz: 132, modes: GREAT_BELL, level: 1 },
+      { kind: 'struck', at: 4, hz: 133.6, modes: GREAT_BELL, level: 0.7 },
+    ],
+    room: 0.3,
+    loudness: -13,
+  }),
+  /** The hundred and ninth: no log, no bronze struck, far too low, and it swells before it fades. */
+  bellBelow: spell({
+    layers: [
+      { kind: 'rub', ms: 1500, swell: 0.3, from: 120, to: 70, focus: 0.9, level: 0.7 },
+      { kind: 'struck', at: 90, hz: 61, modes: GREAT_BELL, level: 1 },
+      { kind: 'struck', at: 90, hz: 62.1, modes: GREAT_BELL, level: 0.9 },
+      { kind: 'struck', at: 110, hz: 44, modes: SKIN, level: 0.7 },
+    ],
+    room: 0.45,
+    loudness: -13,
   }),
   /** Binding is thrown and slips off: the paper flies, and tears. */
   bindFails: spell({

@@ -111,6 +111,9 @@ export const PROPS = {
   icicleRock: { foot: TWO },
   iceCliff: { foot: ['####', '####'] },
   bathBucket: { foot: ONE },
+  // The last night of the year, in the courtyard: the shrine's bell, and the log that strikes it.
+  newYearBell: { foot: ['###'] },
+  bellLog: { foot: TWO, open: true },
   // On its lake: the stone that nailed Yurazu, broken or closed again, and he, asleep under the ice.
   splitStone: { foot: ['###'] },
   nailStone: { foot: ['###'] },

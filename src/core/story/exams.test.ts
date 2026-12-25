@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../../../data/combat/creatures';
-import { DIALOGUES } from '../../../data/dialogues';
+import { DIALOGUES, type DialogueDef, type DialogueId } from '../../../data/dialogues';
 import {
   EXAM_IDS,
   EXAMS,
@@ -33,10 +33,13 @@ describe('the exams', () => {
 
   it('set loose a wild creature the school lets the player capture that year', () => {
     for (const id of EXAM_IDS) {
-      const { creature, year } = EXAMS[id];
-      const { origin } = SPECIES[creature];
-      expect(origin.kind, id).toBe('wild');
-      if (origin.kind === 'wild') expect(mayCapture(origin.rank, year), id).toBe(true);
+      const { creatures, year } = EXAMS[id];
+      expect(creatures.length, id).toBeGreaterThan(0);
+      for (const creature of creatures) {
+        const { origin } = SPECIES[creature];
+        expect(origin.kind, id).toBe('wild');
+        if (origin.kind === 'wild') expect(mayCapture(origin.rank, year), id).toBe(true);
+      }
     }
   });
 
@@ -46,11 +49,16 @@ describe('the exams', () => {
     for (const year of years) expect(year).toBeLessThan(LAST_YEAR);
   });
 
-  it('end the warning on answers, the accepted one among them, and talk after it with none', () => {
+  it('end the warning on to start or not, and which creature if several, and talk after it with none', () => {
     for (const id of EXAM_IDS) {
-      const exam = EXAMS[id];
-      const choices = DIALOGUES[exam.ready].choices ?? [];
-      expect(exam.accept, id).toBeLessThan(choices.length);
+      const exam: ExamDef = EXAMS[id];
+      const answers = (dialogue: DialogueId): readonly string[] => {
+        const def: DialogueDef = DIALOGUES[dialogue];
+        return def.choices ?? [];
+      };
+      expect(answers(exam.ready), id).toHaveLength(2);
+      const picks = exam.pick === undefined ? [] : answers(exam.pick);
+      expect(picks, id).toHaveLength(exam.creatures.length > 1 ? exam.creatures.length : 0);
       for (const after of [exam.declined, exam.failed, exam.knockedOut, exam.passed]) {
         expect('choices' in DIALOGUES[after], after).toBe(false);
       }

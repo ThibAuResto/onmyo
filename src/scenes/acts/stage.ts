@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { SheetKey } from '../../../data/characters';
 import type { DialogueId } from '../../../data/dialogues';
+import type { PropKey } from '../../../data/maps/props';
 import type { GestureResult } from '../../core/combat/GestureRun';
 import type { CaptureMethod, GestureDef } from '../../core/combat/model';
 import type { SpellLook } from '../../core/combat/spellEffect';
@@ -50,6 +51,8 @@ export interface ActStage {
   walk(actor: Actor, path: readonly TilePoint[], tilesPerSecond: number): Promise<void>;
   addActor(sheet: SheetKey, tile: TilePoint): Actor;
   standing(name: string): Standing | null;
+  /** The images of a prop of the map (data/maps/props.ts), wherever it stands. */
+  art(key: PropKey): readonly Phaser.GameObjects.Image[];
   /** The wild creatures of the zone, from now on the act's to move. */
   takeWilds(): readonly Actor[];
   /** The player, their shiki, and everyone who walks behind them. */

@@ -2,6 +2,7 @@
 import type { PropKey, SkyKey } from '../../../../data/maps/props';
 import { SNOWED, type SeasonalKey } from '../../../../data/seasons';
 import type { Bitmap } from '../pixels';
+import { bellLog, newYearBell } from './bell';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
 import { shinroShut } from '../shinro';
@@ -117,6 +118,8 @@ const BARE = {
   yurazuDeep: () => plain(yurazuDeep()),
   guardRing: () => plain(pass.guardRing()),
   bathBucket: () => plain(pass.bathBucket()),
+  newYearBell: () => plain(newYearBell()),
+  bellLog: () => plain(bellLog()),
   rice0: () => plain(fields.rice(0)),
   rice1: () => plain(fields.rice(1)),
   fieldMoon0: () => plain(fields.fieldMoon(0)),

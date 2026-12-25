@@ -69,6 +69,7 @@ export const YEAR_4_BEATS = [
   'y4RenAgain',
   /** The exam: Mio and two children kept under the snow of the roofs, then a creature. */
   'y4ExamBegun',
+  'y4RoofHeld',
   'y4Guarded',
   'y4ExamPassed',
   /** A hundred and eight strokes, and one more. */
@@ -106,8 +107,6 @@ export const YEAR_4 = [
   { id: 'y4Yurazu', done: (s) => s.climaxOver },
   { id: 'y4Eye', done: (s) => s.has('y4EyeSeen') },
   { id: 'y4Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y4Exam', done: (s) => s.has('y4ExamBegun') },
   { id: 'y4Guard', done: (s) => s.has('y4Guarded') },
@@ -137,6 +136,10 @@ const SETTLING: readonly StepId[] = ['y4Hall', 'y4Crowded', 'y4Visitors'];
 const ON_THE_ICE: readonly StepId[] = ['y4Promise', 'y4Yurazu'];
 /** Once Yurazu sleeps, or is nailed down again. */
 const LAKE_OVER = from('y4Eye');
+/** The first half of the exam is Kiku's. */
+const KIKU_FIRST: readonly StepId[] = ['y4Species', 'y4Exam', 'y4Guard'];
+/** The last night of the year, everyone round the bell. */
+const LAST_NIGHT: readonly StepId[] = ['y4Bells'];
 /** The day after, and all that follows it. */
 const TOLD_ABOUT = from('y4Return');
 
@@ -231,7 +234,7 @@ const AFTER_LAKE: readonly LineDef[] = [
     dialogue: { soothed: 'y4RenLakeSoothed', repelled: 'y4RenLakeRepelled' },
   },
   { zone: 'hall', npc: 'toki', steps: ['y4Return'], dialogue: 'y4TokiCold' },
-  { zone: 'hall', npc: 'toki', steps: from('y4Soon'), dialogue: 'y4TokiLog' },
+  { zone: 'hall', npc: 'toki', steps: from('y4Species'), dialogue: 'y4TokiLog' },
   {
     zone: 'hall',
     npc: 'elder',
@@ -247,8 +250,26 @@ const AFTER_LAKE: readonly LineDef[] = [
   { zone: 'hall', npc: 'sora', steps: TOLD_ABOUT, dialogue: 'y4SoraListens' },
   { zone: 'classroom', npc: 'yuki', steps: TOLD_ABOUT, dialogue: 'y4YukiAfraid' },
   // She left the council the day after, and it is not she who says so.
-  { zone: 'hall', npc: 'ume', steps: from('y4Soon'), dialogue: 'y4UmeKiku' },
-  { zone: 'classroom', npc: 'kiku', steps: from('y4Soon'), dialogue: 'y4KikuLeft' },
+  { zone: 'hall', npc: 'ume', steps: from('y4Species'), dialogue: 'y4UmeKiku' },
+  { zone: 'classroom', npc: 'kiku', steps: from('y4Species'), dialogue: 'y4KikuLeft' },
+];
+
+/** Kiku's half of the exam, asked in the courtyard. */
+const EXAM_LINES: readonly LineDef[] = [
+  { zone: 'outdoor', npc: 'kiku', steps: ['y4Species'], dialogue: 'y4KikuTalks' },
+  {
+    zone: 'outdoor',
+    npc: 'kiku',
+    steps: ['y4Exam'],
+    dialogue: 'y4KikuExam',
+    chat: [
+      {
+        ask: 'y4KikuExamAsk',
+        replies: [{ say: 'y4KikuExamGo', beat: 'y4ExamBegun' }, { say: 'y4KikuExamLater' }],
+      },
+    ],
+  },
+  { zone: 'outdoor', npc: 'kiku', steps: ['y4Guard'], dialogue: 'y4KikuExamGo' },
 ];
 
 /** The duel fought: what a child asked. */
@@ -319,6 +340,35 @@ const SCENES: readonly SceneDef[] = [
     revealed: 'founder',
     act: 'screenMoon',
     then: 'y4YukiOnSomeone',
+  },
+  // Under the roofs: the dormitory's, then the great hall's, down to its door.
+  {
+    zone: 'outdoor',
+    steps: ['y4Guard'],
+    beat: 'y4RoofHeld',
+    dialogue: 'y4RoofCreaks',
+    area: 'under-roofs',
+    act: 'roofFirst',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y4Guard'],
+    beat: 'y4Guarded',
+    dialogue: 'y4RoofGroans',
+    area: 'hall-door-snow',
+    act: 'roofLast',
+    then: 'y4KikuGuarded',
+    skip: 'y4Roofs',
+  },
+  { zone: 'outdoor', steps: LAST_NIGHT, beat: 'y4BellsIn', dialogue: 'y4BellsIn' },
+  {
+    zone: 'outdoor',
+    steps: LAST_NIGHT,
+    beat: 'y4Counted',
+    before: 'hundredEight',
+    dialogue: 'y4CountedWithUs',
+    area: 'bell-front',
+    endsYear: 'year4',
   },
   // An older save stopped at the school, once the port was behind: the year begins there.
   {
@@ -486,6 +536,16 @@ const DUELS: readonly StoryDuel[] = [
 ];
 
 export const YEAR_4_SKIPS = {
+  y4Roofs: {
+    lines: ['story.skip.roofs'],
+    hour: 14,
+    to: { zone: 'outdoor', spawn: 'hall-door' },
+  },
+  y4Exam: {
+    lines: ['story.skip.yearEnds'],
+    hour: 23.4,
+    to: { zone: 'outdoor', spawn: 'player' },
+  },
   y4SecondDream: {
     lines: ['story.skip.night', 'story.skip.lowEyes'],
     hour: 23,
@@ -550,6 +610,7 @@ export const year4: YearDef = {
     y4Duel: { hour: 17, music: 'theme' },
     y4Promise: { hour: 21, music: 'night' },
     y4Yurazu: { hour: 22, music: 'night' },
+    y4Bells: { hour: 23.4, music: 'night' },
   },
   garden: {},
   revealHints: ['y4Eye'],
@@ -595,6 +656,15 @@ export const year4: YearDef = {
         ['crates', 15, 9],
       ],
     },
+    {
+      zone: 'outdoor',
+      steps: LAST_NIGHT,
+      props: [
+        ['newYearBell', 19, 12],
+        ['bellLog', 21, 12],
+        ['campfire', 26, 13],
+      ],
+    },
     // Toki's fire, kept or put out.
     { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed', of: 'year3' },
     {
@@ -620,6 +690,22 @@ export const year4: YearDef = {
     { npc: 'fisher', sheet: 'fisher', steps: ['y4Road'], dialogue: 'y4FisherWaits', behind: true },
     { npc: 'mio', sheet: 'mio', steps: ['y4Road'], dialogue: 'y4MioColumn', behind: true },
     { npc: 'rival', sheet: 'ren', steps: ['y4Road'], dialogue: 'y4RenColumn', behind: true },
+    // The exam: whom to bring in out of the snow.
+    { npc: 'mio', sheet: 'mio', steps: ['y4Guard'], dialogue: 'y4MioRoofs' },
+    {
+      npc: 'kidBlue',
+      sheet: 'kidBlue',
+      steps: ['y4Guard'],
+      dialogue: 'y4KidBlueRoofs',
+      behind: true,
+    },
+    {
+      npc: 'kidRose',
+      sheet: 'kidRose',
+      steps: ['y4Guard'],
+      dialogue: 'y4KidRoseRoofs',
+      behind: true,
+    },
   ],
   // Low tide was one night's: the strand is under the sea.
   heldWays: [
@@ -640,6 +726,39 @@ export const year4: YearDef = {
     { zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' },
   ],
   cast: [
+    {
+      zone: 'outdoor',
+      npc: 'kiku',
+      point: 'roofs-kiku',
+      steps: KIKU_FIRST,
+      sheet: 'kiku',
+      facing: 'down',
+      dialogue: 'y4KikuTalks',
+    },
+    ...(
+      [
+        ['mio', 'mio', 'right', 'y4MioBell'],
+        ['nao', 'nao', 'left', 'y4NaoBell'],
+        ['toki', 'toki', 'left', 'y4TokiBell'],
+        ['rival', 'ren', 'left', 'y4RenBell'],
+        ['kiku', 'kiku', 'right', 'y4KikuBell'],
+        ['yuki', 'yuki', 'right', 'y4YukiBell'],
+        ['sensei', 'sensei', 'right', 'y4HoshiBell'],
+        ['ume', 'ume', 'left', 'y4UmeBell'],
+        ['sora', 'sora', 'right', 'y4SoraBell'],
+        ['elder', 'elder', 'up', 'y4ElderBell'],
+        ['kidBlue', 'kidBlue', 'left', 'y4KidBlueBell'],
+        ['kidRose', 'kidRose', 'up', 'y4KidRoseBell'],
+      ] as const
+    ).map(([npc, sheet, facing, dialogue]) => ({
+      zone: 'outdoor' as const,
+      npc,
+      point: `bell-${npc}`,
+      steps: LAST_NIGHT,
+      sheet: npc === 'mio' ? ({ beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' } as const) : sheet,
+      facing,
+      dialogue,
+    })),
     ...(
       [
         ['toki', 'hall-toki', 'down', 'y4TokiHearth'],
@@ -650,7 +769,7 @@ export const year4: YearDef = {
       zone: 'hall' as const,
       npc,
       point,
-      steps: SHELTERED,
+      steps: SHELTERED.filter((id) => !LAST_NIGHT.includes(id)),
       sheet: npc,
       facing,
       dialogue,
@@ -674,7 +793,7 @@ export const year4: YearDef = {
         zone: 'outdoor' as const,
         npc,
         point: out,
-        steps: from('y4Duel'),
+        steps: from('y4Duel').filter((id) => id !== 'y4Guard' && !LAST_NIGHT.includes(id)),
         sheet: npc,
         facing: 'right' as const,
         dialogue: show,
@@ -776,7 +895,13 @@ export const year4: YearDef = {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
-      steps: ALL.filter((id) => id !== 'y4Gathering' && !FETCHING.includes(id)),
+      steps: ALL.filter(
+        (id) =>
+          id !== 'y4Gathering' &&
+          id !== 'y4Guard' &&
+          !FETCHING.includes(id) &&
+          !LAST_NIGHT.includes(id),
+      ),
       sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
       facing: 'right',
       dialogue: 'y4Mio',
@@ -800,7 +925,7 @@ export const year4: YearDef = {
       steps: EMPTIED,
     })),
   ],
-  lines: [...LINES, ...LEAVING, ...SETTLED, ...AFTER_LAKE, ...AFTER_SHOW],
+  lines: [...LINES, ...LEAVING, ...SETTLED, ...AFTER_LAKE, ...EXAM_LINES, ...AFTER_SHOW],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,

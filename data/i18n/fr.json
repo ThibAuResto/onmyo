@@ -2535,6 +2535,191 @@
     "y4UmeKiku": {
       "1": "Tu ne le tiens pas de moi : Kiku a quitté le conseil, ce matin. Une lettre, trois lignes.",
       "2": "Elle est venue manger après. Elle a repris du riz deux fois."
+    },
+    "y4KikuExam": {
+      "1": "Il a neigé trois jours. Les toits en portent trop, et ça glisse sans prévenir.",
+      "2": "Mio et les deux petits rentrent au chaud. Tu les mènes à la porte de la grande salle, sous Kabai."
+    },
+    "y4KikuExamAsk": {
+      "1": "Si tu rates ton geste, vous reculez et vous recommencez. Personne ne se fait mal, j'ai fait tasser la neige. On y va ?"
+    },
+    "y4KikuExamGo": {
+      "1": "Regarde les toits, pas tes pieds."
+    },
+    "y4KikuExamLater": {
+      "1": "Les toits attendront. Moi aussi."
+    },
+    "y4KikuTalks": {
+      "1": "Capture d'abord ce qui manque. Le col est ouvert, et la neige ne va nulle part."
+    },
+    "y4MioRoofs": {
+      "1": "Je compte les gens. On est quatre. Pour une fois, c'est facile."
+    },
+    "y4KidBlueRoofs": {
+      "1": "Si ça tombe, je peux en garder un peu ?"
+    },
+    "y4KidRoseRoofs": {
+      "1": "Le toit a bougé. Le toit a bougé !"
+    },
+    "y4RoofCreaks": {
+      "1": "Au-dessus de vous, une tuile craque. Puis toute la neige du dortoir se met à glisser."
+    },
+    "y4RoofGroans": {
+      "1": "La porte est à trois pas. Le grand toit gronde, d'un bout à l'autre."
+    },
+    "y4KikuGuarded": {
+      "1": "Pas un flocon dans le cou. Même Mio.",
+      "2": "Tu as fait un pas devant, avant de réfléchir. C'est ça, le sort. Le reste, c'est du dessin.",
+      "3": "Va voir Hoshi. Il a trois pots, et l'air content de lui."
+    },
+    "y4ExamReady": {
+      "1": "Trois pots, trois créatures de rang 4. Apprivoise-la ou lie-la, comme tu voudras. On y va ?"
+    },
+    "y4ExamDeclined": {
+      "1": "Rien ne presse. Elles dorment, là-dedans. Il fait plus chaud que dehors."
+    },
+    "y4ExamFailed": {
+      "1": "Elle est rentrée dans son pot toute seule. Souffle un peu. On recommence quand tu veux."
+    },
+    "y4ExamKnockedOut": {
+      "1": "Un peu fort. Elle boude, au fond du pot. Laisse-lui le temps, et on recommence."
+    },
+    "y4ExamPassed": {
+      "1": "Quatre ans, et ta main ne tremble plus. J'aimerais que tout le monde apprenne comme toi.",
+      "2": "Allez, file. Ce soir on sonne la cloche, et on ne la sonne pas sans toi."
+    },
+    "y4BellsIn": {
+      "1": "La dernière nuit de l'année. On a descendu la cloche du sanctuaire dans la cour, sur un traîneau.",
+      "2": "Cent huit coups, un par un, chacun son tour. Un pour chaque chose qu'on veut laisser derrière soi."
+    },
+    "y4MioBell": {
+      "1": "J'ai déjà sonné neuf fois. Ume dit que je triche. Je ne triche pas, je me dévoue."
+    },
+    "y4NaoBell": {
+      "1": "Chez moi aussi, on fait ça. La cloche est plus petite. Le froid, pareil."
+    },
+    "y4TokiBell": {
+      "1": "C'est moi qui compte. Ne me parle pas, je vais perdre le fil."
+    },
+    "y4RenBell": {
+      "1": "On t'a gardé le dernier. Ne le rate pas, il y a quarante personnes qui veulent aller dormir."
+    },
+    "y4KikuBell": {
+      "1": "Je n'ai plus de conseil, plus de réunion, et j'ai les pieds gelés. Bonne soirée."
+    },
+    "y4YukiBell": {
+      "1": "Je n'ai pas ouvert le registre de la semaine. Je regarde les gens. C'est plus long à lire."
+    },
+    "y4HoshiBell": {
+      "1": "Tout le monde dehors, au chaud, ensemble. Si on pouvait garder une nuit comme celle-là…"
+    },
+    "y4UmeBell": {
+      "1": "Il y a du riz pilé pour tout le monde. Mâche bien. Chaque année il y en a un qui ne mâche pas."
+    },
+    "y4SoraBell": {
+      "1": "Le son descend. Tu l'entends ? Il met longtemps à arriver."
+    },
+    "y4ElderBell": {
+      "1": "La nôtre est restée à Asanagi, sous la neige. Celle-ci fera l'affaire. Elle est un peu fière."
+    },
+    "y4KidBlueBell": {
+      "1": "Je ne dors pas ! C'est ma première nuit où je ne dors pas."
+    },
+    "y4KidRoseBell": {
+      "1": "Cent huit, c'est plus que tous les chiffres que je connais."
+    },
+    "y4BellReady": {
+      "1": "Cent trois ! Plus que cinq. Mio, à toi."
+    },
+    "y4BellMio": {
+      "1": "Celui-là, c'est pour tout ce que j'ai cassé. Pardon, tout le monde !"
+    },
+    "y4BellNao": {
+      "1": "Pour les trois nuits où j'ai pleuré dans la buanderie. C'est fini, ça."
+    },
+    "y4BellToki": {
+      "1": "Pour la marmite de ma mère. Elle est restée là-bas. On ira la chercher."
+    },
+    "y4BellRen": {
+      "1": "… Je ne dis pas pour quoi.",
+      "2": "Cent sept. À toi."
+    },
+    "y4BellLast": {
+      "1": "Cent huit."
+    },
+    "y4NewYear": {
+      "1": "Bonne année ! Bonne année, bonne année, bonne année !"
+    },
+    "y4NewYearRen": {
+      "1": "Bonne année. … Arrête de sourire comme ça."
+    },
+    "y4NewYearFire": {
+      "1": "Le feu crépite. On se souhaite la bonne année, on se trompe de manche, on recommence.",
+      "2": "Puis plus personne ne parle, comme il arrive parfois, tous en même temps."
+    },
+    "y4BellStill": {
+      "1": "… Cent neuf."
+    },
+    "y4BellBelow": {
+      "1": "La cloche n'a pas bougé.",
+      "2": "Ça venait d'en dessous."
+    },
+    "y4ShikiAwake": {
+      "1": "Ton shiki ne dort pas. C'est la première fois de tout l'hiver."
+    },
+    "y4CountedWithUs": {
+      "1": "Derrière, quelqu'un a compté avec vous."
+    },
+    "y5Sensei": {
+      "1": "Te revoilà. L'île a bien besoin de mains comme les tiennes, cette année."
+    },
+    "y5Ren": {
+      "1": "Tu as vu ? La neige est partie. Il n'y a plus d'excuse pour ne pas s'entraîner."
+    },
+    "y5Mio": {
+      "1": "Quatrième année ! J'ai compté ma valise deux fois. Il n'y en a qu'une, c'est bon signe."
+    },
+    "y5Tomo": {
+      "1": "La moitié des créatures de l'hiver sont reparties. L'autre moitié a pris ses habitudes."
+    },
+    "y5Nao": {
+      "1": "Je connais tous les nouveaux par leur nom. Ils pleurent dans la buanderie, eux aussi."
+    },
+    "y5Caretaker": {
+      "1": "On a rendu les couvertures. J'en ai retrouvé trois de plus qu'au départ."
+    },
+    "y5Ume": {
+      "1": "Quarante bols de moins, d'un coup. Je cuisine encore pour tout le monde, c'est plus fort que moi."
+    },
+    "y5Sora": {
+      "1": "On a remis les tables. Elle, elle n'a pas bougé."
+    },
+    "y5Kiku": {
+      "1": "Assieds-toi. Je n'ai plus de réunion, j'ai tout mon temps."
+    },
+    "y5Yuki": {
+      "1": "J'ai rouvert le registre. Une page, pas plus. Et le jour, seulement."
+    },
+    "y5Priest": {
+      "1": "La cloche est remontée. Elle sonne juste, je l'ai vérifiée deux fois."
+    },
+    "y5TokiHigher": {
+      "1": "Cent douze marches. J'ai compté. Mais d'en haut, on voit la mer arriver."
+    },
+    "y5TokiSame": {
+      "1": "La marmite est à sa place. Le reste, on le rebâtit autour."
+    },
+    "y5Elder": {
+      "1": "Ma clé ouvre toujours. C'est la maison qui est neuve."
+    },
+    "y5Fisher": {
+      "1": "La mer n'a pas gardé rancune. Ça mord depuis l'aube."
+    },
+    "y4ShikiLooks": {
+      "1": "Il regarde la grande salle et, tout au fond, la porte qu'on n'ouvre pas."
+    },
+    "y4ExamPick": {
+      "1": "Alors choisis. C'est la première année que je te le demande."
     }
   },
   "ceremony": {
@@ -2828,7 +3013,10 @@
         "tsuzumo": "capturer un Tsuzumo.",
         "isabi": "capturer un Isabi.",
         "tsuyuma": "capturer un Tsuyuma.",
-        "hamatsu": "capturer un Hamatsu."
+        "hamatsu": "capturer un Hamatsu.",
+        "taruhi": "capturer un Taruhi.",
+        "obiko": "capturer un Obiko.",
+        "yudaki": "capturer un Yudaki."
       },
       "climax": {
         "year1": "régler ce qui rôde encore au sanctuaire, la nuit.",
@@ -2850,6 +3038,10 @@
       "year3": {
         "end": "Fin de l'année 3",
         "passing": "Les nuits rallongent..."
+      },
+      "year4": {
+        "end": "Fin de l'année 4",
+        "passing": "La neige fond..."
       }
     },
     "recap": {
@@ -2900,7 +3092,8 @@
     "lightOut": "Éteindre",
     "lightHint": "Akari : allumer la lumière",
     "darkHint": "Éteindre Akari, pour voir",
-    "shield": "Kabai : tenir devant eux"
+    "shield": "Kabai : tenir devant eux",
+    "ring": "Sonner la cloche"
   },
   "story": {
     "place": {
@@ -2963,7 +3156,9 @@
       "snowballs": "On refait le duel en boules de neige, jusqu'à la soupe. Personne ne sait qui a gagné.",
       "lakeNight": "La nuit tombe sur le lac. Ren n'a rien dit depuis une heure.",
       "iceOpens": "La glace s'ouvre.",
-      "downAgain": "Vous redescendez avant le jour, sans vous lâcher la manche."
+      "downAgain": "Vous redescendez avant le jour, sans vous lâcher la manche.",
+      "roofs": "On secoue les manteaux dans l'entrée. Le plus petit a de la neige plein les poches.",
+      "yearEnds": "Les derniers jours passent à balayer, à cuire du riz et à dégager les toits."
     }
   },
   "objective": {
@@ -3043,7 +3238,6 @@
     "y3Trial": "Passe l'épreuve de Sensei Hoshi.",
     "y3Lanterns": "Pose ta lanterne sur l'eau, au bout de la jetée.",
     "y3LeadWait": "Attends Mio : elle ne voit que ta lumière.",
-    "y4Soon": "L'année 4 arrive bientôt.",
     "y4Quay": "Descends du bateau.",
     "y4Reunion": "Retrouve Sensei Hoshi, Mio et Sora à l'école ({{found}}/{{total}}).",
     "y4Tired": "La nuit tombe tôt. Va dormir.",
@@ -3068,7 +3262,8 @@
     "y4Exam": "Passe l'examen : va voir Kiku, dans la cour.",
     "y4Guard": "Garde Mio et les enfants à l'abri jusqu'à la porte.",
     "y4Trial": "Passe l'épreuve de Sensei Hoshi.",
-    "y4Bells": "Rejoins les autres à la cloche."
+    "y4Bells": "Rejoins les autres à la cloche.",
+    "y5Soon": "L'année 5 arrive bientôt."
   },
   "team": {
     "title": "Le jardin clos",
@@ -3221,6 +3416,19 @@
     "y4HoshiTrust": {
       "1": "Bien sûr.",
       "2": "Laissez-les, elles ont eu peur."
+    },
+    "y4KikuExamAsk": {
+      "1": "On y va.",
+      "2": "Pas encore."
+    },
+    "y4ExamReady": {
+      "1": "On y va.",
+      "2": "Pas maintenant."
+    },
+    "y4ExamPick": {
+      "1": "Taruhi.",
+      "2": "Obiko.",
+      "3": "Yudaki."
     }
   }
 }

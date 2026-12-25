@@ -17,6 +17,7 @@ import { year1, YEAR_1, YEAR_1_BEATS, YEAR_1_SKIPS } from './year1';
 import { year2, YEAR_2, YEAR_2_BEATS, YEAR_2_SKIPS } from './year2';
 import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
+import { year5, type YEAR_5 } from './year5';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -28,7 +29,7 @@ import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
 
 /** What the names of the years are taken from: a year left out of these cannot use its own. */
 const BEATS = [...YEAR_1_BEATS, ...YEAR_2_BEATS, ...YEAR_3_BEATS, ...YEAR_4_BEATS] as const;
-type Step = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4)[number];
+type Step = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5)[number];
 export const SKIPS = {
   ...YEAR_1_SKIPS,
   ...YEAR_2_SKIPS,
@@ -343,6 +344,7 @@ export const STORY: Readonly<Partial<Record<number, YearDef>>> = {
   2: year2,
   3: year3,
   4: year4,
+  5: year5,
 };
 const EVERY_YEAR = Object.values(STORY).filter((year) => year !== undefined);
 
