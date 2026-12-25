@@ -2058,6 +2058,44 @@
     },
     "y3ToQuay": {
       "1": "La brume monte d'un coup et couvre la cour. En bas, la cloche du port sonne : un bateau arrive. Tu descends."
+    },
+    "y4ToQuay": {
+      "1": "La neige s'est mise à tomber d'un coup. En bas, la cloche du port sonne : le dernier bateau de l'hiver. Tu descends."
+    },
+    "y4Landed": {
+      "1": "C'est le dernier bateau. Après, la glace ferme la passe, et l'île reste seule jusqu'au printemps.",
+      "2": "Il neige sur la mer. Au bout du ponton, quelqu'un porte des caisses."
+    },
+    "y4RenQuay": {
+      "1": "Te voilà. Prends pas cette tête, je ne t'attendais pas. J'attendais le riz.",
+      "2": "Douze caisses, et des couvertures. Le directeur en a demandé le double de l'an dernier.",
+      "3": "Il n'a pas dit pour qui."
+    },
+    "y4Rings": {
+      "1": "Ça fait ça depuis l'automne.",
+      "2": "On s'habitue. C'est ça qui m'inquiète."
+    },
+    "y4RenLeaves": {
+      "1": "Il cale une caisse sur son épaule, et remonte le quai. Dans l'eau, le dernier rond met longtemps à s'éteindre."
+    },
+    "y4Back": {
+      "1": "L'école est blanche jusqu'aux tuiles. Quelqu'un a balayé un chemin, un seul, d'une porte à l'autre.",
+      "2": "Ton shiki lève les pattes une par une. Puis il s'arrête, et il écoute le sol."
+    },
+    "y4SenseiBack": {
+      "1": "{{player}} ! Marche au milieu du chemin. Sur les bords, la neige tombe des toits quand ça tremble.",
+      "2": "Le printemps dernier, je plantais des piquets contre la brume. Contre ça, je ne sais pas où les planter.",
+      "3": "Enfin. La soupe est chaude, et tout le monde est là. Je compte deux fois, le soir."
+    },
+    "y4MioBack": {
+      "1": "Troisième année ! Et je n'ai rien oublié dans le bateau, puisque je suis arrivée par celui d'avant.",
+      "2": "J'apprends aux petits à se mettre sous les tables quand ça bouge. Je crie « tables ! », et ils y vont tous.",
+      "3": "Une fois sur deux, c'est juste Ume qui pose une marmite."
+    },
+    "y4SoraBack": {
+      "1": "Pose ta main sur le bois. Là. Attends.",
+      "2": "Quand la terre tremble, la porte ne bouge pas. Tout bouge autour, et pas elle.",
+      "3": "Comme si quelqu'un la tenait. De l'autre côté."
     }
   },
   "ceremony": {

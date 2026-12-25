@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
-import { YEAR_4 } from '../../data/year4';
+import { YEAR_4, YEAR_4_BEATS } from '../../data/year4';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { endingNow, objectiveOf, stepOf } from './storyNow';
+import { endingNow, objectiveOf, sceneIn, stepOf, tellingOf } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -54,9 +54,36 @@ describe('year 4 (#387)', () => {
     expect(reload(progress)).toEqual(progress);
   });
 
-  it('stops where its story does, and says so', () => {
-    const progress = finished('soothed');
+  const started = (ending: StoryEnding = 'soothed'): Progress => {
+    const progress = finished(ending);
     progress.nextYear();
+    return progress;
+  };
+
+  it('opens on the last boat, then brings the school together (#388)', () => {
+    const progress = started();
+    expect(stepOf(progress)).toBe('y4Quay');
+    // A save may have left the port, that has no way in.
+    expect(sceneIn('outdoor', progress)?.skip).toBe('y4ToQuay');
+    expect(sceneIn('port', progress)?.beat).toBe('y4Landed');
+    progress.live('y4Landed');
+    expect(sceneIn('port', progress, 'step')?.act).toBe('firstTremor');
+    progress.live('y4MetRen');
+    expect(stepOf(progress)).toBe('y4Reunion');
+    for (const [zone, npc, beat] of [
+      ['outdoor', 'sensei', 'y4SeenSensei'],
+      ['outdoor', 'mio', 'y4SeenMio'],
+      ['hall', 'sora', 'y4SeenSora'],
+    ] as const) {
+      expect(tellingOf(zone, npc, progress)?.beat).toBe(beat);
+      progress.live(beat);
+    }
+    expect(stepOf(progress)).not.toBe('y4Reunion');
+  });
+
+  it('stops where its story does, and says so', () => {
+    const progress = started();
+    for (const beat of YEAR_4_BEATS) progress.live(beat);
     expect(YEAR_4.some((step) => step.id === stepOf(progress))).toBe(true);
     expect(objectiveOf(progress)).not.toBeNull();
   });

@@ -3,11 +3,21 @@
  * provisional.
  */
 import type { StepDef } from '../src/core/story/steps';
-import type { LineDef, Sought, SpotDef, StepId, StoryState, TimeSkip, YearDef } from './story';
+import type {
+  LineDef,
+  SceneDef,
+  Sought,
+  SpotDef,
+  StepId,
+  StoryState,
+  TimeSkip,
+  YearDef,
+} from './story';
 
 /** Moments no other part of the save tells. A save keeps these names: never rename one. */
 export const YEAR_4_BEATS = [
   /** Off the last boat before the ice: Ren carries crates, and the ground shakes a first time. */
+  'y4ToQuay',
   'y4Landed',
   'y4MetRen',
   /** The school under the snow. */
@@ -62,10 +72,10 @@ const REFUGEES = ['y4SeenNao', 'y4SeenUme', 'y4SeenToki'] as const;
 const AGAIN = ['y4KikuAgain', 'y4HoshiAgain', 'y4RenAgain'] as const;
 
 export const YEAR_4 = [
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y4Soon', done: () => false },
   { id: 'y4Quay', done: (s) => s.has('y4MetRen') },
   { id: 'y4Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y4Soon', done: () => false },
   { id: 'y4Tired', done: (s) => s.has('y4FirstSleep') },
   { id: 'y4Hill', done: (s) => s.has('y4DreamHill') },
   { id: 'y4Fields', done: (s) => s.has('y4FieldSplit') },
@@ -120,12 +130,56 @@ const USUAL: readonly LineDef[] = (
   ] as const
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
+const LINES: readonly LineDef[] = (
+  [
+    ['outdoor', 'sensei', 'y4SeenSensei', 'y4SenseiBack'],
+    ['outdoor', 'mio', 'y4SeenMio', 'y4MioBack'],
+    ['hall', 'sora', 'y4SeenSora', 'y4SoraBack'],
+  ] as const
+).map(([zone, npc, beat, dialogue]) => ({
+  zone,
+  npc,
+  steps: ['y4Reunion'],
+  until: beat,
+  beat,
+  dialogue,
+}));
+
+const SCENES: readonly SceneDef[] = [
+  // An older save stopped at the school, once the port was behind: the year begins there.
+  {
+    zone: 'outdoor',
+    steps: ['y4Quay'],
+    beat: 'y4ToQuay',
+    dialogue: 'y4ToQuay',
+    skip: 'y4ToQuay',
+  },
+  { zone: 'port', steps: ['y4Quay'], beat: 'y4Landed', dialogue: 'y4Landed' },
+  {
+    zone: 'port',
+    steps: ['y4Quay'],
+    beat: 'y4MetRen',
+    dialogue: 'y4RenQuay',
+    area: 'quay',
+    act: 'firstTremor',
+    leaves: { npc: 'rival', by: ['way-out'], speed: 2.6 },
+    then: 'y4RenLeaves',
+  },
+  { zone: 'outdoor', steps: ['y4Reunion'], beat: 'y4Back', dialogue: 'y4Back' },
+];
+
 const SPOTS: readonly SpotDef[] = [
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y3Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
 
-export const YEAR_4_SKIPS = {} as const satisfies Record<string, TimeSkip>;
+export const YEAR_4_SKIPS = {
+  y4ToQuay: {
+    lines: ['story.skip.atThePort'],
+    hour: 15,
+    to: { zone: 'port', spawn: 'pier' },
+  },
+} as const satisfies Record<string, TimeSkip>;
 
 export const year4: YearDef = {
   season: 'winter',
@@ -135,12 +189,22 @@ export const year4: YearDef = {
   rains: [],
   snows: ALL,
   mists: [],
-  evenings: {},
+  // The last boat is in at three, whatever the hour a game is taken up at.
+  evenings: { y4Quay: { hour: 15, music: 'theme' } },
   garden: {},
   revealHints: [],
   lightHints: [],
   fieldsOpen: [],
   decor: [
+    // What the last boat brings: Ren carries it up.
+    {
+      zone: 'port',
+      steps: ['y4Quay'],
+      props: [
+        ['crates', 16, 10],
+        ['crates', 12, 10],
+      ],
+    },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
     // Toki's fire, kept or put out.
     { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed' },
@@ -150,6 +214,15 @@ export const year4: YearDef = {
   // Low tide was one night's: the strand is under the sea.
   heldWays: [{ zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' }],
   cast: [
+    {
+      zone: 'port',
+      npc: 'rival',
+      point: 'quay-rival',
+      steps: ['y4Quay'],
+      sheet: 'ren',
+      facing: 'down',
+      dialogue: 'y4RenQuay',
+    },
     {
       zone: 'outdoor',
       npc: 'mio',
@@ -171,9 +244,9 @@ export const year4: YearDef = {
     },
   ],
   absent: [],
-  lines: [],
+  lines: LINES,
   usual: USUAL,
-  scenes: [],
+  scenes: SCENES,
   spots: SPOTS,
   duels: [],
 };

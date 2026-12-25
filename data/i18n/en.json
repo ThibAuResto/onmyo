@@ -2058,6 +2058,44 @@
     },
     "y3ToQuay": {
       "1": "The mist comes up all at once and covers the courtyard. Down below, the port bell rings: a boat is coming in. You go down."
+    },
+    "y4ToQuay": {
+      "1": "The snow has started falling all at once. Down below, the port bell rings: the last boat of the winter. You go down."
+    },
+    "y4Landed": {
+      "1": "It is the last boat. After this, ice shuts the channel, and the island is on its own until spring.",
+      "2": "It is snowing on the sea. At the end of the pier, someone is carrying crates."
+    },
+    "y4RenQuay": {
+      "1": "There you are. Don't look at me like that, I wasn't waiting for you. I was waiting for the rice.",
+      "2": "Twelve crates, and blankets. The headmaster asked for twice as many as last year.",
+      "3": "He didn't say who for."
+    },
+    "y4Rings": {
+      "1": "It's been doing that since autumn.",
+      "2": "You get used to it. That's what worries me."
+    },
+    "y4RenLeaves": {
+      "1": "He sets a crate on his shoulder, and walks up the quay. In the water, the last ring takes a long time to fade."
+    },
+    "y4Back": {
+      "1": "The school is white up to its tiles. Someone has swept a path, just one, from door to door.",
+      "2": "Your shiki lifts its paws one at a time. Then it stops, and listens to the ground."
+    },
+    "y4SenseiBack": {
+      "1": "{{player}}! Walk in the middle of the path. At the sides, snow comes off the roofs when it shakes.",
+      "2": "Last spring I was driving stakes in against the mist. Against this, I don't know where to drive them.",
+      "3": "Well. The soup is hot, and everyone is here. I count twice, at night."
+    },
+    "y4MioBack": {
+      "1": "Third year! And I left nothing on the boat, because I came on the one before.",
+      "2": "I'm teaching the little ones to get under the tables when it moves. I shout \"tables!\", and they all go.",
+      "3": "Half the time, it's only Ume putting a pot down."
+    },
+    "y4SoraBack": {
+      "1": "Put your hand on the wood. There. Wait.",
+      "2": "When the ground shakes, the door doesn't move. Everything around it does, and it doesn't.",
+      "3": "As if someone were holding it. From the other side."
     }
   },
   "ceremony": {

@@ -281,7 +281,7 @@ describe('year 3 (#350)', () => {
     expect(examOf('outdoor', 'sensei', 3, stepOf(progress) ?? undefined)).toBe('year3');
   });
 
-  it('ends on the lanterns, then opens year 4, which says that its story is to come', () => {
+  it('ends on the lanterns, then opens year 4', () => {
     const progress = finished('soothed');
     progress.nextYear();
     for (const beat of YEAR_3_BEATS)
@@ -313,9 +313,9 @@ describe('year 3 (#350)', () => {
     progress.nextYear();
     const next = reload(progress);
     expect(next.year).toBe(4);
-    expect(stepOf(next)).toBe('y4Soon');
-    expect(objectiveOf(next)?.key).toBe('objective.y4Soon');
-    expect(sceneIn('port', next)).toBeNull();
+    expect(stepOf(next)).toBe('y4Quay');
+    expect(objectiveOf(next)?.key).toBe('objective.y4Quay');
+    expect(sceneIn('port', next)?.beat).toBe('y4Landed');
     // What year 3 left on the coast stays.
     expect(heldBack('coast', 'strand', next)).toBe('y3NoStrand');
     expect(firesIn('village', next)).toEqual(['coastFire']);
