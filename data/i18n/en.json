@@ -2096,6 +2096,50 @@
       "1": "Put your hand on the wood. There. Wait.",
       "2": "When the ground shakes, the door doesn't move. Everything around it does, and it doesn't.",
       "3": "As if someone were holding it. From the other side."
+    },
+    "y4BedTired": {
+      "1": "Outside, the snow muffles everything. Your shiki has curled up at the foot of the bed. It is already asleep.",
+      "2": "Its paws are running."
+    },
+    "y4BedAgain": {
+      "1": "Your shiki curls up again. You close your eyes along with it."
+    },
+    "y4NoOut": {
+      "1": "It is night, and the dream is not over. Your shiki pulls you back towards the bed."
+    },
+    "y4DreamIn": {
+      "1": "Snow, and the sky, very high up. Your breath makes small clouds, right by the ground.",
+      "2": "Your hands are paws. They are not cold. They know where to go."
+    },
+    "y4TracksFoot": {
+      "1": "Tracks in the snow, hardly there. They are your size, and your stride."
+    },
+    "y4TracksTurn": {
+      "1": "Here the tracks turn, leave, and come running back. Someone was playing."
+    },
+    "y4TracksSeat": {
+      "1": "The snow is pressed flat, ten paces wide. Someone huge sat here, and waited."
+    },
+    "y4DreamTop": {
+      "1": "At the top of the hill, there is no school. There is a pond, and the moon in it.",
+      "2": "It is too big."
+    },
+    "y4DreamSleeve": {
+      "1": "Something leans over. A sleeve of light comes down to the water, and pushes the moon with the end of the cloth."
+    },
+    "y4DreamGame": {
+      "1": "The moon comes apart, then comes back together. And again. It is a game.",
+      "2": "You should be afraid. You are not. You know this game."
+    },
+    "y4DreamShadow": {
+      "1": "She stands up. Her shadow goes over the hill, and does not stop going over."
+    },
+    "y4DreamBlink": {
+      "1": "In the water, the moon has blinked."
+    },
+    "y4SnowPaws": {
+      "1": "Morning. Your shiki stretches. There is snow on its paws.",
+      "2": "The door is shut. It has been all night."
     }
   },
   "ceremony": {
@@ -2467,7 +2511,8 @@
       "coast": "The coast of Asanagi",
       "village": "Asanagi",
       "tokiHouse": "Toki's house",
-      "strand": "The Strand"
+      "strand": "The Strand",
+      "dream": "A dream"
     },
     "skip": {
       "night": "That night...",
@@ -2493,7 +2538,8 @@
       "ownBeds": "A bath. A real bed. The next day, someone pulls up the nine stakes.",
       "endOfSummer": "Summer goes by. On the last evening, the whole school walks down to the port.",
       "lastEvening": "The last evening, at the port",
-      "atThePort": "At the port"
+      "atThePort": "At the port",
+      "lowEyes": "You open your eyes. The ground is very close."
     }
   },
   "objective": {
@@ -2577,7 +2623,7 @@
     "y4Quay": "Get off the boat.",
     "y4Reunion": "Find Sensei Hoshi, Mio and Sora at the school ({{found}}/{{total}}).",
     "y4Tired": "Night falls early. Go to bed.",
-    "y4Hill": "Follow the tracks.",
+    "y4Hill": "Follow the tracks, in the dream.",
     "y4Fields": "Go and see the rice fields with Ren.",
     "y4Lesson": "Go to Kiku's lesson, in the courtyard.",
     "y4Gathering": "Join Ren and Mio at the edge of the woods.",

@@ -1,5 +1,6 @@
 import classroomUrl from './classroom.tmj?url';
 import coastUrl from './coast.tmj?url';
+import dreamUrl from './dream.tmj?url';
 import fieldsUrl from './fields.tmj?url';
 import hearthUrl from './hearth.tmj?url';
 import hallUrl from './hall.tmj?url';
@@ -27,6 +28,8 @@ export interface ZoneDef {
   readonly spawns: readonly string[];
   /** Outdoors, an hour the zone keeps whatever the clock says (the ceremony's night). */
   readonly fixedHour?: number;
+  /** The player is their shiki there, alone (data/dream.ts): no spell, and nobody behind. */
+  readonly asShiki?: true;
   /** Its track by day, if not the school's. */
   readonly music?: TrackId;
 }
@@ -67,6 +70,15 @@ export const ZONES = {
     outdoors: true,
     music: 'night',
     spawns: ['coast', 'midway', 'shinro'],
+    fixedHour: 23,
+  },
+  /** The hill of the academy as the shiki dreams it, before the school (docs/year-4.md). */
+  dream: {
+    map: dreamUrl,
+    outdoors: true,
+    asShiki: true,
+    music: 'dream',
+    spawns: ['foot'],
     fixedHour: 23,
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */

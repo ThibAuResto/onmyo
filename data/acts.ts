@@ -45,4 +45,6 @@ export type ActId =
   /** The wolf's steps behind the group, then no more. */
   | 'heavySteps'
   /** The ground hardly shakes, and the water of the port draws rings (data/tremors.ts). */
-  | 'firstTremor';
+  | 'firstTremor'
+  /** The first dream: a sleeve of light plays with the moon in the pond (data/dream.ts). */
+  | 'dreamHill';

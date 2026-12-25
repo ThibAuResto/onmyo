@@ -2096,6 +2096,50 @@
       "1": "Pose ta main sur le bois. Là. Attends.",
       "2": "Quand la terre tremble, la porte ne bouge pas. Tout bouge autour, et pas elle.",
       "3": "Comme si quelqu'un la tenait. De l'autre côté."
+    },
+    "y4BedTired": {
+      "1": "Dehors, la neige étouffe tout. Ton shiki s'est couché en rond au pied du lit. Il dort déjà.",
+      "2": "Ses pattes courent."
+    },
+    "y4BedAgain": {
+      "1": "Ton shiki se recouche en rond. Tu refermes les yeux avec lui."
+    },
+    "y4NoOut": {
+      "1": "Il fait nuit, et le rêve n'est pas fini. Ton shiki te tire vers le lit."
+    },
+    "y4DreamIn": {
+      "1": "De la neige, et le ciel, très haut. Ton souffle fait de petits nuages, tout près du sol.",
+      "2": "Tes mains sont des pattes. Elles n'ont pas froid. Elles savent où aller."
+    },
+    "y4TracksFoot": {
+      "1": "Des traces dans la neige, à peine creusées. Elles ont ta taille, et ton pas."
+    },
+    "y4TracksTurn": {
+      "1": "Ici, les traces tournent, repartent, reviennent en courant. Quelqu'un jouait."
+    },
+    "y4TracksSeat": {
+      "1": "La neige est tassée sur dix pas de large. Quelqu'un d'immense s'est assis là, et a attendu."
+    },
+    "y4DreamTop": {
+      "1": "En haut de la colline, il n'y a pas d'école. Il y a un étang, et la lune dedans.",
+      "2": "Elle est trop grande."
+    },
+    "y4DreamSleeve": {
+      "1": "Quelque chose se penche. Une manche de lumière descend jusqu'à l'eau, et pousse la lune, du bout du tissu."
+    },
+    "y4DreamGame": {
+      "1": "La lune se défait, puis se refait. Et ça recommence. C'est un jeu.",
+      "2": "Tu devrais avoir peur. Tu n'as pas peur. Tu connais ce jeu."
+    },
+    "y4DreamShadow": {
+      "1": "Elle se redresse. Son ombre passe sur la colline, et n'en finit pas de passer."
+    },
+    "y4DreamBlink": {
+      "1": "Dans l'eau, la lune a cligné."
+    },
+    "y4SnowPaws": {
+      "1": "Le matin. Ton shiki s'étire. Il a de la neige sur les pattes.",
+      "2": "La porte est fermée. Elle l'a été toute la nuit."
     }
   },
   "ceremony": {
@@ -2467,7 +2511,8 @@
       "coast": "La côte d'Asanagi",
       "village": "Asanagi",
       "tokiHouse": "Chez Toki",
-      "strand": "La grève"
+      "strand": "La grève",
+      "dream": "Un rêve"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -2493,7 +2538,8 @@
       "ownBeds": "Un bain. Un vrai lit. Le lendemain, quelqu'un arrache les neuf piquets.",
       "endOfSummer": "L'été passe. Le dernier soir, toute l'école descend au port.",
       "lastEvening": "Le dernier soir, au port",
-      "atThePort": "Au port"
+      "atThePort": "Au port",
+      "lowEyes": "Tu ouvres les yeux. Le sol est tout près."
     }
   },
   "objective": {
@@ -2577,7 +2623,7 @@
     "y4Quay": "Descends du bateau.",
     "y4Reunion": "Retrouve Sensei Hoshi, Mio et Sora à l'école ({{found}}/{{total}}).",
     "y4Tired": "La nuit tombe tôt. Va dormir.",
-    "y4Hill": "Suis les traces.",
+    "y4Hill": "Suis les traces, dans le rêve.",
     "y4Fields": "Va voir les rizières avec Ren.",
     "y4Lesson": "Va au cours de Kiku, dans la cour.",
     "y4Gathering": "Rejoins Ren et Mio au bord de la forêt.",

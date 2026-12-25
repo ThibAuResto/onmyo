@@ -6,7 +6,7 @@ import { YEAR_4, YEAR_4_BEATS } from '../../data/year4';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { endingNow, objectiveOf, sceneIn, stepOf, tellingOf } from './storyNow';
+import { endingNow, heldBack, objectiveOf, sceneIn, spotsIn, stepOf, tellingOf } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -79,6 +79,28 @@ describe('year 4 (#387)', () => {
       progress.live(beat);
     }
     expect(stepOf(progress)).not.toBe('y4Reunion');
+  });
+
+  it('dreams the first dream as the shiki, and may always wake and go back (#389)', () => {
+    const progress = started();
+    for (const beat of ['y4MetRen', 'y4SeenSensei', 'y4SeenMio', 'y4SeenSora'] as const)
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y4Tired');
+    const bed = (): string | undefined => {
+      const places = new Map([['bed', { x: 0, y: 0, width: 1, height: 1 }]]);
+      return spotsIn('house', places, progress)[0]?.spot.skip;
+    };
+    expect(bed()).toBe('y4FirstDream');
+    progress.live('y4FirstSleep');
+    expect(stepOf(progress)).toBe('y4Hill');
+    // Awake before the end: the bed still leads back to it, and nobody goes out at that hour.
+    expect(bed()).toBe('y4FirstDream');
+    expect(heldBack('house', 'outdoor', progress)).toBe('y4NoOut');
+    progress.live('y4DreamIn');
+    expect(sceneIn('dream', progress, 'step')?.act).toBe('dreamHill');
+    progress.live('y4DreamHill');
+    expect(sceneIn('house', progress)?.beat).toBe('y4SnowPaws');
+    expect(heldBack('house', 'outdoor', progress)).toBeNull();
   });
 
   it('stops where its story does, and says so', () => {
