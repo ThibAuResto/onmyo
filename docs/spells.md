@@ -66,11 +66,20 @@ Un sort, enseigné par le prêtre du sanctuaire ([`year-3.md`](year-3.md), étap
 - **Vérifié** le 2026-12-25 par recherche web générale : aucune attaque Pokémon trouvée à ce nom. C'est aussi celui de l'héroïne de *Légendes Pokémon : Arceus* : gardé, le mot est courant.
 - **Revérifié avant de coder** (#45) par recherche web : sur Bulbapedia, *Akari* ne donne que l'héroïne, pas d'attaque ; rien trouvé pour Yo-kai Watch. Les wikis eux-mêmes n'ont pas pu être fouillés, et Harry Potter n'a pas eu de recherche concluante.
 
-## Années 4 à 7 (pistes, provisoires)
+## Année 4 (à relire, #383)
+
+Un sort, enseigné par la professeure Kiku ([`year-4.md`](year-4.md), étape 4).
+
+| Sort (FR / EN) | Famille | Incantation | Sens | Effet |
+|---|---|---|---|---|
+| Protection / Shield | soutien | *Kabai* | 庇い, se mettre devant | En combat, le prochain coup est amorti, bien plus sur un geste réussi. Une fois par combat. Sur la carte, un cercle protège le groupe pendant l'évacuation |
+
+- *Kabai* remplace *Mamori*, trop proche de *mamoru* (Abri dans Pokémon JP). Recherche web générale le 2026-12-25 : rien trouvé à ce nom.
+
+## Années 5 à 7 (pistes, provisoires)
 
 | Année | Sort | Famille | Incantation (à vérifier) |
 |---|---|---|---|
-| 4 | Protection | soutien | *Mamori* (proche de *mamoru*, Abri dans Pokémon JP : à revoir) |
 | 5–6 | Sorts tactiques (révéler une faiblesse, ralentir), dissiper une barrière | soutien, exploration | à choisir |
 | 7 | **Le grand sort du sceau**, appris en cérémonie | à part | à choisir |
 

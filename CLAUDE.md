@@ -4,7 +4,7 @@ RPG 2D jouable dans le navigateur (Phaser + TypeScript + Vite + Tiled).
 - **Le quoi** : [GAME_DESIGN.md](GAME_DESIGN.md), la référence produit. Ne rediscute pas une décision qui y est prise.
 - **Le comment** : [docs/WORKFLOW.md](docs/WORKFLOW.md), la méthode de travail.
 - **Le pourquoi technique** : [docs/decisions/](docs/decisions/), les ADR.
-- **Le quoi faire maintenant** : les issues GitHub du milestone en cours, **Jalon 3** (`gh issue list --milestone "Jalon 3"`). C'est le seul endroit qui nomme le jalon en cours : au changement de jalon, on ne modifie que cette ligne.
+- **Le quoi faire maintenant** : les issues GitHub du milestone en cours, **Jalon 4** (`gh issue list --milestone "Jalon 4"`). C'est le seul endroit qui nomme le jalon en cours : au changement de jalon, on ne modifie que cette ligne.
 
 ## Langue
 - Réponds en **français**. Issues et PR en français.

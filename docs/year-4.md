@@ -1,6 +1,6 @@
 # Année 4 : l'hiver sous la terre
 
-> **Proposition, à valider** (2026-12-25). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la quatrième année.
+> **Écrite en autonomie le 2026-12-25 (#383), à relire par l'utilisateur** : elle sert de base de travail, elle n'est pas validée. L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la quatrième année.
 > Les textes entre guillemets donnent le ton, ils sont provisoires. Les noms nouveaux aussi.
 
 ## En une phrase
@@ -183,7 +183,7 @@ Okuro et trois nouvelles sauvages de rang 4, plus la créature du climax. Le tot
 **Interdits** : Yurazu sans moustaches jaunes ni bouille de clown (Barbicha), pas de magnitude dans ses attaques. Yudaki sans branchies roses ni nageoires orange (Axoloto, Laggron). Taruhi sans crête de glace ni longue traîne (Artikodin). Obiko : pas de grandes oreilles rondes ni de bouche en haut-parleur (Chuchmur).
 
 ## La musique suit les années
-Aujourd'hui, les morceaux sont **les mêmes toute la partie** : seuls le lieu, l'heure, le combat et le climax les changent. **Proposition** : les assombrir peu à peu, avec les mêmes mélodies, pour qu'on reconnaisse l'école et qu'on sente qu'elle a changé.
+Aujourd'hui, les morceaux sont **les mêmes toute la partie** : seuls le lieu, l'heure, le combat et le climax les changent. À partir du Jalon 4, on les assombrit peu à peu, avec les mêmes mélodies, pour qu'on reconnaisse l'école et qu'on sente qu'elle a changé.
 
 | Années | Ce qu'on entend |
 |---|---|
@@ -205,16 +205,18 @@ Aujourd'hui, les morceaux sont **les mêmes toute la partie** : seuls le lieu, l
 - **Mécaniques réutilisées** : groupe en marche, duel, climax à deux issues, *Arawa*, examen, bilan.
 - **Sept lots** : préparer (secousses, hiver, musique) ; la rentrée et le premier rêve ; *Kabai* ; l'évacuation ; la grande salle et le duel ; la montagne ; le lac et la fin.
 
-## À trancher à la validation
+## Décidé en autonomie, à relire
+Les choix qui pèsent le plus sur la suite de l'arc :
+
 1. **Le fragment** : la légendaire a été liée **parce qu'elle faisait confiance**. C'est la décision la plus lourde de l'année.
 2. **Yurazu** au climax, et la terre qui tremble comme signe de la révolte.
 3. **Okuro** devient capturable, quel que soit le choix de l'année 2.
 4. **Kiku** quitte le conseil avant l'année 5.
-5. **La musique** s'assombrit par époque, avec les mêmes mélodies.
+5. **La musique** s'assombrit par époque, avec les mêmes mélodies (question de l'utilisateur, réponse à confirmer).
 
 ## Ce qui reste ouvert
 - **Réglages** : force de *Kabai*, statistiques, équipe exacte de Ren.
-- **Noms** : recherche web générale (2026-12-25), rien trouvé pour Yurazu, Taruhi, Obiko ni *Kabai* chez Pokémon, Yo-kai Watch ou Naruto. **Yudaki n'a pas été cherché.** Les wikis restent à regarder à la main.
+- **Noms** : recherche web générale (2026-12-25), rien trouvé pour Yurazu, Taruhi, Obiko, Yudaki ni *Kabai* chez Pokémon, Yo-kai Watch ou Naruto. Les wikis restent à regarder à la main.
 
 ## Garde-fous (§2)
 - Pas de rêve partagé avec un ennemi, pas de cicatrice, pas de prophétie, pas de tournoi en quatrième année (*Harry Potter*).
@@ -223,4 +225,5 @@ Aujourd'hui, les morceaux sont **les mêmes toute la partie** : seuls le lieu, l
 ## Sources
 - **Le namazu et la pierre *kaname-ishi*** de Kashima : [Wikipedia](https://en.wikipedia.org/wiki/Namazu), [Columbia, *namazu-e*](https://projects.mcah.columbia.edu/jaanus/node/2174).
 - **Les cent huit coups du Nouvel An** (*joya no kane*) : [Wikipedia](https://en.wikipedia.org/wiki/Joya_no_Kane).
-- Le yamabiko, le hanzaki et l'ancien mot *taruhi* sont cités de mémoire : à vérifier avant de coder.
+- **Le yamabiko**, dans le *Gazu Hyakki Yagyō* de Sekien (1776) : [Wikipedia](https://en.wikipedia.org/wiki/Yamabiko_(folklore)).
+- Le hanzaki et l'ancien mot *taruhi* sont cités de mémoire : à vérifier avant de coder.
