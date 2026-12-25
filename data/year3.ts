@@ -123,12 +123,12 @@ export const YEAR_3 = [
   { id: 'y3Farewell', done: (s) => FAREWELLS.every((beat) => s.has(beat)) },
   { id: 'y3Home', done: (s) => s.has('y3HomeAgain') },
   { id: 'y3Return', done: (s) => AGAIN.every((beat) => s.has(beat)) },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y3Exam', done: (s) => s.has('y3ExamBegun') },
   { id: 'y3Lead', done: (s) => s.has('y3MioLed') },
   { id: 'y3Trial', done: (s) => s.has('y3ExamPassed') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   /** The last evening, on the quay: it ends the year. */
   { id: 'y3Lanterns', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
@@ -173,6 +173,12 @@ const JOURNEY = between('y3Woods', 'y3Return');
 const GOING_HOME: readonly StepId[] = ['y3Home'];
 /** Everyone back at the school. */
 const BACK = ALL.slice(ALL.indexOf('y3Return'));
+/** The priest and Mio by the way to the woods, until the exam. */
+const BY_THE_WOODS = between('y3Return', 'y3Lead');
+/** The first half of the exam is the priest's. */
+const PRIEST_FIRST: readonly StepId[] = ['y3Exam', 'y3Lead'];
+/** From the second half of the exam on. */
+const MIST_CROSSED = ALL.slice(ALL.indexOf('y3Trial'));
 const RAINY = between('y3Quay', 'y3Lesson');
 
 /** Where the mist stops, on the way to the woods: just past the ofuda. */
@@ -182,6 +188,8 @@ const MISTS: readonly MistDef[] = [
   { zone: 'port', steps: ['y3Quay'], density: 0.92, clear: 3.6 },
   { zone: 'outdoor', steps: MIST_LIES, density: 1, clear: 0.9, below: LINE_ROW, holds: true },
   { zone: 'woods', steps: MIST_LIES, density: 1, clear: 0.9, holds: true },
+  // What is left of it, for the exam.
+  { zone: 'woods', steps: ['y3Lead'], density: 1, clear: 0.9, holds: true },
   // It opens on the sea: shreds, that hide nothing one must find.
   { zone: 'coast', steps: MIST_LIES, density: 0.42, clear: 3.2 },
   { zone: 'village', steps: MIST_LIES, density: 0.34, clear: 3.6 },
@@ -345,10 +353,37 @@ const CAST: readonly CastDef[] = [
     zone: 'outdoor',
     npc: 'mio',
     point: 'party-nao',
-    steps: ALL,
+    steps: ALL.filter((step) => !BY_THE_WOODS.includes(step)),
     sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
     facing: 'right',
     dialogue: 'y3Mio',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    point: 'exam-mio',
+    steps: BY_THE_WOODS,
+    sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+    facing: 'left',
+    dialogue: 'y3Mio',
+  },
+  {
+    zone: 'outdoor',
+    npc: 'priest',
+    point: 'exam-priest',
+    steps: BY_THE_WOODS,
+    sheet: 'priest',
+    facing: 'left',
+    dialogue: 'y3PriestWaits',
+  },
+  {
+    zone: 'woods',
+    npc: 'priest',
+    point: 'torii-priest',
+    steps: ['y3Lead'],
+    sheet: 'priest',
+    facing: 'up',
+    dialogue: 'y3PriestExamLater',
   },
   {
     zone: 'outdoor',
@@ -388,6 +423,8 @@ const COMPANIONS: readonly CompanionDef[] = [
   { npc: 'kiku', sheet: 'kiku', steps: GOING_HOME, dialogue: 'y3KikuGoesHome', behind: true },
   { npc: 'yuki', sheet: 'yuki', steps: GOING_HOME, dialogue: 'y3YukiGoesHome', behind: true },
   { npc: 'nao', sheet: 'nao', steps: GOING_HOME, dialogue: 'y3NaoGoesHome', behind: true },
+  // At her own pace (data/lead.ts).
+  { npc: 'mio', sheet: 'mio', steps: ['y3Lead'], dialogue: 'y3MioWalks' },
 ];
 
 /** Whoever walks into the mist without a light comes out where they went in. */
@@ -407,6 +444,14 @@ const HELD_WAYS: readonly HeldWayDef[] = [
     steps: ['y3Coast'],
     until: 'y3MirageCoast',
     dialogue: 'y3HoldCoast',
+  },
+  // No going round the torii.
+  {
+    zone: 'woods',
+    to: { area: 'coast-road' },
+    steps: ['y3Lead'],
+    until: 'y3MioLed',
+    dialogue: 'y3MioWalks',
   },
   // Bare for one night.
   {
@@ -433,20 +478,31 @@ const HELD_WAYS: readonly HeldWayDef[] = [
   },
 ];
 
-const ABSENT: readonly AbsentDef[] = (
-  [
-    ['outdoor', 'rival'],
-    ['classroom', 'kiku'],
-    ['classroom', 'yuki'],
-    ['house', 'nao'],
-  ] as const
-).map(([zone, npc]) => ({ zone, npc, steps: JOURNEY }));
+const ABSENT: readonly AbsentDef[] = [
+  ...(
+    [
+      ['outdoor', 'rival'],
+      ['classroom', 'kiku'],
+      ['classroom', 'yuki'],
+      ['house', 'nao'],
+    ] as const
+  ).map(([zone, npc]) => ({ zone, npc, steps: JOURNEY })),
+  { zone: 'shrine', npc: 'priest', steps: [...BY_THE_WOODS, 'y3Lead'] },
+];
 
 /** « Et dans cette brume, tu as vu quelque chose ? » The answer is kept for year 5; it weighs nothing. */
 const HOSHI_ASKS: readonly Exchange[] = [
   {
     ask: 'y3HoshiAsks',
     replies: [{ say: 'y3HoshiTold', beat: 'y3ToldHoshi' }, { say: 'y3HoshiNothing' }],
+  },
+];
+
+/** The first half of the exam: « yes » has Mio walk behind, and the night fall. */
+const PRIEST_EXAM: readonly Exchange[] = [
+  {
+    ask: 'y3PriestExamAsk',
+    replies: [{ say: 'y3PriestExamGo', beat: 'y3ExamBegun' }, { say: 'y3PriestExamLater' }],
   },
 ];
 
@@ -547,6 +603,18 @@ const LINES: readonly LineDef[] = [
     dialogue: { soothed: 'y3HoshiSoothed', repelled: 'y3HoshiRepelled' },
     chat: HOSHI_ASKS,
   },
+  {
+    zone: 'outdoor',
+    npc: 'priest',
+    steps: ['y3Exam'],
+    dialogue: 'y3PriestExam',
+    chat: PRIEST_EXAM,
+  },
+  { zone: 'outdoor', npc: 'priest', steps: ['y3Lead'], dialogue: 'y3PriestExamGo' },
+  { zone: 'outdoor', npc: 'mio', steps: ['y3Exam'], dialogue: 'y3MioReady' },
+  { zone: 'outdoor', npc: 'sensei', steps: PRIEST_FIRST, dialogue: 'y3SenseiSecond' },
+  { zone: 'outdoor', npc: 'mio', steps: MIST_CROSSED, dialogue: 'y3MioProud' },
+  { zone: 'shrine', npc: 'priest', steps: MIST_CROSSED, dialogue: 'y3PriestProud' },
   ...(
     [
       ['outdoor', 'sensei', 'y3SenseiAfter'],
@@ -769,6 +837,15 @@ const SCENES: readonly SceneDef[] = [
     then: 'y3MioRuns',
     skip: 'y3HomeAgain',
   },
+  {
+    zone: 'woods',
+    steps: ['y3Lead'],
+    beat: 'y3MioLed',
+    dialogue: 'y3MioArrives',
+    then: 'y3PriestPasses',
+    area: 'torii',
+    skip: 'y3MioLed',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -842,6 +919,8 @@ export const YEAR_3_SKIPS = {
     to: { zone: 'tokiHouse', spawn: 'entrance' },
   },
   y3HomeAgain: { lines: ['story.skip.ownBeds'], hour: 9 },
+  y3MioLed: { lines: ['story.skip.dawn'], hour: 9 },
+  y3Exam: { lines: ['story.skip.endOfSummer'], hour: 17, to: { zone: 'outdoor', spawn: 'player' } },
 } as const satisfies Record<string, TimeSkip>;
 
 export const year3: YearDef = {
@@ -859,10 +938,11 @@ export const year3: YearDef = {
     y3Crossing: { hour: 22.5, music: 'night' },
     y3Mirage: { hour: 23, music: 'night' },
     y3Shinro: { hour: 23, music: 'night' },
+    y3Lead: { hour: 21, music: 'night' },
   },
   garden: {},
   revealHints: ['y3Reveal'],
-  lightHints: ['y3Gathering', 'y3Woods', 'y3Coast', 'y3Crossing', 'y3Mirage'],
+  lightHints: ['y3Gathering', 'y3Woods', 'y3Coast', 'y3Crossing', 'y3Mirage', 'y3Lead'],
   fieldsOpen: [],
   decor: DECOR,
   companions: COMPANIONS,

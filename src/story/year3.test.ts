@@ -262,6 +262,10 @@ describe('year 3 (#350)', () => {
     progress.record({ species: 'isabi', ...BOND });
     expect(stepOf(progress)).toBe('y3Shinro');
     progress.endClimax('year3', 'soothed');
+    // The exam asks for every creature of the year.
+    expect(stepOf(progress)).toBe('y3Species');
+    progress.record({ species: 'tsuyuma', ...BOND });
+    progress.record({ species: 'hamatsu', ...BOND });
     expect(stepOf(progress)).toBe('y3Soon');
     expect(objectiveOf(progress)?.key).toBe('objective.y3Soon');
     expect(sceneIn('port', progress)).toBeNull();

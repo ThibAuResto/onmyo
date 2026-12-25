@@ -383,6 +383,7 @@ const woods: Plan = {
     ['ropedRock', 13, 13],
     ['cliff', 24, 3],
     ['jizo', 20, 7],
+    ['torii', 17, 21],
     ['maple', 12, 16],
     ['maple', 27, 7],
     ['maple', 22, 11],

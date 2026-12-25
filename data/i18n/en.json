@@ -1904,6 +1904,67 @@
     },
     "y3MioHayuteAfter": {
       "1": "It waits three steps away. It no longer looks south."
+    },
+    "y3PriestWaits": {
+      "1": "There's a little mist left, deep in the woods. It troubles nobody. Finish what you have to do, then come and see me."
+    },
+    "y3PriestExam": {
+      "1": "There's still mist, deep in the woods. Mio has never walked in it.",
+      "2": "At nightfall, you'll lead her to the torii, on the far side. She doesn't run, and your light is all she sees."
+    },
+    "y3PriestExamAsk": {
+      "1": "If you leave her behind, we start again. That's all. Shall we?"
+    },
+    "y3PriestExamGo": {
+      "1": "I'll be under the torii. Light up before you go in."
+    },
+    "y3PriestExamLater": {
+      "1": "The mist isn't going anywhere. Neither am I."
+    },
+    "y3MioReady": {
+      "1": "Kiku says mist is nothing. She said it very fast."
+    },
+    "y3MioWalks": {
+      "1": "Not too fast, all right? I'm following your light. If it goes away, I stop."
+    },
+    "y3MioLost": {
+      "1": "{{player}}? ... {{player}}! I can't see the light any more!"
+    },
+    "y3PriestFinds": {
+      "1": "We can hear her from here. She's fine, she hasn't moved. Let's start again, slower."
+    },
+    "y3MioArrives": {
+      "1": "The torii! We're here! I kept my eyes open. Nearly the whole time."
+    },
+    "y3PriestPasses": {
+      "1": "Two of you left, two of you arrive. I look at nothing else.",
+      "2": "Go and sleep. Tomorrow is Sensei Hoshi's turn."
+    },
+    "y3MioProud": {
+      "1": "Letter twelve: I walked through the mist. That one I can hand to you myself."
+    },
+    "y3PriestProud": {
+      "1": "For a long time I thought the mist had to be kept away. It only took walking in it two by two."
+    },
+    "y3SenseiSecond": {
+      "1": "The priest first, then me. He asked to go first. I didn't dare say no."
+    },
+    "y3ExamReady": {
+      "1": "Mio told me everything. Twice. My turn: a Hamatsu, rank 3. It only moves when nobody is looking.",
+      "2": "Tame it or bind it, it's up to you. Shall we?"
+    },
+    "y3ExamDeclined": {
+      "1": "There's no hurry. It's quite happy in its pot."
+    },
+    "y3ExamFailed": {
+      "1": "It went back to its pot. Take a breath. We'll try again whenever you like."
+    },
+    "y3ExamKnockedOut": {
+      "1": "A little too hard. It lost three needles. It'll have a rest, and we'll try again."
+    },
+    "y3ExamPassed": {
+      "1": "Good. Very good, even. I'll take it back to the coast, it misses the sand.",
+      "2": "And that's your third year. Only the lanterns are left."
     }
   },
   "ceremony": {
@@ -2177,11 +2238,15 @@
         "iwabe": "catch an Iwabe.",
         "tadoro": "catch a Tadoro.",
         "teruga": "catch a Teruga.",
-        "tsuzumo": "catch a Tsuzumo."
+        "tsuzumo": "catch a Tsuzumo.",
+        "isabi": "catch an Isabi.",
+        "tsuyuma": "catch a Tsuyuma.",
+        "hamatsu": "catch a Hamatsu."
       },
       "climax": {
         "year1": "deal with what still prowls the shrine at night.",
-        "year2": "settle what is going on at the old hearth, up there."
+        "year2": "settle what is going on at the old hearth, up there.",
+        "year3": "deal with what comes up on the strand, at low tide."
       }
     },
     "party": "End-of-year party",
@@ -2193,6 +2258,10 @@
       "year2": {
         "end": "End of year 2",
         "passing": "Winter goes by..."
+      },
+      "year3": {
+        "end": "End of year 3",
+        "passing": "The nights grow longer..."
       }
     },
     "recap": {
@@ -2290,7 +2359,8 @@
       "greatTide": "Then the great tide comes. In the middle of the night, the fire sinks.",
       "mistParts": "The mist slides away. The hill, though, has stayed. And it's breathing.",
       "seaBack": "By morning the sea is back, and so is Ren, black with soot.",
-      "ownBeds": "A bath. A real bed. The next day, someone pulls up the nine stakes."
+      "ownBeds": "A bath. A real bed. The next day, someone pulls up the nine stakes.",
+      "endOfSummer": "Summer goes by, and ends..."
     }
   },
   "objective": {
@@ -2366,10 +2436,11 @@
     "y3Home": "Go back to the school, through the woods.",
     "y3Return": "Go and see Kiku and Sensei Hoshi ({{found}}/{{total}}).",
     "y3Species": "Before the exam, still to capture: {{names}}.",
-    "y3Exam": "Take the exam: see the priest, at the shrine.",
+    "y3Exam": "Take the exam: go and see the priest, at the edge of the woods.",
     "y3Lead": "Lead Mio to the torii with Akari.",
     "y3Trial": "Take Sensei Hoshi's test.",
-    "y3Lanterns": "Set your lantern on the water, at the port."
+    "y3Lanterns": "Set your lantern on the water, at the port.",
+    "y3LeadWait": "Wait for Mio: your light is all she sees."
   },
   "team": {
     "title": "The walled garden",
@@ -2497,6 +2568,10 @@
     "y3HoshiAsks": {
       "1": "A door. And the school, built on top.",
       "2": "Nothing."
+    },
+    "y3PriestExamAsk": {
+      "1": "Let's go.",
+      "2": "Not yet."
     }
   }
 }

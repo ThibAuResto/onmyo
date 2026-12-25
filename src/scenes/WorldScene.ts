@@ -56,10 +56,12 @@ import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
+import { LEAD } from '../../data/lead';
 import { LIGHT } from '../../data/light';
 import { learnedDialogue, lessonOf, LESSONS, type LessonId } from '../../data/lessons';
 import { EXAMS, examOf, examRequired, notReadyDialogue, type ExamId } from '../../data/exams';
 import { examGaps } from '../core/story/exam';
+import { ledBy } from '../core/story/lead';
 import {
   BED,
   DETOURS,
@@ -135,6 +137,7 @@ import { ACTS } from './acts';
 import type { ActStage, Companion, Resident, Standing, ZoneNpc } from './acts/stage';
 import { cellOf, centreOf, facingTo, frameAt, SHEET_COLUMN, stand } from './sheets';
 import { Akari } from './Akari';
+import { Fret } from './Fret';
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
@@ -214,6 +217,8 @@ export class WorldScene extends Phaser.Scene {
   private actActors = new Map<string, Actor>();
   /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
   private companion: Companion | null = null;
+  /** Over their head as they lose sight of the player. */
+  private fret: Fret | null = null;
   /** Who walks in file behind them, each after the one before. */
   private train: readonly Companion[] = [];
   private player!: Phaser.GameObjects.Sprite;
@@ -580,6 +585,7 @@ export class WorldScene extends Phaser.Scene {
     });
     this.showSpots();
     this.joinCompanion(spawn.facing);
+    this.fret = this.led() ? new Fret(this) : null;
     if (inCourt && evening?.fireworks === true) this.hanabi = new HanabiSky(this);
     if (ZONES[zone].outdoors) {
       const falls = this.fallsNow();
@@ -631,7 +637,8 @@ export class WorldScene extends Phaser.Scene {
     // Player first: its new step feeds the shiki's trail this same frame.
     this.mover.update(tiles, this.hold === 'free' && !this.casting ? this.heldDirection() : null);
     this.follower.update(tiles);
-    this.companion?.follower.update(tiles);
+    const led = this.led();
+    this.companion?.follower.update(led ? frameTiles(delta, LEAD.pace) : tiles);
     for (const { follower } of this.train) follower.update(tiles);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
@@ -639,6 +646,8 @@ export class WorldScene extends Phaser.Scene {
     }
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
+    const frets = this.hold === 'free' && led && this.leads();
+    this.fret?.update(delta, frets ? (this.companion?.sprite ?? null) : null);
     if (this.mover.moving) this.walked = true;
     const step = stepOf(progressOf(this));
     if (step !== this.step) {
@@ -653,11 +662,13 @@ export class WorldScene extends Phaser.Scene {
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
     prompts.spells([this.arawaNow(), this.akariNow()].filter((spell) => spell !== null));
-    prompts.note(this.hold === 'free' ? objectiveOf(progressOf(this)) : null);
+    const note = frets ? { key: LEAD.wait, params: {} } : objectiveOf(progressOf(this));
+    prompts.note(this.hold === 'free' ? note : null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
-    for (const { npc, sprite, follower } of this.group()) this.show(sprite, npc.sheet, follower);
+    for (const { npc, sprite, follower } of this.group())
+      this.show(sprite, npc.sheet, follower, led ? 'walk' : this.pace);
     this.show(this.player, this.playerSheet, this.mover);
     this.breathe();
     this.shedLight(delta);
@@ -1229,6 +1240,26 @@ export class WorldScene extends Phaser.Scene {
     this.train = defs.map((d, i) =>
       this.follow(d, facing, (from) => this.train[i + 1]?.follower.follow(from)),
     );
+  }
+
+  /** Whoever walks behind is led through the mist, at their own pace (data/lead.ts). */
+  private led(): boolean {
+    const { step, zone, npc } = LEAD;
+    return this.step === step && this.entry.zone === zone && this.companion?.npc.name === npc;
+  }
+
+  /** True while the one the player leads frets; too far, they are lost and it starts again. */
+  private leads(): boolean {
+    if (this.companion === null) return false;
+    const how = ledBy(this.mover.position, this.companion.follower.position, LEAD);
+    if (how === 'lost') void this.loseThem();
+    return how === 'frets';
+  }
+
+  private async loseThem(): Promise<void> {
+    this.hold = 'talking';
+    for (const id of LEAD.calls) await this.say({ id });
+    this.goTo(LEAD.zone, LEAD.again, FADE_MS);
   }
 
   /** The player's shiki aside, everyone who walks behind them. */
@@ -2322,7 +2353,12 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Places a sprite on its walker and plays the matching walk or idle frame. */
-  private show(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey, walker: Walker): void {
+  private show(
+    sprite: Phaser.GameObjects.Sprite,
+    sheet: SheetKey,
+    walker: Walker,
+    pace = this.pace,
+  ): void {
     const { x, y } = walker.position;
     // Exact position for the logic, whole pixels of the art on screen: device-pixel
     // rounding alone would slide sprites by fractions of an art pixel.
@@ -2332,7 +2368,7 @@ export class WorldScene extends Phaser.Scene {
     stand(sprite, sheet);
 
     if (walker.moving) {
-      const key = walkKey(sheet, walker.facing, this.pace);
+      const key = walkKey(sheet, walker.facing, pace);
       const { anims } = sprite;
       if (anims.isPlaying && anims.getName() !== key) {
         // From one pace or way to another, the same leg goes on.
