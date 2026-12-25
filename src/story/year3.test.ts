@@ -72,6 +72,8 @@ describe('year 3 (#350)', () => {
     progress.nextYear();
     expect(stepOf(progress)).toBe('y3Quay');
     expect(mistIn('port', progress)).not.toBeNull();
+    // An older save may have left the port, that has no way in.
+    expect(sceneIn('outdoor', progress)?.skip).toBe('y3ToQuay');
     progress.live('y3MetRen');
     expect(stepOf(progress)).toBe('y3Reunion');
     expect(mistIn('port', progress)).toBeNull();
@@ -288,6 +290,8 @@ describe('year 3 (#350)', () => {
     expect(stepOf(progress)).toBe('y3Lesson');
     progress.learn(['light']);
     expect(stepOf(progress)).toBe('y3Catch');
+    // Her tale told, she no longer sends the player to the others.
+    expect(tellingOf('tokiHouse', 'toki', progress)?.dialogue).toBe('y3TokiFire');
     progress.record({ species: 'isabi', ...BOND });
     expect(stepOf(progress)).toBe('y3Shinro');
     progress.endClimax('year3', 'soothed');

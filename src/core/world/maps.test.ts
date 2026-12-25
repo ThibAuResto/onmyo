@@ -364,6 +364,36 @@ describe('the story on the maps (data/story.ts)', () => {
     }
   });
 
+  // What the step waits for plays as the player walks over it: there is no way round.
+  it.each([
+    ['port', 'pier', 'quay', 'shrine'],
+    ['woods', 'academy', 'clearing', 'coast'],
+  ] as const)('%s: nobody goes from %s round the %s to the %s', (zone, from, area, to) => {
+    const { story, spawns, doors, isBlocked } = load(zone);
+    const place = story.get(area);
+    const start = spawns.get(from)?.tile;
+    const out = doors.find((door) => door.to === to);
+    if (place === undefined || start === undefined || out === undefined) throw new Error(zone);
+    const seen = new Set([`${start.x},${start.y}`]);
+    const queue = [start];
+    const round: string[] = [];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+      if (inArea(out.area, at)) round.push(`${at.x},${at.y}`);
+      for (const next of [
+        { x: at.x + 1, y: at.y },
+        { x: at.x - 1, y: at.y },
+        { x: at.x, y: at.y + 1 },
+        { x: at.x, y: at.y - 1 },
+      ]) {
+        const key = `${next.x},${next.y}`;
+        if (seen.has(key) || inArea(place, next) || isBlocked(next.x, next.y)) continue;
+        seen.add(key);
+        queue.push(next);
+      }
+    }
+    expect(round).toEqual([]);
+  });
+
   it('lets the player reach every spot from every way in', () => {
     for (const { zone, area } of SPOTS) {
       const { story, spawns, isBlocked, size } = load(zone);
