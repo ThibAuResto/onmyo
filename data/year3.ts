@@ -6,6 +6,7 @@
 import type { StepDef } from '../src/core/story/steps';
 import type { MistDef } from './mist';
 import type {
+  AbsentDef,
   CastDef,
   CompanionDef,
   DecorDef,
@@ -37,6 +38,8 @@ export const YEAR_3_BEATS = [
   /** Kiku gathered those who travel, and Sensei Hoshi gave his seal. */
   'y3SetOff',
   /** The mirages: Akari put out, the island of old shows. */
+  'y3WoodsIn',
+  'y3Shapes',
   'y3MirageWoods',
   'y3MirageCoast',
   /** The echo of year 2, by what became of Okuro. */
@@ -92,10 +95,10 @@ export const YEAR_3 = [
   { id: 'y3Edge', done: (s) => s.has('y3Turned') },
   { id: 'y3Reveal', done: (s) => s.has('y3Called') },
   { id: 'y3Lesson', done: (s) => s.taught },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y3Soon', done: () => false },
   { id: 'y3Gathering', done: (s) => s.has('y3SetOff') },
   { id: 'y3Woods', done: (s) => s.has('y3Crossed') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y3Soon', done: () => false },
   { id: 'y3Coast', done: (s) => s.has('y3Arrived') },
   { id: 'y3Toki', done: (s) => s.has('y3MetToki') },
   { id: 'y3Village', done: (s) => VILLAGERS.every((beat) => s.has(beat)) },
@@ -137,6 +140,10 @@ type Step = (typeof YEAR_3)[number]['id'];
 const MISTY = between('y3Quay', 'y3Return');
 /** Before the journey, everyone is at the school. */
 const TERM = between('y3Quay', 'y3Woods');
+/** On the road, one behind the other. */
+const WALKING = between('y3Woods', 'y3Toki');
+/** Away from the school. */
+const JOURNEY = between('y3Woods', 'y3Home');
 const RAINY = between('y3Quay', 'y3Lesson');
 
 /** Where the mist stops, on the way to the woods: just past the ofuda. */
@@ -144,7 +151,8 @@ const LINE_ROW = 25;
 
 const MISTS: readonly MistDef[] = [
   { zone: 'port', steps: ['y3Quay'], density: 0.92, clear: 3.6 },
-  { zone: 'outdoor', steps: MISTY, density: 1, clear: 0.9, below: LINE_ROW },
+  { zone: 'outdoor', steps: MISTY, density: 1, clear: 0.9, below: LINE_ROW, holds: true },
+  { zone: 'woods', steps: MISTY, density: 1, clear: 0.9, holds: true },
 ];
 
 const DECOR: readonly DecorDef[] = [
@@ -175,6 +183,22 @@ const CAST: readonly CastDef[] = [
     facing: 'down',
     dialogue: 'y3Sensei',
   },
+  ...(
+    [
+      ['kiku', 'gather-kiku', 'down', 'y3KikuGather'],
+      ['yuki', 'gather-yuki', 'left', 'y3YukiGather'],
+      ['nao', 'gather-nao', 'left', 'y3NaoGather'],
+      ['rival', 'gather-ren', 'right', 'y3RenGather'],
+    ] as const
+  ).map(([npc, point, facing, dialogue]): CastDef => ({
+    zone: 'outdoor',
+    npc,
+    point,
+    steps: ['y3Gathering'],
+    sheet: npc === 'rival' ? 'ren' : npc,
+    facing,
+    dialogue,
+  })),
   // In second year: hers in her sleeve, or three steps behind her.
   {
     zone: 'outdoor',
@@ -200,12 +224,44 @@ const CAST: readonly CastDef[] = [
 const COMPANIONS: readonly CompanionDef[] = [
   { npc: 'rival', sheet: 'ren', steps: ['y3Edge'], dialogue: 'y3RenTries' },
   { npc: 'rival', sheet: 'ren', steps: ['y3Reveal'], dialogue: 'y3RenShiki' },
+  {
+    npc: 'rival',
+    sheet: 'ren',
+    steps: WALKING,
+    dialogue: { beat: 'y3MirageWoods', yes: 'y3RenSeen', no: 'y3RenWoods' },
+  },
+  { npc: 'kiku', sheet: 'kiku', steps: WALKING, dialogue: 'y3KikuWalks', behind: true },
+  {
+    npc: 'yuki',
+    sheet: 'yuki',
+    steps: WALKING,
+    dialogue: { beat: 'y3MirageWoods', yes: 'y3YukiDrew', no: 'y3YukiWalks' },
+    behind: true,
+  },
+  { npc: 'nao', sheet: 'nao', steps: WALKING, dialogue: 'y3NaoWalks', behind: true },
 ];
 
 /** Whoever walks into the mist without a light comes out where they went in. */
 const HELD_WAYS: readonly HeldWayDef[] = [
   { zone: 'outdoor', to: 'woods', steps: TERM, until: 'y3SetOff', dialogue: 'y3Mist' },
+  // No mirage can be missed: Ren holds the player back until it is seen.
+  {
+    zone: 'woods',
+    to: { area: 'coast-road' },
+    steps: ['y3Woods'],
+    until: 'y3MirageWoods',
+    dialogue: 'y3HoldWoods',
+  },
 ];
+
+const ABSENT: readonly AbsentDef[] = (
+  [
+    ['outdoor', 'rival'],
+    ['classroom', 'kiku'],
+    ['classroom', 'yuki'],
+    ['house', 'nao'],
+  ] as const
+).map(([zone, npc]) => ({ zone, npc, steps: JOURNEY }));
 
 const LINES: readonly LineDef[] = [
   ...(
@@ -223,7 +279,23 @@ const LINES: readonly LineDef[] = [
     dialogue,
   })),
   { zone: 'outdoor', npc: 'rival', steps: ['y3Lesson'], dialogue: 'y3RenWaits' },
-  { zone: 'shrine', npc: 'priest', steps: ['y3Soon', 'y3Gathering'], dialogue: 'y3PriestAfter' },
+  { zone: 'shrine', npc: 'priest', steps: JOURNEY, dialogue: 'y3PriestAfter' },
+  { zone: 'shrine', npc: 'priest', steps: ['y3Gathering'], dialogue: 'y3PriestAfter' },
+  {
+    zone: 'outdoor',
+    npc: 'kiku',
+    steps: ['y3Gathering'],
+    dialogue: 'y3KikuGather',
+    chat: [
+      {
+        ask: 'y3KikuAsk',
+        replies: [
+          { say: 'y3KikuGo', act: 'sealGiven', beat: 'y3SetOff', then: 'y3NaoBag' },
+          { say: 'y3KikuNotYet' },
+        ],
+      },
+    ],
+  },
 ];
 
 /** What each says at their place all year, when the moment asks for nothing else. */
@@ -270,6 +342,32 @@ const SCENES: readonly SceneDef[] = [
     revealed: 'mist',
     then: 'y3RenCalled',
   },
+  { zone: 'woods', steps: ['y3Woods'], beat: 'y3WoodsIn', dialogue: 'y3WoodsIn' },
+  { zone: 'woods', steps: ['y3Woods'], beat: 'y3Shapes', dialogue: 'y3Shapes', area: 'mirage' },
+  {
+    zone: 'woods',
+    steps: ['y3Woods'],
+    beat: 'y3MirageWoods',
+    before: 'mirageWoods',
+    dialogue: 'y3YukiSix',
+    dark: 'mirage',
+    then: 'y3RenSix',
+  },
+  {
+    zone: 'woods',
+    steps: ['y3Woods'],
+    beat: 'y3Echo',
+    before: 'heavySteps',
+    dialogue: { soothed: 'y3EchoSoothed', repelled: 'y3EchoRepelled' },
+    area: 'clearing',
+  },
+  {
+    zone: 'woods',
+    steps: ['y3Woods'],
+    beat: 'y3Crossed',
+    dialogue: 'y3OutOfWoods',
+    area: 'coast-road',
+  },
 ];
 
 const SPOTS: readonly SpotDef[] = [
@@ -291,13 +389,13 @@ export const year3: YearDef = {
   evenings: { y3Quay: { hour: 9, music: 'theme' } },
   garden: {},
   revealHints: ['y3Reveal'],
-  lightHints: ['y3Soon', 'y3Gathering'],
+  lightHints: ['y3Gathering', 'y3Woods', 'y3Soon'],
   fieldsOpen: [],
   decor: DECOR,
   companions: COMPANIONS,
   heldWays: HELD_WAYS,
   cast: CAST,
-  absent: [],
+  absent: ABSENT,
   lines: LINES,
   usual: USUAL,
   scenes: SCENES,

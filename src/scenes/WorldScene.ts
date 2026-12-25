@@ -74,6 +74,7 @@ import {
   SKIPS,
   SOUGHT,
   type BeatId,
+  type CompanionDef,
   type SpotDef,
   type StepId,
   type StoryDuel,
@@ -85,7 +86,9 @@ import {
   TYPES_TEACHING,
 } from '../../data/story';
 import {
+  heldAt,
   heldBack,
+  filedBehind,
   mistIn,
   barriersIn,
   castIn,
@@ -211,6 +214,8 @@ export class WorldScene extends Phaser.Scene {
   private actActors = new Map<string, Actor>();
   /** Who walks behind the shiki during this step (data/story.ts), if anyone. */
   private companion: Companion | null = null;
+  /** Who walks in file behind them, each after the one before. */
+  private train: readonly Companion[] = [];
   private player!: Phaser.GameObjects.Sprite;
   private shiki!: Phaser.GameObjects.Sprite;
   private entry!: ZoneEntry;
@@ -378,6 +383,7 @@ export class WorldScene extends Phaser.Scene {
     this.mist = null;
     this.air = null;
     this.companion = null;
+    this.train = [];
   }
 
   preload(): void {
@@ -485,7 +491,7 @@ export class WorldScene extends Phaser.Scene {
       tileX: placed.player.x,
       tileY: placed.player.y,
       facing: spawn.facing,
-      isBlocked,
+      isBlocked: (x, y) => isBlocked(x, y) || this.lostIn(x, y),
       // The shiki walks only where the player walked: no wall in its way.
       onStepStart: (from) => this.follower.follow(from),
       onStepEnd: (tile) => {
@@ -502,6 +508,11 @@ export class WorldScene extends Phaser.Scene {
             return true;
           }
           this.leaveThrough(door);
+          return true;
+        }
+        const heldHere = heldAt(this.entry.zone, this.storyPlaces, tile, progressOf(this));
+        if (heldHere !== null) {
+          void this.holdBack(heldHere);
           return true;
         }
         const scene = sceneIn(this.entry.zone, progressOf(this), 'step');
@@ -621,6 +632,7 @@ export class WorldScene extends Phaser.Scene {
     this.mover.update(tiles, this.hold === 'free' && !this.casting ? this.heldDirection() : null);
     this.follower.update(tiles);
     this.companion?.follower.update(tiles);
+    for (const { follower } of this.train) follower.update(tiles);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
       this.openSaveMenu();
@@ -645,10 +657,7 @@ export class WorldScene extends Phaser.Scene {
     if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
-    if (this.companion !== null) {
-      const { npc, sprite, follower } = this.companion;
-      this.show(sprite, npc.sheet, follower);
-    }
+    for (const { npc, sprite, follower } of this.group()) this.show(sprite, npc.sheet, follower);
     this.show(this.player, this.playerSheet, this.mover);
     this.breathe();
     this.shedLight(delta);
@@ -1038,6 +1047,8 @@ export class WorldScene extends Phaser.Scene {
       this.akariNow()?.label === 'prompt.light'
     )
       return { items: [{ action: 'light', label: 'prompt.lightHint' }], at: 'bottom' };
+    if (progressOf(this).lit && this.maySee())
+      return { items: [{ action: 'light', label: 'prompt.darkHint' }], at: 'bottom' };
     const front = tileInFront(this.mover.tile, this.mover.facing);
     const npc = this.someoneAt(front);
     const wild = wildAt(this.wilds, front);
@@ -1094,6 +1105,22 @@ export class WorldScene extends Phaser.Scene {
     const progress = progressOf(this);
     progress.lit = !progress.lit;
     playSfx(this, progress.lit ? 'light' : 'lightOut');
+    if (!progress.lit && this.maySee()) void this.playScene('dark');
+  }
+
+  /** The player stands where the dark has something to show. */
+  private maySee(): boolean {
+    const scene = sceneIn(this.entry.zone, progressOf(this), 'dark');
+    const area = this.storyPlaces.get(scene?.dark ?? '');
+    return area !== undefined && inArea(area, this.mover.tile);
+  }
+
+  /** Nobody walks in the mist without the light, once it is learned. */
+  private lostIn(_x: number, y: number): boolean {
+    const progress = progressOf(this);
+    if (progress.lit || !progress.knows('light')) return false;
+    const mist = mistIn(this.entry.zone, progress);
+    return mist?.holds === true && y >= (mist.below ?? 0);
   }
 
   /** Arawa is learned, and its last ink is dry. */
@@ -1189,10 +1216,32 @@ export class WorldScene extends Phaser.Scene {
   /** Whoever walks with the player this step falls in behind the shiki, from where they stood if they were there. */
   private joinCompanion(facing: Direction): void {
     const def = companionOf(progressOf(this));
-    if (this.companion?.npc.name === def?.npc) return;
-    this.companion?.sprite.destroy();
-    this.companion = null;
-    if (def === null) return;
+    if (this.companion?.npc.name !== def?.npc) {
+      this.companion?.sprite.destroy();
+      this.companion =
+        def === null
+          ? null
+          : this.follow(def, facing, (from) => this.train[0]?.follower.follow(from));
+    }
+    const defs = filedBehind(progressOf(this));
+    if (defs.map((d) => d.npc).join() === this.train.map(({ npc }) => npc.name).join()) return;
+    for (const { sprite } of this.train) sprite.destroy();
+    this.train = defs.map((d, i) =>
+      this.follow(d, facing, (from) => this.train[i + 1]?.follower.follow(from)),
+    );
+  }
+
+  /** The player's shiki aside, everyone who walks behind them. */
+  private group(): readonly Companion[] {
+    return this.companion === null ? this.train : [this.companion, ...this.train];
+  }
+
+  /** They leave their place, or come out of the shiki's steps, and walk behind from then on. */
+  private follow(
+    def: CompanionDef,
+    facing: Direction,
+    onStepStart: (from: TilePoint) => void,
+  ): Companion {
     const found = this.npcs.find((npc) => npc.name === def.npc);
     if (found !== undefined) this.removeNpc(def.npc);
     const tile = found?.tile ?? { ...this.follower.tile };
@@ -1210,18 +1259,21 @@ export class WorldScene extends Phaser.Scene {
       tileY: tile.y,
       facing: npc.facing,
       walksBack: 4,
+      onStepStart,
     });
-    this.companion = { npc, sprite, follower };
     this.show(sprite, npc.sheet, follower);
+    return { npc, sprite, follower };
   }
 
   /** Opens the NPC's dialogue; they turn to face the player. */
   private talkTo(npc: ZoneNpc, facing: Direction): void {
-    if (npc === this.companion?.npc) {
-      this.companion.follower.turn(opposite(facing));
+    const walker = this.group().find((one) => one.npc === npc);
+    if (walker !== undefined) {
+      walker.follower.turn(opposite(facing));
       this.hold = 'talking';
       // Their words follow the story, even in a zone they never left.
-      const told = companionOf(progressOf(this))?.dialogue ?? npc.dialogue;
+      const defs = [companionOf(progressOf(this)), ...filedBehind(progressOf(this))];
+      const told = defs.find((def) => def?.npc === npc.name)?.dialogue ?? npc.dialogue;
       void this.say({ id: toldNow(told, progressOf(this)) }).then(() => this.release('talking'));
       return;
     }

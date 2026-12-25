@@ -6,7 +6,16 @@ import type { ZoneKey } from './maps/zones';
 import type { TrackId } from './music/tracks';
 import type { Plan } from '../src/core/world/scenery';
 import type { StepDef } from '../src/core/story/steps';
-import type { BeatId, CastDef, StepId, StoryState, TimeSkip, Told, YearDef } from './story';
+import type {
+  DecorDef,
+  BeatId,
+  CastDef,
+  StepId,
+  StoryState,
+  TimeSkip,
+  Told,
+  YearDef,
+} from './story';
 
 /** Moments no other part of the save tells. */
 export const YEAR_1_BEATS = [
@@ -207,6 +216,9 @@ export const YEAR_1_SKIPS = {
   },
 } as const satisfies Record<string, TimeSkip>;
 
+/** The road to the coast: a cedar fell across it, until the third year. */
+export const COAST_SHUT: DecorDef['props'] = [['fallenCedar', 17, 27]];
+
 export const year1: YearDef = {
   season: 'spring',
   steps: YEAR_1,
@@ -235,7 +247,10 @@ export const year1: YearDef = {
   revealHints: [],
   lightHints: [],
   fieldsOpen: [],
-  decor: [{ zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props }],
+  decor: [
+    { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
+    { zone: 'woods', steps: YEAR_1.map(({ id }) => id), props: COAST_SHUT },
+  ],
   companions: [],
   heldWays: [],
   cast: CAST,

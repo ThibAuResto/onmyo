@@ -79,7 +79,11 @@ export class MistSky {
   ) {
     this.clear = def.clear;
     const lit = (hex: string): number[] =>
-      parseHex(hex).map((v, i) => (v / 255) * (((this.ambient >> (16 - i * 8)) & 0xff) / 255));
+      parseHex(hex).map((v, i) => {
+        const hour = ((this.ambient >> (16 - i * 8)) & 0xff) / 255;
+        // Closed on everything, it is white by itself, whatever the hour.
+        return (v / 255) * (hour + (1 - hour) * this.whole);
+      });
     this.quad = scene.add
       .shader({
         name: 'Mist',

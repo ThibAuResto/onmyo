@@ -26,6 +26,7 @@ import {
   type GardenMood,
   type BeatId,
   type CastDef,
+  type HeldWayDef,
   type CompanionDef,
   type LineDef,
   type SceneDef,
@@ -180,15 +181,38 @@ export function gardenNow(progress: Progress): GardenMood {
 
 /** Who walks with the player during the step, or null. */
 export function companionOf(progress: Progress): CompanionDef | null {
-  return during(COMPANIONS, stepOf(progress));
+  return during(
+    COMPANIONS.filter((c) => c.behind !== true),
+    stepOf(progress),
+  );
 }
+
+/** Who else walks in file behind them, in order. */
+export function filedBehind(progress: Progress): readonly CompanionDef[] {
+  const step = stepOf(progress);
+  return COMPANIONS.filter((c) => c.behind === true && holds(c, step));
+}
+
+/** The ways of the zone the player is held back from now. */
+const heldNow = (zone: ZoneKey, progress: Progress): readonly HeldWayDef[] =>
+  HELD_WAYS.filter((w) => w.zone === zone && holds(w, stepOf(progress)) && !progress.has(w.until));
 
 /** What is said to hold the player back from the way to that zone, or null: it is open. */
 export function heldBack(zone: ZoneKey, to: string, progress: Progress): DialogueId | null {
-  const step = stepOf(progress);
-  const way = HELD_WAYS.find(
-    (w) => w.zone === zone && w.to === to && holds(w, step) && !progress.has(w.until),
-  );
+  return heldNow(zone, progress).find((way) => way.to === to)?.dialogue ?? null;
+}
+
+/** The same for a way inside the zone, from the tile the player steps on. */
+export function heldAt(
+  zone: ZoneKey,
+  places: ReadonlyMap<string, TileArea>,
+  tile: TilePoint,
+  progress: Progress,
+): DialogueId | null {
+  const way = heldNow(zone, progress).find(({ to }) => {
+    const area = typeof to === 'object' ? places.get(to.area) : undefined;
+    return area !== undefined && inArea(area, tile);
+  });
   return way?.dialogue ?? null;
 }
 
@@ -251,11 +275,14 @@ export function spotAt(
   return null;
 }
 
-/** What sets a scene off: coming in, stepping on its area, or Arawa. */
-export type SceneCue = 'enter' | 'step' | 'reveal';
+/** What sets a scene off: coming in, stepping on its area, Arawa, or Akari put out. */
+export type SceneCue = 'enter' | 'step' | 'reveal' | 'dark';
 
-const cueOf = ({ revealed, area }: SceneDef): SceneCue =>
-  revealed !== undefined ? 'reveal' : area !== undefined ? 'step' : 'enter';
+const cueOf = ({ revealed, dark, area }: SceneDef): SceneCue => {
+  if (revealed !== undefined) return 'reveal';
+  if (dark !== undefined) return 'dark';
+  return area !== undefined ? 'step' : 'enter';
+};
 
 /** The scene that plays in the zone now, on that cue or any, or null. */
 export function sceneIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): SceneDef | null {

@@ -17,4 +17,10 @@ export type ActId =
   /** The rival asks his guardian (data/snow.ts). */
   | 'guardian'
   /** Ten steps into the mist, and out where one went in (docs/year-3.md, step 2). */
-  | 'mistTurns';
+  | 'mistTurns'
+  /** Sensei Hoshi runs up with a seal (docs/year-3.md, step 3). */
+  | 'sealGiven'
+  /** The first mirage: three people, three beasts, a stone. */
+  | 'mirageWoods'
+  /** The wolf's steps behind the group, then no more. */
+  | 'heavySteps';

@@ -5,7 +5,17 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { companionOf, endingNow, heldBack, mistIn, objectiveOf, sceneIn, stepOf } from './storyNow';
+import {
+  companionOf,
+  endingNow,
+  filedBehind,
+  heldAt,
+  heldBack,
+  mistIn,
+  objectiveOf,
+  sceneIn,
+  stepOf,
+} from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -71,6 +81,33 @@ describe('year 3 (#350)', () => {
     progress.live('y3Called');
     expect(companionOf(progress)).toBeNull();
     expect(heldBack('outdoor', 'woods', progress)).toBe('y3Mist');
+  });
+
+  it('crosses the woods behind the light, and misses no mirage (#353)', () => {
+    for (const ending of ['soothed', 'repelled'] as const) {
+      const progress = finished(ending);
+      progress.nextYear();
+      for (const beat of YEAR_3_BEATS.slice(0, YEAR_3_BEATS.indexOf('y3SetOff')))
+        progress.live(beat);
+      progress.learn(['light']);
+      expect(stepOf(progress)).toBe('y3Gathering');
+      expect(filedBehind(progress)).toEqual([]);
+      progress.live('y3SetOff');
+      expect(heldBack('outdoor', 'woods', progress)).toBeNull();
+      expect(companionOf(progress)?.npc).toBe('rival');
+      expect(filedBehind(progress).map(({ npc }) => npc)).toEqual(['kiku', 'yuki', 'nao']);
+      expect(mistIn('woods', progress)?.holds).toBe(true);
+      const places = new Map([['coast-road', { x: 18, y: 27, width: 2, height: 3 }]]);
+      const road = { x: 18, y: 27 };
+      expect(heldAt('woods', places, road, progress)).toBe('y3HoldWoods');
+      expect(heldAt('woods', places, { x: 18, y: 26 }, progress)).toBeNull();
+      expect(sceneIn('woods', progress, 'dark')?.dark).toBe('mirage');
+      progress.live('y3MirageWoods');
+      expect(heldAt('woods', places, road, progress)).toBeNull();
+      expect(sceneIn('woods', progress, 'dark')).toBeNull();
+      progress.live('y3Crossed');
+      expect(stepOf(progress)).toBe('y3Soon');
+    }
   });
 
   it('stops where the rest is still to be made, and says so', () => {

@@ -1416,6 +1416,89 @@
     },
     "y3PriestAfter": {
       "1": "A single stroke. If you correct it, it flickers."
+    },
+    "y3KikuGather": {
+      "1": "Is everyone here? Yuki, Nao, Ren. And you, with your lantern. Good.",
+      "2": "Ren's village is on the other side. We walk there, we sleep there, we come back. It is a school trip."
+    },
+    "y3KikuAsk": {
+      "1": "You lead the way. As long as your light holds, we follow you. Shall we go?"
+    },
+    "y3KikuGo": {
+      "1": "Then single file. And nobody leaves the halo, not even for a very pretty flower."
+    },
+    "y3KikuNotYet": {
+      "1": "Take your time. The mist is in no hurry."
+    },
+    "y3HoshiSeal": {
+      "1": "Wait, wait! Take this. A seal, all ready. I drew it last night.",
+      "2": "Just in case. A mist always comes from somewhere."
+    },
+    "y3NaoBag": {
+      "1": "I packed four pairs of socks. You'll see. You'll thank me."
+    },
+    "y3YukiGather": {
+      "1": "I have paper, ink, and an umbrella for the ink."
+    },
+    "y3NaoGather": {
+      "1": "A forest that gives people back. It's the first time anyone wants to go in on purpose."
+    },
+    "y3RenGather": {
+      "1": "Four times, I came back out right here. Not this time."
+    },
+    "y3WoodsIn": {
+      "1": "These are the woods of your first year. You know every stone in them, and recognise none.",
+      "2": "The mist draws back a few steps around Akari, and closes again behind Nao, who walks faster."
+    },
+    "y3Shapes": {
+      "1": "Wait. There, when your light flickers… there are shapes behind it.",
+      "2": "Put it out. Just for a moment. I want to see."
+    },
+    "y3MirageStone": {
+      "1": "Not a sound. Three people and three beasts are pulling a huge stone towards the hill.",
+      "2": "They go by without seeing you. This is not here. This is long ago."
+    },
+    "y3YukiSix": {
+      "1": "Six. And not one Founder, alone, with his stone under his arm.",
+      "2": "Nobody move. I'm drawing."
+    },
+    "y3RenSix": {
+      "1": "I'm not scared. I'm cold. … Light it again."
+    },
+    "y3HoldWoods": {
+      "1": "We're not leaving like this. Yuki saw something in the mist, further up the path. So did I."
+    },
+    "y3EchoSoothed": {
+      "1": "Heavy steps, behind the group. Nobody turns round. They keep your pace, without hurrying you.",
+      "2": "At the edge of the woods, they stop."
+    },
+    "y3EchoRepelled": {
+      "1": "Do you hear that? Nothing. Not a step, not a twig.",
+      "2": "Usually, someone sees you home."
+    },
+    "y3RenEcho": {
+      "1": "Thank you for seeing us home. … What? It's what you say."
+    },
+    "y3OutOfWoods": {
+      "1": "The trees draw apart. The air smells of salt. Ren has started walking ahead without noticing."
+    },
+    "y3RenWoods": {
+      "1": "Left of the stone, right? There was a stone. There has always been a stone."
+    },
+    "y3RenSeen": {
+      "1": "South, now. The clearing, then the coast road."
+    },
+    "y3KikuWalks": {
+      "1": "Look at your shiki. It agreed to walk as soon as you lit up. It doesn't need to see far."
+    },
+    "y3YukiWalks": {
+      "1": "I'm drawing what I see. So far: white. It's a very good likeness."
+    },
+    "y3YukiDrew": {
+      "1": "Three people, three beasts, one rope. I have it all. Even the rope."
+    },
+    "y3NaoWalks": {
+      "1": "I'm not last in line. I'm guarding the rear. It's different."
     }
   },
   "ceremony": {
@@ -1673,7 +1756,8 @@
     "missing": {
       "lesson": {
         "captureYear1": "take my lesson on capture.",
-        "careYear2": "take Kiku's lesson, in the walled garden."
+        "careYear2": "take Kiku's lesson, in the walled garden.",
+        "lightYear3": "take the priest's lesson, at the shrine."
       },
       "species": {
         "hayute": "catch a Hayute.",
@@ -1744,7 +1828,8 @@
     "skip": "Skip",
     "light": "Light",
     "lightOut": "Put out",
-    "lightHint": "Akari: make light"
+    "lightHint": "Akari: make light",
+    "darkHint": "Put Akari out, to see"
   },
   "story": {
     "place": {
@@ -1763,7 +1848,9 @@
       "hearth": "The old hearth",
       "forest": "Woods",
       "hall": "Great hall",
-      "classroom": "Classroom"
+      "classroom": "Classroom",
+      "lostWoods": "Lost woods",
+      "mirage": "Mirage"
     },
     "skip": {
       "night": "That night...",
@@ -1968,6 +2055,10 @@
       "1": "What if I lose sight of it?",
       "2": "Will that be enough against the mist?",
       "3": "Akari!"
+    },
+    "y3KikuAsk": {
+      "1": "Let's go.",
+      "2": "Not yet."
     }
   }
 }
