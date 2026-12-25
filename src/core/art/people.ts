@@ -33,7 +33,14 @@ interface Body {
 }
 const STILL = { x: 0, y: 0 };
 const STUDENT: Body = { cx: 32, head: 27, shoulder: 37, hip: 49, foot: 61, loose: STILL };
+const CHILD: Body = { cx: 32, head: 32, shoulder: 41.5, hip: 51, foot: 61, loose: STILL };
 const ADULT: Body = { cx: 32, head: 21.5, shoulder: 32, hip: 46, foot: 61, loose: STILL };
+
+const BODIES: Readonly<Record<PersonLook['build'], Body>> = {
+  adult: ADULT,
+  student: STUDENT,
+  child: CHILD,
+};
 
 /** Someone at one moment. A leg is 1 or -1: the near one from the side, the one on the right else. */
 interface Pose {
@@ -737,7 +744,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   const { robe, legs } = STRIDE[run ? 'run' : 'walk'];
   /** How far apart the legs are, and the arms, which rise with it. */
   const parted = Math.abs(swing);
-  const base = look.build === 'adult' ? ADULT : STUDENT;
+  const base = BODIES[look.build];
   /** The middle of the feet, whichever way the body leans. */
   const ground = base.cx;
   const b: Body = {
@@ -1123,7 +1130,7 @@ const CLOSE = 1.6;
 
 /** The bust of someone, for the dialogues: the same shapes, closer, with a finer face. */
 export function personPortrait(look: PersonLook): Bitmap {
-  const b = look.build === 'adult' ? ADULT : STUDENT;
+  const b = BODIES[look.build];
   const tall = hasExtra(look, 'priestHat') ? 1.5 : hasExtra(look, 'strawHat') ? 2 : 0;
   const size = PORTRAIT_PX;
   const left = b.cx - size / 2 / CLOSE;

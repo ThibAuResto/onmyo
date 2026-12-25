@@ -99,7 +99,7 @@ Elle suit [`year-3.md`](year-3.md) (#348).
 Elle suit [`year-4.md`](year-4.md).
 
 1. **L'évacuation** : il va chercher les siens avec le joueur.
-2. **Le duel** : un spectacle dans la neige pour les enfants réfugiés. Quatre créatures.
+2. **Le duel** : un spectacle dans la neige pour les enfants réfugiés. Quatre créatures : celles de l'année 3, et une de celles qui ont fui la rizière, jamais d'un type fort contre le shiki du joueur.
 3. **Le petit signe neutre** : son gardien n'est pas venu regarder. « Il dort beaucoup, l'hiver. »
 4. **Le climax** : il tient la rive du lac. Il réagit au choix sans prendre parti.
 

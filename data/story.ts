@@ -1,3 +1,4 @@
+import type { PropKey } from './maps/props';
 import type { Look } from './seasons';
 import type { SheetKey } from './characters';
 import type { DuelId } from './duels';
@@ -133,6 +134,8 @@ export interface DecorDef {
   readonly zone: ZoneKey;
   readonly steps: readonly StepId[];
   readonly props: Plan['props'];
+  /** What of the zone's own plan is put away for it. */
+  readonly without?: PropKey;
   /** Only if the last climax ended so. */
   readonly ending?: StoryEnding;
   /** It shuts a way: gone at once when the story opens it, not on the next visit. */
@@ -325,6 +328,8 @@ export interface StoryDuel {
   readonly declined: DialogueId;
   readonly won: DialogueId;
   readonly lost: DialogueId;
+  /** Said right after, won or lost. */
+  readonly then?: DialogueId;
   readonly beat: BeatId;
   readonly skip: keyof typeof SKIPS;
 }

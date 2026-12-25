@@ -40,8 +40,8 @@ export type Extra =
   | 'sleeve';
 
 export interface PersonLook {
-  /** Adults are a head taller, in a long robe; students wear a coat over wide trousers. */
-  readonly build: 'student' | 'adult';
+  /** Adults are a head taller, in a long robe; students wear a coat over wide trousers, and so do children, a head shorter. */
+  readonly build: 'student' | 'adult' | 'child';
   readonly skin: Hexes;
   readonly eyes: string;
   readonly hair: { readonly style: HairStyle; readonly colors: Hexes };
@@ -265,6 +265,28 @@ export const PEOPLE = {
     sash: STONE,
     trousers: WOOD,
     extras: ['beard', 'strawHat'],
+  },
+  /** Two children of Asanagi, at the school since the village emptied (docs/year-4.md). */
+  kidBlue: {
+    build: 'child',
+    skin: P.skinDeep,
+    eyes: P.ink,
+    hair: { style: 'tuft', colors: INK_HAIR },
+    coat: WATER,
+    inner: PAPER,
+    sash: WOOD,
+    trousers: TEA,
+    extras: ['scarf'],
+  },
+  kidRose: {
+    build: 'child',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'braids', colors: BROWN_HAIR },
+    coat: ROSE,
+    inner: PAPER,
+    sash: GOLD,
+    trousers: NIGHT,
   },
 } as const satisfies Record<string, PersonLook>;
 

@@ -26,6 +26,9 @@ export const SHEETS = {
   toki: 'assets/gen/people/toki.png',
   fisher: 'assets/gen/people/fisher.png',
   elder: 'assets/gen/people/elder.png',
+  /** Its children (docs/year-4.md). */
+  kidBlue: 'assets/gen/people/kidBlue.png',
+  kidRose: 'assets/gen/people/kidRose.png',
   /** Year 1's creatures, drawn in code (src/core/art/creatures.ts, `bun run creatures:gen`). */
   aobi: 'assets/gen/creatures/aobi.png',
   kawaro: 'assets/gen/creatures/kawaro.png',
@@ -66,6 +69,8 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   toki: 3,
   fisher: 3,
   elder: 3,
+  kidBlue: 4,
+  kidRose: 4,
   isabi: 3,
   tsuyuma: 3,
   hamatsu: 3,
@@ -182,6 +187,8 @@ export const PORTRAIT_FILES = {
   'portrait-toki': 'assets/gen/portraits/toki.png',
   'portrait-fisher': 'assets/gen/portraits/fisher.png',
   'portrait-elder': 'assets/gen/portraits/elder.png',
+  'portrait-kidBlue': 'assets/gen/portraits/kidBlue.png',
+  'portrait-kidRose': 'assets/gen/portraits/kidRose.png',
   'portrait-aobi': 'assets/gen/portraits/aobi.png',
   'portrait-kawaro': 'assets/gen/portraits/kawaro.png',
   'portrait-takoro': 'assets/gen/portraits/takoro.png',
@@ -219,6 +226,8 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.toki.name': { texture: 'portrait-toki' },
   'npc.fisher.name': { texture: 'portrait-fisher' },
   'npc.elder.name': { texture: 'portrait-elder' },
+  'npc.kidBlue.name': { texture: 'portrait-kidBlue' },
+  'npc.kidRose.name': { texture: 'portrait-kidRose' },
   'npc.yuki.name': { texture: 'portrait-yuki' },
 };
 

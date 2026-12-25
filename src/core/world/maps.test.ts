@@ -14,7 +14,7 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
-import { BED, CAST, DETOURS, isBeatId, SPOTS } from '../../../data/story';
+import { BED, CAST, DETOURS, isBeatId, SPOTS, STORY_DUELS } from '../../../data/story';
 import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
@@ -304,8 +304,10 @@ describe('the duels on the maps', () => {
       const [challenger] = found;
       if (challenger === undefined) return;
       expect(challenger.sheet).toBe(sheet);
-      // The scene plays the duel's challenge, not the NPC's own dialogue: keep them the same.
-      expect(challenger.dialogue).toBe(DUELS[id].challenge);
+      // The scene plays the duel's challenge, not the NPC's own dialogue: keep them the same,
+      // but for whoever the story calls to it.
+      const told = STORY_DUELS.find(({ duel }) => duel === id)?.challenge;
+      expect([challenger.dialogue, told], id).toContain(DUELS[id].challenge);
       expect(isBlocked(challenger.tile.x, challenger.tile.y)).toBe(false);
     }
   });

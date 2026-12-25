@@ -5,6 +5,7 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4, YEAR_4_BEATS } from '../../data/year4';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
+import { firesIn, layZone } from './layZone';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
   companionOf,
@@ -16,6 +17,7 @@ import {
   sceneIn,
   spotsIn,
   stepOf,
+  storyDuelOf,
   tellingOf,
 } from './storyNow';
 
@@ -174,6 +176,85 @@ describe('year 4 (#387)', () => {
       expect(heldBack('coast', 'village', progress)).toBe('y4NoWayBack');
     },
   );
+
+  const sheltered = (): Progress => {
+    const progress = started();
+    for (const beat of YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4HallIn'))) {
+      if (beat !== 'y4SecondSleep' && !beat.startsWith('y4Dream')) progress.live(beat);
+    }
+    progress.live('y4DreamIn');
+    progress.live('y4DreamHill');
+    progress.learn(['shield']);
+    return progress;
+  };
+
+  it('puts the tables away for the futons, and leaves everyone within reach (#392)', () => {
+    const progress = started();
+    const before = layZone('hall', progress);
+    expect(before.placed.filter(({ id }) => id.startsWith('mealTable'))).toHaveLength(4);
+    const hall = layZone('hall', sheltered());
+    const standing = (key: string): number =>
+      hall.placed.filter(({ id }) => id.startsWith(key)).length;
+    expect(standing('mealTable')).toBe(1);
+    expect(standing('futon')).toBe(6);
+    expect(firesIn('hall', sheltered())).toEqual(['fire']);
+    const people = [
+      { x: 15, y: 4 },
+      { x: 7, y: 5 },
+      { x: 11, y: 6 },
+      { x: 8, y: 7 },
+      { x: 12, y: 8 },
+    ];
+    const taken = new Set(people.map(({ x, y }) => `${x},${y}`));
+    const around = (x: number, y: number) =>
+      [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ] as const;
+    const seen = new Set(['9,11']);
+    const queue: (readonly [number, number])[] = [[9, 11]];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+      for (const next of around(...at)) {
+        const key = next.join(',');
+        if (seen.has(key) || taken.has(key) || hall.blocks(...next)) continue;
+        seen.add(key);
+        queue.push(next);
+      }
+    }
+    // Each of them, the door nobody opens, and the screen.
+    for (const { x, y } of [...people, { x: 9, y: 4 }, { x: 13, y: 4 }])
+      expect(
+        around(x, y).some((next) => seen.has(next.join(','))),
+        `${x},${y}`,
+      ).toBe(true);
+  });
+
+  it('goes from the hall to the second dream, then to the duel, won or lost (#392)', () => {
+    const progress = sheltered();
+    expect(stepOf(progress)).toBe('y4Hall');
+    for (const [zone, npc, beat] of [
+      ['house', 'nao', 'y4SeenNao'],
+      ['hall', 'ume', 'y4SeenUme'],
+      ['hall', 'toki', 'y4SeenToki'],
+    ] as const) {
+      expect(tellingOf(zone, npc, progress)?.beat).toBe(beat);
+      progress.live(beat);
+    }
+    expect(stepOf(progress)).toBe('y4Crowded');
+    progress.live('y4SecondSleep');
+    expect(sceneIn('dream', progress)?.beat).toBe('y4DreamAgain');
+    expect(sceneIn('dream', progress, 'step')?.act).toBe('dreamVisitors');
+    // Awake before the end, one goes back to it, and not out.
+    expect(heldBack('house', 'outdoor', progress)).toBe('y4NoOut');
+    progress.live('y4DreamVisitors');
+    expect(stepOf(progress)).toBe('y4Duel');
+    expect(storyDuelOf('rivalYear4', progress)?.then).toBe('y4RenGuardian');
+    progress.live('y4RenFaced');
+    expect(storyDuelOf('rivalYear4', progress)).toBeNull();
+    expect(tellingOf('outdoor', 'rival', progress)?.dialogue).toBe('y4RenShowDone');
+  });
 
   it('stops where its story does, and says so', () => {
     const progress = started();

@@ -1,3 +1,4 @@
+import type { SheetKey } from './characters';
 import type { DialogueId } from './dialogues';
 import type { ZoneKey } from './maps/zones';
 import { ART_PALETTE as P } from './palette';
@@ -66,3 +67,44 @@ export const DREAM_HILL = {
     blink: 'y4DreamBlink',
   },
 } as const satisfies { says: Readonly<Record<string, DialogueId>>; [key: string]: unknown };
+
+/** The second dream: three people and their beasts, a little closer each evening, until she bends down. */
+export const DREAM_VISITORS = {
+  /** Who comes: the three of the mirages, dark on the snow, never known. */
+  shape: P.indigo[1],
+  alpha: 1,
+  /** Where each stands from the first of them, in px. */
+  who: [
+    { sheet: 'keeper', x: 0, y: 0 },
+    { sheet: 'aobi', x: 34, y: 6 },
+    { sheet: 'student', x: 86, y: 3 },
+    { sheet: 'takoro', x: 120, y: 8 },
+    { sheet: 'caretaker', x: 170, y: -1 },
+    { sheet: 'kawaro', x: 204, y: 6 },
+  ],
+  /** The shore they come along, in tiles; then, by evening, where the first of them stops. */
+  shoreY: 11.4,
+  stops: [20.2, 17.4, 14.1],
+  /** They come in from this far right of where they stop, in px, at so many px a second. */
+  from: 230,
+  speed: 80,
+  stepMs: 170,
+  /** The eye stays on the shore, over whoever speaks: in tiles. */
+  eye: { x: 17, y: 11.9 },
+  /** The night between two evenings. */
+  night: { tone: P.ink, alpha: 0.78, ms: 520 },
+  /** What they leave at the edge of the water, from the first of them, in px. */
+  bowls: { clay: P.washi[0], shade: P.stone[1], at: [-14, 60, 146], y: 20 },
+  /** Her sleeve comes down to them, from the moon: from its middle, in px. */
+  sleeve: { x: 6, y: 96, downMs: 3000 },
+  /** Where they touch it, light: how wide, how long. */
+  touch: { tone: P.gold[0], radius: 74, ms: 1500 },
+  looksMs: 1100,
+  says: ['y4VisitFirst', 'y4VisitBowl', 'y4VisitTouch'],
+  last: 'y4VisitLast',
+} as const satisfies {
+  who: readonly { sheet: SheetKey; x: number; y: number }[];
+  says: readonly DialogueId[];
+  last: DialogueId;
+  [key: string]: unknown;
+};

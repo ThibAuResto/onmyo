@@ -1,3 +1,4 @@
+import type { PropKey } from '../../data/maps/props';
 import type { DialogueId } from '../../data/dialogues';
 import type { DuelId } from '../../data/duels';
 import { examRequired } from '../../data/exams';
@@ -156,6 +157,14 @@ export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[numbe
   const step = stepOf(progress);
   return DECOR.filter((d) => d.zone === zone && holds(d, step) && endedSo(d, progress)).flatMap(
     (d) => d.props,
+  );
+}
+
+/** What of its plan is put away during the step. */
+export function putAwayIn(zone: ZoneKey, progress: Progress): readonly PropKey[] {
+  const step = stepOf(progress);
+  return DECOR.flatMap(({ zone: at, steps, without }) =>
+    at === zone && without !== undefined && step !== null && steps.includes(step) ? [without] : [],
   );
 }
 

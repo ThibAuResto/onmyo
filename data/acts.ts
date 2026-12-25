@@ -48,6 +48,8 @@ export type ActId =
   | 'firstTremor'
   /** The first dream: a sleeve of light plays with the moon in the pond (data/dream.ts). */
   | 'dreamHill'
+  /** The second: three small shapes and their beasts come to see her, evening after evening. */
+  | 'dreamVisitors'
   /** The creatures of the plain run by, then the rice field opens in two (data/tremors.ts). */
   | 'fieldSplits'
   /** The road back from the village: the ground gives way, and Kabai holds, or everyone steps back (data/guardWalk.ts). */

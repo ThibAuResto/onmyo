@@ -102,6 +102,27 @@ export const DUELS = {
     grown: { hp: 70, attack: 13, defense: 11 },
     trained: { hp: 56, attack: 12, defense: 10 },
   },
+  rivalYear4: {
+    year: 4,
+    zone: 'outdoor',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y4RenShow',
+    accept: 0,
+    declined: 'y4RenShowLater',
+    won: 'y4RenShowWon',
+    lost: 'y4RenShowLost',
+    done: 'y4RenShowDone',
+    // Last year's three, and one of those that fled the rice field.
+    team: {
+      ardemont: ['iwabe', 'tadoro', 'isabi'],
+      sagemer: ['hayute', 'teruga', 'tsuyuma'],
+      sylvegarde: ['hayute', 'tsuzumo', 'hamatsu'],
+    },
+    grown: { hp: 62, attack: 13, defense: 11 },
+    trained: { hp: 49, attack: 11, defense: 9 },
+  },
 } as const satisfies Record<string, DuelDef>;
 
 export type DuelId = keyof typeof DUELS;
