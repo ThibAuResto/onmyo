@@ -157,7 +157,7 @@ export const SCORES = {
           f: 'A5/2 G5/0.5 E5/0.5',
           g: 'D5/1.5 B4/1.5',
         },
-        order: '. . . .  . . . .  a b c d  e g b .  e g b .',
+        order: '. . . .  . . . .  a b c d  e g b .  f d b .',
       },
       {
         instrument: 'bell',
