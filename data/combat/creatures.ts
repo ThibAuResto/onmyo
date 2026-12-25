@@ -409,4 +409,10 @@ export const COMBAT_RULES: CombatRules = {
   /** A bound creature, loyal by half, refuses about one attack in seven. */
   disobey: 0.3,
   heal: { share: 0.35, gestureFactor: 1.5, casts: 1 },
+  /** It costs the turn: landed, two blows at a quarter are worth more than the one struck. */
+  shield: {
+    missed: { through: 0.5, blows: 1 },
+    landed: { through: 0.25, blows: 2 },
+    casts: 1,
+  },
 };

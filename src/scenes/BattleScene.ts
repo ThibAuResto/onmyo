@@ -34,6 +34,7 @@ import { Battle, type Cast, type Fighter, type Hit } from '../core/combat/Battle
 import {
   castLines,
   healLines,
+  shieldLines,
   noHealLine,
   holdsLine,
   storyCastLines,
@@ -44,10 +45,10 @@ import {
   type Line,
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
-import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
+import { guardDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
-import type { AttackDef, BattleSpell, Rank, StoryEnding } from '../core/combat/model';
+import type { AttackDef, BattleSpell, CareSpell, Rank, StoryEnding } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -170,7 +171,8 @@ const SHADOW_SIZE = { w: 112, h: 24 };
 const STONE = cssColor(WASHI_COLORS.stone);
 
 /** The spells of the menu, in its order; a duel has only those that capture nothing. */
-const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal'];
+const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal', 'shield'];
+const CARES: readonly BattleSpell[] = ['heal', 'shield'];
 
 /** One row of the column right of the grid: a capture spell, or calling another of the team. */
 type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'switch' };
@@ -341,7 +343,7 @@ export class BattleScene extends Phaser.Scene {
             : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
-      (m) => progress.knows(m) && (data.kind !== 'duel' || m === 'heal'),
+      (m) => progress.knows(m) && (data.kind !== 'duel' || CARES.includes(m)),
     );
     this.side = [
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
@@ -676,6 +678,7 @@ export class BattleScene extends Phaser.Scene {
         }
         if (entry.kind === 'spell') {
           if (entry.method === 'heal') this.stage = this.healStage();
+          else if (entry.method === 'shield') this.stage = this.shieldStage();
           else if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
           return;
@@ -726,6 +729,10 @@ export class BattleScene extends Phaser.Scene {
           const { method } = stage;
           if (method === 'heal') {
             this.afterHeal(result);
+            return;
+          }
+          if (method === 'shield') {
+            this.afterShield(result);
             return;
           }
           const cast = this.battle.cast(method, result);
@@ -928,13 +935,32 @@ export class BattleScene extends Phaser.Scene {
 
   /** The creature out gets HP back, and the foe answers. */
   private afterHeal(result: GestureResult): void {
-    const landed = result === 'success';
     const hp = this.battle.heal(result);
-    playSfx(this, 'heal', landed ? 1 : SFX_RULES.missedVolume);
-    this.casting = { look: { method: 'heal', landed, held: true }, ms: 0 };
+    this.cared('heal', result, healLines(SPELLS.heal, this.battle.player.species.name, hp));
+  }
+
+  /** Kabai's gesture, or that it was cast already: the turn is not lost then. */
+  private shieldStage(): Stage {
+    if (this.battle.mayShield) return this.castStage('shield');
+    const line: Line = (t) => t.t('battle.shield.spent');
+    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+  }
+
+  /** Whoever is out stands guard, and the foe strikes it. */
+  private afterShield(result: GestureResult): void {
+    this.battle.shield(result);
+    const { name } = this.battle.player.species;
+    this.cared('shield', result, shieldLines(SPELLS.shield, name, result === 'success'));
+  }
+
+  /** A spell cast on one's own side is seen, heard and told; then the foe strikes. */
+  private cared(method: CareSpell, result: GestureResult, lines: readonly Line[]): void {
+    const landed = result === 'success';
+    playSfx(this, method, landed ? 1 : SFX_RULES.missedVolume);
+    this.casting = { look: { method, landed, held: true }, ms: 0 };
     this.stage = {
       kind: 'message',
-      lines: healLines(SPELLS.heal, this.battle.player.species.name, hp),
+      lines,
       next: () => {
         this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
       },
@@ -944,7 +970,11 @@ export class BattleScene extends Phaser.Scene {
   /** The effect of the spell just cast, over the fight that goes on. */
   private drawSpell(delta: number): void {
     const { casting, homes } = this;
-    if (casting === null) return;
+    if (casting === null) {
+      // The guard stays in sight as long as it stands.
+      paintDabs(this.spellFront, this.battle.guarded ? guardDabs(this.now, homes.player) : []);
+      return;
+    }
     const frame = spellFrame(casting.look, casting.ms, homes.player, homes.foe);
     paintDabs(this.spellBehind, frame?.behind ?? []);
     paintDabs(this.spellFront, frame?.front ?? []);

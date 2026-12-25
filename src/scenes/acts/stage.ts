@@ -46,6 +46,8 @@ export interface ActStage {
   walk(actor: Actor, path: readonly TilePoint[], tilesPerSecond: number): Promise<void>;
   addActor(sheet: SheetKey, tile: TilePoint): Actor;
   standing(name: string): Standing | null;
+  /** The wild creatures of the zone, from now on the act's to move. */
+  takeWilds(): readonly Actor[];
   /** Fades out where it stands, and leaves the map. */
   gone(sprite: Phaser.GameObjects.Sprite): Promise<void>;
   /** Lit by the hour, like the map. */

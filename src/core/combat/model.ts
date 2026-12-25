@@ -91,13 +91,31 @@ export interface CombatRules {
   readonly disobey: number;
   /** Itawari: the share of its HP the creature out gets back, more on a landed gesture, so many times a fight. */
   readonly heal: { readonly share: number; readonly gestureFactor: number; readonly casts: number };
+  /**
+   * Kabai: what is left of the foe's next blow, far less on a landed gesture,
+   * which holds for one blow more; so many times a fight.
+   */
+  readonly shield: {
+    readonly missed: Guard;
+    readonly landed: Guard;
+    readonly casts: number;
+  };
+}
+
+/** A guard: the share of a blow that goes through, and how many blows it takes. */
+export interface Guard {
+  readonly through: number;
+  readonly blows: number;
 }
 
 /** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
 export type CaptureMethod = 'tame' | 'bind';
 
-/** What the battle menu casts: both captures, and the care of year 2 (docs/spells.md). */
-export type BattleSpell = CaptureMethod | 'heal';
+/** Cast on one's own side: the care of year 2, the guard of year 4 (docs/spells.md). */
+export type CareSpell = 'heal' | 'shield';
+
+/** What the battle menu casts: both captures, and what helps one's own. */
+export type BattleSpell = CaptureMethod | CareSpell;
 
 /** Every spell learned in class: those of the menu, and the one cast on the map. */
 export type SpellId = BattleSpell | 'reveal' | 'light';

@@ -13,7 +13,7 @@ function defined<T>(value: T | null | undefined): T {
   return value;
 }
 const layoutAt = (ui: Size, trust = true): BattleLayout =>
-  battleLayout(ui, { trust, creatureSize: creatureSize(ui), spells: 4 });
+  battleLayout(ui, { trust, creatureSize: creatureSize(ui), spells: 5 });
 
 /** Every interface the game can get, from world zoom ×2 to ×12. */
 const INTERFACES: Size[] = [
@@ -183,14 +183,14 @@ describe('battleLayout', () => {
     const short = battleLayout(ui, {
       trust: true,
       creatureSize: creatureSize(ui),
-      spells: 4,
+      spells: 5,
       bandHeight: messageHeight,
     });
 
     it('keeps the grid, or the 4 rows of the spells, in the band, under the line', () => {
       expect(layout.paged).toBe(true);
       expect(inside(band, screen)).toBe(true);
-      const { rows } = battleLayout(ui, { trust: true, creatureSize: 0, spells: 4 }).spells;
+      const { rows } = battleLayout(ui, { trust: true, creatureSize: 0, spells: 5 }).spells;
       for (const r of [...cells, spells.title, ...rows]) {
         expect(inside(r, band)).toBe(true);
         expect(r.y).toBeGreaterThanOrEqual(prompt.y + prompt.lineHeight + promptGap);

@@ -170,7 +170,7 @@ type Raw = Record<string, unknown>;
 export type Migrations = Readonly<Record<number, (old: Raw) => Raw>>;
 
 const METHODS: readonly CaptureMethod[] = ['tame', 'bind'];
-const SPELL_IDS: readonly SpellId[] = [...METHODS, 'heal', 'reveal', 'light'];
+const SPELL_IDS: readonly SpellId[] = [...METHODS, 'heal', 'reveal', 'light', 'shield'];
 const ENDINGS: readonly StoryEnding[] = ['soothed', 'repelled'];
 
 /** What to save right now: a copy, so later play does not change it. */

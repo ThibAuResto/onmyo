@@ -30,6 +30,17 @@ export const SPELL_EFFECT = {
   },
   /** Care: a slow ring, and leaves of light that settle. */
   heal: { traceMs: 700, leaves: 30, fall: 62 },
+  /** The guard: papers stand in an arc, `reach` px away, over `spread` radians. */
+  shield: {
+    papers: { missed: 3, landed: 5 },
+    everyMs: 70,
+    riseMs: 220,
+    rise: 26,
+    reach: 66,
+    spread: 2.1,
+    /** What stays while it stands. */
+    beads: 21,
+  },
   paper: { width: 13, height: 25 },
   colors: {
     ink: WASHI_COLORS.ink,

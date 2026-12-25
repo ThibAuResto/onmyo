@@ -41,6 +41,13 @@ export const SPELLS: Readonly<Record<BattleSpell, SpellDef>> = {
     gesture: { kind: 'hold', minMs: 900, maxMs: 1150, timeoutMs: 3000 },
     variance: { position: 0.1, speed: 0.1 },
   },
+  /** The guard of year 4: one press, at the moment one steps in front. */
+  shield: {
+    name: 'spell.shield',
+    incantation: 'Kabai',
+    gesture: { kind: 'tap', durationMs: 1300, targetMs: 950, toleranceMs: 95 },
+    variance: { position: 0.15, speed: 0.1 },
+  },
 };
 
 /**

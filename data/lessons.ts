@@ -64,6 +64,17 @@ export const LESSONS = {
     done: 'y3PriestAfter',
     teaches: ['light'],
   },
+  /** To step in front: Kiku, in the snow of the courtyard (docs/year-4.md, step 4). */
+  guardYear4: {
+    year: 4,
+    step: 'y4Lesson',
+    zone: 'outdoor',
+    npc: 'kiku',
+    lesson: 'y4Guard',
+    after: 'y4GuardAfter',
+    done: 'y4KikuAfter',
+    teaches: ['shield'],
+  },
 } as const satisfies Record<string, LessonDef>;
 
 export type LessonId = keyof typeof LESSONS;

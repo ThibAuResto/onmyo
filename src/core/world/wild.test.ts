@@ -25,7 +25,15 @@ function tiledWild(
 describe('parseWilds', () => {
   it('reads where a wild creature stands, where it looks and its species', () => {
     const [wild] = parseWilds([tiledWild(3, 4, 'bamboo', { species: 'takoro', facing: 'up' })], 16);
-    expect(wild).toEqual({ name: 'bamboo', tile: { x: 3, y: 4 }, facing: 'up', species: 'takoro' });
+    expect(wild).toEqual({
+      name: 'bamboo',
+      tile: { x: 3, y: 4 },
+      facing: 'up',
+      species: 'takoro',
+      since: null,
+    });
+    const fled = tiledWild(3, 4, 'bamboo', { species: 'takoro', since: 'split' });
+    expect(parseWilds([fled], 16)[0]?.since).toBe('split');
   });
 
   it('faces down by default', () => {

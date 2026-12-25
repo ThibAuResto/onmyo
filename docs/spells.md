@@ -72,9 +72,10 @@ Un sort, enseigné par la professeure Kiku ([`year-4.md`](year-4.md), étape 4).
 
 | Sort (FR / EN) | Famille | Incantation | Sens | Effet |
 |---|---|---|---|---|
-| Protection / Shield | soutien | *Kabai* | 庇い, se mettre devant | En combat, le prochain coup est amorti, bien plus sur un geste réussi. Une fois par combat. Sur la carte, un cercle protège le groupe pendant l'évacuation |
+| Protection / Shield | soutien | *Kabai* | 庇い, se mettre devant | En combat, le prochain coup est amorti, bien plus sur un geste réussi. Une fois par combat, duels compris ; coûte le tour. Raté, un coup à moitié ; réussi, deux coups au quart. Geste : appuyer au bon moment. Sur la carte, un cercle protège le groupe pendant l'évacuation |
 
 - *Kabai* remplace *Mamori*, trop proche de *mamoru* (Abri dans Pokémon JP). Recherche web générale le 2026-12-25 : rien trouvé à ce nom.
+- **Revérifié avant de coder** (#390) : rien pour Pokémon, Yo-kai Watch, Naruto ni Jujutsu Kaisen en recherche générale. Les wikis eux-mêmes n'ont pas été fouillés.
 
 ## Années 5 à 7 (pistes, provisoires)
 

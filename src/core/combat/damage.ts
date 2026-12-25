@@ -30,6 +30,8 @@ export interface DamageInput {
   readonly amplified: boolean;
   /** The defender landed its parry. */
   readonly parried: boolean;
+  /** What goes through the defender's guard: 1 without one. */
+  readonly through: number;
   /** Random draw in [0, 1): 0 deals full damage, near 1 loses the whole spread. */
   readonly roll: number;
 }
@@ -42,6 +44,7 @@ export function damage(input: DamageInput, rules: CombatRules): number {
     input.effectiveness *
     (input.amplified ? rules.amplify : 1) *
     (input.parried ? rules.parry : 1) *
+    input.through *
     (1 - rules.spread * input.roll);
   return Math.max(1, Math.round(raw));
 }

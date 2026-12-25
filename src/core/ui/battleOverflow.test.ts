@@ -11,6 +11,7 @@ import {
   forbiddenLine,
   healLines,
   noHealLine,
+  shieldLines,
   hitLines,
   joinLines,
   matchupLine,
@@ -64,15 +65,16 @@ function hitMessages(): Line[][] {
         [
           'player',
           [
-            { amplified: true, parried: false },
-            { amplified: false, parried: false },
+            { amplified: true, parried: false, guarded: false },
+            { amplified: false, parried: false, guarded: false },
           ],
         ],
+        // Without a guard, the same message less a line.
         [
           'foe',
           [
-            { amplified: false, parried: true },
-            { amplified: false, parried: false },
+            { amplified: false, parried: true, guarded: true },
+            { amplified: false, parried: false, guarded: true },
           ],
         ],
       ] as const) {
@@ -129,13 +131,13 @@ const holds = (ui: Size): void => {
   const layout = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 4,
+    spells: 5,
   });
   /** Messages and gestures show in the shorter band. */
   const short = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 4,
+    spells: 5,
     bandHeight: B.messageHeight,
   });
   for (const locale of LOCALES) {
@@ -156,6 +158,8 @@ const holds = (ui: Size): void => {
         fits(noHealLine('full', name)(t), short.message);
         fits(noHealLine('spent', name)(t), short.message);
         fits(joinLines(healLines(SPELLS.heal, name, 99), t), short.message);
+        for (const landed of [true, false])
+          fits(joinLines(shieldLines(SPELLS.shield, name, landed), t), short.message);
       }
       for (const name of names) {
         for (const key of ['battle.appears', 'battle.fled', 'battle.lost']) {

@@ -14,7 +14,7 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS } from '../../../data/duels';
-import { BED, CAST, DETOURS, SPOTS } from '../../../data/story';
+import { BED, CAST, DETOURS, isBeatId, SPOTS } from '../../../data/story';
 import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
@@ -136,7 +136,8 @@ describe('zone maps', () => {
   it.each(zones)('%s has wild creatures of a known species, out of the way', (zone) => {
     const { doors, spawns, npcs, wilds, isBlocked } = load(zone);
     const spawnTiles = [...spawns.values()].map(({ tile }) => `${tile.x},${tile.y}`);
-    for (const { name, tile, species } of wilds) {
+    for (const { name, tile, species, since } of wilds) {
+      if (since !== null) expect(isBeatId(since), `wild "${name}" since "${since}"`).toBe(true);
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
       // A house species is never wild; the fields open in year 2, the coast in year 3, the rest in year 1 (GAME_DESIGN.md §3.2).
       if (isSpeciesId(species)) {
@@ -144,7 +145,8 @@ describe('zone maps', () => {
         expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
         expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
-          rank: RANKS[zone] ?? 1,
+          // Those that fled the rice fields come with their rank (docs/year-4.md, step 3).
+          rank: since === null ? (RANKS[zone] ?? 1) : RANKS.fields,
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
@@ -462,13 +464,17 @@ describe('the story on the maps (data/story.ts)', () => {
 describe('the lessons on the maps', () => {
   it('place each teacher in their zone once, on a walkable tile', () => {
     for (const id of LESSON_IDS) {
-      const { zone, npc } = LESSONS[id];
+      const { zone, npc, year } = LESSONS[id];
       const { npcs, story, isBlocked } = load(zone);
       // On the map, or brought there by the story (data/year2.ts).
       const found = npcs.filter((n) => n.name === npc).map((n) => n.tile);
-      const cast = CAST.filter((c) => c.works === true && c.zone === zone && c.npc === npc).map(
-        (c) => story.get(c.point),
-      );
+      const cast = CAST.filter(
+        (c) =>
+          c.works === true &&
+          c.zone === zone &&
+          c.npc === npc &&
+          c.steps.some((step) => step.startsWith(`y${year}`)),
+      ).map((c) => story.get(c.point));
       const [teacher, ...others] = found.length > 0 ? found : cast;
       expect(teacher, id).toBeDefined();
       expect(others, id).toEqual([]);

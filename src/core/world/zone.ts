@@ -131,11 +131,13 @@ export interface WildSpot {
   readonly facing: Direction;
   /** Id of its species. */
   readonly species: string;
+  /** The beat of the story that brought it here, or null if it always lived here. */
+  readonly since: string | null;
 }
 
 /**
  * Wild creatures from a Tiled object layer: named points with a `species`
- * string property, and an optional `facing` (down by default).
+ * string property, and an optional `facing` (down by default) and `since`.
  */
 export function parseWilds(objects: readonly unknown[], tileSize: number): WildSpot[] {
   const names = new Set<string>();
@@ -151,7 +153,8 @@ export function parseWilds(objects: readonly unknown[], tileSize: number): WildS
     if (!isDirection(facing)) {
       throw new Error(`Wild creature "${name}" has facing "${facing}", not a direction`);
     }
-    return { name, tile: tileOf(object, tileSize), facing, species };
+    const since = stringProperty(object, 'since');
+    return { name, tile: tileOf(object, tileSize), facing, species, since };
   });
 }
 

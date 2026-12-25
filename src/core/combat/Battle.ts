@@ -7,6 +7,7 @@ import type {
   CaptureMethod,
   CaptureRules,
   CombatRules,
+  Guard,
   Rank,
   SpeciesDef,
   StoryRules,
@@ -115,6 +116,8 @@ export interface Hit {
   readonly matchup: Matchup;
   readonly amplified: boolean;
   readonly parried: boolean;
+  /** It met a guard (Kabai). */
+  readonly guarded: boolean;
 }
 
 /**
@@ -133,6 +136,9 @@ export class Battle {
   private incoming: AttackDef | null = null;
   private trusted = 0;
   private heals = 0;
+  private shields = 0;
+  /** The guard that stands before the player's creature, and the blows it still takes. */
+  private standing: Guard | null = null;
   private captured: Bond | null = null;
 
   constructor(private readonly setup: BattleSetup) {
@@ -393,6 +399,37 @@ export class Battle {
     return this.player.hp - hp;
   }
 
+  /** True while a guard stands before the creature out. */
+  get guarded(): boolean {
+    return this.standing !== null;
+  }
+
+  /** Kabai is cast once a fight. */
+  get mayShield(): boolean {
+    return this.shields < this.setup.rules.shield.casts;
+  }
+
+  /**
+   * The player spends the turn on Kabai, in any fight, a duel included: a
+   * guard stands before whoever is out, better on a landed gesture, then the foe strikes it.
+   */
+  shield(gesture: GestureResult): void {
+    this.expect('choose');
+    if (!this.mayShield) throw new Error('No guard left');
+    const { landed, missed } = this.setup.rules.shield;
+    this.standing = gesture === 'success' ? landed : missed;
+    this.shields += 1;
+    this.strikeBack();
+  }
+
+  /** What the guard lets through of a blow it takes: it wears out. */
+  private wearGuard(): number {
+    if (this.standing === null) return 1;
+    const { through, blows } = this.standing;
+    this.standing = blows > 1 ? { through, blows: blows - 1 } : null;
+    return through;
+  }
+
   /** The foe picks its attack; the player's parry comes next. */
   private strikeBack(): void {
     const { species } = this.fighting;
@@ -420,6 +457,7 @@ export class Battle {
     const to = attacker === 'player' ? this.fighting : this.player;
     const { chart, rules, random } = this.setup;
     const factor = effectiveness(attack.type, to.species.type, chart, rules);
+    const guarded = attacker === 'foe' && this.guarded;
     const dealt = damage(
       {
         power: attack.power,
@@ -428,6 +466,7 @@ export class Battle {
         effectiveness: factor,
         amplified,
         parried,
+        through: guarded ? this.wearGuard() : 1,
         roll: random(),
       },
       rules,
@@ -444,6 +483,7 @@ export class Battle {
       matchup: matchupOf(attack.type, to.species.type, chart),
       amplified,
       parried,
+      guarded,
     };
   }
 

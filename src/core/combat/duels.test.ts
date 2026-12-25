@@ -81,6 +81,7 @@ describe('the duels', () => {
             effectiveness: factor,
             amplified: false,
             parried: false,
+            through: 1,
           };
           // roll 0 is the full damage, just under 1 the least.
           return damage({ ...base, roll: pick === Math.min ? 0.999 : 0 }, COMBAT_RULES);

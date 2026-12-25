@@ -12,6 +12,7 @@ const RULES: CombatRules = {
   holdBarSpan: 1.3,
   disobey: 0.3,
   heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
+  shield: { missed: { through: 0.5, blows: 1 }, landed: { through: 0.2, blows: 2 }, casts: 1 },
 };
 
 const CHART = { fire: ['forest'], forest: ['water'], water: ['fire'] };
@@ -23,6 +24,7 @@ const BASE = {
   effectiveness: 1,
   amplified: false,
   parried: false,
+  through: 1,
   roll: 0,
 };
 

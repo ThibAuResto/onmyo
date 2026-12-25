@@ -2140,6 +2140,38 @@
     "y4SnowPaws": {
       "1": "Le matin. Ton shiki s'étire. Il a de la neige sur les pattes.",
       "2": "La porte est fermée. Elle l'a été toute la nuit."
+    },
+    "y4RenFields": {
+      "1": "Écoute.",
+      "2": "Rien. Pas une grenouille, pas un tambour. Toute la plaine se tait."
+    },
+    "y4CreaturesRun": {
+      "1": "Elles ne nous ont même pas regardés."
+    },
+    "y4FieldOpens": {
+      "1": "La rizière. Elle est… en deux.",
+      "2": "Recule. Doucement. Marche où j'ai marché."
+    },
+    "y4DirectorShuts": {
+      "1": "Vous êtes entiers. Bien. Je ferme la plaine.",
+      "2": "On ne la rouvrira pas cette année.",
+      "3": "Les créatures qui ont couru jusqu'à l'école y resteront. Elles ont été plus sages que nous."
+    },
+    "y4OldPathSnow": {
+      "1": "La neige a effacé le vieux chemin. Personne n'y est monté depuis l'été."
+    },
+    "y4Guard": {
+      "1": "Reste dans la neige, je n'en ai pas pour longtemps. Regarde les toits.",
+      "2": "Quand ça tremblera, quelqu'un sera dessous. Un petit, un vieux, quelqu'un qui n'a pas entendu. Tu auras le temps d'un geste.",
+      "3": "Ce sort ne repousse rien. Il ne guérit rien. Il dit seulement : pas eux, moi.",
+      "4": "Un pas en avant, la main ouverte. Et le mot : Kabai."
+    },
+    "y4GuardAfter": {
+      "1": "Bien. Tu as avancé le pied avant de réfléchir. C'est dans cet ordre-là.",
+      "2": "J'ai appris ce sort tard. Trop tard pour quelqu'un. Je préfère que toi, tu l'aies en avance."
+    },
+    "y4KikuAfter": {
+      "1": "Un pas en avant. Pas deux : après, on tombe avec."
     }
   },
   "ceremony": {
@@ -2233,7 +2265,8 @@
   "spell": {
     "tame": "Apprivoiser",
     "bind": "Lier",
-    "heal": "Soin"
+    "heal": "Soin",
+    "shield": "Protection"
   },
   "capture": {
     "casts": "Tu lances {{spell}} : {{incantation}} !",
@@ -2316,6 +2349,12 @@
       "done": "{{name}} reprend {{hp}} PV.",
       "spent": "Itawari ne se trace qu'une fois par combat.",
       "full": "{{name}} n'a pas besoin de soin."
+    },
+    "shield": {
+      "done": "{{name}} se met devant. Le prochain coup sera amorti.",
+      "strong": "{{name}} se met devant, et tient bon !",
+      "takes": "La garde amortit le coup.",
+      "spent": "Kabai ne se trace qu'une fois par combat."
     }
   },
   "save": {
@@ -2395,7 +2434,8 @@
       "bind": "Tu sais lancer Lier : Fuin.",
       "heal": "Tu sais lancer Soin, en combat : Itawari.",
       "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées.",
-      "light": "Tu sais lancer Lumière, sur la carte : Akari s'allume et s'éteint."
+      "light": "Tu sais lancer Lumière, sur la carte : Akari s'allume et s'éteint.",
+      "shield": "Tu sais lancer Protection, en combat : Kabai."
     }
   },
   "exam": {
@@ -2406,7 +2446,8 @@
       "lesson": {
         "captureYear1": "suivre mon cours sur la capture.",
         "careYear2": "suivre le cours de Kiku, au jardin clos.",
-        "lightYear3": "suivre le cours du prêtre, au sanctuaire."
+        "lightYear3": "suivre le cours du prêtre, au sanctuaire.",
+        "guardYear4": "suivre le cours de Kiku, dans la cour."
       },
       "species": {
         "hayute": "capturer un Hayute.",
@@ -2539,7 +2580,8 @@
       "endOfSummer": "L'été passe. Le dernier soir, toute l'école descend au port.",
       "lastEvening": "Le dernier soir, au port",
       "atThePort": "Au port",
-      "lowEyes": "Tu ouvres les yeux. Le sol est tout près."
+      "lowEyes": "Tu ouvres les yeux. Le sol est tout près.",
+      "fieldsShut": "Avant midi, on a remis la barrière de bambou, et doublé les cordes."
     }
   },
   "objective": {
@@ -2624,7 +2666,7 @@
     "y4Reunion": "Retrouve Sensei Hoshi, Mio et Sora à l'école ({{found}}/{{total}}).",
     "y4Tired": "La nuit tombe tôt. Va dormir.",
     "y4Hill": "Suis les traces, dans le rêve.",
-    "y4Fields": "Va voir les rizières avec Ren.",
+    "y4Fields": "Va voir Ren, aux rizières.",
     "y4Lesson": "Va au cours de Kiku, dans la cour.",
     "y4Gathering": "Rejoins Ren et Mio au bord de la forêt.",
     "y4Village": "Va à Asanagi, et parle à ceux qui restent ({{found}}/{{total}}).",
@@ -2776,6 +2818,11 @@
     "y3PriestExamAsk": {
       "1": "On y va.",
       "2": "Pas encore."
+    },
+    "y4Guard": {
+      "1": "Et qui se met devant toi ?",
+      "2": "Et si j'arrive trop tard ?",
+      "3": "Kabai !"
     }
   }
 }

@@ -89,6 +89,7 @@ import {
   type Told,
   type Walk,
   TYPES_TEACHING,
+  isBeatId,
 } from '../../data/story';
 import {
   heldAt,
@@ -435,8 +436,9 @@ export class WorldScene extends Phaser.Scene {
       isDialogue: isDialogueId,
     });
     this.wilds = parseWilds(objectsOf(map, 'wilds'), TILE);
-    for (const wild of this.wilds) {
-      if (!isSpeciesId(wild.species)) throw new Error(`Wild "${wild.name}" has unknown species`);
+    for (const { name, species, since } of this.wilds) {
+      if (!isSpeciesId(species)) throw new Error(`Wild "${name}" has unknown species`);
+      if (since !== null && !isBeatId(since)) throw new Error(`Wild "${name}" since "${since}"`);
     }
     this.hideouts = parseHideouts(objectsOf(map, 'hideouts'), TILE);
     for (const hideout of this.hideouts) {
@@ -451,6 +453,8 @@ export class WorldScene extends Phaser.Scene {
     this.wilds = this.wilds.flatMap((wild) => {
       // Nor does any come near so many people, or out in the snow.
       if ((inCourt && evening?.deserted === true) || roster.isCaptured(zone, wild.name)) return [];
+      // Those the story brings are not here yet.
+      if (wild.since !== null && isBeatId(wild.since) && !progress.has(wild.since)) return [];
       const hideout = roster.of(zone, wild.name)?.hideout;
       const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
       return [at === undefined ? wild : { ...wild, tile: at.tile }];
@@ -1794,6 +1798,13 @@ export class WorldScene extends Phaser.Scene {
       walk: (actor, path, tilesPerSecond) => this.walk(actor, path, tilesPerSecond),
       addActor: (sheet, tile) => this.addActor(sheet, tile),
       standing: (name) => this.standing(name),
+      takeWilds: () =>
+        this.wilds.flatMap(({ name, species }) => {
+          const sprite = this.wildSprites.get(name);
+          if (sprite === undefined || !isSpeciesId(species)) return [];
+          this.idlers.delete(sprite);
+          return [{ sprite, sheet: SPECIES[species].sheet }];
+        }),
       gone: (sprite) => this.gone(sprite),
       light: (object) => this.light(object),
       castAt: (look, caster, target) => this.castAt(look, caster, target),

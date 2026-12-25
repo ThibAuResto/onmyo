@@ -170,6 +170,7 @@ describe('combat data', () => {
               effectiveness: effectiveness(ATTACKS[id].type, to.type, TYPE_CHART, COMBAT_RULES),
               amplified: false,
               parried: false,
+              through: 1,
               roll: 0,
             },
             COMBAT_RULES,
