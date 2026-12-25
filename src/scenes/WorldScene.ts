@@ -1,15 +1,15 @@
 import Phaser from 'phaser';
 import {
   BATTLE_ONLY_SHEETS,
+  cyclesOf,
   isPerson,
   isSheetKey,
   SHEETS,
   sheetSize,
   standingOrigin,
-  walkOf,
   type SheetKey,
 } from '../../data/characters';
-import { IDLE, idleRow } from '../../data/gait';
+import { IDLE, idleRow, PACES, SPEED, type Pace } from '../../data/gait';
 import { CEREMONY } from '../../data/ceremony';
 import { HOUSE_TYPES } from '../../data/houses';
 import { TYPE_CHART } from '../../data/combat/types';
@@ -30,7 +30,7 @@ import { isPlainDay, lightAt, type DayClock } from '../core/lighting/dayCycle';
 import type { Lantern, LanternLook } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
-import { tilesApart, type Direction, type TilePoint } from '../core/movement/Walker';
+import { frameTiles, tilesApart, type Direction, type TilePoint } from '../core/movement/Walker';
 import { chooseOpening, type Hold } from '../core/world/opening';
 import { pickHideout } from '../core/world/wildState';
 import {
@@ -134,7 +134,7 @@ import {
 } from './DialogueScene';
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
-import { LANTERN_HANDS, playerSheet } from '../../data/player';
+import { lanternHand, playerSheet } from '../../data/player';
 import { WORLD_SCENE } from './keys';
 import { PROMPT_SCENE, type Prompt, type PromptScene } from './PromptScene';
 import { AirSky } from './AirSky';
@@ -154,7 +154,6 @@ import { emitZoneChange } from './gameEvents';
 import { preloadWashi } from './washi';
 import { pathLength, pointAlong, type Point } from '../core/movement/path';
 
-const WALK_TILES_PER_SECOND = 4;
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
 const FADE_MS = 250;
 /** White flash on the map when a fight starts, before its fade to black, in ms. */
@@ -255,6 +254,8 @@ export class WorldScene extends Phaser.Scene {
    */
   private hold: Hold = 'free';
   private npcs: ZoneNpc[] = [];
+  /** How fast the player goes, and whoever follows them. */
+  private pace: Pace = 'walk';
   private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
   /** Everyone who breathes when they stand, and how far ahead of the others, in ms. */
   private people = new Map<Phaser.GameObjects.Sprite, number>();
@@ -516,14 +517,12 @@ export class WorldScene extends Phaser.Scene {
     this.follower = new Follower({
       tileX: placed.shiki.x,
       tileY: placed.shiki.y,
-      tilesPerSecond: WALK_TILES_PER_SECOND,
       facing: spawn.facing,
       onStepStart: (from) => this.companion?.follower.follow(from),
     });
     this.mover = new GridMover({
       tileX: placed.player.x,
       tileY: placed.player.y,
-      tilesPerSecond: WALK_TILES_PER_SECOND,
       facing: spawn.facing,
       isBlocked,
       // The shiki walks only where the player walked: no wall in its way.
@@ -531,7 +530,9 @@ export class WorldScene extends Phaser.Scene {
       onStepEnd: (tile) => {
         const door = doorAt(doors, tile);
         const underfoot = STEP_SOUNDS[scenery.terrain(tile.x, tile.y)];
-        if (underfoot !== undefined) playSfx(this, underfoot);
+        // At a run, a foot lands on every other tile or so.
+        const landed = this.pace === 'walk' || (tile.x + tile.y) % 2 === 0;
+        if (underfoot !== undefined && landed) playSfx(this, underfoot);
         // No way out during the ceremony: it leads the player out itself.
         if (door !== null && this.ceremony === null) {
           this.leaveThrough(door);
@@ -646,11 +647,12 @@ export class WorldScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    const seconds = delta / 1000;
+    this.pace = this.hold === 'free' && this.actions.isDown('run') ? 'run' : 'walk';
+    const tiles = frameTiles(delta, SPEED[this.pace]);
     // Player first: its new step feeds the shiki's trail this same frame.
-    this.mover.update(seconds, this.hold === 'free' ? this.heldDirection() : null);
-    this.follower.update(seconds);
-    this.companion?.follower.update(seconds);
+    this.mover.update(tiles, this.hold === 'free' ? this.heldDirection() : null);
+    this.follower.update(tiles);
+    this.companion?.follower.update(tiles);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
       this.openSaveMenu();
@@ -937,10 +939,9 @@ export class WorldScene extends Phaser.Scene {
     light.setVisible(held);
     if (!held) return;
     const { facing } = this.mover;
-    const { side, steps } = LANTERN_HANDS[facing];
     // The frame drawn now, not the walk's clock: the hand swings with it.
-    // Breathing and blinking leave it where it is standing.
-    const [handX, handY] = steps[cellOf(this.player).row] ?? steps[0];
+    const { side, at } = lanternHand(facing, cellOf(this.player).row);
+    const [handX, handY] = at;
     const x = this.player.x - this.player.displayOriginX + handX;
     const y = this.player.y - this.player.displayOriginY + handY;
     art
@@ -1012,6 +1013,7 @@ export class WorldScene extends Phaser.Scene {
     return {
       items: [
         { action: 'move', label: 'prompt.walk' },
+        { action: 'run', label: 'prompt.run' },
         { action: 'menu', label: 'prompt.menu' },
       ],
       at: 'bottom',
@@ -1129,7 +1131,6 @@ export class WorldScene extends Phaser.Scene {
     const follower = new Follower({
       tileX: tile.x,
       tileY: tile.y,
-      tilesPerSecond: WALK_TILES_PER_SECOND,
       facing: npc.facing,
       walksBack: 4,
     });
@@ -2339,7 +2340,6 @@ export class WorldScene extends Phaser.Scene {
         this.follower = new Follower({
           tileX: from.x,
           tileY: from.y,
-          tilesPerSecond: WALK_TILES_PER_SECOND,
           facing: this.mover.facing,
         });
         this.show(this.shiki, sheet, this.follower);
@@ -2375,7 +2375,12 @@ export class WorldScene extends Phaser.Scene {
     stand(sprite, sheet);
 
     if (walker.moving) {
-      sprite.anims.play(walkKey(sheet, walker.facing), true);
+      const key = walkKey(sheet, walker.facing, this.pace);
+      const { anims } = sprite;
+      if (anims.isPlaying && anims.getName() !== key) {
+        // From one pace or way to another, the same leg goes on.
+        anims.play({ key, startFrame: (anims.currentFrame?.index ?? 1) - 1 });
+      } else anims.play(key, true);
     } else {
       sprite.anims.stop();
       sprite.setFrame(SHEET_COLUMN[walker.facing]);
@@ -2383,17 +2388,20 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private createWalkAnimations(sheet: SheetKey): void {
-    const { rows, fps } = walkOf(sheet);
-    for (const dir of DIRECTIONS) {
-      const key = walkKey(sheet, dir);
-      if (this.anims.exists(key)) continue;
-      const frames = rows.map((row) => frameAt(SHEET_COLUMN[dir], row));
-      this.anims.create({
-        key,
-        frames: this.anims.generateFrameNumbers(sheet, { frames }),
-        frameRate: fps,
-        repeat: -1,
-      });
+    const cycles = cyclesOf(sheet);
+    for (const pace of PACES) {
+      const { rows, fps } = cycles[pace];
+      for (const dir of DIRECTIONS) {
+        const key = walkKey(sheet, dir, pace);
+        if (this.anims.exists(key)) continue;
+        const frames = rows.map((row) => frameAt(SHEET_COLUMN[dir], row));
+        this.anims.create({
+          key,
+          frames: this.anims.generateFrameNumbers(sheet, { frames }),
+          frameRate: fps,
+          repeat: -1,
+        });
+      }
     }
   }
 }
@@ -2420,8 +2428,8 @@ function facingTo(a: Point, b: Point): Direction {
   return dy > 0 ? 'down' : 'up';
 }
 
-function walkKey(sheet: SheetKey, dir: Direction): string {
-  return `${sheet}-walk-${dir}`;
+function walkKey(sheet: SheetKey, dir: Direction, pace: Pace = 'walk'): string {
+  return `${sheet}-${pace}-${dir}`;
 }
 
 /** What stands on the maps, all in one image (`bun run scenery:gen`), and each zone's ground. */

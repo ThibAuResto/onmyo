@@ -15,7 +15,7 @@ describe('mainControl', () => {
 });
 
 describe('controlNameKey', () => {
-  const shown = ['confirm', 'cancel', 'menu', 'move', 'reveal'] as const;
+  const shown = ['confirm', 'cancel', 'menu', 'move', 'run', 'reveal'] as const;
   /** The letters AZERTY moves; any other keeps its place and its name. */
   const MOVED = /^key\.(Key[AMQWZ]|Digit)/;
 

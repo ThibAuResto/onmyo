@@ -1,3 +1,4 @@
+import { POSE } from './gait';
 /**
  * The player's own character (GAME_DESIGN.md §4): a name, one of a few
  * silhouettes, one of a few outfits. No answer here changes the story.
@@ -39,12 +40,15 @@ export const PLAYER_SHEETS = Object.fromEntries(
   ),
 ) as Readonly<Record<PlayerSheet, string>>;
 
+type Px = readonly [number, number];
+
 /**
  * The hand that carries the lantern (#251), in px from the top left of its
- * frame: standing, then one per step of the walk (data/gait.ts), and which way the lantern hangs from it.
+ * frame: standing then one per step of the walk (`steps`), one per step of the
+ * run (`run`, data/gait.ts), and which way the lantern hangs from it.
  * The arms swing in src/core/art/people.ts: a test holds these to the sheets.
  */
-export const LANTERN_HANDS = {
+const LANTERN_HANDS = {
   down: {
     side: -1,
     steps: [
@@ -57,6 +61,16 @@ export const LANTERN_HANDS = {
       [21, 51],
       [20, 52],
       [19, 52],
+    ],
+    run: [
+      [20, 49],
+      [23, 45],
+      [26, 42],
+      [25, 44],
+      [22, 49],
+      [21, 49],
+      [19, 48],
+      [19, 48],
     ],
   },
   up: {
@@ -72,6 +86,16 @@ export const LANTERN_HANDS = {
       [40, 50],
       [39, 50],
     ],
+    run: [
+      [41, 49],
+      [42, 49],
+      [44, 48],
+      [44, 48],
+      [43, 49],
+      [42, 45],
+      [41, 42],
+      [40, 44],
+    ],
   },
   left: {
     side: -1,
@@ -85,6 +109,16 @@ export const LANTERN_HANDS = {
       [28, 51],
       [27, 52],
       [28, 52],
+    ],
+    run: [
+      [24, 45],
+      [28, 47],
+      [30, 45],
+      [28, 46],
+      [24, 45],
+      [20, 41],
+      [19, 38],
+      [20, 40],
     ],
   },
   right: {
@@ -100,8 +134,24 @@ export const LANTERN_HANDS = {
       [36, 52],
       [35, 52],
     ],
+    run: [
+      [39, 45],
+      [35, 47],
+      [33, 45],
+      [35, 46],
+      [39, 45],
+      [43, 41],
+      [44, 38],
+      [43, 40],
+    ],
   },
-} as const satisfies Record<
-  string,
-  { side: 1 | -1; steps: readonly (readonly [number, number])[] }
->;
+} as const satisfies Record<string, { side: 1 | -1; steps: readonly Px[]; run: readonly Px[] }>;
+
+/** Where the lantern hangs in a row of the player's sheet. Breath and blink hold it as standing. */
+export function lanternHand(
+  facing: keyof typeof LANTERN_HANDS,
+  row: number,
+): { readonly side: 1 | -1; readonly at: Px } {
+  const { side, steps, run } = LANTERN_HANDS[facing];
+  return { side, at: (row < POSE.run ? steps[row] : run[row - POSE.run]) ?? steps[0] };
+}

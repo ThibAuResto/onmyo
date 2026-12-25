@@ -11,6 +11,8 @@ export const ACTIONS = [
   'left',
   'right',
   'menu',
+  /** Held while walking: runs (#332). Left Shift alone: Windows opens a dialog when the right one is held 8 s. */
+  'run',
   /** Casts Arawa on the map, once learned (docs/spells.md). */
   'reveal',
   'debugTime',

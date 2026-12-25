@@ -1,32 +1,50 @@
-/** How people move (#329): the rows of their sheets, drawn by src/core/art/people.ts. */
+/** How people move (#329, #332): the rows of their sheets, drawn by src/core/art/people.ts. */
 export const POSE = {
   stand: 0,
   /** The first of the walk's rows, one after the other. */
   walk: 1,
   breath: 9,
   blink: 10,
+  /** The first of the run's rows. */
+  run: 11,
 } as const;
-const WALK_POSES = 8;
-export const PERSON_POSES = 11;
+/** Rows of a walk, and of a run. */
+const CYCLE_POSES = 8;
+export const PERSON_POSES = POSE.run + CYCLE_POSES;
 
-export interface WalkCycle {
+export const PACES = ['walk', 'run'] as const;
+export type Pace = (typeof PACES)[number];
+/** In tiles per second. */
+export const SPEED: Readonly<Record<Pace, number>> = { walk: 4, run: 7 };
+
+export interface Cycle {
   /** The rows of the sheet, in order. */
   readonly rows: readonly number[];
   readonly fps: number;
 }
 
-/** Two steps each, over two tiles at a walk: a foot lands as each tile is reached. */
-export const PERSON_WALK: WalkCycle = {
-  rows: Array.from({ length: WALK_POSES }, (_, i) => POSE.walk + i),
-  fps: 16,
+/** The poses of two steps: a leg starts each, on its way, and the walk and the run keep in step. */
+const cycleFrom = (first: number): readonly number[] =>
+  Array.from({ length: CYCLE_POSES }, (_, i) => first + i);
+/** Two steps each: over two tiles at a walk, a foot landing as each is reached, over three at a run. */
+export const PERSON_CYCLES: Readonly<Record<Pace, Cycle>> = {
+  walk: { rows: cycleFrom(POSE.walk), fps: 16 },
+  run: { rows: cycleFrom(POSE.run), fps: 19 },
 };
-/** A creature's sheet is its walk: its first row stands. */
-export const CREATURE_WALK: WalkCycle = { rows: [0, 1, 2, 3], fps: 8 };
+/** A creature's sheet is its walk, its first row standing. It runs with the same, faster. */
+const CREATURE_ROWS = [0, 1, 2, 3];
+export const CREATURE_CYCLES: Readonly<Record<Pace, Cycle>> = {
+  walk: { rows: CREATURE_ROWS, fps: 8 },
+  run: { rows: CREATURE_ROWS, fps: 13 },
+};
 
-/** How far into the two steps a row of the walk is, as an angle; null for one who stands. */
-export function walkPhase(row: number): number | null {
-  const step = row - POSE.walk;
-  return step < 0 || step >= WALK_POSES ? null : (step / WALK_POSES) * 2 * Math.PI;
+/** How far into its two steps a row is, as an angle; null for one who stands. */
+export function strideOf(row: number): { readonly pace: Pace; readonly phase: number } | null {
+  for (const pace of PACES) {
+    const step = PERSON_CYCLES[pace].rows.indexOf(row);
+    if (step >= 0) return { pace, phase: (step / CYCLE_POSES) * 2 * Math.PI };
+  }
+  return null;
 }
 
 /**

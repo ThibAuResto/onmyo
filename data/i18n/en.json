@@ -1569,7 +1569,8 @@
     "Enter": "Enter",
     "Escape": "Esc",
     "Tab": "Tab",
-    "KeyR": "R"
+    "KeyR": "R",
+    "ShiftLeft": "Shift"
   },
   "types": {
     "title": "The two circles",
@@ -1581,6 +1582,7 @@
     "talk": "Talk",
     "fight": "Fight",
     "walk": "Walk",
+    "run": "Run",
     "menu": "Menu",
     "look": "Look",
     "sleep": "Sleep",

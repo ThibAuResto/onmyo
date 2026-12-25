@@ -3,8 +3,6 @@ import { EPSILON, STEP, Walker, type Direction, type TilePoint } from './Walker'
 export interface FollowerOptions {
   tileX: number;
   tileY: number;
-  /** Walk speed, in tiles per second; the leader's, to stay in step. */
-  tilesPerSecond: number;
   /** Direction it faces before its first step. Defaults to down. */
   facing?: Direction;
   /** Called as it starts a step, with the tile it leaves: another one may follow it. */
@@ -17,17 +15,15 @@ export interface FollowerOptions {
  * Walks, tile by tile, the trail of tiles a leader leaves behind.
  * It only goes where the leader went, so it never needs its own collision.
  * Feed it with `follow()` from the leader's `onStepStart`, then `update()`
- * with the same frame length as the leader: it stays one tile behind.
+ * with the same tiles as the leader: it stays one tile behind.
  */
 export class Follower extends Walker {
   private readonly trail: TilePoint[] = [];
-  private readonly speed: number;
   private readonly onStepStart: ((from: TilePoint) => void) | undefined;
   private readonly walksBack: number;
 
   constructor(options: FollowerOptions) {
     super(options.tileX, options.tileY, options.facing);
-    this.speed = options.tilesPerSecond;
     this.onStepStart = options.onStepStart;
     this.walksBack = options.walksBack ?? 1;
   }
@@ -37,8 +33,9 @@ export class Follower extends Walker {
     this.trail.push({ ...tile });
   }
 
-  update(seconds: number): void {
-    let budget = seconds * this.speed;
+  /** `tiles` is how far the leader goes this frame. */
+  update(tiles: number): void {
+    let budget = tiles;
     while (budget > EPSILON) {
       if (this.progress === null && !this.startNext()) return;
       if (this.progress === null) continue; // already there, or snapped

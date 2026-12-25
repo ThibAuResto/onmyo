@@ -1569,7 +1569,8 @@
     "Enter": "Entrée",
     "Escape": "Échap",
     "Tab": "Tab",
-    "KeyR": "R"
+    "KeyR": "R",
+    "ShiftLeft": "Maj"
   },
   "types": {
     "title": "Les deux cercles",
@@ -1581,6 +1582,7 @@
     "talk": "Parler",
     "fight": "Combattre",
     "walk": "Marcher",
+    "run": "Courir",
     "menu": "Menu",
     "look": "Regarder",
     "sleep": "Dormir",

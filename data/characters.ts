@@ -1,4 +1,4 @@
-import { CREATURE_WALK, PERSON_WALK, type WalkCycle } from './gait';
+import { CREATURE_CYCLES, PERSON_CYCLES } from './gait';
 import { PLAYER_SHEETS } from './player';
 
 /**
@@ -63,7 +63,9 @@ export function sheetSize(key: SheetKey): 32 | 64 {
 /** Whether a sheet is someone's, with the rows of data/gait.ts: `bun run people:gen` writes to these folders. */
 export const isPerson = (key: SheetKey): boolean => /\/(people|player)\//.test(SHEETS[key]);
 
-export const walkOf = (key: SheetKey): WalkCycle => (isPerson(key) ? PERSON_WALK : CREATURE_WALK);
+/** How the character of a sheet walks and runs. */
+export const cyclesOf = (key: SheetKey): typeof PERSON_CYCLES =>
+  isPerson(key) ? PERSON_CYCLES : CREATURE_CYCLES;
 
 /**
  * The origin that stands a sprite on its tile, placed at the tile's centre:

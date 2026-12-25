@@ -19,6 +19,13 @@ export const STEP: Record<Direction, TilePoint> = {
 /** Absorbs float drift when a step lands right on a tile boundary. */
 export const EPSILON = 1e-9;
 
+/** The most one frame may walk, in tiles: under one, so that no tile is skipped unseen. */
+const LONGEST_FRAME = 0.9;
+
+/** The tiles walked in a frame of `deltaMs`, at `speed` tiles per second: a very late one never jumps. */
+export const frameTiles = (deltaMs: number, speed: number): number =>
+  Math.min((deltaMs / 1000) * speed, LONGEST_FRAME);
+
 /**
  * Step state shared by everything that walks tile by tile: the tile it stands
  * on, where it faces, and how far into a step it is. Subclasses decide when

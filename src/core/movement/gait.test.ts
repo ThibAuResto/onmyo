@@ -1,16 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { IDLE, idleRow, PERSON_POSES, PERSON_WALK, POSE, walkPhase } from '../../../data/gait';
+import {
+  IDLE,
+  idleRow,
+  PACES,
+  PERSON_POSES,
+  PERSON_CYCLES,
+  POSE,
+  strideOf,
+} from '../../../data/gait';
 
 describe('how people move (#329)', () => {
-  it('walks through its rows in one turn, and stands on the others', () => {
-    const phases = PERSON_WALK.rows.map(walkPhase);
-    expect(phases[0]).toBe(0);
-    expect(phases[4]).toBeCloseTo(Math.PI);
-    expect(phases).not.toContain(null);
-    for (const row of [POSE.stand, POSE.breath, POSE.blink]) {
-      expect(walkPhase(row)).toBeNull();
-      expect(row).toBeLessThan(PERSON_POSES);
-    }
+  it.each(PACES)('goes through the rows of a %s in one turn', (pace) => {
+    const strides = PERSON_CYCLES[pace].rows.map(strideOf);
+    expect(strides[0]).toEqual({ pace, phase: 0 });
+    expect(strides[4]?.phase).toBeCloseTo(Math.PI);
+    expect(strides).not.toContain(null);
+    expect(Math.max(...PERSON_CYCLES[pace].rows)).toBeLessThan(PERSON_POSES);
+  });
+
+  it('stands on the other rows', () => {
+    for (const row of [POSE.stand, POSE.breath, POSE.blink]) expect(strideOf(row)).toBeNull();
   });
 
   it('breathes in, breathes out, and blinks now and then', () => {

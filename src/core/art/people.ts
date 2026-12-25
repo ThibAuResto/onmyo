@@ -5,9 +5,9 @@
  * one 32 px tile on the ground and rises half a tile over it.
  */
 import { ART_PALETTE as P } from '../../../data/palette';
-import { PERSON_POSES, POSE, walkPhase } from '../../../data/gait';
+import { PERSON_POSES, POSE, strideOf } from '../../../data/gait';
 import type { Extra, Hexes, PersonLook } from '../../../data/people';
-import { both, Figure, limb, oval, poly, twins, type Shape } from './figure';
+import { both, Figure, limb, oval, poly, twins, type Point, type Shape } from './figure';
 import { blit, createBitmap, parseHex, type Bitmap, type Rgb } from './pixels';
 import type { Ramp } from './sculpt';
 
@@ -37,12 +37,16 @@ const ADULT: Body = { cx: 32, head: 21.5, shoulder: 32, hip: 46, foot: 61, loose
 
 /** Someone at one moment. A leg is 1 or -1: the near one from the side, the one on the right else. */
 interface Pose {
+  /** Leaning ahead, arms bent, in long strides. */
+  readonly run: boolean;
   /** How far leg 1 is ahead, from -1 to 1; the other leg, and arm 1, are as far behind. */
   readonly swing: number;
   /** How fast it goes forward, from -1 to 1: a leg is off the ground while it does. */
   readonly pace: number;
   /** The whole body, a px lower as a foot lands. */
   readonly sink: number;
+  /** How high both feet are off the ground, between two steps of a run. */
+  readonly air: number;
   /** The head and the shoulders alone, a px lower on a breath out. */
   readonly breath: number;
   readonly blink: boolean;
@@ -51,29 +55,47 @@ interface Pose {
   readonly loose: (view: View) => Body['loose'];
 }
 
+/** Someone who stands, breathing in. */
+const STANDING: Pose = {
+  run: false,
+  swing: 0,
+  pace: 0,
+  sink: 0,
+  air: 0,
+  breath: 0,
+  blink: false,
+  sway: 0,
+  loose: () => STILL,
+};
+
 function poseOf(row: number): Pose {
-  const phase = walkPhase(row);
-  if (phase === null)
-    return {
-      swing: 0,
-      pace: 0,
-      sink: 0,
-      breath: row === POSE.breath ? 1 : 0,
-      blink: row === POSE.blink,
-      sway: 0,
-      loose: () => STILL,
-    };
+  const stride = strideOf(row);
+  if (stride === null)
+    return { ...STANDING, breath: row === POSE.breath ? 1 : 0, blink: row === POSE.blink };
+  const { phase } = stride;
   const pace = Math.cos(phase);
+  const swing = Math.sin(phase);
   // What hangs follows an eighth of a turn late.
   const late = phase - Math.PI / 4;
+  const steps = { ...STANDING, swing, pace, sway: -Math.round(pace) };
+  if (stride.pace === 'run') {
+    // Low on the leg that pushes, up in the air as the legs are widest apart, then down on the other.
+    const air = Math.max(0, Math.round(2 * Math.sin(phase * 2 - Math.PI / 2 - 0.4)));
+    return {
+      ...steps,
+      run: true,
+      sink: air > 0 ? 1 - air : 1,
+      air,
+      loose: (view) => ({
+        x: view === 'side' ? 4 + Math.sin(late * 2) : Math.cos(late) * 1.8,
+        y: (view === 'side' ? -3 : -1.5) + Math.cos(late * 2) * 1.5,
+      }),
+    };
+  }
   return {
-    swing: Math.sin(phase),
-    pace,
+    ...steps,
     // Down as the front foot lands and takes the weight, up as the legs pass.
     sink: Math.sin(phase * 2 + 0.1) > 0 ? 0 : 1,
-    breath: 0,
-    blink: false,
-    sway: -Math.round(pace),
     loose: (view) => ({
       x: view === 'side' ? 1.6 + Math.sin(late * 2) : Math.cos(late) * 1.8,
       y: Math.cos(late * 2) * 1.1,
@@ -82,8 +104,8 @@ function poseOf(row: number): Pose {
 }
 
 /** How high a leg's foot is, on its way forward. */
-const lifted = ({ pace }: Pose, leg: number, height: number): number =>
-  Math.max(0, leg * pace) * height;
+const lifted = ({ pace, air }: Pose, leg: number, height: number): number =>
+  Math.max(0, leg * pace) * height + air;
 
 const tone = (colors: Ramp, i: number): Rgb => colors[i] ?? INK;
 
@@ -654,17 +676,65 @@ function sleeve(f: Figure, look: PersonLook, b: Body, view: View, hand: number):
  * comes and how high its hand is. Ahead, it comes up and in; behind, it goes
  * out, and up too when the ground behind is farther.
  */
-function armAt(b: Body, arm: number, swing: number, view: View): { inward: number; hand: number } {
+function armAt(
+  b: Body,
+  arm: number,
+  { swing, run }: Pose,
+  view: View,
+): { inward: number; hand: number } {
   const rest = b.hip + 1;
   const ahead = -arm * swing;
+  // Bent, at a run: a fist comes up to the chest, hidden behind it from the back.
+  if (run)
+    return ahead >= 0
+      ? { inward: ahead * (view === 'down' ? 5 : 1.5), hand: rest - 3 - ahead * 5 }
+      : { inward: ahead * 1.5, hand: rest - 3 - ahead };
   if (ahead >= 0) return { inward: ahead * 2.4, hand: rest - ahead * 3 };
   return { inward: ahead, hand: rest + (view === 'down' ? ahead : -ahead) };
 }
 
+/** An arm from the side: its shoulder, its elbow and its wrist, then the middle of its hand. */
+interface SideArm {
+  readonly joints: readonly [Point, Point, Point];
+  readonly hand: Point;
+}
+
+const sleeveOf = ({ joints: [top, elbow, wrist] }: SideArm, r1: number, r2: number): Shape[] =>
+  elbow === wrist
+    ? [limb(top, r1, wrist, r2)]
+    : [limb(top, r1, elbow, r1), limb(elbow, r1, wrist, r2 - 0.4)];
+
+/** `ahead`, from -1 to 1, is how far it swings towards where they go: the left. `cuff`: how far a straight sleeve ends over the hip. */
+function sideArm(b: Body, x: number, ahead: number, run: boolean, cuff = 1): SideArm {
+  const top: Point = [x + 1, b.shoulder + 3];
+  const rise = Math.abs(ahead);
+  if (!run) {
+    // Straight: the elbow is on the way.
+    const wrist: Point = [x + 1 - ahead * 5, b.hip - cuff - rise];
+    return { joints: [top, wrist, wrist], hand: [x + 1 - ahead * 5.75, b.hip + 2 - rise] };
+  }
+  const elbow: Point = [top[0] - ahead * 4.5, top[1] + 6.5 - rise * 2];
+  const wrist: Point = [elbow[0] - 4 - ahead, elbow[1] - 1 - ahead * 3];
+  return { joints: [top, elbow, wrist], hand: [wrist[0] - 2.4, wrist[1] - 0.6 - ahead * 0.8] };
+}
+
+/** How far the legs of each pace go: `front` seen from the front or the back, `kick` for the foot left behind. */
+const STRIDE = {
+  walk: {
+    robe: { reach: 4.5, lift: 1.6, front: 1.4, flare: 1.4 },
+    legs: { reach: 5, lift: 2.6, front: 2.4, kick: 0 },
+  },
+  run: {
+    robe: { reach: 7.5, lift: 3, front: 2, flare: 3 },
+    legs: { reach: 8, lift: 5, front: 4, kick: 3 },
+  },
+} as const;
+
 /** Someone in the pose of a row of the sheet. */
 function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   const pose = poseOf(row);
-  const { swing } = pose;
+  const { swing, run } = pose;
+  const { robe, legs } = STRIDE[run ? 'run' : 'walk'];
   /** How far apart the legs are, and the arms, which rise with it. */
   const parted = Math.abs(swing);
   const base = look.build === 'adult' ? ADULT : STUDENT;
@@ -680,6 +750,10 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   };
   const { cx, shoulder: s, hip: h, foot } = b;
   const { x: lx } = b.loose;
+  /** From the side, a runner's shoulders are ahead of the hips, and the head farther still. */
+  const lean = run && view === 'side' ? 2 : 0;
+  const sx = cx - lean;
+  const up: Body = { ...b, cx: cx - lean * 1.5 };
   const coat = ramp(look.coat);
   const inner = ramp(look.inner);
   const sash = ramp(look.sash);
@@ -687,22 +761,27 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   const skin = ramp(look.skin);
   const shoes = ramp([P.ink, P.wood[0], P.wood[1], P.wood[2]]);
   const adult = look.build === 'adult';
+  /** A robe's hem goes up with the feet. */
+  const hem = pose.air;
 
-  backHair(f, look, b, view === 'up' ? 'up' : view);
+  backHair(f, look, up, view);
   if (view !== 'up') bundle(f, look, b, view);
 
   if (view === 'side') {
     // The far arm, then the legs, the far one first.
-    f.part(coat, [limb([cx + 1, s + 3], 2.8, [cx + 1 - swing * 5, h - 1 - parted], 3)], {
-      light: 0,
-      shade: 4,
-    });
-    f.part(skin, [oval(cx + 1 - swing * 5.75, h + 2 - parted, 1.9, 1.9)]);
+    const far = sideArm(b, sx, swing, run);
+    f.part(coat, sleeveOf(far, 2.8, 3), { light: 0, shade: 4 });
+    f.part(skin, [oval(...far.hand, 1.9, 1.9)]);
     if (adult) {
       f.part(
         shoes,
         [-1, 1].map((leg) =>
-          oval(cx - 2 - leg * swing * 4.5, foot - 1.4 - lifted(pose, leg, 1.6), 3.6, 1.9),
+          oval(
+            cx - 2 - leg * swing * robe.reach,
+            foot - 1.4 - lifted(pose, leg, robe.lift),
+            3.6,
+            1.9,
+          ),
         ),
       );
       f.part(
@@ -711,8 +790,8 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
           poly(
             [cx - 5.5, h - 4],
             [cx + 5.5, h - 4],
-            [cx + 7.5 + parted * 1.4 + lx * 0.6, foot - 2],
-            [cx - 7 - parted * 1.4 + lx * 0.3, foot - 2],
+            [cx + 7.5 + parted * 1.4 + lx * 0.6, foot - 2 - hem],
+            [cx - 7 - parted * robe.flare + lx * 0.3, foot - 2 - hem],
           ),
         ],
         { light: 1, shade: 3 },
@@ -723,8 +802,10 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
       );
     } else {
       for (const leg of [-1, 1]) {
-        const x = cx - leg * swing * 5;
-        const lift = lifted(pose, leg, 2.6);
+        const x = cx - leg * swing * legs.reach;
+        // At a run, the foot left behind kicks up.
+        const kick = Math.max(0, -leg * swing) * legs.kick;
+        const lift = lifted(pose, leg, legs.lift) + kick;
         f.part(shoes, [oval(x - 1.6, foot - 1.4 - lift, 3.6, 1.9)]);
         f.part(
           trousers,
@@ -744,12 +825,12 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
       coat,
       [
         poly(
-          [cx - 4.4, s],
-          [cx + 4.2, s],
-          [cx + 5.8, s + 4],
+          [sx - 4.4, s],
+          [sx + 4.2, s],
+          [sx + 5.8, s + 4],
           [cx + 5.8 + (adult ? 0 : lx * 0.5), h + (adult ? 0 : 3)],
           [cx - 5.4 + (adult ? 0 : lx * 0.3), h + (adult ? 0 : 3)],
-          [cx - 5.6, s + 5],
+          [sx - 5.6, s + 5],
         ),
       ],
       { light: 1, shade: 2, line: !adult },
@@ -759,7 +840,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
       [poly([cx - 5.8, h - 4.5], [cx + 6, h - 4.5], [cx + 6, h - 1.5], [cx - 5.8, h - 1.5])],
       { light: 0, shade: 1 },
     );
-    f.part(inner, [poly([cx - 5, s - 1], [cx - 0.5, s - 1], [cx - 4, s + 4.5])], {
+    f.part(inner, [poly([sx - 5, s - 1], [sx - 0.5, s - 1], [sx - 4, s + 4.5])], {
       light: 0,
       shade: 0,
     });
@@ -772,7 +853,9 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
     if (adult) {
       f.part(
         shoes,
-        [-1, 1].map((leg) => oval(ground + leg * 4, foot - 1.4 - raised(leg, 1.4), 3.2, 1.9)),
+        [-1, 1].map((leg) =>
+          oval(ground + leg * 4, foot - 1.4 - raised(leg, robe.front), 3.2, 1.9),
+        ),
       );
       f.part(
         coat,
@@ -780,8 +863,8 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
           poly(
             [cx - 7, h - 4],
             [cx + 7, h - 4],
-            [ground + 9.5 + lx * 0.6, foot - 2],
-            [ground - 9.5 + lx * 0.6, foot - 2],
+            [ground + 9.5 + lx * 0.6, foot - 2 - hem],
+            [ground - 9.5 + lx * 0.6, foot - 2 - hem],
           ),
         ],
         { light: 1, shade: 3 },
@@ -814,7 +897,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
         );
     } else {
       for (const leg of [-1, 1]) {
-        const lift = raised(leg, 2.4);
+        const lift = raised(leg, legs.front);
         const x = ground + leg * 4.2;
         f.part(shoes, [oval(x, foot - 1.4 - lift, 3.3, 1.9)]);
         f.part(
@@ -885,7 +968,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
     apron(f, look, b, view);
     for (const arm of [-1, 1]) {
       const wide = adult ? 1 : 0;
-      const { inward, hand } = armAt(b, arm, swing, view);
+      const { inward, hand } = armAt(b, arm, pose, view);
       const out = cx - arm * inward;
       f.part(skin, [oval(out + arm * (10.6 + wide), hand + 1, 2, 2)]);
       f.part(
@@ -921,25 +1004,25 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   }
 
   if (view === 'up') bundle(f, look, b, view);
-  sleeve(f, look, b, view, armAt(b, 1, swing, view).hand);
+  sleeve(f, look, b, view, armAt(b, 1, pose, view).hand);
 
   // The head.
-  const { head: y } = b;
+  const { cx: hx, head: y } = up;
   if (view === 'side') {
     f.part(
       skin,
-      [oval(cx, y, 9.4, 9), poly([cx - 9, y + 1], [cx - 10.6, y + 3.2], [cx - 8.6, y + 4.6])],
+      [oval(hx, y, 9.4, 9), poly([hx - 9, y + 1], [hx - 10.6, y + 3.2], [hx - 8.6, y + 4.6])],
       { light: 0, shade: 2 },
     );
-    f.part(skin, [oval(cx + 2.6, y + 2, 1.8, 2.4)], { light: 0, shade: 1 });
+    f.part(skin, [oval(hx + 2.6, y + 2, 1.8, 2.4)], { light: 0, shade: 1 });
   } else {
-    f.part(skin, [twins(cx, oval(cx - 9.6, y + 2, 1.8, 2.4))], { light: 0, shade: 1 });
-    f.part(skin, [oval(cx, y, 9.4, 9)], { light: 0, shade: 2 });
+    f.part(skin, [twins(hx, oval(hx - 9.6, y + 2, 1.8, 2.4))], { light: 0, shade: 1 });
+    f.part(skin, [oval(hx, y, 9.4, 9)], { light: 0, shade: 2 });
   }
-  face(f, look, b, view, pose.blink);
-  hairCap(f, look, b, view);
-  faceExtras(f, look, b, view);
-  headwear(f, look, b, view);
+  face(f, look, up, view, pose.blink);
+  hairCap(f, look, up, view);
+  faceExtras(f, look, up, view);
+  headwear(f, look, up, view);
 
   if (hasExtra(look, 'scarf')) {
     const cloth = ramp([P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[2]]);
@@ -947,8 +1030,8 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
       cloth,
       view === 'side'
         ? [
-            limb([cx - 5, s + 0.5], 2.4, [cx + 5, s - 0.5], 2.4),
-            limb([cx + 5, s + 1], 2, [cx + 11 + lx, s + 7 - lx + b.loose.y], 1.6),
+            limb([sx - 5, s + 0.5], 2.4, [sx + 5, s - 0.5], 2.4),
+            limb([sx + 5, s + 1], 2, [cx + 11 + lx, s + 7 - lx + b.loose.y], 1.6),
           ]
         : [
             limb([cx - 6, s + 0.5], 2.4, [cx + 6, s + 0.5], 2.4),
@@ -964,12 +1047,12 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
 
   if (view === 'side') {
     // The near arm swings over the body.
-    const cuff = 3.2 + (adult ? 0.6 : 0);
-    f.part(skin, [oval(cx + 1 + swing * 5.75, h + 2 - parted, 2, 2)]);
-    f.part(coat, [limb([cx + 1, s + 3], 3, [cx + 1 + swing * 5, h - 1.5 - parted], cuff)], {
-      light: 1,
-      shade: 2,
-    });
+    const near = sideArm(b, sx, -swing, run, 1.5);
+    const fist = (): Figure => f.part(skin, [oval(...near.hand, 2, 2)]);
+    if (!run) fist();
+    f.part(coat, sleeveOf(near, 3, 3.2 + (adult ? 0.6 : 0)), { light: 1, shade: 2 });
+    // A bent arm holds it in front of the sleeve.
+    if (run) fist();
   }
   beltItems(f, look, b, view);
 }
