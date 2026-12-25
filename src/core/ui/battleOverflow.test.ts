@@ -133,8 +133,11 @@ const holds = (ui: Size): void => {
     };
 
     it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
-      for (const lines of [...hitMessages(), ...castMessages()])
-        fits(joinLines(lines, t), short.message);
+      // Tens of thousands: one assertion for them all, that names whichever do not fit.
+      const tooLong = [...hitMessages(), ...castMessages()]
+        .map((lines) => joinLines(lines, t))
+        .filter((text) => !fitText(text, textMetrics, B.text.size, short.message).fits);
+      expect(tooLong).toEqual([]);
       // The school rule, at its widest: rank 7 against year 6.
       for (const name of names) {
         fits(forbiddenLine(name, 7, 6)(t), short.message);
