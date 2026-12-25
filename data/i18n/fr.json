@@ -1416,6 +1416,89 @@
     },
     "y3PriestAfter": {
       "1": "Un seul trait. Si tu le corriges, elle tremble."
+    },
+    "y3KikuGather": {
+      "1": "Tout le monde est là ? Yuki, Nao, Ren. Et toi, avec ta lanterne. Bien.",
+      "2": "Le village de Ren est de l'autre côté. On y va à pied, on y dort, on revient. C'est un voyage scolaire."
+    },
+    "y3KikuAsk": {
+      "1": "Tu ouvres la marche. Tant que ta lumière tient, on te suit. On part ?"
+    },
+    "y3KikuGo": {
+      "1": "Alors en file. Et personne ne sort du halo, même pour une très belle fleur."
+    },
+    "y3KikuNotYet": {
+      "1": "Prends ton temps. La brume, elle, n'est pas pressée."
+    },
+    "y3HoshiSeal": {
+      "1": "Attends, attends ! Prends ça. Un sceau, tout prêt. Je l'ai tracé cette nuit.",
+      "2": "Au cas où. Une brume, ça sort toujours de quelque part."
+    },
+    "y3NaoBag": {
+      "1": "J'ai pris quatre paires de chaussettes. Vous verrez. Vous me remercierez."
+    },
+    "y3YukiGather": {
+      "1": "J'ai du papier, de l'encre, et un parapluie pour l'encre."
+    },
+    "y3NaoGather": {
+      "1": "Une forêt qui rend les gens. C'est bien la première fois qu'on veut y entrer exprès."
+    },
+    "y3RenGather": {
+      "1": "Quatre fois, je suis ressorti par là. Pas cette fois."
+    },
+    "y3WoodsIn": {
+      "1": "C'est la forêt de ta première année. Tu en connais chaque pierre, et tu n'en reconnais aucune.",
+      "2": "La brume s'écarte de quelques pas autour d'Akari, et se referme derrière Nao, qui marche plus vite."
+    },
+    "y3Shapes": {
+      "1": "Attends. Là, quand ta lumière tremble… il y a des formes, derrière.",
+      "2": "Éteins-la. Juste un moment. Je veux voir."
+    },
+    "y3MirageStone": {
+      "1": "Pas un bruit. Trois personnes et trois bêtes tirent une pierre énorme, vers la colline.",
+      "2": "Elles passent sans te voir. Ce n'est pas ici. C'est il y a longtemps."
+    },
+    "y3YukiSix": {
+      "1": "Six. Et pas un seul Fondateur, seul, avec sa pierre sous le bras.",
+      "2": "Ne bougez pas. Je dessine."
+    },
+    "y3RenSix": {
+      "1": "Je n'ai pas peur. J'ai froid. … Rallume."
+    },
+    "y3HoldWoods": {
+      "1": "On ne sort pas comme ça. Yuki a vu quelque chose, dans la brume, plus haut sur le chemin. Moi aussi."
+    },
+    "y3EchoSoothed": {
+      "1": "Des pas lourds, derrière le groupe. Personne ne se retourne. Ils vont à votre allure, sans vous presser.",
+      "2": "À la sortie de la forêt, ils s'arrêtent."
+    },
+    "y3EchoRepelled": {
+      "1": "Vous entendez ? Rien. Pas un pas, pas une branche.",
+      "2": "D'habitude, on est raccompagné."
+    },
+    "y3RenEcho": {
+      "1": "Merci de nous avoir raccompagnés. … Quoi ? Ça se dit."
+    },
+    "y3OutOfWoods": {
+      "1": "Les arbres s'écartent. Ça sent le sel. Ren s'est mis à marcher devant sans s'en rendre compte."
+    },
+    "y3RenWoods": {
+      "1": "À gauche de la pierre, non ? Il y avait une pierre. Il y a toujours eu une pierre."
+    },
+    "y3RenSeen": {
+      "1": "Au sud, maintenant. La clairière, puis la route de la côte."
+    },
+    "y3KikuWalks": {
+      "1": "Regarde ton shiki. Il a accepté de marcher dès que tu as allumé. Il n'a pas besoin de voir loin."
+    },
+    "y3YukiWalks": {
+      "1": "Je dessine ce que je vois. Pour l'instant : du blanc. C'est très ressemblant."
+    },
+    "y3YukiDrew": {
+      "1": "Trois personnes, trois bêtes, une corde. J'ai tout. Même la corde."
+    },
+    "y3NaoWalks": {
+      "1": "Je ne ferme pas la marche. Je surveille l'arrière. C'est différent."
     }
   },
   "ceremony": {
@@ -1673,7 +1756,8 @@
     "missing": {
       "lesson": {
         "captureYear1": "suivre mon cours sur la capture.",
-        "careYear2": "suivre le cours de Kiku, au jardin clos."
+        "careYear2": "suivre le cours de Kiku, au jardin clos.",
+        "lightYear3": "suivre le cours du prêtre, au sanctuaire."
       },
       "species": {
         "hayute": "capturer un Hayute.",
@@ -1744,7 +1828,8 @@
     "skip": "Passer",
     "light": "Lumière",
     "lightOut": "Éteindre",
-    "lightHint": "Akari : allumer la lumière"
+    "lightHint": "Akari : allumer la lumière",
+    "darkHint": "Éteindre Akari, pour voir"
   },
   "story": {
     "place": {
@@ -1763,7 +1848,9 @@
       "hearth": "Le vieux foyer",
       "forest": "Forêt",
       "hall": "Grande salle",
-      "classroom": "Salle de classe"
+      "classroom": "Salle de classe",
+      "lostWoods": "Forêt perdue",
+      "mirage": "Mirage"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -1968,6 +2055,10 @@
       "1": "Et si je la perds de vue ?",
       "2": "Ça suffira, contre la brume ?",
       "3": "Akari !"
+    },
+    "y3KikuAsk": {
+      "1": "On part.",
+      "2": "Pas encore."
     }
   }
 }

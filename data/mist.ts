@@ -12,6 +12,8 @@ export interface MistDef {
   readonly clear: number;
   /** It lies only south of this row of tiles; everywhere without it. */
   readonly below?: number;
+  /** Without Akari, once learned, nobody walks in it. */
+  readonly holds?: true;
 }
 
 /** How it is drawn (src/scenes/MistSky.ts): flat tones, torn edges, whole pixels. */

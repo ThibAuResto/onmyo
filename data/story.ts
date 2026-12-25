@@ -177,13 +177,15 @@ export interface CompanionDef {
   readonly steps: readonly StepId[];
   /** Said when the player turns to them. */
   readonly dialogue: Told;
+  /** In file behind the first, in their order. */
+  readonly behind?: true;
 }
 
 /** A way the player is held back from, with a word, until a moment is lived (#340). */
 export interface HeldWayDef {
   readonly zone: ZoneKey;
-  /** The zone the way leads to. */
-  readonly to: ZoneKey;
+  /** The zone the way leads to; or an area of the `story` layer, for a way inside the zone. */
+  readonly to: ZoneKey | { readonly area: string };
   readonly steps: readonly StepId[];
   readonly until: BeatId;
   readonly dialogue: DialogueId;
@@ -244,6 +246,8 @@ export interface SceneDef {
   readonly area?: string;
   /** Waits for Arawa to show these traces, by their name (data/traces.ts). */
   readonly revealed?: string;
+  /** Waits for Akari to go out on that area of the `story` layer. */
+  readonly dark?: string;
   /** What happens first, before a word (data/acts.ts). */
   readonly before?: ActId;
   /** Who walks in first, from the first of these points to the last, where the cast has them. */

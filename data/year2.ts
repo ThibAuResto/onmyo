@@ -24,6 +24,7 @@ import type {
 import { CEREMONY } from './ceremony';
 import { GARDEN } from './garden';
 import { HOUSE_IDS } from './houses';
+import { COAST_SHUT } from './year1';
 import type { StepDef } from '../src/core/story/steps';
 
 /** Moments no other part of the save tells. */
@@ -286,6 +287,7 @@ const WOODS_MIST: DecorDef['props'] = [
 ];
 
 const DECOR: readonly DecorDef[] = [
+  { zone: 'woods', steps: YEAR_2.map(({ id }) => id), props: COAST_SHUT },
   { zone: PATH_GATE.zone, steps: PATH_SHUT, props: [['fieldGate', 1, 15]], barrier: true },
   // The nights with Ren, one goes no higher.
   { zone: 'oldPath', steps: INQUIRY, props: [['fallenCedar', 12, 4]] },
