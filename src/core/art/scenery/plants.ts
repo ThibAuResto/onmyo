@@ -50,15 +50,21 @@ function trunk(f: Figure, x: number, top: number, bottom: number, r: number, lea
 /** Boughs laden with the first snow: dark under it, white on top. */
 const LADEN = [P.cedar[0], P.cedar[1], P.cedar[2], P.snow[1], P.snow[2], P.snow[3]];
 
+/** New shoots, in summer. */
+const SHOOTS = [P.cedar[1], P.cedar[2], P.cedar[3], P.cedar[4], P.meadow[3]];
+
 /** A Japanese cedar: a tall cone of drooping branches. The last variants are young ones, for the edge of a wood. */
-export function cedar(variant: number, kind: 'cedar' | 'larch' | 'snow' = 'cedar'): Bitmap {
+export function cedar(
+  variant: number,
+  kind: 'cedar' | 'larch' | 'snow' | 'fresh' = 'cedar',
+): Bitmap {
   const young = variant >= 3;
   const w = young ? 48 : 68;
   const h = [104, 94, 112, 62, 54][variant] ?? 104;
   const f = new Figure(w, h, kind === 'larch' ? RUST_LINE : LEAF_LINE);
   const cx = w / 2;
   // A larch has a cedar's shape, and turns to gold in autumn.
-  const colors = ramp(...{ cedar: P.cedar, larch: P.ginkgo, snow: LADEN }[kind]);
+  const colors = ramp(...{ cedar: P.cedar, larch: P.ginkgo, snow: LADEN, fresh: SHOOTS }[kind]);
   trunk(f, cx, h - 22, h - 1, young ? 3 : 4.5);
   const tiers = young ? 5 : 7;
   for (let i = 0; i < tiers; i++) {
@@ -114,10 +120,11 @@ export function pine(snow = false): Bitmap {
 }
 
 /** A cherry tree, in flower or rusted by autumn. `large` is the old one of the walled garden. */
-export function sakura(large: boolean, season: 'spring' | 'autumn' = 'spring'): Bitmap {
-  const foliage = season === 'spring' ? P.blossom : RUST;
+export function sakura(large: boolean, season: 'spring' | 'summer' | 'autumn' = 'spring'): Bitmap {
+  const foliage = { spring: P.blossom, summer: GREEN, autumn: RUST }[season];
   const s = large ? 1.32 : 1;
-  const f = new Figure(Math.round(96 * s), Math.round(92 * s), RUST_LINE);
+  const line = season === 'summer' ? LEAF_LINE : RUST_LINE;
+  const f = new Figure(Math.round(96 * s), Math.round(92 * s), line);
   const at = (x: number, y: number): Point => [x * s, y * s];
   f.part(
     BARK,
@@ -151,8 +158,9 @@ export function sakura(large: boolean, season: 'spring' | 'autumn' = 'spring'): 
     7,
     5,
   );
-  // Petals that let go.
   f.outline();
+  if (season === 'summer') return f.image;
+  // Petals that let go.
   const petal = parseHex(foliage[2]);
   for (let i = 0; i < 14; i++)
     f.dots(petal, [Math.floor(hash(i, 1, 3) * 94 * s), Math.floor((66 + hash(i, 2, 3) * 24) * s)]);
@@ -192,6 +200,9 @@ export function maple(): Bitmap {
 
 /** Cherry leaves in autumn: rust more than flame, so a maple still stands out. */
 const RUST = [P.hairCopper[0], P.hairCopper[1], P.hairCopper[2], P.hairCopper[3], P.autumn[4]];
+
+/** The same in summer: deep, and nearly blue under the rain. */
+const GREEN = [P.cedar[1], P.green[1], P.meadow[0], P.meadow[1], P.meadow[2]];
 
 /** A ginkgo in autumn: an upright tree, all gold. */
 export function ginkgo(): Bitmap {
@@ -294,6 +305,46 @@ export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 
     f.dots(parseHex(flower[1] ?? P.white), [x, y]);
   }
   return f.image;
+}
+
+/** A hydrangea in the rains: its great round heads, each made of small flowers of four petals. */
+export function hydrangea(kind: 'blue' | 'plum'): Bitmap {
+  const f = new Figure(36, 30, LEAF_LINE);
+  leaves(
+    f,
+    [
+      [10, 20, 9, 8],
+      [26, 20, 9, 8],
+      [18, 15, 14, 11],
+      [18, 23, 14, 6],
+    ],
+    ramp(...BUSHES.green),
+    11,
+    4,
+  );
+  const colors =
+    kind === 'blue'
+      ? ramp(P.indigo[2], P.indigo[3], '#8fa4dc', '#c3d0f2')
+      : ramp(P.plum[2], P.plum[3], '#d0a0c8', '#ecd0e4');
+  const heads: readonly Point[] = [
+    [9, 14],
+    [20, 9],
+    [29, 16],
+    [17, 20],
+    [6, 23],
+    [27, 24],
+  ];
+  for (const [i, [cx, cy]] of heads.entries()) {
+    const r = i % 3 === 0 ? 4.6 : 5.2;
+    f.fill((x, y) => {
+      const [u, v] = [(x + 0.5 - cx) / r, (y + 0.5 - cy) / (r * 0.86)];
+      if (u * u + v * v > 1) return null;
+      // Flowers two pixels wide, each turned its own way.
+      const petal = (hash(x >> 1, y >> 1, 81 + i) - 0.5) * 1.5;
+      return pick(colors, 2.1 - u * 0.7 - v * 1.4 + petal);
+    });
+  }
+  return f.outline().image;
 }
 
 /** Tall grass: whoever walks there wades in it. In autumn, *susuki*, its silver plumes bent by the wind. */

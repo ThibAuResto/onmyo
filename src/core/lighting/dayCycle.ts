@@ -80,6 +80,16 @@ export function isPlainDay({ ambient, lanterns }: DayLight): boolean {
   return ambient === 0xffffff && lanterns === 0;
 }
 
+/** The light under a coloured sky, clouds say: `share` of it, from 0 to 1. */
+export function under(sky: number, light: DayLight, share: number): DayLight {
+  let ambient = 0;
+  for (const shift of [16, 8, 0]) {
+    const through = 1 - (1 - ((sky >> shift) & 0xff) / 0xff) * share;
+    ambient |= Math.round(((light.ambient >> shift) & 0xff) * through) << shift;
+  }
+  return { ...light, ambient };
+}
+
 function blendColor(a: number, b: number, t: number): number {
   let out = 0;
   for (const shift of [16, 8, 0]) {

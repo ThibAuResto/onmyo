@@ -11,7 +11,17 @@ import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './p
 import { classrooms, dormitory, greatHall, type Drawn } from './scenery/buildings';
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
 import { grass, water } from './scenery/ground';
-import { bamboo, bush, cedar, flowers, ginkgo, maple, reeds, sakura } from './scenery/plants';
+import {
+  bamboo,
+  bush,
+  cedar,
+  flowers,
+  ginkgo,
+  hydrangea,
+  maple,
+  reeds,
+  sakura,
+} from './scenery/plants';
 import {
   boat,
   BOAT_PANES,
@@ -325,6 +335,8 @@ const PLACES: Readonly<
 > = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
+  academySummer: ['academy', false, 'summer'],
+  academySummerNight: ['academy', true, 'summer'],
   academyAutumn: ['academy', false, 'autumn'],
   academyAutumnNight: ['academy', true, 'autumn'],
   woods: ['woods', false, 'spring'],
@@ -345,7 +357,7 @@ const HARVEST = [
 function standing(place: Place, season: ArenaSeason): Stands {
   const autumn = season === 'autumn';
   const shrub = bush(autumn ? 'bronze' : 'plain');
-  const azalea = bush(autumn ? 'red' : 'azalea');
+  const azalea = season === 'summer' ? hydrangea('blue') : bush(autumn ? 'red' : 'azalea');
   if (place === 'shrine') {
     return [
       [320, torii(), 12],
@@ -377,7 +389,7 @@ function standing(place: Place, season: ArenaSeason): Stands {
   }
   return [
     [84, maple(), 14],
-    [8, autumn ? ginkgo() : sakura(false), 22],
+    [8, autumn ? ginkgo() : sakura(false, season), 22],
     [634, sakura(false, season), 22],
     [140, azalea, 18],
     [500, azalea, 18],

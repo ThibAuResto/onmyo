@@ -5,6 +5,8 @@ import type { Season } from '../seasons';
 export const ARENA_IDS = [
   'academy',
   'academyNight',
+  'academySummer',
+  'academySummerNight',
   'academyAutumn',
   'academyAutumnNight',
   'woods',
@@ -21,6 +23,8 @@ export type ArenaId = (typeof ARENA_IDS)[number];
 export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   academy: 'assets/gen/backdrops/academy.png',
   academyNight: 'assets/gen/backdrops/academy-night.png',
+  academySummer: 'assets/gen/backdrops/academy-summer.png',
+  academySummerNight: 'assets/gen/backdrops/academy-summer-night.png',
   academyAutumn: 'assets/gen/backdrops/academy-autumn.png',
   academyAutumnNight: 'assets/gen/backdrops/academy-autumn-night.png',
   woods: 'assets/gen/backdrops/woods.png',
@@ -56,5 +60,8 @@ export function arenaOf(
   // They only open in autumn; the first snow has no fights, so no arena of its own.
   if (zone === 'fields') return dark ? 'fieldsNight' : 'fields';
   const place = ['woods', 'oldPath', 'hearth'].includes(zone) ? 'woods' : 'academy';
-  return `${place}${season === 'spring' ? '' : 'Autumn'}${dark ? 'Night' : ''}`;
+  const night = dark ? 'Night' : '';
+  if (season === 'autumn' || season === 'winter') return `${place}Autumn${night}`;
+  // Under its cedars, the wood fights the same in spring and in summer.
+  return place === 'academy' && season === 'summer' ? `academySummer${night}` : `${place}${night}`;
 }

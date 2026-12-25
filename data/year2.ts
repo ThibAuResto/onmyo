@@ -1214,6 +1214,7 @@ export const year2: YearDef = {
   steps: YEAR_2,
   sought: SOUGHT,
   nights: NIGHTS,
+  rains: [],
   evenings: EVENINGS,
   garden: GARDEN_MOODS,
   revealHints: REVEAL_HINTS,

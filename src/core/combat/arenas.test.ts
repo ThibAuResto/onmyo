@@ -15,6 +15,12 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('wild', 'outdoor', false, 22, 'autumn')).toBe('academyAutumnNight');
   });
 
+  it('has the school in summer; the wood keeps its own (#351)', () => {
+    expect(arenaOf('exam', 'outdoor', false, 12, 'summer')).toBe('academySummer');
+    expect(arenaOf('exam', 'outdoor', false, 22, 'summer')).toBe('academySummerNight');
+    expect(arenaOf('wild', 'woods', false, 12, 'summer')).toBe('woods');
+  });
+
   it('has the rice fields, day and night (#295)', () => {
     expect(arenaOf('wild', 'fields', false, 12, 'autumn')).toBe('fields');
     expect(arenaOf('wild', 'fields', false, 22, 'autumn')).toBe('fieldsNight');

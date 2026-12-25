@@ -8,12 +8,13 @@ import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import { DAY_KEYFRAMES, FIELD_MOON, SHINE, WINDOW_GLOW, EYES } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { wornIn } from '../../data/seasons';
+import { RAIN } from '../../data/rain';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, layZone } from '../story/layZone';
 import { propId, type Scenery } from '../core/world/scenery';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
-import { isPlainDay, lightAt, type DayClock } from '../core/lighting/dayCycle';
+import { isPlainDay, lightAt, type DayClock, under } from '../core/lighting/dayCycle';
 import type { Lantern, LanternLook } from '../core/lighting/lanterns';
 import { Follower } from '../core/movement/Follower';
 import { GridMover } from '../core/movement/GridMover';
@@ -65,6 +66,7 @@ import {
   NIGHT_STEPS,
   REVEAL_HINTS,
   EVENINGS,
+  RAIN_STEPS,
   type EveningDef,
   CAST,
   SKIPS,
@@ -129,7 +131,7 @@ import { cellOf, centreOf, facingTo, frameAt, SHEET_COLUMN, stand } from './shee
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
-import { SnowSky } from './SnowSky';
+import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
@@ -311,8 +313,8 @@ export class WorldScene extends Phaser.Scene {
   private evening: EveningDef | null = null;
   /** The fireworks of the party; null the rest of the year. */
   private hanabi: HanabiSky | null = null;
-  /** The first snow; null when none falls. */
-  private snow: SnowSky | null = null;
+  /** The first snow, or the rain; null when none falls. */
+  private weather: WeatherSky | null = null;
   /** Petals, leaves and fireflies; null indoors. */
   private air: AirSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
@@ -362,7 +364,7 @@ export class WorldScene extends Phaser.Scene {
     this.glint = null;
     this.hand = null;
     this.hanabi = null;
-    this.snow = null;
+    this.weather = null;
     this.air = null;
     this.companion = null;
   }
@@ -558,7 +560,8 @@ export class WorldScene extends Phaser.Scene {
     this.joinCompanion(spawn.facing);
     if (inCourt && evening?.fireworks === true) this.hanabi = new HanabiSky(this);
     if (ZONES[zone].outdoors) {
-      if (this.isSnowing()) this.snow = new SnowSky(this);
+      const falls = this.fallsNow();
+      if (falls !== null) this.weather = new WeatherSky(this, falls);
       this.air = new AirSky(this, zone, wornIn(zone, seasonNow(progress)));
       this.light(this.air.drifting);
     }
@@ -641,7 +644,7 @@ export class WorldScene extends Phaser.Scene {
     this.runSpell(delta);
     // None once the moon is veiled.
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
-    this.snow?.update(delta, this.isSnowing());
+    this.weather?.update(delta, this.fallsNow() === this.weather.kind);
     this.air?.update(delta, this.firefliesNow());
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, this.musicNow());
@@ -811,7 +814,8 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    const now = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const clear = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const now = this.weather?.kind === 'rain' ? under(RAIN.sky, clear, this.weather.left) : clear;
     const { ambient, lanterns } = now;
     this.night = lanterns;
     const dark = !isPlainDay(now);
@@ -883,13 +887,15 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private isSnowing(): boolean {
-    return this.evening?.snowing === true;
+  private fallsNow(): 'snow' | 'rain' | null {
+    if (this.evening?.snowing === true) return 'snow';
+    return this.step !== null && RAIN_STEPS.has(this.step) ? 'rain' : null;
   }
 
   /** How much the fireflies show, from 0 to 1: with the dark, but never while the story has the night. */
   private firefliesNow(): number {
     if (this.ceremony !== null || this.isStoryNight() || this.evening !== null) return 0;
+    if (this.fallsNow() !== null) return 0;
     return this.night;
   }
 

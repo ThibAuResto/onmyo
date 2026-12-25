@@ -5,10 +5,15 @@ import type { ZoneKey } from './maps/zones';
  * The look of the island, a school year each: a decor, not a season to manage
  * (GAME_DESIGN.md §3.1), declared with the year (data/story.ts). `spring` is the maps as their plans draw them.
  */
-export type Season = 'spring' | 'autumn' | 'winter';
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
 /** What a season draws on top of the props (src/core/art/scenery/): never on a plan. */
 export type SeasonalKey =
+  | 'cherryGreen'
+  | 'oldCherryGreen'
+  | 'freshCedar'
+  | 'hydrangeaBlue'
+  | 'hydrangeaPlum'
   | 'cherryRust'
   | 'oldCherryRust'
   | 'ginkgo'
@@ -66,6 +71,19 @@ export const SEASON_LOOKS: Readonly<
   Record<Season, Readonly<Partial<Record<PropKey, readonly (PropKey | SeasonalKey)[]>>>>
 > = {
   spring: {},
+  summer: {
+    sakura: ['cherryGreen'],
+    oldSakura: ['oldCherryGreen'],
+    bush: ['bush', 'bush', 'hydrangeaBlue'],
+    azalea: ['hydrangeaBlue', 'hydrangeaPlum'],
+    camellia: ['hydrangeaPlum'],
+    spiderlily: ['bellflower'],
+    fern: ['fern', 'fern', 'bellflower'],
+    // The young ones have new shoots.
+    cedar4: ['cedar4', 'freshCedar'],
+    // It was never put back as it was.
+    sealedDoor: ['sealedDoorMore'],
+  },
   autumn: {
     sakura: ['cherryRust', 'ginkgo'],
     oldSakura: ['oldCherryRust'],
@@ -115,6 +133,11 @@ export const SEASON_ZONES = [
 
 /** Where the story goes under the first snow (#305): nowhere else is drawn with it. */
 export const WINTER_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
+
+/** Drawn in summer: the zones the first year already had. */
+export const SUMMER_ZONES: readonly ZoneKey[] = SEASON_ZONES.filter(
+  (zone) => !AUTUMN_ONLY.includes(zone),
+);
 
 /** What a zone wears in a season: what is not drawn for it keeps its autumn. */
 export function wornIn(zone: ZoneKey, season: Season): Season {

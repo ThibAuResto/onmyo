@@ -3,7 +3,13 @@ import atlas from '../../../data/maps/scenery.json';
 import { PLANS } from '../../../data/maps/plans';
 import { ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
-import { groundOf, SEASON_LOOKS, SEASON_ZONES, WINTER_ZONES } from '../../../data/seasons';
+import {
+  groundOf,
+  SEASON_LOOKS,
+  SEASON_ZONES,
+  SUMMER_ZONES,
+  WINTER_ZONES,
+} from '../../../data/seasons';
 import * as snow from '../art/scenery/snow';
 import { Progress } from '../../progress/installProgress';
 import { seasonNow } from '../../story/storyNow';
@@ -12,14 +18,14 @@ import { layOut } from './scenery';
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
 
 describe('the season of a school year (#292)', () => {
-  it('is spring in year 1, autumn in year 2, and the look of the maps after', () => {
+  it('is spring in year 1, autumn in year 2, summer in year 3, and the look of the maps after', () => {
     expect(
-      [1, 2, 7].map((year) => {
+      [1, 2, 3, 7].map((year) => {
         const progress = new Progress();
         while (progress.year < year) progress.nextYear();
         return seasonNow(progress);
       }),
-    ).toEqual(['spring', 'autumn', 'spring']);
+    ).toEqual(['spring', 'autumn', 'summer', 'spring']);
   });
 
   it('changes the ground of every zone under the sky, and only theirs', () => {
@@ -49,6 +55,7 @@ describe('the season of a school year (#292)', () => {
   });
 
   it.each([
+    ...SUMMER_ZONES.map((zone) => [zone, 'summer'] as const),
     ...SEASON_ZONES.map((zone) => [zone, 'autumn'] as const),
     ...WINTER_ZONES.map((zone) => [zone, 'winter'] as const),
   ])('%s keeps its ways, its lights and its places to hide in %s', (zone, season) => {
