@@ -650,13 +650,15 @@ function sleeve(f: Figure, look: PersonLook, b: Body, view: View, hand: number):
 }
 
 /**
- * An arm seen from the front or the back, across from its leg: ahead, it comes
- * up and in; behind, it goes out, and up too when the ground behind is farther.
+ * An arm seen from the front or the back, across from its leg: how far in it
+ * comes and how high its hand is. Ahead, it comes up and in; behind, it goes
+ * out, and up too when the ground behind is farther.
  */
-function armAt(arm: number, swing: number, view: View): { inward: number; up: number } {
+function armAt(b: Body, arm: number, swing: number, view: View): { inward: number; hand: number } {
+  const rest = b.hip + 1;
   const ahead = -arm * swing;
-  if (ahead >= 0) return { inward: ahead * 2.4, up: ahead * 3 };
-  return { inward: ahead, up: view === 'down' ? -ahead : ahead };
+  if (ahead >= 0) return { inward: ahead * 2.4, hand: rest - ahead * 3 };
+  return { inward: ahead, hand: rest + (view === 'down' ? ahead : -ahead) };
 }
 
 /** Someone in the pose of a row of the sheet. */
@@ -883,8 +885,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
     apron(f, look, b, view);
     for (const arm of [-1, 1]) {
       const wide = adult ? 1 : 0;
-      const { inward, up } = armAt(arm, swing, view);
-      const hand = h + 1 - up;
+      const { inward, hand } = armAt(b, arm, swing, view);
       const out = cx - arm * inward;
       f.part(skin, [oval(out + arm * (10.6 + wide), hand + 1, 2, 2)]);
       f.part(
@@ -920,7 +921,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   }
 
   if (view === 'up') bundle(f, look, b, view);
-  sleeve(f, look, b, view, h + 1 - armAt(1, swing, view).up);
+  sleeve(f, look, b, view, armAt(b, 1, swing, view).hand);
 
   // The head.
   const { head: y } = b;

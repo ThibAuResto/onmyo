@@ -556,10 +556,8 @@ export class WorldScene extends Phaser.Scene {
     this.shikiSheet = progress.shiki === null ? null : SPECIES[progress.shiki].sheet;
     for (const npc of this.npcs) {
       const { x, y } = npc.tile;
-      const sprite = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, npc.sheet);
+      const sprite = this.addCharacter(npc.sheet, x * TILE + TILE / 2, y * TILE + TILE / 2);
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
-      stand(sprite, npc.sheet);
-      this.enliven(sprite, npc.sheet);
       this.wade(sprite, npc.tile);
       this.npcSprites.set(npc, sprite);
     }
@@ -573,8 +571,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.shiki = this.add.sprite(0, 0, this.shikiSheet ?? this.playerSheet, SHEET_COLUMN.down);
     this.shiki.setVisible(this.shikiSheet !== null);
-    this.player = this.add.sprite(0, 0, this.playerSheet, SHEET_COLUMN.down);
-    this.enliven(this.player, this.playerSheet);
+    this.player = this.addCharacter(this.playerSheet, 0, 0);
     if (this.shikiSheet !== null) this.show(this.shiki, this.shikiSheet, this.follower);
     this.show(this.player, this.playerSheet, this.mover);
 
@@ -751,19 +748,22 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** From now on this sprite breathes when it stands, if it is someone's. */
-  private enliven(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey): void {
-    if (!isPerson(sheet)) return;
-    this.people.set(sprite, Math.random() * IDLE.blinkEveryMs);
-    sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.people.delete(sprite));
+  /** A sprite standing on the map, facing us, that breathes if it is someone's. */
+  private addCharacter(sheet: SheetKey, x: number, y: number): Phaser.GameObjects.Sprite {
+    const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down);
+    stand(sprite, sheet);
+    if (isPerson(sheet)) {
+      this.people.set(sprite, Math.random() * IDLE.blinkEveryMs);
+      sprite.once(Phaser.GameObjects.Events.DESTROY, () => this.people.delete(sprite));
+    }
+    return sprite;
   }
 
   /** Whoever does not walk breathes and blinks, each in their own time (#329). */
   private breathe(): void {
     for (const [sprite, ahead] of this.people) {
       if (sprite.anims.isPlaying) continue;
-      const column = Number(sprite.frame.name) % SHEET_COLUMNS;
-      sprite.setFrame(column + idleRow(this.time.now + ahead) * SHEET_COLUMNS);
+      sprite.setFrame(frameAt(cellOf(sprite).column, idleRow(this.time.now + ahead)));
     }
   }
 
@@ -777,10 +777,10 @@ export class WorldScene extends Phaser.Scene {
       if (!(object instanceof Phaser.GameObjects.Sprite)) continue;
       const eyes = at[object.texture.key];
       if (eyes === undefined) continue;
-      const frame = Number(object.frame.name);
-      const facing = DIRECTIONS.find((dir) => SHEET_COLUMN[dir] === frame % SHEET_COLUMNS);
+      const { column, row } = cellOf(object);
+      const facing = DIRECTIONS.find((dir) => SHEET_COLUMN[dir] === column);
       // The head goes up a pixel every other step.
-      const up = Math.floor(frame / SHEET_COLUMNS) % 2;
+      const up = row % 2;
       const left = object.x - object.displayOriginX;
       const top = object.y - object.displayOriginY - up;
       this.eyes.fillStyle(EYES.color, object.alpha).setDepth(object.depth + 0.1);
@@ -939,8 +939,8 @@ export class WorldScene extends Phaser.Scene {
     const { facing } = this.mover;
     const { side, steps } = LANTERN_HANDS[facing];
     // The frame drawn now, not the walk's clock: the hand swings with it.
-    const step = Math.floor(Number(this.player.frame.name) / SHEET_COLUMNS);
-    const [handX, handY] = steps[step] ?? steps[0];
+    // Breathing and blinking leave it where it is standing.
+    const [handX, handY] = steps[cellOf(this.player).row] ?? steps[0];
     const x = this.player.x - this.player.displayOriginX + handX;
     const y = this.player.y - this.player.displayOriginY + handY;
     art
@@ -1076,7 +1076,7 @@ export class WorldScene extends Phaser.Scene {
   /** The top of what a sprite's frame draws, in world pixels: heads leave more or less room above them. */
   private headOf(sprite: Phaser.GameObjects.Sprite): number {
     // As they stand, that way: what hangs over a head must not follow each breath.
-    const standing = Number(sprite.frame.name) % SHEET_COLUMNS;
+    const standing = cellOf(sprite).column;
     const { cutX, cutY, cutWidth, cutHeight, source } = sprite.texture.get(standing);
     const key = `${sprite.texture.key}:${String(standing)}`;
     let room = this.headRooms.get(key);
@@ -1117,8 +1117,7 @@ export class WorldScene extends Phaser.Scene {
     const found = this.npcs.find((npc) => npc.name === def.npc);
     if (found !== undefined) this.removeNpc(def.npc);
     const tile = found?.tile ?? { ...this.follower.tile };
-    const sprite = this.add.sprite(0, 0, def.sheet);
-    this.enliven(sprite, def.sheet);
+    const sprite = this.addCharacter(def.sheet, 0, 0);
     this.light(sprite);
     const npc: ZoneNpc = {
       name: def.npc,
@@ -1788,7 +1787,7 @@ export class WorldScene extends Phaser.Scene {
     const [x0, y0] = [sprite.x, sprite.y];
     const [x1, y1] = [to.x * TILE + TILE / 2, to.y * TILE + TILE / 2];
     playSfx(this, 'stepEarth');
-    sprite.setFrame(SHEET_COLUMN.right + SHEET_COLUMNS);
+    sprite.setFrame(frameAt(SHEET_COLUMN.right, 1));
     await new Promise<void>((resolve) => {
       this.tweens.addCounter({
         from: 0,
@@ -1850,9 +1849,7 @@ export class WorldScene extends Phaser.Scene {
   /** A sprite on a tile, lit like the map. */
   private addActor(sheet: SheetKey, tile: TilePoint): Actor {
     const { x, y } = centreOf(tile);
-    const sprite = this.add.sprite(x, y, sheet, SHEET_COLUMN.down).setDepth(y);
-    stand(sprite, sheet);
-    this.enliven(sprite, sheet);
+    const sprite = this.addCharacter(sheet, x, y).setDepth(y);
     this.light(sprite);
     return { sprite, sheet };
   }
@@ -2390,7 +2387,7 @@ export class WorldScene extends Phaser.Scene {
     for (const dir of DIRECTIONS) {
       const key = walkKey(sheet, dir);
       if (this.anims.exists(key)) continue;
-      const frames = rows.map((row) => SHEET_COLUMN[dir] + row * SHEET_COLUMNS);
+      const frames = rows.map((row) => frameAt(SHEET_COLUMN[dir], row));
       this.anims.create({
         key,
         frames: this.anims.generateFrameNumbers(sheet, { frames }),
@@ -2399,6 +2396,14 @@ export class WorldScene extends Phaser.Scene {
       });
     }
   }
+}
+
+const frameAt = (column: number, row: number): number => column + row * SHEET_COLUMNS;
+
+/** Where in its character sheet the frame a sprite shows is. */
+function cellOf(sprite: Phaser.GameObjects.Sprite): { column: number; row: number } {
+  const frame = Number(sprite.frame.name);
+  return { column: frame % SHEET_COLUMNS, row: Math.floor(frame / SHEET_COLUMNS) };
 }
 
 /** Stands a sprite on its tile, whatever the size of its frame. */
