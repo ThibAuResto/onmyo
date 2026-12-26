@@ -25,7 +25,8 @@ export class Akari {
     drawStroke(this.stroke);
   }
 
-  update(delta: number, lit: boolean, player: Phaser.GameObjects.Sprite): void {
+  /** `ground`: what share of its glow the ground takes, less on the snow. */
+  update(delta: number, lit: boolean, player: Phaser.GameObjects.Sprite, ground: number): void {
     this.ms += delta;
     const step = delta / LIGHT.ms;
     this.shown = lit ? Math.min(1, this.shown + step) : Math.max(0, this.shown - step);
@@ -33,7 +34,10 @@ export class Akari {
     this.glow.setVisible(seen);
     this.stroke.setVisible(seen);
     if (!seen) return;
-    this.glow.setPosition(player.x, player.y).setScale(this.shown).setAlpha(this.shown);
+    this.glow
+      .setPosition(player.x, player.y)
+      .setScale(this.shown)
+      .setAlpha(this.shown * ground);
     const { at, bob } = LIGHT;
     const y = at.y + Math.round(Math.sin((this.ms / bob.ms) * 2 * Math.PI) * bob.px);
     this.stroke

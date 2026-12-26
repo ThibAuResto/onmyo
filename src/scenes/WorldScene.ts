@@ -5,7 +5,14 @@ import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
-import { DAY_KEYFRAMES, FIELD_MOON, SHINE, WINDOW_GLOW, EYES } from '../../data/lighting';
+import {
+  DAY_KEYFRAMES,
+  FIELD_MOON,
+  SHINE,
+  SNOW_LIGHT,
+  WINDOW_GLOW,
+  EYES,
+} from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { wornIn } from '../../data/seasons';
 import { RAIN } from '../../data/rain';
@@ -352,6 +359,8 @@ export class WorldScene extends Phaser.Scene {
   private ceremony: ShrineCeremony | null = null;
   /** The lanterns' brightness on top of the hour's: the ceremony's gust blows them out. */
   private lanternLevel = 1;
+  /** What share of the lights the ground of the zone takes: less on the snow. */
+  private groundLight = 1;
   /** The step of the story the player is on (data/story.ts), worked out again each frame. */
   private step: StepId | null = null;
   /** The points and areas of the map's `story` layer, by name. */
@@ -422,6 +431,7 @@ export class WorldScene extends Phaser.Scene {
     this.standingArt = new Map();
     this.ceremony = null;
     this.lanternLevel = 1;
+    this.groundLight = 1;
     this.step = null;
     this.spots = [];
     this.spotArt = null;
@@ -643,7 +653,9 @@ export class WorldScene extends Phaser.Scene {
     if (ZONES[zone].outdoors) {
       const falls = this.fallsNow();
       if (falls !== null) this.weather = new WeatherSky(this, falls);
-      this.air = new AirSky(this, zone, wornIn(zone, seasonNow(progress)));
+      const worn = wornIn(zone, seasonNow(progress));
+      this.air = new AirSky(this, zone, worn);
+      if (worn === 'winter') this.groundLight = SNOW_LIGHT;
       this.light(this.air.drifting);
       const springs = springsIn(scenery);
       if (springs.length > 0) {
@@ -930,7 +942,7 @@ export class WorldScene extends Phaser.Scene {
     this.lights.setAmbientColor(ambient);
     if (this.mist !== null) this.mist.ambient = ambient;
     for (const { lantern, light } of this.lanterns) {
-      light.intensity = lantern.intensity * lanterns * this.lanternLevel;
+      light.intensity = lantern.intensity * lanterns * this.lanternLevel * this.groundLight;
     }
     for (const { sprite, light, look, from } of this.shining) {
       // By slow bursts, never quite out; not a lantern, so the gust leaves it alone.
@@ -1032,7 +1044,7 @@ export class WorldScene extends Phaser.Scene {
     const akari = LIGHT.intensity * (this.akari?.shown ?? 0);
     const lantern = held ? HAND_LANTERN.intensity : 0;
     const { radius, color } = akari > lantern ? LIGHT : HAND_LANTERN;
-    light.intensity = Math.max(akari, lantern);
+    light.intensity = Math.max(akari, lantern) * this.groundLight;
     light.radius = radius;
     light.z = radius * LANTERN_HEIGHT;
     light.setColor(color);
@@ -1058,7 +1070,7 @@ export class WorldScene extends Phaser.Scene {
   private shedLight(delta: number): void {
     const { akari, mist } = this;
     if (akari === null) return;
-    akari.update(delta, progressOf(this).lit, this.player);
+    akari.update(delta, progressOf(this).lit, this.player, this.groundLight);
     if (mist !== null)
       mist.clear = Phaser.Math.Linear(
         mist.def.clear,
