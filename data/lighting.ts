@@ -41,6 +41,9 @@ export const WINTER_SUN: SunHours = [
  */
 export const LANTERN_DEFAULTS: LanternLook = { radius: 96, color: 0xff9a3c, intensity: 1.4 };
 
+/** Snow gives back what it gets: the lights keep this share there, or it turns to a white blot (#398). */
+export const SNOW_LIGHT = 0.6;
+
 /** Colour of a lit window pane at night: it shines by itself, as bright as the lanterns burn. */
 export const WINDOW_GLOW = 0xffd27a;
 
