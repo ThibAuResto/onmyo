@@ -91,7 +91,8 @@ export class GestureRun {
   private edge(kind: GestureEdge['kind'], at: number): void {
     const def = this.def;
     if (def.kind === 'tap') {
-      if (kind === 'press') this.judge(Math.abs(at - def.targetMs) <= def.toleranceMs, at);
+      if (kind === 'press' && at >= (def.fromMs ?? 0))
+        this.judge(Math.abs(at - def.targetMs) <= def.toleranceMs, at);
       return;
     }
 

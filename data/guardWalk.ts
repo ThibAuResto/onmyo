@@ -21,9 +21,11 @@ export interface Fall {
  */
 export const GUARD_WALK = {
   /** How far off the press may be, in ms: wider after each miss, up to a point. */
-  toleranceMs: 170,
-  kinderMs: 60,
-  kindestMs: 350,
+  toleranceMs: 260,
+  kinderMs: 70,
+  kindestMs: 400,
+  /** A press sooner than this share of the way in is not counted: the one that shut the dialogue, doubled. */
+  deaf: 0.6,
   /** After the ring has closed, how long before it is too late, in ms. */
   lateMs: 420,
   /** Round the group: room on each side of it, in px, and how flat the circle lies. */
@@ -39,6 +41,8 @@ export const GUARD_WALK = {
     snow: [P.snow[1], P.snow[2], P.snow[3]],
   },
   bead: P.gold[1],
+  /** The circle that waits: gold, for white is lost among the snowflakes. */
+  waiting: P.gold[0],
   /** The ring that comes in, to tell from the circle that waits. */
   closing: P.vermilion[2],
   held: P.gold[0],
@@ -57,11 +61,12 @@ export const FALLS = {
 
 /** The gesture of a fall, once missed so many times. */
 export function guardGesture(fall: Fall, misses: number): GestureDef {
-  const { toleranceMs, kinderMs, kindestMs, lateMs } = GUARD_WALK;
+  const { toleranceMs, kinderMs, kindestMs, lateMs, deaf } = GUARD_WALK;
   return {
     kind: 'tap',
     targetMs: fall.closesMs,
     toleranceMs: Math.min(kindestMs, toleranceMs + misses * kinderMs),
+    fromMs: fall.closesMs * deaf,
     durationMs: fall.closesMs + lateMs,
   };
 }

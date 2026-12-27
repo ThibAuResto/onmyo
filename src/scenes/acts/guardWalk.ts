@@ -137,7 +137,7 @@ function falls(scene: Phaser.Scene, fall: Fall, circle: Circle, held: boolean): 
 /** The ground gives way, and the player has one gesture to stand in front of everyone. */
 async function under(stage: ActStage, fall: Fall): Promise<void> {
   const { scene } = stage;
-  const { opens, bead, closing, held: light, back, says, tones } = GUARD_WALK;
+  const { opens, bead, closing, waiting, held: light, back, says } = GUARD_WALK;
   const misses = Number(scene.data.get(MISSES) ?? 0);
   const everyone = stage.everyone();
   const circle = around(everyone);
@@ -148,7 +148,7 @@ async function under(stage: ActStage, fall: Fall): Promise<void> {
   const result = await stage.gesture(guardGesture(fall, misses), 'prompt.shield', (ms) => {
     const near = Math.min(1, ms / fall.closesMs);
     drawn.clear();
-    beads(drawn, circle, 1, tones.snow[0], 0.9);
+    beads(drawn, circle, 1, waiting, 1, 1);
     beads(drawn, circle, opens - (opens - 1) * near, closing, 1, 1);
   });
   drawn.clear();

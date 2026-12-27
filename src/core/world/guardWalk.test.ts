@@ -16,4 +16,19 @@ describe('the falls of the road (#391)', () => {
       expect(GUARD_WALK.kindestMs).toBeLessThan(GUARD_WALK.lateMs);
     }
   });
+
+  it('do not count a press made too soon, and still wait for the right one (#418)', () => {
+    for (const fall of Object.values(FALLS)) {
+      const run = new GestureRun(guardGesture(fall, 0));
+      expect(run.update(200, [{ kind: 'press', atMs: 200 }])).toBeNull();
+      expect(run.update(fall.closesMs, [{ kind: 'press', atMs: fall.closesMs }])).toBe('success');
+      // Never pressed: it still comes down.
+      const idle = new GestureRun(guardGesture(fall, 0));
+      idle.update(fall.closesMs + GUARD_WALK.lateMs + 1);
+      expect(idle.update(fall.closesMs + GUARD_WALK.lateMs + 20)).toBe('miss');
+      // Just before the window, it is a miss.
+      const early = fall.closesMs - GUARD_WALK.toleranceMs - 10;
+      expect(fall.closesMs * GUARD_WALK.deaf).toBeLessThan(early);
+    }
+  });
 });
