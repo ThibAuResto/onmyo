@@ -158,7 +158,7 @@ import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { lanternHand, playerSheet } from '../../data/player';
 import { groundKey, mapKey, SCENERY, zoneFiles } from '../story/files';
-import { WORLD_SCENE } from './keys';
+import { WORLD_SCENE, MISSION_HEARD } from './keys';
 import { loadFiles } from './loadFiles';
 import { PROMPT_SCENE, type Prompt, type Spell, type PromptScene } from './PromptScene';
 import type { ActId } from '../../data/acts';
@@ -739,6 +739,7 @@ export class WorldScene extends Phaser.Scene {
     prompts.spells([this.arawaNow(), this.akariNow()].filter((spell) => spell !== null));
     const note = frets ? { key: LEAD.wait, params: {} } : objectiveOf(progressOf(this));
     prompts.note(this.hold === 'free' ? note : null);
+    if (this.hold === 'free' && !frets) this.tellMission(note?.key ?? null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
     if (this.shikiSheet !== null && !this.shikiRests)
@@ -2016,6 +2017,14 @@ export class WorldScene extends Phaser.Scene {
         },
       });
     });
+  }
+
+  /** A few notes when the mission is a new one (#414): not on another map, nor as a game is opened. */
+  private tellMission(key: string | null): void {
+    const heard: unknown = this.registry.get(MISSION_HEARD);
+    if (heard === key) return;
+    this.registry.set(MISSION_HEARD, key);
+    if (heard !== undefined && key !== null) playSfx(this, 'mission');
   }
 
   /** Someone of the zone, with their sprite. */
