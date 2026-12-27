@@ -277,6 +277,10 @@ export class WorldScene extends Phaser.Scene {
    */
   private hold: Hold = 'free';
   private npcs: ZoneNpc[] = [];
+  /** Everyone the map's own plan has, before the story moves them. */
+  private planned: readonly ZoneNpc[] = [];
+  /** The step moved on since they were placed: they are placed again once the player is free (#417). */
+  private castStale = false;
   /** How fast the player goes, and whoever follows them. */
   private pace: Pace = 'walk';
   private npcSprites = new Map<ZoneNpc, Phaser.GameObjects.Sprite>();
@@ -508,21 +512,10 @@ export class WorldScene extends Phaser.Scene {
       return [at === undefined ? wild : { ...wild, tile: at.tile }];
     });
 
-    // A challenger needs a shiki to face: before the ceremony, they are not there yet.
-    if (progress.shiki === null) {
-      this.npcs = this.npcs.filter((npc) => duelOf(zone, npc.name, progress.year) === null);
-    }
-    // The ceremony over, its attendants leave the shrine or say something else (#191).
-    if (zone === CEREMONY.zone && progress.house !== null) {
-      this.npcs = attendantsAfter(this.npcs, CEREMONY.afterwards);
-    }
-    // The climax's creature waits for both spells, learned at the first lesson, and only once.
-    this.npcs = this.npcs.filter((npc) => {
-      const climax = climaxOf(zone, npc.name);
-      return climax === null || this.climaxWaits(climax);
-    });
     this.storyPlaces = parseMarks(objectsOf(map, 'story'), TILE);
-    this.npcs = castIn(zone, this.npcs, this.storyPlaces, progress);
+    this.planned = this.npcs;
+    this.castStale = false;
+    this.npcs = this.castNow();
     // An NPC or a wild creature stands on its tile: nobody walks through.
     const isBlocked = (x: number, y: number): boolean =>
       this.ground?.blocks(x, y) !== false ||
@@ -733,7 +726,10 @@ export class WorldScene extends Phaser.Scene {
       this.layMist();
       this.showSpots();
       this.joinCompanion(this.mover.facing);
+      this.castStale = true;
     }
+    if (this.castStale && this.hold === 'free' && !this.mover.moving && !this.casting)
+      this.recast();
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
     prompts.spells([this.arawaNow(), this.akariNow()].filter((spell) => spell !== null));
@@ -2024,6 +2020,77 @@ export class WorldScene extends Phaser.Scene {
     const sprite = npc === undefined ? undefined : this.npcSprites.get(npc);
     if (npc === undefined || sprite === undefined) return null;
     return { npc, sprite, sheet: npc.sheet, tile: npc.tile };
+  }
+
+  /** Who stands in the zone now, as the story has them. */
+  private castNow(): ZoneNpc[] {
+    const progress = progressOf(this);
+    const { zone } = this.entry;
+    let npcs = [...this.planned];
+    // A challenger needs a shiki to face: before the ceremony, they are not there yet.
+    if (progress.shiki === null) {
+      npcs = npcs.filter((npc) => duelOf(zone, npc.name, progress.year) === null);
+    }
+    // The ceremony over, its attendants leave the shrine or say something else (#191).
+    if (zone === CEREMONY.zone && progress.house !== null) {
+      npcs = attendantsAfter(npcs, CEREMONY.afterwards);
+    }
+    // The climax's creature waits for both spells, learned at the first lesson, and only once.
+    npcs = npcs.filter((npc) => {
+      const climax = climaxOf(zone, npc.name);
+      return climax === null || this.climaxWaits(climax);
+    });
+    return castIn(zone, npcs, this.storyPlaces, progress);
+  }
+
+  /** The story moved on without leaving the map (#417): whoever is elsewhere now fades away, whoever came fades in. */
+  private recast(): void {
+    const walking = new Set(this.group().map(({ npc }) => npc.name));
+    const now = this.castNow().filter(({ name }) => !walking.has(name));
+    const { x, y } = this.mover.position;
+    const [px, py] = [Math.round(x), Math.round(y)];
+    const shiki = this.follower.tile;
+    // Someone comes where the player or the shiki stands: once they have moved.
+    const taken = now.some(
+      ({ name, tile }) =>
+        ((tile.x === px && tile.y === py) || (tile.x === shiki.x && tile.y === shiki.y)) &&
+        npcAt(this.npcs, tile)?.name !== name,
+    );
+    if (taken) return;
+    this.castStale = false;
+    const before = this.npcSprites;
+    const kept = new Set<ZoneNpc>();
+    this.npcSprites = new Map();
+    for (const npc of now) {
+      const same = this.npcs.find(
+        ({ name, tile, sheet }) =>
+          name === npc.name &&
+          sheet === npc.sheet &&
+          tile.x === npc.tile.x &&
+          tile.y === npc.tile.y,
+      );
+      const sprite = same === undefined ? undefined : before.get(same);
+      if (same !== undefined && sprite !== undefined) {
+        kept.add(same);
+        this.npcSprites.set(npc, sprite);
+        continue;
+      }
+      const actor = this.addActor(npc.sheet, npc.tile);
+      actor.sprite.setFrame(SHEET_COLUMN[npc.facing]).setAlpha(0);
+      this.wade(actor.sprite, npc.tile);
+      this.tweens.add({ targets: actor.sprite, alpha: 1, duration: FADE_MS });
+      this.npcSprites.set(npc, actor.sprite);
+    }
+    for (const [npc, sprite] of before) {
+      if (kept.has(npc)) continue;
+      this.tweens.add({
+        targets: sprite,
+        alpha: 0,
+        duration: FADE_MS,
+        onComplete: () => sprite.destroy(),
+      });
+    }
+    this.npcs = now;
   }
 
   /** Takes someone off the map: their tile is free again, the blocking test reads this list. */
