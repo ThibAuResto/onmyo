@@ -1,6 +1,7 @@
 import { CLIMAX_IDS, CLIMAXES, climaxesOf, type ClimaxId } from './climax';
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
+import type { DuelId } from './duels';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
 import type { ZoneKey } from './maps/zones';
 import type { BeatId, SKIPS, StepId } from './story';
@@ -23,6 +24,8 @@ export interface ExamDef {
   readonly examiner: string;
   /** What may be set loose, of the year's rank, so the school allows its capture: one, or the player's choice. */
   readonly creatures: readonly SpeciesId[];
+  /** The examiner fights the player's team instead, and nothing is set loose. */
+  readonly duel?: DuelId;
   /** Not ready yet: what the examiner says before the list of what is missing. */
   readonly notReady: string;
   /** Ready: the warning, then two answers, to start or to put it off. */
@@ -33,7 +36,7 @@ export interface ExamDef {
   readonly declined: DialogueId;
   readonly failed: DialogueId;
   /** Failed by striking too hard: the creature is down, nothing left to capture. */
-  readonly knockedOut: DialogueId;
+  readonly knockedOut?: DialogueId;
   readonly passed: DialogueId;
   /** Kept once passed, then the time that goes by (data/story.ts). */
   readonly beat: BeatId;
@@ -91,20 +94,19 @@ export const EXAMS = {
     // A grey morning, in the mist (docs/year-3.md).
     arrivalHour: 9,
   },
-  // The priest has Mio led through the mist first (data/lead.ts); Sensei Hoshi has one captured.
+  // The priest has Mio led through the mist first (data/lead.ts); Sensei Hoshi fights the player's team.
   year3: {
     year: 3,
     zone: 'outdoor',
     npc: 'sensei',
     step: 'y3Trial',
     examiner: 'npc.sensei.name',
-    // Hamatsu: it only moves when nobody looks.
-    creatures: ['hamatsu'],
+    creatures: [],
+    duel: 'senseiYear3',
     notReady: 'exam.notReady',
     ready: 'y3ExamReady',
     declined: 'y3ExamDeclined',
     failed: 'y3ExamFailed',
-    knockedOut: 'y3ExamKnockedOut',
     passed: 'y3ExamPassed',
     beat: 'y3ExamPassed',
     skip: 'y3Exam',

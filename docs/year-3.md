@@ -138,9 +138,9 @@ La forêt est rouverte. Le groupe rentre, et chacun réagit :
 Même principe que les autres années (les cours, toutes les espèces de l'année, le climax terminé), avec une autre épreuve :
 
 1. **Le prêtre** : un reste de brume dans la forêt, à la nuit tombée. Conduire Mio jusqu'au torii avec *Akari*, sans la distancer.
-2. **Sensei Hoshi** : une créature de rang 3 à capturer, au choix.
+2. **Sensei Hoshi** : un duel, l'équipe du joueur contre trois créatures, une de chaque année. Pas de capture : toutes celles de l'année sont déjà prises (#428).
 
-Échec sans conséquence, on retente. La créature n'entre pas dans l'équipe et ne compte pas pour la morale.
+Échec sans conséquence, on retente.
 
 ### 11. Les lanternes sur l'eau
 Fin de l'été, au port. On pose des lanternes de papier sur la mer pour raccompagner les morts (*tōrō nagashi*). Mio en a fait une trop lourde. Ren en pose une pour quelqu'un, et ne dit pas qui.

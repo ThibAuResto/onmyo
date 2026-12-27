@@ -31,10 +31,17 @@ describe('the exams', () => {
     expect(examRequired(5).species).not.toContain('kuromoya');
   });
 
+  it('set creatures loose or have the examiner fight, never both (#428)', () => {
+    for (const id of EXAM_IDS) {
+      const { creatures, duel, knockedOut }: ExamDef = EXAMS[id];
+      expect(creatures.length > 0, id).toBe(duel === undefined);
+      expect(knockedOut !== undefined, id).toBe(duel === undefined);
+    }
+  });
+
   it('set loose a wild creature the school lets the player capture that year', () => {
     for (const id of EXAM_IDS) {
       const { creatures, year } = EXAMS[id];
-      expect(creatures.length, id).toBeGreaterThan(0);
       for (const creature of creatures) {
         const { origin } = SPECIES[creature];
         expect(origin.kind, id).toBe('wild');
@@ -60,6 +67,7 @@ describe('the exams', () => {
       const picks = exam.pick === undefined ? [] : answers(exam.pick);
       expect(picks, id).toHaveLength(exam.creatures.length > 1 ? exam.creatures.length : 0);
       for (const after of [exam.declined, exam.failed, exam.knockedOut, exam.passed]) {
+        if (after === undefined) continue;
         expect('choices' in DIALOGUES[after], after).toBe(false);
       }
     }

@@ -1956,20 +1956,17 @@
       "1": "Le prêtre d'abord, moi ensuite. Il a demandé à passer le premier. Je n'ai pas osé dire non."
     },
     "y3ExamReady": {
-      "1": "Mio m'a tout raconté. Deux fois. À moi : un Hamatsu, de rang 3. Il ne bouge que si on ne le regarde pas.",
-      "2": "Apprivoise-le ou lie-le, à toi de voir. On y va ?"
+      "1": "Mio m'a tout raconté. Deux fois. À moi : trois ans que je te regarde faire. Aujourd'hui, c'est contre moi.",
+      "2": "Ton équipe contre la mienne. Pas de capture : on se bat, et je ne fais pas semblant. On y va ?"
     },
     "y3ExamDeclined": {
-      "1": "Rien ne presse. Il est très bien dans son pot."
+      "1": "Rien ne presse. Va voir le jardin clos, choisis bien ton équipe."
     },
     "y3ExamFailed": {
-      "1": "Il est retourné dans son pot. Respire. On recommence quand tu veux."
-    },
-    "y3ExamKnockedOut": {
-      "1": "Un peu fort. Il a perdu trois aiguilles. Il se repose, et on recommence."
+      "1": "Pas mal. Regarde bien les types, et change de créature avant qu'elle tombe. On recommence quand tu veux."
     },
     "y3ExamPassed": {
-      "1": "Bien. Très bien, même. Je le ramène à la côte, il s'ennuie du sable.",
+      "1": "Bien. Très bien, même. Il y a longtemps qu'un élève ne m'avait pas fait reculer.",
       "2": "Voilà ta troisième année. Il ne reste que les lanternes."
     },
     "y3LanternsIn": {
