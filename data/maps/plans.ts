@@ -796,12 +796,12 @@ const village: Plan = {
     '...........:::....:::...::::::.......###', // 12
     '..,,.......:::....:::..:::::::......####', // 13
     '..,,......dd:dddddd:ddddd:::::.....#####', // 14
-    'dddddddddddddddddddddddddd::ddddd...####', // 15
-    'dddddddddddddddddddddddddddddddddddd..##', // 16
-    'dddddddddddddddddddddddddddddddddddddddd', // 17
-    'dddddddddddddddddddddddddddddddddddddddd', // 18
-    'dddddddddddddddddddddddddddddddddddddddd', // 19
-    'dddddddddddddddddddddddddddddddddddddddd', // 20
+    'dddddddddddddddddddddddddd::dddd...#####', // 15
+    'dddddddddddddddddddddddddddddddd...#####', // 16
+    'ddddddddddddddddddddddddddddddddd...####', // 17
+    'dddddddddddddddddddddddddddddddddd..####', // 18
+    'dddddddddddddddddddddddddddddddddd..####', // 19
+    'dddddddddddddddddddddddddddddddddd.#####', // 20
     'ddddddzzzzzzzddddddddddddddddddddddddddd', // 21
     'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzzddddd', // 22
     'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 23
@@ -839,12 +839,15 @@ const village: Plan = {
     ['jizo', 21, 12],
     ['shells', 7, 20],
     ['shells', 28, 20],
-    ['driftwood', 34, 21],
+    ['driftwood', 32, 21],
     ['shells', 14, 20],
     ['fern', 2, 11],
     ['daisy', 8, 8],
     ['bellflower', 31, 11],
-    ['seaRock', 37, 17],
+    // The beach ends there: trees, then a cliff down to the water.
+    ['cliff', 36, 22],
+    ['cliff', 36, 24],
+    ['seaRock', 34, 23],
   ],
 };
 
