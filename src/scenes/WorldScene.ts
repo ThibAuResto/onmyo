@@ -2427,11 +2427,11 @@ export class WorldScene extends Phaser.Scene {
     return over;
   }
 
-  /** Someone holds the player back on the doorstep, with a word: they turn around (#340). */
+  /** Someone holds the player back on the doorstep, with a word: they walk back out (#340, #413). */
   private async holdBack(dialogue: DialogueId): Promise<void> {
     this.hold = 'talking';
-    this.mover.turn(opposite(this.mover.facing));
     await this.say({ id: dialogue });
+    this.mover.stepOut();
     this.release('talking');
   }
 

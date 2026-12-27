@@ -160,4 +160,61 @@ describe('GridMover', () => {
       { x: 7, y: 5 },
     ]);
   });
+
+  it('steps back out of a place that holds the player, without setting it off again (#413)', () => {
+    const held: TilePoint[] = [];
+    // The way is held from the seventh row down.
+    const m = new GridMover({
+      tileX: 5,
+      tileY: 5,
+      isBlocked: open,
+      onStepEnd: (tile) => {
+        if (tile.y < 7) return false;
+        held.push(tile);
+        return true;
+      },
+    });
+    for (let tries = 1; tries <= 3; tries++) {
+      m.update(4, 'down');
+      expect(m.tile).toEqual({ x: 5, y: 7 });
+      m.stepOut();
+      // Still pushing on: the step out ends all the same.
+      m.update(1, 'down');
+      expect(m.tile).toEqual({ x: 5, y: 6 });
+      expect(m.facing).toBe('up');
+      expect(held).toHaveLength(tries);
+    }
+    m.update(1, 'up');
+    expect(m.tile).toEqual({ x: 5, y: 5 });
+    expect(held).toHaveLength(3);
+  });
+
+  it('sets nothing off on the way out, even inside the place, then does again', () => {
+    let ends = 0;
+    const m = new GridMover({
+      tileX: 5,
+      tileY: 5,
+      isBlocked: open,
+      onStepEnd: () => {
+        ends++;
+        return true;
+      },
+    });
+    m.update(1, 'right');
+    m.stepOut();
+    m.update(1, null);
+    expect(m.tile).toEqual({ x: 5, y: 5 });
+    expect(ends).toBe(1);
+    m.update(1, 'up');
+    expect(ends).toBe(2);
+  });
+
+  it('only turns around when the way back is shut', () => {
+    const m = mover(walls([5, 4]));
+    m.stepOut();
+    expect(m.moving).toBe(false);
+    expect(m.facing).toBe('up');
+    m.update(1, 'down');
+    expect(m.tile).toEqual({ x: 5, y: 6 });
+  });
 });
