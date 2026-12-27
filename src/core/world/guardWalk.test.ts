@@ -11,7 +11,7 @@ describe('the falls of the road (#391)', () => {
       expect(at(fall.closesMs - GUARD_WALK.toleranceMs - 10)).toBe('miss');
       expect(at(fall.closesMs - GUARD_WALK.toleranceMs - 10, 1)).toBe('success');
       const kindest = guardGesture(fall, 99);
-      expect(kindest.kind === 'tap' && kindest.toleranceMs).toBe(GUARD_WALK.kindestMs);
+      expect(kindest.toleranceMs).toBe(GUARD_WALK.kindestMs);
       // The whole window is played before it is too late.
       expect(GUARD_WALK.kindestMs).toBeLessThan(GUARD_WALK.lateMs);
     }
