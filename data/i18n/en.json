@@ -3092,7 +3092,7 @@
     "lightOut": "Put out",
     "lightHint": "Akari: make light",
     "darkHint": "Put Akari out, to see",
-    "shield": "Kabai: stand in front of them",
+    "shield": "When the red meets the yellow",
     "ring": "Ring the bell"
   },
   "story": {
@@ -3260,7 +3260,7 @@
     "y4Return": "Tell Kiku, Sensei Hoshi and Ren about the lake ({{found}}/{{total}}).",
     "y4Species": "Before the exam, still to capture: {{names}}.",
     "y4Exam": "Take the exam: go and see Kiku, in the courtyard.",
-    "y4Guard": "Keep Mio and the children safe as far as the door.",
+    "y4Guard": "Keep Mio and the children safe as far as the door of the great hall.",
     "y4Trial": "Take Sensei Hoshi's test.",
     "y4Bells": "Join the others by the bell.",
     "y5Soon": "Year 5 is coming soon."

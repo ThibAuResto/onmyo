@@ -1,4 +1,4 @@
-import type { GestureDef } from '../src/core/combat/model';
+import type { TapGesture } from '../src/core/combat/model';
 import type { DialogueId } from './dialogues';
 import { ART_PALETTE as P } from './palette';
 import type { Tremor } from './tremors';
@@ -21,15 +21,19 @@ export interface Fall {
  */
 export const GUARD_WALK = {
   /** How far off the press may be, in ms: wider after each miss, up to a point. */
-  toleranceMs: 170,
-  kinderMs: 60,
-  kindestMs: 350,
+  toleranceMs: 260,
+  kinderMs: 70,
+  kindestMs: 400,
+  /** A press sooner than this share of the way in is not counted: the one that shut the dialogue, doubled. */
+  deaf: 0.6,
   /** After the ring has closed, how long before it is too late, in ms. */
   lateMs: 420,
-  /** Round the group: room on each side of it, in px, and how flat the circle lies. */
-  circle: { room: 26, least: 44, height: 40, beads: 34 },
+  /** Round the group: room on each side of it, in px, how flat the circle lies, and how far apart its beads are. */
+  circle: { room: 26, least: 44, height: 40, gap: 11 },
   /** How much wider than the circle the ring starts. */
-  opens: 2.3,
+  opens: 1.9,
+  /** While a press would count: the circle fills, and its beads grow. */
+  now: { fill: 0.35, grown: 2 },
   /** A miss: so many tiles back, walking backwards. */
   back: { tiles: 3, ms: 1100 },
   /** What falls: how many, from how high in px, over how long. */
@@ -39,6 +43,8 @@ export const GUARD_WALK = {
     snow: [P.snow[1], P.snow[2], P.snow[3]],
   },
   bead: P.gold[1],
+  /** The circle that waits: gold, for white is lost among the snowflakes. */
+  waiting: P.gold[0],
   /** The ring that comes in, to tell from the circle that waits. */
   closing: P.vermilion[2],
   held: P.gold[0],
@@ -56,12 +62,13 @@ export const FALLS = {
 } as const satisfies Record<string, Fall>;
 
 /** The gesture of a fall, once missed so many times. */
-export function guardGesture(fall: Fall, misses: number): GestureDef {
-  const { toleranceMs, kinderMs, kindestMs, lateMs } = GUARD_WALK;
+export function guardGesture(fall: Fall, misses: number): TapGesture {
+  const { toleranceMs, kinderMs, kindestMs, lateMs, deaf } = GUARD_WALK;
   return {
     kind: 'tap',
     targetMs: fall.closesMs,
     toleranceMs: Math.min(kindestMs, toleranceMs + misses * kinderMs),
+    fromMs: fall.closesMs * deaf,
     durationMs: fall.closesMs + lateMs,
   };
 }

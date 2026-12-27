@@ -48,8 +48,9 @@ function beads(
   grown = 0,
 ): void {
   const { circle, ink } = GUARD_WALK;
-  for (let i = 0; i < circle.beads; i++) {
-    const angle = (i / circle.beads) * Math.PI * 2;
+  const count = Math.round((Math.PI * (rx + ry) * scale) / circle.gap);
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
     const [bx, by] = [
       Math.round(x + Math.cos(angle) * rx * scale),
       Math.round(y + Math.sin(angle) * ry * scale),
@@ -137,18 +138,23 @@ function falls(scene: Phaser.Scene, fall: Fall, circle: Circle, held: boolean): 
 /** The ground gives way, and the player has one gesture to stand in front of everyone. */
 async function under(stage: ActStage, fall: Fall): Promise<void> {
   const { scene } = stage;
-  const { opens, bead, closing, held: light, back, says, tones } = GUARD_WALK;
+  const { opens, now, bead, closing, waiting, held: light, back, says } = GUARD_WALK;
   const misses = Number(scene.data.get(MISSES) ?? 0);
   const everyone = stage.everyone();
   const circle = around(everyone);
-  // Under them all, over the steps of a house behind them.
-  const depth = Math.min(...everyone.map((sprite) => sprite.depth)) - 1;
   tremble(scene, fall.tremor);
-  const drawn = scene.add.graphics().setDepth(depth);
-  const result = await stage.gesture(guardGesture(fall, misses), 'prompt.shield', (ms) => {
+  // Over everything: a house beside them would hide it (#418).
+  const drawn = scene.add.graphics().setDepth(Number.MAX_SAFE_INTEGER);
+  const gesture = guardGesture(fall, misses);
+  const result = await stage.gesture(gesture, 'prompt.shield', (ms) => {
     const near = Math.min(1, ms / fall.closesMs);
     drawn.clear();
-    beads(drawn, circle, 1, tones.snow[0], 0.9);
+    const open = Math.abs(ms - gesture.targetMs) <= gesture.toleranceMs;
+    if (open)
+      drawn
+        .fillStyle(toneOf(waiting), now.fill)
+        .fillEllipse(circle.x, circle.y, circle.rx * 2, circle.ry * 2);
+    beads(drawn, circle, 1, waiting, 1, open ? now.grown : 1);
     beads(drawn, circle, opens - (opens - 1) * near, closing, 1, 1);
   });
   drawn.clear();

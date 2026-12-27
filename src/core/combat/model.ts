@@ -12,6 +12,8 @@ export interface TapGesture {
   readonly targetMs: number;
   /** How far from the target a press still counts, either way. */
   readonly toleranceMs: number;
+  /** Presses before this, in ms, do not count: neither a hit nor a miss. None: they all do. */
+  readonly fromMs?: number;
 }
 
 /** Hold, then let go: success if the hold lasted between `minMs` and `maxMs`. */
