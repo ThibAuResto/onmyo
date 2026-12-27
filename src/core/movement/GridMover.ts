@@ -1,3 +1,4 @@
+import { opposite } from '../world/zone';
 import { EPSILON, STEP, Walker, type Direction, type TilePoint } from './Walker';
 
 export interface GridMoverOptions {
@@ -22,6 +23,8 @@ export class GridMover extends Walker {
   private readonly isBlocked: GridMoverOptions['isBlocked'];
   private readonly onStepStart: GridMoverOptions['onStepStart'];
   private readonly onStepEnd: GridMoverOptions['onStepEnd'];
+  /** Walking back out: the end of this step calls nothing. */
+  private steppingOut = false;
 
   constructor(options: GridMoverOptions) {
     super(options.tileX, options.tileY, options.facing);
@@ -48,11 +51,24 @@ export class GridMover extends Walker {
 
       budget = Math.max(0, this.progress - 1);
       this.arrive();
+      if (this.steppingOut) {
+        this.steppingOut = false;
+        return;
+      }
       if (this.onStepEnd?.({ x: this.tileX, y: this.tileY }) === true) return;
       // A held direction chains steps only with distance left to spend;
       // otherwise the next frame starts fresh and may turn freely.
       if (budget <= EPSILON || intent === null || !this.tryStart(intent)) return;
     }
+  }
+
+  /**
+   * Turns around and walks one tile back, whatever is held: out of a place that
+   * holds the player back. Where it ends sets nothing off, or it would again.
+   */
+  stepOut(): void {
+    if (this.progress !== null) return;
+    this.steppingOut = this.tryStart(opposite(this.dir));
   }
 
   /** Faces `dir` and starts a step if the next tile is free. */
