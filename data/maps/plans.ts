@@ -797,16 +797,16 @@ const village: Plan = {
     '..,,.......:::....:::..:::::::......####', // 13
     '..,,......dd:dddddd:ddddd:::::.....#####', // 14
     'dddddddddddddddddddddddddd::ddddd...####', // 15
-    'dddddddddddddddddddddddddddddddddddd..##', // 16
-    'dddddddddddddddddddddddddddddddddddddddd', // 17
-    'dddddddddddddddddddddddddddddddddddddddd', // 18
-    'dddddddddddddddddddddddddddddddddddddddd', // 19
-    'dddddddddddddddddddddddddddddddddddddddd', // 20
-    'ddddddzzzzzzzddddddddddddddddddddddddddd', // 21
-    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzzddddd', // 22
-    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 23
-    'ssssssssssssssssssssssssssssssssssssssss', // 24
-    'ssssssssssssssssssssssssssssssssssssssss', // 25
+    'dddddddddddddddddddddddddddddddddd..####', // 16
+    'ddddddddddddddddddddddddddddddddddHHzz##', // 17
+    'ddddddddddddddddddddddddddddddddddHHzzzz', // 18
+    'ddddddddddddddddddddddddddddddddddHHssss', // 19
+    'ddddddddddddddddddddddddddddddddddHHssss', // 20
+    'ddddddzzzzzzzdddddddddddddddddddddHHssss', // 21
+    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzHHssss', // 22
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzHHssss', // 23
+    'ssssssssssssssssssssssssssssssssssHHssss', // 24
+    'ssssssssssssssssssssssssssssssssssHHssss', // 25
     'ssssssssssssssssssssssssssssssssssssssss', // 26
     'ssssssssssssssssssssssssssssssssssssssss', // 27
   ],
@@ -827,7 +827,7 @@ const village: Plan = {
     ['turnedBoat', 9, 19],
     ['turnedBoat', 15, 18],
     ['turnedBoat', 20, 20],
-    ['nets', 33, 19],
+    ['nets', 29, 18],
     ['bentPine', 33, 6],
     ['bentPine', 2, 5],
     ['bentPineSmall', 34, 12],
@@ -839,12 +839,15 @@ const village: Plan = {
     ['jizo', 21, 12],
     ['shells', 7, 20],
     ['shells', 28, 20],
-    ['driftwood', 34, 21],
+    ['driftwood', 26, 21],
     ['shells', 14, 20],
     ['fern', 2, 11],
     ['daisy', 8, 8],
     ['bellflower', 31, 11],
-    ['seaRock', 37, 17],
+    // Where the beach ends: the jetty, and the boat moored to it.
+    ['crates', 32, 17],
+    ['barrel', 35, 18],
+    ['boat', 36, 21],
   ],
 };
 
