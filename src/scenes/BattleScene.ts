@@ -520,12 +520,20 @@ export class BattleScene extends Phaser.Scene {
               : this.sendsLine(start.duel, foeName),
         ...(ally === null ? [] : [this.lentLine(ally)]),
       ],
-      next: () => this.toMenu(),
+      next: () => (start.kind === 'climax' ? this.tellWays(foeName) : this.toMenu()),
     };
     this.draw();
 
     world.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => (this.fading = false));
     for (const camera of this.cameras.cameras) camera.fadeIn(FADE_MS);
+  }
+
+  /** Fought or tamed? Said from the start, as a climax is neither (#421). */
+  private tellWays(name: string): void {
+    const say = (key: string, next: () => void): void => {
+      this.stage = { kind: 'message', lines: [(t) => t.t(key, { name })], next };
+    };
+    say('battle.climax.never', () => say('battle.climax.ways', () => this.toMenu()));
   }
 
   /**
@@ -1052,7 +1060,12 @@ export class BattleScene extends Phaser.Scene {
   private afterStoryCast(cast: Cast, climax: ClimaxId): void {
     const { phase } = this.battle;
     const ending: StoryEnding | null = phase === 'soothed' || phase === 'repelled' ? phase : null;
-    const lines = storyCastLines(cast, ending, SPELLS[cast.method], this.battle.foe.species.name);
+    const { foe, trust, trustGoal } = this.battle;
+    const { healthyShare } = CLIMAXES[climax].rules.tame;
+    const lines = storyCastLines(cast, ending, SPELLS[cast.method], foe.species.name, {
+      share: trust / trustGoal,
+      hurt: foe.hp <= foe.maxHp * healthyShare,
+    });
     // The calm row shows from the first taming on: the card grows.
     this.place();
     if (ending === null) {
@@ -1595,26 +1608,30 @@ export class BattleScene extends Phaser.Scene {
     this.drawTrust(g, texts, trustRow);
   }
 
-  /** « Confiance », the boxes of moon gold, and « 1/3 ». */
+  /** « Confiance », the boxes of moon gold, and « 1/3 ». In the climax, one long gauge: every cast shows (#421). */
   private drawTrust(g: Phaser.GameObjects.Graphics, texts: CardTexts, row: UiRect): void {
     const { trust } = battleCardStyle(this.screen.ui);
     const { trust: value, trustGoal } = this.battle;
     const filled = trustBoxes(value, trustGoal, trust.boxes);
-    showText(
-      texts.label,
-      this.texts.t(this.battle.isStory ? 'capture.calmLabel' : 'capture.trustLabel'),
-    );
+    const { isStory } = this.battle;
+    const share = Math.min(1, value / trustGoal);
+    showText(texts.label, this.texts.t(isStory ? 'capture.calmLabel' : 'capture.trustLabel'));
     texts.label.setPosition(row.x, centred(row.y, row.height, texts.label));
     let x = row.x + Math.ceil(texts.label.width) + trust.textGap;
     const y = row.y + Math.round((row.height - trust.box.height) / 2);
-    for (let i = 0; i < trust.boxes; i++) {
-      const box = { x, y, width: trust.box.width, height: trust.box.height };
-      g.fillStyle(i < filled ? WASHI_COLORS.gold : WASHI_COLORS.rail, 1);
-      g.fillRect(box.x, box.y, box.width, box.height);
+    const boxes = isStory ? 1 : trust.boxes;
+    const width = isStory
+      ? trust.boxes * (trust.box.width + trust.box.gap) - trust.box.gap
+      : trust.box.width;
+    for (let i = 0; i < boxes; i++) {
+      const box = { x, y, width, height: trust.box.height };
+      const full = isStory ? share : i < filled ? 1 : 0;
+      g.fillStyle(WASHI_COLORS.rail, 1).fillRect(box.x, box.y, box.width, box.height);
+      g.fillStyle(WASHI_COLORS.gold, 1).fillRect(box.x, box.y, box.width * full, box.height);
       frame(g, box, WASHI_COLORS.ink, 1);
-      x += trust.box.width + trust.box.gap;
+      x += width + trust.box.gap;
     }
-    showText(texts.numbers, `${filled}/${trust.boxes}`);
+    showText(texts.numbers, isStory ? `${Math.floor(share * 100)}%` : `${filled}/${trust.boxes}`);
     texts.numbers.setPosition(
       x - trust.box.gap + trust.textGap,
       centred(row.y, row.height, texts.numbers),

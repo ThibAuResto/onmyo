@@ -2833,7 +2833,11 @@
     "calm": "{{name}} calms down a little.",
     "soothed": "{{name}} is soothed. It leaves of its own accord.",
     "repelled": "{{name}} is sent back under the seal.",
-    "calmLabel": "Calm"
+    "calmLabel": "Calm",
+    "calmHalf": "{{name}} is calming down. Its breath slows.",
+    "calmNear": "{{name}} is almost at peace. One more push.",
+    "calmHurt": "Too many wounds: {{name}} listens less.",
+    "climaxResists": "The seal gives way: attack more, then cast Fuin again."
   },
   "battle": {
     "appears": "A wild {{name}} appears!",
@@ -2895,7 +2899,9 @@
     "climax": {
       "appears": "{{name}} looms under the full moon!",
       "holds": "{{name}} staggers, but holds on. Only a spell will end this.",
-      "ally": "{{name}} is awake. {{friend}}'s shiki fights by your side!"
+      "ally": "{{name}} is awake. {{friend}}'s shiki fights by your side!",
+      "never": "{{name}} is too powerful to join your team. There are only two ways this can end.",
+      "ways": "Nagomi to soothe it, without too many blows. Or attacks, then Fuin to send it away."
     },
     "joinsTeam": "{{name}} joins your team.",
     "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden.",

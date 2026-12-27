@@ -57,6 +57,10 @@ export function castLines(
   return lines;
 }
 
+/** What a taming cast has reached, in words. */
+const calmKey = (share: number): string =>
+  share < 0.4 ? 'capture.calm' : share < 0.75 ? 'capture.calmHalf' : 'capture.calmNear';
+
 /**
  * What a spell did in a story encounter (#188): no capture. Taming calms the
  * creature, and soothes it once the calm is full; binding repels it once it holds.
@@ -66,15 +70,18 @@ export function storyCastLines(
   ending: StoryEnding | null,
   spell: SpellName,
   name: string,
+  /** How far the calm is, from 0 to 1, and whether the creature is too hurt to calm down well (#421). */
+  { share, hurt }: { readonly share: number; readonly hurt: boolean },
 ): Line[] {
   const lines: Line[] = [
     (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
   ];
   if (cast.method === 'tame') {
-    lines.push((t) => t.t(ending === 'soothed' ? 'capture.soothed' : 'capture.calm', { name }));
+    const calm = hurt ? 'capture.calmHurt' : calmKey(share);
+    lines.push((t) => t.t(ending === 'soothed' ? 'capture.soothed' : calm, { name }));
   } else {
     lines.push((t) =>
-      t.t(ending === 'repelled' ? 'capture.repelled' : 'capture.resists', { name }),
+      t.t(ending === 'repelled' ? 'capture.repelled' : 'capture.climaxResists', { name }),
     );
   }
   return lines;
