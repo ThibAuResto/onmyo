@@ -6,6 +6,7 @@ import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
+import { readingMs } from '../core/ui/readingTime';
 import { fitUiCamera, layoutOf, onScreenResize } from './screen';
 import { cssColor, preloadWashi, washiText } from './washi';
 
@@ -96,16 +97,15 @@ export class InterludeScene extends Phaser.Scene {
     const room = layoutOf(this).ui.width - 2 * margin;
     const lines: readonly TextLine[] = typeof page === 'string' ? [{ key: page }] : page;
     const texts = textsOf(this);
+    const said = lines.map(({ key, params }) => texts.t(key, params));
     this.words.setText(
-      lines
-        .flatMap(({ key, params }) => wrapText(texts.t(key, params), metricsOf(font), size, room))
-        .join('\n'),
+      said.flatMap((text) => wrapText(text, metricsOf(font), size, room)).join('\n'),
     );
     this.fade = this.tweens.add({
       targets: this.words,
       alpha: { from: 0, to: 1 },
       duration: INTERLUDE.fadeMs,
-      hold: INTERLUDE.holdMs + (lines.length - 1) * INTERLUDE.lineMs,
+      hold: readingMs(said.join('')),
       yoyo: true,
       onComplete: () => this.showNext(),
     });

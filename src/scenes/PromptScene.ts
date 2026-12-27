@@ -8,7 +8,7 @@ import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
-import { objectiveNote, signs, signsTop } from '../core/ui/objectiveNote';
+import { clearOfPlayer, objectiveNote, signs, signsTop } from '../core/ui/objectiveNote';
 import { Sign } from '../core/ui/Sign';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
@@ -29,6 +29,8 @@ interface PromptItem {
 /** What to do next: a text key and its values. */
 export interface Objective {
   readonly key: string;
+  /** Why it is asked for, under it: a text key. */
+  readonly why?: string;
   readonly params: TextParams;
 }
 
@@ -89,6 +91,7 @@ export class PromptScene extends Phaser.Scene {
   private objective: Objective | null = null;
   private notePaper!: Phaser.GameObjects.Graphics;
   private noteLines: Phaser.GameObjects.Text[] = [];
+  private whyLines: Phaser.GameObjects.Text[] = [];
   private noteDrawn = '';
   /** Where the player is (#338), as a text key; null while nothing may show. */
   private place: string | null = null;
@@ -118,6 +121,7 @@ export class PromptScene extends Phaser.Scene {
     this.shown = 0;
     this.objective = null;
     this.noteLines = [];
+    this.whyLines = [];
     this.noteDrawn = '';
     this.place = null;
     this.signsDrawn = '';
@@ -144,7 +148,7 @@ export class PromptScene extends Phaser.Scene {
         key.setResolution(layout.uiZoom);
         label.setResolution(layout.uiZoom);
       }
-      for (const line of this.noteLines) line.setResolution(layout.uiZoom);
+      for (const line of [...this.noteLines, ...this.whyLines]) line.setResolution(layout.uiZoom);
       for (const { text } of [this.placeSign, this.savedSign]) text.setResolution(layout.uiZoom);
       this.redraw();
     });
@@ -387,22 +391,39 @@ export class PromptScene extends Phaser.Scene {
 
   private drawNote(objective: Objective | null): void {
     const g = this.notePaper.clear();
-    const { font, size, maxWidth, lineHeight } = OBJECTIVE_NOTE;
+    const { font, size, maxWidth, lineHeight, why } = OBJECTIVE_NOTE;
     const metrics = metricsOf(font);
     const lines =
       objective === null
         ? []
         : wrapText(this.texts.t(objective.key, objective.params), metrics, size, maxWidth);
-    this.noteLines.forEach((line, i) => line.setVisible(i < lines.length));
+    const whyLines =
+      objective?.why === undefined
+        ? []
+        : wrapText(this.texts.t(objective.why), metricsOf(why.font), size, maxWidth);
+    for (const line of [...this.noteLines, ...this.whyLines]) line.setVisible(false);
     this.signsTop = signsTop(null);
     if (lines.length === 0) return;
-    const shown = lines.map((text, i) => {
-      const line = (this.noteLines[i] ??= washiText(this, font, size, this.screen.uiZoom));
-      showText(line, text);
-      return line;
-    });
+    const write = (
+      texts: readonly string[],
+      into: Phaser.GameObjects.Text[],
+      face: typeof font | typeof why.font,
+    ) =>
+      texts.map((text, i) => {
+        const line = (into[i] ??= washiText(this, face, size, this.screen.uiZoom));
+        showText(line, text);
+        return line.setVisible(true);
+      });
+    const asked = write(lines, this.noteLines, font);
+    const reasons = write(whyLines, this.whyLines, why.font);
+    const widths = (of: readonly Phaser.GameObjects.Text[]) => of.map((line) => line.width);
     // As drawn, not as computed: on a small screen the browser rounds each glyph up.
-    const layout = objectiveNote(shown.map((line) => line.width));
+    const whole = objectiveNote(widths(asked), widths(reasons));
+    // No room for the reasons on the smallest views: the player would stand behind them.
+    const roomy = clearOfPlayer(whole.panel, this.screen.ui);
+    const layout = roomy ? whole : objectiveNote(widths(asked));
+    for (const line of reasons) line.setVisible(roomy).setAlpha(why.alpha);
+    const shown = roomy ? [...asked, ...reasons] : asked;
     this.signsTop = signsTop(layout.panel);
     drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
     shown.forEach((line, i) => {

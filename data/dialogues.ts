@@ -143,7 +143,7 @@ export const DIALOGUES = {
   /** The keeper of the walled garden: then the team's screen opens (#219). */
   keeper: { speaker: 'npc.keeper.name', lines: lines('keeper', 2) },
   /** The arrival at the port, and Ren (docs/rival.md). */
-  landed: { speaker: 'story.place.port', lines: lines('landed', 2) },
+  landed: { speaker: 'story.place.port', lines: lines('landed', 3) },
   renMeets: { speaker: 'npc.rival.name', lines: lines('renMeets', 3) },
   /** Year 1's climax (data/climax.ts, docs/story.md): the lost yokai at the shrine. */
   climaxMeet: {

@@ -49,6 +49,12 @@ export interface ExamDef {
   readonly arrivalHour: number;
 }
 
+/** On black once a year is over: what it taught, the time that goes by, then where things stand as the next one starts. */
+const turnOf = (year: 'year1' | 'year2' | 'year3' | 'year4'): readonly string[] =>
+  ['learned1', 'learned2', 'learned3', 'passing', 'opening'].map(
+    (page) => `exam.interlude.${year}.${page}`,
+  );
+
 /** Every exam, by id, a year each. */
 export const EXAMS = {
   year1: {
@@ -66,7 +72,7 @@ export const EXAMS = {
     passed: 'examPassed',
     beat: 'examPassed',
     skip: 'afterExam',
-    interlude: { before: ['exam.interlude.year1.end'], after: ['exam.interlude.year1.passing'] },
+    interlude: { before: ['exam.interlude.year1.end'], after: turnOf('year1') },
     // Off the same boat, a year older (docs/year-2.md).
     arrival: { zone: 'port', spawn: 'pier' },
     // The evening of the ceremony, for the new ones.
@@ -89,7 +95,7 @@ export const EXAMS = {
     passed: 'y2ExamPassed',
     beat: 'y2ExamPassed',
     skip: 'y2Exam',
-    interlude: { before: ['exam.interlude.year2.end'], after: ['exam.interlude.year2.passing'] },
+    interlude: { before: ['exam.interlude.year2.end'], after: turnOf('year2') },
     arrival: { zone: 'port', spawn: 'pier' },
     // A grey morning, in the mist (docs/year-3.md).
     arrivalHour: 9,
@@ -110,7 +116,7 @@ export const EXAMS = {
     passed: 'y3ExamPassed',
     beat: 'y3ExamPassed',
     skip: 'y3Exam',
-    interlude: { before: ['exam.interlude.year3.end'], after: ['exam.interlude.year3.passing'] },
+    interlude: { before: ['exam.interlude.year3.end'], after: turnOf('year3') },
     arrival: { zone: 'port', spawn: 'pier' },
     // A winter afternoon, already low (docs/year-4.md).
     arrivalHour: 15,
@@ -133,7 +139,7 @@ export const EXAMS = {
     passed: 'y4ExamPassed',
     beat: 'y4ExamPassed',
     skip: 'y4Exam',
-    interlude: { before: ['exam.interlude.year4.end'], after: ['exam.interlude.year4.passing'] },
+    interlude: { before: ['exam.interlude.year4.end'], after: turnOf('year4') },
     arrival: { zone: 'port', spawn: 'pier' },
     // A spring morning, the snow gone.
     arrivalHour: 9,
