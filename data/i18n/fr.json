@@ -2831,9 +2831,13 @@
     "forbidden": "Le règlement de l'école l'interdit : {{name}} est de rang {{rank}}, et tu n'es qu'en année {{year}}.",
     "trustLabel": "Confiance",
     "calm": "{{name}} se calme un peu.",
-    "soothed": "{{name}} est apaisé. Il repart de lui-même.",
-    "repelled": "{{name}} est renvoyé sous le sceau.",
-    "calmLabel": "Calme"
+    "soothed": "{{name}} s'apaise enfin, et repart librement.",
+    "repelled": "Le sceau se referme sur {{name}}.",
+    "calmLabel": "Calme",
+    "calmHalf": "{{name}} se calme. Son souffle ralentit.",
+    "calmNear": "{{name}} t'écoute. Encore un effort !",
+    "calmHurt": "Trop de blessures : {{name}} t'écoute moins bien.",
+    "climaxResists": "Le sceau cède : attaque encore, puis relance Fuin."
   },
   "battle": {
     "appears": "Un {{name}} sauvage apparaît !",
@@ -2895,7 +2899,9 @@
     "climax": {
       "appears": "{{name}} surgit sous la pleine lune !",
       "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout.",
-      "ally": "{{name}} s'est réveillé. Le shiki de {{friend}} combat avec toi !"
+      "ally": "{{name}} s'est réveillé. Le shiki de {{friend}} combat avec toi !",
+      "never": "{{name}} ne rejoindra pas ton équipe : son rang est trop haut. Il n'y a que deux issues.",
+      "ways": "Nagomi pour l'apaiser, sans trop de coups. Ou des attaques, puis Fuin pour le renvoyer."
     },
     "joinsTeam": "{{name}} rejoint ton équipe.",
     "goesToGarden": "Ton équipe est complète. {{name}} t'attend au jardin clos.",
