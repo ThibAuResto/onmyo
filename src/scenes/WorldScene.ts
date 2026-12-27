@@ -2343,13 +2343,13 @@ export class WorldScene extends Phaser.Scene {
         await this.say({ id: exam.declined });
         return;
       }
-      const picked = exam.pick === undefined ? 0 : await this.say({ id: exam.pick });
-      const species = exam.creatures[picked ?? 0];
-      if (species === undefined) return;
-      const end = await this.battle({ kind: 'exam', exam: id, species }, 'talking');
+      const start = await this.trialOf(id);
+      if (start === null) return;
+      const end = await this.battle(start, 'talking');
       if (end === undefined) return;
-      if (end.outcome !== 'captured') {
-        await this.say({ id: end.outcome === 'lost' ? exam.failed : exam.knockedOut });
+      if (end.outcome !== (start.kind === 'duel' ? 'won' : 'captured')) {
+        const { failed, knockedOut = failed } = exam;
+        await this.say({ id: end.outcome === 'lost' ? failed : knockedOut });
         return;
       }
       // Kept at once, so a tab closed now does not ask for the exam again.
@@ -2360,6 +2360,15 @@ export class WorldScene extends Phaser.Scene {
       // Whatever happened, the player walks again; after a pass, the next zone takes over.
       this.release('talking');
     }
+  }
+
+  /** What the exam has the player fight: the examiner's team, or a creature set loose, which one if there are several. */
+  private async trialOf(id: ExamId): Promise<BattleStart | null> {
+    const { duel, pick, creatures }: ExamDef = EXAMS[id];
+    if (duel !== undefined) return { kind: 'duel', duel };
+    const picked = pick === undefined ? 0 : await this.say({ id: pick });
+    const species = creatures[picked ?? 0];
+    return species === undefined ? null : { kind: 'exam', exam: id, species };
   }
 
   /** The year's last scene is over: its recap on black, then the next year's start. */

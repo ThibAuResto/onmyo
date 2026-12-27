@@ -11,7 +11,8 @@ export interface TeamCursor {
 /** A line of a column: the creature drawn, its name, how it was captured. */
 interface TeamRow {
   readonly rect: UiRect;
-  readonly icon: { readonly x: number; readonly y: number };
+  /** A square: every creature is drawn to its side, whatever the size of its frame. */
+  readonly icon: { readonly x: number; readonly y: number; readonly size: number };
   readonly name: UiRect;
   readonly how: UiRect;
 }
@@ -61,7 +62,11 @@ export function teamLayout(ui: Size): TeamLayout {
       const width = column - p.row.textX - p.row.padRight;
       return {
         rect,
-        icon: { x: x + p.row.iconX, y: rect.y + (p.row.height - p.row.icon) / 2 },
+        icon: {
+          x: x + p.row.iconX,
+          y: rect.y + (p.row.height - p.row.icon) / 2,
+          size: p.row.icon,
+        },
         name: { x: textX, y: rect.y + 3, width, height: half - 2 },
         how: { x: textX, y: rect.y + half, width, height: half - 3 },
       };

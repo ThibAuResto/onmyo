@@ -1,8 +1,10 @@
 import { RIVAL, type SheetKey } from './characters';
 import type { SpeciesDef } from '../src/core/combat/model';
 import { SPECIES, type SpeciesId } from './combat/creatures';
+import { TYPE_CHART } from './combat/types';
+import { duelTeam } from '../src/core/ceremony/ceremony';
 import type { DialogueId } from './dialogues';
-import type { HouseId } from './houses';
+import { HOUSE_TYPES, shikiOf, type HouseId } from './houses';
 import type { ZoneKey } from './maps/zones';
 
 /**
@@ -37,6 +39,8 @@ export interface DuelDef {
   readonly grown?: Strength;
   /** The same of those behind it, trained since they were caught. */
   readonly trained?: Strength;
+  /** A year's exam (data/exams.ts): the examiner fights with the team alone, no shiki first, and only when they examine. */
+  readonly exam?: true;
 }
 
 interface Strength {
@@ -123,6 +127,30 @@ export const DUELS = {
     grown: { hp: 62, attack: 13, defense: 11 },
     trained: { hp: 49, attack: 11, defense: 9 },
   },
+  // The exam of year 3 (docs/year-3.md, step 10): Sensei Hoshi, with creatures of the three years.
+  senseiYear3: {
+    year: 3,
+    zone: 'outdoor',
+    npc: 'sensei',
+    name: 'npc.sensei.name',
+    sheet: 'sensei',
+    challenge: 'y3ExamReady',
+    accept: 0,
+    declined: 'y3ExamDeclined',
+    won: 'y3ExamPassed',
+    lost: 'y3ExamFailed',
+    done: 'y3ExamPassed',
+    // One of each year, the last of the coast.
+    team: {
+      ardemont: ['iwabe', 'teruga', 'hamatsu'],
+      sagemer: ['hayute', 'tadoro', 'tsuyuma'],
+      sylvegarde: ['hayute', 'teruga', 'hamatsu'],
+    },
+    // Won by a good hand, never by numbers alone: two go down on the way (duels.test.ts).
+    grown: { hp: 62, attack: 12, defense: 9 },
+    trained: { hp: 58, attack: 12, defense: 9 },
+    exam: true,
+  },
 } as const satisfies Record<string, DuelDef>;
 
 export type DuelId = keyof typeof DUELS;
@@ -133,17 +161,23 @@ export function isDuelId(value: string): value is DuelId {
   return Object.hasOwn(DUELS, value);
 }
 
-/** The year's duel whose challenger stands in `zone` under that name, if any. */
+/** The year's duel whose challenger stands in `zone` under that name, if any; an exam's is asked for by the exam. */
 export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null {
   return (
     DUEL_IDS.find((id) => {
       const def: DuelDef = DUELS[id];
-      return def.year === year && def.zone === zone && def.npc === npc;
+      return def.exam !== true && def.year === year && def.zone === zone && def.npc === npc;
     }) ?? null
   );
 }
 
-/** The duel's team as it fights: the challenger's shiki, first, then the others, as strong as they have become. */
+/** Whom the challenger fields against a player of `house`, in order. */
+export function fieldOf(duel: DuelId, house: HouseId): SpeciesId[] {
+  const { team, exam }: DuelDef = DUELS[duel];
+  return exam === true ? [...team[house]] : duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+}
+
+/** The duel's team as it fights: the first, then the others, as strong as they have become. */
 export function duelists({ grown, trained }: DuelDef, team: readonly SpeciesId[]): SpeciesDef[] {
   return team.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : trained) }));
 }

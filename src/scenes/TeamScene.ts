@@ -247,7 +247,11 @@ export class TeamScene extends Phaser.Scene {
           showText(line.how, '');
           return;
         }
-        line.icon.setTexture(SPECIES[member.species].sheet, 0).setPosition(box.icon.x, box.icon.y);
+        // The big creatures have a bigger frame: every one of them is shown in the box's (#422).
+        line.icon
+          .setTexture(SPECIES[member.species].sheet, 0)
+          .setPosition(box.icon.x, box.icon.y)
+          .setDisplaySize(box.icon.size, box.icon.size);
         put(line.name, box.name, SPECIES[member.species].name);
         put(line.how, box.how, this.texts.t(`team.how.${member.method ?? 'shiki'}`));
       });

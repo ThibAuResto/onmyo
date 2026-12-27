@@ -8,9 +8,16 @@ import {
 } from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
 import { DIALOGUES } from '../../../data/dialogues';
-import { DUEL_IDS, DUELS, duelists, duelOf, type DuelDef, type DuelId } from '../../../data/duels';
-import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from '../../../data/houses';
-import { duelTeam } from '../ceremony/ceremony';
+import {
+  DUEL_IDS,
+  DUELS,
+  duelists,
+  duelOf,
+  fieldOf,
+  type DuelDef,
+  type DuelId,
+} from '../../../data/duels';
+import { HOUSE_IDS, shikiOf, type HouseId } from '../../../data/houses';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
@@ -20,10 +27,7 @@ import { damage, effectiveness } from './damage';
 import type { SpeciesDef } from './model';
 
 /** The duel's team against the player's house, as the battle puts it together. */
-const teamOf = (duel: DuelId, house: HouseId): SpeciesId[] => {
-  const { team }: DuelDef = DUELS[duel];
-  return duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
-};
+const teamOf = fieldOf;
 
 /** The same draws at each run: a test that changes its mind proves nothing. */
 function seeded(seed: number): () => number {
@@ -163,6 +167,18 @@ describe('the duels', () => {
     }
   });
 
+  it('of the exam of year 3, Sensei Hoshi without a shiki, a fair fight for each house (#428)', () => {
+    const mates = ['tadoro', 'teruga', 'isabi'] as const;
+    for (const house of HOUSE_IDS) {
+      expect(teamOf('senseiYear3', house)).toHaveLength(3);
+      const met = play('senseiYear3', house, mates, 0.5);
+      expect(met.won, house).toBeGreaterThan(0.7);
+      expect(met.down, house).toBeGreaterThan(1.5);
+      expect(play('senseiYear3', house, mates, 0).won, house).toBeLessThan(0.2);
+      expect(play('senseiYear3', house, mates.slice(0, 2), 0.85).won, house).toBeGreaterThan(0.6);
+    }
+  });
+
   it('of year 4, four against four, in front of the children (#392)', () => {
     const mates = ['tadoro', 'teruga', 'isabi'] as const;
     for (const house of HOUSE_IDS) {
@@ -190,8 +206,9 @@ describe('the duels', () => {
 
   it('are found by their challenger’s zone and name, and only there', () => {
     for (const id of DUEL_IDS) {
-      const { zone, npc } = DUELS[id];
-      expect(duelOf(zone, npc, DUELS[id].year)).toBe(id);
+      const { zone, npc, exam }: DuelDef = DUELS[id];
+      // An exam's is brought by the exam, never by talking.
+      expect(duelOf(zone, npc, DUELS[id].year)).toBe(exam === true ? null : id);
       expect(duelOf(zone, `${npc}-not`, DUELS[id].year)).toBeNull();
       expect(duelOf(zone, npc, 7)).toBeNull();
     }

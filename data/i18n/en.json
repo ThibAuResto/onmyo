@@ -1957,20 +1957,17 @@
       "1": "The priest first, then me. He asked to go first. I didn't dare say no."
     },
     "y3ExamReady": {
-      "1": "Mio told me everything. Twice. My turn: a Hamatsu, rank 3. It only moves when nobody is looking.",
-      "2": "Tame it or bind it, it's up to you. Shall we?"
+      "1": "Mio told me everything. Twice. My turn: I have watched you for three years. Today, it's against me.",
+      "2": "Your team against mine. No capture: we fight, and I won't go easy. Shall we?"
     },
     "y3ExamDeclined": {
-      "1": "There's no hurry. It's quite happy in its pot."
+      "1": "There's no hurry. Go and see the walled garden, and choose your team well."
     },
     "y3ExamFailed": {
-      "1": "It went back to its pot. Take a breath. We'll try again whenever you like."
-    },
-    "y3ExamKnockedOut": {
-      "1": "A little too hard. It lost three needles. It'll have a rest, and we'll try again."
+      "1": "Not bad. Mind the types, and switch before one of them falls. We'll try again whenever you like."
     },
     "y3ExamPassed": {
-      "1": "Good. Very good, even. I'll take it back to the coast, it misses the sand.",
+      "1": "Good. Very good, even. It's been a long time since a student made me step back.",
       "2": "And that's your third year. Only the lanterns are left."
     },
     "y3LanternsIn": {
