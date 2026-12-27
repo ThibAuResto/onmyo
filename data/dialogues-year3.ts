@@ -223,7 +223,6 @@ export const YEAR_3_DIALOGUES = {
   },
   y3ExamDeclined: { speaker: 'npc.sensei.name', lines: lines('y3ExamDeclined', 1) },
   y3ExamFailed: { speaker: 'npc.sensei.name', lines: lines('y3ExamFailed', 1) },
-  y3ExamKnockedOut: { speaker: 'npc.sensei.name', lines: lines('y3ExamKnockedOut', 1) },
   y3ExamPassed: { speaker: 'npc.sensei.name', lines: lines('y3ExamPassed', 2) },
   y3LanternsIn: { speaker: 'story.place.port', lines: lines('y3LanternsIn', 1) },
   y3MioLantern: { speaker: 'npc.mio.name', lines: lines('y3MioLantern', 1) },

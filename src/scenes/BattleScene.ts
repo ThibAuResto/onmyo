@@ -2,11 +2,9 @@ import Phaser from 'phaser';
 import { fighterArt } from '../../data/characters';
 import { CAPTURE_RULES, MET_BEFORE, SPELLS } from '../../data/combat/capture';
 import { allyOf, climaxesOf, climaxFoe, CLIMAXES, type ClimaxId } from '../../data/climax';
-import { DUELS, duelists, type DuelId } from '../../data/duels';
+import { DUELS, duelists, fieldOf, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
-import { HOUSE_TYPES, shikiOf } from '../../data/houses';
-import { duelTeam } from '../core/ceremony/ceremony';
 import {
   type AttackId,
   ATTACKS,
@@ -333,8 +331,7 @@ export class BattleScene extends Phaser.Scene {
     }
     this.start = data;
     const lent = data.kind === 'climax' ? allyOf(data.climax) : null;
-    const [young] =
-      lent === null ? [] : duelTeam(house, DUELS[lent].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+    const [young] = lent === null ? [] : fieldOf(lent, house);
     this.ally = lent === null || young === undefined ? null : { duel: lent, species: young };
     this.teamIds =
       this.ally === null
@@ -347,7 +344,7 @@ export class BattleScene extends Phaser.Scene {
           ? [data.species]
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
-            : duelTeam(house, DUELS[data.duel].team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+            : fieldOf(data.duel, house);
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
       (m) => progress.knows(m) && (data.kind !== 'duel' || CARES.includes(m)),

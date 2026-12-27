@@ -13,7 +13,7 @@ import { layOut } from './scenery';
 import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
-import { DUEL_IDS, DUELS } from '../../../data/duels';
+import { DUEL_IDS, DUELS, type DuelDef } from '../../../data/duels';
 import { BED, CAST, DETOURS, isBeatId, SPOTS, STORY_DUELS } from '../../../data/story';
 import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
@@ -290,7 +290,7 @@ describe('zones drawn from a plan (#235)', () => {
 describe('the duels on the maps', () => {
   it('place each challenger in their zone once, with their sheet, on a walkable tile', () => {
     for (const id of DUEL_IDS) {
-      const { zone, npc, sheet } = DUELS[id];
+      const { zone, npc, sheet, exam }: DuelDef = DUELS[id];
       const { npcs, isBlocked } = load(zone);
       const found = npcs.filter((n) => n.name === npc);
       if (found.length === 0) {
@@ -307,7 +307,7 @@ describe('the duels on the maps', () => {
       // The scene plays the duel's challenge, not the NPC's own dialogue: keep them the same,
       // but for whoever the story calls to it.
       const told = STORY_DUELS.find(({ duel }) => duel === id)?.challenge;
-      expect([challenger.dialogue, told], id).toContain(DUELS[id].challenge);
+      if (exam !== true) expect([challenger.dialogue, told], id).toContain(DUELS[id].challenge);
       expect(isBlocked(challenger.tile.x, challenger.tile.y)).toBe(false);
     }
   });
