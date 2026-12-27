@@ -84,6 +84,7 @@ export const SNOWED = [
   'fisherHouse1',
   'tokiHouse',
   'fishRack',
+  'palisade',
 ] as const satisfies readonly PropKey[];
 type Snowed = (typeof SNOWED)[number];
 const SNOWY = Object.fromEntries(SNOWED.map((key) => [key, [`${key}Snow` as const]])) as Partial<

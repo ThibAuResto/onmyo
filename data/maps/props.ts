@@ -104,6 +104,8 @@ export const PROPS = {
   fisherHouse1: { foot: ['####', '####', '####'] },
   tokiHouse: { foot: ['#####', '#####', '#####', '##.##'] },
   fishRack: { foot: ['###'], open: true },
+  /** Logs driven in side by side; one under the other, they shut the beach. */
+  palisade: { foot: ONE },
   coastHearth: { foot: ['###', '###'] },
   coastFire: { foot: ['###', '###'], light: 74, fire: { x: 56, y: 42, look: 'coastFire' } },
   // The pass: always under the snow.

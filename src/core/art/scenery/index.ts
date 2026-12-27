@@ -106,6 +106,7 @@ const BARE = {
   fisherHouse1: () => buildings.fisherHouse(1),
   tokiHouse: () => buildings.tokiHouse(),
   fishRack: () => plain(coast.fishRack()),
+  palisade: () => plain(coast.palisade()),
   coastHearth: () => plain(coast.coastHearth(false)),
   coastFire: () => plain(coast.coastHearth(true)),
   letterTray: () => plain(indoors.letterTray()),

@@ -796,14 +796,14 @@ const village: Plan = {
     '...........:::....:::...::::::.......###', // 12
     '..,,.......:::....:::..:::::::......####', // 13
     '..,,......dd:dddddd:ddddd:::::.....#####', // 14
-    'dddddddddddddddddddddddddd::dddd...#####', // 15
-    'dddddddddddddddddddddddddddddddd...#####', // 16
-    'ddddddddddddddddddddddddddddddddd...####', // 17
-    'dddddddddddddddddddddddddddddddddd..####', // 18
-    'dddddddddddddddddddddddddddddddddd..####', // 19
-    'dddddddddddddddddddddddddddddddddd.#####', // 20
-    'ddddddzzzzzzzddddddddddddddddddddddddddd', // 21
-    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzzddddd', // 22
+    'dddddddddddddddddddddddddd::ddddd...####', // 15
+    'dddddddddddddddddddddddddddddddddd..####', // 16
+    'dddddddddddddddddddddddddddddddddddd####', // 17
+    'dddddddddddddddddddddddddddddddddddd####', // 18
+    'dddddddddddddddddddddddddddddddddddd####', // 19
+    'dddddddddddddddddddddddddddddddddddd####', // 20
+    'ddddddzzzzzzzddddddddddddddddddddddd####', // 21
+    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzzzzzzz', // 22
     'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 23
     'ssssssssssssssssssssssssssssssssssssssss', // 24
     'ssssssssssssssssssssssssssssssssssssssss', // 25
@@ -827,7 +827,7 @@ const village: Plan = {
     ['turnedBoat', 9, 19],
     ['turnedBoat', 15, 18],
     ['turnedBoat', 20, 20],
-    ['nets', 33, 19],
+    ['nets', 31, 19],
     ['bentPine', 33, 6],
     ['bentPine', 2, 5],
     ['bentPineSmall', 34, 12],
@@ -839,15 +839,20 @@ const village: Plan = {
     ['jizo', 21, 12],
     ['shells', 7, 20],
     ['shells', 28, 20],
-    ['driftwood', 32, 21],
+    ['driftwood', 30, 21],
     ['shells', 14, 20],
     ['fern', 2, 11],
     ['daisy', 8, 8],
     ['bellflower', 31, 11],
-    // The beach ends there: trees, then a cliff down to the water.
-    ['cliff', 36, 22],
-    ['cliff', 36, 24],
-    ['seaRock', 34, 23],
+    // The beach ends there: a palisade, from the trees down into the water.
+    ['palisade', 35, 16],
+    ['palisade', 35, 17],
+    ['palisade', 35, 18],
+    ['palisade', 35, 19],
+    ['palisade', 35, 20],
+    ['palisade', 35, 21],
+    ['palisade', 35, 22],
+    ['palisade', 35, 23],
   ],
 };
 
