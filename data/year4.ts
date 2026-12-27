@@ -558,7 +558,7 @@ export const YEAR_4_SKIPS = {
     to: { zone: 'hall', spawn: 'entrance' },
   },
   y4LakeNight: {
-    lines: ['story.skip.lakeNight'],
+    lines: ['story.skip.lakeNight', 'story.skip.tremorsHere'],
     hour: 21,
     to: { zone: 'pass', spawn: 'shore' },
   },
@@ -567,19 +567,19 @@ export const YEAR_4_SKIPS = {
     hour: 22,
     to: { zone: 'pass', spawn: 'ice' },
   },
-  y4DownAgain: { lines: ['story.skip.downAgain'], hour: 9 },
+  y4DownAgain: { lines: ['story.skip.downAgain', 'story.skip.whoIsBelow'], hour: 9 },
   y4FirstDream: {
-    lines: ['story.skip.night', 'story.skip.lowEyes'],
+    lines: ['story.skip.night', 'story.skip.lowEyes', 'story.skip.shikiEyes'],
     hour: 23,
     to: { zone: 'dream', spawn: 'foot' },
   },
   y4FieldsShut: {
-    lines: ['story.skip.fieldsShut'],
+    lines: ['story.skip.fieldsShut', 'story.skip.fieldsLost'],
     hour: 14,
     to: { zone: 'outdoor', spawn: 'fields-path' },
   },
   y4Futons: {
-    lines: ['story.skip.futons'],
+    lines: ['story.skip.futons', 'story.skip.asanagiIn'],
     hour: 20,
     to: { zone: 'hall', spawn: 'entrance' },
   },

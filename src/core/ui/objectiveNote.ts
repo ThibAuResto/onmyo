@@ -1,26 +1,40 @@
 import { OBJECTIVE_NOTE, SIGN } from '../../../data/ui/washi';
 import type { UiRect } from './dialogueBand';
 
-/** The objective's paper, in the top left corner, and the top of each of its lines. */
+/** The objective's paper, in the top left corner, and the top of each of its lines, the reasons after the objective. */
 export interface ObjectiveNoteLayout {
   readonly panel: UiRect;
   readonly textX: number;
   readonly lineYs: readonly number[];
 }
 
-/** A paper just wide and high enough for its wrapped lines, given their widths. */
-export function objectiveNote(widths: readonly number[]): ObjectiveNoteLayout {
-  const { margin, padX, padY, lineHeight } = OBJECTIVE_NOTE;
+/** A paper just wide and high enough for its wrapped lines, given their widths, then those of why it is asked. */
+export function objectiveNote(
+  widths: readonly number[],
+  whyWidths: readonly number[] = [],
+): ObjectiveNoteLayout {
+  const { margin, padX, padY, lineHeight, why } = OBJECTIVE_NOTE;
+  const all = [...widths, ...whyWidths];
+  const apart = whyWidths.length > 0 ? why.gap : 0;
   return {
     panel: {
       x: margin,
       y: margin,
-      width: Math.ceil(Math.max(0, ...widths)) + 2 * padX,
-      height: widths.length * lineHeight + 2 * padY,
+      width: Math.ceil(Math.max(0, ...all)) + 2 * padX,
+      height: all.length * lineHeight + apart + 2 * padY,
     },
     textX: margin + padX,
-    lineYs: widths.map((_, i) => margin + padY + i * lineHeight),
+    lineYs: all.map((_, i) => margin + padY + i * lineHeight + (i >= widths.length ? apart : 0)),
   };
+}
+
+/** Whether a paper of the corner leaves the middle of the view, where the player stands, in sight. */
+export function clearOfPlayer(
+  { x, y, width, height }: UiRect,
+  ui: { readonly width: number; readonly height: number },
+): boolean {
+  const { clear } = OBJECTIVE_NOTE.why;
+  return x + width < ui.width / 2 - clear || y + height < ui.height / 2 - 2 * clear;
 }
 
 /** A sign under the objective: its paper, and where its text starts. */

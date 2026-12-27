@@ -968,7 +968,7 @@ export const YEAR_3_SKIPS = {
     to: { zone: 'village', spawn: 'fire' },
   },
   y3GreatTide: {
-    lines: ['story.skip.stillDays', 'story.skip.greatTide'],
+    lines: ['story.skip.stillDays', 'story.skip.greatTide', 'story.skip.mistSource'],
     hour: 22.5,
     to: { zone: 'village', spawn: 'toki-door' },
   },

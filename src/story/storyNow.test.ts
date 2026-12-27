@@ -251,7 +251,7 @@ describe('who is where, and what there is to see', () => {
 });
 
 describe('the story’s texts', () => {
-  const { font, size, maxWidth, maxLines } = OBJECTIVE_NOTE;
+  const { font, size, maxWidth, maxLines, why } = OBJECTIVE_NOTE;
   for (const locale of LOCALES) {
     const texts = new Translator(TEXTS, locale);
     it(`tell every objective on a small paper, ${locale}`, () => {
@@ -268,6 +268,14 @@ describe('the story’s texts', () => {
         expect(text).not.toBe(`objective.${id}`);
         const lines = wrapText(text, metricsOf(font), size, maxWidth);
         expect(lines.length, id).toBeLessThanOrEqual(maxLines);
+      }
+    });
+    it(`say why under every objective, ${locale} (#431)`, () => {
+      for (const { id } of Object.values(STORY).flatMap((year) => year?.steps ?? [])) {
+        const text = texts.t(`why.${id}`);
+        expect(text).not.toBe(`why.${id}`);
+        const lines = wrapText(text, metricsOf(why.font), size, maxWidth);
+        expect(lines.length, id).toBeLessThanOrEqual(why.maxLines);
       }
     });
     it(`say the time going by and what confirm does, ${locale}`, () => {

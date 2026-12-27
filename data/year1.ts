@@ -204,9 +204,15 @@ const CAST: readonly CastDef[] = [
 ];
 
 export const YEAR_1_SKIPS = {
-  firstMoon: { lines: ['story.skip.night', 'story.skip.firstMoon'], hour: NIGHT_HOUR },
-  afterRival: { lines: ['story.skip.dawn'], hour: 8 },
-  secondMoon: { lines: ['story.skip.month', 'story.skip.secondMoon'], hour: NIGHT_HOUR },
+  firstMoon: {
+    lines: ['story.skip.night', 'story.skip.firstMoon', 'story.skip.cries'],
+    hour: NIGHT_HOUR,
+  },
+  afterRival: { lines: ['story.skip.dawn', 'story.skip.moonWaits'], hour: 8 },
+  secondMoon: {
+    lines: ['story.skip.month', 'story.skip.secondMoon', 'story.skip.beastShrine'],
+    hour: NIGHT_HOUR,
+  },
   afterClimax: { lines: ['story.skip.dawn'], hour: 8 },
   /** The exam passed: the party. */
   afterExam: {

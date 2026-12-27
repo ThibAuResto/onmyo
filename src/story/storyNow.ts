@@ -346,9 +346,12 @@ export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[]
 }
 
 /** What to do next, as a text key and its values; null when the story asks for nothing. */
-export function objectiveOf(
-  progress: Progress,
-): { readonly key: string; readonly params: Readonly<Record<string, string | number>> } | null {
+export function objectiveOf(progress: Progress): {
+  readonly key: string;
+  /** Why the story asks for it, as a text key. */
+  readonly why: string;
+  readonly params: Readonly<Record<string, string | number>>;
+} | null {
   const step = stepOf(progress);
   if (step === null) return null;
   const missing = examRequired(progress.year).species.filter(
@@ -358,6 +361,7 @@ export function objectiveOf(
   const next = inOrder ? sought.find((beat) => !progress.has(beat)) : undefined;
   return {
     key: `objective.${next ?? step}`,
+    why: `why.${step}`,
     params: {
       found: sought.filter((beat) => progress.has(beat)).length,
       total: sought.length,

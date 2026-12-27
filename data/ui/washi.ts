@@ -337,6 +337,8 @@ export const OBJECTIVE_NOTE = {
   /** Longer texts wrap; the tests keep them to `maxLines`. */
   maxWidth: 210,
   maxLines: 3,
+  /** Under it, why the story asks for it: lighter, and only where it stays clear of the player. */
+  why: { font: 'text', gap: 3, maxLines: 3, alpha: 0.78, clear: 24 },
 } as const;
 
 /** Where the player is (#338), and that the game is saved (#341): papers under the objective, for a while. */
@@ -433,9 +435,8 @@ export const TYPE_PANEL = {
 export const INTERLUDE = {
   text: { font: 'title', size: 20, margin: 16 },
   fadeMs: 700,
-  holdMs: 1600,
-  /** More for each line past the first. */
-  lineMs: 900,
+  /** Held as long as it takes to read: a start, then so much a letter, and never less than `leastMs`. */
+  hold: { startMs: 1400, letterMs: 65, leastMs: 2600 },
 } as const;
 
 /** The title screen (#220): the game's name in the sky, its entries under the gate. */
