@@ -22,6 +22,15 @@ describe('the team panel (#219)', () => {
     expect((last?.rect.y ?? 0) + (last?.rect.height ?? 0)).toBeLessThan(at.footLine.y);
   });
 
+  it('keeps each creature in its box, clear of its name (#422)', () => {
+    for (const { rect, icon, name } of [...at.rows.team, ...at.rows.garden]) {
+      expect(icon.x).toBeGreaterThanOrEqual(rect.x);
+      expect(icon.y).toBeGreaterThanOrEqual(rect.y);
+      expect(icon.y + icon.size).toBeLessThanOrEqual(rect.y + rect.height);
+      expect(icon.x + icon.size).toBeLessThanOrEqual(name.x);
+    }
+  });
+
   it('holds its texts, in every language', () => {
     for (const locale of LOCALES) {
       const t = new Translator(TEXTS, locale);
