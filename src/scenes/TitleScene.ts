@@ -37,7 +37,7 @@ import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { autoSaveOf } from '../save/installSave';
 import { reloadIntoGame, takeResume } from '../save/resume';
-import { TITLE_SCENE, WORLD_SCENE } from './keys';
+import { MISSION_HEARD, TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import { titleFiles, TITLE_ART } from '../story/files';
 import { loadFiles } from './loadFiles';
@@ -111,6 +111,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.registry.remove(MISSION_HEARD);
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     wantMusic(this, 'theme');

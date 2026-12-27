@@ -4,3 +4,6 @@
  */
 export const WORLD_SCENE = 'World';
 export const TITLE_SCENE = 'Title';
+
+/** Game registry: the last mission told, so that a new one is heard (#414). None on the title. */
+export const MISSION_HEARD = 'mission-heard';

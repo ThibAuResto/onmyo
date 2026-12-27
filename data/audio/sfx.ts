@@ -63,6 +63,12 @@ const BELL: Struck['modes'] = [
   [5.4, 0.2, 320],
   [8.93, 0.08, 160],
 ];
+/** The same, damped: for the menus, where nothing lasts. */
+const SMALL_BELL: Struck['modes'] = [
+  [1, 1, 300],
+  [2.76, 0.4, 180],
+  [5.4, 0.15, 130],
+];
 /** A temple's great bell: low, its upper partials gone at once, the lowest that stays. */
 const GREAT_BELL: Struck['modes'] = [
   [1, 1, 1700],
@@ -79,7 +85,7 @@ const WOOD: Struck['modes'] = [
 ];
 /** A drum's skin. */
 const SKIN: Struck['modes'] = [
-  [1, 1, 420],
+  [1, 1, 300],
   [1.59, 0.45, 220],
   [2.3, 0.25, 130],
 ];
@@ -140,6 +146,20 @@ export const SFX = {
     room: 0.15,
     loudness: -19,
   }),
+  /** The mission changes (#414): three strings of the koto that rise, a small bell on top. */
+  mission: button(
+    {
+      layers: [
+        { kind: 'plucked', hz: NOTE.D5, ms: 320, bright: 0.5, level: 0.8 },
+        { kind: 'plucked', at: 90, hz: NOTE.G5, ms: 340, bright: 0.5, level: 0.9 },
+        { kind: 'plucked', at: 180, hz: NOTE.A5, ms: 340, bright: 0.5, level: 1 },
+        { kind: 'struck', at: 200, hz: NOTE.D6, modes: SMALL_BELL, level: 0.35 },
+      ],
+      room: 0.15,
+      loudness: -18,
+    },
+    600,
+  ),
   /** Something is left: one low string, damped by the hand. */
   cancel: button({
     layers: [
@@ -298,7 +318,7 @@ export const SFX = {
         at: 14,
         hz: 2093,
         modes: [
-          [1, 1, 420],
+          [1, 1, 300],
           [2.76, 0.4, 220],
         ],
         level: 0.3,
