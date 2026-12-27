@@ -186,33 +186,6 @@ export function fishRack(): Bitmap {
   return f.outline().image;
 }
 
-/** Three logs driven into the sand, cut to a point and roped together. */
-export function palisade(): Bitmap {
-  const f = new Figure(38, 62, INK);
-  for (const [x, top] of [
-    [7, 10],
-    [31, 8],
-    [19, 3],
-  ] as const) {
-    f.part(
-      TIMBER,
-      [poly([x - 6, top + 10], [x, top], [x + 6, top + 10], [x + 6, 61], [x - 6, 61])],
-      {
-        light: 2,
-        shade: 3,
-      },
-    );
-    // The pale cut of the point, then the grain.
-    f.tint(c(P.wood[3]), poly([x - 4, top + 9], [x, top + 2], [x + 3, top + 9]));
-    f.tint(c(P.wood[0]), limb([x - 1, top + 16], 0.5, [x - 1, 58], 0.5));
-  }
-  f.part(ramp(P.lines.wood, P.wood[2], P.wood[3]), [limb([2, 27], 1.8, [36, 27], 1.8)], {
-    light: 1,
-    shade: 1,
-  });
-  return f.outline().image;
-}
-
 /** Where the fire of the coast burns: a drum of sea stones, as high as a man, black at the top; its logs, `lit`, are the fire's own. */
 export function coastHearth(lit: boolean): Bitmap {
   const f = new Figure(112, 84, INK);

@@ -798,15 +798,15 @@ const village: Plan = {
     '..,,......dd:dddddd:ddddd:::::.....#####', // 14
     'dddddddddddddddddddddddddd::ddddd...####', // 15
     'dddddddddddddddddddddddddddddddddd..####', // 16
-    'dddddddddddddddddddddddddddddddddddd####', // 17
-    'dddddddddddddddddddddddddddddddddddd####', // 18
-    'dddddddddddddddddddddddddddddddddddd####', // 19
-    'dddddddddddddddddddddddddddddddddddd####', // 20
-    'ddddddzzzzzzzddddddddddddddddddddddd####', // 21
-    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzzzzzzz', // 22
-    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // 23
-    'ssssssssssssssssssssssssssssssssssssssss', // 24
-    'ssssssssssssssssssssssssssssssssssssssss', // 25
+    'ddddddddddddddddddddddddddddddddddHHzz##', // 17
+    'ddddddddddddddddddddddddddddddddddHHzzzz', // 18
+    'ddddddddddddddddddddddddddddddddddHHssss', // 19
+    'ddddddddddddddddddddddddddddddddddHHssss', // 20
+    'ddddddzzzzzzzdddddddddddddddddddddHHssss', // 21
+    'zzzzzzzzzzzzzzzzzzzzddddddddddzzzzHHssss', // 22
+    'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzHHssss', // 23
+    'ssssssssssssssssssssssssssssssssssHHssss', // 24
+    'ssssssssssssssssssssssssssssssssssHHssss', // 25
     'ssssssssssssssssssssssssssssssssssssssss', // 26
     'ssssssssssssssssssssssssssssssssssssssss', // 27
   ],
@@ -827,7 +827,7 @@ const village: Plan = {
     ['turnedBoat', 9, 19],
     ['turnedBoat', 15, 18],
     ['turnedBoat', 20, 20],
-    ['nets', 31, 19],
+    ['nets', 29, 18],
     ['bentPine', 33, 6],
     ['bentPine', 2, 5],
     ['bentPineSmall', 34, 12],
@@ -839,20 +839,15 @@ const village: Plan = {
     ['jizo', 21, 12],
     ['shells', 7, 20],
     ['shells', 28, 20],
-    ['driftwood', 30, 21],
+    ['driftwood', 26, 21],
     ['shells', 14, 20],
     ['fern', 2, 11],
     ['daisy', 8, 8],
     ['bellflower', 31, 11],
-    // The beach ends there: a palisade, from the trees down into the water.
-    ['palisade', 35, 16],
-    ['palisade', 35, 17],
-    ['palisade', 35, 18],
-    ['palisade', 35, 19],
-    ['palisade', 35, 20],
-    ['palisade', 35, 21],
-    ['palisade', 35, 22],
-    ['palisade', 35, 23],
+    // Where the beach ends: the jetty, and the boat moored to it.
+    ['crates', 32, 17],
+    ['barrel', 35, 18],
+    ['boat', 36, 21],
   ],
 };
 
