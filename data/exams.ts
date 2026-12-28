@@ -5,6 +5,7 @@ import type { DuelId } from './duels';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
 import type { ZoneKey } from './maps/zones';
 import type { BeatId, SKIPS, StepId } from './story';
+import type { BattleSpell, StoryRules } from '../src/core/combat/model';
 import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/exam';
 
 /**
@@ -26,6 +27,8 @@ export interface ExamDef {
   readonly creatures: readonly SpeciesId[];
   /** The examiner fights the player's team instead, and nothing is set loose. */
   readonly duel?: DuelId;
+  /** It is cared for, not captured. */
+  readonly care?: ExamCare;
   /** Not ready yet: what the examiner says before the list of what is missing. */
   readonly notReady: string;
   /** Ready: the warning, then two answers, to start or to put it off. */
@@ -55,6 +58,30 @@ const turnOf = (year: 'year1' | 'year2' | 'year3' | 'year4'): readonly string[] 
     (page) => `exam.interlude.${year}.${page}`,
   );
 
+/**
+ * An exam that is no capture (#423): the creature is afraid, and only care ends it.
+ * Striking it is refused, and costs no turn.
+ */
+export interface ExamCare {
+  /** What may be cast, and nothing else. */
+  readonly spells: readonly BattleSpell[];
+  /** The spell that calms it, and the one it waits for first, if any. */
+  readonly calms: 'heal' | 'tame';
+  readonly first?: 'shield';
+  /** How the calm grows: `bind` holds nothing here. */
+  readonly rules: StoryRules;
+  /** Hurt: the share of its HP it starts with, given back as it calms down. */
+  readonly hurtTo?: number;
+  /** Text keys: what it does as it comes, on a strike, as the calm grows, once it is calm, and if `first` is skipped. */
+  readonly comes: string;
+  readonly struck: string;
+  readonly calmer: string;
+  readonly calm: string;
+  readonly notYet?: string;
+}
+
+const NO_BIND = { maxHpShare: 0, gestureHpShare: 0 };
+
 /** Every exam, by id, a year each. */
 export const EXAMS = {
   year1: {
@@ -78,7 +105,7 @@ export const EXAMS = {
     // The evening of the ceremony, for the new ones.
     arrivalHour: 17,
   },
-  // Kiku has one found first (data/year2.ts); Sensei Hoshi has it captured.
+  // Kiku has one found first (data/year2.ts), hurt; Sensei Hoshi has it healed.
   year2: {
     year: 2,
     zone: 'outdoor',
@@ -87,11 +114,24 @@ export const EXAMS = {
     examiner: 'npc.sensei.name',
     // Tsuzumo: the drum who loves to hide.
     creatures: ['tsuzumo'],
+    // Two casts if the gestures land, three if not.
+    care: {
+      spells: ['heal'],
+      calms: 'heal',
+      rules: {
+        tame: { goal: 100, gain: 40, healthyGain: 40, healthyShare: 0.5, gestureFactor: 1.5 },
+        bind: NO_BIND,
+      },
+      hurtTo: 0.3,
+      comes: 'battle.exam.hurt',
+      struck: 'battle.exam.noStrikeHurt',
+      calmer: 'battle.exam.mends',
+      calm: 'battle.exam.healed',
+    },
     notReady: 'exam.notReady',
     ready: 'y2ExamReady',
     declined: 'y2ExamDeclined',
     failed: 'y2ExamFailed',
-    knockedOut: 'y2ExamKnockedOut',
     passed: 'y2ExamPassed',
     beat: 'y2ExamPassed',
     skip: 'y2Exam',
@@ -121,7 +161,7 @@ export const EXAMS = {
     // A winter afternoon, already low (docs/year-4.md).
     arrivalHour: 15,
   },
-  // Kiku has Mio and two children brought in under Kabai first (data/year4.ts); Sensei Hoshi has one captured.
+  // Kiku has Mio and two children brought in under Kabai first (data/year4.ts); Sensei Hoshi has one calmed down before the little ones.
   year4: {
     year: 4,
     zone: 'outdoor',
@@ -130,12 +170,26 @@ export const EXAMS = {
     examiner: 'npc.sensei.name',
     // For the first time, the player says which.
     creatures: ['taruhi', 'obiko', 'yudaki'],
+    // Kabai, then two casts if the gestures land, three if not.
+    care: {
+      spells: ['tame', 'heal', 'shield'],
+      calms: 'tame',
+      first: 'shield',
+      rules: {
+        tame: { goal: 150, gain: 50, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
+        bind: NO_BIND,
+      },
+      comes: 'battle.exam.panics',
+      struck: 'battle.exam.noStrikeAfraid',
+      calmer: 'capture.calm',
+      calm: 'battle.exam.calmed',
+      notYet: 'battle.exam.childrenFirst',
+    },
     notReady: 'exam.notReady',
     ready: 'y4ExamReady',
     pick: 'y4ExamPick',
     declined: 'y4ExamDeclined',
     failed: 'y4ExamFailed',
-    knockedOut: 'y4ExamKnockedOut',
     passed: 'y4ExamPassed',
     beat: 'y4ExamPassed',
     skip: 'y4Exam',

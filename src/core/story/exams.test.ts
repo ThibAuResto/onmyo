@@ -33,9 +33,10 @@ describe('the exams', () => {
 
   it('set creatures loose or have the examiner fight, never both (#428)', () => {
     for (const id of EXAM_IDS) {
-      const { creatures, duel, knockedOut }: ExamDef = EXAMS[id];
+      const { creatures, duel, care, knockedOut }: ExamDef = EXAMS[id];
       expect(creatures.length > 0, id).toBe(duel === undefined);
-      expect(knockedOut !== undefined, id).toBe(duel === undefined);
+      // Nobody strikes a creature cared for (#423): it cannot be knocked out.
+      expect(knockedOut !== undefined, id).toBe(duel === undefined && care === undefined);
     }
   });
 

@@ -2423,7 +2423,9 @@ export class WorldScene extends Phaser.Scene {
       if (start === null) return;
       const end = await this.battle(start, 'talking');
       if (end === undefined) return;
-      if (end.outcome !== (start.kind === 'duel' ? 'won' : 'captured')) {
+      const passed =
+        start.kind === 'duel' ? 'won' : exam.care === undefined ? 'captured' : 'soothed';
+      if (end.outcome !== passed) {
         const { failed, knockedOut = failed } = exam;
         await this.say({ id: end.outcome === 'lost' ? failed : knockedOut });
         return;

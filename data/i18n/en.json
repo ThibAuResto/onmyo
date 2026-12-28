@@ -1198,10 +1198,10 @@
       "1": "Well found. Over to Sensei Hoshi now. And remember Itawari: one heal at the right time is worth ten blows."
     },
     "y2ExamFound": {
-      "1": "Behind the rock, a round ear. Then a belly, tight as a drum. A Tsuzumo!"
+      "1": "Behind the rock, a round ear. Then a belly, tight as a drum. A Tsuzumo! It has scraped a paw."
     },
     "y2ExamRuns": {
-      "1": "It runs straight to Sensei Hoshi, and doesn't look cross at all."
+      "1": "It limps off towards Sensei Hoshi."
     },
     "y2Hidden": {
       "1": "It pats its belly. Boom. Boom. It's ready."
@@ -1210,8 +1210,8 @@
       "1": "Go and see Professor Kiku first. I always go after her, it's safer."
     },
     "y2ExamReady": {
-      "1": "Kiku had you search. I'll have you capture. It's rank 2, and it had a good lunch.",
-      "2": "Tame it or bind it, that's up to you. Ready?"
+      "1": "Kiku had you search. I'll have you heal: it scraped itself hiding, and it's afraid of hands.",
+      "2": "No blows, no seal. Itawari, until it can stand. Ready?"
     },
     "y2ExamDeclined": {
       "1": "Take your time. It won't hide again, I promise."
@@ -1219,12 +1219,8 @@
     "y2ExamFailed": {
       "1": "Not quite. No harm done: catch your breath, look after your team, and come back."
     },
-    "y2ExamKnockedOut": {
-      "1": "You knocked it out. There's no one left to capture.",
-      "2": "Go easier near the end, or switch creatures. And come back whenever you like."
-    },
     "y2ExamPassed": {
-      "1": "There. Find, then capture: you can do both. I'll take it back, it has a nap to finish.",
+      "1": "There. Find, then heal: you can do both. I'll take it back, it has a nap to finish.",
       "2": "You passed, {{player}}. All that's left is to wait for the snow."
     },
     "y2KikuCalls": {
@@ -2571,16 +2567,13 @@
       "3": "Go and see Hoshi. He has three jars, and he looks pleased with himself."
     },
     "y4ExamReady": {
-      "1": "Three jars, three rank 4 creatures. Tame it or bind it, as you like. Shall we?"
+      "1": "Three jars, three rank 4 creatures. The tremors have frightened them, and the little ones want to watch. Kabai for them, then Nagomi, without a blow. Shall we?"
     },
     "y4ExamDeclined": {
       "1": "There's no hurry. They're asleep in there. It's warmer than outside."
     },
     "y4ExamFailed": {
       "1": "It went back into its jar by itself. Catch your breath. We'll start again whenever you like."
-    },
-    "y4ExamKnockedOut": {
-      "1": "A little hard. It's sulking at the bottom of the jar. Give it time, and we'll start again."
     },
     "y4ExamPassed": {
       "1": "Four years, and your hand no longer shakes. I wish everyone learned the way you do.",
@@ -2894,7 +2887,15 @@
     },
     "exam": {
       "sends": "{{examiner}} sets a {{name}} loose. Tame it or bind it!",
-      "passed": "Passed! {{examiner}} takes {{name}} back."
+      "passed": "Passed! {{examiner}} takes {{name}} back.",
+      "hurt": "{{name}} limps and keeps its distance. Cast Heal, Itawari, to win its trust!",
+      "noStrikeHurt": "Strike a wounded creature? Cast Heal instead.",
+      "mends": "{{name}} feels a little better.",
+      "healed": "{{name}} stands on its own paws, and sniffs your hand.",
+      "panics": "{{name}} panics! Shield first, for the children. Then Tame, without a blow.",
+      "noStrikeAfraid": "A blow would only frighten it more. Shield, then soothe.",
+      "childrenFirst": "The children first: cast Shield.",
+      "calmed": "{{name}} curls up at the bottom of its jar. The children clap."
     },
     "climax": {
       "appears": "{{name}} looms under the full moon!",

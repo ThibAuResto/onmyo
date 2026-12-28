@@ -40,6 +40,8 @@ type Opponent =
       readonly id: string;
       /** Its own tuning of both spells, harder than a capture's. */
       readonly rules: StoryRules;
+      /** Hurt (#423): the share of its HP it starts with, and gets the rest back as it calms down. */
+      readonly hurtTo?: number;
     };
 
 /** Everything a fight needs. `random` returns [0, 1), injected so tests are exact. */
@@ -152,7 +154,13 @@ export class Battle {
     const { opponent } = setup;
     const [first, ...rest] = opponent.kind === 'duel' ? opponent.team : [opponent.species];
     if (first === undefined) throw new Error('A duel needs a team');
-    this.fighting = fighter(first, opponent.kind === 'wild' ? opponent.hp : undefined);
+    const hp =
+      opponent.kind === 'wild'
+        ? opponent.hp
+        : opponent.kind === 'story' && opponent.hurtTo !== undefined
+          ? Math.ceil(first.hp * opponent.hurtTo)
+          : undefined;
+    this.fighting = fighter(first, hp);
     this.waiting = rest;
   }
 
@@ -362,6 +370,11 @@ export class Battle {
     if (method === 'tame') {
       held = true;
       this.trusted = Math.min(this.trustGoal, this.trusted + tameGain(hp, maxHp, rules, gesture));
+      // A hurt one mends as it calms down (#423): whole once it trusts.
+      if (opponent.kind === 'story' && opponent.hurtTo !== undefined) {
+        const share = this.trusted / this.trustGoal;
+        this.fighting.hp = Math.round(maxHp * (opponent.hurtTo + (1 - opponent.hurtTo) * share));
+      }
     } else {
       held = bindHolds(hp, maxHp, rules, gesture);
     }

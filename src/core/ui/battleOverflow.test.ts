@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPELLS } from '../../../data/combat/capture';
 import { ATTACKS, SPECIES } from '../../../data/combat/creatures';
 import { TYPES, type TypeId } from '../../../data/combat/types';
+import { EXAMS, type ExamDef } from '../../../data/exams';
 import { DUELS } from '../../../data/duels';
 import { TEXTS } from '../../../data/i18n/texts';
 import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
@@ -164,6 +165,27 @@ const holds = (ui: Size): void => {
 
     it(`${locale}: each message fits in ${B.messageLines} lines`, () => {
       allFit(castMessages());
+      // The exams of care (#423): all they say, of every creature they may set loose.
+      for (const exam of Object.values<ExamDef>(EXAMS)) {
+        const { care } = exam;
+        if (care === undefined) continue;
+        for (const { name } of exam.creatures.map((id) => SPECIES[id])) {
+          const alone = [
+            care.comes,
+            care.struck,
+            ...(care.notYet === undefined ? [] : [care.notYet]),
+          ];
+          for (const key of alone) {
+            expect(t.t(key, { name }), key).not.toBe(key);
+            fits(t.t(key, { name }), short.message);
+          }
+          const { incantation, name: spell } = SPELLS[care.calms];
+          for (const key of [care.calm, care.calmer]) {
+            const casts = t.t('capture.casts', { spell: t.t(spell), incantation });
+            fits(`${casts} ${t.t(key, { name })}`, short.message);
+          }
+        }
+      }
       // The climax (#421): what it asks, and each step of the calm.
       for (const id of CLIMAX_IDS) {
         const { name } = SPECIES[CLIMAXES[id].species];
