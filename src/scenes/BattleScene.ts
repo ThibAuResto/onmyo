@@ -3,7 +3,7 @@ import { fighterArt } from '../../data/characters';
 import { CAPTURE_RULES, MET_BEFORE, SPELLS } from '../../data/combat/capture';
 import { allyOf, climaxesOf, climaxFoe, CLIMAXES, type ClimaxId } from '../../data/climax';
 import { DUELS, duelists, fieldOf, type DuelId } from '../../data/duels';
-import { EXAMS, type ExamId } from '../../data/exams';
+import { EXAMS, type ExamCare, type ExamDef, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import {
   type AttackId,
@@ -347,7 +347,10 @@ export class BattleScene extends Phaser.Scene {
             : fieldOf(data.duel, house);
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
-      (m) => progress.knows(m) && (data.kind !== 'duel' || CARES.includes(m)),
+      (m) =>
+        progress.knows(m) &&
+        (data.kind !== 'duel' || CARES.includes(m)) &&
+        (this.care === null || this.care.spells.includes(m)),
     );
     this.side = [
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
@@ -402,6 +405,8 @@ export class BattleScene extends Phaser.Scene {
         : start.kind === 'exam'
           ? { species: start.species, hp: SPECIES[start.species].hp }
           : null;
+    // Unless it is to be cared for (#423): no capture then.
+    const care = this.care;
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
     const climax = start.kind === 'climax' ? { id: start.climax, ...CLIMAXES[start.climax] } : null;
     this.battle = new Battle({
@@ -419,27 +424,35 @@ export class BattleScene extends Phaser.Scene {
         ...(ally === null ? [] : [1]),
       ],
       opponent:
-        wild !== null
+        start.kind === 'exam' && care !== null
           ? {
-              kind: 'wild',
-              species: SPECIES[wild.species],
-              id: wild.species,
-              rank: rankOf(wild.species),
-              // A creature heals with fractions: the fight counts whole HP.
-              hp: Math.max(1, Math.floor(wild.hp)),
-              ...metBefore(wild.species, progressOf(this.game)),
+              kind: 'story',
+              species: SPECIES[start.species],
+              id: start.species,
+              rules: care.rules,
+              ...(care.hurtTo === undefined ? {} : { hurtTo: care.hurtTo }),
             }
-          : climax !== null
+          : wild !== null
             ? {
-                kind: 'story',
-                species: climaxFoe(climax.id),
-                id: climax.species,
-                rules: climax.rules,
+                kind: 'wild',
+                species: SPECIES[wild.species],
+                id: wild.species,
+                rank: rankOf(wild.species),
+                // A creature heals with fractions: the fight counts whole HP.
+                hp: Math.max(1, Math.floor(wild.hp)),
+                ...metBefore(wild.species, progressOf(this.game)),
               }
-            : {
-                kind: 'duel',
-                team: start.kind === 'duel' ? duelists(DUELS[start.duel], this.foes) : [],
-              },
+            : climax !== null
+              ? {
+                  kind: 'story',
+                  species: climaxFoe(climax.id),
+                  id: climax.species,
+                  rules: climax.rules,
+                }
+              : {
+                  kind: 'duel',
+                  team: start.kind === 'duel' ? duelists(DUELS[start.duel], this.foes) : [],
+                },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -511,7 +524,7 @@ export class BattleScene extends Phaser.Scene {
           ? (t) => t.t('battle.appears', { name: foeName })
           : start.kind === 'exam'
             ? (t) =>
-                t.t('battle.exam.sends', {
+                t.t(care?.comes ?? 'battle.exam.sends', {
                   examiner: t.t(EXAMS[start.exam].examiner),
                   name: foeName,
                 })
@@ -690,10 +703,17 @@ export class BattleScene extends Phaser.Scene {
           return;
         }
         if (entry.kind === 'spell') {
-          if (entry.method === 'heal') this.stage = this.healStage();
+          const { care } = this;
+          if (care !== null && this.waitsFirst(care, entry.method)) this.refuse(care.notYet);
+          else if (care?.calms === entry.method) this.stage = this.castStage(entry.method);
+          else if (entry.method === 'heal') this.stage = this.healStage();
           else if (entry.method === 'shield') this.stage = this.shieldStage();
           else if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
+          return;
+        }
+        if (this.care !== null) {
+          this.refuse(this.care.struck);
           return;
         }
         if (this.battle.disobeys()) {
@@ -740,6 +760,10 @@ export class BattleScene extends Phaser.Scene {
         if (stage.kind === 'attack') this.afterHit(this.battle.resolveAttack(result));
         else if (stage.kind === 'cast') {
           const { method } = stage;
+          if (this.care?.calms === method) {
+            this.afterCare(this.care, method, result);
+            return;
+          }
           if (method === 'heal') {
             this.afterHeal(result);
             return;
@@ -935,6 +959,54 @@ export class BattleScene extends Phaser.Scene {
         heldAtStart: this.actions.isDown('confirm'),
       }),
       lingerMs: 0,
+    };
+  }
+
+  /** An exam where the creature is cared for (#423), or null. */
+  private get care(): ExamCare | null {
+    const { start } = this;
+    const def: ExamDef | null = start.kind === 'exam' ? EXAMS[start.exam] : null;
+    return def?.care ?? null;
+  }
+
+  /** The guard comes first, and the spell is another one. */
+  private waitsFirst({ first, calms }: ExamCare, method: BattleSpell): boolean {
+    return first !== undefined && method === calms && this.battle.mayShield;
+  }
+
+  /** What the exam does not allow, or not yet: the turn is not lost. */
+  private refuse(key = 'battle.shield.spent'): void {
+    const { name } = this.battle.foe.species;
+    playSfx(this, 'cancel');
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t(key, { name })],
+      next: () => this.toMenu(),
+    };
+  }
+
+  /** The spell that calms the creature across: whole again and at ease, the exam is passed. */
+  private afterCare(care: ExamCare, method: 'heal' | 'tame', result: GestureResult): void {
+    const { name } = this.battle.foe.species;
+    const spell = SPELLS[method];
+    const cast = this.battle.cast('tame', result);
+    const landed = result === 'success';
+    if (method === 'heal') playSfx(this, 'heal', landed ? 1 : SFX_RULES.missedVolume);
+    else this.soundCast(cast, landed);
+    // Itawari falls on whoever is cared for: across, here.
+    this.casting = { look: { method: 'tame', landed, held: true }, ms: 0 };
+    const over = this.battle.phase === 'soothed';
+    this.place();
+    this.stage = {
+      kind: 'message',
+      lines: [
+        (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+        (t) => t.t(over ? care.calm : care.calmer, { name }),
+      ],
+      next: () => {
+        if (over) this.finish('soothed');
+        else this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      },
     };
   }
 

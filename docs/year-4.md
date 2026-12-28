@@ -130,7 +130,7 @@ Yuki n'a pas rêvé, il lui faut une preuve. Sur le paravent du Fondateur, le jo
 ### 11. L'examen
 Mêmes conditions que les autres années, avec une autre épreuve :
 1. **Kiku** : la cour, la neige qui tombe des toits. Garder Mio et deux enfants sous *Kabai* jusqu'à la porte.
-2. **Sensei Hoshi** : une créature de rang 4 à capturer, au choix.
+2. **Sensei Hoshi** : une créature de rang 4, au choix, affolée par les secousses. *Kabai* d'abord, pour les enfants, puis *Nagomi*, sans un coup (#423).
 
 Échec sans conséquence, on retente.
 

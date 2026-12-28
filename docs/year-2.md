@@ -134,7 +134,7 @@ On parle du retour des créatures. Le conseil déclare l'affaire close : « une 
 Même principe que l'année 1 (les cours, toutes les espèces de l'année, le climax terminé), mais une autre épreuve, avec **deux examinateurs** :
 
 1. **Kiku** : une créature s'est cachée dans la cour. La trouver avec Révéler.
-2. **Sensei Hoshi** : elle est de rang 2, et elle frappe fort. La capturer, au choix. Soin aide à tenir.
+2. **Sensei Hoshi** : la créature retrouvée s'est écorché une patte. La soigner avec *Itawari*, sans la frapper (#423).
 
 Échec sans conséquence, on retente. Comme l'an passé, elle n'entre pas dans l'équipe et ne compte pas pour la morale.
 

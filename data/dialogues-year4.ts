@@ -176,7 +176,6 @@ export const YEAR_4_DIALOGUES = {
   y4KikuGuarded: { speaker: 'npc.kiku.name', lines: lines('y4KikuGuarded', 3) },
   y4ExamDeclined: { speaker: 'npc.sensei.name', lines: lines('y4ExamDeclined', 1) },
   y4ExamFailed: { speaker: 'npc.sensei.name', lines: lines('y4ExamFailed', 1) },
-  y4ExamKnockedOut: { speaker: 'npc.sensei.name', lines: lines('y4ExamKnockedOut', 1) },
   y4ExamPassed: { speaker: 'npc.sensei.name', lines: lines('y4ExamPassed', 2) },
   y4BellsIn: { speaker: 'story.place.school', lines: lines('y4BellsIn', 2) },
   y4MioBell: { speaker: 'npc.mio.name', lines: lines('y4MioBell', 1) },

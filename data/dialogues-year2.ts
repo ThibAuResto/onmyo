@@ -266,7 +266,6 @@ export const YEAR_2_DIALOGUES = {
   },
   y2ExamDeclined: { speaker: 'npc.sensei.name', lines: lines('y2ExamDeclined', 1) },
   y2ExamFailed: { speaker: 'npc.sensei.name', lines: lines('y2ExamFailed', 1) },
-  y2ExamKnockedOut: { speaker: 'npc.sensei.name', lines: lines('y2ExamKnockedOut', 2) },
   y2ExamPassed: { speaker: 'npc.sensei.name', lines: lines('y2ExamPassed', 2) },
   y2FirstSnow: { speaker: 'story.place.school', lines: lines('y2FirstSnow', 2) },
   y2RenInvites: {

@@ -1198,10 +1198,10 @@
       "1": "Bien trouvée. À Sensei Hoshi, maintenant. Et pense à Itawari : un soin au bon moment vaut dix coups."
     },
     "y2ExamFound": {
-      "1": "Derrière le rocher, une oreille ronde. Puis un ventre, tendu comme un tambour. Un Tsuzumo !"
+      "1": "Derrière le rocher, une oreille ronde. Puis un ventre, tendu comme un tambour. Un Tsuzumo ! Il s'est écorché une patte."
     },
     "y2ExamRuns": {
-      "1": "Il file tout droit vers Sensei Hoshi, sans avoir l'air vexé."
+      "1": "Il file en boitant vers Sensei Hoshi."
     },
     "y2Hidden": {
       "1": "Il tapote son ventre. Poum. Poum. Il est prêt, lui."
@@ -1210,8 +1210,8 @@
       "1": "Va d'abord voir Professeure Kiku. Je passe toujours après elle, c'est plus prudent."
     },
     "y2ExamReady": {
-      "1": "Kiku t'a fait chercher. À moi de te faire capturer. Il est de rang 2, et il a bien déjeuné.",
-      "2": "Apprivoise-le ou lie-le, à toi de voir. On y va ?"
+      "1": "Kiku t'a fait chercher. À moi de te faire soigner : il s'est écorché en se cachant, et il a peur des mains.",
+      "2": "Pas de coups, pas de sceau. Itawari, jusqu'à ce qu'il tienne debout. On y va ?"
     },
     "y2ExamDeclined": {
       "1": "Prends ton temps. Il ne se cachera plus, promis."
@@ -1219,12 +1219,8 @@
     "y2ExamFailed": {
       "1": "Ce n'est pas encore ça. Rien de grave : souffle, soigne ton équipe, et reviens."
     },
-    "y2ExamKnockedOut": {
-      "1": "Tu l'as mis à terre. Il n'y a plus personne à capturer.",
-      "2": "Frappe moins fort sur la fin, ou change de créature. Et reviens quand tu veux."
-    },
     "y2ExamPassed": {
-      "1": "Voilà. Trouver, puis capturer : tu sais faire les deux. Je le reprends, il a une sieste à finir.",
+      "1": "Voilà. Trouver, puis soigner : tu sais faire les deux. Je le reprends, il a une sieste à finir.",
       "2": "Examen réussi, {{player}}. Il ne reste plus qu'à attendre la neige."
     },
     "y2KikuCalls": {
@@ -2571,16 +2567,13 @@
       "3": "Va voir Hoshi. Il a trois pots, et l'air content de lui."
     },
     "y4ExamReady": {
-      "1": "Trois pots, trois créatures de rang 4. Apprivoise-la ou lie-la, comme tu voudras. On y va ?"
+      "1": "Trois pots, trois créatures de rang 4. Les secousses les ont affolées, et les petits veulent regarder. Kabai pour eux, puis Nagomi, sans un coup. On y va ?"
     },
     "y4ExamDeclined": {
       "1": "Rien ne presse. Elles dorment, là-dedans. Il fait plus chaud que dehors."
     },
     "y4ExamFailed": {
       "1": "Elle est rentrée dans son pot toute seule. Souffle un peu. On recommence quand tu veux."
-    },
-    "y4ExamKnockedOut": {
-      "1": "Un peu fort. Elle boude, au fond du pot. Laisse-lui le temps, et on recommence."
     },
     "y4ExamPassed": {
       "1": "Quatre ans, et ta main ne tremble plus. J'aimerais que tout le monde apprenne comme toi.",
@@ -2894,7 +2887,15 @@
     },
     "exam": {
       "sends": "{{examiner}} lâche un {{name}}. Apprivoise-le ou lie-le !",
-      "passed": "Réussi ! {{examiner}} reprend {{name}}."
+      "passed": "Réussi ! {{examiner}} reprend {{name}}.",
+      "hurt": "{{name}} boite et se méfie. Soin, avec Itawari, pour gagner sa confiance !",
+      "noStrikeHurt": "Frapper une créature blessée ? Lance plutôt Soin.",
+      "mends": "{{name}} va un peu mieux.",
+      "healed": "{{name}} tient sur ses pattes, et te renifle la main.",
+      "panics": "{{name}} s'affole ! Protection d'abord, pour les enfants. Puis Apprivoiser, sans un coup.",
+      "noStrikeAfraid": "Un coup ne ferait que l'affoler. Protège, puis apaise.",
+      "childrenFirst": "Les enfants d'abord : lance Protection.",
+      "calmed": "{{name}} se blottit au fond de son pot. Les enfants applaudissent."
     },
     "climax": {
       "appears": "{{name}} surgit sous la pleine lune !",
