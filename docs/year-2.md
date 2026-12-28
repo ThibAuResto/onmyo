@@ -103,11 +103,11 @@ Pleine lune suivante. Malgré les gardes, le portail s'ouvre de nouveau. Le joue
 
 Le loup, **Okuro**, se place entre elles et les élèves. Son rang est trop haut : on ne peut pas le capturer. Mais l'école les cherche avec des sceaux, et l'aube vient.
 
-**Le combat** suit la règle du climax de l'année 1 : il ne tombe jamais sous 1 PV, seul un sort conclut, et on retente sans limite. La différence : **le shiki de Ren combat dans l'équipe du joueur**, cette nuit-là seulement.
+**Le combat** suit la règle du climax de l'année 1 : il cède à 25 % de ses PV, le joueur choisit ensuite, et on retente sans limite. La différence : **le shiki de Ren combat dans l'équipe du joueur**, cette nuit-là seulement.
 
 **Le choix** :
 
-| | **Nagomi : lui faire confiance** (lumière) | **Fuin : le renvoyer** (ténèbres) |
+| | **Lui faire confiance** (lumière) | **Le renvoyer** (ténèbres) |
 |---|---|---|
 | Tout de suite | Le loup se couche. On veille avec lui jusqu'à l'aube, et la file redescend d'elle-même | Le loup est refoulé dans la montagne. Les ofuda barrent le chemin, et les créatures redescendent dans la nuit |
 | Ce qu'on y gagne | Elles ont dormi. Elles reviennent parce qu'elles le veulent | Toutes sont rentrées, vite, sans une blessure |

@@ -3,13 +3,13 @@ import type { DialogueId } from './dialogues';
 import type { DuelId } from './duels';
 import type { ZoneKey } from './maps/zones';
 import type { StepId } from './story';
-import type { SpeciesDef, StoryEnding, StoryRules } from '../src/core/combat/model';
+import type { SpeciesDef, StoryEnding } from '../src/core/combat/model';
 
 /**
  * A year's climax (docs/story.md, #176): a story encounter with a creature
- * far above the year's rank. Never captured: taming soothes it, binding
- * repels it, and only the spell that ends the fight counts. Once a year:
- * the save keeps the ending. Texts and tuning are provisional.
+ * far above the year's rank. Never captured, and no spell takes it: it is
+ * fought until it gives in, then the player lets it go (soothed) or sends it
+ * back under the seal (repelled). Once a year: the save keeps the ending. Texts and tuning are provisional.
  */
 export interface ClimaxDef {
   /** The year it belongs to: its exam waits for it. */
@@ -23,13 +23,13 @@ export interface ClimaxDef {
   readonly species: SpeciesId;
   /** Its strength that night, if not what it has when wild. */
   readonly strength?: Pick<SpeciesDef, 'hp' | 'attack' | 'defense'>;
-  /** Both spells, harder than at rank 1 (the tests check it). */
-  readonly rules: StoryRules;
   /** Added to the hidden morale gauge, by ending: more than a capture moves it. */
   readonly morale: Readonly<Record<StoryEnding, number>>;
   /** The meeting: it ends on the answers, `accept` among them starts the fight. */
   readonly meet: DialogueId;
   readonly accept: number;
+  /** Once it gives in: the player's answer, to let it go or to seal it, is the ending. */
+  readonly choose: DialogueId;
   /** What is said: on « not now », after a loss, by ending. */
   readonly declined: DialogueId;
   readonly lost: DialogueId;
@@ -40,6 +40,12 @@ export interface ClimaxDef {
   readonly after?: string;
 }
 
+/** The share of its HP at which a climax's creature gives in. */
+export const YIELDS_AT = 0.25;
+
+/** What the answers of `choose` lead to, in their order. */
+export const CHOSEN: readonly StoryEnding[] = ['soothed', 'repelled'];
+
 /** Every climax, by id, one a year. */
 export const CLIMAXES = {
   year1: {
@@ -49,16 +55,10 @@ export const CLIMAXES = {
     zone: 'shrine',
     npc: 'kuromoya',
     species: 'kuromoya',
-    // Rank 1 asks 130 trust and binds at 40 % of the HP, half with a landed gesture
-    // (data/combat/capture.ts). Here: 3 healthy casts to soothe it, 2 with landed gestures,
-    // and it must be weakened further to repel it (data/combat/creatures.ts sets its strength).
-    rules: {
-      tame: { goal: 150, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
-      bind: { maxHpShare: 0.3, gestureHpShare: 0.35 },
-    },
     // A capture moves it by 10: the climax is a key decision.
     morale: { soothed: 25, repelled: -25 },
     meet: 'climaxMeet',
+    choose: 'climaxChoose',
     accept: 0,
     declined: 'climaxDeclined',
     lost: 'climaxLost',
@@ -73,13 +73,9 @@ export const CLIMAXES = {
     species: 'okuro',
     // He stands between them and the sleepers: far stronger than alone (data/combat/creatures.ts).
     strength: { hp: 95, attack: 17, defense: 11 },
-    // A step above year 1, for a team of four: five healthy casts, three if every gesture lands.
-    rules: {
-      tame: { goal: 220, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
-      bind: { maxHpShare: 0.25, gestureHpShare: 0.32 },
-    },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y2OkuroMeet',
+    choose: 'y2OkuroChoose',
     accept: 0,
     declined: 'y2OkuroDeclined',
     lost: 'y2OkuroLost',
@@ -94,13 +90,9 @@ export const CLIMAXES = {
     zone: 'strand',
     npc: 'shinro',
     species: 'shinro',
-    // Six healthy casts to put her back to sleep, four or five as gestures land.
-    rules: {
-      tame: { goal: 320, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
-      bind: { maxHpShare: 0.25, gestureHpShare: 0.32 },
-    },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y3ShinroMeet',
+    choose: 'y3ShinroChoose',
     accept: 0,
     declined: 'y3ShinroDeclined',
     lost: 'y3ShinroLost',
@@ -114,13 +106,9 @@ export const CLIMAXES = {
     zone: 'pass',
     npc: 'yurazu',
     species: 'yurazu',
-    // Seven healthy casts to calm him, five or so as gestures land.
-    rules: {
-      tame: { goal: 340, gain: 30, healthyGain: 50, healthyShare: 0.5, gestureFactor: 1.5 },
-      bind: { maxHpShare: 0.25, gestureHpShare: 0.32 },
-    },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y4YurazuMeet',
+    choose: 'y4YurazuChoose',
     accept: 0,
     declined: 'y4YurazuDeclined',
     lost: 'y4YurazuLost',

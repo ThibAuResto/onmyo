@@ -35,6 +35,14 @@ type Opponent =
     }
   | { readonly kind: 'duel'; readonly team: readonly SpeciesDef[] }
   | {
+      /** A year's climax: fought, no spell takes it, and it gives in before it falls. */
+      readonly kind: 'boss';
+      readonly species: SpeciesDef;
+      readonly id: string;
+      /** The share of its HP at which it gives in. */
+      readonly yieldsAt: number;
+    }
+  | {
       readonly kind: 'story';
       readonly species: SpeciesDef;
       readonly id: string;
@@ -95,6 +103,7 @@ export type Side = 'player' | 'foe';
  * straight to `defend`; a creature down with others standing leads to `down`,
  * and `sendIn` brings the chosen one out, back to `choose`. `lost` is the whole team down.
  * A story encounter ends only on a spell: `soothed` or `repelled`, or `lost`.
+ * A boss gives in once weak enough: `yielded`, or `lost`.
  */
 export type Phase =
   | 'choose'
@@ -107,7 +116,8 @@ export type Phase =
   | 'fled'
   | 'captured'
   | 'soothed'
-  | 'repelled';
+  | 'repelled'
+  | 'yielded';
 
 /** What one attack did. */
 export interface Hit {
@@ -225,6 +235,17 @@ export class Battle {
     return this.setup.opponent.kind === 'story';
   }
 
+  /** The share of its HP at which a boss gives in; null against anyone else. */
+  get yieldsAt(): number | null {
+    const { opponent } = this.setup;
+    return opponent.kind === 'boss' ? opponent.yieldsAt : null;
+  }
+
+  private get gaveIn(): boolean {
+    const share = this.yieldsAt;
+    return share !== null && this.fighting.hp <= this.fighting.maxHp * share;
+  }
+
   /** How many of the team are still to come, after the foe now fighting. */
   get foesLeft(): number {
     return this.waiting.length;
@@ -290,7 +311,8 @@ export class Battle {
     this.expect('attack');
     const hit = this.strike('player', this.playerAttack, gesture === 'success', false);
     this.chosen = null;
-    if (this.fighting.hp > 0) this.strikeBack();
+    if (this.gaveIn) this.current = 'yielded';
+    else if (this.fighting.hp > 0) this.strikeBack();
     else if (this.waiting.length > 0) this.current = 'next';
     else this.current = this.isDuel ? 'won' : 'fled';
     return hit;
@@ -312,7 +334,9 @@ export class Battle {
   /** The spells' tuning: the opponent's own, or the capture's. */
   private get spellRules(): StoryRules {
     const { opponent, capture } = this.setup;
-    return opponent.kind === 'duel' ? capture : (opponent.rules ?? capture);
+    return opponent.kind === 'duel' || opponent.kind === 'boss'
+      ? capture
+      : (opponent.rules ?? capture);
   }
 
   /** The captured creature, once `captured`. */
@@ -360,7 +384,9 @@ export class Battle {
   cast(method: CaptureMethod, gesture: GestureResult): Cast {
     this.expect('choose');
     const { capture, opponent, year } = this.setup;
-    if (opponent.kind === 'duel') throw new Error('No capture in a duel');
+    if (opponent.kind === 'duel' || opponent.kind === 'boss') {
+      throw new Error(`No capture in a ${opponent.kind} fight`);
+    }
     if (opponent.kind === 'wild' && !this.mayCapture) {
       throw new Error(`No capture of rank ${opponent.rank} in year ${year}`);
     }
@@ -486,8 +512,8 @@ export class Battle {
       },
       rules,
     );
-    // A story creature is weakened, never driven off: only a spell ends the fight.
-    const floor = to === this.fighting && this.isStory ? 1 : 0;
+    // A story creature or a boss is weakened, never beaten down.
+    const floor = to === this.fighting && (this.isStory || this.yieldsAt !== null) ? 1 : 0;
     to.hp = Math.max(floor, to.hp - dealt);
     return {
       attacker,

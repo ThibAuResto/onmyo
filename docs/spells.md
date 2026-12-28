@@ -39,7 +39,7 @@ Deux sorts, et rien d'autre. Ils sont enseignés ensemble au premier cours.
 
 - **Le soin** passe par l'infirmerie ou le repos, pas par un sort.
 - **Pas de sort d'exploration** : l'enquête de nuit se fait à la lanterne (story.md, étape 5).
-- **Le yōkai égaré** (climax) : on l'**apaise** avec Apprivoiser, on le **refoule** avec Lier. Il n'est pas capturé, il repart ou il est renvoyé sous le sceau. Aucun sort neuf.
+- **Le yōkai égaré** et les autres climax : ni Apprivoiser ni Lier. On les affaiblit, puis on choisit de les laisser libres ou de les renvoyer sous le sceau ([`story.md`](story.md)).
 
 ## Année 2 (validée, #289)
 

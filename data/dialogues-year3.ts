@@ -144,6 +144,11 @@ export const YEAR_3_DIALOGUES = {
     lines: lines('y3ShinroMeet', 3),
     choices: answers('y3ShinroMeet', 2),
   },
+  y3ShinroChoose: {
+    speaker: 'story.place.strand',
+    lines: lines('y3ShinroChoose', 2),
+    choices: ['climax.release', 'climax.seal'],
+  },
   y3ShinroDeclined: { speaker: 'story.place.strand', lines: lines('y3ShinroDeclined', 1) },
   y3ShinroLost: { speaker: 'story.place.strand', lines: lines('y3ShinroLost', 2) },
   y3ShinroSoothed: { speaker: 'story.place.strand', lines: lines('y3ShinroSoothed', 1) },

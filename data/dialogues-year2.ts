@@ -200,6 +200,11 @@ export const YEAR_2_DIALOGUES = {
     lines: lines('y2OkuroMeet', 3),
     choices: ['climax.accept', 'climax.decline'],
   },
+  y2OkuroChoose: {
+    speaker: 'story.place.hearth',
+    lines: lines('y2OkuroChoose', 2),
+    choices: ['climax.release', 'climax.seal'],
+  },
   y2OkuroDeclined: { speaker: 'story.place.hearth', lines: lines('y2OkuroDeclined', 1) },
   y2OkuroLost: { speaker: 'story.place.hearth', lines: lines('y2OkuroLost', 2) },
   y2OkuroSoothed: { speaker: 'story.place.hearth', lines: lines('y2OkuroSoothed', 2) },

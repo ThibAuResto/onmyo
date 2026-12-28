@@ -206,7 +206,11 @@
     "climaxMeet": {
       "1": "The full moon lights the shrine. Between the lanterns, a huge shadow waits.",
       "2": "Kuromoya, a lost yokai. Its rank is far above yours: nobody could capture it.",
-      "3": "Your shiki growls. It must be soothed, or sent back under the seal. Will you face it?"
+      "3": "Your shiki growls. It must be stopped before it reaches the school. Will you face it?"
+    },
+    "climaxChoose": {
+      "1": "Kuromoya's legs give way. It no longer attacks. It is afraid, and very far from home.",
+      "2": "Let it go back into the night, or send it back under the seal?"
     },
     "climaxDeclined": {
       "1": "The shadow does not move. It will wait under the moon."
@@ -1026,7 +1030,11 @@
     "y2OkuroMeet": {
       "1": "Okuro, the wolf who sees travellers home. His rank is above yours: no one here could capture him.",
       "2": "Down below, lanterns. The school is looking for them, with seals, and dawn is coming.",
-      "3": "Trust him, or send him back into the mountain. Do you step forward?"
+      "3": "He won't let you pass without a fight. Do you step forward?"
+    },
+    "y2OkuroChoose": {
+      "1": "Okuro steps back, out of breath, but stays before the sleeping creatures. He was not holding them. He was guarding them.",
+      "2": "Trust him, or send him back into the mountain?"
     },
     "y2OkuroDeclined": {
       "1": "The wolf doesn't move. Behind him, someone sighs in their sleep."
@@ -1742,7 +1750,11 @@
     "y3ShinroMeet": {
       "1": "Shinro, the great clam. Her rank is far above yours: no one here could capture her.",
       "2": "She is the one who remembers. And with every knock, she wakes a little more.",
-      "3": "Put her back to sleep, or shut her. Do you step forward?"
+      "3": "Her breath must be broken for the mist to fall. Do you step forward?"
+    },
+    "y3ShinroChoose": {
+      "1": "The shell opens a little, its strength gone. All she wanted was to sleep.",
+      "2": "Let her go back to sleep, or close her under the seal?"
     },
     "y3ShinroDeclined": {
       "1": "She breathes. Behind you, very far off, the fire holds."
@@ -2414,7 +2426,11 @@
     "y4YurazuMeet": {
       "1": "Yurazu, the catfish of the lake. You only see his head: the rest is still below.",
       "2": "A shard of the stone is stuck in his back. Each time he turns over to be rid of it, the island shakes.",
-      "3": "Calm him, or nail him down. You've just seen what being nailed down is. Do you step forward?"
+      "3": "He thrashes too much to come near. He must be worn out first. Do you step forward?"
+    },
+    "y4YurazuChoose": {
+      "1": "Yurazu no longer thrashes. The splinter is there, within reach.",
+      "2": "Free him from the splinter, or nail him to the bottom? You have just seen what it is to be nailed down."
     },
     "y4YurazuDeclined": {
       "1": "He waits, his mouth open on the black water. Behind you, Ren's circle still holds."
@@ -2824,13 +2840,7 @@
     "forbidden": "School rules forbid it: {{name}} is rank {{rank}}, and you are only in year {{year}}.",
     "trustLabel": "Trust",
     "calm": "{{name}} calms down a little.",
-    "soothed": "{{name}} is soothed. It leaves of its own accord.",
-    "repelled": "{{name}} is sent back under the seal.",
-    "calmLabel": "Calm",
-    "calmHalf": "{{name}} is calming down. Its breath slows.",
-    "calmNear": "{{name}} is almost at peace. One more push.",
-    "calmHurt": "Too many wounds: {{name}} listens less.",
-    "climaxResists": "The seal gives way: attack more, then cast Fuin again."
+    "calmLabel": "Calm"
   },
   "battle": {
     "appears": "A wild {{name}} appears!",
@@ -2899,10 +2909,9 @@
     },
     "climax": {
       "appears": "{{name}} looms under the full moon!",
-      "holds": "{{name}} staggers, but holds on. Only a spell will end this.",
       "ally": "{{name}} is awake. {{friend}}'s shiki fights by your side!",
-      "never": "{{name}} is too powerful to join your team. There are only two ways this can end.",
-      "ways": "Nagomi to soothe it, without too many blows. Or attacks, then Fuin to send it away."
+      "goal": "Attack {{name}} down to the mark on its HP bar: the fight will stop there.",
+      "yields": "{{name}} can take no more. The fight is over."
     },
     "joinsTeam": "{{name}} joins your team.",
     "goesToGarden": "Your team is full. {{name}} waits for you in the walled garden.",
@@ -3077,7 +3086,9 @@
   "climax": {
     "place": "Shrine, full moon",
     "accept": "I will face it.",
-    "decline": "Not now."
+    "decline": "Not now.",
+    "release": "Let go.",
+    "seal": "Send back under the seal."
   },
   "key": {
     "arrows": "Arrows",
@@ -3308,7 +3319,7 @@
     "investigate": "All the creatures are crying out. Something came through here.",
     "rival": "An unknown beast is prowling. Ren wants to deal with it alone.",
     "secondMoon": "The beast only comes back at the full moon. Be ready.",
-    "climax": "The beast awaits you there. You must soothe it, or send it back under the seal.",
+    "climax": "The beast awaits you there. Weaken it, then its fate is yours to decide.",
     "fragment": "It left something behind, on the flagstones.",
     "species": "Sensei Hoshi wants you to know every creature of the year.",
     "exam": "All is calm again. Only the end of the year is left.",

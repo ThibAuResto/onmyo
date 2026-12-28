@@ -70,7 +70,7 @@ import { printShown, printsOf, reachedByInk, revealReady, type Print } from '../
 import { musicFor } from '../core/audio/musicFor';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
-import { CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
+import { CHOSEN, CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { DREAM, DREAM_LIGHT } from '../../data/dream';
 import { LEAD } from '../../data/lead';
@@ -139,6 +139,7 @@ import {
   toldNow,
   keptNow,
 } from '../story/storyNow';
+import type { StoryEnding } from '../core/combat/model';
 import { yearRecap } from '../story/yearRecap';
 import {
   INTERLUDE_END,
@@ -2276,8 +2277,8 @@ export class WorldScene extends Phaser.Scene {
 
   /**
    * The climax (data/climax.ts, docs/story.md): the meeting, and on « yes »
-   * the fight. A loss keeps nothing: it waits, at full HP. Once soothed or
-   * repelled, it leaves the map for good; the fight has already kept the ending.
+   * the fight. A loss keeps nothing: it waits, at full HP. Once it gives in, the
+   * player lets it go or seals it: kept at once, and it leaves the map for good.
    */
   private async meet(id: ClimaxId, npc: ZoneNpc): Promise<void> {
     const climax = CLIMAXES[id];
@@ -2289,14 +2290,20 @@ export class WorldScene extends Phaser.Scene {
       }
       const end = await this.battle({ kind: 'climax', climax: id }, 'talking');
       if (end === undefined) return;
-      if (end.outcome !== 'soothed' && end.outcome !== 'repelled') {
+      if (end.outcome !== 'yielded') {
         await this.say({ id: climax.lost });
         return;
       }
+      // Beaten, it is the player's to let go or to seal: no answer is not one.
+      let ending: StoryEnding | undefined;
+      while (ending === undefined) ending = CHOSEN[(await this.say({ id: climax.choose })) ?? -1];
+      progressOf(this).endClimax(id, ending);
+      void autoSaveOf(this).save();
+      playSfx(this, ending === 'soothed' ? 'tamed' : 'bound');
       const { after }: ClimaxDef = climax;
       // Laid out anew once all is black, the place still holds them while it is told.
       if (after === undefined) this.removeNpc(npc.name);
-      await this.say({ id: climax.ended[end.outcome] });
+      await this.say({ id: climax.ended[ending] });
       // The place as the ending leaves it: who lies down there, and who has gone.
       if (after !== undefined) {
         await this.fadeOut(YEAR_END_FADE_MS / 2);

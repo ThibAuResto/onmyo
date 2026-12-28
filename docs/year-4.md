@@ -103,11 +103,11 @@ Sous la glace, un dos passe. **Yurazu**, un poisson-chat aussi long que le lac, 
 
 > Elle n'a pas crié. Elle a demandé s'ils reviendraient demain.
 
-**Le combat** suit la règle des climax : pas de capture, 1 PV au plus bas, seul un sort conclut, on retente sans limite.
+**Le combat** suit la règle des climax : pas de capture, il cède à 25 % de ses PV, le joueur choisit ensuite, on retente sans limite.
 
 **Le choix** :
 
-| | **Nagomi : le calmer** (lumière) | **Fuin : le clouer** (ténèbres) |
+| | **Le calmer** (lumière) | **Le clouer** (ténèbres) |
 |---|---|---|
 | Tout de suite | On ôte l'éclat de pierre de son dos. Il se rendort en rond | La pierre se ressoude. La terre s'arrête, net |
 | Ce qu'on y gagne | Il dort de lui-même. Les sources chaudes restent chaudes | Plus une secousse. On pourra rebâtir dès le printemps |

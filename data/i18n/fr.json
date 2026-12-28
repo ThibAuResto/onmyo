@@ -206,7 +206,11 @@
     "climaxMeet": {
       "1": "La pleine lune éclaire le sanctuaire. Entre les lanternes, une ombre immense attend.",
       "2": "Kuromoya, un yokai égaré. Son rang dépasse de loin le tien : personne ne pourrait le capturer.",
-      "3": "Ton shiki gronde. Il faut l'apaiser, ou le renvoyer sous le sceau. Tu l'affrontes ?"
+      "3": "Ton shiki gronde. Il faut l'arrêter avant qu'il n'atteigne l'école. Tu l'affrontes ?"
+    },
+    "climaxChoose": {
+      "1": "Kuromoya plie les pattes. Il n'attaque plus. Il a peur, et il est très loin de chez lui.",
+      "2": "Le laisser repartir dans la nuit, ou le renvoyer sous le sceau ?"
     },
     "climaxDeclined": {
       "1": "L'ombre ne bouge pas. Elle attendra sous la lune."
@@ -1026,7 +1030,11 @@
     "y2OkuroMeet": {
       "1": "Okuro, le loup qui raccompagne. Son rang dépasse le tien : personne ici ne pourrait le capturer.",
       "2": "En bas, des lanternes. L'école les cherche, avec des sceaux, et l'aube vient.",
-      "3": "Lui faire confiance, ou le renvoyer dans la montagne. Tu t'avances ?"
+      "3": "Il ne te laissera pas passer sans combattre. Tu t'avances ?"
+    },
+    "y2OkuroChoose": {
+      "1": "Okuro recule, à bout de souffle, mais reste devant les créatures endormies. Il ne les retenait pas. Il les gardait.",
+      "2": "Lui faire confiance, ou le renvoyer dans la montagne ?"
     },
     "y2OkuroDeclined": {
       "1": "Le loup ne bouge pas. Derrière lui, quelqu'un soupire en dormant."
@@ -1742,7 +1750,11 @@
     "y3ShinroMeet": {
       "1": "Shinro, la grande palourde. Son rang dépasse le tien de loin : personne ici ne pourrait la capturer.",
       "2": "C'est elle qui se souvient. Et à chaque secousse, elle se réveille un peu plus.",
-      "3": "La rendormir, ou la refermer. Tu t'avances ?"
+      "3": "Il faut briser son souffle pour que la brume retombe. Tu t'avances ?"
+    },
+    "y3ShinroChoose": {
+      "1": "La coquille s'entrouvre, sans force. Elle ne voulait que dormir.",
+      "2": "La laisser se rendormir, ou la refermer sous le sceau ?"
     },
     "y3ShinroDeclined": {
       "1": "Elle respire. Derrière toi, très loin, le feu tient."
@@ -2414,7 +2426,11 @@
     "y4YurazuMeet": {
       "1": "Yurazu, le poisson-chat du lac. Tu n'en vois que la tête : le reste est encore dessous.",
       "2": "Un éclat de la pierre est planté dans son dos. Chaque fois qu'il se retourne pour l'ôter, l'île tremble.",
-      "3": "Le calmer, ou le clouer. Tu viens de voir ce que c'est, être cloué. Tu t'avances ?"
+      "3": "Il se débat trop pour qu'on l'approche. Il faut d'abord l'épuiser. Tu t'avances ?"
+    },
+    "y4YurazuChoose": {
+      "1": "Yurazu ne se débat plus. L'éclat est là, à portée de main.",
+      "2": "Le libérer de l'éclat, ou le clouer au fond ? Tu viens de voir ce que c'est, être cloué."
     },
     "y4YurazuDeclined": {
       "1": "Il attend, la bouche ouverte sur l'eau noire. Derrière toi, le cercle de Ren tient toujours."
@@ -2824,13 +2840,7 @@
     "forbidden": "Le règlement de l'école l'interdit : {{name}} est de rang {{rank}}, et tu n'es qu'en année {{year}}.",
     "trustLabel": "Confiance",
     "calm": "{{name}} se calme un peu.",
-    "soothed": "{{name}} s'apaise enfin, et repart librement.",
-    "repelled": "Le sceau se referme sur {{name}}.",
-    "calmLabel": "Calme",
-    "calmHalf": "{{name}} se calme. Son souffle ralentit.",
-    "calmNear": "{{name}} t'écoute. Encore un effort !",
-    "calmHurt": "Trop de blessures : {{name}} t'écoute moins bien.",
-    "climaxResists": "Le sceau cède : attaque encore, puis relance Fuin."
+    "calmLabel": "Calme"
   },
   "battle": {
     "appears": "Un {{name}} sauvage apparaît !",
@@ -2899,10 +2909,9 @@
     },
     "climax": {
       "appears": "{{name}} surgit sous la pleine lune !",
-      "holds": "{{name}} vacille, mais tient bon. Seul un sort en viendra à bout.",
       "ally": "{{name}} s'est réveillé. Le shiki de {{friend}} combat avec toi !",
-      "never": "{{name}} ne rejoindra pas ton équipe : son rang est trop haut. Il n'y a que deux issues.",
-      "ways": "Nagomi pour l'apaiser, sans trop de coups. Ou des attaques, puis Fuin pour le renvoyer."
+      "goal": "Attaque {{name}} jusqu'au repère de sa barre de PV : le combat s'arrêtera là.",
+      "yields": "{{name}} n'en peut plus. Le combat s'arrête."
     },
     "joinsTeam": "{{name}} rejoint ton équipe.",
     "goesToGarden": "Ton équipe est complète. {{name}} t'attend au jardin clos.",
@@ -3077,7 +3086,9 @@
   "climax": {
     "place": "Sanctuaire, pleine lune",
     "accept": "Je l'affronte.",
-    "decline": "Pas maintenant."
+    "decline": "Pas maintenant.",
+    "release": "Laisser partir.",
+    "seal": "Renvoyer sous le sceau."
   },
   "key": {
     "arrows": "Flèches",
@@ -3308,7 +3319,7 @@
     "investigate": "Toutes les créatures crient. Quelque chose est passé par là.",
     "rival": "Une bête inconnue rôde. Ren veut régler ça seul.",
     "secondMoon": "La bête ne revient qu'à la pleine lune. Sois prêt.",
-    "climax": "La bête t'y attend. Tu devras l'apaiser, ou la renvoyer sous le sceau.",
+    "climax": "La bête t'y attend. Affaiblis-la, puis tu décideras de son sort.",
     "fragment": "Il a laissé quelque chose derrière lui, sur les dalles.",
     "species": "Sensei Hoshi veut que tu connaisses toutes les créatures de l'année.",
     "exam": "Le calme est revenu. Il ne reste qu'à finir l'année.",

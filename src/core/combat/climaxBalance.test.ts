@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { allyOf, climaxFoe, CLIMAXES, type ClimaxId } from '../../../data/climax';
+import {
+  allyOf,
+  CLIMAX_IDS,
+  climaxFoe,
+  CLIMAXES,
+  YIELDS_AT,
+  type ClimaxId,
+} from '../../../data/climax';
 import { CAPTURE_RULES } from '../../../data/combat/capture';
 import {
   ATTACKS,
@@ -18,15 +25,9 @@ import { Battle } from './Battle';
 /** Beside the shiki, two of the year; Ren's shiki takes the last place. */
 const MATES = ['teruga', 'hayute'] as const;
 
-/** Share of 200 nights a climax's creature is soothed or repelled, and how many are down, by share of landed gestures. */
-function night(
-  climax: ClimaxId,
-  house: HouseId,
-  method: 'tame' | 'bind',
-  skill: number,
-  mates: readonly SpeciesId[],
-) {
-  const { species, rules } = CLIMAXES[climax];
+/** Share of 200 nights a climax's creature gives in, and how many are down, by share of landed gestures. */
+function night(climax: ClimaxId, house: HouseId, skill: number, mates: readonly SpeciesId[]) {
+  const { species } = CLIMAXES[climax];
   const lent = allyOf(climax);
   const ally =
     lent === null
@@ -40,7 +41,7 @@ function night(
     expect(team.length).toBeLessThanOrEqual(TEAM_SIZE);
     const battle = new Battle({
       team,
-      opponent: { kind: 'story', species: climaxFoe(climax), id: species, rules },
+      opponent: { kind: 'boss', species: climaxFoe(climax), id: species, yieldsAt: YIELDS_AT },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -49,16 +50,11 @@ function night(
       random,
     });
     const phase = () => battle.phase;
-    while (!['soothed', 'repelled', 'lost'].includes(phase())) {
+    while (!['yielded', 'lost'].includes(phase())) {
       if (phase() === 'choose') {
-        // Tamed as it is, bound once weak: what each spell asks for.
-        const weak = battle.foe.hp <= rules.bind.maxHpShare * battle.foe.species.hp;
-        if (method === 'tame' || weak) battle.cast(method, gesture());
-        else {
-          const powers = battle.playerAttacks.map((attack) => attack.power);
-          battle.choose(powers.indexOf(Math.max(...powers)));
-          battle.resolveAttack(gesture());
-        }
+        const powers = battle.playerAttacks.map((attack) => attack.power);
+        battle.choose(powers.indexOf(Math.max(...powers)));
+        battle.resolveAttack(gesture());
       } else if (phase() === 'defend') battle.resolveDefense(gesture());
       else battle.sendIn(battle.team.findIndex((_, i) => battle.maySwitchTo(i)));
       expect(battle.foe.hp).toBeGreaterThanOrEqual(1);
@@ -69,41 +65,20 @@ function night(
   return { over: won / 200, down: down / 200 };
 }
 
-describe('the wolf of year 2 (#302)', () => {
-  it.each(HOUSE_IDS)('is soothed or repelled by %s, whoever they caught this year', (house) => {
-    for (const method of ['tame', 'bind'] as const) {
-      const full = night('year2', house, method, 0.5, MATES);
-      expect(full.over, method).toBeGreaterThan(0.9);
-      // A real fight all the same: not everyone is still up.
-      if (method === 'bind') expect(full.down).toBeGreaterThan(1);
-      // The shiki and Ren's alone still have a fair chance.
-      expect(night('year2', house, method, 0.6, []).over, method).toBeGreaterThan(0.5);
-    }
-  });
-});
+/** A team of the year, then one of whoever caught little: beside the shiki, and Ren's when lent. */
+const TEAMS = {
+  year1: { full: ['hayute', 'iwabe'], weak: ['hayute'] },
+  year2: { full: MATES, weak: [] },
+  year3: { full: ['tadoro', 'teruga', 'hamatsu'], weak: ['hayute', 'iwabe', 'tadoro'] },
+  year4: { full: ['taruhi', 'okuro', 'hamatsu'], weak: ['hayute', 'iwabe', 'yudaki'] },
+} as const satisfies Record<ClimaxId, Record<'full' | 'weak', readonly SpeciesId[]>>;
 
-describe('Shinro, with nobody beside the player (#359)', () => {
-  it.each(HOUSE_IDS)('is put back to sleep or shut by %s', (house) => {
-    for (const method of ['tame', 'bind'] as const) {
-      const full = night('year3', house, method, 0.5, ['tadoro', 'teruga', 'hamatsu']);
-      expect(full.over, method).toBeGreaterThan(0.9);
-      expect(full.down, method).toBeGreaterThan(0.5);
-      // Whoever caught little since year 1 still gets through, after a try or two.
-      const weak = night('year3', house, method, 0.6, ['hayute', 'iwabe', 'tadoro']);
-      expect(weak.over, method).toBeGreaterThan(0.5);
-    }
-  });
-});
-
-describe('Yurazu, under the ice (#395)', () => {
-  it.each(HOUSE_IDS)('is calmed or nailed down by %s', (house) => {
-    for (const method of ['tame', 'bind'] as const) {
-      const full = night('year4', house, method, 0.5, ['taruhi', 'okuro', 'hamatsu']);
-      expect(full.over, method).toBeGreaterThan(0.9);
-      expect(full.down, method).toBeGreaterThan(0.5);
-      // One creature of the mountain, and whoever was there since year 1.
-      const weak = night('year4', house, method, 0.6, ['hayute', 'iwabe', 'yudaki']);
-      expect(weak.over, method).toBeGreaterThan(0.5);
-    }
+describe.each(CLIMAX_IDS)('the climax of %s', (id) => {
+  it.each(HOUSE_IDS)('is won by %s, not without a fight', (house) => {
+    const { full, weak } = TEAMS[id];
+    const usual = night(id, house, 0.5, full);
+    expect(usual.over).toBeGreaterThan(0.85);
+    expect(usual.down).toBeGreaterThan(0.1);
+    expect(night(id, house, 0.6, weak).over).toBeGreaterThan(0.5);
   });
 });
