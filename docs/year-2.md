@@ -103,7 +103,7 @@ Pleine lune suivante. Malgré les gardes, le portail s'ouvre de nouveau. Le joue
 
 Le loup, **Okuro**, se place entre elles et les élèves. Son rang est trop haut : on ne peut pas le capturer. Mais l'école les cherche avec des sceaux, et l'aube vient.
 
-**Le combat** suit la règle du climax de l'année 1 : il cède à 25 % de ses PV, le joueur choisit ensuite, et on retente sans limite. La différence : **le shiki de Ren combat dans l'équipe du joueur**, cette nuit-là seulement.
+**Le combat** suit la règle du climax de l'année 1 : il cède à 25 % de ses PV, le joueur choisit ensuite, et on retente sans limite. La différence : **le shiki de Ren combat dans l'équipe du joueur**, cette nuit-là seulement, moins fort que dans son duel : sinon il gagnait seul.
 
 **Le choix** :
 

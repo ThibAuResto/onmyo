@@ -252,7 +252,8 @@ export class BattleScene extends Phaser.Scene {
   /** The player's team: the shiki, the young of their house's guardian, then the bonds. */
   private teamIds: SpeciesId[] = [];
   /** Someone else's shiki, last of the team for this fight only (data/climax.ts). */
-  private ally: { readonly duel: DuelId; readonly species: SpeciesId } | null = null;
+  private ally: (NonNullable<ReturnType<typeof allyOf>> & { readonly species: SpeciesId }) | null =
+    null;
   /** The column right of the grid: the spells, then calling another of the team. */
   private side: readonly SideItem[] = [];
   private accent!: Accent;
@@ -326,8 +327,8 @@ export class BattleScene extends Phaser.Scene {
     }
     this.start = data;
     const lent = data.kind === 'climax' ? allyOf(data.climax) : null;
-    const [young] = lent === null ? [] : fieldOf(lent, house);
-    this.ally = lent === null || young === undefined ? null : { duel: lent, species: young };
+    const [young] = lent === null ? [] : fieldOf(lent.duel, house);
+    this.ally = lent === null || young === undefined ? null : { ...lent, species: young };
     this.teamIds =
       this.ally === null
         ? teamOf(shiki, progress.teamBonds, TEAM_SIZE)
@@ -403,11 +404,15 @@ export class BattleScene extends Phaser.Scene {
     // Unless it is to be cared for (#423): no capture then.
     const care = this.care;
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
-    const climax = start.kind === 'climax' ? { id: start.climax, ...CLIMAXES[start.climax] } : null;
+    const { house } = progressOf(this);
+    const climax =
+      start.kind === 'climax' && house !== null
+        ? { id: CLIMAXES[start.climax].species, species: climaxFoe(start.climax, house) }
+        : null;
     this.battle = new Battle({
       team: [
         ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((id) => SPECIES[id]),
-        ...(ally === null ? [] : duelists(DUELS[ally.duel], [ally.species])),
+        ...(ally === null ? [] : [{ ...SPECIES[ally.species], ...ally.strength }]),
       ],
       // The shiki first, always loyal.
       // Whoever is lent fights for their own.
@@ -440,8 +445,8 @@ export class BattleScene extends Phaser.Scene {
             : climax !== null
               ? {
                   kind: 'boss',
-                  species: climaxFoe(climax.id),
-                  id: climax.species,
+                  species: climax.species,
+                  id: climax.id,
                   yieldsAt: YIELDS_AT,
                 }
               : {

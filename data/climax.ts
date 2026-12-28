@@ -1,6 +1,7 @@
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueId } from './dialogues';
-import type { DuelId } from './duels';
+import type { DuelId, Strength } from './duels';
+import type { HouseId } from './houses';
 import type { ZoneKey } from './maps/zones';
 import type { StepId } from './story';
 import type { SpeciesDef, StoryEnding } from '../src/core/combat/model';
@@ -22,7 +23,9 @@ export interface ClimaxDef {
   /** The creature fought: wild, of a rank above the year (the tests check it). */
   readonly species: SpeciesId;
   /** Its strength that night, if not what it has when wild. */
-  readonly strength?: Pick<SpeciesDef, 'hp' | 'attack' | 'defense'>;
+  readonly strength?: Strength;
+  /** The same against a house whose shiki it is weak to: as hard a night for everyone. */
+  readonly against?: Partial<Record<HouseId, Strength>>;
   /** Added to the hidden morale gauge, by ending: more than a capture moves it. */
   readonly morale: Readonly<Record<StoryEnding, number>>;
   /** The meeting: it ends on the answers, `accept` among them starts the fight. */
@@ -34,8 +37,11 @@ export interface ClimaxDef {
   readonly declined: DialogueId;
   readonly lost: DialogueId;
   readonly ended: Readonly<Record<StoryEnding, DialogueId>>;
-  /** Who lends their shiki that night, by the duel that tells its strength: it takes the last place. */
-  readonly ally?: DuelId;
+  /**
+   * Who lends their shiki that night, by the duel that tells which: it takes the
+   * last place, far weaker than in that duel, or it would win the fight alone.
+   */
+  readonly ally?: { readonly duel: DuelId; readonly strength: Strength };
   /** Once over, the zone is laid out anew: where the player stands then. */
   readonly after?: string;
 }
@@ -72,7 +78,7 @@ export const CLIMAXES = {
     npc: 'okuro',
     species: 'okuro',
     // He stands between them and the sleepers: far stronger than alone (data/combat/creatures.ts).
-    strength: { hp: 95, attack: 17, defense: 11 },
+    strength: { hp: 105, attack: 19, defense: 11 },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y2OkuroMeet',
     choose: 'y2OkuroChoose',
@@ -80,7 +86,7 @@ export const CLIMAXES = {
     declined: 'y2OkuroDeclined',
     lost: 'y2OkuroLost',
     ended: { soothed: 'y2OkuroSoothed', repelled: 'y2OkuroRepelled' },
-    ally: 'rivalYear2',
+    ally: { duel: 'rivalYear2', strength: { hp: 45, attack: 12, defense: 10 } },
     after: 'wolf',
   },
   // The clam who remembers the island, alone with the player: Ren keeps the fire (docs/year-3.md).
@@ -106,6 +112,8 @@ export const CLIMAXES = {
     zone: 'pass',
     npc: 'yurazu',
     species: 'yurazu',
+    // Fire beats rock: without this, Ardemont's shiki wins alone.
+    against: { ardemont: { hp: 130, attack: 26, defense: 10 } },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y4YurazuMeet',
     choose: 'y4YurazuChoose',
@@ -126,9 +134,9 @@ export function isClimaxId(value: string): value is ClimaxId {
 }
 
 /** Its creature as it fights that night. */
-export function climaxFoe(id: ClimaxId): SpeciesDef {
-  const { species, strength }: ClimaxDef = CLIMAXES[id];
-  return { ...SPECIES[species], ...strength };
+export function climaxFoe(id: ClimaxId, house: HouseId): SpeciesDef {
+  const { species, strength, against }: ClimaxDef = CLIMAXES[id];
+  return { ...SPECIES[species], ...strength, ...against?.[house] };
 }
 
 /** The climax waiting in `zone` under that name, if any. */
@@ -137,7 +145,8 @@ export function climaxOf(zone: ZoneKey, npc: string): ClimaxId | null {
 }
 
 /** Whose shiki fights beside the player's in that climax, if anyone's. */
-export const allyOf = (id: ClimaxId): DuelId | null => (CLIMAXES[id] as ClimaxDef).ally ?? null;
+export const allyOf = (id: ClimaxId): NonNullable<ClimaxDef['ally']> | null =>
+  (CLIMAXES[id] as ClimaxDef).ally ?? null;
 
 /** The climaxes of a year: the ones its exam waits for. */
 export function climaxesOf(year: number): ClimaxId[] {

@@ -43,7 +43,7 @@ export interface DuelDef {
   readonly exam?: true;
 }
 
-interface Strength {
+export interface Strength {
   readonly hp: number;
   readonly attack: number;
   readonly defense: number;
@@ -66,6 +66,7 @@ export const DUELS = {
     // Year 1: his young shiki, and a creature of rank 1 caught since the first course,
     // one the player's shiki is not weak against: rock beats water and forest, wind beats fire.
     team: { ardemont: ['iwabe'], sagemer: ['hayute'], sylvegarde: ['hayute'] },
+    grown: { hp: 44, attack: 13, defense: 10 },
   },
   rivalYear2: {
     year: 2,
@@ -103,8 +104,8 @@ export const DUELS = {
       sylvegarde: ['hayute', 'hamatsu'],
     },
     // Three against four: one or two of them go down (duels.test.ts).
-    grown: { hp: 70, attack: 13, defense: 11 },
-    trained: { hp: 56, attack: 12, defense: 10 },
+    grown: { hp: 70, attack: 15, defense: 11 },
+    trained: { hp: 56, attack: 14, defense: 10 },
   },
   rivalYear4: {
     year: 4,
@@ -147,8 +148,8 @@ export const DUELS = {
       sylvegarde: ['hayute', 'teruga', 'hamatsu'],
     },
     // Won by a good hand, never by numbers alone: two go down on the way (duels.test.ts).
-    grown: { hp: 62, attack: 12, defense: 9 },
-    trained: { hp: 58, attack: 12, defense: 9 },
+    grown: { hp: 62, attack: 13, defense: 9 },
+    trained: { hp: 58, attack: 13, defense: 9 },
     exam: true,
   },
 } as const satisfies Record<string, DuelDef>;

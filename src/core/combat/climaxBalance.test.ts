@@ -16,10 +16,9 @@ import {
   type SpeciesId,
 } from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
-import { DUELS, duelists } from '../../../data/duels';
-import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from '../../../data/houses';
+import { fieldOf } from '../../../data/duels';
+import { HOUSE_IDS, shikiOf, type HouseId } from '../../../data/houses';
 import { seeded } from '../../testing/random';
-import { duelTeam } from '../ceremony/ceremony';
 import { Battle } from './Battle';
 
 /** Beside the shiki, two of the year; Ren's shiki takes the last place. */
@@ -32,7 +31,7 @@ function night(climax: ClimaxId, house: HouseId, skill: number, mates: readonly 
   const ally =
     lent === null
       ? []
-      : duelists(DUELS[lent], duelTeam(house, DUELS[lent].team, HOUSE_TYPES, TYPE_CHART, shikiOf));
+      : fieldOf(lent.duel, house).map((id) => ({ ...SPECIES[id], ...lent.strength }));
   const random = seeded(11);
   const gesture = () => (random() < skill ? 'success' : 'miss');
   let [won, down] = [0, 0];
@@ -41,7 +40,12 @@ function night(climax: ClimaxId, house: HouseId, skill: number, mates: readonly 
     expect(team.length).toBeLessThanOrEqual(TEAM_SIZE);
     const battle = new Battle({
       team,
-      opponent: { kind: 'boss', species: climaxFoe(climax), id: species, yieldsAt: YIELDS_AT },
+      opponent: {
+        kind: 'boss',
+        species: climaxFoe(climax, house),
+        id: species,
+        yieldsAt: YIELDS_AT,
+      },
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -76,9 +80,12 @@ const TEAMS = {
 describe.each(CLIMAX_IDS)('the climax of %s', (id) => {
   it.each(HOUSE_IDS)('is won by %s, not without a fight', (house) => {
     const { full, weak } = TEAMS[id];
+    // One gesture in two: mostly won, someone down on the way.
     const usual = night(id, house, 0.5, full);
-    expect(usual.over).toBeGreaterThan(0.85);
-    expect(usual.down).toBeGreaterThan(0.1);
-    expect(night(id, house, 0.6, weak).over).toBeGreaterThan(0.5);
+    expect(usual.over).toBeGreaterThan(0.75);
+    expect(usual.down).toBeGreaterThan(0.6);
+    // Numbers alone do not win it, but for the first year's, kinder; a good hand does with a poor team.
+    expect(night(id, house, 0, full).over).toBeLessThan(id === 'year1' ? 0.8 : 0.1);
+    expect(night(id, house, 0.85, weak).over).toBeGreaterThan(0.9);
   });
 });

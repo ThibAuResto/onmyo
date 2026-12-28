@@ -98,6 +98,7 @@ Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au clim
 - **Un combat, sans Apprivoiser ni Lier** (décidé le 2026-12-28) : les deux boutons n'y sont pas. Soin et Protection restent, une fois appris.
 - **Il cède à 25 % de ses PV**, repère doré sur sa barre : le combat s'arrête, il ne tombe jamais.
 - **Le choix vient après**, en deux réponses : le laisser libre (**apaisé**, lumière) ou le renvoyer sous le sceau (**refoulé**, ténèbres). Il pèse plus qu'une capture sur la morale.
+- **Difficulté** (réglée le 2026-12-28, simulée dans `climaxBalance.test.ts` et `duels.test.ts`) : avec une équipe de l'année, un geste réussi sur deux gagne au moins 3 boss sur 4 ; tous ratés, on perd, sauf en année 1, plus douce. On règle par l'attaque plus que par les PV, pour que parer compte.
 - **Réglages** en données, provisoires. Avant cette date, Nagomi remplissait une jauge de calme et Fuin concluait sous un seuil de PV : on ne comprenait pas s'il fallait battre le boss ou l'apprivoiser.
 - **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
 - **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Le climax terminé, quel que soit le choix, ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
