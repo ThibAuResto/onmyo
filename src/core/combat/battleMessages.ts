@@ -1,7 +1,7 @@
 import type { Translator } from '../i18n/Translator';
 import type { Cast, Hit, NoHeal } from './Battle';
 import type { Matchup } from './damage';
-import type { Rank, StoryEnding } from './model';
+import type { Rank } from './model';
 
 /**
  * A line of the battle's message, looked up in the current language each
@@ -57,36 +57,6 @@ export function castLines(
   return lines;
 }
 
-/** What a taming cast has reached, in words. */
-const calmKey = (share: number): string =>
-  share < 0.4 ? 'capture.calm' : share < 0.75 ? 'capture.calmHalf' : 'capture.calmNear';
-
-/**
- * What a spell did in a story encounter (#188): no capture. Taming calms the
- * creature, and soothes it once the calm is full; binding repels it once it holds.
- */
-export function storyCastLines(
-  cast: Cast,
-  ending: StoryEnding | null,
-  spell: SpellName,
-  name: string,
-  /** How far the calm is, from 0 to 1, and whether the creature is too hurt to calm down well (#421). */
-  { share, hurt }: { readonly share: number; readonly hurt: boolean },
-): Line[] {
-  const lines: Line[] = [
-    (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
-  ];
-  if (cast.method === 'tame') {
-    const calm = hurt ? 'capture.calmHurt' : calmKey(share);
-    lines.push((t) => t.t(ending === 'soothed' ? 'capture.soothed' : calm, { name }));
-  } else {
-    lines.push((t) =>
-      t.t(ending === 'repelled' ? 'capture.repelled' : 'capture.climaxResists', { name }),
-    );
-  }
-  return lines;
-}
-
 /** What Itawari gave back to the creature out. */
 export function healLines(spell: SpellName, name: string, hp: number): Line[] {
   return [
@@ -106,11 +76,6 @@ export function shieldLines(spell: SpellName, name: string, landed: boolean): Li
 /** Why it is not cast: the turn is not lost. */
 export function noHealLine(why: NoHeal, name: string): Line {
   return (t) => t.t(`battle.heal.${why}`, { name });
-}
-
-/** The story creature down to its last HP holds on: only a spell ends the fight. */
-export function holdsLine(name: string): Line {
-  return (t) => t.t('battle.climax.holds', { name });
 }
 
 /**

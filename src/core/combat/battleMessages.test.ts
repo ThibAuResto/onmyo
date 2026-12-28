@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TextParams, Translator } from '../i18n/Translator';
 import type { Cast, Hit } from './Battle';
-import {
-  castLines,
-  forbiddenLine,
-  hitLines,
-  holdsLine,
-  joinLines,
-  matchupLine,
-  storyCastLines,
-} from './battleMessages';
+import { castLines, forbiddenLine, hitLines, joinLines, matchupLine } from './battleMessages';
 import type { AttackDef } from './model';
 
 /** Writes each line as its key, values after it: the test reads what would be looked up. */
@@ -132,46 +124,5 @@ describe('matchupLine', () => {
 describe('joinLines', () => {
   it('joins the lines with a space', () => {
     expect(joinLines([() => 'a', () => 'b'], keys)).toBe('a b');
-  });
-});
-
-describe('storyCastLines (#188)', () => {
-  const tame = { method: 'tame', held: true, trust: 50 } as const;
-  const bind = { method: 'bind', held: false, trust: 0 } as const;
-  const spell = { name: 'spell.tame', incantation: 'Nagomi' };
-
-  const fresh = { share: 0.2, hurt: false };
-
-  it('tells how far the calm is, and why it is slow (#421)', () => {
-    const said = (share: number, hurt: boolean) =>
-      lines(storyCastLines(tame, null, spell, 'Shinro', { share, hurt })).slice(1);
-    expect(said(0.5, false)).toEqual(['capture.calmHalf(Shinro)']);
-    expect(said(0.9, false)).toEqual(['capture.calmNear(Shinro)']);
-    expect(said(0.2, true)).toEqual(['capture.calmHurt(Shinro)']);
-  });
-
-  it('calms the creature, then soothes it once the calm is full', () => {
-    expect(lines(storyCastLines(tame, null, spell, 'Kuromoya', fresh))).toEqual([
-      'capture.casts(spell.tame,Nagomi)',
-      'capture.calm(Kuromoya)',
-    ]);
-    expect(storyCastLines(tame, 'soothed', spell, 'Kuromoya', fresh)[1]?.(keys)).toBe(
-      'capture.soothed(Kuromoya)',
-    );
-  });
-
-  it('repels the creature once the seal holds, else the seal gives way', () => {
-    expect(storyCastLines(bind, null, spell, 'Kuromoya', fresh)[1]?.(keys)).toBe(
-      'capture.climaxResists(Kuromoya)',
-    );
-    expect(
-      storyCastLines({ ...bind, held: true }, 'repelled', spell, 'Kuromoya', fresh)[1]?.(keys),
-    ).toBe('capture.repelled(Kuromoya)');
-  });
-});
-
-describe('holdsLine (#188)', () => {
-  it('says the story creature holds on: only a spell ends the fight', () => {
-    expect(holdsLine('Kuromoya')(keys)).toBe('battle.climax.holds(Kuromoya)');
   });
 });

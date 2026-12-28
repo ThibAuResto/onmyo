@@ -308,9 +308,8 @@ export const SPECIES = {
     type: 'darkness',
     origin: { kind: 'wild', rank: 5 },
     sheet: 'kuromoya',
-    // Tuned for the climax (#188): two unparried hits leave the shiki standing, a third
-    // downs it. Soothing takes 3 casts, repelling 2 attacks then the seal: 2 hits either way.
-    hp: 45,
+    // Tuned for the climax: about four landed attacks before it gives in, six if none lands.
+    hp: 60,
     attack: 12,
     defense: 9,
     attacks: ['nightCry', 'blackCloud'],

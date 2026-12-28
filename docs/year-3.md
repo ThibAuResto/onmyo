@@ -107,11 +107,11 @@ Un soir de fête au village, sans enjeu : pour la première fois, Ren n'a rien �
 
 **Shinro.** Une coquille grande comme une maison, couverte de pins et d'algues, entrouverte. C'est elle qui se souvient. À chaque secousse sous le sable, elle sursaute, et la brume repart.
 
-**Le combat** suit la règle des climax précédents : son rang est trop haut pour la capturer, elle ne descend pas sous 1 PV, seul un sort conclut, et on retente sans limite.
+**Le combat** suit la règle des climax précédents : son rang est trop haut pour la capturer, elle cède à 25 % de ses PV, le joueur choisit ensuite, et on retente sans limite.
 
 **Le choix** :
 
-| | **Nagomi : la rendormir** (lumière) | **Fuin : la refermer** (ténèbres) |
+| | **La rendormir** (lumière) | **La refermer** (ténèbres) |
 |---|---|---|
 | Tout de suite | On reste près d'elle. Son souffle ralentit, la brume se lève avec le jour | La coquille claque. La brume tombe d'un coup, comme un drap |
 | Ce qu'on y gagne | L'île garde sa mémoire. D'autres que nous pourront voir | La mer est libre, dès ce matin et pour de bon |

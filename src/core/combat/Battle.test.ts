@@ -353,6 +353,29 @@ describe('Battle duel', () => {
   });
 });
 
+describe('Battle against a boss', () => {
+  const boss = () =>
+    new Battle({
+      ...setup(() => 0),
+      opponent: { kind: 'boss', species: { ...WILD, hp: 40 }, id: 'lost', yieldsAt: 0.25 },
+    });
+
+  it('gives in once weak enough, never beaten down', () => {
+    const battle = boss();
+    battle.foe.hp = 11;
+    battle.choose(0);
+    battle.resolveAttack('success');
+    expect(battle.phase).toBe('yielded');
+    expect(battle.foe.hp).toBeGreaterThanOrEqual(1);
+  });
+
+  it('is taken by no spell', () => {
+    const battle = boss();
+    expect(battle.mayCast).toBe(false);
+    expect(() => battle.cast('tame', 'success')).toThrow();
+  });
+});
+
 describe('Battle story encounter', () => {
   // Harder than a capture: a longer calm, a lower binding threshold.
   const STORY: StoryRules = {

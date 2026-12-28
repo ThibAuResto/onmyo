@@ -151,6 +151,11 @@ export const DIALOGUES = {
     lines: lines('climaxMeet', 3),
     choices: ['climax.accept', 'climax.decline'],
   },
+  climaxChoose: {
+    speaker: 'climax.place',
+    lines: lines('climaxChoose', 2),
+    choices: ['climax.release', 'climax.seal'],
+  },
   climaxDeclined: { speaker: 'climax.place', lines: lines('climaxDeclined', 1) },
   climaxLost: { speaker: 'climax.place', lines: lines('climaxLost', 1) },
   climaxSoothed: { speaker: 'climax.place', lines: lines('climaxSoothed', 2) },

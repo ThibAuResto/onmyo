@@ -124,6 +124,11 @@ export const YEAR_4_DIALOGUES = {
     lines: lines('y4YurazuMeet', 3),
     choices: answers('y4YurazuMeet', 2),
   },
+  y4YurazuChoose: {
+    speaker: 'story.place.lake',
+    lines: lines('y4YurazuChoose', 2),
+    choices: ['climax.release', 'climax.seal'],
+  },
   y4YurazuDeclined: { speaker: 'story.place.lake', lines: lines('y4YurazuDeclined', 1) },
   y4YurazuLost: { speaker: 'story.place.lake', lines: lines('y4YurazuLost', 2) },
   y4YurazuSoothed: { speaker: 'story.place.lake', lines: lines('y4YurazuSoothed', 1) },

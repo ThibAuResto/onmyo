@@ -94,13 +94,11 @@ L'ordre de l'année est en données, dans [`data/story.ts`](../data/story.ts). L
 Ces nuits gardent leur heure tant que l'étape dure. Une partie d'avant, au climax déjà terminé, ne refait pas l'enquête : il lui reste le fragment.
 
 ### Le climax (décidé le 2026-11-25, #176)
-- **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes sorts et les mêmes gestes. Une rencontre scénarisée n'est pas une approche au sens de la règle des rangs (§3.2) : la règle reste entière pour la capture.
-- **Après le premier cours** : la rencontre ne se déclenche qu'une fois Apprivoiser et Lier appris. Sans eux, le combat n'aurait pas de fin.
-- **Apaiser** (Nagomi) : une jauge de calme monte, plus vite s'il est en forme. Pleine, il repart de lui-même.
-- **Refouler** (Fuin) : le sort ne tient que sous un seuil de PV, sinon le tour est perdu. Il est renvoyé sous le sceau.
-- **Réglages** à part, en données, plus durs qu'au rang 1, provisoires.
-- **Plancher à 1 PV** : les attaques l'affaiblissent sans le faire fuir. Seul un sort conclut le combat, donc un choix.
-- **Seul le sort qui conclut compte.** Le choix pèse plus qu'une capture sur la morale (chiffre en données, provisoire).
+- **Une rencontre scénarisée**, pas une capture : un vrai combat, avec les mêmes gestes. Une rencontre scénarisée n'est pas une approche au sens de la règle des rangs (§3.2) : la règle reste entière pour la capture.
+- **Un combat, sans Apprivoiser ni Lier** (décidé le 2026-12-28) : les deux boutons n'y sont pas. Soin et Protection restent, une fois appris.
+- **Il cède à 25 % de ses PV**, repère doré sur sa barre : le combat s'arrête, il ne tombe jamais.
+- **Le choix vient après**, en deux réponses : le laisser libre (**apaisé**, lumière) ou le renvoyer sous le sceau (**refoulé**, ténèbres). Il pèse plus qu'une capture sur la morale.
+- **Réglages** en données, provisoires. Avant cette date, Nagomi remplissait une jauge de calme et Fuin concluait sous un seuil de PV : on ne comprenait pas s'il fallait battre le boss ou l'apprivoiser.
 - **Défaite** (le shiki tombe) : on retente quand on veut, sans limite. Tout repart à zéro.
 - **Une seule fois** en année 1. La sauvegarde retient le choix, apaisé ou refoulé. Le climax terminé, quel que soit le choix, ouvre l'examen et le fragment du secret, et permet un retour plus tard dans l'arc.
 - **L'examen** : le climax en devient une condition. Tant qu'il manque, l'examinateur dit qu'une chose rôde encore.

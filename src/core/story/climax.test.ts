@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLIMAX_IDS, CLIMAXES, climaxesOf, climaxOf } from '../../../data/climax';
+import { CHOSEN, CLIMAX_IDS, CLIMAXES, climaxesOf, climaxOf } from '../../../data/climax';
 import { CAPTURE_RULES } from '../../../data/combat/capture';
 import { SPECIES } from '../../../data/combat/creatures';
 import { DIALOGUES, type DialogueDef } from '../../../data/dialogues';
@@ -23,17 +23,11 @@ describe('the climaxes (docs/story.md, #188)', () => {
     }
   });
 
-  it('tune both spells harder than a capture at rank 1', () => {
+  it('ask, once the creature gives in, for one answer an ending', () => {
     for (const id of CLIMAX_IDS) {
-      const { tame, bind } = CLIMAXES[id].rules;
-      expect(tame.goal, id).toBeGreaterThan(CAPTURE_RULES.tame.goal);
-      expect(tame.gain, id).toBeLessThanOrEqual(CAPTURE_RULES.tame.gain);
-      expect(tame.healthyGain, id).toBeLessThanOrEqual(CAPTURE_RULES.tame.healthyGain);
-      expect(bind.maxHpShare, id).toBeLessThan(CAPTURE_RULES.bind.maxHpShare);
-      expect(bind.gestureHpShare, id).toBeLessThan(CAPTURE_RULES.bind.gestureHpShare);
-      // A landed gesture still helps, as for a capture.
-      expect(bind.gestureHpShare, id).toBeGreaterThan(bind.maxHpShare);
+      expect(DIALOGUES[CLIMAXES[id].choose].choices, id).toHaveLength(CHOSEN.length);
     }
+    expect([...CHOSEN].sort()).toEqual(['repelled', 'soothed']);
   });
 
   it('move the morale more than a capture, light for soothing, darkness for repelling', () => {
@@ -67,7 +61,13 @@ describe('the climaxes (docs/story.md, #188)', () => {
     const t = new Translator(TEXTS, locale);
     for (const id of CLIMAX_IDS) {
       const climax = CLIMAXES[id];
-      const ids = [climax.meet, climax.declined, climax.lost, ...Object.values(climax.ended)];
+      const ids = [
+        climax.meet,
+        climax.choose,
+        climax.declined,
+        climax.lost,
+        ...Object.values(climax.ended),
+      ];
       for (const def of ids.map((d): DialogueDef => DIALOGUES[d])) {
         for (const key of [def.speaker, ...def.lines, ...(def.choices ?? [])]) {
           expect(t.t(key), key).not.toBe(key);

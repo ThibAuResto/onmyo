@@ -10,7 +10,6 @@ import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
 import {
   castLines,
-  storyCastLines,
   forbiddenLine,
   healLines,
   noHealLine,
@@ -20,7 +19,7 @@ import {
   matchupLine,
   type Line,
 } from '../combat/battleMessages';
-import type { AttackDef, CaptureMethod, StoryEnding } from '../combat/model';
+import type { AttackDef, CaptureMethod } from '../combat/model';
 import { TIPS } from '../help/tips';
 import { LOCALES } from '../i18n/locale';
 import { Translator, type TextParams } from '../i18n/Translator';
@@ -186,27 +185,12 @@ const holds = (ui: Size): void => {
           }
         }
       }
-      // The climax (#421): what it asks, and each step of the calm.
+      // The climax (#421): what it asks, and when it gives in.
       for (const id of CLIMAX_IDS) {
         const { name } = SPECIES[CLIMAXES[id].species];
-        for (const key of ['never', 'ways']) {
+        for (const key of ['goal', 'yields']) {
           fits(t.t(`battle.climax.${key}`, { name }), short.message);
         }
-        const casts = (method: CaptureMethod, ending: StoryEnding | null) =>
-          [0.1, 0.5, 0.9].flatMap((share) =>
-            [true, false].map((hurt) =>
-              storyCastLines({ method, held: false, trust: 0 }, ending, SPELLS[method], name, {
-                share,
-                hurt,
-              }),
-            ),
-          );
-        allFit([
-          ...casts('tame', null),
-          ...casts('tame', 'soothed'),
-          ...casts('bind', null),
-          ...casts('bind', 'repelled'),
-        ]);
       }
       // The school rule, at its widest: rank 7 against year 6.
       for (const name of names) {
