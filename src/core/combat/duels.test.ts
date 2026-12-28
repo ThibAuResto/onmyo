@@ -96,8 +96,7 @@ describe('the duels', () => {
       for (const house of HOUSE_IDS) {
         const shiki = SPECIES[shikiOf(house)];
         let taken = 0;
-        for (const foeId of teamOf(id, house)) {
-          const foe = SPECIES[foeId];
+        for (const foe of duelists(DUELS[id], teamOf(id, house))) {
           const turns = Math.ceil(foe.hp / hit(shiki, foe, Math.min));
           // The foe strikes back after every hit but the last.
           taken += (turns - 1) * hit(foe, shiki, Math.max);

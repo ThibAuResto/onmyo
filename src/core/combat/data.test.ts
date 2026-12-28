@@ -273,7 +273,7 @@ describe('combat data', () => {
     }
     // In the team, he is worth a shiki, not the wolf of that night.
     expect(SPECIES.okuro.attack).toBeLessThanOrEqual(SPECIES.aobi.attack);
-    expect(climaxFoe('year2').hp).toBeGreaterThan(SPECIES.okuro.hp * 2);
+    expect(climaxFoe('year2', 'ardemont').hp).toBeGreaterThan(SPECIES.okuro.hp * 2);
   });
 
   it('puts every timing target inside its gesture', () => {
