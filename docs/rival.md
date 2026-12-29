@@ -103,11 +103,20 @@ Elle suit [`year-4.md`](year-4.md).
 3. **Le petit signe neutre** : son gardien n'est pas venu regarder. « Il dort beaucoup, l'hiver. »
 4. **Le climax** : il tient la rive du lac. Il réagit au choix sans prendre parti.
 
-## Années 5 à 7 (pistes)
+## Année 5 (#445)
+
+Elle suit [`year-5.md`](year-5.md).
+
+1. **La place vide** : il n'attend plus au quai, il veille son gardien au sanctuaire.
+2. **Le deuil** : le gardien répond enfin à sa question de l'année 2, puis s'éteint.
+3. **Le duel, à l'envers** : c'est le joueur qui lui barre le torii. Cinq créatures : celles de l'année 4, et une nouvelle, liée si le joueur penche vers la lumière, apprivoisée s'il penche vers les ténèbres. Jamais d'un type fort contre le shiki du joueur.
+4. **Le climax sans lui** : il a quitté l'école. Mio prend sa place.
+5. **Le premier pas** : au vieux foyer, il lit les mots du fondateur qui a refusé, et en tire la leçon inverse de celle du joueur.
+
+## Années 6 et 7 (pistes)
 
 | Année | Le rival |
 |---|---|
-| 5 | Son gardien s'éteint. Deuil et colère, il doute. |
 | 6 | Il glisse vers la voie inverse du joueur. |
 | 7 | Avec le joueur, il bat le prof. Puis la porte s'ouvre, leurs voies se séparent : **duel contre le rival**, puis la légendaire. |
 
