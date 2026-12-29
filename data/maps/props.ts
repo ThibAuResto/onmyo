@@ -119,6 +119,8 @@ export const PROPS = {
   nailStone: { foot: ['###'] },
   yurazuDeep: { foot: ['........'], flat: true },
   guardRing: { foot: ['...'], flat: true },
+  // The cherry valley, and Kiku's lesson
+  ofudaRope: { foot: ['###'], open: true },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },

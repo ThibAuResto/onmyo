@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOUSE_IDS, shikiOf, type HouseId } from '../../data/houses';
+import { lessonOf } from '../../data/lessons';
 import { CAST, SCENES } from '../../data/story';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
@@ -9,7 +10,7 @@ import { YEAR_5 } from '../../data/year5';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { castIn, endingNow, objectiveOf, stepOf, tellingOf } from './storyNow';
+import { barriersIn, castIn, endingNow, objectiveOf, stepOf, tellingOf } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -98,5 +99,30 @@ describe('year 5 (#450)', () => {
       expect(table.filter((c) => c.npc === npc)).toHaveLength(1);
     const petal = SCENES.find((scene) => scene.beat === 'y5Petal');
     expect(petal?.act).toBe('petalFalls');
+  });
+
+  it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    for (const beat of [
+      'y5Landed',
+      'y5Back',
+      'y5SeenSensei',
+      'y5SeenMio',
+      'y5SeenKiku',
+      'y5RenVigil',
+    ] as const)
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Lesson');
+    expect(lessonOf('outdoor', 'kiku', 5, 'y5Lesson')).toBe('untieYear5');
+    const bonds = [...progress.bonds];
+    progress.learn(['untie']);
+    expect(stepOf(progress)).toBe('y5Knot');
+    expect(barriersIn('outdoor', progress).map(([prop]) => prop)).toContain('ofudaRope');
+    progress.live('y5FirstKnot');
+    expect(barriersIn('outdoor', progress).map(([prop]) => prop)).not.toContain('ofudaRope');
+    // It never undoes a bond (GAME_DESIGN.md §5.4).
+    expect(progress.bonds).toEqual(bonds);
+    expect(reload(progress).knows('untie')).toBe(true);
   });
 });

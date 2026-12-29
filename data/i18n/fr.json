@@ -2888,6 +2888,22 @@
     "y5RenUp": {
       "1": "Il a bougé. Là-haut. Il a bougé !",
       "2": "Viens. Il se réveille !"
+    },
+    "y5Untie": {
+      "1": "Quatre ans qu'on vous apprend à serrer. On ne vous a jamais appris à desserrer. Vous ne trouvez pas ça drôle ? Moi non plus.",
+      "2": "Un ofuda, c'est un papier. Ce qui tient, c'est le nœud. Et un nœud a un ordre : quelqu'un l'a fait, boucle après boucle.",
+      "3": "Hodoki, c'est refaire son chemin à l'envers. Sans tirer. Celui qui tire serre."
+    },
+    "y5UntieAfter": {
+      "1": "Un nœud que tu as fait toi-même, ce n'est pas une affaire de sort. Celui-là, c'est entre elle et toi.",
+      "2": "Et si tu te trompes, il se resserre, et tu recommences. Un nœud a tout son temps."
+    },
+    "y5KikuKnot": {
+      "1": "La corde, là, à côté de moi. Approche, regarde de quel côté part chaque boucle, et suis-les dans l'ordre."
+    },
+    "y5KnotOpen": {
+      "1": "Voilà. Tu as vu ? Rien n'a craqué.",
+      "2": "Partout où tu verras une corde et un ofuda, tu sauras quoi faire. Quant à savoir s'il faut le faire, ce n'est pas au programme."
     }
   },
   "ceremony": {
@@ -3166,7 +3182,8 @@
       "heal": "Tu sais lancer Soin, en combat : Itawari.",
       "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées.",
       "light": "Tu sais lancer Lumière, sur la carte : Akari s'allume et s'éteint.",
-      "shield": "Tu sais lancer Protection, en combat : Kabai."
+      "shield": "Tu sais lancer Protection, en combat : Kabai.",
+      "untie": "Tu sais lancer Dénouer, sur la carte : Hodoki, devant une corde à ofuda."
     }
   },
   "exam": {
@@ -3178,7 +3195,8 @@
         "captureYear1": "suivre mon cours sur la capture.",
         "careYear2": "suivre le cours de Kiku, au jardin clos.",
         "lightYear3": "suivre le cours du prêtre, au sanctuaire.",
-        "guardYear4": "suivre le cours de Kiku, dans la cour."
+        "guardYear4": "suivre le cours de Kiku, dans la cour.",
+        "untieYear5": "suivre le cours de Kiku, dans la cour."
       },
       "species": {
         "hayute": "capturer un Hayute.",
@@ -3286,7 +3304,10 @@
     "lightHint": "Akari : allumer la lumière",
     "darkHint": "Éteindre Akari, pour voir",
     "shield": "Quand le rouge touche le jaune",
-    "ring": "Sonner la cloche"
+    "ring": "Sonner la cloche",
+    "untie": "Dénouer",
+    "pull": "Tirer, dans l'ordre",
+    "letGo": "Lâcher"
   },
   "story": {
     "place": {
@@ -3494,7 +3515,8 @@
     "y5Unbind": "Dénoue l'ofuda de la créature, sans la réveiller en sursaut.",
     "y5Home": "Raccompagne la créature jusqu'à son terrier, sans la distancer.",
     "y5Count": "Rejoins les autres dans la grande salle.",
-    "y5Door": "Va voir la porte scellée, avec ton shiki."
+    "y5Door": "Va voir la porte scellée, avec ton shiki.",
+    "y5Knot": "Dénoue la corde de Kiku, à côté d'elle."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -3620,7 +3642,8 @@
     "y5Unbind": "Elle respire, les yeux ouverts.",
     "y5Home": "Elle ne sait plus où elle habite.",
     "y5Count": "Pas de fête, cette année.",
-    "y5Door": "Ton shiki regarde de ce côté depuis un moment."
+    "y5Door": "Ton shiki regarde de ce côté depuis un moment.",
+    "y5Knot": "Hodoki se lance devant le nœud, une boucle après l'autre."
   },
   "team": {
     "title": "Le jardin clos",
@@ -3798,6 +3821,10 @@
     "y5RenLaughs": {
       "1": "« Elle est pour qui, cette place ? »",
       "2": "« Ça faisait longtemps. »"
+    },
+    "y5Untie": {
+      "1": "« Et mes créatures liées ? »",
+      "2": "« Et si je me trompe ? »"
     }
   }
 }

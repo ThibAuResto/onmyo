@@ -75,6 +75,17 @@ export const LESSONS = {
     done: 'y4KikuAfter',
     teaches: ['shield'],
   },
+  /** To loosen, after four years of tightening: Kiku, a rope behind her (docs/year-5.md, step 2). */
+  untieYear5: {
+    year: 5,
+    step: 'y5Lesson',
+    zone: 'outdoor',
+    npc: 'kiku',
+    lesson: 'y5Untie',
+    after: 'y5UntieAfter',
+    done: 'y5KikuKnot',
+    teaches: ['untie'],
+  },
 } as const satisfies Record<string, LessonDef>;
 
 export type LessonId = keyof typeof LESSONS;

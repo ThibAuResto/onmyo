@@ -77,4 +77,8 @@ export const YEAR_5_DIALOGUES = {
   y5WindTurns: { speaker: 'story.place.school', lines: lines('y5WindTurns', 1) },
   y5PetalFalls: { speaker: 'story.place.school', lines: lines('y5PetalFalls', 2) },
   y5RenUp: { speaker: 'npc.rival.name', lines: lines('y5RenUp', 2) },
+  y5Untie: { speaker: 'npc.kiku.name', lines: lines('y5Untie', 3), choices: answers('y5Untie', 2) },
+  y5UntieAfter: { speaker: 'npc.kiku.name', lines: lines('y5UntieAfter', 2) },
+  y5KikuKnot: { speaker: 'npc.kiku.name', lines: lines('y5KikuKnot', 1) },
+  y5KnotOpen: { speaker: 'npc.kiku.name', lines: lines('y5KnotOpen', 2) },
 } as const satisfies Record<string, DialogueDef>;
