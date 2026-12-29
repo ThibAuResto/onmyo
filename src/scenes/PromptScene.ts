@@ -355,15 +355,18 @@ export class PromptScene extends Phaser.Scene {
     keys = 1,
   ): UiRect {
     g.clear();
-    rows.forEach(({ key, label }, i) => {
-      key.setVisible(i < items.length);
-      label.setVisible(i < items.length);
-    });
     const { cap, label, colors, radius, tail } = KEY_PROMPT;
-    const written = items.map((item) => ({
-      key: controlNameOf(this, this.texts, item.action),
-      label: this.texts.t(item.label),
-    }));
+    // A button of the screen that says what it does needs no help (« Menu »).
+    const written = items
+      .map((item) => ({
+        key: controlNameOf(this, this.texts, item.action),
+        label: this.texts.t(item.label),
+      }))
+      .filter((item) => item.key !== item.label);
+    rows.forEach(({ key, label }, i) => {
+      key.setVisible(i < written.length);
+      label.setVisible(i < written.length);
+    });
     const layout = keyPrompt(
       this.screen.ui,
       written.map((item) => ({

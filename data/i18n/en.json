@@ -4172,6 +4172,16 @@
     "ShiftLeft": "Shift",
     "KeyE": "E"
   },
+  "touch": {
+    "confirm": "A",
+    "cancel": "B",
+    "menu": "Menu",
+    "move": "Pad",
+    "run": "Pad all the way",
+    "reveal": "R",
+    "light": "E",
+    "turn": "Turn your phone to play."
+  },
   "types": {
     "title": "The two circles",
     "says": "{{name}}: beats {{beats}}, fears {{fears}}.",

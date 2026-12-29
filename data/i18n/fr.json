@@ -4172,6 +4172,16 @@
     "ShiftLeft": "Maj",
     "KeyE": "E"
   },
+  "touch": {
+    "confirm": "A",
+    "cancel": "B",
+    "menu": "Menu",
+    "move": "Croix",
+    "run": "Croix à fond",
+    "reveal": "R",
+    "light": "E",
+    "turn": "Tourne ton téléphone pour jouer."
+  },
   "types": {
     "title": "Les deux cercles",
     "says": "{{name}} : bat {{beats}}, craint {{fears}}.",

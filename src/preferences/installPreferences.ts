@@ -1,11 +1,12 @@
 import type Phaser from 'phaser';
+import { isTouchFirst } from '../input/touchFirst';
 import { Preferences, type PreferenceStorage } from '../core/preferences/Preferences';
 
 const REGISTRY_KEY = 'preferences';
 
 /** Reads the player's preferences and shares them with every scene. Call before installI18n. */
 export function installPreferences(game: Phaser.Game): Preferences {
-  const preferences = new Preferences(browserStorage());
+  const preferences = new Preferences(browserStorage(), isTouchFirst() ? 'large' : undefined);
   game.registry.set(REGISTRY_KEY, preferences);
   return preferences;
 }

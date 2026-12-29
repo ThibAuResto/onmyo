@@ -31,6 +31,14 @@ describe('controlNameKey', () => {
     }
   });
 
+  it.each(LOCALES)('%s: every button of the screen has a name (#486)', (locale) => {
+    const t = new Translator(TEXTS, locale);
+    for (const action of shown) {
+      const key = controlNameKey(mapping, action, true);
+      expect(t.t(key)).not.toBe(key);
+    }
+  });
+
   it('has no single name for directions that are not the arrows', () => {
     const letters = parseMapping({ ...keyboard, up: ['KeyW'] });
     expect(() => controlNameKey(letters, 'move')).toThrow(/KeyW/);

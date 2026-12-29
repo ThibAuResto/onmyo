@@ -15,8 +15,16 @@ export function mainControl(mapping: ControlMapping, action: Action): string {
   throw new Error(`No control for "${action}"`);
 }
 
-/** Text key of the name of an action's main control, `move` being the four directions. */
-export function controlNameKey(mapping: ControlMapping, action: Action | 'move'): string {
+/**
+ * Text key of the name of an action's main control, `move` being the four
+ * directions; `touched`, that of its button on the screen (#486).
+ */
+export function controlNameKey(
+  mapping: ControlMapping,
+  action: Action | 'move',
+  touched = false,
+): string {
+  if (touched) return `touch.${action}`;
   if (action !== 'move') return `key.${mainControl(mapping, action)}`;
   const controls = MOVES.map((move) => mainControl(mapping, move));
   if (controls.some((control) => !ARROWS.includes(control))) {

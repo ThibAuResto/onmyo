@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import keyboardMapping from '../../data/input/keyboard.json';
 import type { Translator } from '../core/i18n/Translator';
-import type { Action, ActionReader } from '../core/input/actions';
+import type { Action, ActionReader, ActionSink } from '../core/input/actions';
 import { ActionState } from '../core/input/ActionState';
 import { controlNameKey } from '../core/input/controls';
 import { parseMapping, type ControlMapping } from '../core/input/mapping';
@@ -9,11 +9,12 @@ import { KeyboardSource } from './KeyboardSource';
 
 const REGISTRY_KEY = 'actions';
 const MAPPING_KEY = 'controls';
+const TOUCHED_KEY = 'touched';
 
 /**
  * Builds the input layer once for the whole game: plugs the keyboard in,
  * and makes the frame's edges visible before any scene updates.
- * A gamepad or touch source would be attached here, scenes stay unchanged.
+ * The touch buttons plug into the same state (installTouch.ts), scenes stay unchanged.
  */
 export function installInput(game: Phaser.Game): void {
   const state = new ActionState();
@@ -25,6 +26,15 @@ export function installInput(game: Phaser.Game): void {
   game.events.once(Phaser.Core.Events.DESTROY, () => keyboard.detach());
   game.registry.set(REGISTRY_KEY, state);
   game.registry.set(MAPPING_KEY, mapping);
+}
+
+/** Where another source of actions plugs in. */
+export const actionSinkOf = (game: Phaser.Game): ActionSink =>
+  game.registry.get(REGISTRY_KEY) as ActionState;
+
+/** Whether the player uses the buttons on the screen: the help names them, not the keys. */
+export function setTouched(game: Phaser.Game, touched: boolean): void {
+  game.registry.set(TOUCHED_KEY, touched);
 }
 
 /** The only door from a scene (or the game) to the input: actions, never keys. */
@@ -47,5 +57,5 @@ export function controlNameOf(
 ): string {
   const mapping = owner.registry.get(MAPPING_KEY) as ControlMapping | undefined;
   if (mapping === undefined) throw new Error('Input layer missing: call installInput(game) first');
-  return texts.t(controlNameKey(mapping, action));
+  return texts.t(controlNameKey(mapping, action, owner.registry.get(TOUCHED_KEY) === true));
 }
