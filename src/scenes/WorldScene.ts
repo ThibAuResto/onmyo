@@ -190,6 +190,9 @@ import { roam } from '../core/garden/roam';
 import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
 import { emitZoneChange } from './gameEvents';
 import { preloadWashi } from './washi';
+import { KNOT } from '../../data/knots';
+import { Knot } from '../core/world/knot';
+import { KnotView } from './KnotView';
 import { pathLength, pointAlong, type Point } from '../core/movement/path';
 
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
@@ -256,6 +259,14 @@ export class WorldScene extends Phaser.Scene {
   private companion: Companion | null = null;
   /** The clock of the key events, as this frame began. */
   private now = 0;
+  /** The knot being untied (data/knots.ts), and what happens once it is, or is let go. */
+  private knot: {
+    readonly knot: Knot;
+    readonly view: KnotView;
+    /** Nothing is read until then, in ms. */
+    waitMs: number;
+    readonly done: (open: boolean) => void;
+  } | null = null;
   /** The gesture an act waits for (data/guardWalk.ts). */
   private gesture: {
     readonly run: GestureRun;
@@ -419,6 +430,7 @@ export class WorldScene extends Phaser.Scene {
     this.npcSprites = new Map();
     this.idlers = new Map();
     this.wilds = [];
+    this.knot = null;
     this.gesture = null;
     this.lag = null;
     this.wildSprites = new Map();
@@ -712,6 +724,7 @@ export class WorldScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     this.now = time;
     this.playGesture();
+    this.playKnot(delta);
     this.pace = this.hold === 'free' && this.actions.isDown('run') ? 'run' : 'walk';
     const tiles = frameTiles(delta, SPEED[this.pace]);
     // Player first: its new step feeds the shiki's trail this same frame.
@@ -1161,6 +1174,14 @@ export class WorldScene extends Phaser.Scene {
       return { items: [{ action: 'cancel', label: 'prompt.skip' }], at: 'corner' };
     if (this.gesture !== null)
       return { items: [{ action: 'confirm', label: this.gesture.label }], at: 'bottom' };
+    if (this.knot !== null)
+      return {
+        items: [
+          { action: 'move', label: 'prompt.pull' },
+          { action: 'cancel', label: 'prompt.letGo' },
+        ],
+        at: 'bottom',
+      };
     if (this.hold !== 'free' || this.mover.moving) return null;
     // Someone in front would hide the one key the player has yet to learn.
     if (this.step !== null && REVEAL_HINTS.has(this.step) && this.mayReveal())
@@ -1827,6 +1848,11 @@ export class WorldScene extends Phaser.Scene {
   private async look(spot: SpotDef): Promise<void> {
     this.hold = 'talking';
     try {
+      const area = this.storyPlaces.get(spot.area);
+      if (spot.knot === true && area !== undefined) {
+        const at = { x: (area.x + area.width / 2) * TILE, y: (area.y + area.height) * TILE };
+        if (!(await this.untie(at))) return;
+      }
       await this.say({ id: toldNow(spot.dialogue, progressOf(this)) });
       if (spot.endsYear !== undefined) {
         await this.endYear(spot.endsYear);
@@ -1896,6 +1922,41 @@ export class WorldScene extends Phaser.Scene {
   /** A set piece of the story (src/scenes/acts/), until it is over. */
   private act(id: ActId): Promise<void> {
     return ACTS[id](this.actStage());
+  }
+
+  /** Hodoki on a knot over that point of the map: true once it is open, false if the player lets go. */
+  private untie(at: { readonly x: number; readonly y: number }): Promise<boolean> {
+    return new Promise((done) => {
+      const knot = new Knot(KNOT.loops, Math.random);
+      this.knot = { knot, view: new KnotView(this, knot, at), waitMs: 0, done };
+    });
+  }
+
+  /** One frame of the knot being untied. */
+  private playKnot(delta: number): void {
+    const { knot: now } = this;
+    if (now === null) return;
+    now.view.update(delta);
+    now.waitMs = Math.max(0, now.waitMs - delta);
+    if (now.waitMs > 0) return;
+    const letGo = this.actions.justPressed('cancel');
+    if (letGo || now.knot.open) {
+      this.knot = null;
+      now.view.destroy();
+      now.done(now.knot.open);
+      return;
+    }
+    const side = DIRECTIONS.find((way) => this.actions.justPressed(way));
+    if (side === undefined) return;
+    const pull = now.knot.pull(side);
+    playSfx(this, KNOT.sounds[pull]);
+    if (pull === 'tightens') {
+      now.waitMs = KNOT.tightMs;
+      now.view.tightens();
+      return;
+    }
+    if (pull === 'opens') now.waitMs = KNOT.openMs;
+    now.view.draw();
   }
 
   /** One frame of the gesture an act asked for. */

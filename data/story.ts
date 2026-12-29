@@ -331,6 +331,8 @@ export interface SpotDef {
   readonly prompt?: string;
   /** Kept once read: the spot is gone. */
   readonly beat?: BeatId;
+  /** It is a knot (data/knots.ts): Hodoki first, and what is said only once it is open. */
+  readonly knot?: true;
   /** Read, time goes by. */
   readonly skip?: keyof typeof SKIPS;
   /** Read, it opens the two circles of types (#149). */

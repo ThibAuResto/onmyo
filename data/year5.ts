@@ -26,6 +26,8 @@ export const YEAR_5_BEATS = [
   'y5SeenKiku',
   /** Ren, by a guardian who sleeps on. */
   'y5RenVigil',
+  /** Kiku's rope, across the courtyard. */
+  'y5FirstKnot',
   /** The cherry valley, down to the rope. */
   'y5ValleyIn',
   'y5RopeSeen',
@@ -87,9 +89,10 @@ export const YEAR_5 = [
   { id: 'y5Quay', done: (s) => s.has('y5Back') },
   { id: 'y5Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
   { id: 'y5Vigil', done: (s) => s.has('y5RenVigil') },
+  { id: 'y5Lesson', done: (s) => s.taught },
+  { id: 'y5Knot', done: (s) => s.has('y5FirstKnot') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y5Soon', done: () => false },
-  { id: 'y5Lesson', done: (s) => s.taught },
   { id: 'y5Valley', done: (s) => s.has('y5RopeSeen') },
   { id: 'y5Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y5Feast', done: (s) => s.has('y5Petal') },
@@ -128,6 +131,8 @@ const between = (first: StepId, end: StepId): readonly StepId[] =>
 /** Every day but the one meal, Ren is up at the shrine. */
 const VIGIL = between('y5Quay', 'y5Feast');
 /** Under the cherry trees, everyone at one table. */
+/** Kiku in the courtyard, a rope strung beside her. */
+const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
 const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
 /** Mio is where one finds them on any other day. */
 const AT_SCHOOL = ALL.filter((step) => step !== 'y5Quay' && step !== 'y5Feast');
@@ -285,6 +290,15 @@ const USUAL: readonly LineDef[] = (
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
 const SPOTS: readonly SpotDef[] = [
+  {
+    zone: 'outdoor',
+    area: 'lesson-knot',
+    steps: ['y5Knot'],
+    knot: true,
+    prompt: 'prompt.untie',
+    dialogue: 'y5KnotOpen',
+    beat: 'y5FirstKnot',
+  },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y3Door' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
@@ -320,6 +334,12 @@ export const year5: YearDef = {
         ['paperLantern', 15, 13],
         ['barrel', 4, 16],
       ],
+    },
+    {
+      zone: 'outdoor',
+      steps: LESSON,
+      props: [['ofudaRope', 25, 8]],
+      barrier: true,
     },
     // What the years before left: Yurazu under his stone, Toki's fire.
     {
@@ -366,6 +386,16 @@ export const year5: YearDef = {
       facing,
       dialogue,
     })),
+    {
+      zone: 'outdoor',
+      npc: 'kiku',
+      point: 'roofs-kiku',
+      steps: LESSON,
+      sheet: 'kiku',
+      facing: 'down',
+      dialogue: 'y5KikuKnot',
+      works: true,
+    },
     ...WATCH,
     ...TABLE,
     {

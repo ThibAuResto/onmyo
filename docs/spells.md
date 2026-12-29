@@ -83,10 +83,11 @@ Un sort, enseigné par la professeure Kiku ([`year-5.md`](year-5.md), étape 2).
 
 | Sort (FR / EN) | Famille | Incantation | Sens | Effet |
 |---|---|---|---|---|
-| Dénouer / Untie | exploration | *Hodoki* | 解き, défaire un nœud | Ouvre une barrière d'ofuda. Geste : une courte séquence. Raté, le nœud se resserre et on recommence. Ne défait jamais les liens du joueur |
+| Dénouer / Untie | exploration | *Hodoki* | 解き, défaire un nœud | Ouvre une barrière d'ofuda. Touche Confirmer devant la corde, puis quatre boucles à tirer dans l'ordre avec les flèches, sans limite de temps. Raté, le nœud se resserre et on recommence. Ne défait jamais les liens du joueur |
 
 - Il prépare le grand sort du sceau : l'année 7 demandera de sceller ou de **dénouer**.
-- Première recherche web générale le 2026-12-29 : seulement un nom de famille rare. À revérifier avant de coder.
+- Première recherche web générale le 2026-12-29 : seulement un nom de famille rare.
+- **Revérifié avant de coder** (#452) : rien pour Pokémon, Yo-kai Watch, Naruto ni Jujutsu Kaisen en recherche générale. Le mot sert en arts martiaux (*te hodoki*, se dégager d'une prise). Les wikis eux-mêmes n'ont pas été fouillés.
 
 ## Années 6 et 7 (pistes, provisoires)
 

@@ -2888,6 +2888,22 @@
     "y5RenUp": {
       "1": "He moved. Up there. He moved!",
       "2": "Come on. He's waking up!"
+    },
+    "y5Untie": {
+      "1": "Four years they have been teaching you to tighten. Nobody ever taught you to loosen. Don't you find that funny? Neither do I.",
+      "2": "An ofuda is a piece of paper. What holds is the knot. And a knot has an order: someone tied it, loop after loop.",
+      "3": "Hodoki means walking back along their path. Without tugging. Whoever tugs, tightens."
+    },
+    "y5UntieAfter": {
+      "1": "A knot you tied yourself is no matter for a spell. That one is between the creature and you.",
+      "2": "And if you get it wrong, it tightens, and you start again. A knot has all the time in the world."
+    },
+    "y5KikuKnot": {
+      "1": "The rope, there, beside me. Go up to it, see which side each loop goes, and follow them in order."
+    },
+    "y5KnotOpen": {
+      "1": "There. Did you see? Nothing snapped.",
+      "2": "Wherever you see a rope and an ofuda, you will know what to do. Knowing whether you should isn't on the syllabus."
     }
   },
   "ceremony": {
@@ -3166,7 +3182,8 @@
       "heal": "You can cast Heal, in a fight: Itawari.",
       "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks.",
       "light": "You can now cast Light, on the map: Akari goes on and off.",
-      "shield": "You can cast Shield, in a fight: Kabai."
+      "shield": "You can cast Shield, in a fight: Kabai.",
+      "untie": "You can cast Untie, on the map: Hodoki, in front of a rope with ofuda."
     }
   },
   "exam": {
@@ -3178,7 +3195,8 @@
         "captureYear1": "take my lesson on capture.",
         "careYear2": "take Kiku's lesson, in the walled garden.",
         "lightYear3": "take the priest's lesson, at the shrine.",
-        "guardYear4": "taking Kiku's lesson, in the courtyard."
+        "guardYear4": "taking Kiku's lesson, in the courtyard.",
+        "untieYear5": "taking Kiku's lesson, in the courtyard."
       },
       "species": {
         "hayute": "catch a Hayute.",
@@ -3286,7 +3304,10 @@
     "lightHint": "Akari: make light",
     "darkHint": "Put Akari out, to see",
     "shield": "When the red meets the yellow",
-    "ring": "Ring the bell"
+    "ring": "Ring the bell",
+    "untie": "Untie",
+    "pull": "Pull, in order",
+    "letGo": "Let go"
   },
   "story": {
     "place": {
@@ -3494,7 +3515,8 @@
     "y5Unbind": "Untie the creature's ofuda, without waking it with a start.",
     "y5Home": "Walk the creature back to its burrow, without leaving it behind.",
     "y5Count": "Join the others in the great hall.",
-    "y5Door": "Go and see the sealed door, with your shiki."
+    "y5Door": "Go and see the sealed door, with your shiki.",
+    "y5Knot": "Untie Kiku's rope, beside her."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -3620,7 +3642,8 @@
     "y5Unbind": "It breathes, its eyes open.",
     "y5Home": "It no longer knows where it lives.",
     "y5Count": "No feast, this year.",
-    "y5Door": "Your shiki has been looking that way for a while."
+    "y5Door": "Your shiki has been looking that way for a while.",
+    "y5Knot": "Hodoki is cast in front of the knot, one loop after another."
   },
   "team": {
     "title": "The walled garden",
@@ -3798,6 +3821,10 @@
     "y5RenLaughs": {
       "1": "“Who is this place for?”",
       "2": "“It's been a while.”"
+    },
+    "y5Untie": {
+      "1": "“What about the creatures I bound?”",
+      "2": "“What if I get it wrong?”"
     }
   }
 }

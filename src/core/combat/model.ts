@@ -120,7 +120,7 @@ export type CareSpell = 'heal' | 'shield';
 export type BattleSpell = CaptureMethod | CareSpell;
 
 /** Every spell learned in class: those of the menu, and the one cast on the map. */
-export type SpellId = BattleSpell | 'reveal' | 'light';
+export type SpellId = BattleSpell | 'reveal' | 'light' | 'untie';
 
 /** What a capture leaves behind, by method. */
 interface CaptureOutcome {
