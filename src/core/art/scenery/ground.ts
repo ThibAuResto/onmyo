@@ -31,6 +31,12 @@ const TURFS: Readonly<Record<Season, Turf>> = {
     moss: ramp(P.green[1], P.green[1], P.meadow[0]),
     floor: ramp(P.cedar[0], P.cedar[1], P.cedar[2], P.green[1]),
   },
+  // Beaten down by the rain.
+  lateSpring: {
+    meadow: ramp(P.green[1], '#48693f', '#5b7a49', '#728c5a'),
+    moss: ramp(P.green[0], P.green[1], '#48693f'),
+    floor: ramp(P.cedar[0], P.cedar[1], P.cedar[2], P.green[1]),
+  },
   autumn: {
     meadow: ramp(...P.straw),
     moss: ramp(P.tea[1], P.straw[0], P.straw[1]),
@@ -44,6 +50,8 @@ const TURFS: Readonly<Record<Season, Turf>> = {
 };
 /** The leaves each tree drops round its foot. */
 const LITTER: Readonly<Partial<Record<string, readonly string[]>>> = {
+  cherryBrown: ['#8c6c60', '#a68877', '#bda493'],
+  oldCherryBrown: ['#8c6c60', '#a68877', '#bda493'],
   cherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
   oldCherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
   ginkgo: [P.ginkgo[2], P.ginkgo[3], P.ginkgo[4]],
@@ -451,7 +459,8 @@ function beach(scenery: Scenery, x: number, y: number): Terrain | null {
   return kind === 'surf' && bare ? 'seabed' : 'sand';
 }
 
-export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap {
+/** What lies at each px of the ground, its worn edges wandering: the same in every season. */
+export function groundKinds(scenery: Scenery): readonly Terrain[] {
   const width = scenery.width * TILE;
   const height = scenery.height * TILE;
   const kinds: Terrain[] = new Array<Terrain>(width * height);
@@ -476,6 +485,16 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
       kinds[y * width + x] = BUILT.has(near) ? straight : near;
     }
   }
+  return kinds;
+}
+
+export function groundImage(
+  scenery: Scenery,
+  season: Season = 'spring',
+  kinds: readonly Terrain[] = groundKinds(scenery),
+): Bitmap {
+  const width = scenery.width * TILE;
+  const height = scenery.height * TILE;
   const kindAt = (x: number, y: number): Terrain =>
     kinds[Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x))] ??
     'grass';
@@ -486,7 +505,7 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
       const kind = kindAt(x, y);
       let color = surface(kind, x, y, season);
       if (season === 'winter') color = underSnow(kind, x, y, color);
-      if (season === 'summer') color = afterRain(kind, x, y, color);
+      if (season === 'summer' || season === 'lateSpring') color = afterRain(kind, x, y, color);
       const turf = TURF.has(kind);
       if (
         !turf &&
@@ -548,10 +567,14 @@ export function groundImage(scenery: Scenery, season: Season = 'spring'): Bitmap
         if ((kindAt(x - 5, y) === 'pier' || kindAt(x + 5, y) === 'pier') && y % TILE < 14)
           color = y % TILE < 3 ? at(WOOD, 2) : at(WOOD, 1);
       }
-      image.data.set([...color, 255], (y * width + x) * 4);
+      const px = (y * width + x) * 4;
+      image.data[px] = color[0];
+      image.data[px + 1] = color[1];
+      image.data[px + 2] = color[2];
+      image.data[px + 3] = 255;
     }
   }
-  if (season === 'autumn') fallenLeaves(image, scenery, kindAt);
+  if (season === 'autumn' || season === 'lateSpring') fallenLeaves(image, scenery, kindAt);
   castShadows(image, scenery);
   return image;
 }
@@ -673,7 +696,8 @@ function fallenLeaves(
     const colors = LITTER[p.frame];
     if (colors === undefined) continue;
     const [cx, foot] = [p.x + p.width / 2, p.y + p.height - 6];
-    const count = Math.round(p.width * 1.5);
+    // Every petal of a tree at once, stuck to the wet ground.
+    const count = Math.round(p.width * (p.frame.endsWith('Brown') ? 3.4 : 1.5));
     for (let i = 0; i < count; i++) {
       const angle = hash(i, foot, cx) * Math.PI * 2;
       const far = Math.sqrt(hash(i, foot + 1, cx)) * p.width * (i % 7 === 0 ? 1.1 : 0.62);

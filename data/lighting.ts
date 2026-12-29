@@ -1,4 +1,5 @@
 import type { Direction } from '../src/core/movement/Walker';
+import type { ZoneKey } from './maps/zones';
 import type { SheetKey } from './characters';
 import type { DayKeyframe, SunHours } from '../src/core/lighting/dayCycle';
 import type { LanternLook } from '../src/core/lighting/lanterns';
@@ -32,6 +33,17 @@ export const WINTER_SUN: SunHours = [
   [15.5, 17],
   [17, 19],
   [18.5, 21],
+  [24, 24],
+];
+
+/** Under the rain of a spring that has turned (docs/year-5.md): the night falls too soon for the season. */
+export const LATE_SPRING_SUN: SunHours = [
+  [0, 0],
+  [7, 5],
+  [9, 8],
+  [16, 17],
+  [17.5, 19],
+  [19, 21],
   [24, 24],
 ];
 
@@ -95,3 +107,9 @@ export const EYES = {
   size: number;
   sheets: Partial<Record<SheetKey, Record<Direction, readonly (readonly [number, number])[]>>>;
 };
+
+/** The lanterns each house keeps at the school: a third of these. */
+export const HOUSE_LANTERNS = {
+  zones: ['outdoor', 'shrine'] as readonly ZoneKey[],
+  prop: 'stoneLantern',
+} as const;

@@ -58,6 +58,10 @@ function bands(colors: readonly string[], t: number, x: number, y: number): Rgb 
 const NIGHT_SKY = ['#121428', P.indigo[0], '#222750', P.indigo[1], '#34407c', '#4a5898'] as const;
 const DAY_SKY = [P.water[1], '#74b7d2', '#8ec9de', P.water[2], '#d0ebee', P.washi[0]] as const;
 
+/** The rain that settles in, once the spring of year 5 has turned. */
+const RAIN_SKY = ['#59646f', '#66727b', '#758087', '#858f93', '#959d9d', '#a5aba8'] as const;
+const RAIN_NIGHT = ['#10121f', '#151829', '#1a1e33', '#1f243d', '#262c49', '#2d3453'] as const;
+
 /** Low and pale: more snow is coming. */
 const SNOW_SKY = ['#8fa3b8', '#a3b6c8', '#b7c8d6', '#cbd8e2', P.snow[2], P.washi[0]] as const;
 
@@ -410,6 +414,8 @@ const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, se
   coastNight: ['coast', true, 'summer'],
   strand: ['strand', true, 'summer'],
   shrine: ['shrine', true, 'spring'],
+  academyLate: ['academy', false, 'lateSpring'],
+  academyLateNight: ['academy', true, 'lateSpring'],
   academyWinter: ['academy', false, 'winter'],
   academyWinterNight: ['academy', true, 'winter'],
   woodsWinter: ['woods', false, 'winter'],
@@ -536,16 +542,21 @@ export function arenaArt(kind: ArenaId): Bitmap {
   const [place, dark, season] = PLACES[kind];
   const autumn = season === 'autumn';
   const winter = season === 'winter';
+  const rain = season === 'lateSpring';
   const { width, height, horizon } = ARENA_ART;
   const image = createBitmap(width, height);
   fill(image, 0, horizon, (x, y) => {
-    const sky = dark ? NIGHT_SKY : winter ? SNOW_SKY : DAY_SKY;
+    const clear = dark ? NIGHT_SKY : winter ? SNOW_SKY : DAY_SKY;
+    const sky = rain ? (dark ? RAIN_NIGHT : RAIN_SKY) : clear;
     const cloud = clouds(x, y, horizon - 120, dark ? 80 : 84);
+    // Rain clouds hang lower and darker than the sky they fill.
+    if (rain && cloud > -0.12)
+      return c(dark ? (cloud > 0 ? '#141726' : '#1a1e30') : cloud > 0 ? '#56616b' : '#68737b');
     if (cloud > 0 && dark) return c(cloud > 0.07 ? '#3d4a8a' : '#2f3a70');
     if (cloud > 0) return c(cloud > 0.05 ? P.white : '#dcf0f0');
     return bands(sky, 1 - (horizon - y) / 270, x, y);
   });
-  if (dark) {
+  if (dark && !rain) {
     stars(image, horizon - 60);
     // Behind the hall's roof or the trees, it would be lost: higher there, off the middle.
     if (place === 'shrine') moon(image, width / 2, horizon - 96, 34);
@@ -565,7 +576,9 @@ export function arenaArt(kind: ArenaId): Bitmap {
       ? ['#2a3160', winter ? '#7f8cc0' : '#34407c', '#252b56']
       : winter
         ? ['#b9c9d8', '#eef3f8', '#c9d6e2']
-        : ['#7fb0b8', '#96c4c4', '#8fbfb0'],
+        : rain
+          ? ['#7f8c90', '#8a979a', '#8d9997']
+          : ['#7fb0b8', '#96c4c4', '#8fbfb0'],
   );
   if (!sea)
     mountains(
@@ -580,7 +593,9 @@ export function arenaArt(kind: ArenaId): Bitmap {
           ? ['#b07a4a', '#c99a5c', '#a87848']
           : winter
             ? ['#93a9b4', '#dfe8ef', '#a5b8c2']
-            : ['#5f9a7a', '#74ad84', '#5a9470'],
+            : rain
+              ? ['#566f66', '#62796d', '#5d736b']
+              : ['#5f9a7a', '#74ad84', '#5a9470'],
     );
 
   // What is near on its own layer: night falls on it alone, the sky keeps its own.
@@ -632,7 +647,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
   if (place === 'academy' || place === 'woods') growth(land, place, season);
   if (dark) nightfall(land, 0, height);
   stamp(image, land, 0, 0);
-  if (dark) nightLights(image, place, winter);
+  if (dark) nightLights(image, place, season);
   return image;
 }
 
@@ -663,7 +678,8 @@ function growth(land: Bitmap, place: 'academy' | 'woods', season: Season): void 
 }
 
 /** The lanterns lit, the hall's windows, and fireflies where there is grass. */
-function nightLights(image: Bitmap, place: Place, winter: boolean): void {
+function nightLights(image: Bitmap, place: Place, season: Season): void {
+  const winter = season === 'winter';
   const { width, horizon } = ARENA_ART;
   if (place === 'academy') {
     const { image: hall, panes } = greatHall();
@@ -698,7 +714,15 @@ function nightLights(image: Bitmap, place: Place, winter: boolean): void {
       }
     }
   }
-  if (winter || place === 'shrine' || place === 'coast' || place === 'strand') return;
+  // No firefly comes out in the cold, nor in the rain.
+  if (
+    winter ||
+    season === 'lateSpring' ||
+    place === 'shrine' ||
+    place === 'coast' ||
+    place === 'strand'
+  )
+    return;
   for (let i = 0; i < 24; i++) {
     const [x, y] = [
       Math.floor(hash(i, 5, 77) * width),

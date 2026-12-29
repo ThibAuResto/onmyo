@@ -9,16 +9,17 @@ import { sceneryFiles } from './gen-scenery';
 const files = sceneryFiles();
 
 describe('code-drawn scenery (#235)', () => {
-  it('the committed files are what the code draws (run `bun run scenery:gen` if not)', () => {
-    for (const [path, bytes] of files) {
+  it.each([...files])(
+    '%s is what the code draws (run `bun run scenery:gen` if not)',
+    (path, bytes) => {
       const committed = readFileSync(path);
       // Two zlibs pack the same pixels differently: compare the pixels.
       const same = path.endsWith('.png')
         ? Buffer.from(decodePng(committed).data).equals(Buffer.from(decodePng(bytes).data))
         : committed.equals(bytes);
-      expect(same, path).toBe(true);
-    }
-  });
+      expect(same).toBe(true);
+    },
+  );
 
   it('draws everything a plan may name, as wide as the ground it takes', () => {
     for (const [key, { foot }] of Object.entries(PROPS)) {
