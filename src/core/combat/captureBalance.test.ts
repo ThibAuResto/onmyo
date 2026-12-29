@@ -18,7 +18,12 @@ const WILD = [
   'taruhi',
   'obiko',
   'yudaki',
+  'hanobu',
+  'oboroga',
+  'madeka',
 ] as const satisfies readonly SpeciesId[];
+/** Those met before, once a climax. */
+const MET = ['okuro', 'shinro'] as const satisfies readonly SpeciesId[];
 const FIGHTS = 400;
 
 /** The same draws at each run: a test that changes its mind proves nothing. */
@@ -37,7 +42,7 @@ const after = (battle: Battle): Phase => battle.phase;
 function play(
   method: CaptureMethod,
   shiki: SpeciesId,
-  wild: (typeof WILD)[number] | 'okuro',
+  wild: (typeof WILD)[number] | (typeof MET)[number],
   skill: number,
   ending?: StoryEnding,
 ) {
@@ -60,7 +65,7 @@ function play(
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
-      year: 4,
+      year: 5,
       random,
     });
     const gesture = () => (random() < skill ? 'success' : 'miss');
@@ -104,12 +109,14 @@ describe.each(pairs)('the capture balance, %s against %s (#183)', (shiki, wild) 
   });
 });
 
-describe.each(SHIKI)('Okuro, met again, against %s (#393)', (shiki) => {
-  it('remembers what was done: trust comes sooner to the one he trusted', () => {
+const again = SHIKI.flatMap((shiki) => MET.map((wild) => [wild, shiki] as const));
+
+describe.each(again)('%s, met again, against %s (#393, #453)', (wild, shiki) => {
+  it('remembers what was done: trust comes sooner to the one who was let go', () => {
     const [trusted, wary] = (['soothed', 'repelled'] as const).map((ending) =>
-      play('tame', shiki, 'okuro', 1, ending),
+      play('tame', shiki, wild, 1, ending),
     );
-    // Either way he may stay: only longer to ask.
+    // Either way it may stay: only longer to ask.
     expect(trusted?.captured).toBe(1);
     expect(wary?.captured).toBeGreaterThan(0.9);
     expect(trusted?.turns).toBeLessThan(wary?.turns ?? 0);
@@ -117,7 +124,7 @@ describe.each(SHIKI)('Okuro, met again, against %s (#393)', (shiki) => {
 
   it('and the first seal helps the second', () => {
     const [trusted, wary] = (['soothed', 'repelled'] as const).map((ending) =>
-      play('bind', shiki, 'okuro', 0.5, ending),
+      play('bind', shiki, wild, 0.5, ending),
     );
     expect(wary?.captured).toBeGreaterThan(0.6);
     expect(trusted?.captured).toBeGreaterThan(0.2);

@@ -167,6 +167,48 @@
     "x": 57,
     "y": 80
   },
+  "petalTooMany": {
+    "width": 143,
+    "height": 95,
+    "frames": 24,
+    "x": 72,
+    "y": 88
+  },
+  "fallingSheet": {
+    "width": 135,
+    "height": 75,
+    "frames": 24,
+    "x": 70,
+    "y": 62
+  },
+  "veiledMoon": {
+    "width": 117,
+    "height": 97,
+    "frames": 26,
+    "x": 59,
+    "y": 84
+  },
+  "openingHalo": {
+    "width": 160,
+    "height": 62,
+    "frames": 28,
+    "x": 78,
+    "y": 44
+  },
+  "slowCircles": {
+    "width": 150,
+    "height": 70,
+    "frames": 26,
+    "x": 68,
+    "y": 70
+  },
+  "untilWhen": {
+    "width": 156,
+    "height": 72,
+    "frames": 30,
+    "x": 78,
+    "y": 54
+  },
   "dayGivenBack": {
     "width": 137,
     "height": 126,

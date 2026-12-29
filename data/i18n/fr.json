@@ -2720,7 +2720,8 @@
       "1": "Ma clé ouvre toujours. C'est la maison qui est neuve."
     },
     "y5Fisher": {
-      "1": "La mer n'a pas gardé rancune. Ça mord depuis l'aube."
+      "1": "La mer n'a pas gardé rancune. Ça mord depuis l'aube.",
+      "2": "Ce printemps, la mer se retire loin. Au bout de la côte, la grève est à nu, et quelqu'un y dort. Quelqu'un de grand."
     },
     "y4ShikiLooks": {
       "1": "Il regarde la grande salle et, tout au fond, la porte qu'on n'ouvre pas."
@@ -3000,7 +3001,13 @@
     "scaldingPebble": "Galet brûlant",
     "slowTurn": "Lourd demi-tour",
     "risingBack": "Dos qui se lève",
-    "deepSilt": "Vase du fond"
+    "deepSilt": "Vase du fond",
+    "petalTooMany": "Pétale en trop",
+    "fallingSheet": "Drap qui tombe",
+    "veiledMoon": "Lune voilée",
+    "openingHalo": "Halo qui s'ouvre",
+    "slowCircles": "Cercles lents",
+    "untilWhen": "Jusqu'à quand"
   },
   "spell": {
     "tame": "Apprivoiser",

@@ -2720,7 +2720,8 @@
       "1": "My key still works. It's the house that's new."
     },
     "y5Fisher": {
-      "1": "The sea holds no grudge. They've been biting since dawn."
+      "1": "The sea holds no grudge. They've been biting since dawn.",
+      "2": "This spring, the sea draws back a long way. At the end of the coast the strand lies bare, and someone is asleep there. Someone big."
     },
     "y4ShikiLooks": {
       "1": "It is looking at the great hall and, at the far end, the door nobody opens."
@@ -3000,7 +3001,13 @@
     "scaldingPebble": "Scalding pebble",
     "slowTurn": "Heavy turn",
     "risingBack": "Rising back",
-    "deepSilt": "Silt from below"
+    "deepSilt": "Silt from below",
+    "petalTooMany": "One petal too many",
+    "fallingSheet": "Falling sheet",
+    "veiledMoon": "Veiled moon",
+    "openingHalo": "Opening halo",
+    "slowCircles": "Slow circles",
+    "untilWhen": "Until when"
   },
   "spell": {
     "tame": "Tame",

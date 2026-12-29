@@ -51,6 +51,10 @@ export const SHEETS = {
   taruhi: 'assets/gen/creatures/taruhi.png',
   obiko: 'assets/gen/creatures/obiko.png',
   yudaki: 'assets/gen/creatures/yudaki.png',
+  /** Year 5's, in the cherry valley (src/core/art/creaturesYear5.ts). */
+  hanobu: 'assets/gen/creatures/hanobu.png',
+  oboroga: 'assets/gen/creatures/oboroga.png',
+  madeka: 'assets/gen/creatures/madeka.png',
   /** The great clam of the strand (src/core/art/shinro.ts). */
   shinro: 'assets/gen/creatures/shinro.png',
   /** The catfish of the frozen lake (src/core/art/yurazu.ts). */
@@ -85,6 +89,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   obiko: 4,
   yudaki: 4,
   yurazu: 4,
+  hanobu: 5,
+  oboroga: 5,
+  madeka: 5,
 };
 
 /** Every sheet a game may show on its maps in that school year. */
@@ -107,6 +114,7 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'tsuyuma',
   'hamatsu',
   'obiko',
+  'hanobu',
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
@@ -157,6 +165,9 @@ const FIGHTER_SIZES = {
   obiko: 96,
   yudaki: 128,
   yurazu: 128,
+  hanobu: 96,
+  oboroga: 128,
+  madeka: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {

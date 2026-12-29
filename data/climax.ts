@@ -96,6 +96,8 @@ export const CLIMAXES = {
     zone: 'strand',
     npc: 'shinro',
     species: 'shinro',
+    // She keeps everyone in her dream: far stronger than asleep on her strand (data/combat/creatures.ts).
+    strength: { hp: 100, attack: 22, defense: 11 },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y3ShinroMeet',
     choose: 'y3ShinroChoose',

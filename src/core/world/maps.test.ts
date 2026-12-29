@@ -75,7 +75,12 @@ function load(zone: ZoneKey, evening = false) {
 const zones = Object.keys(ZONES) as ZoneKey[];
 
 /** Of what rank are the wild creatures of a zone, if not the first. */
-const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = { fields: 2, coast: 3, pass: 4 };
+const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = {
+  fields: 2,
+  coast: 3,
+  pass: 4,
+  strand: 5,
+};
 
 /** Students who look at their desk: the player comes from the side. */
 const AT_A_DESK: ReadonlySet<string> = new Set(['yuki']);
@@ -146,7 +151,7 @@ describe('zone maps', () => {
         expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
           // Those that fled the rice fields come with their rank (docs/year-4.md, step 3).
-          rank: since === null ? (RANKS[zone] ?? 1) : RANKS.fields,
+          rank: zone !== 'strand' && since !== null ? RANKS.fields : (RANKS[zone] ?? 1),
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
