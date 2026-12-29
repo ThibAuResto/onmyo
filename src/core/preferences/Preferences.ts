@@ -32,14 +32,17 @@ const DEFAULTS: PreferenceValues = {
 };
 
 /** Reads stored preferences, field by field: a missing or broken one takes its default. */
-export function parsePreferences(text: string | null): PreferenceValues {
+export function parsePreferences(
+  text: string | null,
+  textSize: TextSize = DEFAULTS.textSize,
+): PreferenceValues {
   const raw = parseObject(text);
   const tips: unknown = raw['tipsRead'];
   return {
     locale: isLocale(raw['locale']) ? raw['locale'] : DEFAULTS.locale,
     tipsRead: Array.isArray(tips) ? tips.filter(isTipId) : DEFAULTS.tipsRead,
     musicVolume: isVolume(raw['musicVolume']) ? raw['musicVolume'] : DEFAULTS.musicVolume,
-    textSize: isTextSize(raw['textSize']) ? raw['textSize'] : DEFAULTS.textSize,
+    textSize: isTextSize(raw['textSize']) ? raw['textSize'] : textSize,
     frameRate: isFrameRate(raw['frameRate']) ? raw['frameRate'] : DEFAULTS.frameRate,
   };
 }
@@ -52,8 +55,12 @@ export function parsePreferences(text: string | null): PreferenceValues {
 export class Preferences {
   private current: PreferenceValues;
 
-  constructor(private readonly storage: PreferenceStorage | null) {
-    this.current = parsePreferences(this.read());
+  /** `textSize` is what this device starts with: larger on a phone (#486). */
+  constructor(
+    private readonly storage: PreferenceStorage | null,
+    textSize?: TextSize,
+  ) {
+    this.current = parsePreferences(this.read(), textSize);
   }
 
   get values(): PreferenceValues {

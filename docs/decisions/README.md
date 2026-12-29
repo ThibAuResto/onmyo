@@ -34,3 +34,4 @@ Modèle :
 | [0014](0014-effects-from-pixelfx.md) | Effets d’attaque et feux dessinés avec pixelfx (MIT), dans notre palette, livrés en images |
 | [0015](0015-mist-shader.md) | La brume de l’année 3 est un shader à nous, réglé par des données ; rien sans WebGL |
 | [0016](0016-crowds-in-one-image.md) | Les foules de l’année 5 : des images simples prises dans une seule planche, affichées dans la vue |
+| [0017](0017-touch-buttons-in-the-page.md) | Boutons tactiles en HTML par-dessus le canvas, dans les bandes noires ; une source d’actions de plus |

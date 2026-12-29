@@ -29,6 +29,14 @@ describe('parsePreferences', () => {
   );
 });
 
+describe('the text size a device starts with (#486)', () => {
+  it('holds until the player chooses one', () => {
+    expect(new Preferences(memoryStorage(), 'large').values.textSize).toBe('large');
+    const chosen = memoryStorage('{"textSize":"normal"}');
+    expect(new Preferences(chosen, 'large').values.textSize).toBe('normal');
+  });
+});
+
 describe('the tips read', () => {
   it('keep the names they know', () => {
     expect(parsePreferences('{"tipsRead":["tap","sword",3]}').tipsRead).toEqual(['tap']);

@@ -25,8 +25,8 @@ export function installI18n(game: Phaser.Game): void {
 }
 
 /** The only way a scene gets a text: by key, through the translator. */
-export function textsOf(scene: Phaser.Scene): Translator {
-  const translator: unknown = scene.registry.get(REGISTRY_KEY);
+export function textsOf(owner: { readonly registry: Phaser.Data.DataManager }): Translator {
+  const translator: unknown = owner.registry.get(REGISTRY_KEY);
   if (!(translator instanceof Translator)) {
     throw new Error('Texts missing: call installI18n(game) first');
   }

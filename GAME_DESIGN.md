@@ -422,7 +422,8 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 ### 10.2 Input
 - **Couche d'input abstraite dès le départ.** Le code ne lit que des **actions** (`confirm`, `cancel`, `up`, `down`, `left`, `right`, `menu`, etc.).
-- **Clavier** pour le Jalon 0. **Manette** puis **mobile tactile** ensuite, sans toucher à la logique.
+- **Clavier** pour le Jalon 0. **Manette** ensuite, sans toucher à la logique.
+- **Tactile** (#486, ADR 0017) : une croix à gauche (poussée à fond, elle fait courir), à droite A (confirmer), B (retour), Menu, et les deux sorts de la carte une fois appris. Ces boutons ne viennent que sur un écran tactile et partent dès qu'on touche un clavier ; l'aide nomme alors les boutons au lieu des touches. Le jeu se joue en paysage. Sur téléphone, le texte est en « grand » par défaut.
 
 ### 10.3 Performance (budget mesuré dès le Jalon 0)
 - **60 fps garantis** sur un portable avec GPU intégré. C'est le plancher.
