@@ -81,4 +81,16 @@ export const YEAR_5_DIALOGUES = {
   y5UntieAfter: { speaker: 'npc.kiku.name', lines: lines('y5UntieAfter', 2) },
   y5KikuKnot: { speaker: 'npc.kiku.name', lines: lines('y5KikuKnot', 1) },
   y5KnotOpen: { speaker: 'npc.kiku.name', lines: lines('y5KnotOpen', 2) },
+  y5ValleyLater: { speaker: 'story.place.school', lines: lines('y5ValleyLater', 1) },
+  y5ValleyIn: { speaker: 'story.place.valley', lines: lines('y5ValleyIn', 2) },
+  y5RopeHoshi: { speaker: 'npc.sensei.name', lines: lines('y5RopeHoshi', 1) },
+  y5RopeWorks: {
+    speaker: 'npc.sensei.name',
+    lines: lines('y5RopeWorks', 1),
+    choices: answers('y5RopeWorks', 2),
+  },
+  y5RopeWall: { speaker: 'npc.sensei.name', lines: lines('y5RopeWall', 1) },
+  y5RopeThanks: { speaker: 'npc.sensei.name', lines: lines('y5RopeThanks', 1) },
+  y5RopeNew: { speaker: 'story.place.valley', lines: lines('y5RopeNew', 2) },
+  y5RopeStill: { speaker: 'npc.sensei.name', lines: lines('y5RopeStill', 1) },
 } as const satisfies Record<string, DialogueDef>;

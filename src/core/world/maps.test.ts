@@ -80,6 +80,7 @@ const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = {
   coast: 3,
   pass: 4,
   strand: 5,
+  valley: 5,
 };
 
 /** Students who look at their desk: the player comes from the side. */

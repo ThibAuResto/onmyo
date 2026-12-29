@@ -57,7 +57,9 @@ import {
   type TileArea,
 } from '../core/world/zone';
 import type { TrackId } from '../../data/music/tracks';
-import { hushMusic, wantMusic } from '../audio/music';
+import { hushMusic, musicLevel, wantMusic } from '../audio/music';
+import { VALLEY } from '../../data/valley';
+import { birdsong, nextBird, valleyTrack } from '../core/world/valley';
 import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
 import { playSfx } from '../audio/playSfx';
@@ -405,6 +407,8 @@ export class WorldScene extends Phaser.Scene {
   /** The tiles its ranks stand on. */
   private crowded: ReadonlySet<string> = new Set();
   private steam: SteamSky | null = null;
+  /** Until a bird of the valley sings, in ms. */
+  private birdIn = 0;
   /** Petals, leaves and fireflies; null indoors. */
   private air: AirSky | null = null;
   /** The lantern the player carries on the story's nights, and its light: outdoors only. */
@@ -784,6 +788,7 @@ export class WorldScene extends Phaser.Scene {
     this.weather?.update(delta, this.fallsNow() === this.weather.kind);
     this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
+    if (this.entry.zone === VALLEY.zone) this.hearValley(delta);
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, trackNow(this.musicNow(), progressOf(this)));
     // A creature back to full HP gives no more hint.
@@ -1006,8 +1011,34 @@ export class WorldScene extends Phaser.Scene {
 
   /** The zone's track at this hour; the year's last evening has its own, indoors too. */
   private musicNow(): TrackId {
-    if (this.evening !== null) return this.evening.music;
-    return musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
+    const track = musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
+    // The valley goes silent by itself, whatever the evening.
+    if (track === VALLEY.zone) return valleyTrack(this.fromRope()) ?? 'valleyLast';
+    return this.evening?.music ?? track;
+  }
+
+  /** How many tiles south of the rope the player is; less than 0 past it. */
+  private fromRope(): number {
+    const rope = this.storyPlaces.get(VALLEY.rope);
+    if (rope === undefined) throw new Error('the valley has no rope');
+    return this.mover.tile.y - rope.y;
+  }
+
+  /** In the valley, the birds; past the rope, neither them nor the music. */
+  private hearValley(deltaMs: number): void {
+    const away = this.fromRope();
+    const { sound, volume } = VALLEY.birds;
+    const silent = valleyTrack(away) === null;
+    const level = musicLevel(this);
+    const next = level + (silent ? -deltaMs : deltaMs) / VALLEY.hushMs;
+    if (silent ? level > 0 : level < 1) hushMusic(this, Math.min(1, Math.max(0, next)));
+    const rain = this.fallsNow() === null ? 1 : VALLEY.birds.inRain;
+    const song = rain * birdsong(away, this.hourOf(dayClockOf(this)));
+    if (song === 0) return;
+    this.birdIn -= deltaMs;
+    if (this.birdIn > 0) return;
+    this.birdIn = nextBird(song, Math.random);
+    playSfx(this, sound, Phaser.Math.Linear(volume[0], volume[1], Math.random() * song));
   }
 
   /** A way the story just opened: what shut it goes at once, not on the next visit. */

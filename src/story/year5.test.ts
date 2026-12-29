@@ -6,11 +6,21 @@ import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
-import { YEAR_5 } from '../../data/year5';
+import { YEAR_5, YEAR_5_BEATS } from '../../data/year5';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { barriersIn, castIn, endingNow, objectiveOf, stepOf, tellingOf } from './storyNow';
+import {
+  barriersIn,
+  castIn,
+  decorIn,
+  endingNow,
+  heldBack,
+  objectiveOf,
+  sceneIn,
+  stepOf,
+  tellingOf,
+} from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
@@ -99,6 +109,31 @@ describe('year 5 (#450)', () => {
       expect(table.filter((c) => c.npc === npc)).toHaveLength(1);
     const petal = SCENES.find((scene) => scene.beat === 'y5Petal');
     expect(petal?.act).toBe('petalFalls');
+  });
+
+  it('opens the valley after Hodoki, up to a rope that shuts it, and there a creature is caught (#454)', () => {
+    const progress = finished('soothed');
+    expect(heldBack('outdoor', 'valley', progress)).toBeNull();
+    const roadShut = (): boolean =>
+      decorIn('outdoor', progress).some(([prop, x]) => prop === 'fieldGate' && x > 20);
+    expect(roadShut()).toBe(true);
+    progress.nextYear();
+    expect(roadShut()).toBe(false);
+    expect(heldBack('outdoor', 'valley', progress)).toBe('y5ValleyLater');
+    progress.learn(['untie']);
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5ValleyIn')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Valley');
+    expect(heldBack('outdoor', 'valley', progress)).toBeNull();
+    expect(sceneIn('valley', progress)?.beat).toBe('y5ValleyIn');
+    const hoshi = tellingOf('valley', 'sensei', progress);
+    expect(hoshi?.beat).toBe('y5RopeSeen');
+    progress.live('y5RopeSeen');
+    expect(tellingOf('valley', 'sensei', progress)?.dialogue).toBe('y5RopeStill');
+    expect(stepOf(progress)).toBe('y5Catch');
+    progress.record({ species: 'hanobu', ...BOND });
+    expect(stepOf(progress)).not.toBe('y5Catch');
+    expect(barriersIn('valley', progress).map(([prop]) => prop)).toEqual(['ofudaRope']);
   });
 
   it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {

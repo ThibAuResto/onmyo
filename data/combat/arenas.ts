@@ -32,6 +32,10 @@ export const ARENA_IDS = [
   'pass',
   'passNight',
   'lake',
+  'valley',
+  'valleyNight',
+  'valleyLate',
+  'valleyLateNight',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
 
@@ -66,6 +70,10 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   pass: 'assets/gen/backdrops/pass.png',
   passNight: 'assets/gen/backdrops/pass-night.png',
   lake: 'assets/gen/backdrops/lake.png',
+  valley: 'assets/gen/backdrops/valley.png',
+  valleyNight: 'assets/gen/backdrops/valley-night.png',
+  valleyLate: 'assets/gen/backdrops/valley-late.png',
+  valleyLateNight: 'assets/gen/backdrops/valley-late-night.png',
 };
 
 /** Their size in world px, and where the ground starts: the fight's layout puts that line in place. */
@@ -104,6 +112,8 @@ export function arenaOf(
   if (zone === 'strand') return 'strand';
   // The snow never leaves it.
   if (zone === 'pass') return kind === 'climax' ? 'lake' : `pass${night}`;
+  // In blossom, then under the rain.
+  if (zone === 'valley') return season === 'lateSpring' ? `valleyLate${night}` : `valley${night}`;
   const place = PLACE_OF[zone] ?? 'academy';
   if (season === 'winter') return `${place}Winter${night}`;
   // One season opens these.

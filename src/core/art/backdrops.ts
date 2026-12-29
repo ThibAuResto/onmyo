@@ -389,6 +389,10 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
   coast: [[438, 58]],
   strand: [],
   pass: [],
+  valley: [
+    [214, 20],
+    [426, 20],
+  ],
   lake: [],
   shrine: [
     [236, 16],
@@ -396,7 +400,8 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
   ],
 };
 
-type Place = 'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine' | 'pass' | 'lake';
+type Place =
+  'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine' | 'pass' | 'lake' | 'valley';
 const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, season: Season]>> = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
@@ -427,6 +432,10 @@ const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, se
   pass: ['pass', false, 'winter'],
   passNight: ['pass', true, 'winter'],
   lake: ['lake', true, 'winter'],
+  valley: ['valley', false, 'spring'],
+  valleyNight: ['valley', true, 'spring'],
+  valleyLate: ['valley', false, 'lateSpring'],
+  valleyLateNight: ['valley', true, 'lateSpring'],
 };
 
 /** The harvest lanterns of the fields: their middle and their foot. */
@@ -456,6 +465,21 @@ function standing(place: Place, season: Season): Stands {
       [320, torii(), 12],
       [6, sakura(false), 22],
       [634, sakura(false), 22],
+    ];
+  }
+  if (place === 'valley') {
+    // One torii after another, up between the cherry trees.
+    return [
+      [320, far(torii()), 4],
+      [176, far(cherry(season)), 8],
+      [268, far(cherry(season)), 3],
+      [380, far(cherry(season)), 3],
+      [470, far(cherry(season)), 8],
+      [320, torii(), 22],
+      [96, sakura(true, season === 'winter' ? 'spring' : season), 30],
+      [560, sakura(true, season === 'winter' ? 'spring' : season), 24],
+      [2, cherry(season), 52],
+      [640, cherry(season), 56],
     ];
   }
   if (place === 'fields') {
@@ -628,7 +652,9 @@ export function arenaArt(kind: ArenaId): Bitmap {
     if (place === 'pass') return snowfield(x, d);
     if (place === 'lake') return ice(u, Math.floor(v * 1.7));
     if (place === 'fields') return terraces(x, d, grass(u, v, season), winter);
-    return place === 'woods' ? forestFloor(x, d, season) : alley(x, d, grass(u, v, season));
+    return place === 'woods' || place === 'valley'
+      ? forestFloor(x, d, season)
+      : alley(x, d, grass(u, v, season));
   });
   if (place === 'academy') schoolFront(land, horizon, winter);
   if (place === 'woods') {

@@ -125,10 +125,13 @@ describe('year 4 (#387)', () => {
 
   it('loses the rice field, not the creatures of the plain, then learns to stand guard (#390)', () => {
     const progress = started();
+    // The one to the west: the other shuts the road to the valley until year 5.
+    const fieldsShut = (): boolean =>
+      decorIn('outdoor', progress).some(([prop, x]) => prop === 'fieldGate' && x < 20);
     const before = YEAR_4_BEATS.slice(0, YEAR_4_BEATS.indexOf('y4FieldSplit'));
     for (const beat of before) progress.live(beat);
     expect(stepOf(progress)).toBe('y4Fields');
-    expect(decorIn('outdoor', progress).some(([prop]) => prop === 'fieldGate')).toBe(false);
+    expect(fieldsShut()).toBe(false);
     // Nobody has drawn the old path under the snow.
     expect(heldBack('fields', 'oldPath', progress)).toBe('y4OldPathSnow');
     const scene = sceneIn('fields', progress, 'step');
@@ -136,7 +139,7 @@ describe('year 4 (#387)', () => {
     expect(scene?.skip).toBe('y4FieldsShut');
     progress.live('y4FieldSplit');
     expect(stepOf(progress)).toBe('y4Lesson');
-    expect(decorIn('outdoor', progress).some(([prop]) => prop === 'fieldGate')).toBe(true);
+    expect(fieldsShut()).toBe(true);
     progress.learn(['shield']);
     expect(stepOf(progress)).not.toBe('y4Lesson');
     expect(reload(progress).knows('shield')).toBe(true);

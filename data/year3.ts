@@ -2,6 +2,7 @@
  * Year 3 of the story (docs/year-3.md), on the engine of data/story.ts. Texts are
  * provisional.
  */
+import { VALLEY_SHUT } from './year1';
 import type { StepDef } from '../src/core/story/steps';
 import type { MistDef } from './mist';
 import type {
@@ -202,6 +203,8 @@ const MISTS: readonly MistDef[] = [
 ];
 
 const DECOR: readonly DecorDef[] = [
+  // The road east stays shut one more year.
+  { zone: 'outdoor', steps: ALL, props: VALLEY_SHUT },
   { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
   { zone: 'village', steps: FIRE_BURNS, props: [['coastFire', 27, 14]] },
   // Toki keeps it for whoever comes in from the sea, or puts it out at last.

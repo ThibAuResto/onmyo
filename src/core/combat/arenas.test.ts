@@ -46,6 +46,11 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('climax', 'pass', false, 12, 'winter')).toBe('lake');
   });
 
+  it('has the valley in blossom, then under the rain (#454)', () => {
+    expect(arenaOf('wild', 'valley', false, 12, 'spring')).toBe('valley');
+    expect(arenaOf('duel', 'valley', false, 22, 'lateSpring')).toBe('valleyLateNight');
+  });
+
   it('has the winter of year 4; under the first snow, autumn lasts (#386)', () => {
     expect(arenaOf('duel', 'outdoor', false, 12, 'winter')).toBe('academyWinter');
     expect(arenaOf('wild', 'fields', false, 22, 'winter')).toBe('fieldsWinterNight');

@@ -167,6 +167,7 @@ export const ONE_SEASON: Readonly<Partial<Record<ZoneKey, Season>>> = {
   strand: 'summer',
   dream: 'winter',
   pass: 'winter',
+  valley: 'spring',
 };
 
 /** The zones under the sky: a season changes their ground. */
@@ -183,6 +184,7 @@ export const SEASON_ZONES = [
   'strand',
   'dream',
   'pass',
+  'valley',
 ] as const satisfies readonly ZoneKey[];
 
 /** Where the winter goes (#386): the rest is not drawn with it, and keeps its autumn. */
@@ -195,8 +197,8 @@ export const WINTER_ZONES: readonly ZoneKey[] = [
   'coast',
   'village',
 ];
-/** Opened by one season, and drawn in both springs of year 5 too: the village is lived in again. */
-const SPRING_AGAIN: readonly ZoneKey[] = ['coast', 'village'];
+/** Opened by one season, and drawn in both springs of year 5: the village is lived in again, the valley opens. */
+const SPRING_AGAIN: readonly ZoneKey[] = ['coast', 'village', 'valley'];
 /** Where the story goes under the first snow (#305): nowhere else has it yet. */
 export const FIRST_SNOW_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
 

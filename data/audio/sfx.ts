@@ -83,6 +83,11 @@ const WOOD: Struck['modes'] = [
   [2.42, 0.5, 40],
   [4.1, 0.25, 22],
 ];
+/** A small bird: a clear note, gone at once. */
+const CHIRP: Struck['modes'] = [
+  [1, 1, 70],
+  [2, 0.12, 40],
+];
 /** A drum's skin. */
 const SKIN: Struck['modes'] = [
   [1, 1, 300],
@@ -195,6 +200,23 @@ export const SFX = {
   ),
 
   // The player's foot lands: the heel, then the toe, on what is there.
+  /** A bird of the valley, somewhere in the trees: two or three notes, never quite the same. */
+  bird: {
+    family: 'steps',
+    sound: {
+      layers: [
+        { kind: 'struck', hz: 2350, modes: CHIRP, bend: { from: -5, ms: 60 }, level: 0.8 },
+        { kind: 'struck', at: 130, hz: 2790, modes: CHIRP, bend: { from: 4, ms: 70 }, level: 1 },
+        { kind: 'struck', at: 290, hz: 2350, modes: CHIRP, bend: { from: 3, ms: 90 }, level: 0.6 },
+      ],
+      room: 0.35,
+      stray: 2.5,
+      loudness: -24,
+    },
+    variants: 5,
+    pitchSpread: 0.08,
+    minGapMs: 300,
+  },
   stepGrass: step({
     layers: [
       { kind: 'rub', ms: 90, swell: 0.3, from: 1500, to: 2600, focus: 0.7, level: 0.7 },
