@@ -39,7 +39,8 @@ describe('the scroll of a saved game (#481)', () => {
         if (panel === null) throw new Error('The first time, it says what it is');
         // As wide as the keys low on the screen ever get.
         const keys = keyPrompt(ui, [{ key: 100, label: 130 }], 'bottom').panel;
-        const player = { x: ui.width / 2 - 16, y: ui.height / 2 - 32, width: 32, height: 64 };
+        // Drawn from the head, over its tile, down to the feet, in the middle of the view.
+        const player = { x: ui.width / 2 - 16, y: ui.height / 2 - 32, width: 32, height: 48 };
         for (const part of [icon, panel]) {
           expect(part.x + part.width).toBeLessThan(ui.width);
           expect(part.y + part.height).toBeLessThan(ui.height);
