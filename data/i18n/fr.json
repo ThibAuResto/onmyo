@@ -3408,6 +3408,193 @@
     },
     "y5WaitHere": {
       "1": "Ren passera par ici. C'est au torii qu'il faut l'attendre."
+    },
+    "y5ShutIn": {
+      "1": "On a poussé les tables contre les portes. Tout le monde est là, des deux côtés à la fois.",
+      "2": "Le trait de craie a disparu sous les pieds. Personne ne s'en est aperçu."
+    },
+    "y5ShutCaretaker": {
+      "1": "J'ai marché dessus, je crois. Sur la craie. Je n'ai pas regardé."
+    },
+    "y5ShutPriest": {
+      "1": "Les contes leur donnent des tambours. Je préférais les contes."
+    },
+    "y5ShutFisher": {
+      "1": "En mer, quand ça se tait, on rentre. Ici, on est déjà rentrés."
+    },
+    "y5ShutKids": {
+      "1": "Elles viennent nous manger ?",
+      "2": "... Alors elles viennent pour quoi ?"
+    },
+    "y5ShutKidRose": {
+      "1": "Je tiens sa main. C'est lui qui a peur."
+    },
+    "y5ShutNao": {
+      "1": "Il reste de la soupe. Prends un bol pour Mio, là-bas. ... Non. Prends tes jambes."
+    },
+    "y5ShutKiku": {
+      "1": "Mio est au portail. Je lui ai dit non. J'ai les petits, je ne peux pas être aux deux endroits.",
+      "2": "Vas-y. S'il te plaît."
+    },
+    "y5ShutYuki": {
+      "1": "Hyakki yagyo. La parade des cent bêtes. J'ai trois livres dessus, et aucun ne dit pourquoi elles marchent."
+    },
+    "y5ShutTomo": {
+      "1": "Celles qui marchent, là, je leur ai donné à manger. À presque toutes."
+    },
+    "y5ShutSora": {
+      "1": "Je n'entends rien. Des centaines de pattes, et rien.",
+      "2": "C'est la première fois que j'ai envie qu'on parle."
+    },
+    "y5NobodyOut": {
+      "1": "Personne ne sort de l'école, cette nuit."
+    },
+    "y5TooMany": {
+      "1": "Elles avancent épaule contre épaule. On ne passe pas."
+    },
+    "y5GateReached": {
+      "1": "Le portail. Derrière, la route."
+    },
+    "y5MioAlone": {
+      "1": "C'est toi. Bien. Je suis au portail.",
+      "2": "D'habitude, c'est Ren. Je sais. Il n'est pas là, alors c'est moi."
+    },
+    "y5MioHands": {
+      "1": "N'écoute pas ma voix. Regarde mes mains."
+    },
+    "y5LanternsOut": {
+      "1": "Les lanternes de la route se sont éteintes. Maintenant, celles de la cour."
+    },
+    "y5NoSound": {
+      "1": "Des centaines d'yeux, dans la pluie. Au pas. Des espèces qui d'habitude se fuient.",
+      "2": "Et pas un bruit."
+    },
+    "y5EchoSoothed": {
+      "1": "La terre frémit, tout doucement. La parade ralentit d'un pas.",
+      "2": "Très loin, sous la glace, quelqu'un s'est retourné dans son sommeil."
+    },
+    "y5EchoRepelled": {
+      "1": "Rien ne bouge. Très loin, une corde vibre, tendue à se rompre.",
+      "2": "La parade ne ralentit pas."
+    },
+    "y5MioKabai": {
+      "1": "Kabai !"
+    },
+    "y5MioHolds": {
+      "1": "Je tiens. Je tiens. Je..."
+    },
+    "y5GateOpens": {
+      "1": "Personne ne frappe. Personne ne crie. Elles s'appuient, toutes ensemble.",
+      "2": "Le portail cède."
+    },
+    "y5MioBehind": {
+      "1": "Mes mains vont bien. C'est le portail qui n'allait pas.",
+      "2": "Vas-y. Je reste derrière toi. Je ne bouge pas de là."
+    },
+    "y5MiageroMeet": {
+      "1": "Une ombre marche en tête, les lanternes de la route autour du cou.",
+      "2": "Tu lèves les yeux. Elle grandit. Tu les lèves encore, et elle grandit encore."
+    },
+    "y5MiageroDeclined": {
+      "1": "Elle attend. Elle a tout le temps du monde."
+    },
+    "y5MiageroLost": {
+      "1": "Mio te tire en arrière par la manche. L'ombre n'a pas bougé.",
+      "2": "Elle n'est pas en colère. Elle est grande comme la peur de tout le monde."
+    },
+    "y5MiageroChoose": {
+      "1": "Elle s'est penchée. Son visage est à la hauteur du tien, et il est tout petit.",
+      "2": "Derrière elle, des centaines d'yeux te regardent. Elles attendent."
+    },
+    "y5MiageroSoothed": {
+      "1": "Tu baisses les yeux. L'ombre rapetisse, jusqu'à n'être plus qu'une ombre.",
+      "2": "Elle passe devant toi. Elle a l'air de te remercier."
+    },
+    "y5MiageroRepelled": {
+      "1": "Un ofuda, puis un autre, puis un autre. L'ombre regarde le trait se fermer.",
+      "2": "Elle s'éteint, une lanterne après l'autre."
+    },
+    "y5StepAside": {
+      "1": "Vous vous écartez. L'île entière entre dans l'école."
+    },
+    "y5DrawLine": {
+      "1": "Un trait d'ofuda, d'un mur à l'autre. Derrière toi, les portes de la grande salle."
+    },
+    "y5PassBy": {
+      "1": "Elles passent. Elles ne regardent personne. L'aile du dortoir est sur leur chemin, et elles ne font pas le tour.",
+      "2": "On entend le toit. C'est le seul bruit de la nuit."
+    },
+    "y5PassKnown": {
+      "1": "C'est la confrérie de Ren. Ses fenêtres.",
+      "2": "Il n'y avait personne dedans. Il n'y avait personne, hein ?"
+    },
+    "y5PassDoor": {
+      "1": "Elles se couchent devant la porte scellée, les unes contre les autres. Elles écoutent.",
+      "2": "Elles voulaient seulement l'entendre de près. À l'aube, elles repartent, et aucune ne reste par terre."
+    },
+    "y5BreakOn": {
+      "1": "La parade arrive sur le trait, et se brise dessus. Rang après rang, sans un bruit."
+    },
+    "y5BreakEyes": {
+      "1": "Ça tient. L'école tient. Kiku a bouché les oreilles des petits, ils n'ont rien vu.",
+      "2": "Elles, elles nous ont vus. Elles savent qui a fermé."
+    },
+    "y5BreakBack": {
+      "1": "Les autres font demi-tour et rentrent dans la nuit.",
+      "2": "Au matin, il y en a qui sont couchées contre la barrière. Elles ne se relèvent pas."
+    },
+    "y5TokiBasket": {
+      "1": "Je viens chercher mon petit-fils. On me dit qu'il n'est pas là.",
+      "2": "Je laisse le panier. Quand il est triste, il oublie de manger. Tu lui diras que je n'ai rien demandé."
+    },
+    "y5KikuPassed": {
+      "1": "Personne n'est mort. J'ai compté trois fois. Personne, d'aucun côté.",
+      "2": "Le premier bateau était plein. Des familles que je connais depuis dix ans. Elles n'ont pas dit au revoir."
+    },
+    "y5KikuBroke": {
+      "1": "Les petits n'ont rien vu. Tout le monde a dormi dans un lit. C'est toi qui as fait ça.",
+      "2": "J'en ai soigné onze, contre la barrière. J'en ai soigné onze, et j'en ai couvert quatre."
+    },
+    "y5NaoPassed": {
+      "1": "Ceux de l'aile dorment ici, maintenant. Par terre, entre les lits. J'ai donné la couverture de Ren.",
+      "2": "Le concierge est parti avec Sensei Hoshi. Il a plié son tablier. Il m'a laissé les clés."
+    },
+    "y5NaoBroke": {
+      "1": "J'ai porté de l'eau dehors toute la nuit. Il y en a une qui a bu. Une.",
+      "2": "Le concierge est parti avec Sensei Hoshi. Il a plié son tablier. Il m'a laissé les clés."
+    },
+    "y5MioPassed": {
+      "1": "J'ai tenu le portail. Pas assez longtemps.",
+      "2": "Sensei Hoshi est passé me voir, avant de partir. « Tu as de bonnes mains », il a dit. Je n'ai pas aimé ça."
+    },
+    "y5MioBroke": {
+      "1": "J'ai tenu le portail. Pas assez longtemps. Alors tu as fermé.",
+      "2": "Au val, les rangs sont vides. Sensei Hoshi les a emmenées. Toutes."
+    },
+    "y5LateKiku": {
+      "1": "Je fais cours à ceux qui viennent. Aujourd'hui, ils étaient neuf."
+    },
+    "y5LateNao": {
+      "1": "J'en fais toujours pour tout le monde. Il en reste, c'est tout."
+    },
+    "y5LateMio": {
+      "1": "Je dors mieux près du portail. Ne le dis pas à Kiku."
+    },
+    "y5LateYuki": {
+      "1": "J'ai noté la date. Je n'ai pas trouvé la phrase d'après."
+    },
+    "y5LateTomo": {
+      "1": "Au val, il n'y a plus rien. Des marques dans l'herbe, en rangs."
+    },
+    "y5LateUme": {
+      "1": "Il y a de la place à table. Assieds-toi où tu veux."
+    },
+    "y5LateSora": {
+      "1": "Tout le monde l'entend, maintenant. La porte.",
+      "2": "Je croyais que ça me ferait plaisir."
+    },
+    "y5LatePriest": {
+      "1": "Deux gardiens pour trois places. Ils ne dorment plus."
     }
   },
   "ceremony": {
@@ -3510,7 +3697,9 @@
     "veiledMoon": "Lune voilée",
     "openingHalo": "Halo qui s'ouvre",
     "slowCircles": "Cercles lents",
-    "untilWhen": "Jusqu'à quand"
+    "untilWhen": "Jusqu'à quand",
+    "higherStill": "Encore plus haut",
+    "sizeOfFear": "Taille de la peur"
   },
   "spell": {
     "tame": "Apprivoiser",
@@ -3905,7 +4094,11 @@
       "chalkFound": "Au matin, quelqu'un avait tracé un trait de craie au milieu de la salle.",
       "nobodySpoke": "Personne n'a parlé, sur le chemin du retour.",
       "untilDawn": "Vous restez là jusqu'à l'aube.",
-      "renLeft": "Au matin, Ren a quitté l'école."
+      "renLeft": "Au matin, Ren a quitté l'école.",
+      "nextMoon": "À la lune suivante, les lanternes de la route s'éteignent, une par une.",
+      "gateDown": "Le portail est par terre. Il pleut dessus.",
+      "countedBeds": "Le lendemain, on compte les lits vides.",
+      "hoshiGone": "Sensei Hoshi est parti dans la nuit. Une partie de l'école l'a suivi, de son plein gré."
     }
   },
   "objective": {
@@ -4391,6 +4584,14 @@
     "y5RenAfter": {
       "1": "Oui.",
       "2": "(S'asseoir.)"
+    },
+    "y5MiageroMeet": {
+      "1": "Avancer.",
+      "2": "Reculer."
+    },
+    "y5MiageroChoose": {
+      "1": "Baisser les yeux, et s'écarter.",
+      "2": "Barrer la nuit d'un trait d'ofuda."
     }
   },
   "fragments": {

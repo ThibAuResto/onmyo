@@ -274,9 +274,9 @@ describe('year 5 (#450)', () => {
     for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5RenBarred')))
       progress.live(beat);
     expect(stepOf(progress)).toBe('y5Duel');
-    expect(heldBack('outdoor', 'shrine', progress)).not.toBeNull();
+    expect(heldBack('outdoor', 'shrine', progress)).toBe('y5WaitHere');
     progress.live('y5RenBarred');
-    expect(heldBack('outdoor', 'shrine', progress)).toBeNull();
+    expect(heldBack('outdoor', 'shrine', progress)).not.toBe('y5WaitHere');
     const points = new Map(
       CAST.filter((c) => c.zone === 'outdoor').map((c) => [
         c.point,
@@ -313,5 +313,58 @@ describe('year 5 (#450)', () => {
     // It never undoes a bond (GAME_DESIGN.md §5.4).
     expect(progress.bonds).toEqual(bonds);
     expect(reload(progress).knows('untie')).toBe(true);
+  });
+
+  describe('the night of the parade (#460)', () => {
+    const eve = (): Progress => {
+      const progress = finished('soothed');
+      progress.nextYear();
+      progress.learn(['untie']);
+      progress.record({ species: 'hanobu', ...BOND });
+      for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5ShutIn')))
+        progress.live(beat);
+      return progress;
+    };
+
+    it('shuts everyone in, and nobody goes round Mio nor through the parade', () => {
+      const progress = eve();
+      expect(stepOf(progress)).toBe('y5Barricade');
+      expect(sceneIn('hall', progress)?.beat).toBe('y5ShutIn');
+      for (const to of ['fields', 'valley', 'pass', 'shrine'] as const)
+        expect(heldBack('outdoor', to, progress), to).toBe('y5NobodyOut');
+      expect(decorIn('outdoor', progress).map(([prop]) => prop)).toContain('barredGate');
+      progress.live('y5GateGives');
+      expect(stepOf(progress)).toBe('y5Parade');
+      expect(crowdIn('outdoor', progress)?.facing).toBe('up');
+      const props = decorIn('outdoor', progress).map(([prop]) => prop);
+      expect(props).toContain('fallenGate');
+      expect(props).not.toContain('barredGate');
+    });
+
+    it.each([
+      ['soothed', 'fallenWing', 'strawMats', 'right'],
+      ['repelled', 'strawMats', 'fallenWing', 'left'],
+    ] as const)('%s: leaves its own loss, there for good', (ending, left, other, facing) => {
+      const progress = eve();
+      progress.live('y5ShutIn');
+      progress.live('y5GateGives');
+      progress.endClimax('year5', ending);
+      expect(stepOf(progress)).toBe('y5After');
+      expect(crowdIn('outdoor', progress)?.facing).toBe(facing);
+      const now = () => decorIn('outdoor', progress).map(([prop]) => prop);
+      expect(now().includes('ofudaRope')).toBe(ending === 'repelled');
+      expect(now()).not.toContain(left);
+      progress.live('y5ParadeOver');
+      expect(crowdIn('outdoor', progress)).toBeNull();
+      expect(now()).not.toContain('ofudaRope');
+      for (const step of ['y5After', 'later'] as const) {
+        if (step === 'later')
+          for (const beat of ['y5KikuAgain', 'y5NaoAgain', 'y5MioAgain'] as const)
+            progress.live(beat);
+        expect(now(), step).toContain(left);
+        expect(now(), step).not.toContain(other);
+      }
+      expect(stepOf(reload(progress))).not.toBe('y5After');
+    });
   });
 });

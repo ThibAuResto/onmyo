@@ -116,6 +116,7 @@ describe('combat data', () => {
       hanobu: { kind: 'wild', rank: 5 },
       oboroga: { kind: 'wild', rank: 5 },
       madeka: { kind: 'wild', rank: 5 },
+      miagero: { kind: 'wild', rank: 7 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',

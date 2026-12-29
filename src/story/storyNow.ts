@@ -141,6 +141,13 @@ const endedSo = (
   ending === undefined ||
   (of === undefined ? endingNow(progress) : progress.endingOf(of)) === ending;
 
+/** Whether it is still, or already, time for it, by what was lived. */
+const inTime = (
+  { until, after }: { readonly until?: BeatId; readonly after?: BeatId },
+  progress: Progress,
+): boolean =>
+  (until === undefined || !progress.has(until)) && (after === undefined || progress.has(after));
+
 /** Whether this is about the rival's house, if it asks for one. */
 const ofHis = ({ rivalOf }: { readonly rivalOf?: HouseId }, { house }: Progress): boolean =>
   rivalOf === undefined ||
@@ -168,8 +175,7 @@ export function castIn(
       holds(c, step) &&
       endedSo(c, progress) &&
       ofHis(c, progress) &&
-      (c.after === undefined || progress.has(c.after)) &&
-      (c.until === undefined || !progress.has(c.until)),
+      inTime(c, progress),
   ).map((c): StoryNpc => {
     const place = places.get(c.point);
     if (place === undefined) throw new Error(`Zone "${zone}" has no story point "${c.point}"`);
@@ -185,7 +191,12 @@ export function castIn(
 export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
   const step = stepOf(progress);
   return DECOR.filter(
-    (d) => d.zone === zone && holds(d, step) && endedSo(d, progress) && ofHis(d, progress),
+    (d) =>
+      d.zone === zone &&
+      holds(d, step) &&
+      endedSo(d, progress) &&
+      ofHis(d, progress) &&
+      inTime(d, progress),
   ).flatMap((d) => d.props);
 }
 
@@ -200,9 +211,10 @@ export function putAwayIn(zone: ZoneKey, progress: Progress): readonly PropKey[]
 /** Those of them that shut a way, and go as soon as the story opens it. */
 export function barriersIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
   const step = stepOf(progress);
-  return DECOR.filter((d) => d.barrier && d.zone === zone && holds(d, step)).flatMap(
-    (d) => d.props,
-  );
+  return DECOR.filter(
+    (d) =>
+      d.barrier && d.zone === zone && holds(d, step) && endedSo(d, progress) && inTime(d, progress),
+  ).flatMap((d) => d.props);
 }
 
 /** The mist that lies on the zone during the step, or null. */
@@ -216,7 +228,9 @@ export function mistIn(zone: ZoneKey, progress: Progress): MistDef | null {
 /** The crowd that lies over the zone now, or null. */
 export const crowdIn = (zone: ZoneKey, progress: Progress): CrowdDef | null =>
   during(
-    CROWDS.filter((crowd) => crowd.zone === zone),
+    CROWDS.filter(
+      (crowd) => crowd.zone === zone && endedSo(crowd, progress) && inTime(crowd, progress),
+    ),
     stepOf(progress),
   );
 

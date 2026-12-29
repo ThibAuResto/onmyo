@@ -620,6 +620,30 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     hitMs: 120,
     colors: HAZE,
   },
+  higherStill: {
+    parts: every([{ x: -16 }, { x: 16, delay: 0.14 }, { delay: 0.3 }], {
+      fx: 'fire/flame-pillar',
+      from: 0.35,
+      until: 0.9,
+      speed: 2,
+      options: { palette: ECHO, height: 96 },
+    }),
+    seconds: 1.5,
+    hitMs: 200,
+    colors: ECHO,
+  },
+  sizeOfFear: {
+    parts: every([{}, { delay: 0.18, options: { palette: ECHO } }], {
+      fx: 'shadow/dark-explosion',
+      from: 0.4,
+      until: 1.1,
+      speed: 2.2,
+      options: { palette: NIGHT },
+    }),
+    seconds: 1.55,
+    hitMs: 250,
+    colors: [...NIGHT, ...ECHO],
+  },
   risingBack: {
     parts: [
       { fx: 'nature/quake', from: 0.1, speed: 2, options: { palette: ICE, glow: ICE, reach: 92 } },

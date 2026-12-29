@@ -52,6 +52,8 @@ export const ZONES = {
       'fields-path',
       'pass-path',
       'valley-path',
+      'gate-down',
+      'parade',
     ],
   },
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */

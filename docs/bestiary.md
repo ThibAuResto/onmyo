@@ -177,24 +177,27 @@ Trois espèces de rang 5 au val aux cerisiers ([`year-5.md`](year-5.md)), Shinro
 | **Hanobu** | 風 Vent | 5 | Entre les cerisiers |
 | **Oboroga** | 光 Lumière | 5 | Les torii, la nuit |
 | **Madeka** | 闇 Ténèbres | 5 | Près de la corde |
+| **Miagero** | 闇 Ténèbres | 7 | En tête de la parade. Ne se capture pas |
 | **Shinro** | 霊 Esprit | 5 | La grève. Facultative |
 | **Miagero** | 闇 Ténèbres | 7 | La parade. Ne se capture pas |
 
 - **Hanobu** : plate comme un drap, la peau rose tendue entre les pattes, une petite tête ronde. 32×32, 96×96 en combat.
 - **Oboroga** : un papillon de nuit aux ailes de lune voilée, un anneau de lumière usé autour de lui. Vraie source de lumière. 64×64, 128×128 en combat.
 - **Madeka** : un long oiseau bleu nuit et prune, le cou tendu, la paupière lourde, le bec qui s'ouvre et se ferme tout le temps. 64×64, 128×128 en combat.
+- **Miagero** : une ombre au cou sans fin, d'après le *mikoshi-nyūdō* qui grandit quand on lève les yeux. Toute petite tête penchée, deux lunes à demi fermées, les lanternes de la route en collier. Ni langue pendante, ni crâne rasé, ni robe de moine. 192×192 sur la carte, 128×128 en combat.
 
 | | PV | Attaque | Défense | Attaques |
 |---|---|---|---|---|
 | **Hanobu** | 66 | 5 | 4 | « Pétale en trop » (viser vite), « Drap qui tombe » (retenir) |
 | **Oboroga** | 46 | 10 | 6 | « Lune voilée » (viser), « Halo qui s'ouvre » (retenir) |
 | **Madeka** | 46 | 10 | 6 | « Cercles lents » (retenir), « Jusqu'à quand » (viser) |
+| **Miagero** | 112 | 21 | 10 | « Encore plus haut » (retenir), « Taille de la peur » (viser) |
 | **Shinro** | 50 | 10 | 7 | celles de l'année 3 |
 
 - **Équité** : Hanobu bat Aobi et craint Kawaro et Takoro : elle frappe moins fort et tient plus longtemps. Les autres sont neutres. Chaque shiki seul peut apprivoiser ou lier chacune (testé).
 - **Shinro se souvient** : laissée libre en année 3, elle fait confiance plus vite mais se laisse mal lier. Refermée, il faut lui demander plus longtemps. Elle dort sur la grève, que les grandes marées découvrent toute l'année 5. Sa force du climax reste celle de cette nuit-là.
 
-**Noms et folklore, revérifiés un par un** (#453, recherches web générales du 2026-12-29) : rien pour Hanobu, Oboroga, Madeka ni les six attaques chez Pokémon et Yo-kai Watch. Le *nobusuma* est bien chez Sekien (1779), l'*itsumade* aussi, d'après le *Taiheiki*. **À éviter** : l'oiseau qui crie *au-dessus des cadavres* est un ajout moderne (Mizuki) ; Madeka demande seulement « jusqu'à quand ? ». **Pas vérifié** : les wikis eux-mêmes.
+**Noms et folklore, revérifiés un par un** (#453, recherches web générales du 2026-12-29) : rien pour Hanobu, Oboroga, Madeka ni les six attaques chez Pokémon et Yo-kai Watch. Le *nobusuma* est bien chez Sekien (1779), l'*itsumade* aussi, d'après le *Taiheiki*. **À éviter** : l'oiseau qui crie *au-dessus des cadavres* est un ajout moderne (Mizuki) ; Madeka demande seulement « jusqu'à quand ? ». **Pas vérifié** : les wikis eux-mêmes. Miagero de même au #460 : rien trouvé pour le nom, et le *mikoshi-nyūdō* est bien chez Sekien (1776). Ses deux noms d'attaque n'ont pas été cherchés un par un.
 
 ## Années 6 et 7
 

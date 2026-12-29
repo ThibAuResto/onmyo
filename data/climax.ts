@@ -42,6 +42,8 @@ export interface ClimaxDef {
    * last place, far weaker than in that duel, or it would win the fight alone.
    */
   readonly ally?: { readonly duel: DuelId; readonly strength: Strength };
+  /** So big that one stands before it from afar: an area of its map, met by stepping in. */
+  readonly reach?: string;
   /** Once over, the zone is laid out anew: where the player stands then. */
   readonly after?: string;
 }
@@ -124,6 +126,23 @@ export const CLIMAXES = {
     lost: 'y4YurazuLost',
     ended: { soothed: 'y4YurazuSoothed', repelled: 'y4YurazuRepelled' },
     after: 'ice',
+  },
+  // The shadow at the head of the parade, as big as everyone's fear: nobody at the player's side (docs/year-5.md).
+  year5: {
+    year: 5,
+    step: 'y5Parade',
+    zone: 'outdoor',
+    npc: 'miagero',
+    species: 'miagero',
+    morale: { soothed: 25, repelled: -25 },
+    meet: 'y5MiageroMeet',
+    choose: 'y5MiageroChoose',
+    accept: 0,
+    declined: 'y5MiageroDeclined',
+    lost: 'y5MiageroLost',
+    ended: { soothed: 'y5MiageroSoothed', repelled: 'y5MiageroRepelled' },
+    reach: 'parade-reach',
+    after: 'parade',
   },
 } as const satisfies Record<string, ClimaxDef>;
 

@@ -267,6 +267,21 @@ export const ATTACKS = {
     gesture: TAP,
     variance: WILD,
   },
+  // Miagero, darkness: a neck that goes on, then all of everyone's fear at once.
+  higherStill: {
+    name: 'attack.higherStill',
+    type: 'darkness',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  sizeOfFear: {
+    name: 'attack.sizeOfFear',
+    type: 'darkness',
+    power: 12,
+    gesture: TAP,
+    variance: STEADY,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -562,6 +577,20 @@ export const SPECIES = {
     attack: 10,
     defense: 6,
     attacks: ['slowCircles', 'untilWhen'],
+  },
+  /**
+   * Darkness, rank 7: the shadow that grows as one looks up, after the mikoshi-nyudo.
+   * The climax of year 5: it walks ahead of the parade, and is never captured (docs/year-5.md).
+   */
+  miagero: {
+    name: 'Miagero',
+    type: 'darkness',
+    origin: { kind: 'wild', rank: 7 },
+    sheet: 'miagero',
+    hp: 112,
+    attack: 21,
+    defense: 10,
+    attacks: ['higherStill', 'sizeOfFear'],
   },
 } as const satisfies Record<string, Species>;
 

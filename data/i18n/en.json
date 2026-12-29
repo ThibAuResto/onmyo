@@ -3408,6 +3408,193 @@
     },
     "y5WaitHere": {
       "1": "Ren will come this way. The torii is the place to wait for him."
+    },
+    "y5ShutIn": {
+      "1": "The tables have been pushed against the doors. Everyone is here, on both sides at once.",
+      "2": "The line of chalk is gone under their feet. Nobody noticed."
+    },
+    "y5ShutCaretaker": {
+      "1": "I walked on it, I think. The chalk. I didn't look."
+    },
+    "y5ShutPriest": {
+      "1": "The tales give them drums. I liked the tales better."
+    },
+    "y5ShutFisher": {
+      "1": "At sea, when it goes quiet, we go home. Here, we already are."
+    },
+    "y5ShutKids": {
+      "1": "Are they coming to eat us?",
+      "2": "... Then what are they coming for?"
+    },
+    "y5ShutKidRose": {
+      "1": "I'm holding his hand. He's the one who's scared."
+    },
+    "y5ShutNao": {
+      "1": "There's soup left. Take a bowl to Mio, out there. ... No. Just run."
+    },
+    "y5ShutKiku": {
+      "1": "Mio is at the gate. I said no. I have the little ones, I can't be in both places.",
+      "2": "Go. Please."
+    },
+    "y5ShutYuki": {
+      "1": "Hyakki yagyo. The parade of a hundred beasts. I have three books on it, and none says why they walk."
+    },
+    "y5ShutTomo": {
+      "1": "The ones walking out there, I have fed them. Nearly all of them."
+    },
+    "y5ShutSora": {
+      "1": "I can't hear anything. Hundreds of feet, and nothing.",
+      "2": "It's the first time I've wanted someone to talk."
+    },
+    "y5NobodyOut": {
+      "1": "Nobody leaves the school tonight."
+    },
+    "y5TooMany": {
+      "1": "They walk shoulder to shoulder. There is no way through."
+    },
+    "y5GateReached": {
+      "1": "The gate. Behind it, the road."
+    },
+    "y5MioAlone": {
+      "1": "It's you. Good. I've got the gate.",
+      "2": "It's usually Ren. I know. He isn't here, so it's me."
+    },
+    "y5MioHands": {
+      "1": "Don't listen to my voice. Look at my hands."
+    },
+    "y5LanternsOut": {
+      "1": "The lanterns on the road have gone out. Now, the ones in the courtyard."
+    },
+    "y5NoSound": {
+      "1": "Hundreds of eyes, in the rain. In step. Kinds that usually run from each other.",
+      "2": "And not a sound."
+    },
+    "y5EchoSoothed": {
+      "1": "The earth stirs, very gently. The parade slows by a step.",
+      "2": "Far away, under the ice, someone has turned over in his sleep."
+    },
+    "y5EchoRepelled": {
+      "1": "Nothing moves. Far away, a rope hums, stretched to breaking.",
+      "2": "The parade does not slow down."
+    },
+    "y5MioKabai": {
+      "1": "Kabai!"
+    },
+    "y5MioHolds": {
+      "1": "I've got it. I've got it. I..."
+    },
+    "y5GateOpens": {
+      "1": "Nobody strikes it. Nobody cries out. They lean, all of them together.",
+      "2": "The gate gives way."
+    },
+    "y5MioBehind": {
+      "1": "My hands are fine. It was the gate that wasn't.",
+      "2": "Go on. I'm right behind you. I'm not moving from here."
+    },
+    "y5MiageroMeet": {
+      "1": "A shadow walks ahead of them, the lanterns of the road around its neck.",
+      "2": "You look up. It grows. You look up again, and it grows again."
+    },
+    "y5MiageroDeclined": {
+      "1": "It waits. It has all the time in the world."
+    },
+    "y5MiageroLost": {
+      "1": "Mio pulls you back by the sleeve. The shadow has not moved.",
+      "2": "It isn't angry. It is as big as everyone's fear."
+    },
+    "y5MiageroChoose": {
+      "1": "It has bent down. Its face is level with yours, and it is very small.",
+      "2": "Behind it, hundreds of eyes are on you. They are waiting."
+    },
+    "y5MiageroSoothed": {
+      "1": "You lower your eyes. The shadow shrinks, until it is only a shadow.",
+      "2": "It walks past you. It seems to thank you."
+    },
+    "y5MiageroRepelled": {
+      "1": "One ofuda, then another, then another. The shadow watches the line close.",
+      "2": "It goes out, one lantern after another."
+    },
+    "y5StepAside": {
+      "1": "You stand aside. The whole island walks into the school."
+    },
+    "y5DrawLine": {
+      "1": "A line of ofuda, from one wall to the other. Behind you, the doors of the great hall."
+    },
+    "y5PassBy": {
+      "1": "They go by. They look at no one. The dormitory wing is in their way, and they do not go around it.",
+      "2": "You hear the roof. It is the only sound of the night."
+    },
+    "y5PassKnown": {
+      "1": "That's Ren's house. Those are his windows.",
+      "2": "There was no one inside. There was no one, right?"
+    },
+    "y5PassDoor": {
+      "1": "They lie down before the sealed door, one against another. They listen.",
+      "2": "They only wanted to hear him from close by. At dawn they leave, and not one is left on the ground."
+    },
+    "y5BreakOn": {
+      "1": "The parade comes up to the line, and breaks on it. Rank after rank, without a sound."
+    },
+    "y5BreakEyes": {
+      "1": "It holds. The school holds. Kiku covered the little ones' ears, they saw nothing.",
+      "2": "But they saw us. They know who shut it."
+    },
+    "y5BreakBack": {
+      "1": "The others turn round and go back into the night.",
+      "2": "In the morning, some are lying against the barrier. They do not get up."
+    },
+    "y5TokiBasket": {
+      "1": "I've come for my grandson. They tell me he isn't here.",
+      "2": "I'll leave the basket. When he's sad, he forgets to eat. Tell him I asked no questions."
+    },
+    "y5KikuPassed": {
+      "1": "No one died. I counted three times. No one, on either side.",
+      "2": "The first boat was full. Families I've known for ten years. They didn't say goodbye."
+    },
+    "y5KikuBroke": {
+      "1": "The little ones saw nothing. Everyone slept in a bed. You did that.",
+      "2": "I treated eleven, by the barrier. I treated eleven, and I covered four."
+    },
+    "y5NaoPassed": {
+      "1": "The ones from the wing sleep here now. On the floor, between the beds. I gave away Ren's blanket.",
+      "2": "The caretaker left with Sensei Hoshi. He folded his apron. He left me the keys."
+    },
+    "y5NaoBroke": {
+      "1": "I carried water out all night. One of them drank. One.",
+      "2": "The caretaker left with Sensei Hoshi. He folded his apron. He left me the keys."
+    },
+    "y5MioPassed": {
+      "1": "I held the gate. Not long enough.",
+      "2": "Sensei Hoshi came to see me before he left. “You have good hands,” he said. I didn't like it."
+    },
+    "y5MioBroke": {
+      "1": "I held the gate. Not long enough. So you shut it.",
+      "2": "In the valley, the ranks are empty. Sensei Hoshi took them with him. All of them."
+    },
+    "y5LateKiku": {
+      "1": "I teach whoever comes. Today there were nine of them."
+    },
+    "y5LateNao": {
+      "1": "I still cook for everyone. There's some left over, that's all."
+    },
+    "y5LateMio": {
+      "1": "I sleep better near the gate. Don't tell Kiku."
+    },
+    "y5LateYuki": {
+      "1": "I wrote down the date. I haven't found the sentence after it."
+    },
+    "y5LateTomo": {
+      "1": "There's nothing left in the valley. Marks in the grass, in ranks."
+    },
+    "y5LateUme": {
+      "1": "There's room at the table. Sit wherever you like."
+    },
+    "y5LateSora": {
+      "1": "Everyone can hear it now. The door.",
+      "2": "I thought I'd be glad."
+    },
+    "y5LatePriest": {
+      "1": "Two guardians for three places. They no longer sleep."
     }
   },
   "ceremony": {
@@ -3510,7 +3697,9 @@
     "veiledMoon": "Veiled moon",
     "openingHalo": "Opening halo",
     "slowCircles": "Slow circles",
-    "untilWhen": "Until when"
+    "untilWhen": "Until when",
+    "higherStill": "Higher Still",
+    "sizeOfFear": "Size of Fear"
   },
   "spell": {
     "tame": "Tame",
@@ -3905,7 +4094,11 @@
       "chalkFound": "By morning, someone had drawn a line of chalk down the middle of the hall.",
       "nobodySpoke": "Nobody spoke on the way back.",
       "untilDawn": "You stay there until dawn.",
-      "renLeft": "In the morning, Ren has left the school."
+      "renLeft": "In the morning, Ren has left the school.",
+      "nextMoon": "On the next moon, the lanterns on the road go out, one by one.",
+      "gateDown": "The gate is on the ground. The rain falls on it.",
+      "countedBeds": "The next day, they count the empty beds.",
+      "hoshiGone": "Sensei Hoshi left in the night. Part of the school followed him, of their own free will."
     }
   },
   "objective": {
@@ -4391,6 +4584,14 @@
     "y5RenAfter": {
       "1": "Yes.",
       "2": "(Sit down.)"
+    },
+    "y5MiageroMeet": {
+      "1": "Step forward.",
+      "2": "Step back."
+    },
+    "y5MiageroChoose": {
+      "1": "Lower your eyes, and step aside.",
+      "2": "Bar the night with a line of ofuda."
     }
   },
   "fragments": {

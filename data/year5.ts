@@ -106,10 +106,10 @@ export const YEAR_5 = [
   { id: 'y5Rope', done: (s) => s.has('y5RopeUntied') },
   { id: 'y5Silent', done: (s) => s.has('y5HoshiTold') },
   { id: 'y5Duel', done: (s) => s.has('y5RenBarred') },
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Barricade', done: (s) => s.has('y5GateGives') },
   { id: 'y5Parade', done: (s) => s.climaxOver },
   { id: 'y5After', done: (s) => AGAIN.every((beat) => s.has(beat)) },
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Hearth', done: (s) => s.has('y5StoneRead') },
   { id: 'y5Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y5Exam', done: (s) => s.has('y5ExamBegun') },
@@ -145,6 +145,10 @@ const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
 const AT_ROPE = ['y5Valley', 'y5Catch'] as const satisfies readonly StepId[];
 /** Behind it, with his rake; then nobody sees him again. */
 const RAKING = ALL.slice(ALL.indexOf('y5Silent'));
+/** The night of the parade: everyone in the great hall, but the one at the gate. */
+const SHUT_IN = ['y5Barricade', 'y5Parade'] as const satisfies readonly StepId[];
+/** From the next day on, with what it took. */
+const LATE = ALL.slice(ALL.indexOf('y5After'));
 /** The rope across the valley. */
 const ROPED = between('y5Quay', 'y5Silent');
 const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
@@ -397,6 +401,25 @@ const SCENES: readonly SceneDef[] = [
     act: 'barsTheWay',
     skip: 'y5RenLeft',
   },
+  // The night of the parade.
+  { zone: 'hall', steps: ['y5Barricade'], beat: 'y5ShutIn', dialogue: 'y5ShutIn' },
+  {
+    zone: 'outdoor',
+    steps: ['y5Barricade'],
+    beat: 'y5GateGives',
+    dialogue: 'y5GateReached',
+    area: 'gate-front',
+    act: 'gateGives',
+    skip: 'y5GateDown',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y5After'],
+    beat: 'y5ParadeOver',
+    dialogue: { soothed: 'y5StepAside', repelled: 'y5DrawLine' },
+    act: 'paradeGoes',
+    skip: 'y5NextDay',
+  },
   // Read out before everyone; the next morning, someone has drawn a line.
   {
     zone: 'hall',
@@ -528,6 +551,36 @@ const RAIN: readonly LineDef[] = (
   ] as const
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: MOURNING, dialogue }));
 
+/** The day after the parade: what is left, and who. */
+const NEXT_DAY: readonly LineDef[] = [
+  ...(
+    [
+      ['classroom', 'kiku', 'y5KikuAgain', { soothed: 'y5KikuPassed', repelled: 'y5KikuBroke' }],
+      ['house', 'nao', 'y5NaoAgain', { soothed: 'y5NaoPassed', repelled: 'y5NaoBroke' }],
+      ['outdoor', 'mio', 'y5MioAgain', { soothed: 'y5MioPassed', repelled: 'y5MioBroke' }],
+    ] as const
+  ).map(([zone, npc, beat, dialogue]): LineDef => ({
+    zone,
+    npc,
+    steps: ['y5After'],
+    until: beat,
+    beat,
+    dialogue,
+  })),
+  ...(
+    [
+      ['classroom', 'kiku', 'y5LateKiku'],
+      ['house', 'nao', 'y5LateNao'],
+      ['outdoor', 'mio', 'y5LateMio'],
+      ['classroom', 'yuki', 'y5LateYuki'],
+      ['outdoor', 'keeper', 'y5LateTomo'],
+      ['hall', 'ume', 'y5LateUme'],
+      ['hall', 'sora', 'y5LateSora'],
+      ['shrine', 'priest', 'y5LatePriest'],
+    ] as const
+  ).map(([zone, npc, dialogue]): LineDef => ({ zone, npc, steps: LATE, dialogue })),
+];
+
 const USUAL: readonly LineDef[] = (
   [
     ['outdoor', 'sensei', 'y5Sensei'],
@@ -588,7 +641,7 @@ export const year5: YearDef = {
   turn: { beat: 'y5GuardianGone', season: 'lateSpring' },
   steps: YEAR_5,
   sought: SOUGHT,
-  nights: [],
+  nights: [...SHUT_IN],
   rains: [],
   snows: [],
   mists: [],
@@ -605,6 +658,32 @@ export const year5: YearDef = {
         { area: 'silent-second', kind: 'tsuzumo' },
       ],
     },
+    // The parade: through the gate, then as the player let it.
+    {
+      zone: 'outdoor',
+      steps: ['y5Parade'],
+      areas: ['parade-road'],
+      facing: 'up',
+      mood: { march: 150 },
+    },
+    {
+      zone: 'outdoor',
+      steps: ['y5After'],
+      areas: ['court-road'],
+      facing: 'right',
+      mood: { march: 260 },
+      ending: 'soothed',
+      until: 'y5ParadeOver',
+    },
+    {
+      zone: 'outdoor',
+      steps: ['y5After'],
+      areas: ['court-road'],
+      facing: 'left',
+      mood: { march: 260 },
+      ending: 'repelled',
+      until: 'y5ParadeOver',
+    },
   ],
   evenings: {
     // Off the boat in the morning; the feast lasts as long as the light.
@@ -612,6 +691,9 @@ export const year5: YearDef = {
     y5Feast: { hour: 18.4, music: 'theme' },
     // The school's air on a flute, that stops in the middle of a phrase.
     y5Guardian: { hour: 20.3, music: 'farewell' },
+    // Its drum, far off, then nearer than anything.
+    y5Barricade: { hour: 21, music: 'paradeFar', level: 0.45, deserted: true },
+    y5Parade: { hour: 21.4, music: 'paradeFar', lanterns: 0.1, deserted: true },
   },
   garden: {},
   revealHints: [],
@@ -651,6 +733,46 @@ export const year5: YearDef = {
       rivalOf,
       props: [['renCoat', COAT[rivalOf], 4]] as const,
     })),
+    // The night of the parade: what shuts the gate, then what is left of it.
+    {
+      zone: 'hall',
+      steps: SHUT_IN,
+      without: 'mealTable',
+      props: [
+        ['mealTable', 6, 11],
+        ['mealTable', 10, 11],
+        ['mealTable', 13, 11],
+        ['mealTable', 13, 5],
+      ],
+    },
+    { zone: 'outdoor', steps: ['y5Barricade'], props: [['barredGate', 20, 27]] },
+    { zone: 'outdoor', steps: ['y5Parade', ...LATE], props: [['fallenGate', 20, 27]] },
+    {
+      zone: 'outdoor',
+      steps: ['y5After'],
+      props: [6, 9, 12, 15, 18, 21, 24, 27, 30].map((x) => ['ofudaRope', x, 12] as const),
+      ending: 'repelled',
+      until: 'y5ParadeOver',
+    },
+    // What each way cost, there to be seen for the rest of the year.
+    {
+      zone: 'outdoor',
+      steps: LATE,
+      props: [['fallenWing', 21, 7]],
+      ending: 'soothed',
+      after: 'y5ParadeOver',
+    },
+    {
+      zone: 'outdoor',
+      steps: LATE,
+      props: [
+        ['strawMats', 13, 12],
+        ['strawMats', 23, 13],
+        ['strawMats', 27, 12],
+      ],
+      ending: 'repelled',
+      after: 'y5ParadeOver',
+    },
     // Sensei Hoshi's rope, until it is untied.
     {
       zone: 'valley',
@@ -694,6 +816,19 @@ export const year5: YearDef = {
       to: 'valley',
       steps: between('y5Quay', 'y5Valley'),
       dialogue: 'y5ValleyLater',
+    },
+    // Nobody leaves the school that night, nor walks into the parade.
+    ...(['fields', 'valley', 'pass', 'shrine'] as const).map((to) => ({
+      zone: 'outdoor' as const,
+      to,
+      steps: SHUT_IN,
+      dialogue: 'y5NobodyOut' as const,
+    })),
+    {
+      zone: 'outdoor',
+      to: { area: 'parade-line' },
+      steps: ['y5Parade'],
+      dialogue: 'y5TooMany',
     },
     // He comes by there: it is no use going any further.
     { zone: 'outdoor', to: 'shrine', steps: ['y5Duel'], dialogue: 'y5WaitHere' },
@@ -745,6 +880,76 @@ export const year5: YearDef = {
       sheet: 'ren',
       facing: 'right',
       dialogue: 'y5RenAtRope',
+    },
+    ...(
+      [
+        ['caretaker', 'chalk-caretaker', 'right', 'y5ShutCaretaker'],
+        ['priest', 'chalk-priest', 'right', 'y5ShutPriest'],
+        ['fisher', 'chalk-fisher', 'right', 'y5ShutFisher'],
+        ['kidBlue', 'chalk-kidBlue', 'right', 'y5ShutKids'],
+        ['kidRose', 'shut-kidRose', 'left', 'y5ShutKidRose'],
+        ['nao', 'chalk-nao', 'down', 'y5ShutNao'],
+        ['kiku', 'chalk-kiku', 'left', 'y5ShutKiku'],
+        ['yuki', 'chalk-yuki', 'left', 'y5ShutYuki'],
+        ['keeper', 'chalk-keeper', 'left', 'y5ShutTomo'],
+        ['sora', 'chalk-sora', 'left', 'y5ShutSora'],
+      ] as const
+    ).map(([npc, point, facing, dialogue]): CastDef => ({
+      zone: 'hall',
+      npc,
+      point,
+      steps: SHUT_IN,
+      sheet: npc,
+      facing,
+      dialogue,
+    })),
+    // Mio, at the gate, in Ren's place.
+    {
+      zone: 'outdoor',
+      npc: 'mio',
+      point: 'gate-watch',
+      steps: ['y5Barricade'],
+      sheet: MIO,
+      facing: 'down',
+      dialogue: 'y5MioAlone',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'mio',
+      point: 'parade-mio',
+      steps: ['y5Parade'],
+      sheet: MIO,
+      facing: 'down',
+      dialogue: 'y5MioBehind',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'mio',
+      point: 'parade-mio-court',
+      steps: ['y5After'],
+      until: 'y5ParadeOver',
+      sheet: MIO,
+      facing: 'down',
+      dialogue: 'y5MioBehind',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'miagero',
+      point: 'parade-head',
+      steps: ['y5Parade'],
+      sheet: 'miagero',
+      facing: 'down',
+      dialogue: 'y5MiageroMeet',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'toki',
+      point: 'after-toki',
+      steps: ['y5After'],
+      after: 'y5ParadeOver',
+      sheet: 'toki',
+      facing: 'down',
+      dialogue: 'y5TokiBasket',
     },
     // The next days, he still takes the petals off them.
     {
@@ -803,9 +1008,12 @@ export const year5: YearDef = {
         ['village', 'kidBlue'],
         ['village', 'kidRose'],
       ] as const
-    ).map(([zone, npc]) => ({ zone, npc, steps: SPLIT })),
+    ).map(([zone, npc]) => ({ zone, npc, steps: [...SPLIT, ...SHUT_IN] })),
+    // Gone with Sensei Hoshi, of his own free will.
+    { zone: 'house', npc: 'caretaker', steps: LATE },
+    { zone: 'village', npc: 'toki', steps: ['y5After'] },
   ],
-  lines: [...LINES, ...BOOK, ...RAIN],
+  lines: [...LINES, ...BOOK, ...RAIN, ...NEXT_DAY],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,
@@ -824,7 +1032,21 @@ export const YEAR_5_SKIPS = {
     hour: 20.8,
     to: { zone: 'outdoor', spawn: 'house-door' },
   },
-  y5RenLeft: { lines: ['story.skip.untilDawn', 'story.skip.renLeft'], hour: 9 },
+  y5RenLeft: {
+    lines: ['story.skip.untilDawn', 'story.skip.renLeft', 'story.skip.nextMoon'],
+    hour: 21,
+    to: { zone: 'hall', spawn: 'entrance' },
+  },
+  y5GateDown: {
+    lines: ['story.skip.gateDown'],
+    hour: 21.4,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
+  y5NextDay: {
+    lines: ['story.skip.countedBeds', 'story.skip.hoshiGone'],
+    hour: 9,
+    to: { zone: 'outdoor', spawn: 'house-door' },
+  },
   y5ToHall: {
     lines: ['story.skip.sameDayHall'],
     hour: 17,
