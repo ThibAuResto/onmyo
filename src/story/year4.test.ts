@@ -401,7 +401,7 @@ describe('year 4 (#387)', () => {
     progress.nextYear();
     const next = reload(progress);
     expect(next.year).toBe(5);
-    expect(stepOf(next)).toBe('y5Soon');
-    expect(objectiveOf(next)?.key).toBe('objective.y5Soon');
+    expect(stepOf(next)).toBe('y5Quay');
+    expect(objectiveOf(next)?.key).toBe('objective.y5Quay');
   });
 });

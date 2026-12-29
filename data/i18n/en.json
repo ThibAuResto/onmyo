@@ -2727,6 +2727,167 @@
     },
     "y4ExamPick": {
       "1": "Then choose. This is the first year I've asked you to."
+    },
+    "y5Landed": {
+      "1": "The boat is full, and so is the quay. The wind smells of blossom, right up to the deck.",
+      "2": "You look around for Ren. He is not there."
+    },
+    "y5MioQuay": {
+      "1": "There you are! Look at them, all these new ones. Tell me I didn't look like that.",
+      "2": "Ren? He's up at the shrine. He goes every morning. He asked me to say hello to you, and forgot to say it."
+    },
+    "y5KidQuay": {
+      "1": "We have a brand new house! It smells of planks."
+    },
+    "y5FisherQuay": {
+      "1": "Asanagi is rebuilt. Two doors are missing. You can live very well without two doors."
+    },
+    "y5Back": {
+      "1": "The cherry trees have bloomed all at once. Every lantern of the school is burning.",
+      "2": "People are laughing from one end of the courtyard to the other. Everyone looks healed."
+    },
+    "y5HoshiCouncil": {
+      "1": "Welcome home. Did you sleep on the boat? Nobody ever sleeps on that boat.",
+      "2": "The council offered me Kiku's seat. I said they should ask her first. She said the chair creaked."
+    },
+    "y5Applaud": {
+      "1": "Someone starts clapping, then the whole courtyard."
+    },
+    "y5Applauded": {
+      "1": "Stop it, stop it. It's a chair."
+    },
+    "y5KikuClaps": {
+      "1": "At the back of the courtyard, Kiku is clapping like everyone else."
+    },
+    "y5MioBack": {
+      "1": "Fourth year. They gave me the key to the gate. Me! I asked three times if they really meant me.",
+      "2": "The little ones ask me the way. And I know it. That's the strangest part."
+    },
+    "y5KikuBack": {
+      "1": "I gave up my seat, not my classroom. They asked for that too, very politely.",
+      "2": "Only one spell this year. It's a short one. Go and see Ren at the shrine first: he's late, and that isn't like him."
+    },
+    "y5RenVigil": {
+      "1": "Oh. The boat is today. Sorry about the quay.",
+      "2": "He's still asleep. Winter is over, though.",
+      "3": "It's normal, in spring. Spring is tiring."
+    },
+    "y5VigilAsk": {
+      "1": "The guardian is breathing. There is a long wait between two breaths."
+    },
+    "y5VigilSleep": {
+      "1": "In between.",
+      "2": "Go to the lesson, or Kiku will think we've ganged up on her. You'll tell me the question of the day."
+    },
+    "y5VigilSit": {
+      "1": "...",
+      "2": "Forty-two. I counted to forty-two between the last two. Yesterday it was forty. Go to the lesson, they're waiting for you."
+    },
+    "y5RenStays": {
+      "1": "I'll stay a little longer. If he opens an eye, I'd like there to be someone in front of it."
+    },
+    "y5RenGuardianSleeps": {
+      "1": "The guardian is asleep. Petals have settled on him, and he has not shaken them off."
+    },
+    "y5OtherGuardian": {
+      "1": "This guardian follows you with his eyes. Then he looks at the one who is asleep."
+    },
+    "y5RenShiki": {
+      "1": "Ren's shiki is lying against the guardian. It breathes the same way, only faster."
+    },
+    "y5FeastIn": {
+      "1": "The tables are out under the cherry trees. Tonight, nobody is eating indoors.",
+      "2": "Ren has come down. There is a free place beside him."
+    },
+    "y5FeastUme": {
+      "1": "Rice with cherry blossoms. Salted ones. Taste it before you make that face."
+    },
+    "y5FeastToki": {
+      "1": "I came all this way to eat at a real table. And your friend in the kitchen has a heavy hand with the water."
+    },
+    "y5FeastNao": {
+      "1": "I counted the bowls. There isn't one left. Everyone is here, can you believe it? Everyone!"
+    },
+    "y5FeastKiku": {
+      "1": "A table, people around it, and nobody raising a hand to speak. Now that's a good council."
+    },
+    "y5FeastYuki": {
+      "1": "I'm writing down the menu. One day someone will want to know what we ate, when all was well."
+    },
+    "y5FeastHoshi": {
+      "1": "Come and sit down. Work can wait until tomorrow. It's very good at waiting."
+    },
+    "y5FeastTomo": {
+      "1": "The garden can see the table. The table can see the garden. This will end badly for the fish."
+    },
+    "y5FeastSora": {
+      "1": "From here you can hardly hear it any more. It's the wind in the branches."
+    },
+    "y5FeastPriest": {
+      "1": "He's asleep. I left the lantern on the path burning, in case he gets hungry."
+    },
+    "y5FeastMio": {
+      "1": "Hush. I'm practising my toast. It's short. Well, it has a short beginning."
+    },
+    "y5FeastRen": {
+      "1": "Sit here. The other side is taken."
+    },
+    "y5FeastShiki": {
+      "1": "Ren's shiki is watching Ren's bowl. Very closely."
+    },
+    "y5FeastMioHayute": {
+      "1": "It has stolen a dumpling. It is holding it between its paws, and dares not move."
+    },
+    "y5Seated": {
+      "1": "You sit down. Someone puts a bowl in your hands before you can say good evening."
+    },
+    "y5Rice1": {
+      "1": "Overcooked."
+    },
+    "y5Rice2": {
+      "1": "That's how it stays on the chopsticks."
+    },
+    "y5Rice3": {
+      "1": "It would stay on the wall."
+    },
+    "y5Rice4": {
+      "1": "I suppose you eat it raw, where you come from?"
+    },
+    "y5Rice5": {
+      "1": "They both take a second helping, without taking their eyes off each other."
+    },
+    "y5Toast1": {
+      "1": "Right. Well. I wanted to say something.",
+      "2": "In my first year, I thought they were going to send me home. In my second, I thought they had forgotten to.",
+      "3": "Last year, ten of us slept in the same room. I thought: that's what a home is. You can't get out of bed any more.",
+      "4": "Which brings me to my second point."
+    },
+    "y5Toast2": {
+      "1": "Mio. The soup is getting cold."
+    },
+    "y5Toast3": {
+      "1": "There are seven points."
+    },
+    "y5RenLaughs": {
+      "1": "Ren is laughing. Really laughing, a hand over his mouth, and he can't stop."
+    },
+    "y5RenPlace": {
+      "1": "For him. He won't come down, I know that. But if he does, he'll need a place."
+    },
+    "y5RenWhile": {
+      "1": "Keep it to yourself. I have a reputation.",
+      "2": "And don't put anything there. It's his place, if he comes down."
+    },
+    "y5WindTurns": {
+      "1": "The wind turns. All the lanterns lean the same way."
+    },
+    "y5PetalFalls": {
+      "1": "A petal lands in Ren's bowl.",
+      "2": "His shiki stands up."
+    },
+    "y5RenUp": {
+      "1": "He moved. Up there. He moved!",
+      "2": "Come on. He's waking up!"
     }
   },
   "ceremony": {
@@ -3315,7 +3476,7 @@
     "y5Lesson": "Go to Kiku's lesson, in the courtyard.",
     "y5Valley": "Go to the cherry valley, to the end of the path.",
     "y5Catch": "Capture a creature of the valley.",
-    "y5Feast": "Join the others under the cherry trees of the courtyard.",
+    "y5Feast": "Sit down by Ren, under the cherry trees of the courtyard.",
     "y5Guardian": "Go up to the shrine with Ren.",
     "y5Register": "Go and see Kiku and Yuki, in the classroom.",
     "y5Assemble": "Put the five fragments together, with Yuki.",
@@ -3625,6 +3786,18 @@
       "1": "Taruhi.",
       "2": "Obiko.",
       "3": "Yudaki."
+    },
+    "y5Applaud": {
+      "1": "Clap too",
+      "2": "Look at Kiku"
+    },
+    "y5VigilAsk": {
+      "1": "“And you, do you sleep?”",
+      "2": "Sit down beside him"
+    },
+    "y5RenLaughs": {
+      "1": "“Who is this place for?”",
+      "2": "“It's been a while.”"
     }
   }
 }

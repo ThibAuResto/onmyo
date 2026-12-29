@@ -3,7 +3,18 @@
  * provisional.
  */
 import type { StepDef } from '../src/core/story/steps';
-import type { LineDef, Sought, SpotDef, StepId, StoryState, YearDef } from './story';
+import { CEREMONY } from './ceremony';
+import { HOUSE_IDS, shikiOf } from './houses';
+import type {
+  CastDef,
+  LineDef,
+  SceneDef,
+  Sought,
+  SpotDef,
+  StepId,
+  StoryState,
+  YearDef,
+} from './story';
 
 /** Moments no other part of the save tells. A save keeps these names: never rename one. */
 export const YEAR_5_BEATS = [
@@ -65,16 +76,19 @@ export const YEAR_5_BEATS = [
   'y5Tomorrow',
 ] as const;
 
+/** Mio, as the spring of the second year left the sleeve. */
+const MIO = { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' } as const;
+
 const SCHOOL = ['y5SeenSensei', 'y5SeenMio', 'y5SeenKiku'] as const;
 const SIDES = ['y5SeenShut', 'y5SeenOpen', 'y5MioAsked'] as const;
 const AGAIN = ['y5KikuAgain', 'y5NaoAgain', 'y5MioAgain'] as const;
 
 export const YEAR_5 = [
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Quay', done: (s) => s.has('y5Back') },
   { id: 'y5Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
   { id: 'y5Vigil', done: (s) => s.has('y5RenVigil') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Lesson', done: (s) => s.taught },
   { id: 'y5Valley', done: (s) => s.has('y5RopeSeen') },
   { id: 'y5Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
@@ -107,6 +121,149 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 };
 
 const ALL: readonly StepId[] = YEAR_5.map((step) => step.id);
+/** The steps from this one up to that one, left out. */
+const between = (first: StepId, end: StepId): readonly StepId[] =>
+  ALL.slice(ALL.indexOf(first), ALL.indexOf(end));
+
+/** Every day but the one meal, Ren is up at the shrine. */
+const VIGIL = between('y5Quay', 'y5Feast');
+/** Under the cherry trees, everyone at one table. */
+const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
+/** Mio is where one finds them on any other day. */
+const AT_SCHOOL = ALL.filter((step) => step !== 'y5Quay' && step !== 'y5Feast');
+
+const LINES: readonly LineDef[] = [
+  {
+    zone: 'outdoor',
+    npc: 'sensei',
+    steps: ['y5Reunion'],
+    until: 'y5SeenSensei',
+    beat: 'y5SeenSensei',
+    dialogue: 'y5HoshiCouncil',
+    chat: [{ ask: 'y5Applaud', replies: [{ say: 'y5Applauded' }, { say: 'y5KikuClaps' }] }],
+  },
+  {
+    zone: 'outdoor',
+    npc: 'mio',
+    steps: ['y5Reunion'],
+    until: 'y5SeenMio',
+    beat: 'y5SeenMio',
+    dialogue: 'y5MioBack',
+  },
+  {
+    zone: 'classroom',
+    npc: 'kiku',
+    steps: ['y5Reunion'],
+    until: 'y5SeenKiku',
+    beat: 'y5SeenKiku',
+    dialogue: 'y5KikuBack',
+  },
+  {
+    zone: 'shrine',
+    npc: 'rival',
+    steps: ['y5Vigil'],
+    until: 'y5RenVigil',
+    beat: 'y5RenVigil',
+    dialogue: 'y5RenVigil',
+    chat: [{ ask: 'y5VigilAsk', replies: [{ say: 'y5VigilSleep' }, { say: 'y5VigilSit' }] }],
+  },
+];
+
+/** The three guardians, one of them asleep: beside him, Ren and the young one. */
+const WATCH: readonly CastDef[] = HOUSE_IDS.flatMap((house): CastDef[] => {
+  const { npc, sheet } = CEREMONY.guardians[house];
+  const his = { zone: CEREMONY.zone, steps: VIGIL, rivalOf: house } as const;
+  return [
+    ...HOUSE_IDS.map((rivalOf): CastDef => ({
+      zone: CEREMONY.zone,
+      npc,
+      point: `court-${house}`,
+      steps: VIGIL,
+      rivalOf,
+      sheet,
+      facing: 'down',
+      dialogue: rivalOf === house ? 'y5RenGuardianSleeps' : 'y5OtherGuardian',
+    })),
+    {
+      ...his,
+      npc: 'rival',
+      point: `vigil-${house}`,
+      sheet: 'ren',
+      facing: 'right',
+      dialogue: 'y5RenStays',
+    },
+    {
+      ...his,
+      npc: 'renShiki',
+      point: `vigil-shiki-${house}`,
+      sheet: shikiOf(house),
+      facing: 'left',
+      dialogue: 'y5RenShiki',
+    },
+  ];
+});
+
+/** Who sits where at the feast of the flowers. */
+const TABLE: readonly CastDef[] = [
+  ...(
+    [
+      ['ume', 'ume', 'ume', 'down', 'y5FeastUme'],
+      ['toki', 'toki', 'toki', 'down', 'y5FeastToki'],
+      ['nao', 'nao', 'nao', 'down', 'y5FeastNao'],
+      ['kiku', 'kiku', 'kiku', 'down', 'y5FeastKiku'],
+      ['yuki', 'yuki', 'yuki', 'down', 'y5FeastYuki'],
+      ['sensei', 'sensei', 'sensei', 'left', 'y5FeastHoshi'],
+      ['priest', 'priest', 'priest', 'left', 'y5FeastPriest'],
+      ['keeper', 'keeper', 'keeper', 'right', 'y5FeastTomo'],
+      ['sora', 'sora', 'sora', 'right', 'y5FeastSora'],
+      ['mio', 'mio', MIO, 'up', 'y5FeastMio'],
+      ['rival', 'ren', 'ren', 'up', 'y5FeastRen'],
+    ] as const
+  ).map(([npc, seat, sheet, facing, dialogue]): CastDef => ({
+    zone: 'outdoor',
+    npc,
+    point: `flowers-${seat}`,
+    steps: FEAST,
+    sheet,
+    facing,
+    dialogue,
+  })),
+  ...HOUSE_IDS.map((rivalOf): CastDef => ({
+    zone: 'outdoor',
+    npc: 'renShiki',
+    point: 'flowers-shiki',
+    steps: FEAST,
+    rivalOf,
+    sheet: shikiOf(rivalOf),
+    facing: 'up',
+    dialogue: 'y5FeastShiki',
+  })),
+  {
+    zone: 'outdoor',
+    npc: 'mioHayute',
+    point: 'flowers-mioHayute',
+    steps: FEAST,
+    after: 'y2MioBind',
+    sheet: 'hayute',
+    facing: 'right',
+    dialogue: 'y5FeastMioHayute',
+  },
+];
+
+const SCENES: readonly SceneDef[] = [
+  { zone: 'port', steps: ['y5Quay'], beat: 'y5Landed', dialogue: 'y5Landed' },
+  // An older save stopped at the school plays it too: the year begins there.
+  { zone: 'outdoor', steps: ['y5Quay'], beat: 'y5Back', dialogue: 'y5Back' },
+  { zone: 'outdoor', steps: FEAST, beat: 'y5FeastIn', dialogue: 'y5FeastIn' },
+  {
+    zone: 'outdoor',
+    steps: FEAST,
+    beat: 'y5Petal',
+    dialogue: 'y5Seated',
+    area: 'flowers-seat',
+    act: 'petalFalls',
+  },
+];
 
 const USUAL: readonly LineDef[] = (
   [
@@ -142,13 +299,28 @@ export const year5: YearDef = {
   snows: [],
   mists: [],
   crowds: [],
-  evenings: {},
+  evenings: {
+    // Off the boat in the morning; the feast lasts as long as the light.
+    y5Quay: { hour: 9, music: 'theme' },
+    y5Feast: { hour: 18.4, music: 'theme' },
+  },
   garden: {},
   revealHints: [],
   lightHints: [],
   fieldsOpen: [],
   decor: [
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+    {
+      zone: 'outdoor',
+      steps: FEAST,
+      props: [
+        ['mealTable', 8, 15],
+        ['mealTable', 11, 15],
+        ['paperLantern', 6, 13],
+        ['paperLantern', 15, 13],
+        ['barrel', 4, 16],
+      ],
+    },
     // What the years before left: Yurazu under his stone, Toki's fire.
     {
       zone: 'pass',
@@ -179,12 +351,29 @@ export const year5: YearDef = {
   companions: [],
   heldWays: [{ zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' }],
   cast: [
+    ...(
+      [
+        ['mio', MIO, 'down', 'y5MioQuay'],
+        ['kidRose', 'kidRose', 'left', 'y5KidQuay'],
+        ['fisher', 'fisher', 'right', 'y5FisherQuay'],
+      ] as const
+    ).map(([npc, sheet, facing, dialogue]): CastDef => ({
+      zone: 'port',
+      npc,
+      point: `quay-${npc}`,
+      steps: ['y5Quay'],
+      sheet,
+      facing,
+      dialogue,
+    })),
+    ...WATCH,
+    ...TABLE,
     {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
-      steps: ALL,
-      sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+      steps: AT_SCHOOL,
+      sheet: MIO,
       facing: 'right',
       dialogue: 'y5Mio',
     },
@@ -194,15 +383,15 @@ export const year5: YearDef = {
       sheet: 'hayute',
       after: 'y2MioBind',
       point: 'feast-hayute',
-      steps: ALL,
+      steps: AT_SCHOOL,
       facing: 'down',
       dialogue: 'y3MioHayuteAfter',
     },
   ],
   absent: [],
-  lines: [],
+  lines: LINES,
   usual: USUAL,
-  scenes: [],
+  scenes: SCENES,
   spots: SPOTS,
   duels: [],
 };

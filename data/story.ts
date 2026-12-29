@@ -11,6 +11,7 @@ import type { Plan } from '../src/core/world/scenery';
 import type { CrowdDef } from './crowds';
 import type { MistDef } from './mist';
 import type { ZoneKey } from './maps/zones';
+import type { HouseId } from './houses';
 import type { Direction } from '../src/core/movement/Walker';
 import type { CaptureMethod, StoryEnding, SpellId } from '../src/core/combat/model';
 import type { StepDef } from '../src/core/story/steps';
@@ -231,6 +232,8 @@ export interface CastDef {
   readonly until?: BeatId;
   /** Only if the last climax ended so. */
   readonly ending?: StoryEnding;
+  /** Only if this is the rival's house: his guardian and his shiki are its own. */
+  readonly rivalOf?: HouseId;
   /** Past `until`, they are back at their usual place, not gone. */
   readonly backAfter?: true;
   readonly facing: Direction;

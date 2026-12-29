@@ -68,4 +68,6 @@ export type ActId =
   | 'roofFirst'
   | 'roofLast'
   /** The last strokes of the year, and one too many (data/bells.ts). */
-  | 'hundredEight';
+  | 'hundredEight'
+  /** The feast of the flowers, its last quarter of an hour (data/blossom.ts). */
+  | 'petalFalls';
