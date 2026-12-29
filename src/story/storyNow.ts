@@ -6,6 +6,9 @@ import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
 import { SPECIES } from '../../data/combat/creatures';
+import { TYPE_CHART } from '../../data/combat/types';
+import { HOUSE_TYPES, type HouseId } from '../../data/houses';
+import { rivalHouse } from '../core/ceremony/ceremony';
 import type { CrowdDef } from '../../data/crowds';
 import type { MistDef } from '../../data/mist';
 import type { ZoneKey } from '../../data/maps/zones';
@@ -138,6 +141,11 @@ const endedSo = (
   ending === undefined ||
   (of === undefined ? endingNow(progress) : progress.endingOf(of)) === ending;
 
+/** Whether this is about the rival's house, if it asks for one. */
+const ofHis = ({ rivalOf }: { readonly rivalOf?: HouseId }, { house }: Progress): boolean =>
+  rivalOf === undefined ||
+  (house !== null && rivalHouse(house, HOUSE_TYPES, TYPE_CHART) === rivalOf);
+
 /** Who stands in the zone during the story's step: its NPCs, less those elsewhere, plus the cast. */
 export function castIn(
   zone: ZoneKey,
@@ -159,6 +167,7 @@ export function castIn(
       c.zone === zone &&
       holds(c, step) &&
       endedSo(c, progress) &&
+      ofHis(c, progress) &&
       (c.after === undefined || progress.has(c.after)) &&
       (c.until === undefined || !progress.has(c.until)),
   ).map((c): StoryNpc => {
@@ -283,7 +292,7 @@ export function tellingOf(
   return (
     during(LINES.filter(here), step) ??
     during(
-      CAST.filter((c) => here(c) && c.works === undefined),
+      CAST.filter((c) => here(c) && c.works === undefined && ofHis(c, progress)),
       step,
     ) ??
     during(USUAL.filter(here), step)

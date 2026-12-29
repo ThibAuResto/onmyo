@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { HOUSE_IDS, shikiOf, type HouseId } from '../../data/houses';
+import { CAST, SCENES } from '../../data/story';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
@@ -7,14 +9,14 @@ import { YEAR_5 } from '../../data/year5';
 import type { StoryEnding } from '../core/combat/model';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { endingNow, objectiveOf, stepOf } from './storyNow';
+import { castIn, endingNow, objectiveOf, stepOf, tellingOf } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
 /** Four years behind, whole: every spell, a creature each, how each climax went. */
-function finished(ending: StoryEnding): Progress {
+function finished(ending: StoryEnding, house: HouseId = 'ardemont'): Progress {
   const progress = new Progress();
-  progress.join('ardemont');
+  progress.join(house);
   const years = [
     [['tame', 'bind'], 'iwabe', YEAR_1_BEATS, 'year1'],
     [['heal', 'reveal'], 'tadoro', YEAR_2_BEATS, 'year2'],
@@ -61,5 +63,40 @@ describe('year 5 (#450)', () => {
     progress.nextYear();
     expect(YEAR_5.some((step) => step.id === stepOf(progress))).toBe(true);
     expect(objectiveOf(progress)).not.toBeNull();
+  });
+
+  it.each([
+    ['ardemont', 'sylvegarde'],
+    ['sagemer', 'ardemont'],
+    ['sylvegarde', 'sagemer'],
+  ] as const)('%s: Ren watches over the guardian of %s', (house, his) => {
+    const progress = finished('soothed', house);
+    progress.nextYear();
+    progress.live('y5Landed');
+    progress.live('y5Back');
+    for (const beat of ['y5SeenSensei', 'y5SeenMio', 'y5SeenKiku'] as const) progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Vigil');
+    const cast = CAST.filter((c) => c.zone === 'shrine' && c.steps.includes('y5Vigil'));
+    const places = new Map(cast.map((c) => [c.point, { x: 0, y: 0, width: 1, height: 1 }]));
+    const here = new Map(castIn('shrine', [], places, progress).map((npc) => [npc.name, npc]));
+    expect([...here.keys()].sort()).toEqual(
+      ['rival', 'renShiki', ...HOUSE_IDS.map((id) => `guardian-${id}`)].sort(),
+    );
+    expect(here.get('renShiki')?.sheet).toBe(shikiOf(his));
+    expect(here.get(`guardian-${his}`)?.dialogue).toBe('y5RenGuardianSleeps');
+    expect(tellingOf('shrine', `guardian-${his}`, progress)?.dialogue).toBe('y5RenGuardianSleeps');
+    expect(tellingOf('shrine', `guardian-${house}`, progress)?.dialogue).toBe('y5OtherGuardian');
+    expect(tellingOf('shrine', 'rival', progress)?.beat).toBe('y5RenVigil');
+    progress.live('y5RenVigil');
+    expect(tellingOf('shrine', 'rival', progress)?.dialogue).not.toBe('y5RenVigil');
+  });
+
+  it('has everyone at one table for the feast, but Ren keeps a place', () => {
+    const table = CAST.filter((c) => c.steps.includes('y5Feast'));
+    expect(new Set(table.map((c) => c.zone))).toEqual(new Set(['outdoor']));
+    for (const npc of ['mio', 'nao', 'kiku', 'yuki', 'sensei', 'ume', 'toki', 'sora', 'rival'])
+      expect(table.filter((c) => c.npc === npc)).toHaveLength(1);
+    const petal = SCENES.find((scene) => scene.beat === 'y5Petal');
+    expect(petal?.act).toBe('petalFalls');
   });
 });
