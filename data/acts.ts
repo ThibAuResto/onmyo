@@ -77,4 +77,7 @@ export type ActId =
   | 'bookGiven'
   | 'truthAssembled'
   /** The headmaster does not deny it, and the hall splits in two (data/chalk.ts). */
-  | 'directorOwns';
+  | 'directorOwns'
+  /** Behind the rope: one who does not come back, one who does, and Sensei Hoshi (data/silent.ts). */
+  | 'smallUntied'
+  | 'hoshiProposes';

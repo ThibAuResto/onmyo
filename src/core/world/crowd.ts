@@ -1,4 +1,4 @@
-import { CROWD_KINDS, CROWD_SHEET, MARCH } from '../../../data/crowds';
+import { CROWD_KINDS, CROWD_SHEET, MARCH, type CrowdKind } from '../../../data/crowds';
 import { hash } from '../art/noise';
 import type { Direction, TilePoint } from '../movement/Walker';
 import { TILE } from '../scale';
@@ -43,6 +43,13 @@ export const ranksOn = (tiles: readonly TilePoint[], facing: Direction): Standin
       CROWD_SHEET.walk + Math.floor(hash(x, y, 212) * CROWD_SHEET.bound.length),
     ),
   }));
+
+/** One of the bound, of a chosen kind. */
+export const apartOn = ({ x, y }: TilePoint, kind: CrowdKind, facing: Direction): Standing => ({
+  x: (x + 0.5) * TILE,
+  y: (y + 0.5) * TILE,
+  frame: crowdFrame(CROWD_KINDS.indexOf(kind), facing, CROWD_SHEET.walk),
+});
 
 /** Those who march over an area, at that time: out by one end, back by the other. Fills `into`. */
 export function marchAt(

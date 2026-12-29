@@ -3254,6 +3254,103 @@
     "y5RenOfHim": {
       "1": "Ils discutent encore ? De la porte.",
       "2": "Moi, je parle de lui."
+    },
+    "y5SoraBirds": {
+      "1": "Attends. Écoute, par la fenêtre. Les oiseaux.",
+      "2": "Ils ne se taisent que d'un seul côté de l'île. Celui du val. Je l'ai dit à Ren, il est déjà parti."
+    },
+    "y5RenAtRope": {
+      "1": "J'ai essayé de tirer dessus. Ça serre.",
+      "2": "Toi, tu as appris à desserrer."
+    },
+    "y5RopeOpens": {
+      "1": "La corde tombe. Tu attends un bruit. Il n'y en a pas."
+    },
+    "y5RenInRanks": {
+      "1": "Ne me demande pas de parler."
+    },
+    "y5SilentIn": {
+      "1": "Des centaines de créatures. Debout, en rangs, les yeux ouverts. Un ofuda sur chacune.",
+      "2": "Celles de la plaine. Celles de la cour. Tu les connais toutes.",
+      "3": "Les pétales bruns s'entassent sur leur dos, et pas une ne se secoue."
+    },
+    "y5SmallThere": {
+      "1": "Une petite, un peu devant les autres. La mousse n'a pas encore pris, sur elle."
+    },
+    "y5SmallLets": {
+      "1": "Tu retires ta main. L'ofuda n'a pas bougé."
+    },
+    "y5SmallBreathes": {
+      "1": "L'ofuda est par terre. Elle respire. Ses yeux sont ouverts.",
+      "2": "Il n'y a plus personne derrière."
+    },
+    "y5RenCallsIt": {
+      "1": "Hé. Petite.",
+      "2": "... Hé."
+    },
+    "y5SecondThere": {
+      "1": "Une autre. Rien ne la distingue de la première."
+    },
+    "y5SecondWakes": {
+      "1": "Elle cligne. Elle tremble. Elle regarde les rangs, et elle comprend avant toi."
+    },
+    "y5SecondGone": {
+      "1": "Celle-là, oui. Pas l'autre. Et rien pour savoir laquelle, avant."
+    },
+    "y5HoshiPassed": {
+      "1": "Une petite m'est passée entre les jambes. Elle court bien. Ça fait plaisir à voir."
+    },
+    "y5HoshiOfuda": {
+      "1": "Je viens un jour sur deux, pour les pétales. Sinon, ça leur pèse.",
+      "2": "Oh. Il est tombé."
+    },
+    "y5HoshiPutsBack": {
+      "1": "Il ramasse l'ofuda, souffle dessus, et le repose sur la petite. Avec beaucoup de douceur."
+    },
+    "y5HoshiThree": {
+      "1": "Un sceau, il faut bien que quelqu'un le porte.",
+      "2": "Trois qui portent tout, ils en meurent. Vous l'avez vu. Moi aussi."
+    },
+    "y5HoshiThousand": {
+      "1": "Mais mille ? Dix mille ? Chacune en porte si peu."
+    },
+    "y5HoshiNobody": {
+      "1": "Personne ne souffre. Personne ne s'éteint. Plus jamais."
+    },
+    "y5HoshiTruth": {
+      "1": "Tu me l'avais dit, pour la brume. La porte, et l'école dessus. J'aurais dû te répondre ce jour-là."
+    },
+    "y5HoshiLie": {
+      "1": "Tu avais vu, dans la brume, n'est-ce pas ? Tu m'as dit « rien ». J'ai bien fait de m'inquiéter."
+    },
+    "y5HoshiHands": {
+      "1": "Celles de la cour sont là, au premier rang. Celles qu'on a calmées ensemble. Tu as de bonnes mains.",
+      "2": "Regarde comme elles sont tranquilles."
+    },
+    "y5HoshiAsks": {
+      "1": "Je me fais vieux. Un rang, c'est une matinée. Il me faudrait quelqu'un, après moi."
+    },
+    "y5HoshiNo": {
+      "1": "Non. Bien sûr. À ton âge, j'aurais dit non aussi.",
+      "2": "La place reste ouverte."
+    },
+    "y5HoshiSilence": {
+      "1": "Tu n'as pas besoin de répondre. Ça ne presse pas.",
+      "2": "Moi, je suis là un jour sur deux."
+    },
+    "y5RenSince": {
+      "1": "Vous le saviez depuis quand, pour lui ?"
+    },
+    "y5HoshiWinters": {
+      "1": "Deux hivers.",
+      "2": "Je voulais avoir fini avant."
+    },
+    "y5NobodyShouts": {
+      "1": "Personne ne crie. Il se remet à ratisser."
+    },
+    "y5HoshiRakes": {
+      "1": "Tu es là. Prends par la gauche, elles n'aiment pas qu'on les contourne.",
+      "2": "Enfin. Je crois qu'elles n'aiment pas."
     }
   },
   "ceremony": {
@@ -3748,7 +3845,8 @@
       "flowersFell": "Toutes les fleurs sont tombées en une nuit.",
       "sameDayHall": "L'après-midi même, dans la grande salle, devant toute l'école.",
       "nobodyAte": "Ce soir-là, personne n'a mangé à la même table.",
-      "chalkFound": "Au matin, quelqu'un avait tracé un trait de craie au milieu de la salle."
+      "chalkFound": "Au matin, quelqu'un avait tracé un trait de craie au milieu de la salle.",
+      "nobodySpoke": "Personne n'a parlé, sur le chemin du retour."
     }
   },
   "objective": {
@@ -3866,7 +3964,7 @@
     "y5Assemble": "Assemble les cinq fragments, avec Yuki.",
     "y5Truth": "Va lire la phrase entière au directeur, dans la grande salle.",
     "y5Chalk": "Écoute les deux côtés du trait de craie ({{found}}/{{total}}).",
-    "y5Rope": "Retourne au val avec Ren, et dénoue la corde.",
+    "y5Rope": "Ren t'attend au val, devant la corde. Dénoue-la.",
     "y5Silent": "Avance entre les rangs.",
     "y5Duel": "Barre le chemin à Ren, au torii.",
     "y5Barricade": "Rejoins Mio au portail de l'école.",
@@ -4222,6 +4320,10 @@
       "1": "Refermer d'abord.",
       "2": "Plus jamais comme ça.",
       "3": "Je ne sais pas."
+    },
+    "y5HoshiAsks": {
+      "1": "Non.",
+      "2": "(Ne rien dire.)"
     }
   },
   "fragments": {

@@ -53,6 +53,7 @@ export const YEAR_5_BEATS = [
   'y5SideOpen',
   /** Behind the rope: the silent valley, one who does not wake, one who does, and Sensei Hoshi. */
   'y5RopeUntied',
+  'y5SilentIn',
   'y5SmallUntied',
   'y5SecondUntied',
   'y5HoshiTold',
@@ -102,9 +103,9 @@ export const YEAR_5 = [
   { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
   { id: 'y5Truth', done: (s) => s.has('y5Confronted') },
   { id: 'y5Chalk', done: (s) => SIDES.every((beat) => s.has(beat)) },
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Rope', done: (s) => s.has('y5RopeUntied') },
   { id: 'y5Silent', done: (s) => s.has('y5HoshiTold') },
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Duel', done: (s) => s.has('y5RenBarred') },
   { id: 'y5Barricade', done: (s) => s.has('y5GateGives') },
   { id: 'y5Parade', done: (s) => s.climaxOver },
@@ -121,7 +122,7 @@ export const YEAR_5 = [
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y5Reunion: { beats: SCHOOL },
-  y5Chalk: { beats: SIDES },
+  y5Chalk: { beats: SIDES, done: 'y5SoraBirds' },
   y5After: { beats: AGAIN },
 };
 
@@ -142,6 +143,8 @@ const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
 /** Under the cherry trees, everyone at one table. */
 /** Sensei Hoshi is by it on the first day. */
 const AT_ROPE = ['y5Valley', 'y5Catch'] as const satisfies readonly StepId[];
+/** Behind it, with his rake; then nobody sees him again. */
+const RAKING = ALL.slice(ALL.indexOf('y5Silent'));
 /** The rope across the valley. */
 const ROPED = between('y5Quay', 'y5Silent');
 const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
@@ -359,6 +362,31 @@ const SCENES: readonly SceneDef[] = [
     act: 'truthAssembled',
     skip: 'y5ToHall',
   },
+  // Behind the rope.
+  {
+    zone: 'valley',
+    steps: ['y5Silent'],
+    beat: 'y5SilentIn',
+    dialogue: 'y5SilentIn',
+    area: 'silent-in',
+  },
+  {
+    zone: 'valley',
+    steps: ['y5Silent'],
+    beat: 'y5SmallUntied',
+    dialogue: 'y5SmallThere',
+    area: 'silent-front',
+    act: 'smallUntied',
+  },
+  {
+    zone: 'valley',
+    steps: ['y5Silent'],
+    beat: 'y5HoshiTold',
+    dialogue: 'y5SecondThere',
+    area: 'silent-deep',
+    act: 'hoshiProposes',
+    skip: 'y5NightFalls',
+  },
   // Read out before everyone; the next morning, someone has drawn a line.
   {
     zone: 'hall',
@@ -525,6 +553,14 @@ const SPOTS: readonly SpotDef[] = [
   })),
   { zone: 'valley', area: 'rope', steps: between('y5Catch', 'y5Rope'), dialogue: 'y5RopeNew' },
   {
+    zone: 'valley',
+    area: 'rope',
+    steps: ['y5Rope'],
+    knot: true,
+    beat: 'y5RopeUntied',
+    dialogue: 'y5RopeOpens',
+  },
+  {
     zone: 'outdoor',
     area: 'lesson-knot',
     steps: ['y5Knot'],
@@ -546,7 +582,20 @@ export const year5: YearDef = {
   rains: [],
   snows: [],
   mists: [],
-  crowds: [],
+  crowds: [
+    // As far as one sees, until Sensei Hoshi takes them away.
+    {
+      zone: 'valley',
+      steps: between('y5Rope', 'y5After'),
+      areas: ['silent-west', 'silent-east'],
+      facing: 'down',
+      mood: 'ranks',
+      apart: [
+        { area: 'silent-small', kind: 'hayute' },
+        { area: 'silent-second', kind: 'tsuzumo' },
+      ],
+    },
+  ],
   evenings: {
     // Off the boat in the morning; the feast lasts as long as the light.
     y5Quay: { hour: 9, music: 'theme' },
@@ -626,7 +675,7 @@ export const year5: YearDef = {
       of: 'year3',
     },
   ],
-  companions: [],
+  companions: [{ npc: 'rival', sheet: 'ren', steps: ['y5Silent'], dialogue: 'y5RenInRanks' }],
   // The spring tides bare the strand again: nobody goes astray there any more.
   heldWays: [
     { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
@@ -677,6 +726,25 @@ export const year5: YearDef = {
     AT_THE_TABLE,
     ...TWO_SIDES,
     {
+      zone: 'valley',
+      npc: 'rival',
+      point: 'rope-ren',
+      steps: ['y5Rope'],
+      sheet: 'ren',
+      facing: 'right',
+      dialogue: 'y5RenAtRope',
+    },
+    // The next days, he still takes the petals off them.
+    {
+      zone: 'valley',
+      npc: 'sensei',
+      point: 'silent-sensei',
+      steps: between('y5Duel', 'y5After'),
+      sheet: 'sensei',
+      facing: 'left',
+      dialogue: 'y5HoshiRakes',
+    },
+    {
       zone: CEREMONY.zone,
       npc: 'priest',
       point: 'vigil-priest',
@@ -707,7 +775,9 @@ export const year5: YearDef = {
     },
   ],
   absent: [
-    { zone: 'outdoor', npc: 'sensei', steps: AT_ROPE },
+    { zone: 'outdoor', npc: 'sensei', steps: [...AT_ROPE, ...RAKING] },
+    // By the empty place, at the rope, behind it: then he leaves the school.
+    { zone: 'outdoor', npc: 'rival', steps: GONE },
     ...(
       [
         ['house', 'caretaker'],
@@ -736,6 +806,11 @@ export const YEAR_5_SKIPS = {
     lines: ['story.skip.renRuns'],
     hour: 20.3,
     to: { zone: 'shrine', spawn: 'player' },
+  },
+  y5NightFalls: {
+    lines: ['story.skip.nobodySpoke'],
+    hour: 20.8,
+    to: { zone: 'outdoor', spawn: 'house-door' },
   },
   y5ToHall: {
     lines: ['story.skip.sameDayHall'],

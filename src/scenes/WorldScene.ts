@@ -1083,7 +1083,11 @@ export class WorldScene extends Phaser.Scene {
     const areas = def.areas
       .map((name) => this.storyPlaces.get(name))
       .filter((a) => a !== undefined);
-    const crowd = new CrowdSight(this, def, areas, (x, y) => !this.isBlocked(x, y));
+    const apart = (def.apart ?? []).flatMap((one) => {
+      const at = this.storyPlaces.get(one.area);
+      return at === undefined ? [] : [{ ...one, tile: { x: at.x, y: at.y } }];
+    });
+    const crowd = new CrowdSight(this, def, areas, apart, (x, y) => !this.isBlocked(x, y));
     for (const image of crowd.images) this.light(image);
     this.crowded = new Set(crowd.tiles.map(({ x, y }) => `${x},${y}`));
     this.crowd = crowd;
@@ -2064,6 +2068,8 @@ export class WorldScene extends Phaser.Scene {
           const run = new GestureRun(def, { startMs: this.now });
           this.gesture = { run, label, draw, done };
         }),
+      untie: (at) => this.untie(at),
+      ofTheCrowd: (area) => this.crowd?.lead(area) ?? null,
       fallBack: (tiles, ms) => this.fallBack(tiles, ms),
       notYet: () => {
         this.sceneOver = false;

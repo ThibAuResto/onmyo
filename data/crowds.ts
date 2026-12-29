@@ -46,6 +46,8 @@ export interface CrowdDef {
    * `march`: that many, at a slow step, over and over from one end of the area to the other.
    */
   readonly mood: 'ranks' | { readonly march: number };
+  /** Those who stand by themselves, on a tile named in the `story` layer: a scene can untie them. */
+  readonly apart?: readonly { readonly area: string; readonly kind: CrowdKind }[];
 }
 
 /** The step of those who march: all on the same foot, without a sound. */

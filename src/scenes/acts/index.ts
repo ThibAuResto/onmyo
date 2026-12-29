@@ -1,3 +1,4 @@
+import { hoshiProposes, smallUntied } from './silent';
 import { directorOwns } from './chalk';
 import { bookGiven, truthAssembled } from './fragments';
 import type { ActId } from '../../../data/acts';
@@ -62,4 +63,6 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   bookGiven,
   truthAssembled,
   directorOwns,
+  smallUntied,
+  hoshiProposes,
 };

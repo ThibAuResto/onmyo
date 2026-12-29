@@ -67,6 +67,8 @@ export const YEAR_4_BEATS = [
   /** What each says of how it ended. */
   'y4KikuAgain',
   'y4HoshiAgain',
+  /** The player offered to calm those of the plain with him: he remembers it in year 5. */
+  'y4HelpedHoshi',
   'y4RenAgain',
   /** The exam: Mio and two children kept under the snow of the roofs, then a creature. */
   'y4ExamBegun',
@@ -204,7 +206,10 @@ const SETTLED: readonly LineDef[] = (
 
 /** He would rather have help. It weighs nothing. */
 const HOSHI_ASKS: readonly Exchange[] = [
-  { ask: 'y4HoshiTrust', replies: [{ say: 'y4HoshiHelped' }, { say: 'y4HoshiAlone' }] },
+  {
+    ask: 'y4HoshiTrust',
+    replies: [{ say: 'y4HoshiHelped', beat: 'y4HelpedHoshi' }, { say: 'y4HoshiAlone' }],
+  },
 ];
 
 /** Back from the lake: what each makes of it. */

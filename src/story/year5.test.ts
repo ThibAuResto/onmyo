@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CEREMONY } from '../../data/ceremony';
+import { DIALOGUES } from '../../data/dialogues';
+import { TEXTS } from '../../data/i18n/texts';
+import { SILENT } from '../../data/silent';
 import { HOUSE_IDS, shikiOf, type HouseId } from '../../data/houses';
 import { lessonOf } from '../../data/lessons';
 import { CAST, SCENES } from '../../data/story';
@@ -9,11 +12,13 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5, YEAR_5_BEATS } from '../../data/year5';
 import type { StoryEnding } from '../core/combat/model';
+import { Translator } from '../core/i18n/Translator';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
   barriersIn,
   castIn,
+  crowdIn,
   decorIn,
   endingNow,
   heldBack,
@@ -218,10 +223,47 @@ describe('year 5 (#450)', () => {
     const { chat } = tellingOf('hall', 'mio', progress) ?? {};
     expect(chat?.[0]?.replies).toHaveLength(3);
     expect(chat?.[0]?.replies.every(({ morale }) => morale === undefined)).toBe(true);
+    expect(tellingOf('shrine', 'rival', progress)?.dialogue).toBe('y5RenOfHim');
     progress.live('y5SideShut');
     progress.live('y5MioAsked');
     expect(stepOf(reload(progress))).not.toBe('y5Chalk');
-    expect(tellingOf('shrine', 'rival', progress)?.dialogue).toBe('y5RenOfHim');
+  });
+
+  it.each([
+    ['told the truth, then helped', ['y3HoshiAsked', 'y3ToldHoshi', 'y4HelpedHoshi'], 2],
+    ['lied', ['y3HoshiAsked'], 1],
+    ['says nothing of what an older save lacks', [], 0],
+  ] as const)('has Sensei Hoshi remember: %s (#458)', (_, beats, lines) => {
+    const lived = new Set<string>(beats);
+    const told = SILENT.remembers.filter(
+      ({ needs, without }) =>
+        needs.every((beat) => lived.has(beat)) && (without === null || !lived.has(without)),
+    );
+    expect(told).toHaveLength(lines);
+  });
+
+  it('opens on the silent valley, once the rope is untied (#458)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['untie']);
+    progress.record({ species: 'hanobu', ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5RopeUntied')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Rope');
+    expect(decorIn('valley', progress).map(([prop]) => prop)).toContain('ofudaRope');
+    progress.live('y5RopeUntied');
+    expect(decorIn('valley', progress).map(([prop]) => prop)).not.toContain('ofudaRope');
+    expect(crowdIn('valley', progress)?.mood).toBe('ranks');
+    // He asks, and nobody can say yes.
+    expect(DIALOGUES[SILENT.hoshi.asks].choices).toHaveLength(2);
+    const t = new Translator(TEXTS, 'fr');
+    expect(DIALOGUES[SILENT.hoshi.asks].choices.map((key) => t.t(key)).join(' ')).not.toMatch(
+      /oui/i,
+    );
+    for (const beat of ['y5SilentIn', 'y5SmallUntied', 'y5SecondUntied', 'y5HoshiTold'] as const)
+      progress.live(beat);
+    expect(stepOf(progress)).not.toBe('y5Silent');
+    expect(crowdIn('valley', reload(progress))).not.toBeNull();
   });
 
   it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {
