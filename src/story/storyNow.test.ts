@@ -69,6 +69,19 @@ describe('year 1, from the port to the exam (docs/story.md)', () => {
           expect(objectiveOf(progress)).toBeNull();
         });
 
+  it('never has someone walk in who already stands where they go (#483)', () => {
+    const twice = SCENES.filter(({ zone, steps, beat, enters }) =>
+      CAST.some(
+        (cast) =>
+          cast.npc === enters?.npc &&
+          cast.zone === zone &&
+          cast.steps?.some((step) => steps.includes(step)) === true &&
+          cast.after !== beat,
+      ),
+    );
+    expect(twice.map(({ beat }) => beat)).toEqual([]);
+  });
+
   it('has a way out of every step nothing else ends: a spot, or the duel', () => {
     const beats = [
       ...SPOTS.map((s) => s.beat),

@@ -133,6 +133,7 @@ import {
   tracesIn,
   tellingOf,
   objectiveOf,
+  sceneAsked,
   sceneIn,
   sceneOn,
   hasTurned,
@@ -1567,6 +1568,11 @@ export class WorldScene extends Phaser.Scene {
       void this.teach(lesson);
       return;
     }
+    const asked = sceneAsked(zone, npc.name, progress);
+    if (asked !== null) {
+      void this.playScene('talk', asked);
+      return;
+    }
     // On the story's nights and around them, what is going on comes before the usual business.
     const telling = tellingOf(zone, npc.name, progress);
     if (telling !== null) {
@@ -2380,6 +2386,8 @@ export class WorldScene extends Phaser.Scene {
     const [from, ...path] = by.flatMap((point) => this.storyPlaces.get(point) ?? []);
     const end = path.at(-1);
     if (cast === undefined || from === undefined || end === undefined) return;
+    // Already here, it is they who walk.
+    this.removeNpc(name);
     const sheet = keptNow(cast.sheet, progressOf(this));
     const actor = this.addActor(sheet, from);
     await this.walk(actor, path, speed);

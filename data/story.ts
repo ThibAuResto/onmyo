@@ -294,6 +294,8 @@ export interface SceneDef {
   readonly revealed?: string;
   /** Waits for Akari to go out on that area of the `story` layer. */
   readonly dark?: string;
+  /** Waits for the player to talk to them. */
+  readonly asked?: string;
   /** What happens first, before a word (data/acts.ts). */
   readonly before?: ActId;
   /** Who walks in first, from the first of these points to the last, where the cast has them. */

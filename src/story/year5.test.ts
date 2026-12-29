@@ -26,6 +26,7 @@ import {
   endingNow,
   heldBack,
   objectiveOf,
+  sceneAsked,
   sceneIn,
   sceneOn,
   stepOf,
@@ -192,9 +193,11 @@ describe('year 5 (#450)', () => {
     expect(sceneIn('classroom', progress)?.act).toBe('bookGiven');
     progress.live('y5BookGiven');
     expect(stepOf(progress)).toBe('y5Assemble');
-    expect(tellingOf('classroom', 'yuki', reload(progress))?.dialogue).toBe('y5YukiPen');
-    const table = new Map([['table', { x: 5, y: 8, width: 4, height: 1 }]]);
-    expect(sceneOn('classroom', table, { x: 6, y: 8 }, progress)?.act).toBe('truthAssembled');
+    // Never by itself: only once the player talks to Yuki (#483).
+    expect(sceneIn('classroom', progress, 'enter')).toBeNull();
+    expect(sceneIn('classroom', progress, 'step')).toBeNull();
+    expect(sceneAsked('classroom', 'yuki', reload(progress))?.act).toBe('truthAssembled');
+    expect(sceneAsked('classroom', 'kiku', progress)).toBeNull();
   });
 
   it('splits the great hall by a line of chalk, and carries words over it (#457)', () => {

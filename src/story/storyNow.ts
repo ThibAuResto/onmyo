@@ -346,11 +346,12 @@ export function spotAt(
 }
 
 /** What sets a scene off: coming in, stepping on its area, Arawa, or Akari put out. */
-export type SceneCue = 'enter' | 'step' | 'reveal' | 'dark';
+export type SceneCue = 'enter' | 'step' | 'reveal' | 'dark' | 'talk';
 
-const cueOf = ({ revealed, dark, area }: SceneDef): SceneCue => {
+const cueOf = ({ revealed, dark, asked, area }: SceneDef): SceneCue => {
   if (revealed !== undefined) return 'reveal';
   if (dark !== undefined) return 'dark';
+  if (asked !== undefined) return 'talk';
   return area !== undefined ? 'step' : 'enter';
 };
 
@@ -384,6 +385,10 @@ export const sceneOn = (
     const place = places.get(area ?? '');
     return place !== undefined && inArea(place, tile);
   }) ?? null;
+
+/** The scene that waits for the player to talk to them, or null. */
+export const sceneAsked = (zone: ZoneKey, npc: string, progress: Progress): SceneDef | null =>
+  scenesIn(zone, progress, 'talk').find(({ asked }) => asked === npc) ?? null;
 
 /** What Arawa would show in the zone now. */
 export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {
