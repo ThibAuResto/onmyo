@@ -1,4 +1,4 @@
-import { isCompact, PANEL, saveStyle } from '../../../data/ui/washi';
+import { isCompact, PANEL, SAVED_SCROLL, saveStyle } from '../../../data/ui/washi';
 import { SLOTS, type Slot, type SlotLock } from '../save/Saves';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
@@ -21,6 +21,8 @@ export interface SaveMenuLayout {
   readonly panel: UiRect;
   /** True when the slots and the buttons share one place: only one of them shows. */
   readonly paged: boolean;
+  /** Where the scroll of a saved game is, before the title. */
+  readonly scroll: { readonly x: number; readonly y: number };
   /** The title's box, in the header, clear of the seal. */
   readonly title: UiRect;
   /** The faint line under the header. */
@@ -62,10 +64,16 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
   const left = panel.x + padX;
   const contentRight = panel.x + width - padX;
 
-  const title = {
+  // After the scroll that shows on the map (#481).
+  const scroll = {
     x: left,
+    y: panel.y + Math.round((header.height - SAVED_SCROLL.height) / 2),
+  };
+  const titleX = left + SAVED_SCROLL.width + SAVED_SCROLL.titleGap;
+  const title = {
+    x: titleX,
     y: panel.y + Math.round((header.height - header.title.height) / 2),
-    width: panel.x + width - PANEL.seal.size - header.title.sealGap - left,
+    width: panel.x + width - PANEL.seal.size - header.title.sealGap - titleX,
     height: header.title.height,
   };
   const headerLine = line(panel, panel.y + header.height - 1);
@@ -133,6 +141,7 @@ export function saveMenuLayout(ui: Size): SaveMenuLayout {
   return {
     panel,
     paged,
+    scroll,
     title,
     headerLine,
     slots,

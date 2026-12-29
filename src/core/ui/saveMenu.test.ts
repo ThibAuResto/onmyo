@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PANEL, READABILITY, SAVE_PANEL } from '../../../data/ui/washi';
+import { PANEL, READABILITY, SAVE_PANEL, SAVED_SCROLL } from '../../../data/ui/washi';
 import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import type { UiRect } from './dialogueBand';
 import { pickSlot, SAVE_BUTTONS, saveMenuLayout } from './saveMenu';
@@ -50,8 +50,11 @@ describe('saveMenuLayout', () => {
   });
 
   it('keeps the title in the header, clear of the seal', () => {
-    const { panel, title, headerLine } = layout;
-    expect(title.x).toBe(panel.x + P.padX);
+    const { panel, scroll, title, headerLine } = layout;
+    expect(scroll.x).toBe(panel.x + P.padX);
+    expect(scroll.y).toBeGreaterThan(panel.y);
+    expect(scroll.y + SAVED_SCROLL.height).toBeLessThan(headerLine.y);
+    expect(title.x).toBe(scroll.x + SAVED_SCROLL.width + SAVED_SCROLL.titleGap);
     expect(right(title)).toBe(right(panel) - PANEL.seal.size - P.header.title.sealGap);
     expect(title.y).toBeGreaterThan(panel.y);
     expect(bottom(title)).toBeLessThanOrEqual(headerLine.y);

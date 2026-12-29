@@ -37,6 +37,8 @@ const BEATS = [
   ...YEAR_3_BEATS,
   ...YEAR_4_BEATS,
   ...YEAR_5_BEATS,
+  /** The scroll of a saved game has said what it is (#481). */
+  'scrollTold',
 ] as const;
 type Step = (
   typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5 | typeof YEAR_6

@@ -15,6 +15,11 @@ export class Sign {
     return this.leftMs > 0 || this.strength > 0;
   }
 
+  /** How long it has shown for, in ms. */
+  get ageMs(): number {
+    return SIGN.shownMs - this.leftMs;
+  }
+
   /** Shows from the start. */
   say(): void {
     this.leftMs = SIGN.shownMs;

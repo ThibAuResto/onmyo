@@ -5,15 +5,17 @@ import type { TextParams, Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { measureText, wrapText } from '../core/text/textLayout';
-import { accentOf } from '../core/ui/accent';
+import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
-import { clearOfPlayer, objectiveNote, signs, signsTop } from '../core/ui/objectiveNote';
+import { clearOfPlayer, objectiveNote, signLayout, signsTop } from '../core/ui/objectiveNote';
+import { savedScroll, scrollAt } from '../core/ui/savedScroll';
 import { Sign } from '../core/ui/Sign';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { showText } from './pixelText';
+import { drawScroll } from './savedScrollArt';
 import { fitUiCamera, onScreenResize } from './screen';
 import { centred, drawPaper, pebble, preloadWashi, washiText } from './washi';
 
@@ -95,11 +97,15 @@ export class PromptScene extends Phaser.Scene {
   private noteDrawn = '';
   /** Where the player is (#338), as a text key; null while nothing may show. */
   private place: string | null = null;
-  /** The signs under the objective, top to bottom: the place, and the save (#341). */
+  /** The sign under the objective: the place. */
   private placeSign!: DrawnSign;
+  /** The save, in the bottom right corner (#481). */
   private savedSign!: DrawnSign;
+  private savedDrawn = '';
+  /** It says what it is: only the first time of a game. */
+  private savedTells = false;
   private signsDrawn = '';
-  /** Where they start, under the objective as last drawn. */
+  /** Where it starts, under the objective as last drawn. */
   private signsTop = signsTop(null);
   /** How long the save is not said again, in ms. */
   private savedRestMs = 0;
@@ -127,6 +133,8 @@ export class PromptScene extends Phaser.Scene {
     this.signsDrawn = '';
     this.savedRestMs = 0;
     this.savedNow = false;
+    this.savedDrawn = '';
+    this.savedTells = false;
     this.corners = [];
   }
 
@@ -163,6 +171,7 @@ export class PromptScene extends Phaser.Scene {
     this.drawn = '';
     this.noteDrawn = '';
     this.signsDrawn = '';
+    this.savedDrawn = '';
     for (const corner of this.corners) corner.drawn = '';
   }
 
@@ -224,6 +233,9 @@ export class PromptScene extends Phaser.Scene {
     if (this.savedNow && this.savedRestMs === 0) {
       this.savedRestMs = SIGN.savedRestMs;
       this.savedSign.sign.say();
+      const progress = progressOf(this.game);
+      this.savedTells = !progress.has('scrollTold');
+      progress.live('scrollTold');
     }
     this.savedNow = false;
     const { place, placeSign } = this;
@@ -231,30 +243,42 @@ export class PromptScene extends Phaser.Scene {
       placeSign.key = place;
       placeSign.sign.say();
     }
-    const all = [placeSign, this.savedSign];
-    for (const { sign, paper, text } of all) {
+    for (const { sign, paper, text } of [placeSign, this.savedSign]) {
       sign.update(delta, place !== null);
       paper.setAlpha(sign.alpha);
       text.setAlpha(sign.alpha);
     }
-    // One that has faded leaves its room to the next.
-    const busy = all.filter(({ sign }) => sign.busy);
-    if (busy.length === 0) return;
-    const top = this.signsTop;
-    const wanted = JSON.stringify([top, ...busy.map(({ key }) => key)]);
+    this.updateSaved();
+    if (!placeSign.sign.busy) return;
+    const wanted = JSON.stringify([this.signsTop, placeSign.key]);
     if (wanted === this.signsDrawn) return;
     this.signsDrawn = wanted;
-    for (const { key, text } of busy) showText(text, this.texts.t(key));
-    const accent = accentOf(progressOf(this.game).year);
-    signs(
-      busy.map(({ text }) => text.width),
-      top,
-    ).forEach(({ panel, textX, lineY }, i) => {
-      const shown = busy[i];
-      if (shown === undefined) return;
-      drawPaper(shown.paper.clear(), panel, accent, { innerLine: false });
-      shown.text.setPosition(textX, centred(lineY, SIGN.lineHeight, shown.text));
-    });
+    showText(placeSign.text, this.texts.t(placeSign.key));
+    const { panel, textX, lineY } = signLayout(placeSign.text.width, this.signsTop);
+    drawPaper(placeSign.paper.clear(), panel, this.accent(), { innerLine: false });
+    placeSign.text.setPosition(textX, centred(lineY, SIGN.lineHeight, placeSign.text));
+  }
+
+  /** The scroll, drawn again only as it is written. */
+  private updateSaved(): void {
+    const { sign, paper, text, key } = this.savedSign;
+    if (!sign.busy) return;
+    const writing = scrollAt(sign.ageMs);
+    const wanted = JSON.stringify([writing, this.savedTells]);
+    if (wanted === this.savedDrawn) return;
+    this.savedDrawn = wanted;
+    showText(text, this.savedTells ? this.texts.t(key) : '');
+    const at = savedScroll(this.screen.ui, this.savedTells ? text.width : null);
+    paper.clear();
+    if (at.panel !== null) {
+      drawPaper(paper, at.panel, this.accent(), { innerLine: false });
+      text.setPosition(at.textX, centred(at.panel.y, at.panel.height, text));
+    }
+    drawScroll(paper, at.icon, writing, this.accent());
+  }
+
+  private accent(): Accent {
+    return accentOf(progressOf(this.game).year);
   }
 
   private addSign(): DrawnSign {
@@ -425,7 +449,7 @@ export class PromptScene extends Phaser.Scene {
     for (const line of reasons) line.setVisible(roomy).setAlpha(why.alpha);
     const shown = roomy ? [...asked, ...reasons] : asked;
     this.signsTop = signsTop(layout.panel);
-    drawPaper(g, layout.panel, accentOf(progressOf(this.game).year), { innerLine: false });
+    drawPaper(g, layout.panel, this.accent(), { innerLine: false });
     shown.forEach((line, i) => {
       line.setPosition(layout.textX, centred(layout.lineYs[i] ?? 0, lineHeight, line));
     });

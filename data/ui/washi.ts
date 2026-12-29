@@ -341,7 +341,7 @@ export const OBJECTIVE_NOTE = {
   why: { font: 'text', gap: 3, maxLines: 3, alpha: 0.78, clear: 24 },
 } as const;
 
-/** Where the player is (#338), and that the game is saved (#341): papers under the objective, for a while. */
+/** Where the player is (#338): a paper under the objective, for a while. The save (#341) keeps its times. */
 export const SIGN = {
   /** Between the objective's paper and it. */
   gap: 5,
@@ -354,6 +354,32 @@ export const SIGN = {
   shownMs: 2800,
   /** The save is said again only after as long, however many are written. */
   savedRestMs: 120_000,
+} as const;
+
+/**
+ * The game is saved (#481): a scroll in the bottom right corner, written line
+ * by line, then sealed. Alone, but for the first time of a game: SIGN says it.
+ */
+export const SAVED_SCROLL = {
+  width: 20,
+  height: 20,
+  /** How thick its two rods are. */
+  rod: 4,
+  sheet: { inset: 2, textX: 5, textY: 6, lineGap: 2 },
+  /** How long each line of writing is. */
+  lines: [10, 8, 10, 5],
+  seal: { x: 12, y: 10, size: 5 },
+  /** The first line starts, each takes that long, then the seal waits and falls from `fall` px. */
+  startMs: 250,
+  lineMs: 140,
+  sealMs: 90,
+  fallMs: 110,
+  fall: 5,
+  /** To the words beside it, or to the keys under it on a view narrower than `roomy`. */
+  gap: 5,
+  roomy: 600,
+  /** On the save menu, to the title. */
+  titleGap: 7,
 } as const;
 
 /**
