@@ -3973,7 +3973,7 @@
       "calmed": "{{name}} se blottit au fond de son pot. Les enfants applaudissent."
     },
     "climax": {
-      "appears": "{{name}} surgit sous la pleine lune !",
+      "appears": "{{name}} se dresse devant toi !",
       "ally": "{{name}} s'est réveillé. Le shiki de {{friend}} combat avec toi !",
       "goal": "Attaque {{name}} jusqu'au repère de sa barre de PV : le combat s'arrêtera là.",
       "yields": "{{name}} n'en peut plus. Le combat s'arrête."

@@ -3973,7 +3973,7 @@
       "calmed": "{{name}} curls up at the bottom of its jar. The children clap."
     },
     "climax": {
-      "appears": "{{name}} looms under the full moon!",
+      "appears": "{{name}} looms over you!",
       "ally": "{{name}} is awake. {{friend}}'s shiki fights by your side!",
       "goal": "Attack {{name}} down to the mark on its HP bar: the fight will stop there.",
       "yields": "{{name}} can take no more. The fight is over."

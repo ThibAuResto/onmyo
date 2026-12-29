@@ -529,9 +529,15 @@ Ouvert le 2026-12-25 (#383). L'histoire : [`docs/year-4.md`](docs/year-4.md). Se
 - **À faire à la main** : noms des créatures sur les wikis, écoute des musiques et des sons de l'année 4.
 
 ### Jalon 5 — Année 5
-Ouvert le 2026-12-29 (#445). L'histoire : [`docs/year-5.md`](docs/year-5.md). Les lots et les issues viennent après sa validation.
+Ouvert le 2026-12-29 (#445). L'histoire : [`docs/year-5.md`](docs/year-5.md). Dix-sept issues, dans l'ordre : les musiques et le moteur, la rentrée et la vallée, le registre et les fragments, l'aveu et la confrontation, la Parade, le petit de Tsuzumo, l'examen et la porte (#447 à #463).
 - L'année 5 s'enchaîne après l'année 4, sur la même sauvegarde.
 - **Terminé quand** les cinq années se jouent d'une traite, avec les trois confréries et les deux voies.
+
+#### Bilan du Jalon 5 (2026-12-29)
+- **Terminé** : un robot a joué les cinq années au clavier, avec les trois confréries et les deux voies, sans erreur console (#463). Des parties enregistrées pendant l'année 2 et à la fin des années 2, 3 et 4 vont jusqu'au bout.
+- **Poids** : premier chargement de **4,55 Mo** sur 10.
+- **Fps** : 0,3 à 1,4 ms de calcul par image dans l'année 5, Parade comprise (150 créatures à l'écran). La mesure sur GPU intégré manque toujours (#119).
+- **À faire à la main** : combattre Miagero au clavier, écouter les musiques en jouant, revérifier les noms d'attaques sur les wikis.
 
 ---
 
