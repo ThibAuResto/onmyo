@@ -13,7 +13,9 @@ import {
 } from '../../../data/seasons';
 import * as snow from '../art/scenery/snow';
 import { Progress } from '../../progress/installProgress';
-import { seasonNow } from '../../story/storyNow';
+import { HOUSE_IDS } from '../../../data/houses';
+import { lanternsOut, layZone } from '../../story/layZone';
+import { seasonNow, skyHour } from '../../story/storyNow';
 import { layOut } from './scenery';
 
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
@@ -59,7 +61,47 @@ describe('the season of a school year (#292)', () => {
     expect(groundOf('house', 'winter')).toBe('ground-house');
   });
 
+  it('opens the coast and its village in both springs of year 5 (#448)', () => {
+    for (const zone of ['coast', 'village'] as const) {
+      expect(groundOf(zone, 'spring')).toBe(`ground-${zone}`);
+      expect(groundOf(zone, 'lateSpring')).toBe(`ground-${zone}-lateSpring`);
+      expect(groundOf(zone, 'summer')).toBe(`ground-${zone}-summer`);
+    }
+    expect(groundOf('pass', 'lateSpring')).toBe('ground-pass-winter');
+  });
+
+  it('turns once the guardian has died: the season, the hours, the lanterns of a house (#448)', () => {
+    const progress = new Progress();
+    while (progress.year < 5) progress.nextYear();
+    const lit = (zone: ZoneKey): number => layZone(zone, progress).lights.length;
+    const placed = layZone('shrine', progress).placed.length;
+    const before = { outdoor: lit('outdoor'), shrine: lit('shrine'), port: lit('port') };
+    expect(skyHour(19, progress)).toBe(19);
+    expect(lanternsOut('shrine', progress).size).toBe(0);
+    progress.live('y5GuardianGone');
+    expect(seasonNow(progress)).toBe('lateSpring');
+    expect(skyHour(19, progress)).toBeGreaterThan(19);
+    // Of no house yet: nobody's guardian, so nobody's lanterns.
+    expect(lanternsOut('shrine', progress).size).toBe(0);
+    const out = HOUSE_IDS.map((house) => {
+      const mine = new Progress();
+      while (mine.year < 5) mine.nextYear();
+      mine.join(house);
+      mine.live('y5GuardianGone');
+      const scenery = layZone('shrine', mine);
+      // They still stand there.
+      expect(scenery.placed.length).toBe(placed);
+      expect(scenery.lights.length).toBe(before.shrine - lanternsOut('shrine', mine).size);
+      expect(layZone('outdoor', mine).lights.length).toBeLessThan(before.outdoor);
+      expect(layZone('port', mine).lights.length).toBe(before.port);
+      return [...lanternsOut('shrine', mine)].join(' ');
+    });
+    // Three houses, three rivals: never the same lanterns.
+    expect(new Set(out).size).toBe(HOUSE_IDS.length);
+  });
+
   it.each([
+    ...zonesIn('lateSpring').map((zone) => [zone, 'lateSpring'] as const),
     ...zonesIn('summer').map((zone) => [zone, 'summer'] as const),
     ...zonesIn('autumn').map((zone) => [zone, 'autumn'] as const),
     ...zonesIn('winter').map((zone) => [zone, 'winter'] as const),

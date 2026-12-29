@@ -129,6 +129,7 @@ import {
   objectiveOf,
   sceneIn,
   sceneOn,
+  hasTurned,
   seasonNow,
   skyHour,
   type SceneCue,
@@ -1017,6 +1018,7 @@ export class WorldScene extends Phaser.Scene {
 
   private fallsNow(): 'snow' | 'rain' | null {
     if (this.evening?.snowing === true) return 'snow';
+    if (hasTurned(progressOf(this))) return 'rain';
     if (this.step === null) return null;
     return SNOW_STEPS.has(this.step) ? 'snow' : RAIN_STEPS.has(this.step) ? 'rain' : null;
   }

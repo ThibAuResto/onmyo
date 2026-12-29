@@ -19,6 +19,8 @@ export const ARENA_IDS = [
   'coastNight',
   'strand',
   'shrine',
+  'academyLate',
+  'academyLateNight',
   'academyWinter',
   'academyWinterNight',
   'woodsWinter',
@@ -51,6 +53,8 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   coastNight: 'assets/gen/backdrops/coast-night.png',
   strand: 'assets/gen/backdrops/strand.png',
   shrine: 'assets/gen/backdrops/shrine.png',
+  academyLate: 'assets/gen/backdrops/academy-late.png',
+  academyLateNight: 'assets/gen/backdrops/academy-late-night.png',
   academyWinter: 'assets/gen/backdrops/academy-winter.png',
   academyWinterNight: 'assets/gen/backdrops/academy-winter-night.png',
   woodsWinter: 'assets/gen/backdrops/woods-winter.png',
@@ -106,6 +110,7 @@ export function arenaOf(
   if (place === 'fields' || place === 'coast') return `${place}${night}`;
   // The first snow has no fights, so no arena of its own.
   if (season === 'autumn' || season === 'firstSnow') return `${place}Autumn${night}`;
+  if (place === 'academy' && season === 'lateSpring') return `academyLate${night}`;
   // Under its cedars, the wood fights the same in spring and in summer.
   return place === 'academy' && season === 'summer' ? `academySummer${night}` : `${place}${night}`;
 }

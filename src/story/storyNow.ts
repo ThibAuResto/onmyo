@@ -45,7 +45,7 @@ import { currentStep, during } from '../core/story/steps';
 import { climaxesOf, type ClimaxId } from '../../data/climax';
 import { inArea, type Npc, type TileArea } from '../core/world/zone';
 import type { Look } from '../../data/seasons';
-import { WINTER_SUN } from '../../data/lighting';
+import { LATE_SPRING_SUN, WINTER_SUN } from '../../data/lighting';
 import { sunHour } from '../core/lighting/dayCycle';
 import type { Progress } from '../progress/installProgress';
 
@@ -76,21 +76,27 @@ export function stepOf(progress: Progress): StepId | null {
  */
 export function seasonNow(progress: Progress): Look {
   const step = stepOf(progress);
-  return (
-    (step === null ? undefined : EVENINGS[step]?.season) ?? STORY[progress.year]?.season ?? 'spring'
-  );
+  const year = STORY[progress.year];
+  const evening = step === null ? undefined : EVENINGS[step]?.season;
+  return evening ?? (hasTurned(progress) ? year?.turn?.season : year?.season) ?? 'spring';
+}
+
+/** The year has changed colour (`YearDef.turn`). */
+export function hasTurned(progress: Progress): boolean {
+  const turn = STORY[progress.year]?.turn;
+  return turn !== undefined && progress.has(turn.beat);
 }
 
 /** The track as it sounds now: it darkens with the years, and within one that has turned. */
 export function trackNow(track: TrackId, progress: Progress): TrackId {
-  const { year } = progress;
-  const turn = STORY[year]?.turn;
-  return trackIn(year, track, turn !== undefined && progress.has(turn));
+  return trackIn(progress.year, track, hasTurned(progress));
 }
 
-/** The hour of the light when the clock says `hour`: the years of winter have short days. */
-export const skyHour = (hour: number, progress: Progress): number =>
-  STORY[progress.year]?.season === 'winter' ? sunHour(hour, WINTER_SUN) : hour;
+/** The hour of the light when the clock says `hour`: winter has short days, and so has a spring that turned. */
+export function skyHour(hour: number, progress: Progress): number {
+  if (hasTurned(progress)) return sunHour(hour, LATE_SPRING_SUN);
+  return STORY[progress.year]?.season === 'winter' ? sunHour(hour, WINTER_SUN) : hour;
+}
 
 /** The duel the story brings now, from that challenger, or null. */
 export function storyDuelOf(duel: DuelId | null, progress: Progress): StoryDuel | null {

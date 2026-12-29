@@ -5,7 +5,7 @@ import type { ZoneKey } from './maps/zones';
  * The look of the island, a school year each: a decor, not a season to manage
  * (GAME_DESIGN.md §3.1), declared with the year (data/story.ts). `spring` is the maps as their plans draw them.
  */
-export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter' | 'lateSpring';
 /** What the story asks of the sky: a season, or the first snow, that only the courtyard and the shrine have seen (#305). */
 export type Look = Season | 'firstSnow';
 
@@ -29,6 +29,8 @@ export type SeasonalKey =
   | 'mum'
   | 'liliesFaded'
   | 'sealedDoorMore'
+  | 'cherryBrown'
+  | 'oldCherryBrown'
   | 'bareCherry'
   | 'oldBareCherry'
   | 'bareMaple'
@@ -124,6 +126,18 @@ export const SEASON_LOOKS: Readonly<
     // More ofuda than last year (docs/year-2.md).
     sealedDoor: ['sealedDoorMore'],
   },
+  // The spring of year 5 once its guardian has died: every flower fell in one night (docs/year-5.md).
+  lateSpring: {
+    sakura: ['cherryBrown'],
+    oldSakura: ['oldCherryBrown'],
+    azalea: ['bush'],
+    daisy: ['fern'],
+    spiderlily: ['fern'],
+    // Here and there in the woods, a young tree dies.
+    cedar4: ['cedar4', 'cedar4', 'youngLarch'],
+    lilies: ['liliesFaded'],
+    sealedDoor: ['sealedDoorMore'],
+  },
   winter: {
     ...SNOWY,
     sakura: ['bareCherry'],
@@ -181,6 +195,8 @@ export const WINTER_ZONES: readonly ZoneKey[] = [
   'coast',
   'village',
 ];
+/** Opened by one season, and drawn in both springs of year 5 too: the village is lived in again. */
+const SPRING_AGAIN: readonly ZoneKey[] = ['coast', 'village'];
 /** Where the story goes under the first snow (#305): nowhere else has it yet. */
 export const FIRST_SNOW_ZONES: readonly ZoneKey[] = ['outdoor', 'shrine'];
 
@@ -191,6 +207,7 @@ export const zonesIn = (season: Season): readonly ZoneKey[] =>
 /** What a zone wears: what is not drawn for a look keeps its own season, or its autumn. */
 export function wornIn(zone: ZoneKey, look: Look): Season {
   const snowy = look === 'firstSnow' || look === 'winter';
+  if ((look === 'spring' || look === 'lateSpring') && SPRING_AGAIN.includes(zone)) return look;
   if (!snowy) return ONE_SEASON[zone] ?? look;
   const zones = look === 'winter' ? WINTER_ZONES : FIRST_SNOW_ZONES;
   return zones.includes(zone) ? 'winter' : (ONE_SEASON[zone] ?? 'autumn');

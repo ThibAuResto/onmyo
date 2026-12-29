@@ -72,7 +72,7 @@ export function decodePng(png: Buffer): Bitmap {
   for (let p = 0; p < width * height; p++) {
     if (colorType === 3) {
       const i = rows[p] ?? 0;
-      image.data.set(palette.subarray(i * 3, i * 3 + 3), p * 4);
+      for (let k = 0; k < 3; k++) image.data[p * 4 + k] = palette[i * 3 + k] ?? 0;
       image.data[p * 4 + 3] = alphas[i] ?? 255;
       continue;
     }
@@ -125,7 +125,12 @@ function indexColors(
   const alphas: number[] = [];
   const pixels = new Uint8Array(image.width * image.height);
   for (let p = 0; p < pixels.length; p++) {
-    const [r = 0, g = 0, b = 0, a = 0] = data.subarray(p * 4, p * 4 + 4);
+    const [r, g, b, a] = [
+      data[p * 4] ?? 0,
+      data[p * 4 + 1] ?? 0,
+      data[p * 4 + 2] ?? 0,
+      data[p * 4 + 3] ?? 0,
+    ] as const;
     const color = ((r << 24) | (g << 16) | (b << 8) | a) >>> 0;
     let index = seen.get(color);
     if (index === undefined) {

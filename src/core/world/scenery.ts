@@ -130,6 +130,8 @@ export function layOut(
   atlas: Readonly<Record<string, AtlasFrame>>,
   look: LanternLook,
   season: Season = 'spring',
+  /** What has gone out, by `propId`: it stands there, and gives no light. */
+  out: ReadonlySet<string> = new Set(),
 ): Scenery {
   const height = plan.rows.length;
   const width = plan.rows[0]?.length ?? 0;
@@ -169,6 +171,7 @@ export function layOut(
 
   const placed = standing
     .map((one) => place(one, dressed(one, season), atlas))
+    .map((one) => (out.has(one.id) ? { ...one, lit: null } : one))
     .sort((a, b) => a.depth - b.depth);
   const tall = placed.filter((p) => p.hides);
   return {
@@ -187,8 +190,8 @@ export function layOut(
       );
     },
     placed,
-    lights: standing.flatMap(({ def, x, y }): Lantern[] =>
-      def.light === undefined
+    lights: standing.flatMap(({ frame, def, x, y }): Lantern[] =>
+      def.light === undefined || out.has(propId(frame, x, y))
         ? []
         : [
             {

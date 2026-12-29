@@ -1,5 +1,5 @@
 import type { PropKey } from './maps/props';
-import type { Look } from './seasons';
+import type { Look, Season } from './seasons';
 import type { SheetKey } from './characters';
 import type { DuelId } from './duels';
 import type { ExamId } from './exams';
@@ -17,7 +17,7 @@ import { year1, YEAR_1, YEAR_1_BEATS, YEAR_1_SKIPS } from './year1';
 import { year2, YEAR_2, YEAR_2_BEATS, YEAR_2_SKIPS } from './year2';
 import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
-import { year5, type YEAR_5 } from './year5';
+import { year5, YEAR_5_BEATS, type YEAR_5 } from './year5';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -28,7 +28,13 @@ import { year5, type YEAR_5 } from './year5';
  */
 
 /** What the names of the years are taken from: a year left out of these cannot use its own. */
-const BEATS = [...YEAR_1_BEATS, ...YEAR_2_BEATS, ...YEAR_3_BEATS, ...YEAR_4_BEATS] as const;
+const BEATS = [
+  ...YEAR_1_BEATS,
+  ...YEAR_2_BEATS,
+  ...YEAR_3_BEATS,
+  ...YEAR_4_BEATS,
+  ...YEAR_5_BEATS,
+] as const;
 type Step = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5)[number];
 export const SKIPS = {
   ...YEAR_1_SKIPS,
@@ -50,8 +56,11 @@ export function isBeatId(value: string): value is BeatId {
 export interface YearDef {
   /** The island's look all year, but for the evenings that have their own. */
   readonly season: Look;
-  /** Once lived, the year changes colour: its music does (`TURNS`, data/music/tracks.ts). */
-  readonly turn?: BeatId;
+  /**
+   * Once this is lived, the year changes colour: its season, its music (`TURNS`,
+   * data/music/tracks.ts), and it rains. The lanterns of the rival's house go out for good.
+   */
+  readonly turn?: { readonly beat: BeatId; readonly season: Season };
   /** What the player has to do, in order. */
   readonly steps: readonly StepDef<StepId, StoryState>[];
   readonly sought: Readonly<Partial<Record<StepId, Sought>>>;

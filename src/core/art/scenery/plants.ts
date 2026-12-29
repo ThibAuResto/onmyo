@@ -125,9 +125,15 @@ export function pine(snow = false): Bitmap {
   return f.outline().image;
 }
 
-/** A cherry tree, in flower or rusted by autumn. `large` is the old one of the walled garden. */
-export function sakura(large: boolean, season: 'spring' | 'summer' | 'autumn' = 'spring'): Bitmap {
-  const foliage = { spring: P.blossom, summer: GREEN, autumn: RUST }[season];
+/** Flowers gone brown under the rain, that the tree has not let go. */
+const WITHERED = ['#4f3a38', '#6f524c', '#8c6c60', '#a68877', '#bda493'] as const;
+
+/** A cherry tree, in flower, withered or rusted by autumn. `large` is the old one of the walled garden. */
+export function sakura(
+  large: boolean,
+  season: 'spring' | 'lateSpring' | 'summer' | 'autumn' = 'spring',
+): Bitmap {
+  const foliage = { spring: P.blossom, lateSpring: WITHERED, summer: GREEN, autumn: RUST }[season];
   const s = large ? 1.32 : 1;
   const line = season === 'summer' ? LEAF_LINE : RUST_LINE;
   const f = new Figure(Math.round(96 * s), Math.round(92 * s), line);
@@ -149,21 +155,39 @@ export function sakura(large: boolean, season: 'spring' | 'summer' | 'autumn' = 
     rx * s,
     ry * s,
   ];
-  leaves(
-    f,
-    [
-      blob(24, 44, 20, 16),
-      blob(72, 44, 21, 16),
-      blob(48, 52, 18, 11),
-      blob(34, 26, 21, 17),
-      blob(64, 26, 21, 17),
-      blob(48, 20, 20, 16),
-      blob(48, 38, 22, 15),
-    ],
-    ramp(...foliage),
-    7,
-    5,
-  );
+  // Late in spring, the bare boughs show between what is left.
+  const crown =
+    season === 'lateSpring'
+      ? [
+          blob(24, 42, 14, 9),
+          blob(74, 41, 13, 9),
+          blob(35, 25, 14, 10),
+          blob(63, 27, 13, 9),
+          blob(49, 17, 14, 9),
+          blob(49, 42, 11, 7),
+        ]
+      : [
+          blob(24, 44, 20, 16),
+          blob(72, 44, 21, 16),
+          blob(48, 52, 18, 11),
+          blob(34, 26, 21, 17),
+          blob(64, 26, 21, 17),
+          blob(48, 20, 20, 16),
+          blob(48, 38, 22, 15),
+        ];
+  if (season === 'lateSpring')
+    f.part(
+      BARK,
+      [
+        limb(at(26, 46), 2.2 * s, at(15, 30), 1.2 * s),
+        limb(at(30, 48), 2 * s, at(35, 24), 1.2 * s),
+        limb(at(50, 42), 2 * s, at(48, 14), 1.2 * s),
+        limb(at(62, 50), 2 * s, at(64, 24), 1.2 * s),
+        limb(at(70, 44), 2 * s, at(84, 32), 1.2 * s),
+      ],
+      { light: 1, shade: 1 },
+    );
+  leaves(f, crown, ramp(...foliage), 7, 5);
   f.outline();
   if (season === 'summer') return f.image;
   // Petals that let go.

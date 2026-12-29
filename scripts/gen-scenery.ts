@@ -10,9 +10,9 @@ import { dirname } from 'node:path';
 import { LANTERN_DEFAULTS, WINDOW_GLOW, WINDOW_HALO } from '../data/lighting';
 import { PLANS } from '../data/maps/plans';
 import type { ZoneKey } from '../data/maps/zones';
-import { groundOf, ONE_SEASON, zonesIn, type Season } from '../data/seasons';
+import { groundOf, wornIn, zonesIn, type Season } from '../data/seasons';
 import { createBitmap, type Bitmap } from '../src/core/art/pixels';
-import { groundImage } from '../src/core/art/scenery/ground';
+import { groundImage, groundKinds } from '../src/core/art/scenery/ground';
 import { PAINTERS, WALL_MASKS } from '../src/core/art/scenery/index';
 import { gardenWall } from '../src/core/art/scenery/stones';
 import type { Drawn } from '../src/core/art/scenery/buildings';
@@ -81,6 +81,14 @@ function shining({ image, panes }: Drawn): Bitmap | null {
   return lit;
 }
 
+const SEASONS = [
+  'spring',
+  'summer',
+  'autumn',
+  'winter',
+  'lateSpring',
+] as const satisfies readonly Season[];
+
 /** Every file this script writes, by path. */
 export function sceneryFiles(): ReadonlyMap<string, Buffer> {
   const drawings = Object.entries(PAINTERS).flatMap(([key, paint]): [string, Bitmap][] => {
@@ -100,14 +108,21 @@ export function sceneryFiles(): ReadonlyMap<string, Buffer> {
     [`${GEN}/scenery.png`, encodePng(image)],
     ['data/maps/scenery.json', Buffer.from(`${JSON.stringify(frames)}\n`)],
   ]);
-  const draw = (zone: ZoneKey, season: Season): void => {
-    const ground = groundImage(layOut(PLANS[zone], frames, LANTERN_DEFAULTS, season), season);
-    files.set(`${GEN}/${groundOf(zone, season)}.png`, encodePng(ground));
-  };
-  for (const zone of Object.keys(PLANS) as ZoneKey[])
-    if (ONE_SEASON[zone] === undefined) draw(zone, 'spring');
-  for (const season of ['summer', 'autumn', 'winter'] as const)
-    for (const zone of zonesIn(season)) draw(zone, season);
+  for (const zone of Object.keys(PLANS) as ZoneKey[]) {
+    // Its ways are the same in every season: worked out once.
+    let kinds: ReturnType<typeof groundKinds> | undefined;
+    for (const season of SEASONS) {
+      const drawn =
+        season === 'spring' ? wornIn(zone, season) === season : zonesIn(season).includes(zone);
+      if (!drawn) continue;
+      const scenery = layOut(PLANS[zone], frames, LANTERN_DEFAULTS, season);
+      kinds ??= groundKinds(scenery);
+      files.set(
+        `${GEN}/${groundOf(zone, season)}.png`,
+        encodePng(groundImage(scenery, season, kinds)),
+      );
+    }
+  }
   return files;
 }
 

@@ -5,6 +5,12 @@
 import type { StepDef } from '../src/core/story/steps';
 import type { LineDef, SpotDef, StepId, StoryState, YearDef } from './story';
 
+/** The moments of the year, in order: never renamed nor removed, a save keeps them. */
+export const YEAR_5_BEATS = [
+  /** Ren's guardian has gone out: the spring turns. */
+  'y5GuardianGone',
+] as const;
+
 export const YEAR_5 = [
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y5Soon', done: () => false },
@@ -38,6 +44,7 @@ const SPOTS: readonly SpotDef[] = [
 
 export const year5: YearDef = {
   season: 'spring',
+  turn: { beat: 'y5GuardianGone', season: 'lateSpring' },
   steps: YEAR_5,
   sought: {},
   nights: [],

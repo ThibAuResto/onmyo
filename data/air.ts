@@ -38,6 +38,19 @@ const PETALS: DriftDef = {
   ],
 };
 
+/** The last ones, brown and heavy with rain. */
+const WITHERED: DriftDef = {
+  ...PETALS,
+  count: 9,
+  fall: [26, 40],
+  wind: 5,
+  sway: 7,
+  colors: [
+    { a: '#bda493', b: '#a68877', c: '#6f524c' },
+    { a: '#a68877', b: '#8c6c60', c: '#4f3a38' },
+  ],
+};
+
 const LEAVES: DriftDef = {
   count: 22,
   fall: [16, 30],
@@ -60,6 +73,7 @@ const LEAVES: DriftDef = {
 
 export const DRIFTS: Readonly<Partial<Record<Season, DriftDef>>> = {
   spring: PETALS,
+  lateSpring: WITHERED,
   autumn: LEAVES,
 };
 
