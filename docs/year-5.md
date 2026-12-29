@@ -303,7 +303,7 @@ Elle continue de s'assombrir, comme prévu dans [`year-4.md`](year-4.md) : même
 - **Celles de l'année 4 ont plu à l'oreille** : c'est le point de départ de celles-ci.
 
 ## Ce que l'année demande au jeu
-À découper en issues après la validation.
+Découpé en 17 issues, #447 à #463.
 
 - **Lieux** : le val aux cerisiers et le val muet. L'école, le port, la côte et le sanctuaire au printemps ; la grande salle avec son trait de craie ; la cour, la nuit de la parade.
 - **Personnages à dessiner** : aucun nouveau. Les trois gardiens qui s'éteignent, l'ofuda et les pétales sur les créatures du val.
