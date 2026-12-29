@@ -74,6 +74,8 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
 - **L'année 2** (validée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
 - **L'année 3** (validée le 2026-12-25, #348, détail : [`docs/year-3.md`](docs/year-3.md)) : en été, une brume coupe l'école du village de Ren et montre l'île d'autrefois. Une palourde géante la souffle. L'académie a été bâtie sur la porte, pour la cacher.
+- **L'année 4** (#383, détail : [`docs/year-4.md`](docs/year-4.md)) : en hiver, la terre tremble et Asanagi se réfugie à l'école. En rêve, on joue le shiki. Les fondateurs ont lié la légendaire parce qu'elle leur faisait confiance.
+- **L'année 5** (#445, détail : [`docs/year-5.md`](docs/year-5.md)) : au printemps, le gardien de Ren s'éteint. Tenir le sceau use les gardiens, et le conseil le savait. Le prof de capture veut répartir le sceau entre toutes les créatures. L'école se divise.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
@@ -525,6 +527,11 @@ Ouvert le 2026-12-25 (#383). L'histoire : [`docs/year-4.md`](docs/year-4.md). Se
 - **Poids** : premier chargement de **4,37 Mo** sur 10.
 - **Fps** : 0,8 à 2,3 ms de calcul par image dans quatre zones de l'année 4, mesuré le 2026-12-26 (#398). La mesure sur GPU intégré manque toujours (#119).
 - **À faire à la main** : noms des créatures sur les wikis, écoute des musiques et des sons de l'année 4.
+
+### Jalon 5 — Année 5
+Ouvert le 2026-12-29 (#445). L'histoire : [`docs/year-5.md`](docs/year-5.md). Les lots et les issues viennent après sa validation.
+- L'année 5 s'enchaîne après l'année 4, sur la même sauvegarde.
+- **Terminé quand** les cinq années se jouent d'une traite, avec les trois confréries et les deux voies.
 
 ---
 

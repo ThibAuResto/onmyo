@@ -168,9 +168,21 @@ Trois espèces de rang 4 au col ([`year-4.md`](year-4.md)), Okuro qu'on retrouve
 
 **Noms** : des recherches web générales (2026-12-25) n'ont relié Taruhi, Obiko ni Yudaki à Pokémon, Yo-kai Watch ou Digimon. Pour les attaques, rien trouvé non plus ; « Pierre chaude » a été écartée, trop proche de « Roche Chaude », un objet de Pokémon. **Pas vérifié** : les wikis eux-mêmes.
 
-## Années 5 à 7
+## Année 5 : les sauvages (#445)
 
-Il reste 11 sauvages (dont Shinro et Yurazu), 3 ou 4 par an, de rang 5 à 7. On les choisit au moment de détailler chaque année. Ils doivent couvrir Lumière et Ténèbres natifs, et monter en danger avec la révolte ([`story.md`](story.md)).
+Trois espèces de rang 5 au val aux cerisiers ([`year-5.md`](year-5.md)), Shinro qu'on retrouve, et la créature du climax, **Miagero** (Ténèbres, rang 7). Origines et interdits sont dans `year-5.md` ; dessins et statistiques viendront avec le code.
+
+| Espèce | Type | Rang | Où |
+|---|---|---|---|
+| **Hanobu** | 風 Vent | 5 | Entre les cerisiers |
+| **Oboroga** | 光 Lumière | 5 | Les torii, la nuit |
+| **Madeka** | 闇 Ténèbres | 5 | Près de la corde |
+| **Shinro** | 霊 Esprit | 5 | La grève. Facultative |
+| **Miagero** | 闇 Ténèbres | 7 | La parade. Ne se capture pas |
+
+## Années 6 et 7
+
+Il reste 7 sauvages : Yurazu, Miagero et 5 nouvelles, de rang 6 ou 7. On les choisit au moment de détailler chaque année. Elles doivent monter en danger avec la révolte ([`story.md`](story.md)).
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -199,5 +211,5 @@ Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/a
 
 ## Ce qui reste ouvert
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
-- **Les 9 sauvages** encore à choisir pour les années 5 à 7, en plus de Shinro et de Yurazu.
+- **Les 5 sauvages** encore à choisir pour les années 6 et 7, en plus de Yurazu et de Miagero.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.

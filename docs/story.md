@@ -132,13 +132,16 @@ Validée le 2026-12-25 (#348), détail : [`year-3.md`](year-3.md). En été, la 
 
 Décidée au #383, détail : [`year-4.md`](year-4.md). En hiver, la terre tremble, les zones tombent et Asanagi se réfugie à l'école. En rêve, on joue le shiki, et l'on voit une créature de la lune et les amis qui l'ont trahie. Sous un lac gelé, on calme **Yurazu** (lumière) ou on le cloue (ténèbres).
 
-## Années 5 à 7 (pistes)
+## Année 5
+
+Proposée au #445, détail : [`year-5.md`](year-5.md). Au printemps, le gardien de Ren s'éteint, et le registre du conseil dit pourquoi : tenir le sceau use les gardiens, et leurs petits doivent les remplacer. Sensei Hoshi veut répartir le sceau entre toutes les créatures de l'île, pour que plus aucune ne meure. L'école se coupe en deux, Ren s'en va, et la nuit de la parade, on laisse passer **Miagero** (lumière) ou on lui barre la route (ténèbres). Le fragment : l'un des fondateurs avait dit non. L'année finit plus noire qu'elle n'a commencé : des créatures ne se réveillent pas, Ren ne revient qu'à moitié, et le shiki du joueur se couche devant la porte.
+
+## Années 6 et 7 (pistes)
 
 Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au moment de la coder.
 
 | Année | Signe de la révolte | Fragment du secret | Nouveauté |
 |---|---|---|---|
-| 5 | Le gardien du rival s'éteint, la révolte explose | Tout s'assemble : le conseil savait | Le prof de capture révélé, l'école se divise |
 | 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
 | 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |
 
