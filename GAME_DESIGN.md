@@ -444,7 +444,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde
-- **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Un petit papier **« Partie sauvegardée »** le dit une fois l'écriture réussie, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341). Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
+- **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Une fois l'écriture réussie, un **petit rouleau** en bas à droite s'écrit, reçoit son tampon, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341, #481). La première fois d'une partie, « Partie sauvegardée » s'affiche à côté ; ensuite, il vient seul. Le menu de sauvegarde montre le même rouleau. Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Réglages ».
   - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.

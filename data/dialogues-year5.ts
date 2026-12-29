@@ -130,7 +130,6 @@ export const YEAR_5_DIALOGUES = {
   y5BookYuki: { speaker: 'npc.yuki.name', lines: lines('y5BookYuki', 2) },
   y5PenReady: { speaker: 'npc.yuki.name', lines: lines('y5PenReady', 1) },
   y5YukiCopied: { speaker: 'npc.yuki.name', lines: lines('y5YukiCopied', 1) },
-  y5YukiPen: { speaker: 'npc.yuki.name', lines: lines('y5YukiPen', 1) },
   y5KikuWaits: { speaker: 'npc.kiku.name', lines: lines('y5KikuWaits', 1) },
   y5OffStone: { speaker: 'npc.yuki.name', lines: lines('y5OffStone', 1) },
   y5ProvesStone: {

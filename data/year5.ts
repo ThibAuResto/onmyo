@@ -371,7 +371,7 @@ const SCENES: readonly SceneDef[] = [
     steps: ['y5Assemble'],
     beat: 'y5Assembled',
     dialogue: 'y5PenReady',
-    area: 'table',
+    asked: 'yuki',
     act: 'truthAssembled',
     skip: 'y5ToHall',
   },
@@ -493,12 +493,12 @@ const SCENES: readonly SceneDef[] = [
   },
 ];
 
-/** Kiku, by Yuki's table with the council's book. */
+/** Kiku, by Yuki's table with the council's book: clear of the way in between the desks. */
 const AT_THE_TABLE: CastDef = {
   zone: 'classroom',
   npc: 'kiku',
   point: 'table-kiku',
-  steps: ['y5Register', 'y5Assemble'],
+  steps: ['y5Assemble'],
   sheet: 'kiku',
   facing: 'left',
   dialogue: 'y5KikuWaits',
@@ -557,7 +557,6 @@ const TWO_SIDES: readonly CastDef[] = [
 
 /** Once the book is on the table: said before the rain's. */
 const BOOK: readonly LineDef[] = [
-  { zone: 'classroom', npc: 'yuki', steps: ['y5Assemble'], dialogue: 'y5YukiPen' },
   // Words nobody dares carry across the line: whoever is spoken to first gives one, the other answers.
   {
     zone: 'hall',

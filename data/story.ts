@@ -37,6 +37,8 @@ const BEATS = [
   ...YEAR_3_BEATS,
   ...YEAR_4_BEATS,
   ...YEAR_5_BEATS,
+  /** The scroll of a saved game has said what it is (#481). */
+  'scrollTold',
 ] as const;
 type Step = (
   typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5 | typeof YEAR_6
@@ -292,6 +294,8 @@ export interface SceneDef {
   readonly revealed?: string;
   /** Waits for Akari to go out on that area of the `story` layer. */
   readonly dark?: string;
+  /** Waits for the player to talk to them. */
+  readonly asked?: string;
   /** What happens first, before a word (data/acts.ts). */
   readonly before?: ActId;
   /** Who walks in first, from the first of these points to the last, where the cast has them. */

@@ -6,7 +6,7 @@ import fr from '../../../data/i18n/fr.json';
 import { Translator } from '../i18n/Translator';
 import { metricsOf } from '../text/fontMetrics';
 import { measureText } from '../text/textLayout';
-import { objectiveNote, signs, signsTop } from './objectiveNote';
+import { objectiveNote, signLayout, signsTop } from './objectiveNote';
 import { Sign } from './Sign';
 
 const { fadeMs, shownMs } = SIGN;
@@ -40,11 +40,7 @@ describe('Sign', () => {
   it('goes under the objective, clear of the player at the largest texts', () => {
     const small = { width: 320, height: 180 };
     const { font, size } = SIGN;
-    const keys = [
-      ...Object.values(PLACE_NAMES),
-      ...NAMED_PARTS.map((part) => part.name),
-      'save.done',
-    ];
+    const keys = [...Object.values(PLACE_NAMES), ...NAMED_PARTS.map((part) => part.name)];
     for (const locale of ['fr', 'en'] as const) {
       const texts = new Translator({ fr, en }, locale);
       for (const key of keys) {
@@ -54,12 +50,10 @@ describe('Sign', () => {
         for (let lines = 0; lines <= OBJECTIVE_NOTE.maxLines; lines++) {
           const widths = Array.from({ length: lines }, () => 100);
           const note = lines === 0 ? null : objectiveNote(widths).panel;
-          const [first, second] = signs([width, width], signsTop(note)).map((sign) => sign.panel);
-          if (first === undefined || second === undefined) throw new Error('A sign is missing');
+          const first = signLayout(width, signsTop(note)).panel;
           if (note !== null) expect(first.y).toBeGreaterThan(note.y + note.height);
           else expect(first.y).toBe(OBJECTIVE_NOTE.margin);
-          expect(second.y).toBeGreaterThan(first.y + first.height);
-          expect(second.y + second.height).toBeLessThan(small.height);
+          expect(first.y + first.height).toBeLessThan(small.height);
           // The player stands in the middle of the view, a tile wide.
           expect(first.x + first.width, name).toBeLessThan(small.width / 2 - 16);
         }

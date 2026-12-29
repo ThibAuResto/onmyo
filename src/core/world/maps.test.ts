@@ -14,7 +14,7 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS, duelOf, type DuelDef } from '../../../data/duels';
-import { BED, CAST, DETOURS, isBeatId, SPOTS, STORY_DUELS } from '../../../data/story';
+import { BED, CAST, DETOURS, isBeatId, SCENES, SPOTS, STORY_DUELS } from '../../../data/story';
 import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
@@ -407,6 +407,40 @@ describe('the story on the maps (data/story.ts)', () => {
       }
     }
     expect(round).toEqual([]);
+  });
+
+  it('lets the player reach whoever a scene waits to be talked to by, past the others (#483)', () => {
+    for (const { zone, steps, asked } of SCENES) {
+      if (asked === undefined) continue;
+      const { story, spawns, npcs, isBlocked } = load(zone);
+      const cast = CAST.filter(
+        (c) => c.zone === zone && c.steps?.some((step) => steps.includes(step)) === true,
+      ).map((c) => ({ name: c.npc, tile: story.get(c.point) }));
+      const there = [...npcs.filter((n) => !cast.some((c) => c.name === n.name)), ...cast];
+      const taken = new Set(there.map(({ tile }) => `${tile?.x},${tile?.y}`));
+      const goal = there.find(({ name }) => name === asked)?.tile;
+      for (const [name, spawn] of spawns) {
+        const queue = [spawn.tile];
+        const seen = new Set<string>();
+        let reached = false;
+        for (let at = queue.pop(); at !== undefined && !reached; at = queue.pop()) {
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ] as const) {
+            const next = { x: at.x + dx, y: at.y + dy };
+            const key = `${next.x},${next.y}`;
+            if (next.x === goal?.x && next.y === goal.y) reached = true;
+            if (seen.has(key) || taken.has(key) || isBlocked(next.x, next.y)) continue;
+            seen.add(key);
+            queue.push(next);
+          }
+        }
+        expect(reached, `${zone}: ${asked} from ${name}`).toBe(true);
+      }
+    }
   });
 
   it('lets the player reach every spot from every way in', () => {

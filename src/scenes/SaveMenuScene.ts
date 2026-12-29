@@ -11,9 +11,11 @@ import { wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { pickSlot, SAVE_BUTTONS, saveMenuLayout, type SaveButton } from '../core/ui/saveMenu';
+import { WRITTEN } from '../core/ui/savedScroll';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
+import { drawScroll } from './savedScrollArt';
 import { downloadText, pickTextFile } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { SaveError, toFileText, type SaveFault } from '../core/save/saveFormat';
@@ -509,6 +511,7 @@ export class SaveMenuScene extends Phaser.Scene {
     const g = this.paper.clear();
     const { header, buttons, dash, cursor, footer } = saveStyle(this.screen.ui);
     drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    drawScroll(g, at.scroll, WRITTEN, this.accent);
     for (const line of [at.headerLine, at.footerLine]) {
       g.fillStyle(WASHI_COLORS.ink, header.lineAlpha);
       g.fillRect(line.x, line.y, line.width, line.height);
