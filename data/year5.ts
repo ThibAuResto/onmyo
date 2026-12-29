@@ -1,20 +1,110 @@
 /**
- * Year 5 of the story, on the engine of data/story.ts: it opens, and stops there.
- * Its story is still to be made.
+ * Year 5 of the story (docs/year-5.md), on the engine of data/story.ts. Texts are
+ * provisional.
  */
 import type { StepDef } from '../src/core/story/steps';
-import type { LineDef, SpotDef, StepId, StoryState, YearDef } from './story';
+import type { LineDef, Sought, SpotDef, StepId, StoryState, YearDef } from './story';
 
-/** The moments of the year, in order: never renamed nor removed, a save keeps them. */
+/** Moments no other part of the save tells. A save keeps these names: never rename one. */
 export const YEAR_5_BEATS = [
-  /** Ren's guardian has gone out: the spring turns. */
+  /** The quay in blossom, without Ren; the school, where Sensei Hoshi is of the council. */
+  'y5Landed',
+  'y5Back',
+  'y5SeenSensei',
+  'y5SeenMio',
+  'y5SeenKiku',
+  /** Ren, by a guardian who sleeps on. */
+  'y5RenVigil',
+  /** The cherry valley, down to the rope. */
+  'y5ValleyIn',
+  'y5RopeSeen',
+  /** The feast of the flowers: a petal falls in a bowl. */
+  'y5FeastIn',
+  'y5Petal',
+  /** Ren's guardian answers, and goes out: the spring turns. */
   'y5GuardianGone',
+  /** The next day, in the rain. */
+  'y5RainIn',
+  /** The council's book, then the five fragments put together. */
+  'y5BookGiven',
+  'y5Assembled',
+  /** The director owns up, and the school is split by a line of chalk. */
+  'y5Confronted',
+  'y5SeenShut',
+  'y5SeenOpen',
+  'y5MioAsked',
+  /** The answer given to Mio, that weighs nothing. */
+  'y5SideShut',
+  'y5SideOpen',
+  /** Behind the rope: the silent valley, one who does not wake, one who does, and Sensei Hoshi. */
+  'y5RopeUntied',
+  'y5SmallUntied',
+  'y5SecondUntied',
+  'y5HoshiTold',
+  /** The player bars the torii; in the morning, Ren is gone. */
+  'y5RenBarred',
+  'y5RenGone',
+  /** The night of the parade: the hall shut with tables, Mio at the gate. */
+  'y5ShutIn',
+  'y5GateGives',
+  /** What it leaves, by what became of Miagero. */
+  'y5ParadeOver',
+  'y5KikuAgain',
+  'y5NaoAgain',
+  'y5MioAgain',
+  /** The old hearth: the one who said no. */
+  'y5StoneUntied',
+  'y5StoneRead',
+  /** The exam: one of the valley, untied, then walked home. */
+  'y5ExamBegun',
+  'y5Unbound',
+  'y5LedHome',
+  'y5ExamPassed',
+  /** Those who are left are counted; then the door. */
+  'y5Counted',
+  'y5Tomorrow',
 ] as const;
+
+const SCHOOL = ['y5SeenSensei', 'y5SeenMio', 'y5SeenKiku'] as const;
+const SIDES = ['y5SeenShut', 'y5SeenOpen', 'y5MioAsked'] as const;
+const AGAIN = ['y5KikuAgain', 'y5NaoAgain', 'y5MioAgain'] as const;
 
 export const YEAR_5 = [
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y5Soon', done: () => false },
+  { id: 'y5Quay', done: (s) => s.has('y5Back') },
+  { id: 'y5Reunion', done: (s) => SCHOOL.every((beat) => s.has(beat)) },
+  { id: 'y5Vigil', done: (s) => s.has('y5RenVigil') },
+  { id: 'y5Lesson', done: (s) => s.taught },
+  { id: 'y5Valley', done: (s) => s.has('y5RopeSeen') },
+  { id: 'y5Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
+  { id: 'y5Feast', done: (s) => s.has('y5Petal') },
+  { id: 'y5Guardian', done: (s) => s.has('y5GuardianGone') },
+  { id: 'y5Register', done: (s) => s.has('y5BookGiven') },
+  { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
+  { id: 'y5Truth', done: (s) => s.has('y5Confronted') },
+  { id: 'y5Chalk', done: (s) => SIDES.every((beat) => s.has(beat)) },
+  { id: 'y5Rope', done: (s) => s.has('y5RopeUntied') },
+  { id: 'y5Silent', done: (s) => s.has('y5HoshiTold') },
+  { id: 'y5Duel', done: (s) => s.has('y5RenBarred') },
+  { id: 'y5Barricade', done: (s) => s.has('y5GateGives') },
+  { id: 'y5Parade', done: (s) => s.climaxOver },
+  { id: 'y5After', done: (s) => AGAIN.every((beat) => s.has(beat)) },
+  { id: 'y5Hearth', done: (s) => s.has('y5StoneRead') },
+  { id: 'y5Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
+  { id: 'y5Exam', done: (s) => s.has('y5ExamBegun') },
+  { id: 'y5Unbind', done: (s) => s.has('y5Unbound') },
+  { id: 'y5Home', done: (s) => s.has('y5ExamPassed') },
+  { id: 'y5Count', done: (s) => s.has('y5Counted') },
+  /** The door: it ends the year. */
+  { id: 'y5Door', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
+
+const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
+  y5Reunion: { beats: SCHOOL },
+  y5Chalk: { beats: SIDES },
+  y5After: { beats: AGAIN },
+};
 
 const ALL: readonly StepId[] = YEAR_5.map((step) => step.id);
 
@@ -46,7 +136,7 @@ export const year5: YearDef = {
   season: 'spring',
   turn: { beat: 'y5GuardianGone', season: 'lateSpring' },
   steps: YEAR_5,
-  sought: {},
+  sought: SOUGHT,
   nights: [],
   rains: [],
   snows: [],
