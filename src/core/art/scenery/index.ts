@@ -122,6 +122,7 @@ const BARE = {
   guardRing: () => plain(pass.guardRing()),
   renCoat: () => plain(valley.renCoat()),
   chalkLine: () => plain(valley.chalkLine()),
+  rake: () => plain(valley.rake()),
   ofudaRope: () => plain(valley.ofudaRope()),
   bathBucket: () => plain(pass.bathBucket()),
   newYearBell: () => plain(newYearBell()),

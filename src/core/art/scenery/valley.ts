@@ -76,3 +76,12 @@ export function chalkLine(): Bitmap {
   // Where it broke, a crumb of it stayed.
   return f.dots(white, [4, 121], [5, 121], [5, 122], [12, 119]).image;
 }
+
+/** A bamboo rake, held upright, its teeth in the air. */
+export function rake(): Bitmap {
+  const f = new Figure(22, 60, INK);
+  f.part(TIMBER, [limb([11, 14], 1.3, [11, 57], 1.3)], { light: 1, shade: 1 });
+  for (const x of [3, 7, 11, 15, 19])
+    f.part(TIMBER, [limb([11, 14], 0.9, [x, 4], 0.9)], { light: 1, shade: 0 });
+  return f.outline().image;
+}

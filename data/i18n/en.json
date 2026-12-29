@@ -3254,6 +3254,103 @@
     "y5RenOfHim": {
       "1": "Are they still arguing? About the door.",
       "2": "I am talking about him."
+    },
+    "y5SoraBirds": {
+      "1": "Wait. Listen, by the window. The birds.",
+      "2": "They have only gone quiet on one side of the island. The valley's. I told Ren, and he has already left."
+    },
+    "y5RenAtRope": {
+      "1": "I tried pulling on it. It only gets tighter.",
+      "2": "You're the one who learned to loosen."
+    },
+    "y5RopeOpens": {
+      "1": "The rope falls. You wait for a sound. There isn't one."
+    },
+    "y5RenInRanks": {
+      "1": "Don't ask me to talk."
+    },
+    "y5SilentIn": {
+      "1": "Hundreds of creatures. Standing in ranks, their eyes open. An ofuda on each one.",
+      "2": "Those of the plain. Those of the courtyard. You know them all.",
+      "3": "The brown petals pile up on their backs, and not one of them shakes itself."
+    },
+    "y5SmallThere": {
+      "1": "A small one, a little ahead of the others. The moss has not taken on it yet."
+    },
+    "y5SmallLets": {
+      "1": "You take your hand away. The ofuda has not moved."
+    },
+    "y5SmallBreathes": {
+      "1": "The ofuda is on the ground. It is breathing. Its eyes are open.",
+      "2": "There is no one behind them any more."
+    },
+    "y5RenCallsIt": {
+      "1": "Hey. Little one.",
+      "2": "... Hey."
+    },
+    "y5SecondThere": {
+      "1": "Another one. Nothing sets it apart from the first."
+    },
+    "y5SecondWakes": {
+      "1": "It blinks. It is shaking. It looks at the ranks, and it understands before you do."
+    },
+    "y5SecondGone": {
+      "1": "That one, yes. Not the other. And no way to tell which, beforehand."
+    },
+    "y5HoshiPassed": {
+      "1": "A little one ran right between my legs. It runs well. It is good to see."
+    },
+    "y5HoshiOfuda": {
+      "1": "I come every other day, for the petals. Otherwise they weigh on them.",
+      "2": "Oh. It has come off."
+    },
+    "y5HoshiPutsBack": {
+      "1": "He picks up the ofuda, blows on it, and puts it back on the small one. Very gently."
+    },
+    "y5HoshiThree": {
+      "1": "Someone has to bear a seal.",
+      "2": "Three who bear it all die of it. You have seen it. So have I."
+    },
+    "y5HoshiThousand": {
+      "1": "But a thousand? Ten thousand? Each of them bears so little."
+    },
+    "y5HoshiNobody": {
+      "1": "Nobody suffers. Nobody goes out. Never again."
+    },
+    "y5HoshiTruth": {
+      "1": "You told me, about the mist. The door, and the school on top of it. I should have answered you that day."
+    },
+    "y5HoshiLie": {
+      "1": "You had seen it, in the mist, hadn't you? You told me “nothing”. I was right to worry."
+    },
+    "y5HoshiHands": {
+      "1": "The ones from the courtyard are there, in the front rank. The ones we calmed together. You have good hands.",
+      "2": "Look how peaceful they are."
+    },
+    "y5HoshiAsks": {
+      "1": "I am getting old. One rank takes a morning. I will need someone, after me."
+    },
+    "y5HoshiNo": {
+      "1": "No. Of course. At your age, I would have said no too.",
+      "2": "The offer stands."
+    },
+    "y5HoshiSilence": {
+      "1": "You don't need to answer. There is no hurry.",
+      "2": "I am here every other day."
+    },
+    "y5RenSince": {
+      "1": "How long had you known, about him?"
+    },
+    "y5HoshiWinters": {
+      "1": "Two winters.",
+      "2": "I wanted to be done before then."
+    },
+    "y5NobodyShouts": {
+      "1": "Nobody shouts. He goes back to his raking."
+    },
+    "y5HoshiRakes": {
+      "1": "Here you are. Go by the left, they don't like being walked around.",
+      "2": "Well. I believe they don't."
     }
   },
   "ceremony": {
@@ -3748,7 +3845,8 @@
       "flowersFell": "All the blossom fell in one night.",
       "sameDayHall": "That same afternoon, in the great hall, before the whole school.",
       "nobodyAte": "That evening, nobody ate at the same table.",
-      "chalkFound": "By morning, someone had drawn a line of chalk down the middle of the hall."
+      "chalkFound": "By morning, someone had drawn a line of chalk down the middle of the hall.",
+      "nobodySpoke": "Nobody spoke on the way back."
     }
   },
   "objective": {
@@ -3866,7 +3964,7 @@
     "y5Assemble": "Put the five fragments together, with Yuki.",
     "y5Truth": "Go and read the whole sentence to the director, in the great hall.",
     "y5Chalk": "Listen to both sides of the chalk line ({{found}}/{{total}}).",
-    "y5Rope": "Go back to the valley with Ren, and untie the rope.",
+    "y5Rope": "Ren is waiting for you in the valley, by the rope. Untie it.",
     "y5Silent": "Walk between the ranks.",
     "y5Duel": "Stand in Ren's way, at the torii.",
     "y5Barricade": "Join Mio at the school gate.",
@@ -3993,7 +4091,7 @@
     "y5Assemble": "Each tells a piece of the same story.",
     "y5Truth": "The whole school has a right to know.",
     "y5Chalk": "The school is split in two, and both sides are right.",
-    "y5Rope": "Sora says the birds are silent on one side of the island only.",
+    "y5Rope": "Sora says the birds have gone quiet on just one side of the island.",
     "y5Silent": "Nothing moves, behind the rope.",
     "y5Duel": "Ren is going down to the door, alone, in the middle of the night.",
     "y5Barricade": "The whole island is marching on the school, without a sound.",
@@ -4222,6 +4320,10 @@
       "1": "Shut it first.",
       "2": "Never again like that.",
       "3": "I don't know."
+    },
+    "y5HoshiAsks": {
+      "1": "No.",
+      "2": "(Say nothing.)"
     }
   },
   "fragments": {

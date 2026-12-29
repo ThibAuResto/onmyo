@@ -59,6 +59,10 @@ export interface ActStage {
   everyone(): readonly Phaser.GameObjects.Sprite[];
   /** The player's gesture, on the map: `label` names it by its key, `draw` paints it each frame, `ms` after it began. */
   gesture(def: GestureDef, label: string, draw: (ms: number) => void): Promise<GestureResult>;
+  /** Hodoki on a knot over that point of the map: true once open, false if the player lets go. */
+  untie(at: { readonly x: number; readonly y: number }): Promise<boolean>;
+  /** One of the crowd that stands by itself, the act's to move from now on (data/crowds.ts). */
+  ofTheCrowd(area: string): Phaser.GameObjects.Image | null;
   /** Everyone steps back from where the player looks, up to so many tiles, without turning round. */
   fallBack(tiles: number, ms: number): Promise<void>;
   /** The scene is not over: it waits there, to be played again. */

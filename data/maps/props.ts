@@ -123,6 +123,8 @@ export const PROPS = {
   guardRing: { foot: ['...'], flat: true },
   // The cherry valley, and Kiku's lesson
   ofudaRope: { foot: ['###'], open: true },
+  // Sensei Hoshi's: he comes to take the petals off their backs.
+  rake: { foot: GROUND, open: true },
   // Across the great hall, from the sealed door to the way in.
   chalkLine: { foot: GROUND, flat: true },
   rice0: { foot: GROUND, wade: true },
