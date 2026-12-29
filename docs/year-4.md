@@ -1,6 +1,6 @@
 # Année 4 : l'hiver sous la terre
 
-> **Écrite en autonomie le 2026-12-25 (#383), à relire par l'utilisateur** : elle sert de base de travail, elle n'est pas validée. L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la quatrième année.
+> Écrite le 2026-12-25, puis validée (#383). L'arc des 7 ans fait foi dans [`story.md`](story.md) ; ce document détaille la quatrième année.
 > Les textes entre guillemets donnent le ton, ils sont provisoires. Les noms nouveaux aussi.
 
 ## En une phrase
@@ -205,14 +205,14 @@ Aujourd'hui, les morceaux sont **les mêmes toute la partie** : seuls le lieu, l
 - **Mécaniques réutilisées** : groupe en marche, duel, climax à deux issues, *Arawa*, examen, bilan.
 - **Sept lots** : préparer (secousses, hiver, musique) ; la rentrée et le premier rêve ; *Kabai* ; l'évacuation ; la grande salle et le duel ; la montagne ; le lac et la fin.
 
-## Décidé en autonomie, à relire
-Les choix qui pèsent le plus sur la suite de l'arc :
+## Les choix validés
+Ceux qui pèsent le plus sur la suite de l'arc :
 
 1. **Le fragment** : la légendaire a été liée **parce qu'elle faisait confiance**. C'est la décision la plus lourde de l'année.
 2. **Yurazu** au climax, et la terre qui tremble comme signe de la révolte.
 3. **Okuro** devient capturable, quel que soit le choix de l'année 2.
 4. **Kiku** quitte le conseil avant l'année 5.
-5. **La musique** s'assombrit par époque, avec les mêmes mélodies (question de l'utilisateur, réponse à confirmer).
+5. **La musique** s'assombrit par époque, avec les mêmes mélodies.
 
 ## Ce qui reste ouvert
 - **Réglages** : force de *Kabai*, statistiques, équipe exacte de Ren.
@@ -226,4 +226,4 @@ Les choix qui pèsent le plus sur la suite de l'arc :
 - **Le namazu et la pierre *kaname-ishi*** de Kashima : [Wikipedia](https://en.wikipedia.org/wiki/Namazu), [Columbia, *namazu-e*](https://projects.mcah.columbia.edu/jaanus/node/2174).
 - **Les cent huit coups du Nouvel An** (*joya no kane*) : [Wikipedia](https://en.wikipedia.org/wiki/Joya_no_Kane).
 - **Le yamabiko**, dans le *Gazu Hyakki Yagyō* de Sekien (1776) : [Wikipedia](https://en.wikipedia.org/wiki/Yamabiko_(folklore)).
-- Le hanzaki et l'ancien mot *taruhi* sont cités de mémoire : à vérifier avant de coder.
+- Le hanzaki et l'ancien mot *taruhi* sont cités de mémoire : source à trouver.

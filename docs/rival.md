@@ -94,7 +94,7 @@ Elle suit [`year-3.md`](year-3.md) (#348).
 4. **Le petit signe neutre** : un ancien lui demande s'il reviendra tenir le feu. « Non. Je serai gardien. »
 5. **Le climax** : il reste tenir le feu de la côte et laisse le joueur y aller seul. Il réagit au choix sans prendre parti.
 
-## Année 4 (à relire, #383)
+## Année 4 (#383)
 
 Elle suit [`year-4.md`](year-4.md).
 
