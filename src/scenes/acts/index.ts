@@ -1,3 +1,4 @@
+import { bookGiven, truthAssembled } from './fragments';
 import type { ActId } from '../../../data/acts';
 import { departure } from './departure';
 import { dreamHill, dreamPromise, dreamVisitors } from './dreams';
@@ -57,4 +58,6 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   hundredEight,
   petalFalls,
   guardianGoes,
+  bookGiven,
+  truthAssembled,
 };

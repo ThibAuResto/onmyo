@@ -72,4 +72,7 @@ export type ActId =
   /** The feast of the flowers, its last quarter of an hour (data/blossom.ts). */
   | 'petalFalls'
   /** Ren's guardian answers, then goes out (data/farewell.ts). */
-  | 'guardianGoes';
+  | 'guardianGoes'
+  /** The council's book, then the five fragments in their order (data/fragments.ts). */
+  | 'bookGiven'
+  | 'truthAssembled';

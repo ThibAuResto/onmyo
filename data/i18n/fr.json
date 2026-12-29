@@ -3026,6 +3026,124 @@
     },
     "y5OtherAwake": {
       "1": "Ce gardien-là ne dort pas. Il regarde la place vide. Puis il regarde ton shiki."
+    },
+    "y5AtTheTable": {
+      "1": "Restez là, tous les deux. C'est vous que je cherchais."
+    },
+    "y5KikuKey": {
+      "1": "J'ai rendu ma place. On a oublié de me reprendre la clé.",
+      "2": "Le registre du conseil. On le remplit chaque année, depuis la fondation. Moi aussi, je l'ai fait."
+    },
+    "y5BookLines": {
+      "1": "« Le renard : veille. Le kappa : veille. Le bambou : veille. »",
+      "2": "Une ligne par an. Trois cents lignes pareilles."
+    },
+    "y5BookTired": {
+      "1": "Puis, pour l'un des trois : « Fatigué. » « Fatigué. » « Dort. »"
+    },
+    "y5BookLast": {
+      "1": "La dernière est d'une autre main. Tu la connais : c'est celle de tes copies corrigées.",
+      "2": "« S'éteindra au printemps. Prévoir le petit. »"
+    },
+    "y5BookYuki": {
+      "1": "Ils savaient. Depuis le début, ils savaient.",
+      "2": "On a cinq morceaux, maintenant. Un par an. Viens de l'autre côté de la table : on va écrire la phrase entière."
+    },
+    "y5PenReady": {
+      "1": "Je tiens la plume. Toi, tu poses. Dans l'ordre où c'est arrivé, pas dans l'ordre où on l'a trouvé."
+    },
+    "y5YukiCopied": {
+      "1": "Il t'en manque ? Ce n'est rien. J'avais tout recopié."
+    },
+    "y5YukiPen": {
+      "1": "Mets-toi de l'autre côté de la table. Il faut qu'on voie les mêmes papiers."
+    },
+    "y5KikuWaits": {
+      "1": "Je ne vous aide pas. Je veux voir si on peut le comprendre sans moi."
+    },
+    "y5YukiWrote": {
+      "1": "Cinq lignes. J'ai mis trois ans à en écrire une, et vous me donnez les autres en un après-midi."
+    },
+    "y5KikuKept": {
+      "1": "Gardez le livre. Qu'ils viennent me le redemander."
+    },
+    "y5OffStone": {
+      "1": "Je relis. « Au début, il y avait... » Non. Ça sonne faux. Au début, ils se tenaient chaud. Lequel dit ça ?"
+    },
+    "y5ProvesStone": {
+      "1": "Oui. Et qu'est-ce qu'elle prouve ?"
+    },
+    "y5NotStone": {
+      "1": "« ... » Non, écoute. « Notre riz et notre toit. » On ne partage pas ça avec n'importe qui, et jamais tout seul."
+    },
+    "y5ProvedStone": {
+      "1": "Alors le Fondateur seul, sur le paravent, c'est faux. Dire « trois », c'était devoir dire où est passé le troisième."
+    },
+    "y5OffEye": {
+      "1": "« Ils étaient six. Puis... » Non, on saute quelque chose. Avant de fermer la porte, il y a quelqu'un à mettre derrière."
+    },
+    "y5ProvesEye": {
+      "1": "L'œil. On l'a peint en lune, pour qu'il ne nous regarde plus. Qu'est-ce qu'il prouve ?"
+    },
+    "y5NotEye": {
+      "1": "Non. Dans ton rêve, il n'y avait pas de combat. Et l'œil est grand ouvert. Redis-moi ce qu'elle a fait, sur la glace."
+    },
+    "y5ProvedEye": {
+      "1": "Ils ne l'ont pas battue. Ils l'ont appelée, et elle est venue."
+    },
+    "y5OffDrawings": {
+      "1": "« Elle leur a tendu la main. Alors... » Ça sonne faux. Il s'est passé quelque chose avec leurs mains à eux. On l'a vu, dans la brume."
+    },
+    "y5ProvesDrawings": {
+      "1": "Mes dessins ! Qu'est-ce qu'ils prouvent ?"
+    },
+    "y5NotDrawings": {
+      "1": "Compte avec moi. Une, deux, trois, quatre, cinq ombres sur la pierre. Et une autre, là, les bras le long du corps."
+    },
+    "y5ProvedDrawings": {
+      "1": "Le point martelé, c'est lui. Et sa bête a poussé sans lui. Elle a tenu trois cents ans, seule."
+    },
+    "y5OffParchment": {
+      "1": "« La porte s'est fermée, et... » Pas encore. On va trop vite. D'abord, quelqu'un lui a parlé."
+    },
+    "y5ProvesParchment": {
+      "1": "Le tout premier morceau. « La lune n'oublie pas. » Qu'est-ce qu'ils avaient promis ?"
+    },
+    "y5NotParchment": {
+      "1": "« Promis à la lune. » On ne promet pas ça à quelqu'un qu'on veut oublier. Écoute la porte, la nuit : elle n'est pas en colère. Elle attend."
+    },
+    "y5ProvedParchment": {
+      "1": "Quatre ans qu'on croyait lire une menace. C'était un rendez-vous."
+    },
+    "y5OffRegister": {
+      "1": "Il ne reste que lui, et il ne veut pas entrer dans la phrase."
+    },
+    "y5ProvesRegister": {
+      "1": "Trois cents lignes. Qu'est-ce qu'elles prouvent ?"
+    },
+    "y5NotRegister": {
+      "1": "« Fatigué. Fatigué. Dort. » On n'écrit pas ça d'une porte, ni d'un directeur."
+    },
+    "y5ProvedRegister": {
+      "1": "Et le conseil le notait. Chaque année. D'une belle écriture."
+    },
+    "y5WholeRead": {
+      "1": "C'est la phrase entière. Je n'ai fait que tenir la plume. C'est toi qui l'as écrite."
+    },
+    "y5TheYoung": {
+      "1": "« Prévoir le petit. » Le petit...",
+      "2": "C'est le shiki de Ren."
+    },
+    "y5KikuSigned": {
+      "1": "Les gardiens confient leurs petits aux élèves, depuis toujours. Je me suis demandé une fois pourquoi le conseil y tenait autant.",
+      "2": "Une fois. Puis j'ai signé."
+    },
+    "y5YoursToo": {
+      "1": "Yuki regarde ton shiki, puis baisse les yeux. Si l'un des deux autres tombe, ce sera peut-être lui."
+    },
+    "y5NotChosen": {
+      "1": "Personne ne vous a choisis pour ça. Ç'aurait pu être n'importe qui.",
+      "2": "Lisez-la à toute l'école. Devant le directeur. Je viens avec vous."
     }
   },
   "ceremony": {
@@ -3631,7 +3749,7 @@
     "y5Catch": "Capture une créature du val.",
     "y5Feast": "Assieds-toi près de Ren, sous les cerisiers de la cour.",
     "y5Guardian": "Monte au sanctuaire avec Ren.",
-    "y5Register": "Va voir Kiku et Yuki, dans la salle de classe.",
+    "y5Register": "Va voir Yuki, dans la salle de classe.",
     "y5Assemble": "Assemble les cinq fragments, avec Yuki.",
     "y5Truth": "Va lire la phrase entière au directeur, dans la grande salle.",
     "y5Chalk": "Écoute les deux côtés du trait de craie ({{found}}/{{total}}).",
@@ -3758,7 +3876,7 @@
     "y5Catch": "L'examen te les demandera.",
     "y5Feast": "Ce soir, on mange dehors, tous ensemble.",
     "y5Guardian": "Son shiki s'est levé d'un coup.",
-    "y5Register": "Kiku a gardé une clé du conseil.",
+    "y5Register": "Sa plume est restée en l'air toute la matinée.",
     "y5Assemble": "Chacun dit un morceau de la même histoire.",
     "y5Truth": "Toute l'école a le droit de savoir.",
     "y5Chalk": "L'école est coupée en deux, et les deux ont raison.",
@@ -3961,6 +4079,59 @@
     "y5RopeWorks": {
       "1": "« Des travaux de quoi ? »",
       "2": "« Bon courage. »"
+    },
+    "y5ProvesStone": {
+      "1": "Le Fondateur était seul.",
+      "2": "Ils étaient six, et amis.",
+      "3": "Les bêtes obéissaient."
+    },
+    "y5ProvesEye": {
+      "1": "Ils l'ont vaincue.",
+      "2": "Elle dormait déjà.",
+      "3": "Elle leur faisait confiance."
+    },
+    "y5ProvesDrawings": {
+      "1": "L'un d'eux a refusé.",
+      "2": "Ils ont poussé à six.",
+      "3": "La pierre est tombée seule."
+    },
+    "y5ProvesParchment": {
+      "1": "De garder le secret.",
+      "2": "De revenir.",
+      "3": "De ne jamais ouvrir."
+    },
+    "y5ProvesRegister": {
+      "1": "La porte tient toute seule.",
+      "2": "Les directeurs la gardent.",
+      "3": "Les gardiens s'usent à la tenir."
     }
+  },
+  "fragments": {
+    "stone": {
+      "name": "La pierre gravée : « nous étions six autour du feu »",
+      "ask": "Avant l'école, avant la porte. Qui étaient-ils ?",
+      "line": "Ils étaient six autour du feu : trois humains, trois bêtes."
+    },
+    "eye": {
+      "name": "La lune du paravent : dessous, un œil ouvert",
+      "ask": "Quelqu'un vivait déjà sur la colline. Comment l'ont-ils eue ?",
+      "line": "Elle les attendait chaque soir. Elle leur a tendu la main, et ils ne l'ont pas lâchée."
+    },
+    "drawings": {
+      "name": "Les dessins de Yuki : cinq poussent, un refuse",
+      "ask": "Il fallait une pierre, pour fermer. Qui l'a poussée ?",
+      "line": "Cinq ont poussé la pierre. Le sixième a dit non, et on a effacé son visage."
+    },
+    "parchment": {
+      "name": "Le parchemin : « nous l'avons promis à la lune »",
+      "ask": "Et avant de partir, à travers la porte, qu'est-ce qu'on lui a dit ?",
+      "line": "Ils lui ont promis de revenir. Elle ne l'a pas oublié."
+    },
+    "register": {
+      "name": "Le registre du conseil : « Prévoir le petit »",
+      "ask": "Et depuis ? Qui paie ?",
+      "line": "Depuis, leurs bêtes tiennent la porte. Quand l'une s'éteint, son petit la remplace."
+    },
+    "how": "Gauche, droite : choisir. Confirmer : poser."
   }
 }
