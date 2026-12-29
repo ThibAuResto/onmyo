@@ -1,6 +1,6 @@
 import { ACCENTS, WASHI_COLORS } from './ui/washi';
 import type { ZoneKey } from './maps/zones';
-import type { StepId } from './story';
+import type { BeatId, StepId } from './story';
 
 /**
  * What Arawa shows on the ground (docs/spells.md, #296): who went by, and which
@@ -11,6 +11,8 @@ export interface TraceDef {
   /** What a scene waits for: the first time one of this name shows (data/story.ts). */
   readonly name: string;
   readonly steps: readonly StepId[];
+  /** Only once this is past. */
+  readonly after?: BeatId;
   readonly foot: Foot;
   /** The way they went, tile by tile corner: straight from each to the next. */
   readonly path: readonly (readonly [x: number, y: number])[];
@@ -78,6 +80,28 @@ export const FEET = {
       '..........##############..........',
     ],
     stride: 40,
+    spread: 0,
+  },
+  /** Words, one under the other, in an old hand: too worn to be read from there. */
+  words: {
+    art: [
+      '..#....',
+      '#####..',
+      '..#..#.',
+      '.###...',
+      '..#..#.',
+      '.......',
+      '.#.##..',
+      '####...',
+      '.#..##.',
+      '..#....',
+      '.......',
+      '.####..',
+      '...#...',
+      '..#.#..',
+      '.#...#.',
+    ],
+    stride: 11,
     spread: 0,
   },
   /** *Geta*: the two teeth of a wooden sandal. Someone followed. */
@@ -193,6 +217,18 @@ export const TRACES: readonly TraceDef[] = [
       [10.8, 18.4],
     ],
   },
+  // What the one who said no wrote under his figure (docs/year-5.md, step 11).
+  ...[12.5, 13, 13.5].map((y, i): TraceDef => ({
+    zone: 'hearth',
+    name: 'refusal',
+    steps: ['y5Hearth'],
+    after: 'y5StoneUntied',
+    foot: 'words',
+    path: [
+      [21.4, y],
+      [18.6 + i * 0.5, y],
+    ],
+  })),
   ...SIX.map(([foot, ...path]): TraceDef => ({
     zone: 'hearth',
     name: 'stone',

@@ -82,6 +82,9 @@ export const PROPS = {
   namedStone: { foot: ONE },
   fallenCedar: { foot: ['####'] },
   threeFigures: { foot: ['##'] },
+  mossRopeFox: { foot: ['..'], flat: true },
+  mossRopeKappa: { foot: ['..'], flat: true },
+  mossRopeBamboo: { foot: ['..'], flat: true },
   ofudaStake: { foot: ONE },
   // The first snow, and the mist after it, across the way to the woods.
   snowDrift: { foot: ['####'], open: true },

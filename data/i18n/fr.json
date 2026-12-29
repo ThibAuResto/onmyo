@@ -3595,6 +3595,52 @@
     },
     "y5LatePriest": {
       "1": "Deux gardiens pour trois places. Ils ne dorment plus."
+    },
+    "y5RenFound": {
+      "1": "Je savais que ce serait toi.",
+      "2": "Viens voir. Sous la statue de ma confrérie, il y a une corde. J'y suis depuis trois jours. Je croyais que c'était de la mousse."
+    },
+    "y5RenAtHearth": {
+      "1": "Hodoki, c'est toi qui le fais bien. Moi, je tire trop fort."
+    },
+    "y5RenUnderIt": {
+      "1": "Il y a quelque chose d'écrit dessous. C'est usé. Révèle-le."
+    },
+    "y5MossOpens": {
+      "1": "La corde s'ouvre. Elle n'a pas été touchée depuis que l'école existe.",
+      "2": "Dessous, la pierre est gravée, mais trop usée pour être lue. Arawa rendrait les mots."
+    },
+    "y5RefusalWords": {
+      "1": "« Ils ont dit que c'était pour une nuit. J'ai retiré ma main. Je n'ai pas retiré la leur. »",
+      "2": "« Mon compagnon est resté là-bas, pour que les autres ne portent pas seuls. Il ne m'en a pas voulu. J'aurais préféré. »",
+      "3": "« J'ai effacé mon nom moi-même. On n'est pas six quand on regarde. »"
+    },
+    "y5RenReadsTwice": {
+      "1": "Le creux, sur la stèle. Ce n'est pas l'école qui l'a effacé. C'est lui qui tenait le marteau.",
+      "2": "Ren lit. Puis il recommence depuis le début."
+    },
+    "y5RenNotEnough": {
+      "1": "Il a dit non, et ça n'a rien empêché.",
+      "2": "Dire non, ça ne suffit pas."
+    },
+    "y5RenOneCould": {
+      "1": "Quelqu'un avait dit non.",
+      "2": "On pouvait, alors. Depuis le début, on pouvait."
+    },
+    "y5RenGetsUp": {
+      "1": "Il se lève. Il remet la corde en place, sans la nouer.",
+      "2": "« Je rentre avec toi », dit-il. Il ne dit pas « à la maison »."
+    },
+    "y5RenIsHere": {
+      "1": "Je suis là."
+    },
+    "y5RenBowl": {
+      "1": "Je lui mets un bol tous les soirs. Je le retrouve plein tous les matins.",
+      "2": "Je continue. On ne sait jamais, avec les bols."
+    },
+    "y5RenNoJoke": {
+      "1": "Je lui ai dit que ses cheveux ressemblaient à un nid. J'ai attendu.",
+      "2": "Il a dit « Je suis là ». C'est tout. J'aurais voulu qu'il se moque de moi."
     }
   },
   "ceremony": {
@@ -4098,7 +4144,9 @@
       "nextMoon": "À la lune suivante, les lanternes de la route s'éteignent, une par une.",
       "gateDown": "Le portail est par terre. Il pleut dessus.",
       "countedBeds": "Le lendemain, on compte les lits vides.",
-      "hoshiGone": "Sensei Hoshi est parti dans la nuit. Une partie de l'école l'a suivi, de son plein gré."
+      "hoshiGone": "Sensei Hoshi est parti dans la nuit. Une partie de l'école l'a suivi, de son plein gré.",
+      "walkDown": "Vous redescendez ensemble. Il marche un pas derrière.",
+      "byTheCoat": "Devant l'école, il tourne vers le sanctuaire. Il dort là-bas, maintenant, à côté du manteau."
     }
   },
   "objective": {

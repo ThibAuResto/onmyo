@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CEREMONY } from '../../data/ceremony';
 import { DIALOGUES } from '../../data/dialogues';
 import { TEXTS } from '../../data/i18n/texts';
+import { leaningOf } from '../../data/duels';
+import { REFUSAL } from '../../data/refusal';
 import { SILENT } from '../../data/silent';
 import { HOUSE_IDS, shikiOf, type HouseId } from '../../data/houses';
 import { lessonOf } from '../../data/lessons';
@@ -28,6 +30,7 @@ import {
   stepOf,
   tellingOf,
   toldNow,
+  tracesIn,
 } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
@@ -366,5 +369,32 @@ describe('year 5 (#450)', () => {
       }
       expect(stepOf(reload(progress))).not.toBe('y5After');
     });
+  });
+
+  it('has what the founder wrote untied, then revealed, and Ren only half come back (#461)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['untie']);
+    progress.record({ species: 'hanobu', ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5RenFound')))
+      progress.live(beat);
+    progress.endClimax('year5', 'soothed');
+    expect(stepOf(progress)).toBe('y5Hearth');
+    // The way there is open, and the words do not show before the rope is untied.
+    expect(barriersIn('outdoor', progress)).toEqual([]);
+    expect(tracesIn('hearth', progress)).toEqual([]);
+    const moss = () =>
+      decorIn('hearth', progress).filter(([prop]) => prop.startsWith('mossRope')).length;
+    expect(moss()).toBe(1);
+    progress.live('y5StoneUntied');
+    expect(moss()).toBe(0);
+    expect(tracesIn('hearth', progress).map((trace) => trace.name)).toContain('refusal');
+    progress.live('y5StoneRead');
+    expect(stepOf(progress)).not.toBe('y5Hearth');
+    expect(tellingOf('house', 'nao', progress)?.dialogue).toBe('y5RenBowl');
+    expect([REFUSAL.keeps[leaningOf(10)], REFUSAL.keeps[leaningOf(-10)]]).toEqual([
+      'y5RenNotEnough',
+      'y5RenOneCould',
+    ]);
   });
 });

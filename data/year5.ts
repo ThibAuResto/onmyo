@@ -4,6 +4,7 @@
  */
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
+import type { PropKey } from './maps/props';
 import { FAREWELL } from './farewell';
 import { HOUSE_IDS, shikiOf, type HouseId } from './houses';
 import type {
@@ -69,6 +70,7 @@ export const YEAR_5_BEATS = [
   'y5NaoAgain',
   'y5MioAgain',
   /** The old hearth: the one who said no. */
+  'y5RenFound',
   'y5StoneUntied',
   'y5StoneRead',
   /** The exam: one of the valley, untied, then walked home. */
@@ -109,8 +111,8 @@ export const YEAR_5 = [
   { id: 'y5Barricade', done: (s) => s.has('y5GateGives') },
   { id: 'y5Parade', done: (s) => s.climaxOver },
   { id: 'y5After', done: (s) => AGAIN.every((beat) => s.has(beat)) },
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Hearth', done: (s) => s.has('y5StoneRead') },
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y5Exam', done: (s) => s.has('y5ExamBegun') },
   { id: 'y5Unbind', done: (s) => s.has('y5Unbound') },
@@ -145,6 +147,8 @@ const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
 const AT_ROPE = ['y5Valley', 'y5Catch'] as const satisfies readonly StepId[];
 /** Behind it, with his rake; then nobody sees him again. */
 const RAKING = ALL.slice(ALL.indexOf('y5Silent'));
+/** Back from the old hearth, but not really: he sleeps at the shrine, by the coat. */
+const HALF_BACK = ALL.slice(ALL.indexOf('y5Hearth') + 1);
 /** The night of the parade: everyone in the great hall, but the one at the gate. */
 const SHUT_IN = ['y5Barricade', 'y5Parade'] as const satisfies readonly StepId[];
 /** From the next day on, with what it took. */
@@ -420,6 +424,23 @@ const SCENES: readonly SceneDef[] = [
     act: 'paradeGoes',
     skip: 'y5NextDay',
   },
+  // The old hearth: what was tied under the third figure.
+  {
+    zone: 'hearth',
+    steps: ['y5Hearth'],
+    beat: 'y5RenFound',
+    dialogue: 'y5RenFound',
+    area: 'hearth-rises',
+  },
+  {
+    zone: 'hearth',
+    steps: ['y5Hearth'],
+    beat: 'y5StoneRead',
+    dialogue: 'y5RefusalWords',
+    revealed: 'refusal',
+    act: 'renReads',
+    skip: 'y5RenHalfBack',
+  },
   // Read out before everyone; the next morning, someone has drawn a line.
   {
     zone: 'hall',
@@ -569,6 +590,8 @@ const NEXT_DAY: readonly LineDef[] = [
   })),
   ...(
     [
+      ['house', 'nao', 'y5RenBowl', HALF_BACK],
+      ['outdoor', 'mio', 'y5RenNoJoke', HALF_BACK],
       ['classroom', 'kiku', 'y5LateKiku'],
       ['house', 'nao', 'y5LateNao'],
       ['outdoor', 'mio', 'y5LateMio'],
@@ -578,7 +601,7 @@ const NEXT_DAY: readonly LineDef[] = [
       ['hall', 'sora', 'y5LateSora'],
       ['shrine', 'priest', 'y5LatePriest'],
     ] as const
-  ).map(([zone, npc, dialogue]): LineDef => ({ zone, npc, steps: LATE, dialogue })),
+  ).map(([zone, npc, dialogue, steps = LATE]): LineDef => ({ zone, npc, steps, dialogue })),
 ];
 
 const USUAL: readonly LineDef[] = (
@@ -606,7 +629,22 @@ const COAT = { ardemont: 6, sagemer: 11, sylvegarde: 16 } as const satisfies Rec
   number
 >;
 
+/** The figure of each house, among the three at the old hearth. */
+const MOSS = {
+  ardemont: 'mossRopeFox',
+  sagemer: 'mossRopeKappa',
+  sylvegarde: 'mossRopeBamboo',
+} as const satisfies Record<HouseId, PropKey>;
+
 const SPOTS: readonly SpotDef[] = [
+  {
+    zone: 'hearth',
+    area: 'hearth-figures',
+    steps: ['y5Hearth'],
+    knot: true,
+    beat: 'y5StoneUntied',
+    dialogue: 'y5MossOpens',
+  },
   ...HOUSE_IDS.map((rivalOf): SpotDef => ({
     zone: CEREMONY.zone,
     area: `court-${rivalOf}`,
@@ -698,7 +736,8 @@ export const year5: YearDef = {
   garden: {},
   revealHints: [],
   lightHints: [],
-  fieldsOpen: [],
+  // The way to the old path.
+  fieldsOpen: ['y5Hearth'],
   decor: [
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
     // Nao's table, right on the chalk.
@@ -773,6 +812,15 @@ export const year5: YearDef = {
       ending: 'repelled',
       after: 'y5ParadeOver',
     },
+    // Under the figure of his house, what was taken for moss.
+    { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
+    ...HOUSE_IDS.map((rivalOf) => ({
+      zone: 'hearth' as const,
+      steps: ['y5Hearth'] as const,
+      rivalOf,
+      props: [[MOSS[rivalOf], 19, 12]] as const,
+      until: 'y5StoneUntied' as const,
+    })),
     // Sensei Hoshi's rope, until it is untied.
     {
       zone: 'valley',
@@ -951,6 +999,47 @@ export const year5: YearDef = {
       facing: 'down',
       dialogue: 'y5TokiBasket',
     },
+    {
+      zone: 'hearth',
+      npc: 'rival',
+      point: 'statue-ren',
+      steps: ['y5Hearth'],
+      sheet: 'ren',
+      facing: 'right',
+      dialogue: { beat: 'y5StoneUntied', yes: 'y5RenUnderIt', no: 'y5RenAtHearth' },
+    },
+    ...HOUSE_IDS.flatMap((rivalOf): CastDef[] => [
+      {
+        zone: 'hearth',
+        npc: 'renShiki',
+        point: 'statue-shiki',
+        steps: ['y5Hearth'],
+        rivalOf,
+        sheet: shikiOf(rivalOf),
+        facing: 'up',
+        dialogue: 'y5RenShiki',
+      },
+      {
+        zone: CEREMONY.zone,
+        npc: 'rival',
+        point: `vigil-${rivalOf}`,
+        steps: HALF_BACK,
+        rivalOf,
+        sheet: 'ren',
+        facing: SIDE[rivalOf],
+        dialogue: 'y5RenIsHere',
+      },
+      {
+        zone: CEREMONY.zone,
+        npc: 'renShiki',
+        point: `vigil-shiki-${rivalOf}`,
+        steps: HALF_BACK,
+        rivalOf,
+        sheet: shikiOf(rivalOf),
+        facing: 'left',
+        dialogue: 'y5RenShikiEmpty',
+      },
+    ]),
     // The next days, he still takes the petals off them.
     {
       zone: 'valley',
@@ -1041,6 +1130,11 @@ export const YEAR_5_SKIPS = {
     lines: ['story.skip.gateDown'],
     hour: 21.4,
     to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
+  y5RenHalfBack: {
+    lines: ['story.skip.walkDown', 'story.skip.byTheCoat'],
+    hour: 18.6,
+    to: { zone: 'outdoor', spawn: 'fields-path' },
   },
   y5NextDay: {
     lines: ['story.skip.countedBeds', 'story.skip.hoshiGone'],

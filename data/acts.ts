@@ -85,4 +85,6 @@ export type ActId =
   | 'barsTheWay'
   /** The night of the parade (data/parade.ts): the gate, then what the player chose. */
   | 'gateGives'
-  | 'paradeGoes';
+  | 'paradeGoes'
+  /** The old hearth (data/refusal.ts): Ren reads what the one who said no wrote. */
+  | 'renReads';
