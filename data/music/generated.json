@@ -1,5 +1,5 @@
 {
-  "source": "fb166e0eb42e1547",
+  "source": "9d50addd6f1de548",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -116,45 +116,45 @@
       "fade": 0.2
     },
     "themeRain": {
-      "duration": 45.244444,
+      "duration": 47.942857,
       "loopStart": 0.2,
-      "loopEnd": 44.644444,
+      "loopEnd": 47.342857,
       "fade": 0.2
     },
     "indoorsRain": {
-      "duration": 42.338458,
+      "duration": 35.085714,
       "loopStart": 0.2,
-      "loopEnd": 41.738458,
+      "loopEnd": 34.485714,
       "fade": 0.2
     },
     "woodsRain": {
-      "duration": 47.25161,
+      "duration": 39.509683,
       "loopStart": 0.2,
-      "loopEnd": 46.65161,
+      "loopEnd": 38.909683,
       "fade": 0.2
     },
     "fieldsRain": {
-      "duration": 44.436372,
+      "duration": 41.942857,
       "loopStart": 0.2,
-      "loopEnd": 43.836372,
+      "loopEnd": 41.342857,
       "fade": 0.2
     },
     "coastRain": {
-      "duration": 47.25161,
+      "duration": 35.638707,
       "loopStart": 0.2,
-      "loopEnd": 46.65161,
+      "loopEnd": 35.038707,
       "fade": 0.2
     },
     "nightRain": {
-      "duration": 40.8,
+      "duration": 48.8,
       "loopStart": 0.2,
-      "loopEnd": 40.2,
+      "loopEnd": 48.2,
       "fade": 0.2
     },
     "battleRain": {
-      "duration": 40.144263,
+      "duration": 39.509683,
       "loopStart": 0.2,
-      "loopEnd": 39.544263,
+      "loopEnd": 38.909683,
       "fade": 0.2
     },
     "farewell": {
@@ -170,9 +170,9 @@
       "fade": 0.2
     },
     "parade": {
-      "duration": 36.8,
+      "duration": 35.085714,
       "loopStart": 0.2,
-      "loopEnd": 36.2,
+      "loopEnd": 34.485714,
       "fade": 0.2
     },
     "door": {

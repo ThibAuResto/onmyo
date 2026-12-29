@@ -86,6 +86,54 @@ describe('the music of each year (#385)', () => {
     });
   });
 
+  it('has some of the tune of year 4 in every piece of year 5 (#447)', () => {
+    // A tune by its steps, whatever its key and speed: the notes of a part, one after the other.
+    const tunes = (score: Score): string[] =>
+      score.parts
+        .filter(({ instrument }) => instrument !== 'taiko' && instrument !== 'pad')
+        .map((part) => notesOf(part, score.beatsPerBar).map(({ frequency }) => frequency))
+        .map((notes) =>
+          notes
+            .slice(1)
+            .map((hz, i) => Math.round(12 * Math.log2(hz / (notes[i] ?? hz))))
+            .join(' '),
+        );
+    // `A Bb A | G A G Eb`, and in blossom `A B A | G A G E`.
+    const AIR = /(^| )(1 -1 -2 2 -2 -4|2 -2 -2 2 -2 -3)( |$)/;
+    for (const id of [
+      'themeSpring',
+      'valley',
+      'valleyThin',
+      'valleyLast',
+      'themeRain',
+      'farewell',
+      'paradeFar',
+      'door',
+    ] as const)
+      expect(
+        tunes(SCORES[id]).some((tune) => AIR.test(tune)),
+        id,
+      ).toBe(true);
+    // The others are played after their own tune: a phrase of eight notes in common, or more.
+    for (const [rain, before] of [
+      ['indoorsRain', 'indoorsWinter'],
+      ['woodsRain', 'woodsWinter'],
+      ['fieldsRain', 'fieldsWinter'],
+      ['coastRain', 'coastWinter'],
+      ['nightRain', 'nightWinter'],
+      ['battleRain', 'battle'],
+      ['parade', 'climax'],
+    ] as const) {
+      const whole = tunes(SCORES[before]);
+      const phrases = tunes(SCORES[rain]).flatMap((tune) => {
+        const steps = tune.split(' ');
+        return steps.slice(7).map((_, i) => steps.slice(i, i + 7).join(' '));
+      });
+      const shared = phrases.filter((phrase) => whole.some((tune) => tune.includes(phrase)));
+      expect(shared.length / phrases.length, rain).toBeGreaterThan(0.4);
+    }
+  });
+
   it('empties the valley without losing time: its three pieces last as long (#447)', () => {
     const full: Score = SCORES.valley;
     for (const id of ['valleyThin', 'valleyLast'] as const) {

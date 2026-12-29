@@ -13,8 +13,6 @@ export const INSTRUMENTS = [
   'bell',
   'taiko',
   'wood',
-  'rain',
-  'wind',
 ] as const;
 export type Instrument = (typeof INSTRUMENTS)[number];
 
@@ -42,7 +40,7 @@ export interface Score {
   readonly beatsPerBar: number;
   /** Share of the sound sent to the reverb, 0 to 1. */
   readonly reverb: number;
-  /** Heard through a wall: nothing much is left above this pitch, in Hz. */
+  /** A softer sound: less and less is left above this pitch, in Hz. It takes the hiss off a flute alone. */
   readonly muffled?: number;
   readonly parts: readonly Part[];
 }
@@ -180,24 +178,12 @@ function voice(
   if (instrument === 'koto') return pluck(frequency, Math.max(seconds, 2.5), rate, seed, 0.55);
   if (instrument === 'bass') return pluck(frequency, Math.max(seconds, 1.5), rate, seed, 0.18);
   const noise = noiseFrom(seed);
-  const tail = {
-    flute: 0.18,
-    lead: 0.08,
-    pad: 1.2,
-    bell: 3,
-    taiko: 0.9,
-    wood: 0.12,
-    rain: 1,
-    wind: 1.5,
-  }[instrument];
+  const tail = { flute: 0.18, lead: 0.08, pad: 1.2, bell: 3, taiko: 0.9, wood: 0.12 }[instrument];
   const held = instrument === 'taiko' || instrument === 'wood' || instrument === 'bell';
   const length = Math.ceil((held ? tail : seconds + tail) * rate);
   const out = new Float64Array(length);
   let phase = 0;
   let breath = 0;
-  let drop = 0;
-  let pitch = 0;
-  let band = 0;
   for (let i = 0; i < length; i++) {
     const t = i / rate;
     const release = held ? 1 : Math.min(1, Math.max(0, (seconds + tail - t) / tail));
@@ -259,32 +245,6 @@ function voice(
           Math.min(1, (tail - t) / 0.1);
         break;
       }
-      case 'rain': {
-        // A soft hiss, duller the lower its note, and drops that land close by.
-        breath += (1 - Math.exp((-TAU * frequency) / rate)) * (noise() - breath);
-        band += 0.02 * (breath - band);
-        if (noise() > 1 - 14 / rate) {
-          drop = 0.3 + 0.3 * noise();
-          pitch = frequency * (1.2 + 0.5 * noise());
-          phase = 0;
-        }
-        phase += (TAU * pitch) / rate;
-        drop *= Math.exp(-90 / rate);
-        // Equal power: one bar's rain melts into the next one's.
-        const swell = Math.sin((Math.PI / 2) * Math.min(1, t / tail)) * Math.sqrt(release);
-        out[i] = (0.6 * (breath - band) + 0.25 * drop * Math.sin(phase)) * swell;
-        break;
-      }
-      case 'wind': {
-        // Noise through a narrow gap: a low breath round its note, with no tune of its own.
-        const f =
-          2 * Math.sin((Math.PI * frequency * (1 + 0.12 * Math.sin(TAU * 0.13 * t))) / rate);
-        breath += f * band;
-        band += f * (noise() - breath - 0.12 * band);
-        const swell = Math.sin((Math.PI / 2) * Math.min(1, t / tail)) * Math.sqrt(release);
-        out[i] = 0.3 * band * swell;
-        break;
-      }
       case 'wood': {
         const tone = Math.sin(TAU * frequency * t) + 0.5 * Math.sin(TAU * frequency * 2.4 * t);
         out[i] = 0.6 * (tone + 0.4 * noise() * Math.exp(-t * 300)) * Math.exp(-t * 55);
@@ -324,7 +284,7 @@ function reverb(input: Float64Array, rate: number, spread: number): Float64Array
   return out;
 }
 
-/** What a wall lets through of a loop: twice round, so its start follows from its end. */
+/** Takes the highs off a loop: twice round, so its start follows from its end. */
 function muffle(samples: Float64Array, rate: number, cut: number): void {
   const smoothing = 1 - Math.exp((-TAU * cut) / rate);
   let once = 0;

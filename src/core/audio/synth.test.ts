@@ -82,25 +82,8 @@ describe('renderScore', () => {
   });
 });
 
-describe('the weather and the walls (#447)', () => {
-  const held = (instrument: 'rain' | 'wind', note: string): Score => ({
-    ...score(koto('A3/4')),
-    parts: [{ instrument, level: -20, pan: 0, patterns: { a: `${note}/4` }, order: 'a a a' }],
-  });
-
-  it.each([
-    ['rain', 'G7'],
-    ['wind', 'A2'],
-  ] as const)('%s never stops from one bar to the next, nor over the loop', (instrument, note) => {
-    const { left } = renderScore(held(instrument, note), RATE);
-    const size = RATE / 2;
-    const power = Array.from({ length: Math.floor(left.length / size) }, (_, i) =>
-      left.subarray(i * size, (i + 1) * size).reduce((sum, v) => sum + v * v, 0),
-    );
-    expect(Math.min(...power)).toBeGreaterThan(Math.max(...power) / 30);
-  });
-
-  it('lets less through a wall the higher the note', () => {
+describe('muffled (#447)', () => {
+  it('takes the highs off', () => {
     const kept = (note: string): number => {
       const open = score(koto(`${note}/4`));
       const both = { ...open, parts: [...open.parts, ...score(koto('A2/4')).parts] };

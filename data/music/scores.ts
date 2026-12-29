@@ -641,27 +641,22 @@ function remains(
 /** One bar in so many, over a whole piece. */
 const everyBar = (name: string, bars: number): string => Array<string>(bars).fill(name).join(' ');
 
-const rain = (bars: number, beats: number, level: number, note = 'G7'): Part => ({
-  instrument: 'rain',
-  level,
-  pan: 0,
-  patterns: { r: `${note}/${beats}` },
-  order: everyBar('r', bars),
-});
+/** The school's air as year 4 plays it, bar by bar: each piece of year 5 has some of it. */
+const AIR = {
+  a: 'A4/2 Bb4/0.5 A4/1.5',
+  b: 'G4/1 A4/0.5 G4/0.5 Eb4/2',
+  /** Its last note. */
+  c: 'D4/3 -/1',
+  d: 'D5/1.5 Bb4/0.5 A4/2',
+} as const;
 
-const GUSTS = { a: 'A2', d: 'D3', e: 'Eb3', g: 'G2' } as const;
-
-const wind = (order: string, beats: number, level: number): Part => ({
-  instrument: 'wind',
-  level,
-  pan: -0.1,
-  patterns: Object.fromEntries(
-    Object.entries(GUSTS)
-      .filter(([name]) => order.includes(name))
-      .map(([name, note]) => [name, `${note}/${beats}`]),
-  ),
-  order,
-});
+/** The school's air in three time and in blossom. */
+const VALLEY_TUNE = {
+  a: 'A4/1.5 B4/0.5 A4/1',
+  b: 'G4/0.5 A4/0.5 G4/0.5 E4/1.5',
+  c: 'D4/2.5 -/0.5',
+  d: 'D5/1 B4/0.5 A4/1.5',
+} as const;
 
 const VALLEY = {
   koto: {
@@ -679,18 +674,10 @@ const VALLEY = {
   },
   flute: {
     instrument: 'flute',
-    level: -19,
+    level: -18,
     pan: 0.3,
-    patterns: {
-      a: 'A4/1 D5/1 E5/1',
-      b: 'G5/1.5 E5/0.5 D5/1',
-      c: 'B4/2 D5/1',
-      d: 'A4/3',
-      e: 'E5/1.5 D5/0.5 B4/1',
-      f: 'G4/1 A4/1 B4/1',
-      g: 'D5/2.5 -/0.5',
-    },
-    order: '. . . .  a b c d  f e a g  f c b d  e f g .',
+    patterns: { ...VALLEY_TUNE, e: 'E5/1.5 D5/0.5 B4/1', f: 'G4/1 A4/1 B4/1' },
+    order: '. . . .  a b c .  d b c .  e f d .  a b c .',
   },
   bell: {
     instrument: 'bell',
@@ -704,7 +691,7 @@ const VALLEY = {
     level: -28,
     pan: 0,
     patterns: { d: 'D3+A3/3', g: 'G2+D3/3', b: 'B2+F#3/3', a: 'A2+E3/3' },
-    order: 'd b g a  d b a d  g a b d  g a d d  b g a d',
+    order: 'd b g a  d g d a  b g d a  a g d a  d g d a',
   },
   wood: {
     instrument: 'wood',
@@ -774,138 +761,162 @@ const SPRING = {
     ...VALLEY_AIR,
     parts: [VALLEY.koto, VALLEY.flute, VALLEY.bell, VALLEY.pad, VALLEY.wood],
   },
-  valleyThin: { ...VALLEY_AIR, reverb: 0.42, parts: [VALLEY.koto, VALLEY.pad] },
+  valleyThin: {
+    ...VALLEY_AIR,
+    reverb: 0.42,
+    parts: [
+      {
+        ...VALLEY.flute,
+        level: -20,
+        patterns: VALLEY_TUNE,
+        order: '. . . .  a b c .  . . . .  d b c .  . . . .',
+      },
+      VALLEY.koto,
+      VALLEY.pad,
+    ],
+  },
+  /** The air alone, one string at a time. */
   valleyLast: {
     ...VALLEY_AIR,
-    reverb: 0.55,
+    reverb: 0.5,
     parts: [
       {
         ...VALLEY.koto,
-        patterns: { a: 'D4/3', b: 'B3/1 D5/2', d: 'A3/3', e: '-/1 A4/2' },
-        order: 'a . . d  . . e .  . b . .  . d . .  e . . .',
+        patterns: {
+          a: 'A3/1.5 B3/0.5 A3/1',
+          b: 'G3/0.5 A3/0.5 G3/0.5 E3/1.5',
+          d: 'D4/1 B3/0.5 A3/1.5',
+          e: 'D3/3',
+        },
+        order: 'e . . .  a b . .  e . . .  d b . .  e . . .',
       },
-      wind('a a a a  d d d d  a a a a  g g g g  a a a a', 3, -34),
+      { ...VALLEY.pad, level: -31 },
     ],
   },
 } as const satisfies Record<string, Score>;
 
+/** A low note held under a piece, one bar after the other. */
+const held = (order: string, level = -29): Part => ({
+  instrument: 'pad',
+  level,
+  pan: 0,
+  patterns: Object.fromEntries(
+    Object.entries({ d: 'D3+A3/4', g: 'G2+D3/4', e: 'Eb3+Bb3/4' }).filter(([name]) =>
+      order.includes(name),
+    ),
+  ),
+  order,
+});
+
 const RAIN = {
-  /** One voice, and the note it does not reach: the winter's `c` bar never comes. */
+  /** One voice, and the note it does not reach: the air's `c` never comes. */
   themeRain: {
-    bpm: 54,
+    bpm: 56,
     beatsPerBar: 4,
-    reverb: 0.46,
+    reverb: 0.44,
+    muffled: 4500,
     parts: [
       {
         instrument: 'flute',
-        level: -19,
+        level: -18,
         pan: 0.1,
-        patterns: {
-          a: 'A4/2 Bb4/0.5 A4/1.5',
-          b: 'G4/1 A4/0.5 G4/0.5 Eb4/2',
-          d: 'D5/1.5 Bb4/0.5 A4/2',
-        },
-        order: '. a b . .  d b . . .',
+        patterns: { a: AIR.a, b: AIR.b, d: AIR.d },
+        order: 'a b . .  d b . .  a b .',
       },
       {
-        instrument: 'pad',
-        level: -31,
-        pan: 0,
-        patterns: { d: 'D2+A2/4', g: 'G2+D3/4', e: 'Eb2+Bb2/4' },
-        order: 'd d g d .  g e . d d',
+        instrument: 'koto',
+        level: -24,
+        pan: -0.3,
+        patterns: { a: 'D3/1 A3/3', b: 'G3/1 D4/3' },
+        order: 'a b . .  b . . a  . b .',
       },
-      rain(10, 4, -36),
+      held('d g e .  g e . d  d e .'),
     ],
   },
-  /** The great hall: the same tune with nobody to go with it, as if behind a wall. */
+  /** The great hall: the same tune and its lowest string, a little farther away. */
   indoorsRain: {
-    ...darken(remains(FIRST_YEARS.indoors, 3, 12, ['flute']), {
-      bpm: 52,
+    ...darken(remains(FIRST_YEARS.indoors, 4, 12, ['flute', 'bass']), {
+      bpm: 56,
       lower: 4,
       flat: ['E', 'B'],
-      rests: { every: 4, of: ['flute'] },
-      reverb: 0.42,
-      added: [rain(9, 4, -33, 'C7')],
+      rests: { every: 4, of: ['bass'] },
+      reverb: 0.4,
+      added: [],
     }),
-    muffled: 900,
+    muffled: 2500,
   },
-  woodsRain: darken(remains(FIRST_YEARS.woods, 2, 14, ['pad', 'koto', 'flute']), {
-    bpm: 62,
-    lower: 5,
-    flat: [],
-    rests: { every: 3, of: ['koto'] },
-    reverb: 0.48,
-    added: [step('. . . s  . . . s  . . . s'), rain(12, 4, -35)],
-  }),
-  fieldsRain: darken(remains(FIRST_YEARS.fields, 4, 16, ['pad', 'koto', 'flute']), {
-    bpm: 66,
-    lower: 5,
-    flat: ['E', 'B'],
-    rests: { every: 3, of: ['koto', 'flute'] },
-    reverb: 0.44,
-    added: [rain(12, 4, -34)],
-  }),
-  coastRain: darken(remains(FIRST_YEARS.coast, 4, 20, ['pad', 'koto', 'flute']), {
-    bpm: 62,
-    lower: 5,
-    flat: ['E', 'B'],
-    rests: { every: 3, of: ['koto', 'flute'] },
-    reverb: 0.5,
-    added: [rain(16, 3, -35), wind('a a d d  a a g g  a a d d  a a g g', 3, -33)],
-  }),
-  /** No tune left at night: something breathes under the rain. */
+  woodsRain: {
+    ...darken(remains(FIRST_YEARS.woods, 4, 14, ['pad', 'koto', 'flute']), {
+      bpm: 62,
+      lower: 5,
+      flat: [],
+      rests: { every: 4, of: ['koto'] },
+      reverb: 0.46,
+      added: [step('. . . s  . . . s  . .')],
+    }),
+    muffled: 4500,
+  },
+  fieldsRain: {
+    ...darken(remains(FIRST_YEARS.fields, 4, 16, ['pad', 'koto', 'flute']), {
+      bpm: 70,
+      lower: 5,
+      flat: ['E', 'B'],
+      rests: { every: 4, of: ['koto'] },
+      reverb: 0.42,
+      added: [],
+    }),
+    muffled: 4500,
+  },
+  coastRain: {
+    ...darken(remains(FIRST_YEARS.coast, 8, 20, ['pad', 'koto', 'flute']), {
+      bpm: 62,
+      lower: 5,
+      flat: ['B'],
+      rests: { every: 4, of: ['koto'] },
+      reverb: 0.48,
+      added: [],
+    }),
+    muffled: 4500,
+  },
+  /** The night of year 4, lower still, with no bell to light it. */
   nightRain: {
-    bpm: 60,
-    beatsPerBar: 4,
-    reverb: 0.4,
-    parts: [
-      wind('a a d a  e a g g  a d', 4, -23),
-      {
-        instrument: 'pad',
-        level: -33,
-        pan: 0,
-        patterns: { d: 'D2/4', e: 'Eb2/4' },
-        order: 'd d . d  e . . d  d .',
-      },
-      rain(10, 4, -29),
-    ],
+    ...darken(remains(FIRST_YEARS.night, 0, 10, ['pad', 'koto', 'flute']), {
+      bpm: 50,
+      lower: 4,
+      flat: [],
+      rests: { every: 5, of: ['koto', 'flute'] },
+      reverb: 0.48,
+      added: [step('. s . .  . s . .  . s')],
+    }),
+    muffled: 4500,
   },
-  /** The same fight with no flight in it: the lead sinks among the others. */
-  battleRain: darken(remains(FIRST_YEARS.battle, 4, 24, ['taiko', 'bass', 'koto', 'lead']), {
-    bpm: 122,
-    lower: 5,
-    flat: [],
-    rests: { every: 4, of: ['lead'] },
-    reverb: 0.26,
-    added: [
-      {
-        instrument: 'taiko',
-        level: -24,
-        pan: 0,
-        patterns: { a: 'A1/2.5 A1/1.5' },
-        order: everyBar('a', 20),
-      },
-    ],
-  }),
-  /** The guardian goes: a flute alone, that stops in the middle of what it was saying. */
+  /** The same fight, with no flight in it: slower, lower, its drum heavier. */
+  battleRain: {
+    ...darken(remains(FIRST_YEARS.battle, 4, 24, ['taiko', 'bass', 'koto', 'lead']), {
+      bpm: 124,
+      lower: 4,
+      flat: [],
+      rests: { every: 5, of: ['koto'] },
+      reverb: 0.24,
+      added: [],
+    }),
+    muffled: 5000,
+  },
+  /** The guardian goes: the air, whole once, then broken off in the middle of a bar. */
   farewell: {
     bpm: 50,
     beatsPerBar: 4,
-    reverb: 0.55,
+    reverb: 0.5,
+    muffled: 4000,
     parts: [
       {
         instrument: 'flute',
         level: -18,
         pan: 0,
-        patterns: {
-          a: 'A4/2.5 Bb4/0.5 A4/1',
-          b: 'G4/1 Eb4/1 D4/2',
-          c: 'D5/3 Bb4/1',
-          d: 'A4/1 Bb4/0.5 D5/1.5 Eb5/1',
-          x: 'D5/1 Bb4/0.5 -/2.5',
-        },
+        patterns: { ...AIR, x: 'G4/1 A4/0.5 -/2.5' },
         order: 'a b c d x . . .',
       },
+      held('d g d g . . . .', -31),
     ],
   },
 } as const satisfies Record<string, Score>;
@@ -920,59 +931,61 @@ const TREAD: Part = {
 
 /** The night of the parade: one drum, at a walk, that the game brings nearer. */
 const PARADE = {
+  /** Under the drum, the school's air on the lowest strings: they come to it, not against it. */
   paradeFar: {
     bpm: 66,
     beatsPerBar: 4,
-    reverb: 0.4,
-    parts: [TREAD, wind('a a a a  e e a a  g g a a', 4, -32)],
+    reverb: 0.36,
+    parts: [
+      TREAD,
+      {
+        instrument: 'koto',
+        level: -23,
+        pan: 0,
+        patterns: {
+          a: 'A3/2 Bb3/0.5 A3/1.5',
+          b: 'G3/1 A3/0.5 G3/0.5 Eb3/2',
+          d: 'D4/1.5 Bb3/0.5 A3/2',
+        },
+        order: '. . a b  . . d b  . . a b',
+      },
+      held('d d d e  d d g e  d d d e', -30),
+    ],
   },
-  /** Miagero: the climax's tune comes with it, in pieces, over the same drum. */
+  /** Miagero: the climax's tune comes with it, over the same drum. */
   parade: {
     ...darken(remains(FIRST_YEARS.climax, 8, 20, ['pad', 'bass', 'koto', 'flute']), {
-      bpm: 80,
+      bpm: 84,
       lower: 5,
       flat: [],
-      rests: { every: 3, of: ['flute', 'koto'] },
-      reverb: 0.36,
-      added: [
-        TREAD,
-        {
-          instrument: 'bell',
-          level: -29,
-          pan: 0.4,
-          patterns: { a: 'E4/4' },
-          order: '. . a .  . . . .  . . a .',
-        },
-      ],
+      rests: { every: 4, of: ['koto'] },
+      reverb: 0.32,
+      added: [TREAD],
     }),
+    muffled: 5000,
   },
-  /** Behind the sealed door, at the very end: the last note of the school's air, at last. */
+  /** Behind the sealed door, at the very end: the air, and its last note at last. */
   door: {
     bpm: 50,
     beatsPerBar: 4,
-    reverb: 0.6,
+    reverb: 0.55,
+    muffled: 4500,
     parts: [
       {
         instrument: 'flute',
         level: -20,
         pan: 0,
-        patterns: { a: 'D5/1.5 Bb4/0.5 A4/2', b: 'G4/1 A4/0.5 G4/0.5 Eb4/2' },
+        patterns: { a: AIR.a, b: AIR.b },
         order: 'a b . . . . .',
       },
       {
         instrument: 'bell',
-        level: -19,
+        level: -18,
         pan: 0,
         patterns: { a: 'D4/4' },
         order: '. . . a . . .',
       },
-      {
-        instrument: 'pad',
-        level: -25,
-        pan: 0,
-        patterns: { a: 'D3+A3/4' },
-        order: '. . . a a . .',
-      },
+      held('d g . d d . .', -28),
     ],
   },
 } as const satisfies Record<string, Score>;

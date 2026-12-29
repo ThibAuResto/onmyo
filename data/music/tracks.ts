@@ -64,26 +64,26 @@ export const TRACKS = {
   pass: fromScore('pass', 0.3),
   // The shiki's dreams, in year 4.
   dream: fromScore('dream', 0.3),
-  // Year 5 (docs/year-5.md): in blossom, then in the rain.
+  // Year 5 (docs/year-5.md): in blossom, then once the guardian has died.
   themeSpring: fromScore('themeSpring', 0.32),
   // The valley, less and less of it towards the rope: the three keep time together.
   valley: fromScore('valley', 0.28),
   valleyThin: fromScore('valleyThin', 0.25),
-  valleyLast: fromScore('valleyLast', 0.35),
-  themeRain: fromScore('themeRain', 0.19),
-  indoorsRain: fromScore('indoorsRain', 0.11),
-  woodsRain: fromScore('woodsRain', 0.4),
-  fieldsRain: fromScore('fieldsRain', 0.24),
-  coastRain: fromScore('coastRain', 0.32),
-  nightRain: fromScore('nightRain', 0.14),
-  battleRain: fromScore('battleRain', 0.28),
+  valleyLast: fromScore('valleyLast', 0.27),
+  themeRain: fromScore('themeRain', 0.2),
+  indoorsRain: fromScore('indoorsRain', 0.2),
+  woodsRain: fromScore('woodsRain', 0.28),
+  fieldsRain: fromScore('fieldsRain', 0.25),
+  coastRain: fromScore('coastRain', 0.21),
+  nightRain: fromScore('nightRain', 0.29),
+  battleRain: fromScore('battleRain', 0.26),
   // The guardian goes.
-  farewell: fromScore('farewell', 0.15),
+  farewell: fromScore('farewell', 0.14),
   // The parade: its drum far off, brought nearer by the scene, then Miagero.
-  paradeFar: fromScore('paradeFar', 0.45),
-  parade: fromScore('parade', 0.32),
+  paradeFar: fromScore('paradeFar', 0.5),
+  parade: fromScore('parade', 0.26),
   // The last note, behind the sealed door.
-  door: fromScore('door', 0.24),
+  door: fromScore('door', 0.25),
 } as const satisfies Record<string, MusicTrack>;
 
 export type TrackId = keyof typeof TRACKS;
