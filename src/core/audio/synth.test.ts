@@ -82,24 +82,22 @@ describe('renderScore', () => {
   });
 });
 
-describe('muffled (#447)', () => {
-  it('takes the highs off', () => {
-    const kept = (note: string): number => {
-      const open = score(koto(`${note}/4`));
-      const both = { ...open, parts: [...open.parts, ...score(koto('A2/4')).parts] };
-      const brightness = (piece: Score): number => {
-        const { left } = renderScore(piece, RATE);
-        let steps = 0;
-        let whole = 0;
-        left.forEach((v, i) => {
-          steps += (v - (left[i - 1] ?? v)) ** 2;
-          whole += v * v;
-        });
-        return steps / whole;
-      };
-      return brightness({ ...both, muffled: 500 }) / brightness(both);
+describe('breath (#447)', () => {
+  it('leaves a flute its note without the hiss of its air', () => {
+    const flute: Score = {
+      ...score(koto('A3/4')),
+      parts: [{ ...koto('A4/4'), instrument: 'flute' }],
     };
-    expect(kept('A5')).toBeLessThan(0.5);
+    // How much the sound changes from one sample to the next: noise does, a note hardly.
+    const rough = (piece: Score): number => {
+      const { left } = renderScore(piece, 44100);
+      let steps = 0;
+      for (let i = 2; i < left.length; i++) {
+        steps += ((left[i] ?? 0) - 2 * (left[i - 1] ?? 0) + (left[i - 2] ?? 0)) ** 2;
+      }
+      return steps;
+    };
+    expect(rough({ ...flute, breath: 0.2 })).toBeLessThan(rough(flute) / 5);
   });
 });
 

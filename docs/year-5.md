@@ -286,8 +286,8 @@ Elle continue de s'assombrir, comme prévu dans [`year-4.md`](year-4.md) : même
 
 | Où | Avant la mort du gardien | Après |
 |---|---|---|
-| **L'école** | L'air connu, presque clair, une note grave dessous qui ne s'arrête pas | L'air **s'arrête avant sa dernière note**, chaque fois. Une flûte presque seule, plus lente qu'en année 4, et des silences |
-| **La grande salle** | La version chaude | La même, presque sans accompagnement, un peu lointaine |
+| **L'école** | L'air connu, presque clair, une note grave dessous qui ne s'arrête pas | L'air **s'arrête avant sa dernière note**, chaque fois. Plus lent qu'en année 4, sans les cloches |
+| **La grande salle** | La version chaude | La même, plus lente, sans les cloches |
 | **La nuit, dehors** | Celle de l'année 4 | La même mélodie, plus grave, sans les cloches |
 | **Le val aux cerisiers** | L'air de l'école, à trois temps, léger | Le même, qui perd ses instruments un à un quand on approche de la corde |
 | **Le val muet** | | **Rien.** Ni musique, ni oiseaux, ni vent |
@@ -297,7 +297,7 @@ Elle continue de s'assombrir, comme prévu dans [`year-4.md`](year-4.md) : même
 
 - **La note qui manque**, on l'entend une seule fois : à la dernière scène, derrière la porte.
 - **Chaque morceau rappelle celui de l'année 4** : on doit reconnaître sa mélodie. Les scènes nouvelles reprennent l'air de l'école.
-- **Ni bruit de pluie, ni bruit de vent** dans la musique : cela grésille.
+- **Aucun bruit ajouté** (pluie, vent), et presque pas de souffle dans la flûte : cela grésille. La flûte n'est jamais seule.
 - **Plus sombre ne veut pas dire plus fort**, ni pénible à écouter : les silences font le travail.
 - **Le thème principal** vient de Gemini : comme en année 4, un morceau écrit en code le remplace.
 - **Celles de l'année 4 ont plu à l'oreille** : c'est le point de départ de celles-ci.

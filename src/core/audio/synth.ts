@@ -40,8 +40,11 @@ export interface Score {
   readonly beatsPerBar: number;
   /** Share of the sound sent to the reverb, 0 to 1. */
   readonly reverb: number;
-  /** A softer sound: less and less is left above this pitch, in Hz. It takes the hiss off a flute alone. */
-  readonly muffled?: number;
+  /**
+   * How much air is heard in a flute, 1 unless told. Few parts around it leave that
+   * noise bare, and it crackles: less of it then.
+   */
+  readonly breath?: number;
   readonly parts: readonly Part[];
 }
 
@@ -174,6 +177,7 @@ function voice(
   seconds: number,
   rate: number,
   seed: number,
+  air: number,
 ): Float64Array {
   if (instrument === 'koto') return pluck(frequency, Math.max(seconds, 2.5), rate, seed, 0.55);
   if (instrument === 'bass') return pluck(frequency, Math.max(seconds, 1.5), rate, seed, 0.18);
@@ -196,7 +200,8 @@ function voice(
         breath += 0.12 * (noise() - breath);
         const tone = Math.sin(phase) + 0.28 * Math.sin(2 * phase) + 0.12 * Math.sin(3 * phase);
         const attack = Math.min(1, t / 0.07);
-        out[i] = (0.42 * tone + breath * (0.35 + 1.1 * Math.exp(-t * 14))) * attack * release ** 2;
+        out[i] =
+          (0.42 * tone + air * breath * (0.35 + 1.1 * Math.exp(-t * 14))) * attack * release ** 2;
         break;
       }
       case 'lead': {
@@ -284,19 +289,6 @@ function reverb(input: Float64Array, rate: number, spread: number): Float64Array
   return out;
 }
 
-/** Takes the highs off a loop: twice round, so its start follows from its end. */
-function muffle(samples: Float64Array, rate: number, cut: number): void {
-  const smoothing = 1 - Math.exp((-TAU * cut) / rate);
-  let once = 0;
-  let twice = 0;
-  for (let i = 0; i < 2 * samples.length; i++) {
-    const at = i % samples.length;
-    once += smoothing * ((samples[at] ?? 0) - once);
-    twice += smoothing * (once - twice);
-    if (i >= samples.length) samples[at] = twice;
-  }
-}
-
 /** Below this pitch, in Hz, the ear hears less and less: loudness leaves it out. */
 const EAR_LOW = 120;
 /** How often loudness is measured, in seconds. */
@@ -342,7 +334,14 @@ export function renderScore(score: Score, rate: number): Stereo {
     notesOf(part, score.beatsPerBar).forEach((note, n) => {
       const seconds = (note.beats * 60) / score.bpm;
       const seed = (index + 1) * 7919 + n * 104729;
-      const samples = voice(part.instrument, note.frequency, seconds, rate, seed);
+      const samples = voice(
+        part.instrument,
+        note.frequency,
+        seconds,
+        rate,
+        seed,
+        score.breath ?? 1,
+      );
       const start = Math.round(((note.at * 60) / score.bpm) * rate);
       const fade = Math.min(samples.length, Math.round(0.03 * rate));
       for (let i = 0; i < samples.length; i++) {
@@ -366,10 +365,6 @@ export function renderScore(score: Score, rate: number): Stereo {
     twice.set(dry, length);
     return reverb(twice, rate, spread).subarray(length);
   };
-  if (score.muffled !== undefined) {
-    muffle(left, rate, score.muffled);
-    muffle(right, rate, score.muffled);
-  }
   const roomLeft = roomOf(left, 0);
   const roomRight = roomOf(right, 0.7);
   let peak = 0;
