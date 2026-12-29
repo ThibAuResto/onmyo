@@ -2931,6 +2931,101 @@
     },
     "y5RopeStill": {
       "1": "The trees lower down are the loveliest. Do stay over there."
+    },
+    "y5GuardianNight": {
+      "1": "Night has come. Ren is already kneeling. The priest has set his lantern down on the ground, a little way off."
+    },
+    "y5PriestWaits": {
+      "1": "Go to him. I will stay here."
+    },
+    "y5OpensEyes": {
+      "1": "The guardian opens his eyes."
+    },
+    "y5RenAsksAgain": {
+      "1": "Do you remember my question? It was snowing.",
+      "2": "Were you there? Around the fire?"
+    },
+    "y5SixDrawn": {
+      "1": "He draws in the petals, slowly. One dot, then another. Six, in a ring."
+    },
+    "y5RenSix": {
+      "1": "Six. Like on the stone.",
+      "2": "You were there."
+    },
+    "y5HeldPoint": {
+      "1": "He goes back to one of the six, and stays there. For a long time.",
+      "2": "He does not wipe it out."
+    },
+    "y5YoungPushed": {
+      "1": "Then he nudges his young one towards Ren."
+    },
+    "y5GoesFox": {
+      "1": "The blue flames went out one by one, the way you blow out the lamps of a house on your way to bed."
+    },
+    "y5GoesKappa": {
+      "1": "He bowed. The water of his bowl flowed into his young one's. Not a drop was spilled."
+    },
+    "y5GoesBamboo": {
+      "1": "He flowered all at once, everywhere. A bamboo only flowers once."
+    },
+    "y5HouseDark": {
+      "1": "Down at the school, lanterns are going out. One in three.",
+      "2": "Nobody blew on them."
+    },
+    "y5DoorCracks": {
+      "1": "And under the floor of the school, the door cracks."
+    },
+    "y5PriestHears": {
+      "1": "Windows are opening, down there. All of them.",
+      "2": "This time, everyone heard it."
+    },
+    "y5Coat": {
+      "1": "Ren says nothing.",
+      "2": "He puts his coat back over the guardian, because the nights are still cold."
+    },
+    "y5EmptyPlace": {
+      "1": "Ren's coat, where the guardian used to be. Petals have settled on it, and nobody shakes them off."
+    },
+    "y5RenEmpty": {
+      "1": "I'm fine. I'm tidying up a little.",
+      "2": "There is nothing to tidy, I know."
+    },
+    "y5RenShikiEmpty": {
+      "1": "Ren's shiki lies where it always did. It has left the space beside it free."
+    },
+    "y5RainHoshi": {
+      "1": "Go in and get dry. There is nothing to be done out here today.",
+      "2": "There was nothing anyone could have done. Remember that, if someone asks."
+    },
+    "y5RainTomo": {
+      "1": "I tried to relight the ones of that house. The oil is good, the wick is good. They will not catch."
+    },
+    "y5RainMio": {
+      "1": "I've been looking for something to say to Ren since this morning. I have three sentences. They're all terrible."
+    },
+    "y5RainNao": {
+      "1": "The little ones slept four to a bed. Nobody asked why. Everyone heard it, this time."
+    },
+    "y5RainCaretaker": {
+      "1": "The little ones asked me what that noise was. Thirty years I've been sweeping above it, and I didn't know what to say."
+    },
+    "y5RainUme": {
+      "1": "I kept a bowl warm for Ren. Then a second one, because the first had gone cold."
+    },
+    "y5RainSora": {
+      "1": "It has a line on it now. At the bottom, on the left. Yesterday it had none."
+    },
+    "y5RainKiku": {
+      "1": "No class today. Give me a moment. I am looking for a key."
+    },
+    "y5RainYuki": {
+      "1": "I opened the register to write down the date. I haven't written the sentence yet."
+    },
+    "y5RainPriest": {
+      "1": "Seventeen priests kept this shrine before me. Not one wrote down what to do on such a day."
+    },
+    "y5OtherAwake": {
+      "1": "This guardian is not asleep. He looks at the empty place. Then he looks at your shiki."
     }
   },
   "ceremony": {
@@ -3419,7 +3514,10 @@
       "fieldsLost": "The rice fields are lost for the winter, and the earth still shakes.",
       "asanagiIn": "All of Asanagi now sleeps in the great hall, before the sealed door.",
       "tremorsHere": "This is where the tremors come from.",
-      "whoIsBelow": "The dream showed you who is locked under the school. Now it must be proved."
+      "whoIsBelow": "The dream showed you who is locked under the school. Now it must be proved.",
+      "renRuns": "Ren runs ahead. Ren's shiki runs ahead of Ren.",
+      "nextDayRain": "The next day, it rains.",
+      "flowersFell": "All the blossom fell in one night."
     }
   },
   "objective": {

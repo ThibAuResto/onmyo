@@ -19,7 +19,7 @@ import { year1, YEAR_1, YEAR_1_BEATS, YEAR_1_SKIPS } from './year1';
 import { year2, YEAR_2, YEAR_2_BEATS, YEAR_2_SKIPS } from './year2';
 import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
-import { year5, YEAR_5_BEATS, type YEAR_5 } from './year5';
+import { year5, YEAR_5_BEATS, YEAR_5_SKIPS, type YEAR_5 } from './year5';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -43,6 +43,7 @@ export const SKIPS = {
   ...YEAR_2_SKIPS,
   ...YEAR_3_SKIPS,
   ...YEAR_4_SKIPS,
+  ...YEAR_5_SKIPS,
 } as const satisfies Record<string, TimeSkip>;
 
 /** A moment of the story no other part of the save tells. */
@@ -151,6 +152,8 @@ export interface DecorDef {
   readonly zone: ZoneKey;
   readonly steps: readonly StepId[];
   readonly props: Plan['props'];
+  /** Only if this is the rival's house. */
+  readonly rivalOf?: HouseId;
   /** What of the zone's own plan is put away for it. */
   readonly without?: PropKey;
   /** Only if the last climax ended so. */
@@ -326,6 +329,8 @@ export interface SpotDef {
   readonly zone: ZoneKey;
   readonly area: string;
   readonly steps?: readonly StepId[];
+  /** Only if this is the rival's house. */
+  readonly rivalOf?: HouseId;
   readonly dialogue: Told;
   /** Text key of what confirm does here. */
   readonly prompt?: string;

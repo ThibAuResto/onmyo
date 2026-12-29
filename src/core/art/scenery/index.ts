@@ -120,6 +120,7 @@ const BARE = {
   nailStone: () => plain(pass.nailStone(false)),
   yurazuDeep: () => plain(yurazuDeep()),
   guardRing: () => plain(pass.guardRing()),
+  renCoat: () => plain(valley.renCoat()),
   ofudaRope: () => plain(valley.ofudaRope()),
   bathBucket: () => plain(pass.bathBucket()),
   newYearBell: () => plain(newYearBell()),

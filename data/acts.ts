@@ -70,4 +70,6 @@ export type ActId =
   /** The last strokes of the year, and one too many (data/bells.ts). */
   | 'hundredEight'
   /** The feast of the flowers, its last quarter of an hour (data/blossom.ts). */
-  | 'petalFalls';
+  | 'petalFalls'
+  /** Ren's guardian answers, then goes out (data/farewell.ts). */
+  | 'guardianGoes';

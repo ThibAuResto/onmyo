@@ -63,6 +63,10 @@ export const SHEETS = {
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
   guardianTakoro: 'assets/gen/guardians/takoro.png',
+  /** The last spring of one of them (data/farewell.ts): asleep, then how he goes. */
+  guardianAobiLast: 'assets/gen/guardians/aobiLast.png',
+  guardianKawaroLast: 'assets/gen/guardians/kawaroLast.png',
+  guardianTakoroLast: 'assets/gen/guardians/takoroLast.png',
 } as const;
 
 export type SheetKey = keyof typeof SHEETS;
@@ -92,6 +96,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   hanobu: 5,
   oboroga: 5,
   madeka: 5,
+  guardianAobiLast: 5,
+  guardianKawaroLast: 5,
+  guardianTakoroLast: 5,
 };
 
 /** Every sheet a game may show on its maps in that school year. */

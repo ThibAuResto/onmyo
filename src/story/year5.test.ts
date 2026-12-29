@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CEREMONY } from '../../data/ceremony';
 import { HOUSE_IDS, shikiOf, type HouseId } from '../../data/houses';
 import { lessonOf } from '../../data/lessons';
 import { CAST, SCENES } from '../../data/story';
@@ -18,6 +19,7 @@ import {
   heldBack,
   objectiveOf,
   sceneIn,
+  sceneOn,
   stepOf,
   tellingOf,
 } from './storyNow';
@@ -103,7 +105,7 @@ describe('year 5 (#450)', () => {
   });
 
   it('has everyone at one table for the feast, but Ren keeps a place', () => {
-    const table = CAST.filter((c) => c.steps.includes('y5Feast'));
+    const table = CAST.filter((c) => c.steps.includes('y5Feast') && c.zone !== 'shrine');
     expect(new Set(table.map((c) => c.zone))).toEqual(new Set(['outdoor']));
     for (const npc of ['mio', 'nao', 'kiku', 'yuki', 'sensei', 'ume', 'toki', 'sora', 'rival'])
       expect(table.filter((c) => c.npc === npc)).toHaveLength(1);
@@ -134,6 +136,39 @@ describe('year 5 (#450)', () => {
     progress.record({ species: 'hanobu', ...BOND });
     expect(stepOf(progress)).not.toBe('y5Catch');
     expect(barriersIn('valley', progress).map(([prop]) => prop)).toEqual(['ofudaRope']);
+  });
+
+  it.each([
+    ['ardemont', 'sylvegarde'],
+    ['sagemer', 'ardemont'],
+    ['sylvegarde', 'sagemer'],
+  ] as const)('%s: the guardian of %s goes out, and the spring turns (#455)', (house, his) => {
+    const progress = finished('soothed', house);
+    progress.nextYear();
+    progress.learn(['untie']);
+    progress.record({ species: 'hanobu', ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5GuardianGone')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Guardian');
+    const { npc } = CEREMONY.guardians[his];
+    const points = new Map(
+      CAST.filter((c) => c.zone === 'shrine').map((c) => [
+        c.point,
+        { x: 0, y: 0, width: 1, height: 1 },
+      ]),
+    );
+    const here = () => castIn('shrine', [], points, progress).map(({ name }) => name);
+    for (const name of [npc, 'rival', 'renShiki', 'priest']) expect(here()).toContain(name);
+    const all = new Map([['court', { x: 0, y: 0, width: 9, height: 9 }]]);
+    expect(sceneOn('shrine', all, { x: 1, y: 1 }, progress)?.act).toBe('guardianGoes');
+    progress.live('y5GuardianGone');
+    expect(stepOf(progress)).not.toBe('y5Guardian');
+    // His place is empty, but for a coat; Ren stays by it.
+    expect(here()).not.toContain(npc);
+    expect(here()).toContain('rival');
+    expect(here().filter((name) => name.startsWith('guardian-'))).toHaveLength(2);
+    expect(decorIn('shrine', progress).filter(([prop]) => prop === 'renCoat')).toHaveLength(1);
+    expect(tellingOf('hall', 'sora', reload(progress))?.dialogue).toBe('y5RainSora');
   });
 
   it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {
