@@ -4,6 +4,7 @@ import { MAX_LIGHTS } from './core/lighting/lanterns';
 import type { Size } from './core/scale';
 import { BattleScene } from './scenes/BattleScene';
 import { DialogueScene } from './scenes/DialogueScene';
+import { FragmentsScene } from './scenes/FragmentsScene';
 import { InterludeScene } from './scenes/InterludeScene';
 import { MusicScene } from './scenes/MusicScene';
 import { PromptScene } from './scenes/PromptScene';
@@ -48,6 +49,7 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
       TitleScene,
       WorldScene,
       PromptScene,
+      FragmentsScene,
       DialogueScene,
       BattleScene,
       SaveMenuScene,

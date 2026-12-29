@@ -171,6 +171,24 @@ describe('year 5 (#450)', () => {
     expect(tellingOf('hall', 'sora', reload(progress))?.dialogue).toBe('y5RainSora');
   });
 
+  it("lays the council's book on the table, then the five fragments (#456)", () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['untie']);
+    progress.record({ species: 'hanobu', ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5BookGiven')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Register');
+    expect(sceneIn('classroom', progress)?.act).toBe('bookGiven');
+    progress.live('y5BookGiven');
+    expect(stepOf(progress)).toBe('y5Assemble');
+    expect(tellingOf('classroom', 'yuki', reload(progress))?.dialogue).toBe('y5YukiPen');
+    const table = new Map([['table', { x: 5, y: 8, width: 4, height: 1 }]]);
+    expect(sceneOn('classroom', table, { x: 6, y: 8 }, progress)?.act).toBe('truthAssembled');
+    progress.live('y5Assembled');
+    expect(tellingOf('classroom', 'kiku', reload(progress))?.dialogue).toBe('y5KikuKept');
+  });
+
   it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {
     const progress = finished('soothed');
     progress.nextYear();

@@ -3026,6 +3026,124 @@
     },
     "y5OtherAwake": {
       "1": "This guardian is not asleep. He looks at the empty place. Then he looks at your shiki."
+    },
+    "y5AtTheTable": {
+      "1": "Stay there, both of you. You are the ones I was looking for."
+    },
+    "y5KikuKey": {
+      "1": "I gave up my seat. They forgot to take back the key.",
+      "2": "The council's register. It is filled in every year, since the founding. I did it too."
+    },
+    "y5BookLines": {
+      "1": "“The fox: keeping watch. The kappa: keeping watch. The bamboo: keeping watch.”",
+      "2": "One line a year. Three hundred lines, all the same."
+    },
+    "y5BookTired": {
+      "1": "Then, for one of the three: “Tired.” “Tired.” “Asleep.”"
+    },
+    "y5BookLast": {
+      "1": "The last one is in another hand. You know it: it is the one that marks your papers.",
+      "2": "“Will go out in spring. Have the young one ready.”"
+    },
+    "y5BookYuki": {
+      "1": "They knew. From the very start, they knew.",
+      "2": "We have five pieces now. One a year. Come to the other side of the table: we are going to write the whole sentence."
+    },
+    "y5PenReady": {
+      "1": "I hold the pen. You lay them down. In the order it happened, not the order we found it."
+    },
+    "y5YukiCopied": {
+      "1": "Some are missing? Never mind. I had copied everything."
+    },
+    "y5YukiPen": {
+      "1": "Stand on the other side of the table. We need to see the same papers."
+    },
+    "y5KikuWaits": {
+      "1": "I won't help you. I want to see if it can be understood without me."
+    },
+    "y5YukiWrote": {
+      "1": "Five lines. It took me three years to write one, and you give me the others in an afternoon."
+    },
+    "y5KikuKept": {
+      "1": "Keep the book. Let them come and ask me for it."
+    },
+    "y5OffStone": {
+      "1": "Reading it back. “In the beginning, there was...” No. It rings false. In the beginning, they kept each other warm. Which one says that?"
+    },
+    "y5ProvesStone": {
+      "1": "Yes. And what does it prove?"
+    },
+    "y5NotStone": {
+      "1": "“...” No, listen. “Our rice and our roof.” You don't share that with just anyone, and never alone."
+    },
+    "y5ProvedStone": {
+      "1": "So the Founder alone, on the screen, is a lie. To say “three” meant having to say where the third one went."
+    },
+    "y5OffEye": {
+      "1": "“There were six of them. Then...” No, we are skipping something. Before the door is shut, someone has to be behind it."
+    },
+    "y5ProvesEye": {
+      "1": "The eye. It was painted over as a moon, so it would stop looking at us. What does it prove?"
+    },
+    "y5NotEye": {
+      "1": "No. In your dream there was no fight. And the eye is wide open. Tell me again what she did, on the ice."
+    },
+    "y5ProvedEye": {
+      "1": "They didn't beat her. They called her, and she came."
+    },
+    "y5OffDrawings": {
+      "1": "“She held out her hand. So...” It rings false. Something happened with their own hands. We saw it, in the mist."
+    },
+    "y5ProvesDrawings": {
+      "1": "My drawings! What do they prove?"
+    },
+    "y5NotDrawings": {
+      "1": "Count with me. One, two, three, four, five shadows on the stone. And another one, there, with their arms at their sides."
+    },
+    "y5ProvedDrawings": {
+      "1": "The hammered-out dot is him. And his beast pushed without him. It held for three hundred years, alone."
+    },
+    "y5OffParchment": {
+      "1": "“The door closed, and...” Not yet. We are going too fast. First, someone spoke to her."
+    },
+    "y5ProvesParchment": {
+      "1": "The very first piece. “The moon does not forget.” What had they promised?"
+    },
+    "y5NotParchment": {
+      "1": "“Promised to the moon.” You don't promise that to someone you want to forget. Listen to the door at night: she isn't angry. She is waiting."
+    },
+    "y5ProvedParchment": {
+      "1": "For four years we thought we were reading a threat. It was a promise to meet."
+    },
+    "y5OffRegister": {
+      "1": "It is the only one left, and it doesn't want to go into the sentence."
+    },
+    "y5ProvesRegister": {
+      "1": "Three hundred lines. What do they prove?"
+    },
+    "y5NotRegister": {
+      "1": "“Tired. Tired. Asleep.” You don't write that about a door, or about a headmaster."
+    },
+    "y5ProvedRegister": {
+      "1": "And the council wrote it down. Every year. In a fine hand."
+    },
+    "y5WholeRead": {
+      "1": "That is the whole sentence. All I did was hold the pen. You are the one who wrote it."
+    },
+    "y5TheYoung": {
+      "1": "“Have the young one ready.” The young one...",
+      "2": "It is Ren's shiki."
+    },
+    "y5KikuSigned": {
+      "1": "The guardians have always entrusted their young to the students. Once, I wondered why the council cared so much about it.",
+      "2": "Once. Then I signed."
+    },
+    "y5YoursToo": {
+      "1": "Yuki looks at your shiki, then looks down. If one of the two others falls, it may be next."
+    },
+    "y5NotChosen": {
+      "1": "Nobody chose you for this. It could have been anyone.",
+      "2": "Read it to the whole school. In front of the headmaster. I am coming with you."
     }
   },
   "ceremony": {
@@ -3631,7 +3749,7 @@
     "y5Catch": "Capture a creature of the valley.",
     "y5Feast": "Sit down by Ren, under the cherry trees of the courtyard.",
     "y5Guardian": "Go up to the shrine with Ren.",
-    "y5Register": "Go and see Kiku and Yuki, in the classroom.",
+    "y5Register": "Go and see Yuki, in the classroom.",
     "y5Assemble": "Put the five fragments together, with Yuki.",
     "y5Truth": "Go and read the whole sentence to the director, in the great hall.",
     "y5Chalk": "Listen to both sides of the chalk line ({{found}}/{{total}}).",
@@ -3758,7 +3876,7 @@
     "y5Catch": "The exam will ask you for them.",
     "y5Feast": "Tonight, everyone eats outside, together.",
     "y5Guardian": "Ren's shiki stood up all of a sudden.",
-    "y5Register": "Kiku kept a key of the council.",
+    "y5Register": "Her pen has been hanging in the air all morning.",
     "y5Assemble": "Each tells a piece of the same story.",
     "y5Truth": "The whole school has a right to know.",
     "y5Chalk": "The school is split in two, and both sides are right.",
@@ -3961,6 +4079,59 @@
     "y5RopeWorks": {
       "1": "“What kind of work?”",
       "2": "“Good luck with it.”"
+    },
+    "y5ProvesStone": {
+      "1": "The Founder was alone.",
+      "2": "They were six, and friends.",
+      "3": "The beasts obeyed."
+    },
+    "y5ProvesEye": {
+      "1": "They defeated her.",
+      "2": "She was already asleep.",
+      "3": "She trusted them."
+    },
+    "y5ProvesDrawings": {
+      "1": "One of them refused.",
+      "2": "All six pushed.",
+      "3": "The stone fell by itself."
+    },
+    "y5ProvesParchment": {
+      "1": "To keep the secret.",
+      "2": "To come back.",
+      "3": "Never to open it."
+    },
+    "y5ProvesRegister": {
+      "1": "The door holds by itself.",
+      "2": "The headmasters guard it.",
+      "3": "The guardians wear out holding it."
     }
+  },
+  "fragments": {
+    "stone": {
+      "name": "The carved stone: “there were six of us round the fire”",
+      "ask": "Before the school, before the door. Who were they?",
+      "line": "There were six of them round the fire: three humans, three beasts."
+    },
+    "eye": {
+      "name": "The moon on the screen: under it, an open eye",
+      "ask": "Someone already lived on the hill. How did they catch her?",
+      "line": "She waited for them every evening. She held out her hand to them, and they did not let go."
+    },
+    "drawings": {
+      "name": "Yuki's drawings: five push, one refuses",
+      "ask": "A stone was needed, to shut it. Who pushed it?",
+      "line": "Five pushed the stone. The sixth said no, and his face was wiped out."
+    },
+    "parchment": {
+      "name": "The parchment: “we promised it to the moon”",
+      "ask": "And before they left, through the door, what did they tell her?",
+      "line": "They promised her they would come back. She has not forgotten."
+    },
+    "register": {
+      "name": "The council's register: “Have the young one ready”",
+      "ask": "And since then? Who pays?",
+      "line": "Since then, their beasts have held the door. When one goes out, its young one replaces it."
+    },
+    "how": "Left, right: choose. Confirm: lay it down."
   }
 }

@@ -98,9 +98,9 @@ export const YEAR_5 = [
   { id: 'y5Feast', done: (s) => s.has('y5Petal') },
   { id: 'y5Guardian', done: (s) => s.has('y5GuardianGone') },
   /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Register', done: (s) => s.has('y5BookGiven') },
   { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Truth', done: (s) => s.has('y5Confronted') },
   { id: 'y5Chalk', done: (s) => SIDES.every((beat) => s.has(beat)) },
   { id: 'y5Rope', done: (s) => s.has('y5RopeUntied') },
@@ -341,6 +341,41 @@ const SCENES: readonly SceneDef[] = [
     act: 'guardianGoes',
     skip: 'y5Rain',
   },
+  // Kiku comes to them, at Yuki's table.
+  {
+    zone: 'classroom',
+    steps: ['y5Register'],
+    beat: 'y5BookGiven',
+    dialogue: 'y5AtTheTable',
+    enters: { npc: 'kiku', by: ['board-kiku', 'table-kiku'], speed: 2.4 },
+    act: 'bookGiven',
+  },
+  {
+    zone: 'classroom',
+    steps: ['y5Assemble'],
+    beat: 'y5Assembled',
+    dialogue: 'y5PenReady',
+    area: 'table',
+    act: 'truthAssembled',
+  },
+];
+
+/** Kiku, by Yuki's table with the council's book. */
+const AT_THE_TABLE: CastDef = {
+  zone: 'classroom',
+  npc: 'kiku',
+  point: 'table-kiku',
+  steps: ['y5Register', 'y5Assemble'],
+  sheet: 'kiku',
+  facing: 'left',
+  dialogue: 'y5KikuWaits',
+};
+
+/** Once the book is on the table: said before the rain's. */
+const BOOK: readonly LineDef[] = [
+  { zone: 'classroom', npc: 'yuki', steps: ['y5Assemble'], dialogue: 'y5YukiPen' },
+  { zone: 'classroom', npc: 'yuki', steps: between('y5Soon', 'y5Rope'), dialogue: 'y5YukiWrote' },
+  { zone: 'classroom', npc: 'kiku', steps: between('y5Soon', 'y5Rope'), dialogue: 'y5KikuKept' },
 ];
 
 /** Once it rains: said instead of what they usually say. */
@@ -534,6 +569,7 @@ export const year5: YearDef = {
     },
     ...WATCH,
     ...EMPTY,
+    AT_THE_TABLE,
     {
       zone: CEREMONY.zone,
       npc: 'priest',
@@ -565,7 +601,7 @@ export const year5: YearDef = {
     },
   ],
   absent: [{ zone: 'outdoor', npc: 'sensei', steps: AT_ROPE }],
-  lines: [...LINES, ...RAIN],
+  lines: [...LINES, ...BOOK, ...RAIN],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,
