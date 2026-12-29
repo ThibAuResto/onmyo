@@ -16,7 +16,7 @@ export const YEAR_5_DIALOGUES = {
   y5TokiHigher: { speaker: 'npc.toki.name', lines: lines('y5TokiHigher', 1) },
   y5TokiSame: { speaker: 'npc.toki.name', lines: lines('y5TokiSame', 1) },
   y5Elder: { speaker: 'npc.elder.name', lines: lines('y5Elder', 1) },
-  y5Fisher: { speaker: 'npc.fisher.name', lines: lines('y5Fisher', 1) },
+  y5Fisher: { speaker: 'npc.fisher.name', lines: lines('y5Fisher', 2) },
   y5Landed: { speaker: 'story.place.port', lines: lines('y5Landed', 2) },
   y5MioQuay: { speaker: 'npc.mio.name', lines: lines('y5MioQuay', 2) },
   y5KidQuay: { speaker: 'npc.kidRose.name', lines: lines('y5KidQuay', 1) },

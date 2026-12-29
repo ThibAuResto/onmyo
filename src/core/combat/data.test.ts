@@ -90,7 +90,7 @@ describe('combat data', () => {
     expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
   });
 
-  it('has the 6 species of year 1, the 3 of year 2, the 3 of year 3 and the 3 of year 4 (docs/bestiary.md)', () => {
+  it('has the 6 species of year 1, the 3 of year 2, the 3 of years 3, 4 and 5 (docs/bestiary.md)', () => {
     const origins = Object.fromEntries(
       Object.entries(SPECIES).map(([id, species]) => [id, species.origin]),
     );
@@ -113,6 +113,9 @@ describe('combat data', () => {
       yudaki: { kind: 'wild', rank: 4 },
       shinro: { kind: 'wild', rank: 5 },
       yurazu: { kind: 'wild', rank: 6 },
+      hanobu: { kind: 'wild', rank: 5 },
+      oboroga: { kind: 'wild', rank: 5 },
+      madeka: { kind: 'wild', rank: 5 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',
@@ -274,6 +277,33 @@ describe('combat data', () => {
     // In the team, he is worth a shiki, not the wolf of that night.
     expect(SPECIES.okuro.attack).toBeLessThanOrEqual(SPECIES.aobi.attack);
     expect(climaxFoe('year2', 'ardemont').hp).toBeGreaterThan(SPECIES.okuro.hp * 2);
+  });
+
+  it('keeps the creatures of the cherry valley fair to the three shiki (#453)', () => {
+    const { hanobu, oboroga, madeka, shinro, taruhi } = SPECIES;
+    // The two that no type favours are as strong as each other.
+    const { hp, attack, defense } = oboroga;
+    expect(madeka).toMatchObject({ hp, attack, defense });
+    // Wind beats one shiki, and fears the two others: it strikes softer, and lasts longer.
+    expect(hanobu.attack).toBeLessThan(attack);
+    expect(hanobu.hp).toBeGreaterThan(hp);
+    for (const { attacks } of [hanobu, madeka])
+      expect(attacks.map((id) => ATTACKS[id].power)).toEqual(
+        oboroga.attacks.map((id) => ATTACKS[id].power),
+      );
+    for (const wild of [oboroga, madeka, shinro])
+      for (const { type } of houseSpecies()) {
+        expect(effectiveness(type, wild.type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+        expect(effectiveness(wild.type, type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+      }
+    // Harder than the pass.
+    const strengthOf = (species: SpeciesDef) => species.hp * species.attack;
+    for (const wild of [oboroga, madeka, shinro])
+      expect(strengthOf(wild)).toBeGreaterThan(strengthOf(taruhi));
+    expect(strengthOf(hanobu) * COMBAT_RULES.strong).toBeGreaterThan(strengthOf(taruhi));
+    // In the team, Shinro is worth a shiki, not the dream of that night.
+    expect(shinro.attack).toBeLessThanOrEqual(SPECIES.aobi.attack);
+    expect(climaxFoe('year3', 'ardemont')).toMatchObject({ hp: 100, attack: 22, defense: 11 });
   });
 
   it('puts every timing target inside its gesture', () => {

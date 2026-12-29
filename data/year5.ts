@@ -130,9 +130,9 @@ const between = (first: StepId, end: StepId): readonly StepId[] =>
 
 /** Every day but the one meal, Ren is up at the shrine. */
 const VIGIL = between('y5Quay', 'y5Feast');
-/** Under the cherry trees, everyone at one table. */
 /** Kiku in the courtyard, a rope strung beside her. */
 const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
+/** Under the cherry trees, everyone at one table. */
 const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
 /** Mio is where one finds them on any other day. */
 const AT_SCHOOL = ALL.filter((step) => step !== 'y5Quay' && step !== 'y5Feast');
@@ -369,7 +369,8 @@ export const year5: YearDef = {
     },
   ],
   companions: [],
-  heldWays: [{ zone: 'coast', to: 'strand', steps: ALL, dialogue: 'y3NoStrand' }],
+  // The spring tides bare the strand again: nobody goes astray there any more.
+  heldWays: [{ zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' }],
   cast: [
     ...(
       [

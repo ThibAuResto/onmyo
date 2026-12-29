@@ -99,6 +99,7 @@ const SPIRIT = [P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3], P.snow[1], P
 const HAZE = [P.indigo[2], P.snow[0], P.snow[0], P.snow[1], P.snow[2], P.white];
 const ICE = [P.indigo[2], P.indigo[3], P.snow[0], P.snow[1], P.snow[2], P.white];
 const ECHO = [P.indigo[0], P.indigo[2], P.plum[2], P.plum[3], P.snow[1], P.white];
+const PETAL = [P.blossom[0], P.blossom[1], P.blossom[2], P.blossom[3], P.blossom[4], P.white];
 const MOON = [P.lines.gold, P.gold[2], P.gold[1], P.gold[0], P.washi[0], P.white];
 const PAPER = [P.stone[2], P.washi[2], P.washi[1], P.washi[0], P.white];
 const SEAL = [P.ink, P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[3], P.white];
@@ -434,6 +435,87 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     seconds: 1.2,
     hitMs: 150,
     colors: NIGHT,
+  },
+  petalTooMany: {
+    parts: every(
+      [
+        { x: -22, y: -4 },
+        { x: 20, y: 2, delay: 0.12, options: { seed: 5 } },
+      ],
+      {
+        fx: 'nature/leaf-storm',
+        speed: 1.7,
+        until: 0.95,
+        options: { palette: PETAL, leaves: PETAL },
+      },
+    ),
+    seconds: 1.2,
+    hitMs: 150,
+    colors: PETAL,
+  },
+  fallingSheet: {
+    parts: [
+      {
+        fx: 'impacts/heavy-landing',
+        speed: 1.4,
+        options: { palette: PETAL, stone: P.blossom[1] },
+      },
+      { fx: 'fire/fire-ring', until: 0.9, speed: 2, options: { palette: WIND, reach: 60 } },
+    ],
+    seconds: 1.2,
+    hitMs: 100,
+    colors: [...PETAL, ...WIND],
+  },
+  veiledMoon: {
+    parts: [
+      { fx: 'holy/sunburst', y: -40, speed: 1.1, until: 0.85, options: { palette: MOON } },
+      {
+        fx: 'fire/fire-ring',
+        delay: 0.15,
+        until: 0.9,
+        speed: 1.6,
+        options: { palette: HAZE, reach: 56 },
+      },
+    ],
+    seconds: 1.3,
+    hitMs: 150,
+    colors: [...MOON, ...HAZE],
+  },
+  openingHalo: {
+    parts: every([{}, { delay: 0.18, options: { palette: MOON, reach: 76 } }], {
+      fx: 'fire/fire-ring',
+      until: 1.05,
+      speed: 1.6,
+      options: { palette: MOON, reach: 46 },
+    }),
+    seconds: 1.4,
+    hitMs: 100,
+    colors: MOON,
+  },
+  slowCircles: {
+    parts: every(
+      [
+        { x: -20, y: -12 },
+        { x: 20, y: 0, delay: 0.24 },
+      ],
+      { fx: 'melee/scythe-reap', from: 0.2, speed: 1.5, options: { palette: NIGHT } },
+    ),
+    seconds: 1.3,
+    hitMs: 200,
+    colors: NIGHT,
+  },
+  untilWhen: {
+    parts: every(
+      [
+        {},
+        { delay: 0.2, options: { palette: ECHO, reach: 56 } },
+        { delay: 0.4, options: { palette: NIGHT, reach: 76 } },
+      ],
+      { fx: 'fire/fire-ring', until: 1, speed: 1.9, options: { palette: NIGHT, reach: 36 } },
+    ),
+    seconds: 1.5,
+    hitMs: 100,
+    colors: [...NIGHT, ...ECHO],
   },
   dayGivenBack: {
     parts: [

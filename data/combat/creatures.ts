@@ -222,6 +222,51 @@ export const ATTACKS = {
     variance: STEADY,
   },
   deepSilt: { name: 'attack.deepSilt', type: 'rock', power: 12, gesture: TAP, variance: STEADY },
+  // Hanobu, wind: a petal like the others, then the whole sheet of it.
+  petalTooMany: {
+    name: 'attack.petalTooMany',
+    type: 'wind',
+    power: 12,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  fallingSheet: {
+    name: 'attack.fallingSheet',
+    type: 'wind',
+    power: 13,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  // Oboroga, light: soft, and wide.
+  veiledMoon: {
+    name: 'attack.veiledMoon',
+    type: 'light',
+    power: 12,
+    gesture: TAP,
+    variance: STEADY,
+  },
+  openingHalo: {
+    name: 'attack.openingHalo',
+    type: 'light',
+    power: 13,
+    gesture: HOLD,
+    variance: LIVELY,
+  },
+  // Madeka, darkness: it goes round, and asks.
+  slowCircles: {
+    name: 'attack.slowCircles',
+    type: 'darkness',
+    power: 12,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  untilWhen: {
+    name: 'attack.untilWhen',
+    type: 'darkness',
+    power: 13,
+    gesture: TAP,
+    variance: WILD,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;
@@ -452,16 +497,17 @@ export const SPECIES = {
   },
   /**
    * Spirit, rank 5: the clam as large as a hill, after the shin, whose breath draws towns on the sea.
-   * The climax of year 3, too high to be captured then (docs/bestiary.md).
+   * The climax of year 3, too high to be captured then: her strength that night is the climax's
+   * (data/climax.ts). Met again in year 5, she only sleeps.
    */
   shinro: {
     name: 'Shinro',
     type: 'spirit',
     origin: { kind: 'wild', rank: 5 },
     sheet: 'shinro',
-    hp: 100,
-    attack: 22,
-    defense: 11,
+    hp: 50,
+    attack: 10,
+    defense: 7,
     attacks: ['longBreath', 'hillOfMist'],
   },
   /**
@@ -477,6 +523,45 @@ export const SPECIES = {
     attack: 22,
     defense: 10,
     attacks: ['risingBack', 'deepSilt'],
+  },
+  /**
+   * Rank 5, in the cherry valley. Wind: the flat beast that glides, after the nobusuma. Wind
+   * beats fire, and two shiki of the three beat it: it strikes softer, and lasts longer.
+   */
+  hanobu: {
+    name: 'Hanobu',
+    type: 'wind',
+    origin: { kind: 'wild', rank: 5 },
+    sheet: 'hanobu',
+    hp: 66,
+    attack: 5,
+    defense: 4,
+    attacks: ['petalTooMany', 'fallingSheet'],
+    tempo: 1.15,
+  },
+  /** Light, rank 5: the moth that carries the ring of a veiled moon, after the oborozuki of spring. */
+  oboroga: {
+    name: 'Oboroga',
+    type: 'light',
+    origin: { kind: 'wild', rank: 5 },
+    sheet: 'oboroga',
+    hp: 46,
+    attack: 10,
+    defense: 6,
+    attacks: ['veiledMoon', 'openingHalo'],
+    tempo: 0.9,
+    light: { radius: 160, color: 0xf6e3b0, intensity: 1.4 },
+  },
+  /** Darkness, rank 5: the bird that asks « until when? », after the itsumade. */
+  madeka: {
+    name: 'Madeka',
+    type: 'darkness',
+    origin: { kind: 'wild', rank: 5 },
+    sheet: 'madeka',
+    hp: 46,
+    attack: 10,
+    defense: 6,
+    attacks: ['slowCircles', 'untilWhen'],
   },
 } as const satisfies Record<string, Species>;
 
