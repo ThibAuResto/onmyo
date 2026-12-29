@@ -75,7 +75,7 @@ import { dayClockOf } from '../lighting/installDayClock';
 import { CHOSEN, CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
 import { DREAM, DREAM_LIGHT } from '../../data/dream';
-import { LEAD } from '../../data/lead';
+import { LEADS, type LeadDef } from '../../data/lead';
 import { DreamMoon } from './DreamMoon';
 import { Embers } from './Embers';
 import { LIGHT } from '../../data/light';
@@ -84,6 +84,8 @@ import {
   EXAMS,
   examOf,
   examRequired,
+  YEAR_ENDS,
+  type YearEndId,
   notReadyDialogue,
   type ExamDef,
   type ExamId,
@@ -164,6 +166,7 @@ import {
 import { progressOf } from '../progress/installProgress';
 import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony';
 import { lanternHand, playerSheet } from '../../data/player';
+import { hexNumber } from '../core/art/pixels';
 import { groundKey, mapKey, SCENERY, zoneFiles } from '../story/files';
 import { WORLD_SCENE, MISSION_HEARD } from './keys';
 import { loadFiles } from './loadFiles';
@@ -172,7 +175,15 @@ import type { ActId } from '../../data/acts';
 import { NIGHT_HOUR, PARTY } from '../../data/year1';
 import { ACTS } from './acts';
 import type { ActStage, Companion, Resident, Standing, ZoneNpc } from './acts/stage';
-import { cellOf, centreOf, facingTo, frameAt, SHEET_COLUMN, stand } from './sheets';
+import {
+  cellOf,
+  centreOf,
+  facingTo,
+  frameAt,
+  ROOM_DARK_DEPTH,
+  SHEET_COLUMN,
+  stand,
+} from './sheets';
 import { Akari } from './Akari';
 import { Fret } from './Fret';
 import { AirSky } from './AirSky';
@@ -270,6 +281,9 @@ export class WorldScene extends Phaser.Scene {
     /** Nothing is read until then, in ms. */
     waitMs: number;
     readonly done: (open: boolean) => void;
+    /** Whoever wears it is startled: pulled the wrong way, it is let go at once. */
+    readonly startles: (() => void) | undefined;
+    startled?: boolean;
   } | null = null;
   /** The gesture an act waits for (data/guardWalk.ts). */
   private gesture: {
@@ -432,6 +446,7 @@ export class WorldScene extends Phaser.Scene {
     this.entry = { zone, spawn, viaDoor };
     this.hold = 'free';
     this.shikiRests = false;
+    this.played = null;
     hushMusic(this, 1);
     this.npcSprites = new Map();
     this.idlers = new Map();
@@ -651,7 +666,7 @@ export class WorldScene extends Phaser.Scene {
       this.shiki,
       this.player,
     ];
-    this.setUpLighting(scenery.lights, lit);
+    this.setUpLighting(scenery.lights, lit, map);
     for (const { name, species } of this.wilds) {
       const sprite = this.wildSprites.get(name);
       if (sprite !== undefined && isSpeciesId(species)) this.shine(sprite, species);
@@ -738,7 +753,7 @@ export class WorldScene extends Phaser.Scene {
     this.mover.update(tiles, this.hold === 'free' && !this.casting ? this.heldDirection() : null);
     this.follower.update(tiles);
     const led = this.led();
-    this.companion?.follower.update(led ? frameTiles(delta, LEAD.pace) : tiles);
+    this.companion?.follower.update(led ? frameTiles(delta, led.pace) : tiles);
     for (const { follower } of this.train) follower.update(tiles);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
@@ -746,7 +761,7 @@ export class WorldScene extends Phaser.Scene {
     }
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
-    const frets = this.hold === 'free' && led && this.leads();
+    const frets = this.hold === 'free' && led !== null && this.leads(led);
     this.fret?.update(delta, frets ? (this.companion?.sprite ?? null) : null);
     if (this.mover.moving) this.walked = true;
     const step = stepOf(progressOf(this));
@@ -766,7 +781,8 @@ export class WorldScene extends Phaser.Scene {
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
     prompts.spells([this.arawaNow(), this.akariNow()].filter((spell) => spell !== null));
-    const note = frets ? { key: LEAD.wait, params: {} } : objectiveOf(progressOf(this));
+    const note =
+      frets && led !== null ? { key: led.wait, params: {} } : objectiveOf(progressOf(this));
     prompts.note(this.hold === 'free' ? note : null);
     if (this.hold === 'free' && !frets) this.tellMission(note?.key ?? null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
@@ -806,10 +822,21 @@ export class WorldScene extends Phaser.Scene {
    * Outdoors, the day cycle tints the zone and its lanterns light up at night.
    * Indoors, no lights at all: the art shows as drawn, at no GPU cost.
    */
-  private setUpLighting(lanterns: readonly Lantern[], lit: readonly Lightable[]): void {
+  private setUpLighting(
+    lanterns: readonly Lantern[],
+    lit: readonly Lightable[],
+    room: Phaser.Tilemaps.Tilemap,
+  ): void {
     if (!ZONES[this.entry.zone].outdoors) {
       // The manager outlives a scene restart: a door from outdoors leaves it on.
       this.lights.disable();
+      const { dark } = this.evening ?? {};
+      if (dark !== undefined)
+        this.add
+          .rectangle(0, 0, room.widthInPixels, room.heightInPixels, hexNumber(dark))
+          .setOrigin(0)
+          .setDepth(ROOM_DARK_DEPTH)
+          .setBlendMode(Phaser.BlendModes.MULTIPLY);
       return;
     }
     this.lights.enable();
@@ -1018,8 +1045,11 @@ export class WorldScene extends Phaser.Scene {
     const track = musicFor(this.entry.zone, this.hourOf(dayClockOf(this)));
     // The valley goes silent by itself, whatever the evening.
     if (track === VALLEY.zone) return valleyTrack(this.fromRope()) ?? 'valleyLast';
-    return this.evening?.music ?? track;
+    return this.played ?? this.evening?.music ?? track;
   }
+
+  /** What a scene plays in place of it, if anything. */
+  private played: TrackId | null = null;
 
   /** How many tiles south of the rope the player is; less than 0 past it. */
   private fromRope(): number {
@@ -1439,24 +1469,28 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  /** Whoever walks behind is led through the mist, at their own pace (data/lead.ts). */
-  private led(): boolean {
-    const { step, zone, npc } = LEAD;
-    return this.step === step && this.entry.zone === zone && this.companion?.npc.name === npc;
+  /** How whoever walks behind is led, at their own pace (data/lead.ts), or null. */
+  private led(): LeadDef | null {
+    return (
+      LEADS.find(
+        ({ step, zone, npc }) =>
+          this.step === step && this.entry.zone === zone && this.companion?.npc.name === npc,
+      ) ?? null
+    );
   }
 
   /** True while the one the player leads frets; too far, they are lost and it starts again. */
-  private leads(): boolean {
+  private leads(lead: LeadDef): boolean {
     if (this.companion === null) return false;
-    const how = ledBy(this.mover.position, this.companion.follower.position, LEAD);
-    if (how === 'lost') void this.loseThem();
+    const how = ledBy(this.mover.position, this.companion.follower.position, lead);
+    if (how === 'lost') void this.loseThem(lead);
     return how === 'frets';
   }
 
-  private async loseThem(): Promise<void> {
+  private async loseThem({ calls, zone, again }: LeadDef): Promise<void> {
     this.hold = 'talking';
-    for (const id of LEAD.calls) await this.say({ id });
-    this.goTo(LEAD.zone, LEAD.again, FADE_MS);
+    for (const id of calls) await this.say({ id });
+    this.goTo(zone, again, FADE_MS);
   }
 
   /** The player's shiki aside, everyone who walks behind them. */
@@ -1972,10 +2006,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Hodoki on a knot over that point of the map: true once it is open, false if the player lets go. */
-  private untie(at: { readonly x: number; readonly y: number }): Promise<boolean> {
+  private untie(
+    at: { readonly x: number; readonly y: number },
+    startles?: () => void,
+  ): Promise<boolean> {
     return new Promise((done) => {
       const knot = new Knot(KNOT.loops, Math.random);
-      this.knot = { knot, view: new KnotView(this, knot, at), waitMs: 0, done };
+      this.knot = { knot, view: new KnotView(this, knot, at), waitMs: 0, done, startles };
     });
   }
 
@@ -1987,7 +2024,7 @@ export class WorldScene extends Phaser.Scene {
     now.waitMs = Math.max(0, now.waitMs - delta);
     if (now.waitMs > 0) return;
     const letGo = this.actions.justPressed('cancel');
-    if (letGo || now.knot.open) {
+    if (letGo || now.knot.open || now.startled === true) {
       this.knot = null;
       now.view.destroy();
       now.done(now.knot.open);
@@ -2000,6 +2037,8 @@ export class WorldScene extends Phaser.Scene {
     if (pull === 'tightens') {
       now.waitMs = KNOT.tightMs;
       now.view.tightens();
+      now.startled = now.startles !== undefined;
+      now.startles?.();
       return;
     }
     if (pull === 'opens') now.waitMs = KNOT.openMs;
@@ -2082,11 +2121,14 @@ export class WorldScene extends Phaser.Scene {
         }),
       duel: async (duel) =>
         (await this.battle({ kind: 'duel', duel }, 'talking'))?.outcome === 'won',
-      untie: (at) => this.untie(at),
+      untie: (at, startles) => this.untie(at, startles),
       ofTheCrowd: (area) => this.crowd?.lead(area) ?? null,
       fallBack: (tiles, ms) => this.fallBack(tiles, ms),
       notYet: () => {
         this.sceneOver = false;
+      },
+      plays: (track) => {
+        this.played = track;
       },
       gone: (sprite) => this.gone(sprite),
       light: (object) => this.light(object),
@@ -2628,8 +2670,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The year's last scene is over: its recap on black, then the next year's start. */
-  private async endYear(id: ExamId, beat?: BeatId): Promise<void> {
-    const { interlude, arrival, arrivalHour } = EXAMS[id];
+  private async endYear(id: YearEndId, beat?: BeatId): Promise<void> {
+    const { interlude, arrival, arrivalHour } = YEAR_ENDS[id];
     const progress = progressOf(this);
     const recap = yearRecap(progress);
     await this.fadeOut(YEAR_END_FADE_MS);

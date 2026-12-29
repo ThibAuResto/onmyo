@@ -10,6 +10,7 @@ import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
 import { at, BLINK, breathOf, FOOT, INK, loop, riseOf, swayOf, type Painter } from './creaturePose';
 import { ramp, Sculpt } from './sculpt';
 import { shinro } from './shinro';
+import { aobiLies, kawaroLies, takoroLies } from './lying';
 import { miagero } from './miagero';
 import { yurazu } from './yurazu';
 import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
@@ -546,6 +547,9 @@ export const CREATURES = {
   aobi: { paint: aobi, size: 32 },
   kawaro: { paint: kawaro, size: 32 },
   takoro: { paint: takoro, size: 32 },
+  aobiLies: { paint: aobiLies, size: 32 },
+  kawaroLies: { paint: kawaroLies, size: 32 },
+  takoroLies: { paint: takoroLies, size: 32 },
   hayute: { paint: hayute, size: 32 },
   iwabe: { paint: iwabe, size: 32 },
   kuromoya: { paint: kuromoya, size: 64 },

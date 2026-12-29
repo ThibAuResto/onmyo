@@ -130,6 +130,7 @@ export const PROPS = {
   barredGate: { foot: ['####'] },
   fallenGate: { foot: ['#..#'] },
   fallenWing: { foot: ['###'] },
+  burrow: { foot: ['##'] },
   strawMats: { foot: ['###'], open: true },
   // Sensei Hoshi's: he comes to take the petals off their backs.
   rake: { foot: GROUND, open: true },

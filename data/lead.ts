@@ -3,7 +3,7 @@ import type { ZoneKey } from './maps/zones';
 import type { StepId } from './story';
 
 /**
- * Someone led through the mist by the player's light (docs/year-3.md, step 10):
+ * Someone led by the player, through the mist (docs/year-3.md, step 10) or home (docs/year-5.md, step 12):
  * they walk at their own pace, and stop for good once the light is too far.
  */
 export interface LeadDef {
@@ -35,3 +35,18 @@ export const LEAD: LeadDef = {
   calls: ['y3MioLost', 'y3PriestFinds'],
   again: 'academy',
 };
+
+/** The one forgotten in the flight, brought back to its burrow: slower still, and it stops at nothing. */
+export const LEAD_HOME: LeadDef = {
+  step: 'y5Home',
+  zone: 'outdoor',
+  npc: 'lostOne',
+  pace: 2.3,
+  frets: 3.5,
+  lost: 5.5,
+  wait: 'objective.y5HomeWait',
+  calls: ['y5LostSits', 'y5LostAgain'],
+  again: 'valley-path',
+};
+
+export const LEADS: readonly LeadDef[] = [LEAD, LEAD_HOME];

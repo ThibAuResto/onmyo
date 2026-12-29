@@ -3641,6 +3641,149 @@
     "y5RenNoJoke": {
       "1": "I told him his hair looked like a nest. I waited.",
       "2": "He said “I'm here.” That's all. I wanted him to make fun of me."
+    },
+    "y5KikuAsked": {
+      "1": "It's the students who are asking for the exam. I told them no one would hold it against them.",
+      "2": "They told me that wasn't the point."
+    },
+    "y5KikuExam": {
+      "1": "It was in the valley. The others left with Sensei Hoshi, and nobody counted this one.",
+      "2": "Its ofuda is still on. It breathes, with its eyes open."
+    },
+    "y5KikuExamAsk": {
+      "1": "You untie it without startling it. One loop the wrong way, and you start again. That's the whole exam. Shall we?"
+    },
+    "y5KikuExamGo": {
+      "1": "Gently. Look at the knot, not the time."
+    },
+    "y5KikuExamLater": {
+      "1": "I'll stay here. So will it."
+    },
+    "y5KikuGoes": {
+      "1": "Go at its pace. Tomo is waiting on the other side, by the pond."
+    },
+    "y5LostThere": {
+      "1": "It stares straight ahead. The rain runs into its eyes, and it doesn't blink."
+    },
+    "y5LostStartled": {
+      "1": "Its whole body starts, then nothing. The knot has tightened.",
+      "2": "Wait until it breathes calmly, then try again."
+    },
+    "y5LostFree": {
+      "1": "The ofuda falls. It blinks, once. It looks at you the way you look at a wall."
+    },
+    "y5KikuLeads": {
+      "1": "It has a burrow, by the pond. Tomo has fed it there for years.",
+      "2": "Take it home. Don't walk too fast."
+    },
+    "y5LostLooks": {
+      "1": "It stops when you stop. It doesn't seem to know why."
+    },
+    "y5LostSits": {
+      "1": "You turn round. It has sat down in the middle of the road, in the rain. It isn't calling you."
+    },
+    "y5LostAgain": {
+      "1": "It's back where it started. That's all right. Go again from here, more slowly."
+    },
+    "y5TomoWaits": {
+      "1": "I put acorns out front again. It likes those. It used to."
+    },
+    "y5BurrowReached": {
+      "1": "Here it is. Come on, old thing. You're home."
+    },
+    "y5BurrowThere": {
+      "1": "It stops at the entrance. The earth there is smooth, worn by its own belly."
+    },
+    "y5BurrowNot": {
+      "1": "It doesn't recognise it.",
+      "2": "It sits down beside it, in the rain."
+    },
+    "y5TomoTomorrow": {
+      "1": "... We'll come back tomorrow. And the day after."
+    },
+    "y5NoApplause": {
+      "1": "The exam is passed. No one claps."
+    },
+    "y5CountStarts": {
+      "1": "There are too many benches. Kiku stands up, the list in her hand, and counts out loud."
+    },
+    "y5CountOne": {
+      "1": "One. Two. Three. Four..."
+    },
+    "y5CountTen": {
+      "1": "... Eleven. Twelve. Thirteen..."
+    },
+    "y5CountLast": {
+      "1": "Nineteen. Twenty. Twenty-..."
+    },
+    "y5CountStops": {
+      "1": "She stops. Half the list is left.",
+      "2": "She folds it in two, then in four, and puts it away in her sleeve."
+    },
+    "y5CountSora": {
+      "1": "You can hear the rain so well in here."
+    },
+    "y5CountNao": {
+      "1": "Eat. It's hot."
+    },
+    "y5DoorListens": {
+      "1": "The great hall is empty. Your shiki walks past you."
+    },
+    "y5CallOnce": {
+      "1": "Its ear moves. It doesn't come."
+    },
+    "y5CallTwice": {
+      "1": "It heard. It always hears."
+    },
+    "y5LikeGuardians": {
+      "1": "It has laid its head on its paws, against the door. Like the guardians, at the shrine.",
+      "2": "It doesn't move any more."
+    },
+    "y5NoMoon": {
+      "1": "A line of moonlight slips under the door.",
+      "2": "Outside, it is raining. There is no moon."
+    },
+    "y5Tomorrow": {
+      "1": "“Tomorrow?”"
+    },
+    "y6Ren": {
+      "1": "I talk to it every day. I tell it what we eat."
+    },
+    "y6Mio": {
+      "1": "I left my suitcase packed. I thought we might have to leave in a hurry."
+    },
+    "y6Tomo": {
+      "1": "I go every morning. Yesterday, it looked at the acorns. Only looked."
+    },
+    "y6Nao": {
+      "1": "There are little ones coming, this year too. I don't know what to tell them. So I show them where the bowls are."
+    },
+    "y6Ume": {
+      "1": "I make half the rice. My hand still pours for everyone."
+    },
+    "y6Sora": {
+      "1": "No one sleeps in this hall any more. No one says why."
+    },
+    "y6Kiku": {
+      "1": "I kept the list. I haven't finished it."
+    },
+    "y6Yuki": {
+      "1": "The register has one more column. “Left with Hoshi.”"
+    },
+    "y6Priest": {
+      "1": "Two breaths, at night. I listen until morning, to be sure."
+    },
+    "y6Toki": {
+      "1": "We have room, in the village. If you have to come down, all of you come."
+    },
+    "y6Door": {
+      "1": "The door is warm. Your shiki sits down beside it, without being asked."
+    },
+    "y6ValleyShut": {
+      "1": "The gate is drawn. Behind it, the valley is empty."
+    },
+    "y6Lost": {
+      "1": "It is sitting outside its burrow. It doesn't go in."
     }
   },
   "ceremony": {
@@ -3996,6 +4139,14 @@
         "learned2": "In a dream, you saw the truth: a creature of the moon is locked behind the sealed door.",
         "learned3": "She trusted the founders. That is how they locked her in.",
         "opening": "Year 5, spring."
+      },
+      "year5": {
+        "end": "End of year 5",
+        "learned1": "This year, you pieced the whole story together: six friends shut the creature of the moon away, and one of them had said no.",
+        "learned2": "Three guardians carried the seal. One of them has died of old age, and its young must take its place.",
+        "learned3": "Sensei Hoshi wants every creature on the island to share that weight. They would feel no more pain. They would feel nothing at all.",
+        "passing": "In the morning, your shiki got up again. It walks more slowly.",
+        "opening": "Year 6, summer."
       }
     },
     "recap": {
@@ -4052,7 +4203,8 @@
     "ring": "Ring the bell",
     "untie": "Untie",
     "pull": "Pull, in order",
-    "letGo": "Let go"
+    "letGo": "Let go",
+    "call": "Call your shiki"
   },
   "story": {
     "place": {
@@ -4146,7 +4298,11 @@
       "countedBeds": "The next day, they count the empty beds.",
       "hoshiGone": "Sensei Hoshi left in the night. Part of the school followed him, of their own free will.",
       "walkDown": "You go back down together. He walks one step behind.",
-      "byTheCoat": "At the school, he turns off towards the shrine. That is where he sleeps now, by the coat."
+      "byTheCoat": "At the school, he turns off towards the shrine. That is where he sleeps now, by the coat.",
+      "stayedThere": "Tomo stayed there until evening.",
+      "lastMeal": "No party this year. Those who are left meet in the great hall.",
+      "nobodyTalks": "They eat without talking. They go up to bed early.",
+      "shikiScratches": "In the night, your shiki wakes you. It wants to go back down."
     }
   },
   "objective": {
@@ -4251,7 +4407,6 @@
     "y4Guard": "Keep Mio and the children safe as far as the door of the great hall.",
     "y4Trial": "Take Sensei Hoshi's test.",
     "y4Bells": "Join the others by the bell.",
-    "y5Soon": "Year 5 is coming soon.",
     "y5Quay": "Go up to the school.",
     "y5Reunion": "Find Sensei Hoshi, Mio and Kiku at the school ({{found}}/{{total}}).",
     "y5Vigil": "Go and see Ren, at the shrine.",
@@ -4277,7 +4432,9 @@
     "y5Home": "Walk the creature back to its burrow, without leaving it behind.",
     "y5Count": "Join the others in the great hall.",
     "y5Door": "Go and see the sealed door, with your shiki.",
-    "y5Knot": "Untie Kiku's rope, beside her."
+    "y5Knot": "Untie Kiku's rope, beside her.",
+    "y6Soon": "Year 6 is coming soon.",
+    "y5HomeWait": "Wait for it: it no longer knows where to go."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -4378,7 +4535,6 @@
     "y4Guard": "Snow is sliding off the roofs. Protect them with Kabai.",
     "y4Trial": "It is the last test of the year.",
     "y4Bells": "At New Year, the bell is rung a hundred and eight times, in turn.",
-    "y5Soon": "Thank you for playing this far!",
     "y5Quay": "Fifth year. The cherry trees all bloomed at once.",
     "y5Reunion": "Everyone looks healed. Almost everyone.",
     "y5Vigil": "Ren was not on the quay.",
@@ -4404,7 +4560,8 @@
     "y5Home": "It no longer knows where it lives.",
     "y5Count": "No feast, this year.",
     "y5Door": "Your shiki has been looking that way for a while.",
-    "y5Knot": "Hodoki is cast in front of the knot, one loop after another."
+    "y5Knot": "Hodoki is cast in front of the knot, one loop after another.",
+    "y6Soon": "Thank you for playing this far!"
   },
   "team": {
     "title": "The walled garden",
@@ -4640,6 +4797,10 @@
     "y5MiageroChoose": {
       "1": "Lower your eyes, and step aside.",
       "2": "Bar the night with a line of ofuda."
+    },
+    "y5KikuExamAsk": {
+      "1": "Let's go.",
+      "2": "Not yet."
     }
   },
   "fragments": {

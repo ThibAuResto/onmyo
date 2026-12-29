@@ -27,11 +27,11 @@ export function layPaper(stage: ActStage, one: Image): Phaser.GameObjects.Graphi
 }
 
 /** Unties one of them: its ofuda on the ground, or null if the player lets go. */
-async function untied(stage: ActStage, one: Image, kind: CrowdKind) {
+export async function untied(stage: ActStage, one: Image, kind: CrowdKind, startles?: () => void) {
   const { scene } = stage;
   const { knot, ofuda, waitMs } = SILENT;
   stage.turn('up');
-  if (!(await stage.untie({ x: one.x, y: one.y + knot.y }))) return null;
+  if (!(await stage.untie({ x: one.x, y: one.y + knot.y }, startles))) return null;
   const paper = layPaper(stage, one);
   one.setFrame(free(kind, 'down'));
   playSfx(scene, 'page', 0.5);

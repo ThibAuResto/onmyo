@@ -129,6 +129,7 @@ const BARE = {
   barredGate: () => plain(parade.barredGate()),
   fallenGate: () => plain(parade.fallenGate()),
   fallenWing: () => plain(parade.fallenWing()),
+  burrow: () => plain(parade.burrow()),
   strawMats: () => plain(parade.strawMats()),
   rake: () => plain(valley.rake()),
   ofudaRope: () => plain(valley.ofudaRope()),
