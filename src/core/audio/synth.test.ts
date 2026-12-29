@@ -82,6 +82,44 @@ describe('renderScore', () => {
   });
 });
 
+describe('the weather and the walls (#447)', () => {
+  const held = (instrument: 'rain' | 'wind', note: string): Score => ({
+    ...score(koto('A3/4')),
+    parts: [{ instrument, level: -20, pan: 0, patterns: { a: `${note}/4` }, order: 'a a a' }],
+  });
+
+  it.each([
+    ['rain', 'G7'],
+    ['wind', 'A2'],
+  ] as const)('%s never stops from one bar to the next, nor over the loop', (instrument, note) => {
+    const { left } = renderScore(held(instrument, note), RATE);
+    const size = RATE / 2;
+    const power = Array.from({ length: Math.floor(left.length / size) }, (_, i) =>
+      left.subarray(i * size, (i + 1) * size).reduce((sum, v) => sum + v * v, 0),
+    );
+    expect(Math.min(...power)).toBeGreaterThan(Math.max(...power) / 30);
+  });
+
+  it('lets less through a wall the higher the note', () => {
+    const kept = (note: string): number => {
+      const open = score(koto(`${note}/4`));
+      const both = { ...open, parts: [...open.parts, ...score(koto('A2/4')).parts] };
+      const brightness = (piece: Score): number => {
+        const { left } = renderScore(piece, RATE);
+        let steps = 0;
+        let whole = 0;
+        left.forEach((v, i) => {
+          steps += (v - (left[i - 1] ?? v)) ** 2;
+          whole += v * v;
+        });
+        return steps / whole;
+      };
+      return brightness({ ...both, muffled: 500 }) / brightness(both);
+    };
+    expect(kept('A5')).toBeLessThan(0.5);
+  });
+});
+
 describe('loudnessOf', () => {
   const tone = (gain: number, hz: number): Float64Array =>
     Float64Array.from({ length: RATE }, (_, i) => gain * Math.sin((2 * Math.PI * hz * i) / RATE));

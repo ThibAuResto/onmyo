@@ -1,3 +1,4 @@
+import { trackIn, type TrackId } from '../../data/music/tracks';
 import type { PropKey } from '../../data/maps/props';
 import type { DialogueId } from '../../data/dialogues';
 import type { DuelId } from '../../data/duels';
@@ -78,6 +79,13 @@ export function seasonNow(progress: Progress): Look {
   return (
     (step === null ? undefined : EVENINGS[step]?.season) ?? STORY[progress.year]?.season ?? 'spring'
   );
+}
+
+/** The track as it sounds now: it darkens with the years, and within one that has turned. */
+export function trackNow(track: TrackId, progress: Progress): TrackId {
+  const { year } = progress;
+  const turn = STORY[year]?.turn;
+  return trackIn(year, track, turn !== undefined && progress.has(turn));
 }
 
 /** The hour of the light when the clock says `hour`: the years of winter have short days. */

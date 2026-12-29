@@ -1,5 +1,5 @@
 {
-  "source": "be1603b1ed54d39c",
+  "source": "fb166e0eb42e1547",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -89,6 +89,96 @@
       "duration": 48.8,
       "loopStart": 0.2,
       "loopEnd": 48.2,
+      "fade": 0.2
+    },
+    "themeSpring": {
+      "duration": 43.152948,
+      "loopStart": 0.2,
+      "loopEnd": 42.552948,
+      "fade": 0.2
+    },
+    "valley": {
+      "duration": 43.657143,
+      "loopStart": 0.2,
+      "loopEnd": 43.057143,
+      "fade": 0.2
+    },
+    "valleyThin": {
+      "duration": 43.657143,
+      "loopStart": 0.2,
+      "loopEnd": 43.057143,
+      "fade": 0.2
+    },
+    "valleyLast": {
+      "duration": 43.657143,
+      "loopStart": 0.2,
+      "loopEnd": 43.057143,
+      "fade": 0.2
+    },
+    "themeRain": {
+      "duration": 45.244444,
+      "loopStart": 0.2,
+      "loopEnd": 44.644444,
+      "fade": 0.2
+    },
+    "indoorsRain": {
+      "duration": 42.338458,
+      "loopStart": 0.2,
+      "loopEnd": 41.738458,
+      "fade": 0.2
+    },
+    "woodsRain": {
+      "duration": 47.25161,
+      "loopStart": 0.2,
+      "loopEnd": 46.65161,
+      "fade": 0.2
+    },
+    "fieldsRain": {
+      "duration": 44.436372,
+      "loopStart": 0.2,
+      "loopEnd": 43.836372,
+      "fade": 0.2
+    },
+    "coastRain": {
+      "duration": 47.25161,
+      "loopStart": 0.2,
+      "loopEnd": 46.65161,
+      "fade": 0.2
+    },
+    "nightRain": {
+      "duration": 40.8,
+      "loopStart": 0.2,
+      "loopEnd": 40.2,
+      "fade": 0.2
+    },
+    "battleRain": {
+      "duration": 40.144263,
+      "loopStart": 0.2,
+      "loopEnd": 39.544263,
+      "fade": 0.2
+    },
+    "farewell": {
+      "duration": 39.2,
+      "loopStart": 0.2,
+      "loopEnd": 38.6,
+      "fade": 0.2
+    },
+    "paradeFar": {
+      "duration": 44.436372,
+      "loopStart": 0.2,
+      "loopEnd": 43.836372,
+      "fade": 0.2
+    },
+    "parade": {
+      "duration": 36.8,
+      "loopStart": 0.2,
+      "loopEnd": 36.2,
+      "fade": 0.2
+    },
+    "door": {
+      "duration": 34.4,
+      "loopStart": 0.2,
+      "loopEnd": 33.8,
       "fade": 0.2
     }
   }

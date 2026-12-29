@@ -56,7 +56,7 @@ import {
   type Door,
   type TileArea,
 } from '../core/world/zone';
-import { trackIn, type TrackId } from '../../data/music/tracks';
+import type { TrackId } from '../../data/music/tracks';
 import { hushMusic, wantMusic } from '../audio/music';
 import { moonIn, moonPools, type MoonPool } from '../core/world/moons';
 import { STEP_SOUNDS } from '../../data/audio/sfx';
@@ -138,6 +138,7 @@ import {
   storyDuelOf,
   toldNow,
   keptNow,
+  trackNow,
 } from '../story/storyNow';
 import type { StoryEnding } from '../core/combat/model';
 import { yearRecap } from '../story/yearRecap';
@@ -759,7 +760,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
     // Through the flash and the fade before a fight, its own track stays asked for.
-    if (this.hold !== 'fighting') wantMusic(this, trackIn(progressOf(this).year, this.musicNow()));
+    if (this.hold !== 'fighting') wantMusic(this, trackNow(this.musicNow(), progressOf(this)));
     // A creature back to full HP gives no more hint.
     const hurt = progressOf(this).wilds;
     for (const name of this.hints.keys()) {
@@ -2500,7 +2501,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private battle(start: BattleStart, then: Hold = 'free'): Promise<BattleEnd | undefined> {
     this.hold = 'fighting';
-    wantMusic(this, trackIn(progressOf(this).year, start.kind === 'climax' ? 'climax' : 'battle'));
+    wantMusic(this, trackNow(start.kind === 'climax' ? 'climax' : 'battle', progressOf(this)));
     const camera = this.cameras.main;
     const over = new Promise<BattleEnd | undefined>((resolve) => {
       this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {

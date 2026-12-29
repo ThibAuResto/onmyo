@@ -50,6 +50,8 @@ export function isBeatId(value: string): value is BeatId {
 export interface YearDef {
   /** The island's look all year, but for the evenings that have their own. */
   readonly season: Look;
+  /** Once lived, the year changes colour: its music does (`TURNS`, data/music/tracks.ts). */
+  readonly turn?: BeatId;
   /** What the player has to do, in order. */
   readonly steps: readonly StepDef<StepId, StoryState>[];
   readonly sought: Readonly<Partial<Record<StepId, Sought>>>;

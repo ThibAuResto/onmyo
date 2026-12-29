@@ -64,18 +64,40 @@ export const TRACKS = {
   pass: fromScore('pass', 0.3),
   // The shiki's dreams, in year 4.
   dream: fromScore('dream', 0.3),
+  // Year 5 (docs/year-5.md): in blossom, then in the rain.
+  themeSpring: fromScore('themeSpring', 0.32),
+  // The valley, less and less of it towards the rope: the three keep time together.
+  valley: fromScore('valley', 0.28),
+  valleyThin: fromScore('valleyThin', 0.25),
+  valleyLast: fromScore('valleyLast', 0.35),
+  themeRain: fromScore('themeRain', 0.19),
+  indoorsRain: fromScore('indoorsRain', 0.11),
+  woodsRain: fromScore('woodsRain', 0.4),
+  fieldsRain: fromScore('fieldsRain', 0.24),
+  coastRain: fromScore('coastRain', 0.32),
+  nightRain: fromScore('nightRain', 0.14),
+  battleRain: fromScore('battleRain', 0.28),
+  // The guardian goes.
+  farewell: fromScore('farewell', 0.15),
+  // The parade: its drum far off, brought nearer by the scene, then Miagero.
+  paradeFar: fromScore('paradeFar', 0.45),
+  parade: fromScore('parade', 0.32),
+  // The last note, behind the sealed door.
+  door: fromScore('door', 0.24),
 } as const satisfies Record<string, MusicTrack>;
 
 export type TrackId = keyof typeof TRACKS;
 
 export const TRACK_IDS = Object.keys(TRACKS) as TrackId[];
 
+type Era = Readonly<Partial<Record<TrackId, TrackId>>>;
+
 /**
  * The music darkens with the years (docs/year-4.md): what a track becomes from
  * a school year on, until a later one says otherwise. The scenes and the story
  * only name the first years' tracks.
  */
-const ERAS: Readonly<Partial<Record<number, Readonly<Partial<Record<TrackId, TrackId>>>>>> = {
+const ERAS: Readonly<Partial<Record<number, Era>>> = {
   4: {
     theme: 'themeWinter',
     indoors: 'indoorsWinter',
@@ -84,12 +106,29 @@ const ERAS: Readonly<Partial<Record<number, Readonly<Partial<Record<TrackId, Tra
     coast: 'coastWinter',
     night: 'nightWinter',
   },
+  // Some light comes back, for a while.
+  5: { theme: 'themeSpring' },
 };
 
-/** The track as it sounds that school year. */
-export function trackIn(year: number, track: TrackId): TrackId {
+/** What they become within a year, once it has turned (`YearDef.turn`, data/story.ts). */
+const TURNS: Readonly<Partial<Record<number, Era>>> = {
+  5: {
+    theme: 'themeRain',
+    indoors: 'indoorsRain',
+    woods: 'woodsRain',
+    fields: 'fieldsRain',
+    coast: 'coastRain',
+    night: 'nightRain',
+    battle: 'battleRain',
+  },
+};
+
+/** The track as it sounds that school year, before or after the year has turned. */
+export function trackIn(year: number, track: TrackId, turned = false): TrackId {
   for (let from = year; from > 0; from--) {
-    const became = ERAS[from]?.[track];
+    // A year behind has turned for good.
+    const became =
+      (turned || from < year ? TURNS[from]?.[track] : undefined) ?? ERAS[from]?.[track];
     if (became !== undefined) return became;
   }
   return track;
@@ -102,4 +141,12 @@ export const SWITCH_FADE = 0.9;
 export const NIGHT_MUSIC = { from: 20, to: 5.5 } as const;
 
 /** Tracks that start over each time; the others pick up where they were left. */
-export const FROM_THE_TOP: ReadonlySet<TrackId> = new Set<TrackId>(['battle', 'climax']);
+export const FROM_THE_TOP: ReadonlySet<TrackId> = new Set<TrackId>([
+  'battle',
+  'climax',
+  'battleRain',
+  'farewell',
+  'paradeFar',
+  'parade',
+  'door',
+]);
