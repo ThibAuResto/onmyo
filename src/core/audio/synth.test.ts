@@ -82,6 +82,25 @@ describe('renderScore', () => {
   });
 });
 
+describe('breath (#447)', () => {
+  it('leaves a flute its note without the hiss of its air', () => {
+    const flute: Score = {
+      ...score(koto('A3/4')),
+      parts: [{ ...koto('A4/4'), instrument: 'flute' }],
+    };
+    // How much the sound changes from one sample to the next: noise does, a note hardly.
+    const rough = (piece: Score): number => {
+      const { left } = renderScore(piece, 44100);
+      let steps = 0;
+      for (let i = 2; i < left.length; i++) {
+        steps += ((left[i] ?? 0) - 2 * (left[i - 1] ?? 0) + (left[i - 2] ?? 0)) ** 2;
+      }
+      return steps;
+    };
+    expect(rough({ ...flute, breath: 0.2 })).toBeLessThan(rough(flute) / 5);
+  });
+});
+
 describe('loudnessOf', () => {
   const tone = (gain: number, hz: number): Float64Array =>
     Float64Array.from({ length: RATE }, (_, i) => gain * Math.sin((2 * Math.PI * hz * i) / RATE));

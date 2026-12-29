@@ -40,6 +40,11 @@ export interface Score {
   readonly beatsPerBar: number;
   /** Share of the sound sent to the reverb, 0 to 1. */
   readonly reverb: number;
+  /**
+   * How much air is heard in a flute, 1 unless told. Few parts around it leave that
+   * noise bare, and it crackles: less of it then.
+   */
+  readonly breath?: number;
   readonly parts: readonly Part[];
 }
 
@@ -172,6 +177,7 @@ function voice(
   seconds: number,
   rate: number,
   seed: number,
+  air: number,
 ): Float64Array {
   if (instrument === 'koto') return pluck(frequency, Math.max(seconds, 2.5), rate, seed, 0.55);
   if (instrument === 'bass') return pluck(frequency, Math.max(seconds, 1.5), rate, seed, 0.18);
@@ -194,7 +200,8 @@ function voice(
         breath += 0.12 * (noise() - breath);
         const tone = Math.sin(phase) + 0.28 * Math.sin(2 * phase) + 0.12 * Math.sin(3 * phase);
         const attack = Math.min(1, t / 0.07);
-        out[i] = (0.42 * tone + breath * (0.35 + 1.1 * Math.exp(-t * 14))) * attack * release ** 2;
+        out[i] =
+          (0.42 * tone + air * breath * (0.35 + 1.1 * Math.exp(-t * 14))) * attack * release ** 2;
         break;
       }
       case 'lead': {
@@ -327,7 +334,14 @@ export function renderScore(score: Score, rate: number): Stereo {
     notesOf(part, score.beatsPerBar).forEach((note, n) => {
       const seconds = (note.beats * 60) / score.bpm;
       const seed = (index + 1) * 7919 + n * 104729;
-      const samples = voice(part.instrument, note.frequency, seconds, rate, seed);
+      const samples = voice(
+        part.instrument,
+        note.frequency,
+        seconds,
+        rate,
+        seed,
+        score.breath ?? 1,
+      );
       const start = Math.round(((note.at * 60) / score.bpm) * rate);
       const fade = Math.min(samples.length, Math.round(0.03 * rate));
       for (let i = 0; i < samples.length; i++) {
