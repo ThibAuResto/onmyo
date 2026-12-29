@@ -66,7 +66,7 @@ Un sort, enseigné par le prêtre du sanctuaire ([`year-3.md`](year-3.md), étap
 - **Vérifié** le 2026-12-25 par recherche web générale : aucune attaque Pokémon trouvée à ce nom. C'est aussi celui de l'héroïne de *Légendes Pokémon : Arceus* : gardé, le mot est courant.
 - **Revérifié avant de coder** (#45) par recherche web : sur Bulbapedia, *Akari* ne donne que l'héroïne, pas d'attaque ; rien trouvé pour Yo-kai Watch. Les wikis eux-mêmes n'ont pas pu être fouillés, et Harry Potter n'a pas eu de recherche concluante.
 
-## Année 4 (à relire, #383)
+## Année 4 (#383)
 
 Un sort, enseigné par la professeure Kiku ([`year-4.md`](year-4.md), étape 4).
 

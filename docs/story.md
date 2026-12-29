@@ -128,9 +128,9 @@ Validée le 2026-12-24 (#289), détail : [`year-2.md`](year-2.md). À l'automne,
 
 Validée le 2026-12-25 (#348), détail : [`year-3.md`](year-3.md). En été, la brume a coupé l'école du village de Ren. Le joueur la traverse avec *Akari* : allumé, il marche ; éteint, il voit des mirages de l'île d'autrefois. Une palourde géante, **Shinro**, souffle cette brume : on la rendort (lumière) ou on la referme (ténèbres). Le fragment : la « première pierre » du Fondateur fermait la porte, et l'académie a été bâtie dessus, pour la cacher.
 
-## Année 4 (à relire)
+## Année 4
 
-Écrite en autonomie (#383), détail : [`year-4.md`](year-4.md). En hiver, la terre tremble, les zones tombent et Asanagi se réfugie à l'école. En rêve, on joue le shiki, et l'on voit une créature de la lune et les amis qui l'ont trahie. Sous un lac gelé, on calme **Yurazu** (lumière) ou on le cloue (ténèbres).
+Décidée au #383, détail : [`year-4.md`](year-4.md). En hiver, la terre tremble, les zones tombent et Asanagi se réfugie à l'école. En rêve, on joue le shiki, et l'on voit une créature de la lune et les amis qui l'ont trahie. Sous un lac gelé, on calme **Yurazu** (lumière) ou on le cloue (ténèbres).
 
 ## Années 5 à 7 (pistes)
 

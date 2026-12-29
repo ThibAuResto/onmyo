@@ -516,9 +516,15 @@ Décidé le 2026-12-25 (#348). L'histoire : [`docs/year-3.md`](docs/year-3.md). 
 - **À faire à la main** : noms des créatures sur les wikis, écoute de la musique de la côte.
 
 ### Jalon 4 — Année 4
-Ouvert le 2026-12-25 (#383). L'histoire : [`docs/year-4.md`](docs/year-4.md), écrite en autonomie et **à relire**. Sept lots, dans l'ordre : préparer, la rentrée et le premier rêve, la protection, l'évacuation, la grande salle, la montagne, le lac et la fin.
+Ouvert le 2026-12-25 (#383). L'histoire : [`docs/year-4.md`](docs/year-4.md). Sept lots, dans l'ordre : préparer, la rentrée et le premier rêve, la protection, l'évacuation, la grande salle, la montagne, le lac et la fin.
 - L'année 4 s'enchaîne après l'année 3, sur la même sauvegarde.
 - **Terminé quand** les quatre années se jouent d'une traite, avec les trois confréries et les deux voies.
+
+#### Bilan du Jalon 4 (2026-12-29)
+- **Terminé** : un robot a joué les quatre années au clavier, avec les trois confréries et les deux voies, sans erreur console. Rejoué après les nouveaux examens, les boss à combattre et leur difficulté (#423, #438, #440).
+- **Poids** : premier chargement de **4,37 Mo** sur 10.
+- **Fps** : 0,8 à 2,3 ms de calcul par image dans quatre zones de l'année 4, mesuré le 2026-12-26 (#398). La mesure sur GPU intégré manque toujours (#119).
+- **À faire à la main** : noms des créatures sur les wikis, écoute des musiques et des sons de l'année 4.
 
 ---
 

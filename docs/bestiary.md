@@ -137,7 +137,7 @@ Même force pour les trois sauvages de la côte : chaque shiki en rencontre un q
 
 **Noms** : des recherches web générales (2026-12-25) n'ont relié ni les quatre noms ni ces attaques à Pokémon ou à Yo-kai Watch. **Pas vérifié sur les wikis** : Bulbapedia et le wiki Yo-kai Watch refusent la lecture automatique, et la liste des capacités de Poképédia n'a été lue qu'en partie (rien d'identique).
 
-## Année 4 : les sauvages (à relire, #383)
+## Année 4 : les sauvages (#383)
 
 Trois espèces de rang 4 au col ([`year-4.md`](year-4.md)), Okuro qu'on retrouve, et la créature du climax, **Yurazu** (Roche, rang 6), sous le lac.
 
