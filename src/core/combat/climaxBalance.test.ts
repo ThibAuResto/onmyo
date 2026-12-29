@@ -75,6 +75,7 @@ const TEAMS = {
   year2: { full: MATES, weak: [] },
   year3: { full: ['tadoro', 'teruga', 'hamatsu'], weak: ['hayute', 'iwabe', 'tadoro'] },
   year4: { full: ['taruhi', 'okuro', 'hamatsu'], weak: ['hayute', 'iwabe', 'yudaki'] },
+  year5: { full: ['oboroga', 'okuro', 'hamatsu'], weak: ['hayute', 'hanobu', 'yudaki'] },
 } as const satisfies Record<ClimaxId, Record<'full' | 'weak', readonly SpeciesId[]>>;
 
 describe.each(CLIMAX_IDS)('the climax of %s', (id) => {

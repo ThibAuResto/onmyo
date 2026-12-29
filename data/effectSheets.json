@@ -265,6 +265,20 @@
     "x": 106,
     "y": 64
   },
+  "higherStill": {
+    "width": 199,
+    "height": 171,
+    "frames": 30,
+    "x": 100,
+    "y": 156
+  },
+  "sizeOfFear": {
+    "width": 247,
+    "height": 193,
+    "frames": 31,
+    "x": 124,
+    "y": 178
+  },
   "risingBack": {
     "width": 200,
     "height": 64,

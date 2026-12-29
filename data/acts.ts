@@ -82,4 +82,7 @@ export type ActId =
   | 'smallUntied'
   | 'hoshiProposes'
   /** The player bars the torii to Ren (data/barred.ts). */
-  | 'barsTheWay';
+  | 'barsTheWay'
+  /** The night of the parade (data/parade.ts): the gate, then what the player chose. */
+  | 'gateGives'
+  | 'paradeGoes';

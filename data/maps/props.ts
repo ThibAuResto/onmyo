@@ -123,6 +123,11 @@ export const PROPS = {
   guardRing: { foot: ['...'], flat: true },
   // The cherry valley, and Kiku's lesson
   ofudaRope: { foot: ['###'], open: true },
+  // The night of the parade, and what it leaves (src/core/art/scenery/parade.ts).
+  barredGate: { foot: ['####'] },
+  fallenGate: { foot: ['#..#'] },
+  fallenWing: { foot: ['###'] },
+  strawMats: { foot: ['###'], open: true },
   // Sensei Hoshi's: he comes to take the petals off their backs.
   rake: { foot: GROUND, open: true },
   // Across the great hall, from the sealed door to the way in.

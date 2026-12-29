@@ -136,6 +136,8 @@ export interface EveningDef {
   readonly music: TrackId;
   /** The full moon lies in the ponds too. */
   readonly moon?: true;
+  /** How loud the music is, from 0 to 1, if it is only heard from afar. */
+  readonly level?: number;
   /** How bright the lanterns stay, if they falter. */
   readonly lanterns?: number;
   /** The season it is then, if not the year's. */
@@ -160,6 +162,9 @@ export interface DecorDef {
   readonly ending?: StoryEnding;
   /** That climax, whichever came after it. */
   readonly of?: ClimaxId;
+  /** Only until, or only once, this is past. */
+  readonly until?: BeatId;
+  readonly after?: BeatId;
   /** It shuts a way: gone at once when the story opens it, not on the next visit. */
   readonly barrier?: true;
 }

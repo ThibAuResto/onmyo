@@ -202,6 +202,8 @@ import { pathLength, pointAlong, type Point } from '../core/movement/path';
 const FADE_MS = 250;
 /** White flash on the map when a fight starts, before its fade to black, in ms. */
 const FIGHT_FLASH_MS = 200;
+/** How far below the player the picture goes, in tiles, when a climax is met from afar. */
+const MEET_LOOK = 3.4;
 /** The slow fade to black after the year's last scene, before the time skip, in ms. */
 const YEAR_END_FADE_MS = 1500;
 /**
@@ -602,6 +604,7 @@ export class WorldScene extends Phaser.Scene {
           void this.playScene('step', scene);
           return true;
         }
+        if (this.meetsAt(tile)) return true;
         // What waits on the way comes before the door at its end.
         if (door !== null && this.ceremony === null) {
           this.leaveThrough(door);
@@ -789,6 +792,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
     if (this.entry.zone === VALLEY.zone) this.hearValley(delta);
+    else this.hearFrom(this.evening?.level ?? 1, delta);
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, trackNow(this.musicNow(), progressOf(this)));
     // A creature back to full HP gives no more hint.
@@ -1022,6 +1026,14 @@ export class WorldScene extends Phaser.Scene {
     const rope = this.storyPlaces.get(VALLEY.rope);
     if (rope === undefined) throw new Error('the valley has no rope');
     return this.mover.tile.y - rope.y;
+  }
+
+  /** The music comes nearer, or goes away, on its own. */
+  private hearFrom(level: number, deltaMs: number): void {
+    const now = musicLevel(this);
+    if (now === level) return;
+    const step = deltaMs / VALLEY.hushMs;
+    hushMusic(this, now < level ? Math.min(level, now + step) : Math.max(level, now - step));
   }
 
   /** In the valley, the birds; past the rope, neither them nor the music. */
@@ -2407,14 +2419,40 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
+  /** The camera follows the player from that far below, in tiles. */
+  private lookDown(tiles: number): void {
+    this.tweens.add({
+      targets: this.cameras.main.followOffset,
+      y: -tiles * TILE,
+      duration: 700,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  /** Whether that step brings the player before a climax's creature: then they meet. */
+  private meetsAt(tile: TilePoint): boolean {
+    for (const npc of this.npcs) {
+      const id = climaxOf(this.entry.zone, npc.name);
+      if (id === null || !this.climaxWaits(id)) continue;
+      const { reach }: ClimaxDef = CLIMAXES[id];
+      const area = reach === undefined ? undefined : this.storyPlaces.get(reach);
+      if (area === undefined || !inArea(area, tile)) continue;
+      void this.meet(id, npc);
+      return true;
+    }
+    return false;
+  }
+
   /**
    * The climax (data/climax.ts, docs/story.md): the meeting, and on « yes »
    * the fight. A loss keeps nothing: it waits, at full HP. Once it gives in, the
    * player lets it go or seals it: kept at once, and it leaves the map for good.
    */
   private async meet(id: ClimaxId, npc: ZoneNpc): Promise<void> {
-    const climax = CLIMAXES[id];
+    const climax: ClimaxDef = CLIMAXES[id];
     this.hold = 'talking';
+    // Met from afar, it stands below: the picture comes down to its face, over the words.
+    if (climax.reach !== undefined) this.lookDown(MEET_LOOK);
     try {
       if ((await this.say({ id: climax.meet })) !== climax.accept) {
         await this.say({ id: climax.declined });
@@ -2432,7 +2470,7 @@ export class WorldScene extends Phaser.Scene {
       progressOf(this).endClimax(id, ending);
       void autoSaveOf(this).save();
       playSfx(this, ending === 'soothed' ? 'tamed' : 'bound');
-      const { after }: ClimaxDef = climax;
+      const { after } = climax;
       // Laid out anew once all is black, the place still holds them while it is told.
       if (after === undefined) this.removeNpc(npc.name);
       await this.say({ id: climax.ended[ending] });
@@ -2442,6 +2480,7 @@ export class WorldScene extends Phaser.Scene {
         this.goTo(climax.zone, after, 0);
       }
     } finally {
+      if (climax.reach !== undefined) this.lookDown(0);
       this.release('talking');
     }
   }

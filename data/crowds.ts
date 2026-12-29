@@ -1,6 +1,7 @@
 import type { Direction } from '../src/core/movement/Walker';
 import type { ZoneKey } from './maps/zones';
-import type { StepId } from './story';
+import type { StoryEnding } from '../src/core/combat/model';
+import type { BeatId, StepId } from './story';
 
 /**
  * The creatures one sees by the hundred (docs/year-5.md, ADR 0016): never
@@ -37,6 +38,10 @@ export const CROWD_SHEET = {
 export interface CrowdDef {
   readonly zone: ZoneKey;
   readonly steps: readonly StepId[];
+  /** Only if the last climax ended so. */
+  readonly ending?: StoryEnding;
+  /** Only until this is past. */
+  readonly until?: BeatId;
   /** Where they are: rectangles of the map's `story` layer. */
   readonly areas: readonly string[];
   /** Which way they all look. */

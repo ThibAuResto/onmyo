@@ -15,6 +15,7 @@ import * as pass from './pass';
 import * as plants from './plants';
 import * as snow from './snow';
 import * as stones from './stones';
+import * as parade from './parade';
 import * as valley from './valley';
 
 const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, panes });
@@ -122,6 +123,10 @@ const BARE = {
   guardRing: () => plain(pass.guardRing()),
   renCoat: () => plain(valley.renCoat()),
   chalkLine: () => plain(valley.chalkLine()),
+  barredGate: () => plain(parade.barredGate()),
+  fallenGate: () => plain(parade.fallenGate()),
+  fallenWing: () => plain(parade.fallenWing()),
+  strawMats: () => plain(parade.strawMats()),
   rake: () => plain(valley.rake()),
   ofudaRope: () => plain(valley.ofudaRope()),
   bathBucket: () => plain(pass.bathBucket()),

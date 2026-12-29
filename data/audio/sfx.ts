@@ -388,6 +388,23 @@ export const SFX = {
     minGapMs: 200,
   },
 
+  /** A rope stretched to breaking, far away: it hums, low, and does not give. */
+  taut: {
+    family: 'interface',
+    sound: {
+      layers: [
+        { kind: 'plucked', hz: 73, ms: 900, bright: 0.25, level: 1 },
+        { kind: 'plucked', at: 70, hz: 77, ms: 800, bright: 0.2, level: 0.6 },
+        { kind: 'rub', ms: 700, swell: 0.4, from: 220, to: 260, focus: 0.9, level: 0.35 },
+      ],
+      stray: 0.4,
+      loudness: -21,
+    },
+    variants: 2,
+    pitchSpread: 0.02,
+    minGapMs: 400,
+  },
+
   /** The ground shakes: something turns over, very far down; the shelves answer. */
   rumble: {
     family: 'interface',
