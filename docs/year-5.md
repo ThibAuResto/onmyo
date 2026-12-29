@@ -4,7 +4,7 @@
 > Les textes entre guillemets donnent le ton, ils sont provisoires. Les noms nouveaux aussi.
 
 ## En une phrase
-Au plus beau printemps de l'île, le gardien de Ren s'éteint. L'école savait qu'il mourait, et quelqu'un de bien a un plan pour que cela n'arrive plus jamais.
+Au plus beau printemps de l'île, le gardien de Ren s'éteint, et le printemps avec lui. L'école savait qu'il mourait, et quelqu'un de bien a un plan pour que cela n'arrive plus jamais.
 
 ## Ce qui était déjà écrit, et ce que l'année ajoute
 
@@ -26,8 +26,14 @@ Au plus beau printemps de l'île, le gardien de Ren s'éteint. L'école savait q
 
 - **La question** : « Qui savait ? »
 - **Le retournement** : on cherchait un coupable. On trouve des gens qui ont eu peur, l'un après l'autre, et un professeur qui a trouvé une solution **parce qu'il** aime les créatures.
-- **Le ton** : la lumière dehors, l'ombre dedans. Le plus beau décor du jeu pour l'année la plus triste. On perd quelqu'un, pour la première fois.
-- **La saison** : le printemps. Cerisiers, vent tiède, pétales sur tout, même là où l'on ne voudrait pas.
+- **Le ton** : l'année 4 perdait des lieux. L'année 5 perd **des gens et la confiance**, et ne rend pas tout à la fin. Quelques lueurs restent (la soupe de Nao, Mio au portail) : sans elles, le noir ne se verrait plus. Ni sang, ni cruauté gratuite.
+- **La saison** : un printemps qui pourrit, en deux temps.
+
+| Avant la mort du gardien (étapes 1 à 4) | Après (étapes 5 à 13) |
+|---|---|
+| Cerisiers en fleurs, vent tiède, longues soirées | Pluie, pétales bruns collés aux dalles, ciel bas. Les nuits tombent trop tôt pour la saison |
+| Toutes les lanternes de l'école brûlent | Celles de la confrérie de Ren restent éteintes, jusqu'à la fin de l'année |
+| On mange dehors, tous ensemble | Des bols vides, des lits défaits, des gens qui chuchotent |
 
 ### Ce que le joueur sait à la fin, et ce qu'il ne sait pas
 
@@ -94,9 +100,11 @@ Chaque gardien s'éteint à sa façon :
 | **Sagemer** (le kappa) | Il s'incline, et l'eau de sa coupelle coule dans celle de son petit |
 | **Sylvegarde** (le bambou) | Il fleurit d'un seul coup, partout. Un bambou ne fleurit qu'une fois |
 
-Dans toute l'école, les lanternes de sa confrérie s'éteignent. Sous le plancher, la porte craque. Et, pour la première fois, **tout le monde l'entend**.
+Dans toute l'école, les lanternes de sa confrérie s'éteignent. **Elles ne se rallumeront plus de l'année.** Sous le plancher, la porte craque. Et, pour la première fois, **tout le monde l'entend**.
 
 Ren ne dit rien. Il remet son manteau sur le gardien, parce que les nuits sont encore fraîches.
+
+Le lendemain, il pleut. Les fleurs tombent toutes en une nuit.
 
 ### 6. Le registre
 Kiku vient trouver le joueur et Yuki à la bibliothèque. Elle pose un livre sur la table. « J'ai rendu ma place. On a oublié de me reprendre la clé. » Le conseil le remplit chaque année, depuis la fondation.
@@ -132,9 +140,11 @@ Les deux côtés ont raison, et le jeu ne dit pas lequel choisir. Le joueur pass
 ### 8. Le val muet
 Sora a remarqué que les oiseaux se taisent d'un seul côté de l'île. Le joueur retourne au val, avec Ren, et dénoue la corde.
 
-Derrière, la vallée continue. Des centaines de créatures y sont debout, en rangs, les yeux ouverts, un ofuda sur chacune. Celles de la plaine. Celles de la cour. Des espèces que le joueur connaît toutes. **Les pétales s'entassent sur leur dos, et pas une ne se secoue.**
+Derrière, la vallée continue. Des centaines de créatures y sont debout, en rangs, les yeux ouverts, un ofuda sur chacune. Celles de la plaine. Celles de la cour. Des espèces que le joueur connaît toutes. **Les pétales bruns s'entassent sur leur dos, et pas une ne se secoue.** Certaines sont là depuis si longtemps que la mousse a pris.
 
-**Sensei Hoshi** arrive par le même chemin. Il a un râteau : il vient enlever les pétales, un jour sur deux.
+Le joueur en dénoue une, une petite. L'ofuda tombe. **Rien ne se passe.** Elle respire, les yeux ouverts, et il n'y a plus personne derrière. Il en essaie une deuxième, qui cligne et tremble. Certaines reviennent. D'autres non, et rien ne dit d'avance lesquelles.
+
+**Sensei Hoshi** arrive par le même chemin. Il a un râteau : il vient enlever les pétales, un jour sur deux. Il voit l'ofuda par terre, le ramasse, et le repose sur la petite avec beaucoup de douceur.
 
 « Un sceau, il faut bien que quelqu'un le porte. Trois qui portent tout, ils en meurent. Mais mille ? Dix mille ? Chacune en porte si peu. Personne ne souffre. Personne ne s'éteint. Plus jamais. »
 
@@ -164,9 +174,11 @@ Gagné ou perdu, l'année continue, et il ne descend pas. Il s'assoit sur les ma
 Au matin, Ren a quitté l'école.
 
 ### 10. La nuit de la parade : le climax
-Un pilier manque. À la lune suivante, l'île entière se lève et marche sur l'académie : *hyakki yagyō*, la parade des cent bêtes. Des lanternes volées, des tambours, des pétales. C'est magnifique, et ça vient droit sur nous.
+Un pilier manque. À la lune suivante, l'île entière se lève et marche sur l'académie : *hyakki yagyō*, la parade des cent bêtes. Les contes y mettent des tambours. Celle-ci ne fait **aucun bruit**. Des centaines d'yeux dans la pluie, au pas, épaule contre épaule, des espèces qui d'habitude se fuient. Les lanternes de la route s'éteignent l'une après l'autre, de plus en plus près.
 
-L'année 1, Ren couvrait les arrières du joueur. L'année 2, ils y allaient à deux. L'année 3, il tenait le feu, et l'année 4, la rive. **Cette année, il n'y a personne.** C'est **Mio** qui vient tenir le portail avec *Kabai*, et sa voix tremble, et pas ses mains.
+On barricade la grande salle avec les tables. Le trait de craie disparaît sous les pieds : il n'y a plus deux camps, il y a des gens qui ont peur.
+
+L'année 1, Ren couvrait les arrières du joueur. L'année 2, ils y allaient à deux. L'année 3, il tenait le feu, et l'année 4, la rive. **Cette année, il n'y a personne.** C'est **Mio** qui vient tenir le portail avec *Kabai*, et sa voix tremble, et pas ses mains. Le portail cède quand même.
 
 **L'écho de l'année 4**, une seule petite scène, selon le sort de Yurazu :
 - **calmé** : la terre frémit, tout doucement, et la parade ralentit d'un pas. Il s'est retourné dans son sommeil ;
@@ -180,9 +192,9 @@ L'année 1, Ren couvrait les arrières du joueur. L'année 2, ils y allaient à 
 
 | | **Baisser les yeux** (lumière) | **Barrer la nuit** (ténèbres) |
 |---|---|---|
-| Tout de suite | On ouvre le portail. La parade traverse l'école, se couche devant la porte, écoute, et repart à l'aube | Un trait d'ofuda d'un mur à l'autre. La parade se brise dessus et rentre dans la nuit |
-| Ce qu'on y gagne | Elles voulaient seulement l'entendre de près. Personne n'est blessé, des deux côtés | L'école est intacte. Les petits n'ont rien vu, ils ont dormi |
-| Ce que ça coûte | Une aile est à rebâtir, et des familles prennent le premier bateau. Maintenant, elles connaissent le chemin | Elles sont toutes dehors, ensemble, et elles ont vu qui a fermé |
+| Tout de suite | On s'écarte. La parade traverse l'école, se couche devant la porte, écoute, et repart à l'aube | Un trait d'ofuda d'un mur à l'autre. La parade se brise dessus et rentre dans la nuit |
+| Ce qu'on y gagne | Elles voulaient seulement l'entendre de près. Aucune ne reste par terre | L'école tient debout. Les petits n'ont rien vu, on leur a bouché les oreilles |
+| Ce que ça coûte | Une aile est perdue pour de bon : le dortoir de la confrérie de Ren. Des familles prennent le premier bateau, et ne disent pas au revoir | Au matin, des créatures sont couchées contre la barrière, et ne se relèvent pas. On les soigne, sans y arriver pour toutes. Les autres ont vu qui a fermé |
 
 Aucune des deux voies n'est la mauvaise, et les deux mènent à l'année 6.
 
@@ -203,22 +215,30 @@ Ren lit deux fois. Ce qu'il en retient dépend du joueur, et c'est là que leurs
 - *joueur plutôt lumière* : « Il a dit non, et ça n'a rien empêché. Dire non, ça ne suffit pas. »
 - *joueur plutôt ténèbres* : « Quelqu'un avait dit non. On pouvait, alors. Depuis le début, on pouvait. »
 
-Il rentre à l'école avec le joueur. Ils ne parlent pas beaucoup, et c'est déjà ça.
+Il rentre à l'école avec le joueur, mais **il ne revient pas vraiment**. Il dort au sanctuaire, à côté du manteau. Il ne mange plus avec les autres. Son humour sec a disparu, et c'est à cela qu'on mesure ce qui manque. « Je suis là », dit-il quand on lui demande. C'est tout ce qu'il dit.
 
 ### 12. L'examen
 Personne ne sait s'il aura lieu. Ce sont les élèves qui le demandent. Mêmes conditions que les autres années, autre épreuve :
 
 1. **Kiku** : une créature du val, oubliée dans la fuite, avec son ofuda. La dénouer sans la réveiller en sursaut.
-2. **Tomo** : elle ne sait plus où elle habite. La raccompagner chez elle, sans la distancer. Au bout, elle se secoue, et les pétales tombent.
+2. **Tomo** : elle ne sait plus où elle habite. La raccompagner chez elle, sans la distancer.
+
+Elle marche. Elle suit. Arrivée devant son terrier, **elle ne le reconnaît pas**. Elle s'assoit à côté, dans la pluie. Tomo s'assoit aussi. « On reviendra demain. Et après-demain. » L'examen est réussi, et personne n'applaudit.
 
 Ni capture ni combat. Échec sans conséquence, on retente.
 
 ### 13. La porte
-Les derniers pétales. Pas de fête cette année. Ren rallume une seule lanterne de sa confrérie et la laisse au sanctuaire.
+Pas de fête cette année. La moitié des lits sont vides. Kiku compte les présents à voix haute, et s'arrête avant la fin.
 
-Le soir, le joueur et son shiki passent devant la porte scellée. En année 1, le shiki écoutait et le joueur n'entendait rien. Cette fois, un trait de lune passe sous la porte, alors qu'il n'y a pas de lune dehors. Et le joueur entend un mot, tout bas, un seul :
+Le soir, le joueur passe devant la porte scellée avec son shiki. En année 1, le shiki écoutait et le joueur n'entendait rien. Cette fois, le shiki va se coucher contre la porte. On l'appelle, il ne vient pas. Il pose la tête sur ses pattes, comme les gardiens au sanctuaire, **et il ne bouge plus**.
+
+On comprend, et le jeu ne le dit pas : il est le prochain.
+
+Un trait de lune passe sous la porte, alors qu'il n'y a pas de lune dehors. Et le joueur entend un mot, tout bas, un seul :
 
 « Demain ? »
+
+(Le shiki reste jouable : il n'est jamais retiré de l'équipe, GAME_DESIGN.md §5.4. L'année 6 s'ouvre sur la façon dont il se relève.)
 
 Bilan de l'année, puis le saut dans le temps.
 
@@ -226,7 +246,7 @@ Bilan de l'année, puis le saut dans le temps.
 
 | Personnage | Son année |
 |---|---|
-| **Ren** | Perd son gardien, puis sa confiance dans l'école. Part, et revient. Son premier pas hors du chemin du joueur |
+| **Ren** | Perd son gardien, puis sa confiance dans l'école. Part, et ne revient qu'à moitié. Son premier pas hors du chemin du joueur |
 | **Mio** | Quatrième année. Prend la place que Ren a laissée vide, sans qu'on le lui demande |
 | **Kiku** | Rend le registre. Enseigne à desserrer |
 | **Yuki** | Écrit enfin l'histoire vraie, et ne sait pas quoi faire de l'ancienne |
@@ -262,15 +282,31 @@ Trois nouvelles sauvages de rang 5, plus la créature du climax. Le total de 28 
 - **Interdits** : Hanobu sans joues électriques ni cape de super-héros (Pachirisu, Emolga). Oboroga sans feu ni collerette de givre (Pyrax, Beldeneige). Madeka sans masque d'os ni allure de corbeau à chapeau (Vaututrice, Corboss), et sans le visage humain de la gravure. Miagero sans gros œil unique ni bouche sur le ventre (Noctunoir), et sans allure de moine.
 
 ## La musique
-Le tableau de [`year-4.md`](year-4.md) tient : **l'air de l'école s'arrête avant sa dernière note**. À partir de la nuit du gardien, il ne se termine plus. La note qui manque, on l'entend une seule fois, à la dernière scène, derrière la porte.
+Elle continue de s'assombrir, comme prévu dans [`year-4.md`](year-4.md) : mêmes mélodies, plus sombres qu'en année 4. L'année a **deux couleurs**, comme la saison.
 
-Au val muet, il n'y a pas de musique du tout.
+| Où | Avant la mort du gardien | Après |
+|---|---|---|
+| **L'école** | L'air connu, presque clair, une note grave dessous qui ne s'arrête pas | L'air **s'arrête avant sa dernière note**, chaque fois. Une seule voix, plus lente qu'en année 4, et de longs silences |
+| **La grande salle** | La version chaude | La même, sans accompagnement. On l'entend mal, comme derrière une cloison |
+| **La nuit, dehors** | Celle de l'année 4 | Un souffle grave, sans mélodie, et la pluie |
+| **Le val aux cerisiers** | Un morceau nouveau, léger | Le même, qui perd ses instruments un à un quand on approche de la corde |
+| **Le val muet** | | **Rien.** Ni musique, ni oiseaux, ni vent |
+| **La mort du gardien** | | Le morceau du sanctuaire, réduit à une flûte. Elle s'interrompt au milieu d'une phrase |
+| **Les combats** | Ceux de l'année 4 | Plus graves, tambour sourd, sans envolée |
+| **La parade** | | Un seul tambour, au pas, qui se rapproche. La mélodie n'arrive qu'avec Miagero, par morceaux |
+
+- **La note qui manque**, on l'entend une seule fois : à la dernière scène, derrière la porte.
+- **Plus sombre ne veut pas dire plus fort**, ni pénible à écouter : les silences font le travail.
+- **Le thème principal** vient de Gemini : comme en année 4, un morceau écrit en code le remplace.
+- **À écouter avant de continuer** : personne n'a encore jugé les musiques de l'année 4 à l'oreille (#385). C'est le point de départ de celles-ci.
 
 ## Ce que l'année demande au jeu
 À découper en issues après la validation.
 
 - **Lieux** : le val aux cerisiers et le val muet. L'école, le port, la côte et le sanctuaire au printemps ; la grande salle avec son trait de craie ; la cour, la nuit de la parade.
 - **Personnages à dessiner** : aucun nouveau. Les trois gardiens qui s'éteignent, l'ofuda et les pétales sur les créatures du val.
+- **Deux printemps** : l'école et le val existent en fleurs, puis sous la pluie.
+- **Musique** : une version de plus par morceau, et un changement en cours d'année. Aujourd'hui, elle ne change qu'avec l'année.
 - **Mécaniques nouvelles** : *Hodoki*, l'assemblage des fragments, les deux camps, la bascule de Ren selon la morale.
 - **Mécaniques réutilisées** : zone sauvage, duel, climax à deux issues, *Arawa*, *Kabai*, conduire quelqu'un, bilan.
 - **La performance** : des centaines de créatures au val et à la parade. À prévoir dès le début : images fixes et mises en lot, pas des personnages complets.
@@ -284,7 +320,8 @@ Au val muet, il n'y a pas de musique du tout.
 4. **Ren absent du climax**, et le duel où c'est le joueur qui barre le chemin.
 5. **La bascule de Ren commence cette année**, par une seule créature et une seule phrase.
 6. **Hoshi part avec une partie de l'école.** Il reste une menace pour les années 6 et 7.
-7. **Les années 6 et 7** gardent le nom de la légendaire, la façon de la lier ou de la libérer, et le sort des deux autres gardiens.
+7. **Ce qui ne se répare pas** : des créatures du val ne se réveillent pas, la parade laisse des pertes dans les deux voies, Ren ne revient qu'à moitié, et le shiki du joueur se couche devant la porte.
+8. **Les années 6 et 7** gardent le nom de la légendaire, la façon de la lier ou de la libérer, et le sort des deux autres gardiens.
 
 ## Ce qui reste ouvert
 - **La bascule en Ténèbres d'une créature liée** (#57) : proposition, rien cette année pour les créatures du joueur. L'année 6 s'y prête mieux.

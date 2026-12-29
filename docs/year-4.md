@@ -190,7 +190,7 @@ Aujourd'hui, les morceaux sont **les mêmes toute la partie** : seuls le lieu, l
 | **1 – 2** | Comme maintenant : gamme ouverte, cloches claires |
 | **3** | Les mêmes airs, un peu plus d'espace. Une note tenue, loin derrière |
 | **4** | Plus lent et plus grave. La gamme se ferme, des silences, un tambour sourd comme un pas |
-| **5** | L'air de l'école se casse : il s'arrête avant sa dernière note |
+| **5** | L'air de l'école se casse : il s'arrête avant sa dernière note. Plus sombre encore après la mort du gardien ([`year-5.md`](year-5.md)) |
 | **6** | Tambours devant, la mélodie n'est plus que des morceaux |
 | **7** | L'air de l'année 1 revient, entier : clair en fin lumière, solennel en fin ténèbres |
 

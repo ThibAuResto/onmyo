@@ -134,7 +134,7 @@ Décidée au #383, détail : [`year-4.md`](year-4.md). En hiver, la terre trembl
 
 ## Année 5
 
-Proposée au #445, détail : [`year-5.md`](year-5.md). Au printemps, le gardien de Ren s'éteint, et le registre du conseil dit pourquoi : tenir le sceau use les gardiens, et leurs petits doivent les remplacer. Sensei Hoshi veut répartir le sceau entre toutes les créatures de l'île, pour que plus aucune ne meure. L'école se coupe en deux, Ren s'en va, et la nuit de la parade, on laisse passer **Miagero** (lumière) ou on lui barre la route (ténèbres). Le fragment : l'un des fondateurs avait dit non.
+Proposée au #445, détail : [`year-5.md`](year-5.md). Au printemps, le gardien de Ren s'éteint, et le registre du conseil dit pourquoi : tenir le sceau use les gardiens, et leurs petits doivent les remplacer. Sensei Hoshi veut répartir le sceau entre toutes les créatures de l'île, pour que plus aucune ne meure. L'école se coupe en deux, Ren s'en va, et la nuit de la parade, on laisse passer **Miagero** (lumière) ou on lui barre la route (ténèbres). Le fragment : l'un des fondateurs avait dit non. L'année finit plus noire qu'elle n'a commencé : des créatures ne se réveillent pas, Ren ne revient qu'à moitié, et le shiki du joueur se couche devant la porte.
 
 ## Années 6 et 7 (pistes)
 
