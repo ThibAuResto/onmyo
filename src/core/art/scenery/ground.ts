@@ -50,8 +50,8 @@ const TURFS: Readonly<Record<Season, Turf>> = {
 };
 /** The leaves each tree drops round its foot. */
 const LITTER: Readonly<Partial<Record<string, readonly string[]>>> = {
-  cherryBrown: ['#8c6c60', '#a68877', '#bda493'],
-  oldCherryBrown: ['#8c6c60', '#a68877', '#bda493'],
+  cherryBrown: P.withered.slice(2),
+  oldCherryBrown: P.withered.slice(2),
   cherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
   oldCherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
   ginkgo: [P.ginkgo[2], P.ginkgo[3], P.ginkgo[4]],

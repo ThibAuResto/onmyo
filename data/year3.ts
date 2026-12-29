@@ -1009,6 +1009,7 @@ export const year3: YearDef = {
   rains: RAINY,
   snows: [],
   mists: MISTS,
+  crowds: [],
   // The mist is white, whatever the hour a game is taken up at.
   evenings: {
     y3Quay: { hour: 9, music: 'theme' },

@@ -46,8 +46,8 @@ const WITHERED: DriftDef = {
   wind: 5,
   sway: 7,
   colors: [
-    { a: '#bda493', b: '#a68877', c: '#6f524c' },
-    { a: '#a68877', b: '#8c6c60', c: '#4f3a38' },
+    { a: P.withered[4], b: P.withered[3], c: P.withered[1] },
+    { a: P.withered[3], b: P.withered[2], c: P.withered[0] },
   ],
 };
 

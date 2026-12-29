@@ -1,7 +1,9 @@
 import { SHEETS, sheetSize, sheetsOf, type SheetKey } from '../../data/characters';
+import { CROWD_SHEET } from '../../data/crowds';
 import { ZONES, type ZoneKey } from '../../data/maps/zones';
 import { PLAYER_SHEETS } from '../../data/player';
 import { groundOf } from '../../data/seasons';
+import { STORY } from '../../data/story';
 import { TITLE_FILE } from '../../data/ui/titleArt';
 import type { Progress } from '../progress/installProgress';
 import { seasonNow } from './storyNow';
@@ -14,6 +16,8 @@ export type GameFile =
 
 /** The texture of what stands on the maps, all in one image (`bun run scenery:gen`). */
 export const SCENERY = 'scenery';
+/** The creatures of the crowds, all in one image (`bun run creatures:gen`). */
+export const CROWD = 'crowd';
 export const TITLE_ART = 'title-art';
 
 export const mapKey = (zone: ZoneKey): string => `zone-${zone}`;
@@ -37,10 +41,14 @@ export const groundKey = (zone: ZoneKey, progress: Progress): string =>
 /** What a zone needs: its own map and ground, and only what the school year may show. */
 export function zoneFiles(zone: ZoneKey, progress: Progress): GameFile[] {
   const ground = groundKey(zone, progress);
+  const crowded = STORY[progress.year]?.crowds.some((crowd) => crowd.zone === zone) === true;
   return [
     { kind: 'map', key: mapKey(zone), url: ZONES[zone].map },
     { kind: 'image', key: SCENERY, url: 'assets/gen/scenery.png' },
     { kind: 'image', key: ground, url: `assets/gen/${ground}.png` },
     ...sheetsOf(progress.year).map(sheetFile),
+    ...(crowded
+      ? [{ kind: 'sheet', key: CROWD, url: CROWD_SHEET.url, size: CROWD_SHEET.size } as const]
+      : []),
   ];
 }

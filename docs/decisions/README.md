@@ -33,3 +33,4 @@ Modèle :
 | [0013](0013-sfx-materials.md) | Bruitages fabriqués en code à partir de matières, sans jsfxr |
 | [0014](0014-effects-from-pixelfx.md) | Effets d’attaque et feux dessinés avec pixelfx (MIT), dans notre palette, livrés en images |
 | [0015](0015-mist-shader.md) | La brume de l’année 3 est un shader à nous, réglé par des données ; rien sans WebGL |
+| [0016](0016-crowds-in-one-image.md) | Les foules de l’année 5 : des images simples prises dans une seule planche, affichées dans la vue |

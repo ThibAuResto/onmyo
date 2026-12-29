@@ -6,6 +6,7 @@ import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
 import { SPECIES } from '../../data/combat/creatures';
+import type { CrowdDef } from '../../data/crowds';
 import type { MistDef } from '../../data/mist';
 import type { ZoneKey } from '../../data/maps/zones';
 import {
@@ -13,6 +14,7 @@ import {
   CAST,
   type Kept,
   COMPANIONS,
+  CROWDS,
   DECOR,
   EVENINGS,
   LINES,
@@ -201,6 +203,13 @@ export function mistIn(zone: ZoneKey, progress: Progress): MistDef | null {
     stepOf(progress),
   );
 }
+
+/** The crowd that lies over the zone now, or null. */
+export const crowdIn = (zone: ZoneKey, progress: Progress): CrowdDef | null =>
+  during(
+    CROWDS.filter((crowd) => crowd.zone === zone),
+    stepOf(progress),
+  );
 
 /** How the walled garden is now: its usual self, or as the step has it. */
 export function gardenNow(progress: Progress): GardenMood {

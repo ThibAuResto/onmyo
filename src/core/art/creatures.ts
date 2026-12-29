@@ -15,7 +15,7 @@ import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
 import { obiko, taruhi, yudaki } from './creaturesYear4';
 
-const FACINGS = ['down', 'up', 'left', 'right'] as const;
+export const FACINGS = ['down', 'up', 'left', 'right'] as const;
 
 const c = parseHex;
 

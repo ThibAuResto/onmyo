@@ -29,6 +29,8 @@ export const ART_PALETTE = {
   paving: ['#5f6270', '#83869a', '#a3a6b5', '#c0c3cc'],
   sea: ['#1b4a63', '#24607e', '#2d6f8e', '#4a93b3'],
   blossom: ['#a8506e', '#d97f98', '#f2adbc', '#fbd5da', '#fdeef0'],
+  /** Flowers gone brown under the rain (year 5). */
+  withered: ['#4f3a38', '#6f524c', '#8c6c60', '#a68877', '#bda493'],
   autumn: ['#7a2416', '#b23a1e', '#d9612c', '#f0933f', '#f6c05a'],
   /** Autumn (#292): grass gone to seed, ginkgo and larch. */
   straw: ['#6d6f38', '#8f8a45', '#aba052', '#c6b565'],

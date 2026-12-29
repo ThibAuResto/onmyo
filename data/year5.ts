@@ -51,6 +51,7 @@ export const year5: YearDef = {
   rains: [],
   snows: [],
   mists: [],
+  crowds: [],
   evenings: {},
   garden: {},
   revealHints: [],
