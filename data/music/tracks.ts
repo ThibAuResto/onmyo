@@ -120,6 +120,9 @@ const TURNS: Readonly<Partial<Record<number, Era>>> = {
     coast: 'coastRain',
     night: 'nightRain',
     battle: 'battleRain',
+    // Without the bells first, then without the flute.
+    valley: 'valleyThin',
+    valleyThin: 'valleyLast',
   },
 };
 
@@ -139,6 +142,13 @@ export const SWITCH_FADE = 0.9;
 
 /** Outdoors, the night's track plays from the first of these hours to the second. */
 export const NIGHT_MUSIC = { from: 20, to: 5.5 } as const;
+
+/** Tracks that keep time together: one takes over from another where that one is (data/valley.ts). */
+export const IN_STEP: ReadonlySet<TrackId> = new Set<TrackId>([
+  'valley',
+  'valleyThin',
+  'valleyLast',
+]);
 
 /** Tracks that start over each time; the others pick up where they were left. */
 export const FROM_THE_TOP: ReadonlySet<TrackId> = new Set<TrackId>([

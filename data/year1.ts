@@ -225,6 +225,9 @@ export const YEAR_1_SKIPS = {
 /** The road to the coast: a cedar fell across it, until the third year. */
 export const COAST_SHUT: DecorDef['props'] = [['fallenCedar', 17, 27]];
 
+/** The road to the cherry valley: a gate of bamboo, until the fifth. */
+export const VALLEY_SHUT: DecorDef['props'] = [['fieldGate', 38, 15]];
+
 export const year1: YearDef = {
   season: 'spring',
   steps: YEAR_1,
@@ -258,6 +261,7 @@ export const year1: YearDef = {
   decor: [
     { zone: PARTY.zone, steps: PARTY.steps, props: PARTY.props },
     { zone: 'woods', steps: YEAR_1.map(({ id }) => id), props: COAST_SHUT },
+    { zone: 'outdoor', steps: YEAR_1.map(({ id }) => id), props: VALLEY_SHUT },
   ],
   companions: [],
   heldWays: [

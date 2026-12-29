@@ -9,6 +9,7 @@ export const PLACE_NAMES: Readonly<Record<ZoneKey, string>> = {
   strand: 'story.place.strand',
   dream: 'story.place.dream',
   pass: 'story.place.pass',
+  valley: 'story.place.valley',
   village: 'story.place.village',
   tokiHouse: 'story.place.tokiHouse',
   fields: 'story.place.fields',

@@ -12,6 +12,7 @@ import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
 import strandUrl from './strand.tmj?url';
+import valleyUrl from './valley.tmj?url';
 import villageUrl from './village.tmj?url';
 import woodsUrl from './woods.tmj?url';
 import type { TrackId } from '../music/tracks';
@@ -50,6 +51,7 @@ export const ZONES = {
       'woods-gate',
       'fields-path',
       'pass-path',
+      'valley-path',
     ],
   },
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
@@ -89,6 +91,13 @@ export const ZONES = {
     outdoors: true,
     music: 'pass',
     spawns: ['academy', 'shore', 'ice'],
+  },
+  /** The cherry valley, east of the school: wild creatures of rank 5 (docs/year-5.md). What is heard there: data/valley.ts. */
+  valley: {
+    map: valleyUrl,
+    outdoors: true,
+    music: 'valley',
+    spawns: ['academy', 'rope'],
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
   village: {

@@ -53,10 +53,13 @@ describe('the season of a school year (#292)', () => {
     const kept = (zone: ZoneKey): string => ONE_SEASON[zone] ?? 'autumn';
     for (const zone of SEASON_ZONES) {
       const first = zone === 'outdoor' || zone === 'shrine' ? 'winter' : kept(zone);
-      expect(groundOf(zone, 'firstSnow')).toBe(`ground-${zone}-${first}`);
+      // Spring is the ground as the plan draws it.
+      const file = (season: string): string =>
+        season === 'spring' ? `ground-${zone}` : `ground-${zone}-${season}`;
+      expect(groundOf(zone, 'firstSnow')).toBe(file(first));
       // The winter of year 4 goes further (#386).
       const winter = WINTER_ZONES.includes(zone) ? 'winter' : kept(zone);
-      expect(groundOf(zone, 'winter')).toBe(`ground-${zone}-${winter}`);
+      expect(groundOf(zone, 'winter')).toBe(file(winter));
     }
     expect(groundOf('house', 'winter')).toBe('ground-house');
   });

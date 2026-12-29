@@ -91,11 +91,11 @@ export const YEAR_5 = [
   { id: 'y5Vigil', done: (s) => s.has('y5RenVigil') },
   { id: 'y5Lesson', done: (s) => s.taught },
   { id: 'y5Knot', done: (s) => s.has('y5FirstKnot') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Valley', done: (s) => s.has('y5RopeSeen') },
   { id: 'y5Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y5Feast', done: (s) => s.has('y5Petal') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Guardian', done: (s) => s.has('y5GuardianGone') },
   { id: 'y5Register', done: (s) => s.has('y5BookGiven') },
   { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
@@ -133,11 +133,24 @@ const VIGIL = between('y5Quay', 'y5Feast');
 /** Kiku in the courtyard, a rope strung beside her. */
 const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
 /** Under the cherry trees, everyone at one table. */
+/** Sensei Hoshi is by it on the first day. */
+const AT_ROPE = ['y5Valley', 'y5Catch'] as const satisfies readonly StepId[];
+/** The rope across the valley. */
+const ROPED = between('y5Quay', 'y5Silent');
 const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
 /** Mio is where one finds them on any other day. */
 const AT_SCHOOL = ALL.filter((step) => step !== 'y5Quay' && step !== 'y5Feast');
 
 const LINES: readonly LineDef[] = [
+  {
+    zone: 'valley',
+    npc: 'sensei',
+    steps: ['y5Valley'],
+    until: 'y5RopeSeen',
+    beat: 'y5RopeSeen',
+    dialogue: 'y5RopeHoshi',
+    chat: [{ ask: 'y5RopeWorks', replies: [{ say: 'y5RopeWall' }, { say: 'y5RopeThanks' }] }],
+  },
   {
     zone: 'outdoor',
     npc: 'sensei',
@@ -256,6 +269,12 @@ const TABLE: readonly CastDef[] = [
 ];
 
 const SCENES: readonly SceneDef[] = [
+  {
+    zone: 'valley',
+    steps: ALL.slice(ALL.indexOf('y5Valley')),
+    beat: 'y5ValleyIn',
+    dialogue: 'y5ValleyIn',
+  },
   { zone: 'port', steps: ['y5Quay'], beat: 'y5Landed', dialogue: 'y5Landed' },
   // An older save stopped at the school plays it too: the year begins there.
   { zone: 'outdoor', steps: ['y5Quay'], beat: 'y5Back', dialogue: 'y5Back' },
@@ -290,6 +309,7 @@ const USUAL: readonly LineDef[] = (
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
 const SPOTS: readonly SpotDef[] = [
+  { zone: 'valley', area: 'rope', steps: between('y5Catch', 'y5Rope'), dialogue: 'y5RopeNew' },
   {
     zone: 'outdoor',
     area: 'lesson-knot',
@@ -341,6 +361,13 @@ export const year5: YearDef = {
       props: [['ofudaRope', 25, 8]],
       barrier: true,
     },
+    // Sensei Hoshi's rope, until it is untied.
+    {
+      zone: 'valley',
+      steps: ROPED,
+      props: [['ofudaRope', 23, 22]],
+      barrier: true,
+    },
     // What the years before left: Yurazu under his stone, Toki's fire.
     {
       zone: 'pass',
@@ -370,7 +397,15 @@ export const year5: YearDef = {
   ],
   companions: [],
   // The spring tides bare the strand again: nobody goes astray there any more.
-  heldWays: [{ zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' }],
+  heldWays: [
+    { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
+    {
+      zone: 'outdoor',
+      to: 'valley',
+      steps: between('y5Quay', 'y5Valley'),
+      dialogue: 'y5ValleyLater',
+    },
+  ],
   cast: [
     ...(
       [
@@ -397,6 +432,15 @@ export const year5: YearDef = {
       dialogue: 'y5KikuKnot',
       works: true,
     },
+    {
+      zone: 'valley',
+      npc: 'sensei',
+      point: 'rope-sensei',
+      steps: AT_ROPE,
+      sheet: 'sensei',
+      facing: 'up',
+      dialogue: 'y5RopeStill',
+    },
     ...WATCH,
     ...TABLE,
     {
@@ -419,7 +463,7 @@ export const year5: YearDef = {
       dialogue: 'y3MioHayuteAfter',
     },
   ],
-  absent: [],
+  absent: [{ zone: 'outdoor', npc: 'sensei', steps: AT_ROPE }],
   lines: LINES,
   usual: USUAL,
   scenes: SCENES,

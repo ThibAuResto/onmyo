@@ -2,6 +2,7 @@
  * Year 4 of the story (docs/year-4.md), on the engine of data/story.ts. Texts are
  * provisional.
  */
+import { VALLEY_SHUT } from './year1';
 import type { StepDef } from '../src/core/story/steps';
 import type {
   Exchange,
@@ -619,6 +620,8 @@ export const year4: YearDef = {
   // Until they open in two.
   fieldsOpen: ALL.slice(0, ALL.indexOf('y4Lesson')),
   decor: [
+    // The road east stays shut one more year.
+    { zone: 'outdoor', steps: ALL, props: VALLEY_SHUT },
     // What the last boat brings: Ren carries it up.
     {
       zone: 'port',

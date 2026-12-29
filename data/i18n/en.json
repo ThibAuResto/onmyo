@@ -2905,6 +2905,32 @@
     "y5KnotOpen": {
       "1": "There. Did you see? Nothing snapped.",
       "2": "Wherever you see a rope and an ofuda, you will know what to do. Knowing whether you should isn't on the syllabus."
+    },
+    "y5ValleyLater": {
+      "1": "The bamboo gate is open this year. A sign says: “Cherry Valley. Not before Kiku's lesson.”"
+    },
+    "y5ValleyIn": {
+      "1": "Torii, one behind the other, and trees older than the school. Nobody had come here for a long time.",
+      "2": "You hear the birds before you see them."
+    },
+    "y5RopeWorks": {
+      "1": "Building work."
+    },
+    "y5RopeWall": {
+      "1": "An old wall. It has to be taken up again stone by stone, before it falls on its own. Nothing of interest."
+    },
+    "y5RopeThanks": {
+      "1": "Thank you. I am not often told that. Enjoy the blossom while it lasts."
+    },
+    "y5RopeNew": {
+      "1": "A rope across the way. The ofuda are new, very clean. Not a crease.",
+      "2": "Sensei Hoshi asked for it to be left alone."
+    },
+    "y5RopeHoshi": {
+      "1": "Ah, there you are. Lovely, isn't it? The valley stops here, for this year."
+    },
+    "y5RopeStill": {
+      "1": "The trees lower down are the loveliest. Do stay over there."
     }
   },
   "ceremony": {
@@ -3342,7 +3368,8 @@
       "strand": "The Strand",
       "dream": "A dream",
       "pass": "The pass",
-      "lake": "The frozen lake"
+      "lake": "The frozen lake",
+      "valley": "Cherry Valley"
     },
     "skip": {
       "night": "That night...",
@@ -3832,6 +3859,10 @@
     "y5Untie": {
       "1": "“What about the creatures I bound?”",
       "2": "“What if I get it wrong?”"
+    },
+    "y5RopeWorks": {
+      "1": "“What kind of work?”",
+      "2": "“Good luck with it.”"
     }
   }
 }

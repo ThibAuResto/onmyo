@@ -2905,6 +2905,32 @@
     "y5KnotOpen": {
       "1": "Voilà. Tu as vu ? Rien n'a craqué.",
       "2": "Partout où tu verras une corde et un ofuda, tu sauras quoi faire. Quant à savoir s'il faut le faire, ce n'est pas au programme."
+    },
+    "y5ValleyLater": {
+      "1": "La grille de bambou est ouverte, cette année. Un panneau dit : « Val aux cerisiers. Pas avant la leçon de Kiku. »"
+    },
+    "y5ValleyIn": {
+      "1": "Des torii, l'un derrière l'autre, et des arbres plus vieux que l'école. Personne n'était venu depuis longtemps.",
+      "2": "On entend les oiseaux avant de les voir."
+    },
+    "y5RopeWorks": {
+      "1": "Des travaux."
+    },
+    "y5RopeWall": {
+      "1": "Un vieux mur. Il faut le reprendre pierre par pierre, avant qu'il ne tombe tout seul. Rien d'intéressant."
+    },
+    "y5RopeThanks": {
+      "1": "Merci. On me le dit rarement. Profite des fleurs, tant qu'elles tiennent."
+    },
+    "y5RopeNew": {
+      "1": "Une corde barre le chemin. Les ofuda sont neufs, très propres. Pas un pli.",
+      "2": "Sensei Hoshi a demandé de laisser."
+    },
+    "y5RopeHoshi": {
+      "1": "Ah, te voilà. C'est beau, n'est-ce pas ? Le val s'arrête ici, pour cette année."
+    },
+    "y5RopeStill": {
+      "1": "Les arbres du bas sont les plus beaux. Reste donc par là."
     }
   },
   "ceremony": {
@@ -3342,7 +3368,8 @@
       "strand": "La grève",
       "dream": "Un rêve",
       "pass": "Le col",
-      "lake": "Le lac gelé"
+      "lake": "Le lac gelé",
+      "valley": "Val aux cerisiers"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -3832,6 +3859,10 @@
     "y5Untie": {
       "1": "« Et mes créatures liées ? »",
       "2": "« Et si je me trompe ? »"
+    },
+    "y5RopeWorks": {
+      "1": "« Des travaux de quoi ? »",
+      "2": "« Bon courage. »"
     }
   }
 }

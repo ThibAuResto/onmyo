@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {
   FROM_THE_TOP,
+  IN_STEP,
   SWITCH_FADE,
   TRACKS,
   type MusicTrack,
@@ -92,7 +93,9 @@ export class MusicScene extends Phaser.Scene {
     }
     if (loaded && wanted !== id) {
       this.left.set(id, sound.seek);
-      const from = FROM_THE_TOP.has(wanted) ? 0 : (this.left.get(wanted) ?? 0);
+      const inStep = IN_STEP.has(id) && IN_STEP.has(wanted);
+      const left = FROM_THE_TOP.has(wanted) ? 0 : (this.left.get(wanted) ?? 0);
+      const from = inStep ? sound.seek : left;
       this.change(this.current, wanted, from, SWITCH_FADE);
       return;
     }
