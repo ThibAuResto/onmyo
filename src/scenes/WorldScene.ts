@@ -94,6 +94,7 @@ import {
   BED,
   DETOURS,
   HAND_LANTERN,
+  LANTERN_HEIGHT,
   NIGHT_STEPS,
   REVEAL_HINTS,
   LIGHT_HINTS,
@@ -207,7 +208,6 @@ const YEAR_END_FADE_MS = 1500;
  * Lantern height over the ground, as a share of its radius. Our art has no
  * normal maps (flat ground): a higher light spreads a wider, softer pool.
  */
-const LANTERN_HEIGHT = 0.5;
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 /** Anything that walks the grid: where it stands, where it looks, whether it walks. */
@@ -2068,6 +2068,8 @@ export class WorldScene extends Phaser.Scene {
           const run = new GestureRun(def, { startMs: this.now });
           this.gesture = { run, label, draw, done };
         }),
+      duel: async (duel) =>
+        (await this.battle({ kind: 'duel', duel }, 'talking'))?.outcome === 'won',
       untie: (at) => this.untie(at),
       ofTheCrowd: (area) => this.crowd?.lead(area) ?? null,
       fallBack: (tiles, ms) => this.fallBack(tiles, ms),

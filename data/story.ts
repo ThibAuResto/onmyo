@@ -434,6 +434,8 @@ export const SPOTS: readonly SpotDef[] = [
 
 /** The lantern the player carries on those nights: a plain object, not a spell. */
 export const HAND_LANTERN = { radius: 150, color: 0xffb35c, intensity: 1.6 } as const;
+/** How high a lantern's light hangs, by its radius. */
+export const LANTERN_HEIGHT = 0.5;
 
 /** Where a skip ends unless it says otherwise: in the dormitory, by the player's bed. */
 export const BED = { zone: 'house', spawn: 'bed' } as const;

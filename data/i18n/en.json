@@ -3351,6 +3351,63 @@
     "y5HoshiRakes": {
       "1": "Here you are. Go by the left, they don't like being walked around.",
       "2": "Well. I believe they don't."
+    },
+    "y5ToriiFirst": {
+      "1": "The torii. In your first year he was the one standing here, and you were the one who wanted through."
+    },
+    "y5RenComes": {
+      "1": "... You're already here."
+    },
+    "y5RenMove": {
+      "1": "Move. I'm going down to the door.",
+      "2": "Open it or shut it, I don't know. But tonight, it ends."
+    },
+    "y5RenWaits": {
+      "1": "A little. Not all night."
+    },
+    "y5RenBeaten": {
+      "1": "... There. You win.",
+      "2": "You always win when I need to get through."
+    },
+    "y5RenWins": {
+      "1": "I won.",
+      "2": "And I can't take one more step. Clever."
+    },
+    "y5BoundThere": {
+      "1": "A fifth one stands beside him. It doesn't move. There is an ofuda on it."
+    },
+    "y5TamedThere": {
+      "1": "A fifth one stands beside him. Its wings are still creased. It is shaking, and it won't take its eyes off him."
+    },
+    "y5RenBound": {
+      "1": "Don't look at its back.",
+      "2": "It didn't want to come. I had no time left to ask."
+    },
+    "y5RenTamed": {
+      "1": "It's too young for a duel. I know.",
+      "2": "It wanted to come. I couldn't tell it no."
+    },
+    "y5RenSits": {
+      "1": "He doesn't go down. He sits, right there, in the middle of the path."
+    },
+    "y5RenKnows": {
+      "1": "If I open it, he died for nothing. If I shut it, there'll have to be another one.",
+      "2": "Find me a third sentence. I haven't got one."
+    },
+    "y5ShikiLie": {
+      "1": "Your shiki goes and lies down against his. His lets it."
+    },
+    "y5RenAfter": {
+      "1": "Are you going to stay there all night?"
+    },
+    "y5RenDawn": {
+      "1": "... All right."
+    },
+    "y5RenQuiet": {
+      "1": "You could have said yes, it's the same thing."
+    },
+    "y5WaitHere": {
+      "1": "Ren will come this way. The torii is the place to wait for him."
     }
   },
   "ceremony": {
@@ -3846,7 +3903,9 @@
       "sameDayHall": "That same afternoon, in the great hall, before the whole school.",
       "nobodyAte": "That evening, nobody ate at the same table.",
       "chalkFound": "By morning, someone had drawn a line of chalk down the middle of the hall.",
-      "nobodySpoke": "Nobody spoke on the way back."
+      "nobodySpoke": "Nobody spoke on the way back.",
+      "untilDawn": "You stay there until dawn.",
+      "renLeft": "In the morning, Ren has left the school."
     }
   },
   "objective": {
@@ -4324,6 +4383,14 @@
     "y5HoshiAsks": {
       "1": "No.",
       "2": "(Say nothing.)"
+    },
+    "y5RenMove": {
+      "1": "A duel. If you want through.",
+      "2": "Wait a little longer."
+    },
+    "y5RenAfter": {
+      "1": "Yes.",
+      "2": "(Sit down.)"
     }
   },
   "fragments": {

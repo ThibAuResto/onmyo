@@ -39,9 +39,20 @@ export interface DuelDef {
   readonly grown?: Strength;
   /** The same of those behind it, trained since they were caught. */
   readonly trained?: Strength;
+  /**
+   * One more, last, which the player never saw: the morale says which (GAME_DESIGN.md §6).
+   * It is where he sways: bound when the player leans to light, tamed and too young when to darkness.
+   */
+  readonly swayed?: Readonly<Record<Leaning, { readonly species: SpeciesId } & Strength>>;
   /** A year's exam (data/exams.ts): the examiner fights with the team alone, no shiki first, and only when they examine. */
   readonly exam?: true;
+  /** An act of the story brings it (data/barred.ts): talking to the challenger never does. */
+  readonly byAct?: true;
 }
+
+/** Which way the hidden morale leans; even, to light. */
+export type Leaning = 'light' | 'dark';
+export const leaningOf = (morale: number): Leaning => (morale < 0 ? 'dark' : 'light');
 
 export interface Strength {
   readonly hp: number;
@@ -128,6 +139,33 @@ export const DUELS = {
     grown: { hp: 62, attack: 13, defense: 11 },
     trained: { hp: 49, attack: 11, defense: 9 },
   },
+  // The other way round: the player bars the torii (docs/year-5.md, step 9).
+  rivalYear5: {
+    year: 5,
+    zone: 'outdoor',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y5RenMove',
+    accept: 0,
+    declined: 'y5RenWaits',
+    won: 'y5RenBeaten',
+    lost: 'y5RenWins',
+    done: 'y5RenBeaten',
+    // Last year's four, and one more.
+    team: {
+      ardemont: ['iwabe', 'tadoro', 'isabi'],
+      sagemer: ['hayute', 'teruga', 'tsuyuma'],
+      sylvegarde: ['hayute', 'tsuzumo', 'hamatsu'],
+    },
+    grown: { hp: 62, attack: 13, defense: 11 },
+    trained: { hp: 43, attack: 10, defense: 9 },
+    swayed: {
+      light: { species: 'madeka', hp: 34, attack: 10, defense: 7 },
+      dark: { species: 'oboroga', hp: 30, attack: 10, defense: 7 },
+    },
+    byAct: true,
+  },
   // The exam of year 3 (docs/year-3.md, step 10): Sensei Hoshi, with creatures of the three years.
   senseiYear3: {
     year: 3,
@@ -167,18 +205,37 @@ export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null 
   return (
     DUEL_IDS.find((id) => {
       const def: DuelDef = DUELS[id];
-      return def.exam !== true && def.year === year && def.zone === zone && def.npc === npc;
+      return (
+        def.exam !== true &&
+        def.byAct !== true &&
+        def.year === year &&
+        def.zone === zone &&
+        def.npc === npc
+      );
     }) ?? null
   );
 }
 
-/** Whom the challenger fields against a player of `house`, in order. */
-export function fieldOf(duel: DuelId, house: HouseId): SpeciesId[] {
-  const { team, exam }: DuelDef = DUELS[duel];
-  return exam === true ? [...team[house]] : duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+/** Whom the challenger fields against a player of `house`, whose morale leans that way, in order. */
+export function fieldOf(duel: DuelId, house: HouseId, leaning: Leaning = 'light'): SpeciesId[] {
+  const { team, exam, swayed }: DuelDef = DUELS[duel];
+  if (exam === true) return [...team[house]];
+  const field = duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
+  return swayed === undefined ? field : [...field, swayed[leaning].species];
 }
 
-/** The duel's team as it fights: the first, then the others, as strong as they have become. */
-export function duelists({ grown, trained }: DuelDef, team: readonly SpeciesId[]): SpeciesDef[] {
-  return team.map((id, i) => ({ ...SPECIES[id], ...(i === 0 ? grown : trained) }));
+/** The duel's team as it fights: the first, the others, then the one that sways, as strong as they have become. */
+export function duelists(
+  { grown, trained, swayed }: DuelDef,
+  team: readonly SpeciesId[],
+): SpeciesDef[] {
+  return team.map((id, i) => {
+    const last = i === team.length - 1 ? swayed : undefined;
+    const own = last === undefined ? undefined : id === last.light.species ? last.light : last.dark;
+    if (own !== undefined) {
+      const { hp, attack, defense } = own;
+      return { ...SPECIES[id], hp, attack, defense };
+    }
+    return { ...SPECIES[id], ...(i === 0 ? grown : trained) };
+  });
 }

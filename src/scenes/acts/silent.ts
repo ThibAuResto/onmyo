@@ -17,7 +17,7 @@ const free = (kind: CrowdKind, facing: 'down' | 'left', pose = 0): number =>
   crowdFrame(CROWD_KINDS.indexOf(kind), facing, pose);
 
 /** The ofuda of one of them, off it. */
-function layPaper(stage: ActStage, one: Image): Phaser.GameObjects.Graphics {
+export function layPaper(stage: ActStage, one: Image): Phaser.GameObjects.Graphics {
   const paper = stage.scene.add.graphics().setDepth(one.y + 1);
   paper.fillStyle(hexNumber(P.ink)).fillRect(-4, -7, 8, 14);
   paper.fillStyle(hexNumber(P.washi[0])).fillRect(-3, -6, 6, 12);
