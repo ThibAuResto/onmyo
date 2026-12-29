@@ -121,6 +121,7 @@ const BARE = {
   yurazuDeep: () => plain(yurazuDeep()),
   guardRing: () => plain(pass.guardRing()),
   renCoat: () => plain(valley.renCoat()),
+  chalkLine: () => plain(valley.chalkLine()),
   ofudaRope: () => plain(valley.ofudaRope()),
   bathBucket: () => plain(pass.bathBucket()),
   newYearBell: () => plain(newYearBell()),

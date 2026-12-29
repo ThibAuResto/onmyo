@@ -3061,12 +3061,6 @@
     "y5KikuWaits": {
       "1": "Je ne vous aide pas. Je veux voir si on peut le comprendre sans moi."
     },
-    "y5YukiWrote": {
-      "1": "Cinq lignes. J'ai mis trois ans à en écrire une, et vous me donnez les autres en un après-midi."
-    },
-    "y5KikuKept": {
-      "1": "Gardez le livre. Qu'ils viennent me le redemander."
-    },
     "y5OffStone": {
       "1": "Je relis. « Au début, il y avait... » Non. Ça sonne faux. Au début, ils se tenaient chaud. Lequel dit ça ?"
     },
@@ -3144,6 +3138,122 @@
     "y5NotChosen": {
       "1": "Personne ne vous a choisis pour ça. Ç'aurait pu être n'importe qui.",
       "2": "Lisez-la à toute l'école. Devant le directeur. Je viens avec vous."
+    },
+    "y5HallWaits": {
+      "1": "Toute la salle attend. Personne ne s'assoit."
+    },
+    "y5ReadOut": {
+      "1": "Yuki te tend la feuille. C'est ton écriture, alors c'est ta voix.",
+      "2": "Tu lis les cinq lignes. Il n'y a pas un bruit, sauf la pluie."
+    },
+    "y5DirectorOwns": {
+      "1": "Je ne vais pas vous dire que c'est faux."
+    },
+    "y5DirectorEach": {
+      "1": "Chaque directeur l'apprend le premier soir.",
+      "2": "Et chaque directeur se dit que c'est lui qui trouvera."
+    },
+    "y5DirectorTime": {
+      "1": "Je croyais avoir le temps. J'ai cherché onze ans. Le gardien, lui, comptait en hivers."
+    },
+    "y5VoiceShut": {
+      "1": "Il y a des enfants qui dorment au-dessus de cette porte. On la referme d'abord. On pleure après."
+    },
+    "y5VoiceOpen": {
+      "1": "Refermer avec quoi ? Avec qui ? Plus jamais comme ça."
+    },
+    "y5VoiceShutBack": {
+      "1": "J'ai vu une île trembler, l'hiver dernier. Vous voulez quoi, qu'elle sorte ?"
+    },
+    "y5VoiceOpenBack": {
+      "1": "Elle ne dort pas, en dessous. Je l'entends depuis cinq ans. Et vous, vous dormez ?"
+    },
+    "y5RenNoSide": {
+      "1": "Vous discutez de la porte. Moi, je parle de lui."
+    },
+    "y5HallEmpties": {
+      "1": "Il est déjà reparti sous la pluie. Personne ne trouve quoi lui répondre."
+    },
+    "y5DirectorLine": {
+      "1": "Les deux côtés ont raison. Je le sais depuis onze ans, et ça ne m'a jamais aidé."
+    },
+    "y5CaretakerAsks": {
+      "1": "Refermer d'abord. Je connais le nom de chacun, là-haut, et qui a peur du noir.",
+      "2": "Toi qui passes le trait... Dis à Kiku que sa théière est toujours chez moi. Rien d'autre. Elle comprendra."
+    },
+    "y5KikuAnswers": {
+      "1": "Sa théière. Vingt ans qu'on prend le thé le mardi, le concierge et moi.",
+      "2": "Dis-lui... Dis-lui que je viendrai mardi. Et que je ne changerai pas d'avis."
+    },
+    "y5CaretakerHears": {
+      "1": "Mardi. Bon. Je ne changerai pas d'avis non plus. Mais je ferai chauffer l'eau."
+    },
+    "y5KikuAsks": {
+      "1": "Plus jamais comme ça. J'ai signé une fois, je ne signerai pas deux.",
+      "2": "Tu peux passer le trait, toi ? Demande au concierge si je peux encore venir prendre le thé, mardi. C'est tout."
+    },
+    "y5CaretakerAnswers": {
+      "1": "Le thé ? Elle demande pour le thé ? Vingt ans qu'elle vient sans demander.",
+      "2": "Refermer d'abord, je n'en démords pas. Mais dis-lui que l'eau sera chaude."
+    },
+    "y5KikuHears": {
+      "1": "L'eau sera chaude... Merci. Ce n'est pas une petite chose, ce que tu portes."
+    },
+    "y5CaretakerSays": {
+      "1": "Il y en a trente-deux, là-haut. Je les ai recomptés deux fois cette nuit."
+    },
+    "y5ElderShut": {
+      "1": "La petite Sora me tourne le dos. Je lui avais donné mon tabouret, l'hiver dernier, contre le poêle.",
+      "2": "Tu peux lui dire que je ne le reprends pas ?"
+    },
+    "y5SoraOpen": {
+      "1": "Il y a quelqu'un qui ne dort pas, en dessous. Moi, je ne peux pas faire comme si.",
+      "2": "Le doyen ? Dis-lui que je lui garde sa place près du poêle. C'est tout ce que j'ai trouvé."
+    },
+    "y5PriestShut": {
+      "1": "J'ai prié devant trois gardiens pendant trente ans. Je croyais prier pour eux. Je les regardais s'user."
+    },
+    "y5FisherShut": {
+      "1": "Je suis montée en courant, avec les deux petits. Vous me parlez de justice, et moi je regarde le plancher."
+    },
+    "y5KidShut": {
+      "1": "On m'a dit de rester de ce côté. Mais mon copain est de l'autre."
+    },
+    "y5KidRoseShut": {
+      "1": "J'ai mis un pied dessus. Personne n'a rien dit."
+    },
+    "y5TomoOpen": {
+      "1": "On m'a confié des petits toute ma vie. On ne m'a jamais dit pour quoi faire.",
+      "2": "Dis au prêtre que la grille du jardin reste ouverte. S'il veut venir s'asseoir. Sans parler."
+    },
+    "y5YukiOpen": {
+      "1": "J'ai recopié ta phrase quatre fois. Deux pour chaque côté. Ils lisent la même, et ils n'y lisent pas la même chose."
+    },
+    "y5NaoTable": {
+      "1": "Je l'ai poussée pile dessus. C'est la seule table de la salle où on peut s'asseoir des deux côtés.",
+      "2": "Il y a de la soupe. La soupe, elle n'a pas d'avis."
+    },
+    "y5MioTable": {
+      "1": "J'ai un pied de chaque côté. Ça tire un peu."
+    },
+    "y5MioSide": {
+      "1": "Je suis allée des deux côtés. À chaque fois, je me suis dit : ils ont raison."
+    },
+    "y5MioAsks": {
+      "1": "Et toi ? Tu es de quel côté ?"
+    },
+    "y5MioShut": {
+      "1": "Les petits, là-haut. Oui. Moi aussi, j'y pense en m'endormant."
+    },
+    "y5MioOpen": {
+      "1": "Oui. Elle a attendu tout ce temps, et on parlait d'elle comme d'un courant d'air."
+    },
+    "y5MioNone": {
+      "1": "Ah. Ça me rassure. Je croyais que c'était moi."
+    },
+    "y5RenOfHim": {
+      "1": "Ils discutent encore ? De la porte.",
+      "2": "Moi, je parle de lui."
     }
   },
   "ceremony": {
@@ -3635,7 +3745,10 @@
       "whoIsBelow": "Le rêve t'a montré qui est enfermé sous l'école. Reste à le prouver.",
       "renRuns": "Ren court devant. Son shiki court devant Ren.",
       "nextDayRain": "Le lendemain, il pleut.",
-      "flowersFell": "Toutes les fleurs sont tombées en une nuit."
+      "flowersFell": "Toutes les fleurs sont tombées en une nuit.",
+      "sameDayHall": "L'après-midi même, dans la grande salle, devant toute l'école.",
+      "nobodyAte": "Ce soir-là, personne n'a mangé à la même table.",
+      "chalkFound": "Au matin, quelqu'un avait tracé un trait de craie au milieu de la salle."
     }
   },
   "objective": {
@@ -4104,6 +4217,11 @@
       "1": "La porte tient toute seule.",
       "2": "Les directeurs la gardent.",
       "3": "Les gardiens s'usent à la tenir."
+    },
+    "y5MioAsks": {
+      "1": "Refermer d'abord.",
+      "2": "Plus jamais comme ça.",
+      "3": "Je ne sais pas."
     }
   },
   "fragments": {

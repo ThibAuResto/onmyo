@@ -1,3 +1,4 @@
+import { directorOwns } from './chalk';
 import { bookGiven, truthAssembled } from './fragments';
 import type { ActId } from '../../../data/acts';
 import { departure } from './departure';
@@ -60,4 +61,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   guardianGoes,
   bookGiven,
   truthAssembled,
+  directorOwns,
 };

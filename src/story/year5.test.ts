@@ -22,6 +22,7 @@ import {
   sceneOn,
   stepOf,
   tellingOf,
+  toldNow,
 } from './storyNow';
 
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
@@ -185,8 +186,42 @@ describe('year 5 (#450)', () => {
     expect(tellingOf('classroom', 'yuki', reload(progress))?.dialogue).toBe('y5YukiPen');
     const table = new Map([['table', { x: 5, y: 8, width: 4, height: 1 }]]);
     expect(sceneOn('classroom', table, { x: 6, y: 8 }, progress)?.act).toBe('truthAssembled');
-    progress.live('y5Assembled');
-    expect(tellingOf('classroom', 'kiku', reload(progress))?.dialogue).toBe('y5KikuKept');
+  });
+
+  it('splits the great hall by a line of chalk, and carries words over it (#457)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['untie']);
+    progress.record({ species: 'hanobu', ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5Confronted')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Truth');
+    const hall = new Map([['truth', { x: 7, y: 10, width: 5, height: 1 }]]);
+    expect(sceneOn('hall', hall, { x: 9, y: 10 }, progress)?.act).toBe('directorOwns');
+    const chalk = () => decorIn('hall', progress).map(([prop]) => prop);
+    expect(chalk()).not.toContain('chalkLine');
+    progress.live('y5Confronted');
+    expect(stepOf(progress)).toBe('y5Chalk');
+    expect(chalk()).toEqual(expect.arrayContaining(['chalkLine', 'mealTable']));
+    // Whoever is spoken to first asks, the other answers, then the first hears it.
+    const says = (npc: string) => {
+      const told = tellingOf('hall', npc, progress);
+      return told === null ? null : toldNow(told.dialogue, progress);
+    };
+    expect([says('caretaker'), says('kiku')]).toEqual(['y5CaretakerAsks', 'y5KikuAsks']);
+    progress.live('y5SeenShut');
+    expect(says('kiku')).toBe('y5KikuAnswers');
+    expect(says('caretaker')).toBe('y5CaretakerSays');
+    progress.live('y5SeenOpen');
+    expect(says('caretaker')).toBe('y5CaretakerHears');
+    // Mio's question weighs nothing, whatever is said.
+    const { chat } = tellingOf('hall', 'mio', progress) ?? {};
+    expect(chat?.[0]?.replies).toHaveLength(3);
+    expect(chat?.[0]?.replies.every(({ morale }) => morale === undefined)).toBe(true);
+    progress.live('y5SideShut');
+    progress.live('y5MioAsked');
+    expect(stepOf(reload(progress))).not.toBe('y5Chalk');
+    expect(tellingOf('shrine', 'rival', progress)?.dialogue).toBe('y5RenOfHim');
   });
 
   it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {

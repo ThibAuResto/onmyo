@@ -3061,12 +3061,6 @@
     "y5KikuWaits": {
       "1": "I won't help you. I want to see if it can be understood without me."
     },
-    "y5YukiWrote": {
-      "1": "Five lines. It took me three years to write one, and you give me the others in an afternoon."
-    },
-    "y5KikuKept": {
-      "1": "Keep the book. Let them come and ask me for it."
-    },
     "y5OffStone": {
       "1": "Reading it back. “In the beginning, there was...” No. It rings false. In the beginning, they kept each other warm. Which one says that?"
     },
@@ -3144,6 +3138,122 @@
     "y5NotChosen": {
       "1": "Nobody chose you for this. It could have been anyone.",
       "2": "Read it to the whole school. In front of the headmaster. I am coming with you."
+    },
+    "y5HallWaits": {
+      "1": "The whole hall is waiting. Nobody sits down."
+    },
+    "y5ReadOut": {
+      "1": "Yuki hands you the sheet. They are your words, so it is your voice.",
+      "2": "You read the five lines. There is not a sound but the rain."
+    },
+    "y5DirectorOwns": {
+      "1": "I am not going to tell you it is a lie."
+    },
+    "y5DirectorEach": {
+      "1": "Every headmaster learns it on their first evening.",
+      "2": "And every headmaster tells themselves they will be the one to find a way."
+    },
+    "y5DirectorTime": {
+      "1": "I thought I had time. I searched for eleven years. The guardian was counting in winters."
+    },
+    "y5VoiceShut": {
+      "1": "There are children asleep above that door. We shut it first. We cry afterwards."
+    },
+    "y5VoiceOpen": {
+      "1": "Shut it with what? With whom? Never again like that."
+    },
+    "y5VoiceShutBack": {
+      "1": "I saw an island shake last winter. What do you want, for her to come out?"
+    },
+    "y5VoiceOpenBack": {
+      "1": "She isn't asleep down there. I have heard her for five years. And you, do you sleep?"
+    },
+    "y5RenNoSide": {
+      "1": "You are arguing about the door. I am talking about him."
+    },
+    "y5HallEmpties": {
+      "1": "He has already gone back out into the rain. Nobody finds anything to answer."
+    },
+    "y5DirectorLine": {
+      "1": "Both sides are right. I have known it for eleven years, and it has never helped me."
+    },
+    "y5CaretakerAsks": {
+      "1": "Shut it first. I know everyone's name up there, and who is afraid of the dark.",
+      "2": "You can cross the line... Tell Kiku her teapot is still at my place. Nothing else. She will understand."
+    },
+    "y5KikuAnswers": {
+      "1": "My teapot. For twenty years the caretaker and I have had tea on Tuesdays.",
+      "2": "Say... Say I will come on Tuesday. And that I will not change my mind."
+    },
+    "y5CaretakerHears": {
+      "1": "Tuesday. Good. I won't change my mind either. But I will put the water on."
+    },
+    "y5KikuAsks": {
+      "1": "Never again like that. I signed once, I will not sign twice.",
+      "2": "You can cross the line, can't you? Ask the caretaker if I may still come for tea on Tuesday. That is all."
+    },
+    "y5CaretakerAnswers": {
+      "1": "Tea? She is asking about tea? For twenty years she has come without asking.",
+      "2": "Shut it first, I won't budge on that. But tell her the water will be hot."
+    },
+    "y5KikuHears": {
+      "1": "The water will be hot... Thank you. It is no small thing, what you are carrying."
+    },
+    "y5CaretakerSays": {
+      "1": "There are thirty-two of them up there. I counted them twice last night."
+    },
+    "y5ElderShut": {
+      "1": "Little Sora has her back to me. Last winter I gave her my stool, by the stove.",
+      "2": "Can you tell her I am not taking it back?"
+    },
+    "y5SoraOpen": {
+      "1": "There is someone down there who isn't asleep. I can't pretend there isn't.",
+      "2": "The elder? Say I am keeping his place by the stove. It is all I could think of."
+    },
+    "y5PriestShut": {
+      "1": "I prayed before three guardians for thirty years. I thought I was praying for them. I was watching them wear out."
+    },
+    "y5FisherShut": {
+      "1": "I ran all the way up, with the two little ones. You talk to me about justice, and I look at the floor."
+    },
+    "y5KidShut": {
+      "1": "I was told to stay on this side. But my friend is on the other."
+    },
+    "y5KidRoseShut": {
+      "1": "I put one foot on it. Nobody said anything."
+    },
+    "y5TomoOpen": {
+      "1": "All my life I have been given little ones to look after. Nobody ever told me what for.",
+      "2": "Tell the priest the garden gate stays open. If he wants to come and sit. Without talking."
+    },
+    "y5YukiOpen": {
+      "1": "I copied your sentence out four times. Two for each side. They read the same one, and they don't read the same thing in it."
+    },
+    "y5NaoTable": {
+      "1": "I pushed it right on top. It is the only table in the hall where you can sit on either side.",
+      "2": "There is soup. Soup doesn't have opinions."
+    },
+    "y5MioTable": {
+      "1": "I have one foot on each side. It pulls a little."
+    },
+    "y5MioSide": {
+      "1": "I went to both sides. Each time, I thought: they are right."
+    },
+    "y5MioAsks": {
+      "1": "What about you? Which side are you on?"
+    },
+    "y5MioShut": {
+      "1": "The little ones up there. Yes. I think about them too, when I fall asleep."
+    },
+    "y5MioOpen": {
+      "1": "Yes. She waited all this time, and we talked about her as if she were a draught."
+    },
+    "y5MioNone": {
+      "1": "Oh. That's a relief. I thought it was just me."
+    },
+    "y5RenOfHim": {
+      "1": "Are they still arguing? About the door.",
+      "2": "I am talking about him."
     }
   },
   "ceremony": {
@@ -3635,7 +3745,10 @@
       "whoIsBelow": "The dream showed you who is locked under the school. Now it must be proved.",
       "renRuns": "Ren runs ahead. Ren's shiki runs ahead of Ren.",
       "nextDayRain": "The next day, it rains.",
-      "flowersFell": "All the blossom fell in one night."
+      "flowersFell": "All the blossom fell in one night.",
+      "sameDayHall": "That same afternoon, in the great hall, before the whole school.",
+      "nobodyAte": "That evening, nobody ate at the same table.",
+      "chalkFound": "By morning, someone had drawn a line of chalk down the middle of the hall."
     }
   },
   "objective": {
@@ -4104,6 +4217,11 @@
       "1": "The door holds by itself.",
       "2": "The headmasters guard it.",
       "3": "The guardians wear out holding it."
+    },
+    "y5MioAsks": {
+      "1": "Shut it first.",
+      "2": "Never again like that.",
+      "3": "I don't know."
     }
   },
   "fragments": {
