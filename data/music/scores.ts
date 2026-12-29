@@ -641,8 +641,8 @@ function remains(
 /** One bar in so many, over a whole piece. */
 const everyBar = (name: string, bars: number): string => Array<string>(bars).fill(name).join(' ');
 
-/** The flutes of year 5: nearly no air in them (`Score.breath`). */
-const SOFT = 0.15;
+/** The flutes of year 5: a third of the air they had, enough to know them (`Score.breath`). */
+const SOFT = 0.33;
 
 /** The school's air as year 4 plays it, bar by bar: each piece of year 5 has some of it. */
 const AIR = {
