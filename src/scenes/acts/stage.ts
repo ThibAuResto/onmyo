@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import type { SheetKey } from '../../../data/characters';
 import type { DuelId } from '../../../data/duels';
 import type { DialogueId } from '../../../data/dialogues';
+import type { TrackId } from '../../../data/music/tracks';
 import type { PropKey } from '../../../data/maps/props';
 import type { GestureResult } from '../../core/combat/GestureRun';
 import type { CaptureMethod, GestureDef } from '../../core/combat/model';
@@ -63,7 +64,13 @@ export interface ActStage {
   /** A duel, then the map again: true once won. */
   duel(id: DuelId): Promise<boolean>;
   /** Hodoki on a knot over that point of the map: true once open, false if the player lets go. */
-  untie(at: { readonly x: number; readonly y: number }): Promise<boolean>;
+  untie(
+    at: { readonly x: number; readonly y: number },
+    /** Pulled the wrong way, the knot is let go at once: whoever wears it was startled. */
+    startles?: () => void,
+  ): Promise<boolean>;
+  /** The music of the scene, until the player leaves the zone. */
+  plays(track: TrackId): void;
   /** One of the crowd that stands by itself, the act's to move from now on (data/crowds.ts). */
   ofTheCrowd(area: string): Phaser.GameObjects.Image | null;
   /** Everyone steps back from where the player looks, up to so many tiles, without turning round. */

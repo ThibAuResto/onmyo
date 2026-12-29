@@ -2,7 +2,7 @@ import type { PropKey } from './maps/props';
 import type { Look, Season } from './seasons';
 import type { SheetKey } from './characters';
 import type { DuelId } from './duels';
-import type { ExamId } from './exams';
+import type { YearEndId } from './exams';
 import type { DialogueId } from './dialogues';
 import type { ClimaxId } from './climax';
 import type { TrackId } from './music/tracks';
@@ -20,6 +20,7 @@ import { year2, YEAR_2, YEAR_2_BEATS, YEAR_2_SKIPS } from './year2';
 import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
 import { year5, YEAR_5_BEATS, YEAR_5_SKIPS, type YEAR_5 } from './year5';
+import { year6, type YEAR_6 } from './year6';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -37,7 +38,9 @@ const BEATS = [
   ...YEAR_4_BEATS,
   ...YEAR_5_BEATS,
 ] as const;
-type Step = (typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5)[number];
+type Step = (
+  typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5 | typeof YEAR_6
+)[number];
 export const SKIPS = {
   ...YEAR_1_SKIPS,
   ...YEAR_2_SKIPS,
@@ -140,6 +143,8 @@ export interface EveningDef {
   readonly level?: number;
   /** How bright the lanterns stay, if they falter. */
   readonly lanterns?: number;
+  /** Indoors, the fires are out: what is left of the light, over the whole room. */
+  readonly dark?: string;
   /** The season it is then, if not the year's. */
   readonly season?: Look;
   readonly snowing?: true;
@@ -304,7 +309,7 @@ export interface SceneDef {
   /** Time goes by after it (`SKIPS`). */
   readonly skip?: keyof typeof SKIPS;
   /** The year is over once all is said. */
-  readonly endsYear?: ExamId;
+  readonly endsYear?: YearEndId;
 }
 
 /** Someone's way through points of the `story` layer, in tiles per second. */
@@ -348,7 +353,7 @@ export interface SpotDef {
   /** Read, it opens the two circles of types (#149). */
   readonly board?: true;
   /** Read, the year is over. */
-  readonly endsYear?: ExamId;
+  readonly endsYear?: YearEndId;
   /** How it shows on the ground; nothing for part of the map (a bed, a door). */
   readonly look?: SpotLook;
 }
@@ -374,6 +379,7 @@ export const STORY: Readonly<Partial<Record<number, YearDef>>> = {
   3: year3,
   4: year4,
   5: year5,
+  6: year6,
 };
 const EVERY_YEAR = Object.values(STORY).filter((year) => year !== undefined);
 

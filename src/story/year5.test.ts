@@ -20,6 +20,7 @@ import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
   barriersIn,
   castIn,
+  companionOf,
   crowdIn,
   decorIn,
   endingNow,
@@ -396,5 +397,39 @@ describe('year 5 (#450)', () => {
       'y5RenNotEnough',
       'y5RenOneCould',
     ]);
+  });
+
+  it('has one untied, walked home, then the door, and stops as the sixth year opens (#462)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['untie']);
+    for (const species of ['hanobu', 'oboroga', 'madeka'] as const)
+      progress.record({ species, ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5ExamBegun')))
+      progress.live(beat);
+    progress.endClimax('year5', 'soothed');
+    expect(stepOf(progress)).toBe('y5Exam');
+    expect(crowdIn('outdoor', progress)?.apart?.map(({ kind }) => kind)).toEqual(['tsuzumo']);
+    progress.live('y5ExamBegun');
+    // It walks behind the shiki, no longer among those who stand still.
+    progress.live('y5Unbound');
+    expect(stepOf(progress)).toBe('y5Home');
+    expect(crowdIn('outdoor', progress)).toBeNull();
+    expect(companionOf(progress)?.npc).toBe('lostOne');
+    progress.live('y5ExamPassed');
+    expect(sceneIn('hall', progress)?.act).toBe('kikuCounts');
+    progress.live('y5Counted');
+    // Nothing plays as one comes in: the player goes to the door.
+    expect(sceneIn('hall', progress, 'enter')).toBeNull();
+    expect(SCENES.filter(({ endsYear }) => endsYear === 'year5')).toMatchObject([
+      { zone: 'hall', act: 'shikiLies', beat: 'y5Tomorrow' },
+    ]);
+    const shiki = progress.shiki;
+    progress.live('y5Tomorrow');
+    progress.nextYear();
+    const next = reload(progress);
+    expect(stepOf(next)).toBe('y6Soon');
+    // It is never taken from the player (GAME_DESIGN.md §5.4).
+    expect(next.shiki).toBe(shiki);
   });
 });

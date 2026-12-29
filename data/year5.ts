@@ -5,6 +5,7 @@
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
 import type { PropKey } from './maps/props';
+import { ART_PALETTE as P } from './palette';
 import { FAREWELL } from './farewell';
 import { HOUSE_IDS, shikiOf, type HouseId } from './houses';
 import type {
@@ -100,7 +101,6 @@ export const YEAR_5 = [
   { id: 'y5Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y5Feast', done: (s) => s.has('y5Petal') },
   { id: 'y5Guardian', done: (s) => s.has('y5GuardianGone') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y5Register', done: (s) => s.has('y5BookGiven') },
   { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
   { id: 'y5Truth', done: (s) => s.has('y5Confronted') },
@@ -112,7 +112,6 @@ export const YEAR_5 = [
   { id: 'y5Parade', done: (s) => s.climaxOver },
   { id: 'y5After', done: (s) => AGAIN.every((beat) => s.has(beat)) },
   { id: 'y5Hearth', done: (s) => s.has('y5StoneRead') },
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y5Exam', done: (s) => s.has('y5ExamBegun') },
   { id: 'y5Unbind', done: (s) => s.has('y5Unbound') },
@@ -153,6 +152,12 @@ const HALF_BACK = ALL.slice(ALL.indexOf('y5Hearth') + 1);
 const SHUT_IN = ['y5Barricade', 'y5Parade'] as const satisfies readonly StepId[];
 /** From the next day on, with what it took. */
 const LATE = ALL.slice(ALL.indexOf('y5After'));
+/** The exam: Kiku by the one who was forgotten, then Tomo by its burrow. */
+const EXAM = ['y5Exam', 'y5Unbind', 'y5Home'] as const satisfies readonly StepId[];
+/** The last meal, half of them there. */
+const MEAL = ['y5Count'] as const satisfies readonly StepId[];
+/** That night, before the door: it ends the year. */
+const LAST_NIGHT = ['y5Door'] as const satisfies readonly StepId[];
 /** The rope across the valley. */
 const ROPED = between('y5Quay', 'y5Silent');
 const FEAST = ['y5Feast'] as const satisfies readonly StepId[];
@@ -441,6 +446,41 @@ const SCENES: readonly SceneDef[] = [
     act: 'renReads',
     skip: 'y5RenHalfBack',
   },
+  // The exam: neither a fight nor a capture.
+  {
+    zone: 'outdoor',
+    steps: ['y5Unbind'],
+    beat: 'y5Unbound',
+    dialogue: 'y5LostThere',
+    area: 'lost-front',
+    act: 'lostUntied',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y5Home'],
+    beat: 'y5ExamPassed',
+    dialogue: 'y5BurrowReached',
+    area: 'burrow-near',
+    act: 'notItsHome',
+    skip: 'y5ExamOver',
+  },
+  {
+    zone: 'hall',
+    steps: MEAL,
+    beat: 'y5Counted',
+    dialogue: 'y5CountStarts',
+    act: 'kikuCounts',
+    skip: 'y5LastNight',
+  },
+  {
+    zone: 'hall',
+    steps: LAST_NIGHT,
+    beat: 'y5Tomorrow',
+    dialogue: 'y5DoorListens',
+    area: 'door-near',
+    act: 'shikiLies',
+    endsYear: 'year5',
+  },
   // Read out before everyone; the next morning, someone has drawn a line.
   {
     zone: 'hall',
@@ -572,6 +612,24 @@ const RAIN: readonly LineDef[] = (
   ] as const
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: MOURNING, dialogue }));
 
+/** Kiku's half of the exam, asked in the courtyard. */
+const EXAM_LINES: readonly LineDef[] = [
+  { zone: 'classroom', npc: 'kiku', steps: ['y5Species'], dialogue: 'y5KikuAsked' },
+  {
+    zone: 'outdoor',
+    npc: 'kiku',
+    steps: ['y5Exam'],
+    dialogue: 'y5KikuExam',
+    chat: [
+      {
+        ask: 'y5KikuExamAsk',
+        replies: [{ say: 'y5KikuExamGo', beat: 'y5ExamBegun' }, { say: 'y5KikuExamLater' }],
+      },
+    ],
+  },
+  { zone: 'outdoor', npc: 'kiku', steps: ['y5Unbind'], dialogue: 'y5KikuExamGo' },
+];
+
 /** The day after the parade: what is left, and who. */
 const NEXT_DAY: readonly LineDef[] = [
   ...(
@@ -696,6 +754,15 @@ export const year5: YearDef = {
         { area: 'silent-second', kind: 'tsuzumo' },
       ],
     },
+    // Forgotten in the flight, its ofuda on.
+    {
+      zone: 'outdoor',
+      steps: ['y5Exam', 'y5Unbind'],
+      areas: [],
+      facing: 'down',
+      mood: 'ranks',
+      apart: [{ area: 'lost-one', kind: 'tsuzumo' }],
+    },
     // The parade: through the gate, then as the player let it.
     {
       zone: 'outdoor',
@@ -732,6 +799,12 @@ export const year5: YearDef = {
     // Its drum, far off, then nearer than anything.
     y5Barricade: { hour: 21, music: 'paradeFar', level: 0.45, deserted: true },
     y5Parade: { hour: 21.4, music: 'paradeFar', lanterns: 0.1, deserted: true },
+    // The courtyard is left to the one that was forgotten.
+    y5Exam: { hour: 15.5, music: 'theme', deserted: true },
+    y5Unbind: { hour: 15.5, music: 'theme', deserted: true },
+    y5Home: { hour: 15.5, music: 'theme', deserted: true },
+    y5Count: { hour: 19.4, music: 'night', deserted: true },
+    y5Door: { hour: 22.4, music: 'night', deserted: true, dark: P.indigo[2] },
   },
   garden: {},
   revealHints: [],
@@ -812,6 +885,7 @@ export const year5: YearDef = {
       ending: 'repelled',
       after: 'y5ParadeOver',
     },
+    { zone: 'outdoor', steps: LATE, props: [['burrow', 2, 19]] },
     // Under the figure of his house, what was taken for moss.
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     ...HOUSE_IDS.map((rivalOf) => ({
@@ -855,7 +929,10 @@ export const year5: YearDef = {
       of: 'year3',
     },
   ],
-  companions: [{ npc: 'rival', sheet: 'ren', steps: ['y5Silent'], dialogue: 'y5RenInRanks' }],
+  companions: [
+    { npc: 'lostOne', sheet: 'tsuzumo', steps: ['y5Home'], dialogue: 'y5LostLooks' },
+    { npc: 'rival', sheet: 'ren', steps: ['y5Silent'], dialogue: 'y5RenInRanks' },
+  ],
   // The spring tides bare the strand again: nobody goes astray there any more.
   heldWays: [
     { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
@@ -1040,6 +1117,52 @@ export const year5: YearDef = {
         dialogue: 'y5RenShikiEmpty',
       },
     ]),
+    {
+      zone: 'outdoor',
+      npc: 'kiku',
+      point: 'exam-kiku-5',
+      steps: EXAM,
+      sheet: 'kiku',
+      facing: 'right',
+      dialogue: 'y5KikuGoes',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'keeper',
+      point: 'burrow-tomo',
+      steps: ['y5Home'],
+      sheet: 'keeper',
+      facing: 'up',
+      dialogue: 'y5TomoWaits',
+    },
+    // Half of the benches.
+    ...(
+      [
+        ['kiku', 'count-kiku', 'down', 'y5CountNao'],
+        ['nao', 'truth-nao', 'up', 'y5CountNao'],
+        ['yuki', 'chalk-yuki', 'left', 'y5CountNao'],
+        ['keeper', 'chalk-keeper', 'left', 'y5CountNao'],
+        ['priest', 'chalk-priest', 'right', 'y5CountNao'],
+        ['kidRose', 'shut-kidRose', 'right', 'y5CountNao'],
+      ] as const
+    ).map(([npc, point, facing, dialogue]): CastDef => ({
+      zone: 'hall',
+      npc,
+      point,
+      steps: MEAL,
+      sheet: npc,
+      facing,
+      dialogue,
+    })),
+    {
+      zone: 'hall',
+      npc: 'mio',
+      point: 'hall-mio',
+      steps: MEAL,
+      sheet: MIO,
+      facing: 'left',
+      dialogue: 'y5CountNao',
+    },
     // The next days, he still takes the petals off them.
     {
       zone: 'valley',
@@ -1097,12 +1220,15 @@ export const year5: YearDef = {
         ['village', 'kidBlue'],
         ['village', 'kidRose'],
       ] as const
-    ).map(([zone, npc]) => ({ zone, npc, steps: [...SPLIT, ...SHUT_IN] })),
+    ).map(([zone, npc]) => ({ zone, npc, steps: [...SPLIT, ...SHUT_IN, ...MEAL] })),
+    { zone: 'classroom', npc: 'kiku', steps: EXAM },
+    // Everyone is in bed.
+    ...(['ume', 'sora'] as const).map((npc) => ({ zone: 'hall' as const, npc, steps: LAST_NIGHT })),
     // Gone with Sensei Hoshi, of his own free will.
     { zone: 'house', npc: 'caretaker', steps: LATE },
     { zone: 'village', npc: 'toki', steps: ['y5After'] },
   ],
-  lines: [...LINES, ...BOOK, ...RAIN, ...NEXT_DAY],
+  lines: [...LINES, ...BOOK, ...RAIN, ...EXAM_LINES, ...NEXT_DAY],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,
@@ -1135,6 +1261,16 @@ export const YEAR_5_SKIPS = {
     lines: ['story.skip.walkDown', 'story.skip.byTheCoat'],
     hour: 18.6,
     to: { zone: 'outdoor', spawn: 'fields-path' },
+  },
+  y5ExamOver: {
+    lines: ['story.skip.stayedThere', 'story.skip.lastMeal'],
+    hour: 19.4,
+    to: { zone: 'outdoor', spawn: 'hall-door' },
+  },
+  y5LastNight: {
+    lines: ['story.skip.nobodyTalks', 'story.skip.shikiScratches'],
+    hour: 22.4,
+    to: { zone: 'hall', spawn: 'entrance' },
   },
   y5NextDay: {
     lines: ['story.skip.countedBeds', 'story.skip.hoshiGone'],

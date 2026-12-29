@@ -8,14 +8,24 @@ import type { BeatId, SKIPS, StepId } from './story';
 import type { BattleSpell, StoryRules } from '../src/core/combat/model';
 import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/exam';
 
+/** How a year ends, and where the next one begins. */
+export interface YearEnd {
+  /** The year it closes. */
+  readonly year: number;
+  /** Text keys shown on black once the year is over: before its recap, then after it. */
+  readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
+  /** Where the next year starts. */
+  readonly arrival: { readonly zone: ZoneKey; readonly spawn: string };
+  /** The clock's hour then. */
+  readonly arrivalHour: number;
+}
+
 /**
  * A year's exam (docs/story.md, #118): the capture teacher sets a creature
  * loose, the player tames or binds it. Passed, the year's last evening begins
  * (PARTY in data/story.ts), then the time skip leads to the next year. Texts are provisional.
  */
-export interface ExamDef {
-  /** The year it closes. */
-  readonly year: number;
+export interface ExamDef extends YearEnd {
   /** Where the examiner stands: a zone, and their name in its `npcs` layer. */
   readonly zone: ZoneKey;
   readonly npc: string;
@@ -44,16 +54,10 @@ export interface ExamDef {
   /** Kept once passed, then the time that goes by (data/story.ts). */
   readonly beat: BeatId;
   readonly skip: keyof typeof SKIPS;
-  /** Text keys shown on black once the year is over: before its recap, then after it. */
-  readonly interlude: { readonly before: readonly string[]; readonly after: readonly string[] };
-  /** Where the next year starts. */
-  readonly arrival: { readonly zone: ZoneKey; readonly spawn: string };
-  /** The clock's hour then. */
-  readonly arrivalHour: number;
 }
 
 /** On black once a year is over: what it taught, the time that goes by, then where things stand as the next one starts. */
-const turnOf = (year: 'year1' | 'year2' | 'year3' | 'year4'): readonly string[] =>
+const turnOf = (year: 'year1' | 'year2' | 'year3' | 'year4' | 'year5'): readonly string[] =>
   ['learned1', 'learned2', 'learned3', 'passing', 'opening'].map(
     (page) => `exam.interlude.${year}.${page}`,
   );
@@ -203,6 +207,18 @@ export const EXAMS = {
 export type ExamId = keyof typeof EXAMS;
 
 export const EXAM_IDS = Object.keys(EXAMS) as ExamId[];
+
+/** Every year that ends: year 5's exam has no fight, its two halves are scenes (data/year5.ts). */
+export const YEAR_ENDS = {
+  ...EXAMS,
+  year5: {
+    year: 5,
+    interlude: { before: ['exam.interlude.year5.end'], after: turnOf('year5') },
+    arrival: { zone: 'port', spawn: 'pier' },
+    arrivalHour: 9,
+  },
+} as const satisfies Record<string, YearEnd>;
+export type YearEndId = keyof typeof YEAR_ENDS;
 
 /**
  * The year's exam whose examiner stands in `zone` under that name, if any: one

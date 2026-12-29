@@ -47,6 +47,10 @@ export const SHEETS = {
   /** The wolf of the old path, up, then sat down. */
   okuro: 'assets/gen/creatures/okuro.png',
   okuroSit: 'assets/gen/creatures/okuroSit.png',
+  /** The house shiki, laid down (src/core/art/lying.ts). */
+  aobiLies: 'assets/gen/creatures/aobiLies.png',
+  kawaroLies: 'assets/gen/creatures/kawaroLies.png',
+  takoroLies: 'assets/gen/creatures/takoroLies.png',
   /** Year 4's, on the pass (src/core/art/creaturesYear4.ts). */
   taruhi: 'assets/gen/creatures/taruhi.png',
   obiko: 'assets/gen/creatures/obiko.png',
@@ -82,6 +86,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   tsuzumo: 2,
   okuro: 2,
   okuroSit: 2,
+  aobiLies: 5,
+  kawaroLies: 5,
+  takoroLies: 5,
   toki: 3,
   fisher: 3,
   elder: 3,
@@ -114,6 +121,9 @@ export const sheetsOf = (year: number): SheetKey[] =>
 const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'aobi',
   'kawaro',
+  'aobiLies',
+  'kawaroLies',
+  'takoroLies',
   'takoro',
   'hayute',
   'iwabe',

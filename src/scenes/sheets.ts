@@ -8,6 +8,9 @@ import { TILE } from './screen';
 export const SHEET_COLUMNS = 4;
 export const SHEET_COLUMN: Record<Direction, number> = { down: 0, up: 1, left: 2, right: 3 };
 
+/** Over everything of a room, under what floats over it (`EveningDef.dark`, data/story.ts). */
+export const ROOM_DARK_DEPTH = 1e6;
+
 export const frameAt = (column: number, row: number): number => column + row * SHEET_COLUMNS;
 
 /** Where in its character sheet the frame a sprite shows is. */

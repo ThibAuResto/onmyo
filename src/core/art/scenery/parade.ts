@@ -1,6 +1,6 @@
 /** What the night of the parade puts up and leaves behind (docs/year-5.md, step 10). Feet at the bottom of each image. */
 import { ART_PALETTE as P } from '../../../../data/palette';
-import { Figure, limb, oval, poly } from '../figure';
+import { both, Figure, limb, oval, poly } from '../figure';
 import { hash } from '../noise';
 import { parseHex, type Bitmap } from '../pixels';
 import { ramp } from '../sculpt';
@@ -120,5 +120,40 @@ export function strawMats(): Bitmap {
   // A paw, a tail: small ones.
   f.part(ramp(P.ink, P.earth[0], P.earth[1], P.earth[3]), [oval(63, 30, 4, 2.4)], { shade: 1 });
   f.part(ramp(P.ink, P.stone[1], P.stone[2], P.stone[3]), [oval(28, 30, 4, 2)], { shade: 1 });
+  return f.outline().image;
+}
+
+/** A burrow under a mound of earth, its mouth worn smooth: somebody lived there for years. */
+export function burrow(): Bitmap {
+  const f = new Figure(76, 48, INK);
+  const earth = ramp(P.lines.wood, P.earth[0], P.earth[1], P.earth[2]);
+  const moss = ramp(P.ink, P.green[1], P.green[2], P.green[3]);
+  f.part(earth, [poly([2, 47], [8, 26], [24, 12], [48, 9], [66, 24], [74, 47])], {
+    light: 2,
+    shade: 6,
+  });
+  f.part(
+    moss,
+    [poly([7, 28], [23, 10], [48, 6], [67, 23], [56, 22], [44, 17], [28, 18], [16, 28])],
+    {
+      light: 2,
+      shade: 3,
+    },
+  );
+  // The mouth, and the path to it.
+  f.tint(INK, both(oval(39, 40, 13, 15), box(20, 20, 60, 47)));
+  f.part(ramp(P.earth[0], P.earth[2], P.earth[3]), [oval(39, 46, 16, 2.6)], { light: 1, shade: 0 });
+  // Roots over it, acorns put by.
+  f.part(TIMBER, [limb([26, 22], 1.6, [22, 38], 1.1)], { light: 1, shade: 1 });
+  f.part(TIMBER, [limb([52, 21], 1.7, [56, 36], 1.1)], { light: 1, shade: 1 });
+  for (const [x, y] of [
+    [60, 43],
+    [64, 45],
+    [62, 40],
+  ] as const)
+    f.part(ramp(P.lines.wood, P.wood[1], P.wood[2], P.wood[3]), [oval(x, y, 2.4, 2.6)], {
+      light: 1,
+      shade: 1,
+    });
   return f.outline().image;
 }

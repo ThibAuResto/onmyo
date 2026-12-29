@@ -13,8 +13,10 @@ import { decodePng } from './png';
 const files = drawnFiles();
 const sheets = new Map(DRAWN.map((id) => [id, creatureSheet(id)] as const));
 
-/** Sat down, no species: another drawing of Okuro. */
-const SPECIES_DRAWN = DRAWN.filter((id) => id !== 'okuroSit');
+/** Sat or laid down, no species: another drawing of one. */
+const isPose = (id: string): id is 'okuroSit' | 'aobiLies' | 'kawaroLies' | 'takoroLies' =>
+  /(Sit|Lies)$/.test(id);
+const SPECIES_DRAWN = DRAWN.filter((id) => !isPose(id));
 
 describe('code-drawn creatures (#220)', () => {
   it('the committed files are what the code draws (run `bun run creatures:gen` if not)', () => {
@@ -63,7 +65,8 @@ describe('code-drawn creatures (#220)', () => {
       const { first, blink } = CREATURE_REST;
       for (let column = 0; column < 4; column++)
         expect(cell(first + 1, column), `${id} ${String(column)}`).not.toBe(cell(first, column));
-      expect(cell(blink, 0), id).not.toBe(cell(first, 0));
+      // One laid down has its eyes shut already.
+      if (!id.endsWith('Lies')) expect(cell(blink, 0), id).not.toBe(cell(first, 0));
     }
   });
 

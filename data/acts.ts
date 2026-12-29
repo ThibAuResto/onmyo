@@ -87,4 +87,9 @@ export type ActId =
   | 'gateGives'
   | 'paradeGoes'
   /** The old hearth (data/refusal.ts): Ren reads what the one who said no wrote. */
-  | 'renReads';
+  | 'renReads'
+  /** The exam of year 5, its last meal and the door (data/tomorrow.ts). */
+  | 'lostUntied'
+  | 'notItsHome'
+  | 'kikuCounts'
+  | 'shikiLies';
