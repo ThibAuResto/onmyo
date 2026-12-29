@@ -55,6 +55,8 @@ export const PROPS = {
   stoneLantern: { foot: ONE, light: 29 },
   paperLantern: { foot: ONE },
   torii: { foot: ['#.#'], open: true },
+  /** Ren's, where his guardian lay. */
+  renCoat: { foot: ONE, open: true },
   foxLeft: { foot: ONE },
   foxRight: { foot: ONE },
   moonStone: { foot: ['##', '##'] },

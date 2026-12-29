@@ -2,6 +2,7 @@
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { Figure, limb, oval, poly } from '../figure';
 import { parseHex, type Bitmap } from '../pixels';
+import { ramp } from '../sculpt';
 import { PAPER, TIMBER, VERMILION } from './stones';
 
 const INK = parseHex(P.ink);
@@ -36,4 +37,25 @@ export function ofudaRope(): Bitmap {
   f.part(PAPER, [oval(41, 21, 5, 4), oval(55, 21, 5, 4)], { light: 1, shade: 1 });
   f.part(PAPER, [oval(48, 22, 4, 4)], { light: 1, shade: 2 });
   return f.outline().image;
+}
+
+/** Ren's coat, spread over what is under it, a few brown petals on it. */
+export function renCoat(): Bitmap {
+  const f = new Figure(52, 26, INK);
+  const cloth = ramp(P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3]);
+  // The body of it, then a sleeve on each side.
+  f.part(cloth, [poly([12, 6], [40, 5], [46, 22], [38, 24], [26, 22], [14, 24], [6, 22])], {
+    light: 2,
+    shade: 3,
+  });
+  f.part(cloth, [poly([12, 7], [16, 12], [8, 23], [1, 20])], { light: 1, shade: 2 });
+  f.part(cloth, [poly([40, 6], [37, 12], [44, 23], [51, 19])], { light: 1, shade: 2 });
+  // Its collar, white, open.
+  f.part(PAPER, [limb([20, 5], 1.4, [26, 15], 1.2), limb([32, 5], 1.4, [26, 15], 1.2)], {
+    light: 1,
+    shade: 1,
+  });
+  f.outline();
+  const petal = parseHex(P.withered[3]);
+  return f.dots(petal, [10, 14], [11, 14], [33, 17], [34, 17], [42, 13], [19, 20], [20, 20]).image;
 }

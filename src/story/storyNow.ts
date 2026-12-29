@@ -184,9 +184,9 @@ export function castIn(
 /** What is laid out in the zone during the step, on top of its plan. */
 export function decorIn(zone: ZoneKey, progress: Progress): (typeof DECOR)[number]['props'] {
   const step = stepOf(progress);
-  return DECOR.filter((d) => d.zone === zone && holds(d, step) && endedSo(d, progress)).flatMap(
-    (d) => d.props,
-  );
+  return DECOR.filter(
+    (d) => d.zone === zone && holds(d, step) && endedSo(d, progress) && ofHis(d, progress),
+  ).flatMap((d) => d.props);
 }
 
 /** What of its plan is put away during the step. */
@@ -309,7 +309,7 @@ export function spotsIn(
   const areas = new Set(SPOTS.filter((s) => s.zone === zone).map((s) => s.area));
   return [...areas].flatMap((name) => {
     const spot = during(
-      SPOTS.filter((s) => s.zone === zone && s.area === name),
+      SPOTS.filter((s) => s.zone === zone && s.area === name && ofHis(s, progress)),
       step,
     );
     if (spot === null || (spot.beat !== undefined && progress.has(spot.beat))) return [];

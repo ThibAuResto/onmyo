@@ -2931,6 +2931,101 @@
     },
     "y5RopeStill": {
       "1": "Les arbres du bas sont les plus beaux. Reste donc par là."
+    },
+    "y5GuardianNight": {
+      "1": "Il fait nuit. Ren est déjà à genoux. Le prêtre a posé sa lanterne par terre, un peu plus loin."
+    },
+    "y5PriestWaits": {
+      "1": "Va près de lui. Moi, je reste ici."
+    },
+    "y5OpensEyes": {
+      "1": "Le gardien ouvre les yeux."
+    },
+    "y5RenAsksAgain": {
+      "1": "Tu te rappelles ma question ? Il neigeait.",
+      "2": "Tu étais là, toi ? Autour du feu ?"
+    },
+    "y5SixDrawn": {
+      "1": "Il trace dans les pétales, lentement. Un point, puis un autre. Six, en rond."
+    },
+    "y5RenSix": {
+      "1": "Six. Comme sur la pierre.",
+      "2": "Tu étais là."
+    },
+    "y5HeldPoint": {
+      "1": "Il revient sur l'un des six, et il y reste. Longtemps.",
+      "2": "Il ne l'efface pas."
+    },
+    "y5YoungPushed": {
+      "1": "Puis il pousse son petit vers Ren."
+    },
+    "y5GoesFox": {
+      "1": "Les flammes bleues se sont éteintes une à une, comme on souffle les lampes d'une maison en allant se coucher."
+    },
+    "y5GoesKappa": {
+      "1": "Il s'est incliné. L'eau de sa coupelle a coulé dans celle de son petit. Pas une goutte à côté."
+    },
+    "y5GoesBamboo": {
+      "1": "Il a fleuri d'un seul coup, partout. Un bambou ne fleurit qu'une fois."
+    },
+    "y5HouseDark": {
+      "1": "En bas, à l'école, des lanternes s'éteignent. Une sur trois.",
+      "2": "Personne n'a soufflé dessus."
+    },
+    "y5DoorCracks": {
+      "1": "Et sous le plancher de l'école, la porte craque."
+    },
+    "y5PriestHears": {
+      "1": "Des fenêtres s'ouvrent, en bas. Toutes.",
+      "2": "Cette fois, tout le monde l'a entendue."
+    },
+    "y5Coat": {
+      "1": "Ren ne dit rien.",
+      "2": "Il remet son manteau sur le gardien, parce que les nuits sont encore fraîches."
+    },
+    "y5EmptyPlace": {
+      "1": "Le manteau de Ren, à la place du gardien. Des pétales se sont posés dessus, et personne ne les secoue."
+    },
+    "y5RenEmpty": {
+      "1": "Ça va. Je range un peu.",
+      "2": "Il n'y a rien à ranger, je sais."
+    },
+    "y5RenShikiEmpty": {
+      "1": "Le shiki de Ren est couché au même endroit qu'avant. Il a laissé la place à côté de lui."
+    },
+    "y5RainHoshi": {
+      "1": "Rentre te mettre au sec. Il n'y a rien à faire dehors, aujourd'hui.",
+      "2": "Personne n'a rien pu y faire. Rappelle-toi ça, si on te demande."
+    },
+    "y5RainTomo": {
+      "1": "J'ai voulu rallumer celles de sa confrérie. L'huile est bonne, la mèche est bonne. Elles ne prennent pas."
+    },
+    "y5RainMio": {
+      "1": "Je cherche quoi dire à Ren depuis ce matin. J'ai trois phrases. Elles sont toutes nulles."
+    },
+    "y5RainNao": {
+      "1": "Les petits ont dormi à quatre par lit. Personne n'a demandé pourquoi. Tout le monde l'a entendue, cette fois."
+    },
+    "y5RainCaretaker": {
+      "1": "Les petits m'ont demandé ce que c'était, ce bruit. Trente ans que je balaie au-dessus, et je n'ai pas su quoi dire."
+    },
+    "y5RainUme": {
+      "1": "J'ai gardé un bol au chaud pour Ren. Puis un deuxième, parce que le premier avait refroidi."
+    },
+    "y5RainSora": {
+      "1": "Elle a un trait, maintenant. En bas, à gauche. Hier, elle n'en avait pas."
+    },
+    "y5RainKiku": {
+      "1": "Pas de cours aujourd'hui. Laisse-moi un moment. Je cherche une clé."
+    },
+    "y5RainYuki": {
+      "1": "J'ai ouvert le registre pour noter la date. Je n'ai pas encore écrit la phrase."
+    },
+    "y5RainPriest": {
+      "1": "Dix-sept gardiens de sanctuaire, avant moi. Aucun n'a écrit quoi faire ce jour-là."
+    },
+    "y5OtherAwake": {
+      "1": "Ce gardien-là ne dort pas. Il regarde la place vide. Puis il regarde ton shiki."
     }
   },
   "ceremony": {
@@ -3419,7 +3514,10 @@
       "fieldsLost": "Les rizières sont perdues pour l'hiver, et la terre tremble toujours.",
       "asanagiIn": "Tout Asanagi dort maintenant dans la grande salle, devant la porte scellée.",
       "tremorsHere": "C'est d'ici que viennent les secousses.",
-      "whoIsBelow": "Le rêve t'a montré qui est enfermé sous l'école. Reste à le prouver."
+      "whoIsBelow": "Le rêve t'a montré qui est enfermé sous l'école. Reste à le prouver.",
+      "renRuns": "Ren court devant. Son shiki court devant Ren.",
+      "nextDayRain": "Le lendemain, il pleut.",
+      "flowersFell": "Toutes les fleurs sont tombées en une nuit."
     }
   },
   "objective": {

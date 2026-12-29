@@ -6,11 +6,12 @@
  */
 import { ART_PALETTE as P } from '../../../data/palette';
 import { both, Figure, limb, not, oval, poly, twins, type Point, type Shape } from './figure';
-import { blit, createBitmap, parseHex, type Bitmap } from './pixels';
+import { blit, createBitmap, parseHex, stamp, type Bitmap } from './pixels';
 import { ramp } from './sculpt';
 import { shinroFights } from './shinro';
 import { yurazuFights } from './yurazu';
 import { okuro, tadoro, teruga, tsuzumo } from './fightersYear2';
+import { LAST_STAGES, stageFrame } from '../world/farewell';
 import { hamatsu, isabi, tsuyuma } from './fightersYear3';
 import { obiko, taruhi, yudaki } from './fightersYear4';
 import { hanobu, madeka, oboroga } from './fightersYear5';
@@ -21,6 +22,13 @@ interface Scene {
   readonly back: boolean;
   /** The guardian, not its young. */
   readonly elder: boolean;
+  /**
+   * A guardian's last evening (docs/year-5.md, step 5): 0 asleep, then how he
+   * goes, up to `LAST_STAGES`. Nothing: awake.
+   */
+  readonly last?: number;
+  /** Drawn in two, the head lower than the body: a bow. */
+  readonly only?: 'body' | 'head';
 }
 type Painter = (scene: Scene) => void;
 
@@ -52,7 +60,7 @@ function wisp(f: Figure, x: number, y: number, r: number, lean: number): void {
   flame(0.34, P.white);
 }
 
-const aobi: Painter = ({ f, back, elder }) => {
+const aobi: Painter = ({ f, back, elder, last }) => {
   const tail = (): void => {
     f.part(DUSK_LIT, [limb([60, 82], 5, [78, 66], 11), oval(80, 58, 11, 13, 0.3)], {
       light: 2,
@@ -141,8 +149,12 @@ const aobi: Painter = ({ f, back, elder }) => {
     // Long eyes, the fire of the forehead, the strokes of a brush on the cheeks.
     for (const m of [-1, 1]) {
       const x = (d: number): number => 48 + m * d;
-      f.tint(INK, poly([x(5), 44], [x(8), 39], [x(16), 35], [x(14), 42], [x(9), 45]));
-      f.tint(c(P.gold[0]), oval(x(10), 41, 1.7, 2.1));
+      if (last === undefined) {
+        f.tint(INK, poly([x(5), 44], [x(8), 39], [x(16), 35], [x(14), 42], [x(9), 45]));
+        f.tint(c(P.gold[0]), oval(x(10), 41, 1.7, 2.1));
+      } else {
+        f.tint(INK, limb([x(5), 42], 0.9, [x(10), 44], 1), limb([x(10), 44], 1, [x(16), 40], 0.8));
+      }
       f.tint(
         c(P.vermilion[1]),
         poly([x(17), 46], [x(10), 49], [x(18), 48.2]),
@@ -175,75 +187,87 @@ const aobi: Painter = ({ f, back, elder }) => {
     if (elder) f.orb(GOLD, 48, 59, 4.6, 4.6);
   }
   f.outline();
-  wisp(f, 12, 26, 4, 2);
-  wisp(f, back ? 84 : 86, 22, 4.6, -2);
-  wisp(f, back ? 14 : 13, 72, 3.2, -1);
-  if (elder) wisp(f, 48, 12, 3.4, 1);
+  // They go out one by one, like the lamps of a house.
+  const lit = 4 - (last ?? 0);
+  if (lit > 2) wisp(f, 12, 26, 4, 2);
+  if (lit > 1) wisp(f, back ? 84 : 86, 22, 4.6, -2);
+  if (lit > 3) wisp(f, back ? 14 : 13, 72, 3.2, -1);
+  if (elder && lit > 0) wisp(f, 48, 12, 3.4, 1);
 };
 
-const kawaro: Painter = ({ f, back, elder }) => {
+const kawaro: Painter = ({ f, back, elder, last, only }) => {
   const skin = ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
   const belly = ramp(P.green[1], P.washi[2], P.washi[1], P.washi[0]);
   const hair = ramp(P.ink, P.indigo[0], P.indigo[1], P.indigo[2]);
   const water = ramp(P.lines.water, P.water[0], P.water[1], P.water[2]);
-  // Webbed feet, thin legs.
-  f.part(skin, [twins(48, limb([40, 74], 5, [37, 87], 3.6))], { light: 1, shade: 2 });
-  f.part(
-    skin,
-    [twins(48, poly([33, 85], [41, 85], [43, 92], [38, 90.4], [34, 92.6], [31, 90], [26, 91]))],
-    { light: 1, shade: 1 },
-  );
-  if (back) f.part(skin, [twins(48, limb([36, 58], 4, [27, 72], 3.4))], { light: 1, shade: 2 });
-  f.orb(skin, 48, 68, 14, 17);
-  if (back) {
-    // The ridge of a river thing: scales down the spine, never a shell.
-    for (let i = 0; i < 5; i++)
-      f.part(water, [oval(48, 60 + i * 5, 3.6 - i * 0.4, 2.6)], { light: 1, shade: 1 });
-  } else {
-    f.orb(belly, 48, 70, 9.5, 13);
-    f.tint(c(P.washi[2]), limb([41, 70], 0.5, [55, 70], 0.5), limb([41, 75], 0.5, [55, 75], 0.5));
-    // One arm on the hip, the other holding a reed over the shoulder.
-    f.part(ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]), [limb([74, 88], 1.4, [70, 30], 1.1)], {
-      light: 0,
-      shade: 1,
-    });
+  if (only !== 'head') {
+    // Webbed feet, thin legs.
+    f.part(skin, [twins(48, limb([40, 74], 5, [37, 87], 3.6))], { light: 1, shade: 2 });
     f.part(
-      ramp(P.wood[0], P.wood[0], P.wood[1], P.wood[2]),
-      [limb([70, 29], 2.8, [69.4, 18], 2.4)],
-      { light: 1, shade: 2 },
+      skin,
+      [twins(48, poly([33, 85], [41, 85], [43, 92], [38, 90.4], [34, 92.6], [31, 90], [26, 91]))],
+      { light: 1, shade: 1 },
     );
-    f.part(skin, [limb([36, 58], 4, [26, 66], 3.4), limb([26, 66], 3.4, [35, 74], 3.2)], {
-      light: 1,
-      shade: 2,
-    });
-    f.part(skin, [limb([60, 58], 4, [71, 62], 3.4), oval(72, 61, 4.4, 4.2)], {
-      light: 1,
-      shade: 2,
-    });
-    f.tint(
-      c(P.green[0]),
-      limb([70, 60], 0.5, [74, 60], 0.5),
-      limb([70, 62.6], 0.5, [74, 62.6], 0.5),
+    if (back) f.part(skin, [twins(48, limb([36, 58], 4, [27, 72], 3.4))], { light: 1, shade: 2 });
+    f.orb(skin, 48, 68, 14, 17);
+    if (back) {
+      // The ridge of a river thing: scales down the spine, never a shell.
+      for (let i = 0; i < 5; i++)
+        f.part(water, [oval(48, 60 + i * 5, 3.6 - i * 0.4, 2.6)], { light: 1, shade: 1 });
+    } else {
+      f.orb(belly, 48, 70, 9.5, 13);
+      f.tint(c(P.washi[2]), limb([41, 70], 0.5, [55, 70], 0.5), limb([41, 75], 0.5, [55, 75], 0.5));
+      // One arm on the hip, the other holding a reed over the shoulder.
+      f.part(
+        ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]),
+        [limb([74, 88], 1.4, [70, 30], 1.1)],
+        {
+          light: 0,
+          shade: 1,
+        },
+      );
+      f.part(
+        ramp(P.wood[0], P.wood[0], P.wood[1], P.wood[2]),
+        [limb([70, 29], 2.8, [69.4, 18], 2.4)],
+        { light: 1, shade: 2 },
+      );
+      f.part(skin, [limb([36, 58], 4, [26, 66], 3.4), limb([26, 66], 3.4, [35, 74], 3.2)], {
+        light: 1,
+        shade: 2,
+      });
+      f.part(skin, [limb([60, 58], 4, [71, 62], 3.4), oval(72, 61, 4.4, 4.2)], {
+        light: 1,
+        shade: 2,
+      });
+      f.tint(
+        c(P.green[0]),
+        limb([70, 60], 0.5, [74, 60], 0.5),
+        limb([70, 62.6], 0.5, [74, 62.6], 0.5),
+      );
+    }
+    // A band of water weed round the hips.
+    f.part(
+      ramp(P.green[0], P.green[0], P.green[1], P.green[2]),
+      [
+        poly(
+          [35, 77],
+          [61, 77],
+          [60, 82],
+          [55, 88],
+          [52, 82],
+          [47, 89],
+          [44, 82],
+          [39, 87],
+          [36, 82],
+        ),
+      ],
+      { light: 1, shade: 1 },
     );
   }
-  // A band of water weed round the hips.
-  f.part(
-    ramp(P.green[0], P.green[0], P.green[1], P.green[2]),
-    [
-      poly(
-        [35, 77],
-        [61, 77],
-        [60, 82],
-        [55, 88],
-        [52, 82],
-        [47, 89],
-        [44, 82],
-        [39, 87],
-        [36, 82],
-      ),
-    ],
-    { light: 1, shade: 1 },
-  );
+  if (only === 'body') {
+    f.outline();
+    return;
+  }
   if (!back)
     f.part(
       hair,
@@ -302,15 +326,19 @@ const kawaro: Painter = ({ f, back, elder }) => {
     // Sly eyes, half shut, one brow up; a grin to one side.
     for (const m of [-1, 1]) {
       const x = (d: number): number => 48 + m * d;
-      f.tint(
-        c(P.white),
-        both(oval(x(10), 40, 6, 5), (_x, py) => py > 37.5),
-      );
-      f.tint(
-        c(P.gold[1]),
-        both(oval(x(9), 40.6, 3.4, 4.2), (_x, py) => py > 37.5),
-      );
-      f.tint(INK, oval(x(9), 41, 1.3, 2.6), limb([x(3.6), 38], 0.9, [x(16), 36.4], 0.9));
+      if (last === undefined) {
+        f.tint(
+          c(P.white),
+          both(oval(x(10), 40, 6, 5), (_x, py) => py > 37.5),
+        );
+        f.tint(
+          c(P.gold[1]),
+          both(oval(x(9), 40.6, 3.4, 4.2), (_x, py) => py > 37.5),
+        );
+        f.tint(INK, oval(x(9), 41, 1.3, 2.6), limb([x(3.6), 38], 0.9, [x(16), 36.4], 0.9));
+      } else {
+        f.tint(INK, limb([x(4), 40], 0.9, [x(9), 42], 1), limb([x(9), 42], 1, [x(15), 40], 0.8));
+      }
       f.tint(c(P.vermilion[3]), oval(x(17), 45, 2.2, 1.4));
     }
     f.tint(
@@ -329,6 +357,12 @@ const kawaro: Painter = ({ f, back, elder }) => {
   }
   // The dish of water on its head.
   f.part(MASK, [oval(48, 18, 17, 6)], { light: 1, shade: 2 });
+  // Bowed low enough, it pours out: then only its bottom shows.
+  if (last === LAST_STAGES) {
+    f.tint(c(P.washi[2]), oval(48, 16.6, 13, 3.6));
+    f.outline();
+    return;
+  }
   f.part(water, [oval(48, 16.6, 13, 3.6)], { light: 0, shade: 0, line: false });
   f.tint(c(P.water[2]), oval(45, 15.8, 7, 1.4)).tint(
     c(P.white),
@@ -342,9 +376,47 @@ const kawaro: Painter = ({ f, back, elder }) => {
   );
 };
 
-const takoro: Painter = ({ f, back, elder }) => {
-  const cane = ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
-  const leafy = ramp(P.green[0], P.green[1], P.green[3], P.green[4]);
+/** Where a bamboo flowers, all at once: a few buds, then everywhere. */
+const FLOWERS: readonly Point[] = [
+  [28, 14],
+  [68, 12],
+  [14, 26],
+  [84, 20],
+  [40, 8],
+  [56, 7],
+  [20, 40],
+  [78, 38],
+  [34, 30],
+  [62, 30],
+  [12, 60],
+  [84, 58],
+  [36, 68],
+  [60, 72],
+  [48, 16],
+  [26, 54],
+  [72, 50],
+  [16, 78],
+  [80, 76],
+  [44, 80],
+  [8, 20],
+  [90, 12],
+  [30, 84],
+  [66, 84],
+  [22, 22],
+  [74, 26],
+];
+const FLOWERING = [0, 5, 14, FLOWERS.length, FLOWERS.length] as const;
+
+const takoro: Painter = ({ f, back, elder, last }) => {
+  // It flowers once, then the cane goes pale.
+  const gone = last === LAST_STAGES;
+  const cane = gone
+    ? ramp(P.withered[0], P.withered[1], P.withered[2], P.withered[3])
+    : ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
+  const shine = c(gone ? P.withered[4] : P.green[4]);
+  const leafy = gone
+    ? ramp(P.withered[0], P.withered[1], P.withered[3], P.withered[4])
+    : ramp(P.green[0], P.green[1], P.green[3], P.green[4]);
   const root = ramp(P.wood[0], P.wood[1], P.wood[2], P.wood[3]);
   const leaf = ([x, y]: Point, dx: number, dy: number, wide = 0.2): void => {
     const nx = -dy * wide;
@@ -379,7 +451,7 @@ const takoro: Painter = ({ f, back, elder }) => {
       { light: 2, shade: Math.max(2, Math.round(w / 3)) },
     );
     f.tint(
-      c(P.green[4]),
+      shine,
       poly(
         [x - w * 0.62, top + 3],
         [x - w * 0.4, top + 3],
@@ -388,7 +460,9 @@ const takoro: Painter = ({ f, back, elder }) => {
       ),
     );
     f.part(
-      ramp(P.green[0], P.green[1], P.green[4]),
+      gone
+        ? ramp(P.withered[0], P.withered[1], P.withered[4])
+        : ramp(P.green[0], P.green[1], P.green[4]),
       [
         poly(
           [x - w - 1, bottom - 1.6],
@@ -444,14 +518,16 @@ const takoro: Painter = ({ f, back, elder }) => {
     f.tint(c(P.gold[0]), both(oval(48, 48.6, 11.6, 9.8), not(oval(48, 47.4, 10.4, 8.8))));
     for (const m of [-1, 1]) {
       const x = (d: number): number => 48 + m * d;
-      f.tint(INK, oval(x(5), 47, 1.7, 2.8)).tint(c(P.vermilion[3]), oval(x(8), 52, 1.8, 1.1));
+      f.tint(
+        INK,
+        last === undefined
+          ? oval(x(5), 47, 1.7, 2.8)
+          : both(oval(x(5), 47, 2.8, 2), not(oval(x(5), 46, 2.8, 2))),
+      ).tint(c(P.vermilion[3]), oval(x(8), 52, 1.8, 1.1));
       f.tint(c(P.green[1]), limb([x(3), 41.6], 0.6, [x(7), 41], 0.6));
     }
-    f.dots(c(P.white), [42, 45], [52, 45]).tint(
-      INK,
-      limb([45.6, 53], 0.5, [48, 54], 0.5),
-      limb([50.4, 53], 0.5, [48, 54], 0.5),
-    );
+    if (last === undefined) f.dots(c(P.white), [42, 45], [52, 45]);
+    f.tint(INK, limb([45.6, 53], 0.5, [48, 54], 0.5), limb([50.4, 53], 0.5, [48, 54], 0.5));
   } else {
     f.tint(
       c(P.green[0]),
@@ -462,6 +538,11 @@ const takoro: Painter = ({ f, back, elder }) => {
     leaf([48, 62], 13, 14, 0.24);
   }
   f.outline();
+  FLOWERS.slice(0, FLOWERING[last ?? 0]).forEach(([x, y], i) => {
+    f.tint(c(P.white), oval(x - 2, y, 2.2, 1.7), oval(x + 2, y, 2.2, 1.7), oval(x, y - 2, 1.7, 2.2))
+      .tint(c(P.washi[1]), oval(x, y + 2, 1.7, 2))
+      .tint(c(i % 2 === 0 ? P.gold[0] : P.gold[1]), oval(x, y, 1.1, 1.1));
+  });
 };
 
 const hayute: Painter = ({ f, back }) => {
@@ -931,9 +1012,10 @@ function draw(
   zoom: number,
   left = 0,
   top = 0,
+  evening: Pick<Scene, 'last' | 'only'> = {},
 ): Bitmap {
   const f = new Figure(side, side, INK, false, { zoom, x: left, y: top });
-  FIGHTERS[id].paint({ f, back: pose === 'back', elder });
+  FIGHTERS[id].paint({ f, back: pose === 'back', elder, ...evening });
   return f.image;
 }
 
@@ -960,6 +1042,31 @@ export function guardianSheet(id: GuardianId): Bitmap {
     for (let row = 0; row < 4; row++)
       blit(sheet, image, column * GUARDIAN_FRAME, row * GUARDIAN_FRAME);
   }
+  return sheet;
+}
+
+/** How low he bows at each stage, in units of his drawing. */
+const BOWS = [0, 5, 10, 14, 14] as const;
+
+/** One drawing of a guardian's last evening. */
+function lastImage(id: GuardianId, last: number): Bitmap {
+  const zoom = GUARDIAN_FRAME / FIGHTERS[id].size;
+  const part = (only?: Scene['only'], top = 0): Bitmap =>
+    draw(id, 'front', true, GUARDIAN_FRAME, zoom, 0, top, { last, ...(only && { only }) });
+  if (id !== 'kawaro') return part();
+  const image = part('body');
+  stamp(image, part('head', -(BOWS[last] ?? 0)), 0, 0);
+  return image;
+}
+
+/** A guardian's last evening (src/core/world/farewell.ts): asleep, then how he goes. */
+export function lastSheet(id: GuardianId): Bitmap {
+  const sheet = createBitmap(4 * GUARDIAN_FRAME, 4 * GUARDIAN_FRAME);
+  const at = (frame: number, image: Bitmap): void =>
+    blit(sheet, image, (frame % 4) * GUARDIAN_FRAME, Math.floor(frame / 4) * GUARDIAN_FRAME);
+  const asleep = lastImage(id, 0);
+  for (let column = 0; column < 4; column++) at(column, asleep);
+  for (let stage = 1; stage <= LAST_STAGES; stage++) at(stageFrame(stage), lastImage(id, stage));
   return sheet;
 }
 

@@ -4,8 +4,10 @@
  */
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
-import { HOUSE_IDS, shikiOf } from './houses';
+import { FAREWELL } from './farewell';
+import { HOUSE_IDS, shikiOf, type HouseId } from './houses';
 import type {
+  TimeSkip,
   CastDef,
   LineDef,
   SceneDef,
@@ -94,9 +96,9 @@ export const YEAR_5 = [
   { id: 'y5Valley', done: (s) => s.has('y5RopeSeen') },
   { id: 'y5Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y5Feast', done: (s) => s.has('y5Petal') },
+  { id: 'y5Guardian', done: (s) => s.has('y5GuardianGone') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y5Soon', done: () => false },
-  { id: 'y5Guardian', done: (s) => s.has('y5GuardianGone') },
   { id: 'y5Register', done: (s) => s.has('y5BookGiven') },
   { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
   { id: 'y5Truth', done: (s) => s.has('y5Confronted') },
@@ -128,8 +130,13 @@ const ALL: readonly StepId[] = YEAR_5.map((step) => step.id);
 const between = (first: StepId, end: StepId): readonly StepId[] =>
   ALL.slice(ALL.indexOf(first), ALL.indexOf(end));
 
-/** Every day but the one meal, Ren is up at the shrine. */
-const VIGIL = between('y5Quay', 'y5Feast');
+/** From then on, one of the three is missing. */
+const GONE = ALL.slice(ALL.indexOf('y5Guardian') + 1);
+/** Under the rain, until the rope is untied: Ren stays by the empty place. */
+const MOURNING = between('y5Guardian', 'y5Rope').slice(1);
+/** He sleeps until his last evening; Ren leaves his side for one meal. */
+const TO_THE_END = [...between('y5Quay', 'y5Guardian'), 'y5Guardian' as const];
+const BY_HIM = TO_THE_END.filter((step) => step !== 'y5Feast');
 /** Kiku in the courtyard, a rope strung beside her. */
 const LESSON = ['y5Lesson', 'y5Knot'] as const satisfies readonly StepId[];
 /** Under the cherry trees, everyone at one table. */
@@ -187,18 +194,21 @@ const LINES: readonly LineDef[] = [
   },
 ];
 
+/** Which way Ren looks at his guardian: a cherry tree hides the fox's other side. */
+const SIDE = { ardemont: 'left', sagemer: 'right', sylvegarde: 'right' } as const;
+
 /** The three guardians, one of them asleep: beside him, Ren and the young one. */
 const WATCH: readonly CastDef[] = HOUSE_IDS.flatMap((house): CastDef[] => {
   const { npc, sheet } = CEREMONY.guardians[house];
-  const his = { zone: CEREMONY.zone, steps: VIGIL, rivalOf: house } as const;
+  const his = { zone: CEREMONY.zone, steps: BY_HIM, rivalOf: house } as const;
   return [
     ...HOUSE_IDS.map((rivalOf): CastDef => ({
       zone: CEREMONY.zone,
       npc,
       point: `court-${house}`,
-      steps: VIGIL,
+      steps: TO_THE_END,
       rivalOf,
-      sheet,
+      sheet: rivalOf === house ? FAREWELL.ways[house].sheet : sheet,
       facing: 'down',
       dialogue: rivalOf === house ? 'y5RenGuardianSleeps' : 'y5OtherGuardian',
     })),
@@ -207,7 +217,7 @@ const WATCH: readonly CastDef[] = HOUSE_IDS.flatMap((house): CastDef[] => {
       npc: 'rival',
       point: `vigil-${house}`,
       sheet: 'ren',
-      facing: 'right',
+      facing: SIDE[house],
       dialogue: 'y5RenStays',
     },
     {
@@ -217,6 +227,40 @@ const WATCH: readonly CastDef[] = HOUSE_IDS.flatMap((house): CastDef[] => {
       sheet: shikiOf(house),
       facing: 'left',
       dialogue: 'y5RenShiki',
+    },
+  ];
+});
+
+/** His evening, then his place: what Ren left there, and who stays by it. */
+const EMPTY = HOUSE_IDS.flatMap((house): CastDef[] => {
+  const his = { zone: CEREMONY.zone, steps: MOURNING, rivalOf: house } as const;
+  return [
+    // The two others are awake.
+    ...HOUSE_IDS.filter((other) => other !== house).map((other): CastDef => ({
+      zone: CEREMONY.zone,
+      npc: CEREMONY.guardians[other].npc,
+      point: `court-${other}`,
+      steps: GONE,
+      rivalOf: house,
+      sheet: CEREMONY.guardians[other].sheet,
+      facing: 'down',
+      dialogue: 'y5OtherAwake',
+    })),
+    {
+      ...his,
+      npc: 'rival',
+      point: `vigil-${house}`,
+      sheet: 'ren',
+      facing: SIDE[house],
+      dialogue: 'y5RenEmpty',
+    },
+    {
+      ...his,
+      npc: 'renShiki',
+      point: `vigil-shiki-${house}`,
+      sheet: shikiOf(house),
+      facing: 'left',
+      dialogue: 'y5RenShikiEmpty',
     },
   ];
 });
@@ -286,8 +330,34 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y5Seated',
     area: 'flowers-seat',
     act: 'petalFalls',
+    skip: 'y5ToShrine',
+  },
+  {
+    zone: CEREMONY.zone,
+    steps: ['y5Guardian'],
+    beat: 'y5GuardianGone',
+    dialogue: 'y5GuardianNight',
+    area: 'court',
+    act: 'guardianGoes',
+    skip: 'y5Rain',
   },
 ];
+
+/** Once it rains: said instead of what they usually say. */
+const RAIN: readonly LineDef[] = (
+  [
+    ['outdoor', 'sensei', 'y5RainHoshi'],
+    ['outdoor', 'keeper', 'y5RainTomo'],
+    ['outdoor', 'mio', 'y5RainMio'],
+    ['house', 'nao', 'y5RainNao'],
+    ['house', 'caretaker', 'y5RainCaretaker'],
+    ['hall', 'ume', 'y5RainUme'],
+    ['hall', 'sora', 'y5RainSora'],
+    ['classroom', 'kiku', 'y5RainKiku'],
+    ['classroom', 'yuki', 'y5RainYuki'],
+    ['shrine', 'priest', 'y5RainPriest'],
+  ] as const
+).map(([zone, npc, dialogue]) => ({ zone, npc, steps: MOURNING, dialogue }));
 
 const USUAL: readonly LineDef[] = (
   [
@@ -308,7 +378,20 @@ const USUAL: readonly LineDef[] = (
   ] as const
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
+/** The column he lay in, at the shrine. */
+const COAT = { ardemont: 6, sagemer: 11, sylvegarde: 16 } as const satisfies Record<
+  HouseId,
+  number
+>;
+
 const SPOTS: readonly SpotDef[] = [
+  ...HOUSE_IDS.map((rivalOf): SpotDef => ({
+    zone: CEREMONY.zone,
+    area: `court-${rivalOf}`,
+    steps: GONE,
+    rivalOf,
+    dialogue: 'y5EmptyPlace',
+  })),
   { zone: 'valley', area: 'rope', steps: between('y5Catch', 'y5Rope'), dialogue: 'y5RopeNew' },
   {
     zone: 'outdoor',
@@ -337,6 +420,8 @@ export const year5: YearDef = {
     // Off the boat in the morning; the feast lasts as long as the light.
     y5Quay: { hour: 9, music: 'theme' },
     y5Feast: { hour: 18.4, music: 'theme' },
+    // The school's air on a flute, that stops in the middle of a phrase.
+    y5Guardian: { hour: 20.3, music: 'farewell' },
   },
   garden: {},
   revealHints: [],
@@ -361,6 +446,12 @@ export const year5: YearDef = {
       props: [['ofudaRope', 25, 8]],
       barrier: true,
     },
+    ...HOUSE_IDS.map((rivalOf) => ({
+      zone: CEREMONY.zone,
+      steps: GONE,
+      rivalOf,
+      props: [['renCoat', COAT[rivalOf], 4]] as const,
+    })),
     // Sensei Hoshi's rope, until it is untied.
     {
       zone: 'valley',
@@ -442,6 +533,16 @@ export const year5: YearDef = {
       dialogue: 'y5RopeStill',
     },
     ...WATCH,
+    ...EMPTY,
+    {
+      zone: CEREMONY.zone,
+      npc: 'priest',
+      point: 'vigil-priest',
+      steps: ['y5Guardian'],
+      sheet: 'priest',
+      facing: 'up',
+      dialogue: 'y5PriestWaits',
+    },
     ...TABLE,
     {
       zone: 'outdoor',
@@ -464,9 +565,19 @@ export const year5: YearDef = {
     },
   ],
   absent: [{ zone: 'outdoor', npc: 'sensei', steps: AT_ROPE }],
-  lines: LINES,
+  lines: [...LINES, ...RAIN],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,
   duels: [],
 };
+
+/** Time that goes by in the fifth year. */
+export const YEAR_5_SKIPS = {
+  y5ToShrine: {
+    lines: ['story.skip.renRuns'],
+    hour: 20.3,
+    to: { zone: 'shrine', spawn: 'player' },
+  },
+  y5Rain: { lines: ['story.skip.nextDayRain', 'story.skip.flowersFell'], hour: 9 },
+} as const satisfies Record<string, TimeSkip>;
