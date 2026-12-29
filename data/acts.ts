@@ -75,4 +75,6 @@ export type ActId =
   | 'guardianGoes'
   /** The council's book, then the five fragments in their order (data/fragments.ts). */
   | 'bookGiven'
-  | 'truthAssembled';
+  | 'truthAssembled'
+  /** The headmaster does not deny it, and the hall splits in two (data/chalk.ts). */
+  | 'directorOwns';

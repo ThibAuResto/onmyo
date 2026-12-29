@@ -100,9 +100,9 @@ export const YEAR_5 = [
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y5Register', done: (s) => s.has('y5BookGiven') },
   { id: 'y5Assemble', done: (s) => s.has('y5Assembled') },
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Truth', done: (s) => s.has('y5Confronted') },
   { id: 'y5Chalk', done: (s) => SIDES.every((beat) => s.has(beat)) },
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Rope', done: (s) => s.has('y5RopeUntied') },
   { id: 'y5Silent', done: (s) => s.has('y5HoshiTold') },
   { id: 'y5Duel', done: (s) => s.has('y5RenBarred') },
@@ -357,6 +357,17 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y5PenReady',
     area: 'table',
     act: 'truthAssembled',
+    skip: 'y5ToHall',
+  },
+  // Read out before everyone; the next morning, someone has drawn a line.
+  {
+    zone: 'hall',
+    steps: ['y5Truth'],
+    beat: 'y5Confronted',
+    dialogue: 'y5ReadOut',
+    area: 'truth',
+    act: 'directorOwns',
+    skip: 'y5Chalk',
   },
 ];
 
@@ -371,11 +382,96 @@ const AT_THE_TABLE: CastDef = {
   dialogue: 'y5KikuWaits',
 };
 
+const AFTER_CHALK = between('y5Chalk', 'y5Barricade');
+
+/** The great hall, from the truth on: those who would shut the door again, those who say never again. */
+const SPLIT = between('y5Truth', 'y5Barricade');
+const TWO_SIDES: readonly CastDef[] = [
+  ...(
+    [
+      [
+        'caretaker',
+        'right',
+        { beat: 'y5SeenOpen', yes: 'y5CaretakerHears', no: 'y5CaretakerSays' },
+      ],
+      ['elder', 'right', 'y5ElderShut'],
+      ['priest', 'right', 'y5PriestShut'],
+      ['fisher', 'right', 'y5FisherShut'],
+      ['kidBlue', 'right', 'y5KidShut'],
+      ['kidRose', 'right', 'y5KidRoseShut'],
+      ['keeper', 'left', 'y5TomoOpen'],
+      ['sora', 'left', 'y5SoraOpen'],
+    ] as const
+  ).map(([npc, facing, dialogue]): CastDef => ({
+    zone: 'hall',
+    npc,
+    point: `chalk-${npc}`,
+    steps: SPLIT,
+    sheet: npc,
+    facing,
+    dialogue,
+  })),
+  ...(
+    [
+      ['kiku', 'truth-kiku', 'up', ['y5Truth'], 'y5HallWaits'],
+      ['yuki', 'truth-yuki', 'up', ['y5Truth'], 'y5HallWaits'],
+      ['nao', 'truth-nao', 'left', ['y5Truth'], 'y5HallWaits'],
+      ['mio', 'chalk-mio', 'up', SPLIT, 'y5MioTable'],
+      ['kiku', 'chalk-kiku', 'left', AFTER_CHALK, 'y5KikuHears'],
+      ['yuki', 'chalk-yuki', 'left', AFTER_CHALK, 'y5YukiOpen'],
+      ['nao', 'chalk-nao', 'down', AFTER_CHALK, 'y5NaoTable'],
+      ['director', 'chalk-director', 'down', SPLIT, 'y5DirectorLine'],
+    ] as const
+  ).map(([npc, point, facing, steps, dialogue]): CastDef => ({
+    zone: 'hall',
+    npc,
+    point,
+    steps,
+    sheet: npc === 'mio' ? MIO : npc,
+    facing,
+    dialogue,
+  })),
+];
+
 /** Once the book is on the table: said before the rain's. */
 const BOOK: readonly LineDef[] = [
   { zone: 'classroom', npc: 'yuki', steps: ['y5Assemble'], dialogue: 'y5YukiPen' },
-  { zone: 'classroom', npc: 'yuki', steps: between('y5Soon', 'y5Rope'), dialogue: 'y5YukiWrote' },
-  { zone: 'classroom', npc: 'kiku', steps: between('y5Soon', 'y5Rope'), dialogue: 'y5KikuKept' },
+  // Words nobody dares carry across the line: whoever is spoken to first gives one, the other answers.
+  {
+    zone: 'hall',
+    npc: 'caretaker',
+    steps: ['y5Chalk'],
+    until: 'y5SeenShut',
+    beat: 'y5SeenShut',
+    dialogue: { beat: 'y5SeenOpen', yes: 'y5CaretakerAnswers', no: 'y5CaretakerAsks' },
+  },
+  {
+    zone: 'hall',
+    npc: 'kiku',
+    steps: ['y5Chalk'],
+    until: 'y5SeenOpen',
+    beat: 'y5SeenOpen',
+    dialogue: { beat: 'y5SeenShut', yes: 'y5KikuAnswers', no: 'y5KikuAsks' },
+  },
+  {
+    zone: 'hall',
+    npc: 'mio',
+    steps: ['y5Chalk'],
+    until: 'y5MioAsked',
+    beat: 'y5MioAsked',
+    dialogue: 'y5MioSide',
+    chat: [
+      {
+        ask: 'y5MioAsks',
+        replies: [
+          { say: 'y5MioShut', beat: 'y5SideShut' },
+          { say: 'y5MioOpen', beat: 'y5SideOpen' },
+          { say: 'y5MioNone' },
+        ],
+      },
+    ],
+  },
+  { zone: 'shrine', npc: 'rival', steps: between('y5Chalk', 'y5Rope'), dialogue: 'y5RenOfHim' },
 ];
 
 /** Once it rains: said instead of what they usually say. */
@@ -464,6 +560,15 @@ export const year5: YearDef = {
   fieldsOpen: [],
   decor: [
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+    // Nao's table, right on the chalk.
+    {
+      zone: 'hall',
+      steps: AFTER_CHALK,
+      props: [
+        ['chalkLine', 9, 11],
+        ['mealTable', 8, 9],
+      ],
+    },
     {
       zone: 'outdoor',
       steps: FEAST,
@@ -570,6 +675,7 @@ export const year5: YearDef = {
     ...WATCH,
     ...EMPTY,
     AT_THE_TABLE,
+    ...TWO_SIDES,
     {
       zone: CEREMONY.zone,
       npc: 'priest',
@@ -600,7 +706,23 @@ export const year5: YearDef = {
       dialogue: 'y3MioHayuteAfter',
     },
   ],
-  absent: [{ zone: 'outdoor', npc: 'sensei', steps: AT_ROPE }],
+  absent: [
+    { zone: 'outdoor', npc: 'sensei', steps: AT_ROPE },
+    ...(
+      [
+        ['house', 'caretaker'],
+        ['house', 'nao'],
+        ['classroom', 'kiku'],
+        ['classroom', 'yuki'],
+        ['outdoor', 'keeper'],
+        ['shrine', 'priest'],
+        ['village', 'elder'],
+        ['village', 'fisher'],
+        ['village', 'kidBlue'],
+        ['village', 'kidRose'],
+      ] as const
+    ).map(([zone, npc]) => ({ zone, npc, steps: SPLIT })),
+  ],
   lines: [...LINES, ...BOOK, ...RAIN],
   usual: USUAL,
   scenes: SCENES,
@@ -614,6 +736,16 @@ export const YEAR_5_SKIPS = {
     lines: ['story.skip.renRuns'],
     hour: 20.3,
     to: { zone: 'shrine', spawn: 'player' },
+  },
+  y5ToHall: {
+    lines: ['story.skip.sameDayHall'],
+    hour: 17,
+    to: { zone: 'hall', spawn: 'entrance' },
+  },
+  y5Chalk: {
+    lines: ['story.skip.nobodyAte', 'story.skip.chalkFound'],
+    hour: 9,
+    to: { zone: 'hall', spawn: 'entrance' },
   },
   y5Rain: { lines: ['story.skip.nextDayRain', 'story.skip.flowersFell'], hour: 9 },
 } as const satisfies Record<string, TimeSkip>;

@@ -59,3 +59,20 @@ export function renCoat(): Bitmap {
   const petal = parseHex(P.withered[3]);
   return f.dots(petal, [10, 14], [11, 14], [33, 17], [34, 17], [42, 13], [19, 20], [20, 20]).image;
 }
+
+/** A line of chalk on the floor of the great hall, drawn in one go by a hand that shook. */
+export function chalkLine(): Bitmap {
+  const f = new Figure(16, 7 * 32, INK);
+  const [white, dust] = [parseHex(P.washi[0]), parseHex(P.washi[2])];
+  for (let y = 2; y < f.image.height - 2; y++) {
+    const x = Math.round(8 + 1.6 * Math.sin(y / 23) + 0.8 * Math.sin(y / 7));
+    // The chalk skips where the boards meet, and breaks once.
+    if (y % 32 === 0 || (y > 118 && y < 122)) continue;
+    f.dots(white, [x, y], [x + 1, y]);
+    if (y % 3 !== 0) f.dots(white, [x + 2, y]);
+    if (y % 5 === 0) f.dots(dust, [x - 1, y], [x + 4, y]);
+    if (y % 11 === 0) f.dots(dust, [x - 3, y]);
+  }
+  // Where it broke, a crumb of it stayed.
+  return f.dots(white, [4, 121], [5, 121], [5, 122], [12, 119]).image;
+}
