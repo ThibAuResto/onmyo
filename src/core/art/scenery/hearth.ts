@@ -249,3 +249,27 @@ export function threeFigures(): Bitmap {
   f.part(MOSS, [oval(20, 42, 9, 3), oval(60, 43, 8, 2.6)], { light: 1, shade: 1, line: false });
   return f.outline().image;
 }
+
+/** At the foot of one of the three figures, a rope so old that it was taken for moss: `at` is the figure's middle. */
+export function mossRope(at: number): Bitmap {
+  const f = new Figure(84, 46, INK);
+  const old = ramp(P.ink, P.green[0], P.green[2], P.green[4]);
+  const straw = ramp(P.lines.wood, P.wood[1], P.straw[0], P.straw[1]);
+  f.part(straw, [limb([at - 13, 6], 2.6, [at, 9], 3), limb([at, 9], 3, [at + 13, 6], 2.6)], {
+    light: 1,
+    shade: 1,
+  });
+  // The knot, and its two ends on the ground.
+  f.part(straw, [limb([at - 2, 11], 1.8, [at - 8, 20], 1.4)], { light: 1, shade: 1 });
+  f.part(straw, [limb([at + 2, 11], 1.8, [at + 7, 21], 1.4)], { light: 1, shade: 1 });
+  f.part(straw, [oval(at, 10, 5, 4.4)], { light: 1, shade: 2 });
+  for (const [x, y] of [
+    [at - 10, 5],
+    [at - 4, 8],
+    [at + 5, 7],
+    [at + 11, 5],
+    [at - 6, 17],
+  ] as const)
+    f.part(old, [oval(x, y, 3, 2)], { light: 1, shade: 1, line: false });
+  return f.outline().image;
+}

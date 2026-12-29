@@ -1,3 +1,4 @@
+import { renReads } from './refusal';
 import { gateGives, paradeGoes } from './parade';
 import { barsTheWay } from './barred';
 import { hoshiProposes, smallUntied } from './silent';
@@ -70,4 +71,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   barsTheWay,
   gateGives,
   paradeGoes,
+  renReads,
 };

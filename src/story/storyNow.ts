@@ -388,7 +388,7 @@ export const sceneOn = (
 /** What Arawa would show in the zone now. */
 export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {
   const step = stepOf(progress);
-  return TRACES.filter((t) => t.zone === zone && holds(t, step));
+  return TRACES.filter((t) => t.zone === zone && holds(t, step) && inTime(t, progress));
 }
 
 /** What to do next, as a text key and its values; null when the story asks for nothing. */

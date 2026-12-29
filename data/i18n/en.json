@@ -3595,6 +3595,52 @@
     },
     "y5LatePriest": {
       "1": "Two guardians for three places. They no longer sleep."
+    },
+    "y5RenFound": {
+      "1": "I knew it would be you.",
+      "2": "Come and look. Under the statue of my house, there's a rope. I've been here three days. I thought it was moss."
+    },
+    "y5RenAtHearth": {
+      "1": "You're the one who's good at Hodoki. I pull too hard."
+    },
+    "y5RenUnderIt": {
+      "1": "There's something written underneath. It's worn down. Reveal it."
+    },
+    "y5MossOpens": {
+      "1": "The rope comes open. No one has touched it since the school began.",
+      "2": "Beneath it, the stone is carved, but too worn to read. Arawa would bring back the words."
+    },
+    "y5RefusalWords": {
+      "1": "“They said it was for one night. I took my hand away. I did not take theirs away.”",
+      "2": "“My companion stayed there, so that the others would not carry it alone. He did not hold it against me. I wish he had.”",
+      "3": "“I struck out my own name. You are not six when one of you only watches.”"
+    },
+    "y5RenReadsTwice": {
+      "1": "The hollow on the stone. It was not the school that struck him out. He was the one holding the hammer.",
+      "2": "Ren reads. Then he starts again from the beginning."
+    },
+    "y5RenNotEnough": {
+      "1": "He said no, and it stopped nothing.",
+      "2": "Saying no isn't enough."
+    },
+    "y5RenOneCould": {
+      "1": "Someone had said no.",
+      "2": "So one could. From the very beginning, one could."
+    },
+    "y5RenGetsUp": {
+      "1": "He gets up. He puts the rope back, without tying it.",
+      "2": "“I'll go back with you,” he says. He does not say “home.”"
+    },
+    "y5RenIsHere": {
+      "1": "I'm here."
+    },
+    "y5RenBowl": {
+      "1": "I put out a bowl for him every evening. Every morning I find it full.",
+      "2": "I'll keep doing it. You never know, with bowls."
+    },
+    "y5RenNoJoke": {
+      "1": "I told him his hair looked like a nest. I waited.",
+      "2": "He said “I'm here.” That's all. I wanted him to make fun of me."
     }
   },
   "ceremony": {
@@ -4098,7 +4144,9 @@
       "nextMoon": "On the next moon, the lanterns on the road go out, one by one.",
       "gateDown": "The gate is on the ground. The rain falls on it.",
       "countedBeds": "The next day, they count the empty beds.",
-      "hoshiGone": "Sensei Hoshi left in the night. Part of the school followed him, of their own free will."
+      "hoshiGone": "Sensei Hoshi left in the night. Part of the school followed him, of their own free will.",
+      "walkDown": "You go back down together. He walks one step behind.",
+      "byTheCoat": "At the school, he turns off towards the shrine. That is where he sleeps now, by the coat."
     }
   },
   "objective": {
