@@ -125,15 +125,14 @@ export function pine(snow = false): Bitmap {
   return f.outline().image;
 }
 
-/** Flowers gone brown under the rain, that the tree has not let go. */
-const WITHERED = ['#4f3a38', '#6f524c', '#8c6c60', '#a68877', '#bda493'] as const;
-
 /** A cherry tree, in flower, withered or rusted by autumn. `large` is the old one of the walled garden. */
 export function sakura(
   large: boolean,
   season: 'spring' | 'lateSpring' | 'summer' | 'autumn' = 'spring',
 ): Bitmap {
-  const foliage = { spring: P.blossom, lateSpring: WITHERED, summer: GREEN, autumn: RUST }[season];
+  const foliage = { spring: P.blossom, lateSpring: P.withered, summer: GREEN, autumn: RUST }[
+    season
+  ];
   const s = large ? 1.32 : 1;
   const line = season === 'summer' ? LEAF_LINE : RUST_LINE;
   const f = new Figure(Math.round(96 * s), Math.round(92 * s), line);

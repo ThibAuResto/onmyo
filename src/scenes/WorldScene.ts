@@ -124,6 +124,7 @@ import {
   castIn,
   gardenNow,
   companionOf,
+  crowdIn,
   tracesIn,
   tellingOf,
   objectiveOf,
@@ -174,6 +175,7 @@ import { Fret } from './Fret';
 import { AirSky } from './AirSky';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
 import { HanabiSky } from './HanabiSky';
+import { CrowdSight } from './CrowdSight';
 import { MistSky } from './MistSky';
 import { SteamSky } from './SteamSky';
 import { STEAM } from '../../data/steam';
@@ -388,6 +390,9 @@ export class WorldScene extends Phaser.Scene {
   private weather: WeatherSky | null = null;
   /** The mist of year 3; null where none lies. */
   private mist: MistSky | null = null;
+  private crowd: CrowdSight | null = null;
+  /** The tiles its ranks stand on. */
+  private crowded: ReadonlySet<string> = new Set();
   private steam: SteamSky | null = null;
   /** Petals, leaves and fireflies; null indoors. */
   private air: AirSky | null = null;
@@ -448,6 +453,8 @@ export class WorldScene extends Phaser.Scene {
     this.hanabi = null;
     this.weather = null;
     this.mist = null;
+    this.crowd = null;
+    this.crowded = new Set();
     this.air = null;
     this.steam = null;
     this.companion = null;
@@ -523,7 +530,8 @@ export class WorldScene extends Phaser.Scene {
     const isBlocked = (x: number, y: number): boolean =>
       this.ground?.blocks(x, y) !== false ||
       npcAt(this.npcs, { x, y }) !== null ||
-      wildAt(this.wilds, { x, y }) !== null;
+      wildAt(this.wilds, { x, y }) !== null ||
+      this.crowded.has(`${x},${y}`);
     this.isBlocked = isBlocked;
     this.isCovered = scenery.hides;
 
@@ -662,6 +670,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.layMist();
+    this.gatherCrowd();
     if (zone === DREAM) new DreamMoon(this);
     if (zone === GARDEN.zone) {
       this.fillGarden();
@@ -727,6 +736,7 @@ export class WorldScene extends Phaser.Scene {
       if (this.evening !== null) this.evening = eveningAt(step) ?? this.evening;
       this.openWays();
       this.layMist();
+      this.gatherCrowd();
       this.showSpots();
       this.joinCompanion(this.mover.facing);
       this.castStale = true;
@@ -757,6 +767,7 @@ export class WorldScene extends Phaser.Scene {
     // None once the moon is veiled.
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
     this.mist?.update(delta);
+    this.crowd?.update(delta);
     this.weather?.update(delta, this.fallsNow() === this.weather.kind);
     this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
@@ -1014,6 +1025,24 @@ export class WorldScene extends Phaser.Scene {
     const { width = 0, height = 0 } = this.ground ?? {};
     const size = [width * TILE, height * TILE] as const;
     this.mist = def === null ? null : new MistSky(this, def, this.player, size);
+  }
+
+  /** The hundreds of creatures the step brings, or none any more. */
+  private gatherCrowd(): void {
+    const { zone } = this.entry;
+    const def = crowdIn(zone, progressOf(this));
+    if (def === (this.crowd?.def ?? null)) return;
+    this.crowd?.destroy();
+    this.crowded = new Set();
+    this.crowd = null;
+    if (def === null) return;
+    const areas = def.areas
+      .map((name) => this.storyPlaces.get(name))
+      .filter((a) => a !== undefined);
+    const crowd = new CrowdSight(this, def, areas, (x, y) => !this.isBlocked(x, y));
+    for (const image of crowd.images) this.light(image);
+    this.crowded = new Set(crowd.tiles.map(({ x, y }) => `${x},${y}`));
+    this.crowd = crowd;
   }
 
   private fallsNow(): 'snow' | 'rain' | null {

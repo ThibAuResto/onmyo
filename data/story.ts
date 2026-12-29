@@ -8,6 +8,7 @@ import type { ClimaxId } from './climax';
 import type { TrackId } from './music/tracks';
 import type { ActId } from './acts';
 import type { Plan } from '../src/core/world/scenery';
+import type { CrowdDef } from './crowds';
 import type { MistDef } from './mist';
 import type { ZoneKey } from './maps/zones';
 import type { Direction } from '../src/core/movement/Walker';
@@ -73,6 +74,8 @@ export interface YearDef {
   readonly snows: readonly StepId[];
   /** Where the mist lies. */
   readonly mists: readonly MistDef[];
+  /** Creatures by the hundred. */
+  readonly crowds: readonly CrowdDef[];
   /** How the walled garden is, step by step; as usual at the others. */
   readonly garden: Readonly<Partial<Record<StepId, GardenMood>>>;
   /** Arawa has something to show: its key is recalled. */
@@ -372,6 +375,7 @@ export const NIGHT_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.night
 export const RAIN_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.rains));
 export const SNOW_STEPS: ReadonlySet<StepId> = new Set(all((year) => year.snows));
 export const MISTS = all((year) => year.mists);
+export const CROWDS = all((year) => year.crowds);
 export const REVEAL_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.revealHints));
 export const LIGHT_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.lightHints));
 export const COMPANIONS = all((year) => year.companions);

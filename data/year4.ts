@@ -599,6 +599,7 @@ export const year4: YearDef = {
   rains: [],
   snows: ALL,
   mists: [],
+  crowds: [],
   // The last boat is in at three, whatever the hour a game is taken up at.
   evenings: {
     y4Quay: { hour: 15, music: 'theme' },

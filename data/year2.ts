@@ -1220,6 +1220,7 @@ export const year2: YearDef = {
   rains: [],
   snows: [],
   mists: [],
+  crowds: [],
   evenings: EVENINGS,
   garden: GARDEN_MOODS,
   revealHints: REVEAL_HINTS,
