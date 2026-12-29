@@ -23,7 +23,7 @@
     "fonts:subset": "bun scripts/subset-fonts.ts"
   },
   "dependencies": {
-    "i18next": "^27.2.16",
+    "i18next": "^27.2.17",
     "phaser": "4.3.0"
   },
   "devDependencies": {
