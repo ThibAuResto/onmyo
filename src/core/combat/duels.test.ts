@@ -14,8 +14,10 @@ import {
   duelists,
   duelOf,
   fieldOf,
+  leaningOf,
   type DuelDef,
   type DuelId,
+  type Leaning,
 } from '../../../data/duels';
 import { HOUSE_IDS, shikiOf, type HouseId } from '../../../data/houses';
 import { TEXTS } from '../../../data/i18n/texts';
@@ -62,7 +64,7 @@ describe('the duels', () => {
     for (const id of DUEL_IDS) {
       for (const house of HOUSE_IDS) {
         const player = SPECIES[shikiOf(house)].type;
-        for (const foe of teamOf(id, house)) {
+        for (const foe of (['light', 'dark'] as const).flatMap((way) => teamOf(id, house, way))) {
           expect(TYPE_CHART[SPECIES[foe].type] ?? [], `${id}: ${foe} vs ${house}`).not.toContain(
             player,
           );
@@ -107,14 +109,20 @@ describe('the duels', () => {
   });
 
   /** Share of duels won, and how many of the team are down, by share of landed gestures. */
-  const play = (id: DuelId, house: HouseId, team: readonly SpeciesId[], skill: number) => {
+  const play = (
+    id: DuelId,
+    house: HouseId,
+    team: readonly SpeciesId[],
+    skill: number,
+    leaning: Leaning = 'light',
+  ) => {
     const random = seeded(7);
     const gesture = () => (random() < skill ? 'success' : 'miss');
     let [won, down] = [0, 0];
     for (let n = 0; n < 200; n++) {
       const battle = new Battle({
         team: [shikiOf(house), ...team].map((mate) => SPECIES[mate]),
-        opponent: { kind: 'duel', team: duelists(DUELS[id], teamOf(id, house)) },
+        opponent: { kind: 'duel', team: duelists(DUELS[id], teamOf(id, house, leaning)) },
         attacks: ATTACKS,
         chart: TYPE_CHART,
         rules: COMBAT_RULES,
@@ -192,6 +200,30 @@ describe('the duels', () => {
     }
   });
 
+  it.each(['light', 'dark'] as const)(
+    'of year 5, five of his, the last as he sways: %s (#459)',
+    (way) => {
+      const mates = ['tadoro', 'teruga', 'isabi'] as const;
+      for (const house of HOUSE_IDS) {
+        const team = teamOf('rivalYear5', house, way);
+        expect(team).toHaveLength(5);
+        expect(team.slice(0, 4)).toEqual(teamOf('rivalYear4', house));
+        expect(team[4]).toBe(way === 'light' ? 'madeka' : 'oboroga');
+        const met = play('rivalYear5', house, mates, 0.5, way);
+        expect(met.won, house).toBeGreaterThan(0.7);
+        expect(met.down, house).toBeGreaterThan(1);
+        expect(play('rivalYear5', house, mates, 0, way).won, house).toBeLessThan(0.2);
+        expect(play('rivalYear5', house, mates.slice(0, 2), 0.85, way).won, house).toBeGreaterThan(
+          0.5,
+        );
+      }
+    },
+  );
+
+  it('take a morale that leans nowhere for a light one (#459)', () => {
+    expect([-3, 0, 4].map(leaningOf)).toEqual(['dark', 'light', 'light']);
+  });
+
   it('challenge with answers, `accept` among them, and talk after it with no answer', () => {
     for (const id of DUEL_IDS) {
       const duel = DUELS[id];
@@ -205,9 +237,10 @@ describe('the duels', () => {
 
   it('are found by their challenger’s zone and name, and only there', () => {
     for (const id of DUEL_IDS) {
-      const { zone, npc, exam }: DuelDef = DUELS[id];
-      // An exam's is brought by the exam, never by talking.
-      expect(duelOf(zone, npc, DUELS[id].year)).toBe(exam === true ? null : id);
+      const { zone, npc, exam, byAct }: DuelDef = DUELS[id];
+      // An exam's is brought by the exam, an act's by the act, never by talking.
+      const talked = exam !== true && byAct !== true;
+      expect(duelOf(zone, npc, DUELS[id].year)).toBe(talked ? id : null);
       expect(duelOf(zone, `${npc}-not`, DUELS[id].year)).toBeNull();
       expect(duelOf(zone, npc, 7)).toBeNull();
     }

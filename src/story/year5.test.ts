@@ -266,6 +266,30 @@ describe('year 5 (#450)', () => {
     expect(crowdIn('valley', reload(progress))).not.toBeNull();
   });
 
+  it('has the player bar the torii, then Ren leaves the school (#459)', () => {
+    const progress = finished('soothed');
+    progress.nextYear();
+    progress.learn(['untie']);
+    progress.record({ species: 'hanobu', ...BOND });
+    for (const beat of YEAR_5_BEATS.slice(0, YEAR_5_BEATS.indexOf('y5RenBarred')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y5Duel');
+    expect(heldBack('outdoor', 'shrine', progress)).not.toBeNull();
+    progress.live('y5RenBarred');
+    expect(heldBack('outdoor', 'shrine', progress)).toBeNull();
+    const points = new Map(
+      CAST.filter((c) => c.zone === 'outdoor').map((c) => [
+        c.point,
+        { x: 0, y: 0, width: 1, height: 1 },
+      ]),
+    );
+    const { name, sheet } = { name: 'rival', sheet: 'ren' } as const;
+    const usual = [
+      { name, sheet, tile: { x: 1, y: 1 }, facing: 'down', dialogue: 'y5Ren' },
+    ] as const;
+    expect(castIn('outdoor', usual, points, progress).map((npc) => npc.name)).not.toContain(name);
+  });
+
   it('teaches Hodoki, then has it tried on a rope that shuts the way until it is open', () => {
     const progress = finished('soothed');
     progress.nextYear();

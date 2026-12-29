@@ -105,8 +105,8 @@ export const YEAR_5 = [
   { id: 'y5Chalk', done: (s) => SIDES.every((beat) => s.has(beat)) },
   { id: 'y5Rope', done: (s) => s.has('y5RopeUntied') },
   { id: 'y5Silent', done: (s) => s.has('y5HoshiTold') },
-  { id: 'y5Soon', done: () => false },
   { id: 'y5Duel', done: (s) => s.has('y5RenBarred') },
+  { id: 'y5Soon', done: () => false },
   { id: 'y5Barricade', done: (s) => s.has('y5GateGives') },
   { id: 'y5Parade', done: (s) => s.climaxOver },
   { id: 'y5After', done: (s) => AGAIN.every((beat) => s.has(beat)) },
@@ -386,6 +386,16 @@ const SCENES: readonly SceneDef[] = [
     area: 'silent-deep',
     act: 'hoshiProposes',
     skip: 'y5NightFalls',
+  },
+  // The other way round: this time the player bars the torii.
+  {
+    zone: 'outdoor',
+    steps: ['y5Duel'],
+    beat: 'y5RenBarred',
+    dialogue: 'y5ToriiFirst',
+    area: 'torii-bar',
+    act: 'barsTheWay',
+    skip: 'y5RenLeft',
   },
   // Read out before everyone; the next morning, someone has drawn a line.
   {
@@ -685,6 +695,8 @@ export const year5: YearDef = {
       steps: between('y5Quay', 'y5Valley'),
       dialogue: 'y5ValleyLater',
     },
+    // He comes by there: it is no use going any further.
+    { zone: 'outdoor', to: 'shrine', steps: ['y5Duel'], dialogue: 'y5WaitHere' },
   ],
   cast: [
     ...(
@@ -812,6 +824,7 @@ export const YEAR_5_SKIPS = {
     hour: 20.8,
     to: { zone: 'outdoor', spawn: 'house-door' },
   },
+  y5RenLeft: { lines: ['story.skip.untilDawn', 'story.skip.renLeft'], hour: 9 },
   y5ToHall: {
     lines: ['story.skip.sameDayHall'],
     hour: 17,

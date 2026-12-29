@@ -3351,6 +3351,63 @@
     "y5HoshiRakes": {
       "1": "Tu es là. Prends par la gauche, elles n'aiment pas qu'on les contourne.",
       "2": "Enfin. Je crois qu'elles n'aiment pas."
+    },
+    "y5ToriiFirst": {
+      "1": "Le torii. En première année, c'est lui qui était là, et toi qui voulais passer."
+    },
+    "y5RenComes": {
+      "1": "... Tu es déjà là."
+    },
+    "y5RenMove": {
+      "1": "Pousse-toi. Je descends à la porte.",
+      "2": "L'ouvrir ou la refermer, je ne sais pas. Mais ce soir, c'est fini."
+    },
+    "y5RenWaits": {
+      "1": "Un peu. Pas toute la nuit."
+    },
+    "y5RenBeaten": {
+      "1": "... Voilà. Tu gagnes.",
+      "2": "Tu gagnes toujours quand j'ai besoin de passer."
+    },
+    "y5RenWins": {
+      "1": "J'ai gagné.",
+      "2": "Et je n'arrive pas à faire un pas de plus. C'est malin."
+    },
+    "y5BoundThere": {
+      "1": "Une cinquième se tient à côté de lui. Elle ne bouge pas. Elle a un ofuda sur elle."
+    },
+    "y5TamedThere": {
+      "1": "Une cinquième se tient à côté de lui. Ses ailes sont encore froissées. Elle tremble, et elle ne le quitte pas des yeux."
+    },
+    "y5RenBound": {
+      "1": "Ne regarde pas son dos.",
+      "2": "Elle ne voulait pas venir. Je n'avais plus le temps de demander."
+    },
+    "y5RenTamed": {
+      "1": "Elle est trop jeune pour un duel. Je le sais.",
+      "2": "Elle a voulu venir. Je n'ai pas su lui dire non."
+    },
+    "y5RenSits": {
+      "1": "Il ne descend pas. Il s'assoit, là, au milieu du chemin."
+    },
+    "y5RenKnows": {
+      "1": "Si je l'ouvre, il est mort pour rien. Si je la referme, il en faudra un autre.",
+      "2": "Trouve-moi une troisième phrase. Moi, je n'en ai pas."
+    },
+    "y5ShikiLie": {
+      "1": "Ton shiki va se coucher contre le sien. Le sien le laisse faire."
+    },
+    "y5RenAfter": {
+      "1": "Tu vas rester là toute la nuit ?"
+    },
+    "y5RenDawn": {
+      "1": "... D'accord."
+    },
+    "y5RenQuiet": {
+      "1": "Tu aurais pu dire oui, c'est pareil."
+    },
+    "y5WaitHere": {
+      "1": "Ren passera par ici. C'est au torii qu'il faut l'attendre."
     }
   },
   "ceremony": {
@@ -3846,7 +3903,9 @@
       "sameDayHall": "L'après-midi même, dans la grande salle, devant toute l'école.",
       "nobodyAte": "Ce soir-là, personne n'a mangé à la même table.",
       "chalkFound": "Au matin, quelqu'un avait tracé un trait de craie au milieu de la salle.",
-      "nobodySpoke": "Personne n'a parlé, sur le chemin du retour."
+      "nobodySpoke": "Personne n'a parlé, sur le chemin du retour.",
+      "untilDawn": "Vous restez là jusqu'à l'aube.",
+      "renLeft": "Au matin, Ren a quitté l'école."
     }
   },
   "objective": {
@@ -4324,6 +4383,14 @@
     "y5HoshiAsks": {
       "1": "Non.",
       "2": "(Ne rien dire.)"
+    },
+    "y5RenMove": {
+      "1": "Un duel. Si tu veux passer.",
+      "2": "Attends encore un peu."
+    },
+    "y5RenAfter": {
+      "1": "Oui.",
+      "2": "(S'asseoir.)"
     }
   },
   "fragments": {

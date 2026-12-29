@@ -80,4 +80,6 @@ export type ActId =
   | 'directorOwns'
   /** Behind the rope: one who does not come back, one who does, and Sensei Hoshi (data/silent.ts). */
   | 'smallUntied'
-  | 'hoshiProposes';
+  | 'hoshiProposes'
+  /** The player bars the torii to Ren (data/barred.ts). */
+  | 'barsTheWay';

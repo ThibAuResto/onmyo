@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { SheetKey } from '../../../data/characters';
+import type { DuelId } from '../../../data/duels';
 import type { DialogueId } from '../../../data/dialogues';
 import type { PropKey } from '../../../data/maps/props';
 import type { GestureResult } from '../../core/combat/GestureRun';
@@ -59,6 +60,8 @@ export interface ActStage {
   everyone(): readonly Phaser.GameObjects.Sprite[];
   /** The player's gesture, on the map: `label` names it by its key, `draw` paints it each frame, `ms` after it began. */
   gesture(def: GestureDef, label: string, draw: (ms: number) => void): Promise<GestureResult>;
+  /** A duel, then the map again: true once won. */
+  duel(id: DuelId): Promise<boolean>;
   /** Hodoki on a knot over that point of the map: true once open, false if the player lets go. */
   untie(at: { readonly x: number; readonly y: number }): Promise<boolean>;
   /** One of the crowd that stands by itself, the act's to move from now on (data/crowds.ts). */

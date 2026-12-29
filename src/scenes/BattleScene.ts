@@ -9,7 +9,7 @@ import {
   YIELDS_AT,
   type ClimaxId,
 } from '../../data/climax';
-import { DUELS, duelists, fieldOf, type DuelId } from '../../data/duels';
+import { DUELS, duelists, fieldOf, leaningOf, type DuelId } from '../../data/duels';
 import { EXAMS, type ExamCare, type ExamDef, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import {
@@ -340,7 +340,7 @@ export class BattleScene extends Phaser.Scene {
           ? [data.species]
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
-            : fieldOf(data.duel, house);
+            : fieldOf(data.duel, house, leaningOf(progress.morale.value));
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
       (m) =>
