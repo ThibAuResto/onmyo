@@ -114,20 +114,20 @@ export class TypesScene extends Phaser.Scene {
     const { paged, nodes, panel, headerLine, footLine } = typeLayout(ui);
     const { node: size } = typePanelStyle(ui);
     const chosen = TYPE_ORDER[this.cursor] ?? 'fire';
-    const hit = tapOn(
-      this,
-      this.screen,
-      nodes.map(({ type, at }) =>
-        shares(paged, type, chosen)
-          ? { x: at.x - size / 2, y: at.y - size / 2, width: size, height: size }
-          : undefined,
-      ),
-    );
+    // The seal of each, then the name beside it.
+    const shown = nodes.filter(({ type }) => shares(paged, type, chosen));
+    const seals = shown.map(({ at }) => ({
+      x: at.x - size / 2,
+      y: at.y - size / 2,
+      width: size,
+      height: size,
+    }));
+    const hit = tapOn(this, this.screen, [...seals, ...shown.map(({ name }) => name)]);
     const to = TYPES[chosen].circle === 'nature' ? 'right' : 'left';
     const arrow = pageArrowBox(panel, (headerLine.y + footLine.y) / 2, to);
     const type =
       hit !== null
-        ? nodes[hit]?.type
+        ? shown[hit % shown.length]?.type
         : paged && tapOn(this, this.screen, [arrow]) !== null
           ? TYPE_ORDER.find((other) => TYPES[other].circle !== TYPES[chosen].circle)
           : undefined;

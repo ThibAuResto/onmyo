@@ -241,7 +241,10 @@ export class SaveMenuScene extends Phaser.Scene {
     if (this.erased !== null && !this.busy) this.countDown(this.erased, delta);
   }
 
-  /** Puts the cursor under a finger (#486): true if it takes the item, not if it turns the page. */
+  /**
+   * Puts the cursor under a finger (#486): true if it takes the item. A slot is
+   * taken by a second tap: a slip of the finger neither leaves a game nor deletes one.
+   */
   private tapped(): boolean {
     const at = saveMenuLayout(this.screen.ui);
     const shows = (column: number): boolean =>
@@ -256,8 +259,9 @@ export class SaveMenuScene extends Phaser.Scene {
     );
     const cell = hit === null ? undefined : cells[hit];
     if (cell !== undefined) {
+      const again = sameCell(cell, this.cursor);
       this.cursor = { column: cell.column, row: cell.row };
-      return true;
+      return again || cell.column === 1;
     }
     if (!at.paged || this.choosing) return false;
     const to = this.cursor.column === 0 ? 'right' : 'left';
