@@ -443,6 +443,26 @@ describe('the story on the maps (data/story.ts)', () => {
     }
   });
 
+  it('leaves what lies on the ground in sight: nothing stands before it (#489)', () => {
+    const covered = SPOTS.flatMap(({ zone, area, look }) => {
+      const { story, scenery } = load(zone);
+      const mark = story.get(area);
+      if (look === undefined || mark === undefined) return [];
+      const [left, top] = [mark.x * TILE, mark.y * TILE];
+      return scenery.placed
+        .filter(
+          (p) =>
+            p.depth > top + TILE &&
+            p.x < left + TILE &&
+            p.x + p.width > left &&
+            p.y < top + TILE &&
+            p.y + p.height > top,
+        )
+        .map((p) => `${zone} ${area}: ${p.id}`);
+    });
+    expect(covered).toEqual([]);
+  });
+
   it('lets the player reach every spot from every way in', () => {
     for (const { zone, area } of SPOTS) {
       const { story, spawns, isBlocked, size } = load(zone);
