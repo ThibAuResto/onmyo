@@ -1,16 +1,18 @@
 import type { Action, ActionSink, InputSource } from '../core/input/actions';
-import { NO_PUSH, padPush, type PadPush } from '../core/input/touchPad';
+import { padWay, type PadWay } from '../core/input/touchPad';
 
 const PREFIX = 'touch:';
 
 /** What the buttons need from the page they are on. */
 interface TouchPart {
   readonly element: EventTarget;
-  /** A button's action, or the cross. */
+  /** A button's action, or the four ways together. */
   readonly does: Action | 'pad';
-  /** Shows it pressed, or where the cross is pushed. */
-  readonly shows: (pressed: boolean, push: PadPush) => void;
-  /** The cross's centre, in the events' pixels. */
+  /** One press holds the action, the next lets it go: a thumb is not kept on it. */
+  readonly stays?: boolean;
+  /** Shows it pressed, and which way for the four. */
+  readonly shows: (pressed: boolean, way: PadWay | null) => void;
+  /** The centre of the four ways, in the events' pixels. */
   readonly centre?: () => { readonly x: number; readonly y: number };
 }
 
@@ -22,7 +24,9 @@ export class TouchSource implements InputSource {
   private sink: ActionSink | null = null;
   private stop = new AbortController();
   private readonly fingers = new Map<TouchPart, number>();
-  private push: PadPush = NO_PUSH;
+  private way: PadWay | null = null;
+  /** The parts that stay, pressed. */
+  private readonly staying = new Set<TouchPart>();
 
   constructor(
     private readonly parts: readonly TouchPart[],
@@ -53,7 +57,7 @@ export class TouchSource implements InputSource {
         });
     }
     // Fingers lifted while the page is away never say so.
-    this.page.addEventListener('blur', (event) => this.leaveAll(event.timeStamp), { signal });
+    this.page.addEventListener('blur', (event) => this.lift(event.timeStamp), { signal });
   }
 
   detach(): void {
@@ -63,49 +67,56 @@ export class TouchSource implements InputSource {
     this.sink = null;
   }
 
-  /** Every finger is off: the buttons go away, or the page does. */
+  /** The buttons go away: nothing stays pressed. */
   leaveAll(timeMs: number): void {
-    for (const part of [...this.fingers.keys()]) this.leave(part, timeMs);
+    this.lift(timeMs);
+    for (const part of this.staying) part.shows(false, null);
+    this.staying.clear();
     this.sink?.releaseAll(PREFIX, timeMs);
+  }
+
+  /** Every finger is off. */
+  private lift(timeMs: number): void {
+    for (const part of [...this.fingers.keys()]) this.leave(part, timeMs);
   }
 
   private touch(part: TouchPart, event: PointerEvent): void {
     if (part.does !== 'pad') {
+      if (this.staying.delete(part)) {
+        this.release(part, part.does, event.timeStamp);
+        return;
+      }
+      if (part.stays === true) this.staying.add(part);
       this.sink?.press(part.does, PREFIX + part.does, event.timeStamp);
-      part.shows(true, NO_PUSH);
+      part.shows(true, null);
       return;
     }
     const centre = part.centre?.();
     if (centre === undefined) return;
-    this.pushTo(
+    this.go(
       part,
-      padPush(event.clientX - centre.x, event.clientY - centre.y, this.push.way),
+      padWay(event.clientX - centre.x, event.clientY - centre.y, this.way),
       event.timeStamp,
     );
   }
 
   private leave(part: TouchPart, timeMs: number): void {
     this.fingers.delete(part);
-    if (part.does === 'pad') {
-      this.pushTo(part, NO_PUSH, timeMs);
-      return;
-    }
-    this.sink?.release(part.does, PREFIX + part.does, timeMs);
-    part.shows(false, NO_PUSH);
+    if (part.does === 'pad') this.go(part, null, timeMs);
+    else if (!this.staying.has(part)) this.release(part, part.does, timeMs);
   }
 
-  private pushTo(part: TouchPart, push: PadPush, timeMs: number): void {
-    const { push: was, sink } = this;
-    if (was.way === push.way && was.run === push.run) return;
-    this.push = push;
-    if (was.way !== push.way) {
-      if (was.way !== null) sink?.release(was.way, PREFIX + was.way, timeMs);
-      if (push.way !== null) sink?.press(push.way, PREFIX + push.way, timeMs);
-    }
-    if (was.run !== push.run) {
-      if (push.run) sink?.press('run', `${PREFIX}run`, timeMs);
-      else sink?.release('run', `${PREFIX}run`, timeMs);
-    }
-    part.shows(push.way !== null, push);
+  private release(part: TouchPart, action: Action, timeMs: number): void {
+    this.sink?.release(action, PREFIX + action, timeMs);
+    part.shows(false, null);
+  }
+
+  private go(part: TouchPart, way: PadWay | null, timeMs: number): void {
+    const was = this.way;
+    if (was === way) return;
+    this.way = way;
+    if (was !== null) this.sink?.release(was, PREFIX + was, timeMs);
+    if (way !== null) this.sink?.press(way, PREFIX + way, timeMs);
+    part.shows(way !== null, way);
   }
 }

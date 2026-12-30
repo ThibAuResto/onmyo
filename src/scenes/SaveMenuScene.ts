@@ -37,6 +37,7 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
+import { pageArrowBox, tapOn } from './taps';
 
 export const SAVE_MENU_SCENE = 'SaveMenu';
 
@@ -227,16 +228,44 @@ export class SaveMenuScene extends Phaser.Scene {
       (move) => !this.choosing || move === 'up' || move === 'down',
     );
     for (const move of moves) this.cursor = moveInGrid(this.cursor, move, COLUMN_SIZES);
+    const tap = this.tapped();
     if (this.cursor.column === 0) this.target = SLOTS[this.cursor.row] ?? this.target;
     // One sound and one redraw per frame, however many moves were pressed in it.
     // Any move, even against an edge, clears the message and takes back the question.
-    if (moves.length > 0) this.disarm();
+    if (moves.length > 0 || !sameCell(from, this.cursor)) this.disarm();
     if (!sameCell(from, this.cursor)) playSfx(this, 'menuMove');
-    if (this.actions.justPressed('confirm')) {
+    if (this.actions.justPressed('confirm') || tap) {
       playSfx(this, 'confirm');
       this.pick(entryAt(this.cursor));
     }
     if (this.erased !== null && !this.busy) this.countDown(this.erased, delta);
+  }
+
+  /** Puts the cursor under a finger (#486): true if it takes the item, not if it turns the page. */
+  private tapped(): boolean {
+    const at = saveMenuLayout(this.screen.ui);
+    const shows = (column: number): boolean =>
+      (!at.paged || this.cursor.column === column) && !(this.choosing && column === 1);
+    const cells = [at.slots, at.buttons].flatMap((boxes, column) =>
+      shows(column) ? boxes.map(({ rect }, row) => ({ rect, column, row })) : [],
+    );
+    const hit = tapOn(
+      this,
+      this.screen,
+      cells.map(({ rect }) => rect),
+    );
+    const cell = hit === null ? undefined : cells[hit];
+    if (cell !== undefined) {
+      this.cursor = { column: cell.column, row: cell.row };
+      return true;
+    }
+    if (!at.paged || this.choosing) return false;
+    const to = this.cursor.column === 0 ? 'right' : 'left';
+    const { y, height } = at.divider;
+    if (tapOn(this, this.screen, [pageArrowBox(at.panel, y + height / 2, to)]) !== null) {
+      this.cursor = moveInGrid(this.cursor, to, COLUMN_SIZES);
+    }
+    return false;
   }
 
   /** Closes the panel. Deleting is then final: the game just deleted cannot be played on. */

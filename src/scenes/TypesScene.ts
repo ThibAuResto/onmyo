@@ -18,6 +18,7 @@ import { progressOf } from '../progress/installProgress';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { centred, cssColor, drawPageArrow, drawPaper, preloadWashi, washiText } from './washi';
+import { pageArrowBox, tapOn } from './taps';
 
 export const TYPES_SCENE = 'Types';
 
@@ -97,13 +98,42 @@ export class TypesScene extends Phaser.Scene {
       return;
     }
     const moves = gridMoves(this.actions);
-    if (moves.length === 0) return;
+    const tapped = this.tapped();
+    if (moves.length === 0 && !tapped) return;
     for (const move of moves) {
       const by = move === 'right' || move === 'down' ? 1 : -1;
       this.cursor = (this.cursor + by + TYPE_ORDER.length) % TYPE_ORDER.length;
     }
     playSfx(this, 'menuMove');
     this.layout();
+  }
+
+  /** A finger on a type shows it (#486), one on the arrow turns to the other circle. */
+  private tapped(): boolean {
+    const { ui } = this.screen;
+    const { paged, nodes, panel, headerLine, footLine } = typeLayout(ui);
+    const { node: size } = typePanelStyle(ui);
+    const chosen = TYPE_ORDER[this.cursor] ?? 'fire';
+    const hit = tapOn(
+      this,
+      this.screen,
+      nodes.map(({ type, at }) =>
+        shares(paged, type, chosen)
+          ? { x: at.x - size / 2, y: at.y - size / 2, width: size, height: size }
+          : undefined,
+      ),
+    );
+    const to = TYPES[chosen].circle === 'nature' ? 'right' : 'left';
+    const arrow = pageArrowBox(panel, (headerLine.y + footLine.y) / 2, to);
+    const type =
+      hit !== null
+        ? nodes[hit]?.type
+        : paged && tapOn(this, this.screen, [arrow]) !== null
+          ? TYPE_ORDER.find((other) => TYPES[other].circle !== TYPES[chosen].circle)
+          : undefined;
+    if (type === undefined) return false;
+    this.cursor = TYPE_ORDER.indexOf(type);
+    return true;
   }
 
   /** Writes every text and draws the circles. Only on a change: never once a frame. */

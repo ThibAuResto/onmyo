@@ -27,6 +27,7 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
+import { pageArrowBox, tapOn } from './taps';
 
 type TextKey = Parameters<Translator['t']>[0];
 
@@ -129,16 +130,48 @@ export class TeamScene extends Phaser.Scene {
     const counts = { team: sides.team.length, garden: sides.garden.length };
     const moves = gridMoves(this.actions);
     for (const move of moves) this.cursor = moveIn(this.cursor, move, counts);
-    if (moves.length > 0) {
+    const tap = this.tapped();
+    if (tap === 'moves') this.cursor = moveIn(this.cursor, this.otherWay(), counts);
+    if (moves.length > 0 || tap === 'moves') {
       playSfx(this, 'menuMove');
       this.message = 'team.help';
       this.layout();
     }
-    if (this.actions.justPressed('confirm')) {
+    if (this.actions.justPressed('confirm') || tap === 'takes') {
       playSfx(this, 'confirm');
       this.send(sides[this.cursor.side][this.cursor.row]);
       this.layout();
     }
+  }
+
+  /** Compact, the way to the side that does not show. */
+  private otherWay(): 'left' | 'right' {
+    return this.cursor.side === 'team' ? 'right' : 'left';
+  }
+
+  /** A finger on a creature takes it (#486), one on the arrow turns the page. Null: on nothing. */
+  private tapped(): 'takes' | 'moves' | null {
+    const at = teamLayout(this.screen.ui);
+    const sides = this.sides();
+    const shown = (['team', 'garden'] as const)
+      .filter((side) => !at.paged || this.cursor.side === side)
+      .flatMap((side) =>
+        at.rows[side].map(({ rect }, i) => ({ side, row: this.top[side] + i, rect })),
+      )
+      .filter(({ side, row }) => sides[side][row] !== undefined);
+    const hit = tapOn(
+      this,
+      this.screen,
+      shown.map(({ rect }) => rect),
+    );
+    const line = hit === null ? undefined : shown[hit];
+    if (line !== undefined) {
+      this.cursor = { side: line.side, row: line.row };
+      return 'takes';
+    }
+    const { y, height } = at.divider;
+    const arrow = pageArrowBox(at.panel, y + height / 2, this.otherWay());
+    return at.paged && tapOn(this, this.screen, [arrow]) !== null ? 'moves' : null;
   }
 
   /** Who is on each side, the shiki first. */

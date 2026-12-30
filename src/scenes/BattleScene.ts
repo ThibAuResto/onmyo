@@ -111,6 +111,7 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
+import { pageArrowBox, tapOn } from './taps';
 
 export const BATTLE_SCENE = 'Battle';
 
@@ -676,7 +677,7 @@ export class BattleScene extends Phaser.Scene {
       }
       return;
     }
-    const confirm = this.earlyConfirm || this.actions.justPressed('confirm');
+    const confirm = this.earlyConfirm || this.actions.justPressed('confirm') || this.tapped(stage);
     this.earlyConfirm = false;
     switch (stage.kind) {
       case 'message':
@@ -781,6 +782,41 @@ export class BattleScene extends Phaser.Scene {
         } else this.afterHit(this.battle.resolveDefense(result));
       }
     }
+  }
+
+  /**
+   * A finger on an attack, a spell or one of the team takes it, on a message goes
+   * on (#486). Never a gesture: those are the button's, whose press is dated.
+   */
+  private tapped(stage: Stage): boolean {
+    const { band, cells, paged, spells } = this.layout;
+    if (stage.kind === 'message') return tapOn(this, this.screen, [band]) !== null;
+    if (stage.kind === 'team') {
+      const mates = cells.slice(0, this.battle.team.length);
+      const mate = tapOn(this, this.screen, mates);
+      if (mate === null) return false;
+      stage.cursor = mate;
+      return true;
+    }
+    if (stage.kind !== 'menu') return false;
+    const onSide = this.entries[this.cursor]?.kind !== 'attack';
+    const boxes = this.entries.map((entry) => {
+      if (paged && (entry.kind !== 'attack') !== onSide) return undefined;
+      return entry.kind === 'attack' ? cells[entry.index] : spells.rows[entry.cell.row];
+    });
+    const entry = tapOn(this, this.screen, boxes);
+    if (entry !== null) {
+      this.cursor = entry;
+      return true;
+    }
+    if (paged && tapOn(this, this.screen, [this.menuArrow(onSide).box]) !== null) {
+      const other = this.entries.findIndex((e) => (e.kind === 'attack') === onSide);
+      if (other !== -1) {
+        this.cursor = other;
+        playSfx(this, 'menuMove');
+      }
+    }
+    return false;
   }
 
   private toMenu(): void {
@@ -1487,17 +1523,22 @@ export class BattleScene extends Phaser.Scene {
 
   /** Beside a compact menu's page, an arrow towards the other. */
   private drawMenuArrow(g: Phaser.GameObjects.Graphics, onSide: boolean): void {
+    const { page, y, to } = this.menuArrow(onSide);
+    drawPageArrow(g, page, y, to, this.accent);
+  }
+
+  private menuArrow(onSide: boolean) {
     const { band, column, spells, cells } = this.layout;
     const { title } = spells;
     // Level with the spells' title, where the cursor never goes.
     if (onSide) {
       const page = { ...band, x: column.x + column.width };
-      drawPageArrow(g, page, title.y + title.height / 2, 'left', this.accent);
-    } else {
-      const last = cells.at(-1);
-      const y = last === undefined ? band.y : last.y - this.band.grid.rowGap / 2;
-      drawPageArrow(g, band, y, 'right', this.accent);
+      const y = title.y + title.height / 2;
+      return { page, y, to: 'left', box: pageArrowBox(page, y, 'left') } as const;
     }
+    const last = cells.at(-1);
+    const y = last === undefined ? band.y : last.y - this.band.grid.rowGap / 2;
+    return { page: band, y, to: 'right', box: pageArrowBox(band, y, 'right') } as const;
   }
 
   /** The spells' column; the cursor on the current one. */
