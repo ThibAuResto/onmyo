@@ -29,6 +29,7 @@ import { progressOf } from '../progress/installProgress';
 import { fitUiCamera, onScreenResize } from './screen';
 import { drawCursor, drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
 import { showText } from './pixelText';
+import { tapOn } from './taps';
 
 export const DIALOGUE_SCENE = 'Dialogue';
 /** Emitted on the dialogue's scene events as its last line is confirmed, with the answer picked or null. */
@@ -154,7 +155,7 @@ export class DialogueScene extends Phaser.Scene {
     }
     // No guard on the first frame: the launch is processed a frame after the
     // confirm that asked for it, which is gone by then (#69).
-    if (this.actions.justPressed('confirm')) {
+    if (this.actions.justPressed('confirm') || this.tapped()) {
       const choosing = this.dialogue.choosing;
       const result = this.dialogue.confirm();
       playSfx(this, choosing ? 'confirm' : 'page');
@@ -176,6 +177,24 @@ export class DialogueScene extends Phaser.Scene {
       .setAlpha(now.alpha)
       .setY(now.sink);
     this.showChoices(this.dialogue.choosing);
+  }
+
+  /** A finger on an answer picks it, one on the band goes on (#486). */
+  private tapped(): boolean {
+    if (!this.dialogue.choosing) return tapOn(this, this.screen, [this.band.band]) !== null;
+    const { panel } = this;
+    if (panel === null) return false;
+    const { rowHeight } = this.style.choices;
+    const answer = tapOn(
+      this,
+      this.screen,
+      panel.rows.map(({ y }) => ({ ...panel.panel, y, height: rowHeight })),
+    );
+    if (answer === null) return false;
+    while (this.dialogue.choice !== answer) {
+      this.dialogue.move(this.dialogue.choice < answer ? 'down' : 'up');
+    }
+    return true;
   }
 
   /** `cancel` ends what is being said: the world says how. */

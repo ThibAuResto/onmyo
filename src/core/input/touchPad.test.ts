@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { TOUCH } from '../../../data/ui/touch';
-import { NO_PUSH, padPush } from './touchPad';
+import { padWay } from './touchPad';
 
-const { dead, run } = TOUCH.pad;
-
-describe('the cross under a thumb (#486)', () => {
-  it('does nothing at its centre', () => {
-    expect(padPush(0, 0, null)).toEqual(NO_PUSH);
-    expect(padPush(dead - 1, 0, 'right')).toEqual(NO_PUSH);
+describe('the four ways under a thumb (#486)', () => {
+  it('does nothing at their centre', () => {
+    expect(padWay(0, 0, null)).toBeNull();
+    expect(padWay(TOUCH.dead - 1, 0, 'right')).toBeNull();
   });
 
   it.each([
@@ -16,17 +14,12 @@ describe('the cross under a thumb (#486)', () => {
     [3, -20, 'up'],
     [-3, 20, 'down'],
   ] as const)('%i, %i goes %s', (dx, dy, way) => {
-    expect(padPush(dx, dy, null)).toEqual({ way, run: false });
+    expect(padWay(dx, dy, null)).toBe(way);
   });
 
-  it('runs once the thumb is pushed all the way', () => {
-    expect(padPush(run - 1, 0, null).run).toBe(false);
-    expect(padPush(run, 0, null)).toEqual({ way: 'right', run: true });
-  });
-
-  it('keeps its way near the diagonal, until the turn is clear', () => {
-    expect(padPush(30, 32, 'right').way).toBe('right');
-    expect(padPush(32, 30, 'down').way).toBe('down');
-    expect(padPush(30, 45, 'right').way).toBe('down');
+  it('keeps its way between two buttons, until the turn is clear', () => {
+    expect(padWay(30, 32, 'right')).toBe('right');
+    expect(padWay(32, 30, 'down')).toBe('down');
+    expect(padWay(30, 45, 'right')).toBe('down');
   });
 });

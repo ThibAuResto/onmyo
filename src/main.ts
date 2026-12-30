@@ -5,6 +5,7 @@ import { watchPixelRatio } from './core/pixelRatio';
 import { canvasSize, type Size } from './core/scale';
 import { installI18n } from './i18n/installI18n';
 import { installInput } from './input/installInput';
+import { installTaps } from './input/installTaps';
 import { installTouch } from './input/installTouch';
 import { installFrameLimiter } from './perf/installFrameLimiter';
 import { installFrameRate } from './perf/installFrameRate';
@@ -36,6 +37,8 @@ installDayClock(game);
 installSfx(game);
 installProgress(game, progress);
 installTouch(game);
+// Phaser makes its canvas once it is ready.
+game.events.once(Phaser.Core.Events.READY, () => installTaps(game));
 // Hurt wild creatures heal with play time, in every zone (#115), at any frame rate.
 game.events.on(Phaser.Core.Events.PRE_STEP, (_time: number, delta: number) => {
   progress.wilds.update(delta / 1000);

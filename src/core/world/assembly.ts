@@ -32,9 +32,9 @@ export class Assembly {
     return this.truth[this.down] ?? null;
   }
 
-  move(by: 1 | -1): void {
+  move(by: number): void {
     const { length } = this.left;
-    if (length > 0) this.at = (this.at + by + length) % length;
+    if (length > 0) this.at = (((this.at + by) % length) + length) % length;
   }
 
   /** Lays the one under the cursor: true if the sentence rings true. */

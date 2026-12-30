@@ -2,23 +2,17 @@ import { TOUCH } from '../../../data/ui/touch';
 
 export type PadWay = 'up' | 'down' | 'left' | 'right';
 
-/** What a thumb on the cross asks for. */
-export interface PadPush {
-  readonly way: PadWay | null;
-  readonly run: boolean;
-}
-
-export const NO_PUSH: PadPush = { way: null, run: false };
-
-/** The way a thumb pushes, `dx` and `dy` from the cross's centre, `held` being the way it already goes. */
-export function padPush(dx: number, dy: number, held: PadWay | null): PadPush {
-  const { pad, turn } = TOUCH;
+/**
+ * The button of the four ways under a thumb, `dx` and `dy` from their centre,
+ * `held` being the one it already presses: it slides from one to the next.
+ */
+export function padWay(dx: number, dy: number, held: PadWay | null): PadWay | null {
+  const { dead, turn } = TOUCH;
   const [across, along] = [Math.abs(dx), Math.abs(dy)];
-  const far = Math.hypot(dx, dy);
-  if (far < pad.dead) return NO_PUSH;
+  if (Math.hypot(dx, dy) < dead) return null;
   const wasAcross = held === 'left' || held === 'right';
   const isAcross =
     held === null ? across > along : wasAcross ? across * turn >= along : across > along * turn;
-  const way = isAcross ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
-  return { way, run: far >= pad.run };
+  if (isAcross) return dx < 0 ? 'left' : 'right';
+  return dy < 0 ? 'up' : 'down';
 }

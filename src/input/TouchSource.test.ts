@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { TOUCH } from '../../data/ui/touch';
 import { ActionState } from '../core/input/ActionState';
 import { TouchSource } from './TouchSource';
 
@@ -19,6 +18,7 @@ describe('TouchSource (#486)', () => {
   let state: ActionState;
   let confirm: EventTarget;
   let pad: EventTarget;
+  let run: EventTarget;
   let page: EventTarget;
   let source: TouchSource;
   const shows = vi.fn();
@@ -26,9 +26,11 @@ describe('TouchSource (#486)', () => {
   beforeEach(() => {
     state = new ActionState();
     [confirm, pad, page] = [new EventTarget(), new EventTarget(), new EventTarget()];
+    run = new EventTarget();
     source = new TouchSource(
       [
         { element: confirm, does: 'confirm', shows },
+        { element: run, does: 'run', stays: true, shows },
         { element: pad, does: 'pad', shows, centre: () => ({ x: 100, y: 100 }) },
       ],
       page,
@@ -56,18 +58,34 @@ describe('TouchSource (#486)', () => {
     expect(state.isDown('confirm')).toBe(false);
   });
 
-  it('changes way without lifting, and runs at the edge', () => {
+  it('slides from one way to the next without lifting', () => {
     pad.dispatchEvent(finger('pointerdown', 1, 10, 130, 100));
-    pad.dispatchEvent(finger('pointermove', 1, 20, 100, 100 - TOUCH.pad.run));
+    pad.dispatchEvent(finger('pointermove', 1, 20, 100, 60));
     state.update();
-    expect([state.isDown('right'), state.isDown('up'), state.isDown('run')]).toEqual([
-      false,
-      true,
-      true,
-    ]);
+    expect([state.isDown('right'), state.isDown('up')]).toEqual([false, true]);
     pad.dispatchEvent(finger('pointerup', 1, 30));
     state.update();
-    expect([state.isDown('up'), state.isDown('run')]).toEqual([false, false]);
+    expect(state.isDown('up')).toBe(false);
+  });
+
+  it('keeps running once pressed, until pressed again or the buttons go', () => {
+    const tap = (at: number): void => {
+      run.dispatchEvent(finger('pointerdown', 1, at));
+      run.dispatchEvent(finger('pointerup', 1, at + 5));
+      state.update();
+    };
+    tap(10);
+    page.dispatchEvent(new Event('blur'));
+    state.update();
+    expect(state.isDown('run')).toBe(true);
+    tap(20);
+    expect(state.isDown('run')).toBe(false);
+    tap(30);
+    source.leaveAll(40);
+    state.update();
+    expect(state.isDown('run')).toBe(false);
+    tap(50);
+    expect(state.isDown('run')).toBe(true);
   });
 
   it('ignores a second finger on the same button, and lets go when the page goes away', () => {

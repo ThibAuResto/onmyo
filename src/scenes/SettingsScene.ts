@@ -34,6 +34,8 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
+import { stepAt } from '../core/ui/tap';
+import { tapAt, tapOn } from './taps';
 
 export const SETTINGS_SCENE = 'Settings';
 
@@ -161,11 +163,12 @@ export class SettingsScene extends Phaser.Scene {
         this.cursor = (this.cursor + (move === 'down' ? 1 : -1) + count) % count;
       } else this.setting()?.step(move === 'right' ? 1 : -1);
     }
-    if (moves.length > 0) {
+    const tap = this.tapped();
+    if (moves.length > 0 || tap === 'moves') {
       playSfx(this, 'menuMove');
       this.layout();
     }
-    if (!this.actions.justPressed('confirm')) return;
+    if (!this.actions.justPressed('confirm') && tap !== 'takes') return;
     playSfx(this, 'confirm');
     const setting = this.setting();
     if (setting === null) this.scene.stop();
@@ -174,6 +177,27 @@ export class SettingsScene extends Phaser.Scene {
       else setting.press();
       this.layout();
     }
+  }
+
+  /** A finger on a row (#486): closes, or steps the value by its side. Null: on nothing. */
+  private tapped(): 'takes' | 'moves' | null {
+    const { rows } = settingsLayout(this.screen.ui);
+    const hit = tapOn(
+      this,
+      this.screen,
+      rows.map(({ rect }) => rect),
+    );
+    const point = tapAt(this, this.screen);
+    const box = hit === null ? undefined : rows[hit];
+    if (hit === null || box === undefined || point === null) return null;
+    this.cursor = hit;
+    const setting = this.setting();
+    if (setting === null) return 'takes';
+    // The arrows stand on both sides of the value.
+    const from = Math.min(box.value.x, box.arrows.left.x);
+    const value = { ...box.value, x: from, width: box.rect.x + box.rect.width - from };
+    if (point.x >= from) setting.step(stepAt(value, point));
+    return 'moves';
   }
 
   /** The setting under the cursor, or null on « close ». */

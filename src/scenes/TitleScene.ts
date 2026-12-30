@@ -54,6 +54,8 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
+import { stepAt } from '../core/ui/tap';
+import { tapAt, tapOn } from './taps';
 
 /** `continue` only shows once there is a game (#271). */
 type Entry = 'continue' | 'begin' | 'settings';
@@ -206,9 +208,10 @@ export class TitleScene extends Phaser.Scene {
     // The settings lie over the title: their keys are theirs, the one that closes them too.
     if (this.phase === 'leaving' || this.busy || this.scene.isActive(SETTINGS_SCENE)) return;
     const moves = gridMoves(this.actions);
-    const confirm = this.actions.justPressed('confirm');
+    const tap = this.tapped();
+    const confirm = this.actions.justPressed('confirm') || tap === 'takes';
     const cancel = this.actions.justPressed('cancel');
-    if (moves.length === 0 && !confirm && !cancel) return;
+    if (moves.length === 0 && !confirm && !cancel && tap === null) return;
     for (const move of moves) {
       if (this.phase === 'letters') this.board = moveOnBoard(this.board, move);
       else if (this.phase === 'title' || this.phase === 'slots') {
@@ -220,7 +223,7 @@ export class TitleScene extends Phaser.Scene {
         this.row = (this.row + (move === 'down' ? 1 : -1) + count) % count;
       } else this.dress(move === 'right' ? 1 : -1);
     }
-    if (moves.length > 0) playSfx(this, 'menuMove');
+    if (moves.length > 0 || tap === 'moves') playSfx(this, 'menuMove');
     if (confirm) {
       playSfx(this, 'confirm');
       this.confirm();
@@ -229,6 +232,45 @@ export class TitleScene extends Phaser.Scene {
       this.cancel();
     }
     this.layout();
+  }
+
+  /** A finger on an item (#486): takes it, or steps a value by its side. Null: on nothing. */
+  private tapped(): 'takes' | 'moves' | null {
+    const { ui } = this.screen;
+    if (this.phase === 'title' || this.phase === 'slots') {
+      const choosing = this.phase === 'slots';
+      const count = choosing ? this.slots.length : this.menu().length;
+      const entry = tapOn(this, this.screen, titleEntries(ui, count, choosing));
+      if (entry === null) return null;
+      this.entry = entry;
+      return 'takes';
+    }
+    const at = avatarLayout(ui);
+    if (this.phase === 'letters') {
+      const cells = at.letters.flatMap((boxes, row) =>
+        boxes.map((box, col) => ({ box, row, col })),
+      );
+      const hit = tapOn(
+        this,
+        this.screen,
+        cells.map(({ box }) => box),
+      );
+      const cell = hit === null ? undefined : cells[hit];
+      if (cell === undefined) return null;
+      this.board = { row: cell.row, col: cell.col };
+      return 'takes';
+    }
+    const row = tapOn(this, this.screen, at.rows);
+    const box = row === null ? undefined : at.rows[row];
+    const point = tapAt(this, this.screen);
+    if (row === null || box === undefined || point === null) return null;
+    this.row = row;
+    const key = AVATAR_ROWS[row];
+    if (key === 'name' || key === 'begin') return 'takes';
+    const { valueX } = avatarStyle(ui).row;
+    const value = { ...box, x: box.x + valueX, width: box.width - valueX };
+    if (point.x >= value.x) this.dress(stepAt(value, point));
+    return 'moves';
   }
 
   private confirm(): void {

@@ -10,7 +10,7 @@ Le jeu se joue au clavier. Sur téléphone, il faut des boutons à l'écran (#48
 ## Options
 
 1. **Des boutons dessinés dans Phaser** : ils vivraient dans le cadre 16:9 du jeu, donc sur le texte, et suivraient son zoom par paliers au lieu de la taille du pouce.
-2. **Une lib de joystick** (nipplejs) : elle ne fait que le joystick, en analogique. Il nous faut quatre directions franches et des boutons.
+2. **Une lib de joystick** (nipplejs) : elle ne fait que le joystick, en analogique. On avance de case en case dans quatre directions : un joystick promettrait plus que le jeu ne fait (retour de l'essai sur téléphone, #486).
 3. **Des éléments HTML par-dessus le canvas**, lus par une source tactile (`src/input/TouchSource.ts`).
 
 ## Décision
@@ -22,4 +22,6 @@ Le jeu se joue au clavier. Sur téléphone, il faut des boutons à l'écran (#48
 - L'interface reste dessinée dans Phaser (ADR 0009) ; seuls ces boutons sont en HTML.
 - Ils viennent d'emblée sur un appareil tactile, ou au premier toucher, et partent à la première touche du clavier. L'aide nomme les boutons ou les touches selon le cas (`controlNameOf`).
 - Sur un écran plus étroit que 16:9 (tablette), ils passent sur le bord du jeu : ils sont à demi transparents.
-- Toucher directement les menus ou le décor reste à faire.
+- Un doigt sur le canvas est lu à part (`src/input/installTaps.ts`) : chaque écran demande quel cadre il vise (`src/scenes/taps.ts`), y met son curseur et confirme.
+- La page ne laisse passer aucun geste du navigateur : ni sélection, ni « copier, coller », ni zoom.
+- Toucher le décor reste à faire.

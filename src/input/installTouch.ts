@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { TOUCH } from '../../data/ui/touch';
 import { FONTS, KEY_PROMPT, WASHI_COLORS } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
-import type { PadPush } from '../core/input/touchPad';
+import type { PadWay } from '../core/input/touchPad';
 import { textsOf } from '../i18n/installI18n';
 import { progressOf } from '../progress/installProgress';
 import { WORLD_SCENE } from '../scenes/keys';
@@ -12,7 +12,7 @@ import { TouchSource } from './TouchSource';
 
 const css = (color: number): string => `#${color.toString(16).padStart(6, '0')}`;
 
-const { pad, margin, gap } = TOUCH;
+const { way: wayPx, margin, gap } = TOUCH;
 const PAPER = css(WASHI_COLORS.paper);
 const INK = KEY_PROMPT.colors.label;
 const inset = (side: string): string => `calc(${margin}px + env(safe-area-inset-${side}, 0px))`;
@@ -24,24 +24,23 @@ const STYLE = `
 .touch.on { display: block; }
 .touch div { box-sizing: border-box; }
 .touch .side { position: absolute; bottom: ${inset('bottom')}; }
-.touch .left { left: ${inset('left')}; }
+.touch .left { left: ${inset('left')}; top: ${inset('top')}; bottom: calc(${TOUCH.raised * 100}vh + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
 .touch .right { right: ${inset('right')}; top: ${inset('top')}; width: ${TOUCH.small * 2 + gap}px;
   display: flex; flex-direction: column; align-items: flex-end; gap: ${gap}px; }
 .touch .row { display: flex; gap: ${gap}px; }
 .touch .room { flex: 1; }
-.touch .button, .touch .pad { pointer-events: auto; touch-action: none; cursor: pointer;
-  background: ${PAPER}; border: 2px solid ${INK}; border-radius: 50%; opacity: ${TOUCH.alpha}; }
-.touch .button { display: flex; align-items: center; justify-content: center; }
+.touch .button, .touch .pad { pointer-events: auto; touch-action: none; cursor: pointer; }
+.touch .button, .touch .way { background: ${PAPER}; border: 2px solid ${INK}; opacity: ${TOUCH.alpha}; }
+.touch .button { display: flex; align-items: center; justify-content: center; border-radius: 50%; }
 .touch .button.wide { border-radius: ${TOUCH.small / 2}px; padding: 0 12px; }
 .touch .pressed { opacity: ${TOUCH.pressedAlpha}; }
 .touch .button.pressed { transform: scale(0.94); }
-.touch .pad { position: relative; width: ${pad.size}px; height: ${pad.size}px; }
-.touch .way { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -9px;
-  border: 9px solid transparent; border-bottom: 13px solid ${INK}; border-top-width: 0; opacity: 0.45; }
-.touch .way.pushed { opacity: 1; }
-.touch .thumb { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px;
-  border-radius: 50%; background: ${INK}; opacity: 0.25; }
-.touch .thumb.runs { opacity: 0.6; }
+.touch .button.stays.pressed { background: ${INK}; color: ${PAPER}; border-color: ${PAPER}; transform: none; }
+.touch .pad { position: relative; margin-top: auto; width: ${wayPx * 3}px; height: ${wayPx * 3}px; }
+.touch .way { position: absolute; left: ${wayPx}px; top: ${wayPx}px; width: ${wayPx}px; height: ${wayPx}px;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.touch .way::after { content: ''; border: 9px solid transparent; border-top-width: 0; border-bottom: 13px solid ${INK}; }
 .touch .turn { display: none; position: absolute; inset: 0; pointer-events: auto; background: ${css(WASHI_COLORS.ink)};
   color: ${PAPER}; align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 20px; }
 @media (orientation: portrait) { .touch .turn { display: flex; } }
@@ -55,6 +54,10 @@ const WAYS = { up: 0, right: 90, down: 180, left: 270 } as const;
  * key. Call after installProgress.
  */
 export function installTouch(game: Phaser.Game): void {
+  // A tap beside the buttons selects nothing and opens no « copy, paste » (Safari does on a double tap).
+  document.addEventListener('touchstart', (event) => event.cancelable && event.preventDefault(), {
+    passive: false,
+  });
   const make = (className: string, parent: HTMLElement): HTMLDivElement => {
     const element = document.createElement('div');
     element.className = className;
@@ -81,6 +84,8 @@ export function installTouch(game: Phaser.Game): void {
     return { element, does, shows };
   };
 
+  const run = { ...button('run', TOUCH.small, left, true), stays: true };
+  run.element.classList.add('stays');
   const menu = button('menu', TOUCH.small, right, true);
   const spells = make('row', right);
   const light = button('light', TOUCH.small, spells);
@@ -91,21 +96,17 @@ export function installTouch(game: Phaser.Game): void {
   cancel.element.style.alignSelf = 'flex-start';
 
   const cross = make('pad', left);
-  const thumb = make('thumb', cross);
   const ways = Object.entries(WAYS).map(([way, angle]) => {
     const arrow = make('way', cross);
-    arrow.style.transform = `rotate(${angle}deg) translateY(-${pad.size / 2 - 18}px)`;
+    arrow.style.transform = `rotate(${angle}deg) translateY(-${wayPx}px)`;
     return { way, arrow };
   });
-  const showPush = (pressed: boolean, { way, run }: PadPush): void => {
-    cross.classList.toggle('pressed', pressed);
-    thumb.classList.toggle('runs', run);
-    for (const one of ways) one.arrow.classList.toggle('pushed', one.way === way);
-    const far = way === null ? 0 : run ? pad.size / 2 - 22 : 18;
-    thumb.style.transform = way === null ? '' : `rotate(${WAYS[way]}deg) translateY(-${far}px)`;
+  const showWay = (_pressed: boolean, pressed: PadWay | null): void => {
+    for (const { way, arrow } of ways) arrow.classList.toggle('pressed', way === pressed);
   };
   const source = new TouchSource(
     [
+      run,
       menu,
       light,
       reveal,
@@ -114,7 +115,7 @@ export function installTouch(game: Phaser.Game): void {
       {
         element: cross,
         does: 'pad',
-        shows: showPush,
+        shows: showWay,
         centre: () => {
           const { x, y, width, height } = cross.getBoundingClientRect();
           return { x: x + width / 2, y: y + height / 2 };
@@ -152,7 +153,7 @@ export function installTouch(game: Phaser.Game): void {
   // A long press opens no menu of the browser over the game.
   window.addEventListener('contextmenu', (event) => on && event.preventDefault());
 
-  // A spell's button comes with the spell, on the map only.
+  // On the map only: running, and each spell once learned.
   const shown = new Map<HTMLElement, boolean>();
   const show = (element: HTMLElement, visible: boolean): void => {
     if (shown.get(element) === visible) return;
@@ -163,6 +164,7 @@ export function installTouch(game: Phaser.Game): void {
     if (!on) return;
     const progress = progressOf(game);
     const map = game.scene.isActive(WORLD_SCENE);
+    show(run.element, map);
     show(reveal.element, map && progress.knows('reveal'));
     show(light.element, map && progress.knows('light'));
   });

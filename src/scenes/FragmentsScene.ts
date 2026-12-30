@@ -18,6 +18,7 @@ import { FRAGMENT_ART } from './fragmentArt';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { centred, cssColor, drawPaper, frame, preloadWashi, washiText } from './washi';
+import { tapOn } from './taps';
 
 export const FRAGMENTS_SCENE = 'Fragments';
 
@@ -119,7 +120,9 @@ export class FragmentsScene extends Phaser.Scene {
 
   override update(): void {
     if (this.reading !== null) {
-      if (!this.actions.justPressed('confirm')) return;
+      const { ui } = this.screen;
+      const tapped = tapOn(this, this.screen, [{ x: 0, y: 0, ...ui }]) !== null;
+      if (!this.actions.justPressed('confirm') && !tapped) return;
       const done = this.reading;
       this.reading = null;
       playSfx(this, 'confirm');
@@ -134,10 +137,19 @@ export class FragmentsScene extends Phaser.Scene {
       playSfx(this, 'menuMove');
       this.draw();
     }
-    const under = this.assembly.hand[this.assembly.cursor] ?? null;
+    // A finger shows a fragment first (#486): on the one already up, it lays it.
+    const { hand, cursor } = this.assembly;
+    const tap = tapOn(this, this.screen, fragmentsLayout(this.screen.ui).hand(hand.length));
+    if (tap !== null && tap !== cursor) {
+      this.assembly.move(tap - cursor);
+      playSfx(this, 'menuMove');
+      this.draw();
+      return;
+    }
+    const under = hand[cursor] ?? null;
     const laid = this.actions.justPressed('cancel')
       ? 'later'
-      : this.actions.justPressed('confirm')
+      : this.actions.justPressed('confirm') || tap !== null
         ? this.assembly.lay()
           ? 'true'
           : 'false'
