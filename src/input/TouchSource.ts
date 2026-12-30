@@ -8,13 +8,16 @@ interface TouchPart {
   readonly element: EventTarget;
   /** A button's action, or the four ways together. */
   readonly does: Action | 'pad';
-  /** One press holds the action, the next lets it go: a thumb is not kept on it. */
-  readonly stays?: boolean;
+  /** Another action the same button holds: B goes back in a menu, and runs on the map. */
+  readonly also?: Action;
   /** Shows it pressed, and which way for the four. */
   readonly shows: (pressed: boolean, way: PadWay | null) => void;
   /** The centre of the four ways, in the events' pixels. */
   readonly centre?: () => { readonly x: number; readonly y: number };
 }
+
+const actionsOf = (does: Action, also?: Action): readonly Action[] =>
+  also === undefined ? [does] : [does, also];
 
 /**
  * Turns the fingers on the buttons (src/input/installTouch.ts) into actions.
@@ -25,8 +28,6 @@ export class TouchSource implements InputSource {
   private stop = new AbortController();
   private readonly fingers = new Map<TouchPart, number>();
   private way: PadWay | null = null;
-  /** The parts that stay, pressed. */
-  private readonly staying = new Set<TouchPart>();
 
   constructor(
     private readonly parts: readonly TouchPart[],
@@ -57,7 +58,7 @@ export class TouchSource implements InputSource {
         });
     }
     // Fingers lifted while the page is away never say so.
-    this.page.addEventListener('blur', (event) => this.lift(event.timeStamp), { signal });
+    this.page.addEventListener('blur', (event) => this.leaveAll(event.timeStamp), { signal });
   }
 
   detach(): void {
@@ -67,27 +68,17 @@ export class TouchSource implements InputSource {
     this.sink = null;
   }
 
-  /** The buttons go away: nothing stays pressed. */
+  /** Every finger is off: the buttons go away, or the page does. */
   leaveAll(timeMs: number): void {
-    this.lift(timeMs);
-    for (const part of this.staying) part.shows(false, null);
-    this.staying.clear();
-    this.sink?.releaseAll(PREFIX, timeMs);
-  }
-
-  /** Every finger is off. */
-  private lift(timeMs: number): void {
     for (const part of [...this.fingers.keys()]) this.leave(part, timeMs);
+    this.sink?.releaseAll(PREFIX, timeMs);
   }
 
   private touch(part: TouchPart, event: PointerEvent): void {
     if (part.does !== 'pad') {
-      if (this.staying.delete(part)) {
-        this.release(part, part.does, event.timeStamp);
-        return;
+      for (const action of actionsOf(part.does, part.also)) {
+        this.sink?.press(action, PREFIX + action, event.timeStamp);
       }
-      if (part.stays === true) this.staying.add(part);
-      this.sink?.press(part.does, PREFIX + part.does, event.timeStamp);
       part.shows(true, null);
       return;
     }
@@ -102,12 +93,13 @@ export class TouchSource implements InputSource {
 
   private leave(part: TouchPart, timeMs: number): void {
     this.fingers.delete(part);
-    if (part.does === 'pad') this.go(part, null, timeMs);
-    else if (!this.staying.has(part)) this.release(part, part.does, timeMs);
-  }
-
-  private release(part: TouchPart, action: Action, timeMs: number): void {
-    this.sink?.release(action, PREFIX + action, timeMs);
+    if (part.does === 'pad') {
+      this.go(part, null, timeMs);
+      return;
+    }
+    for (const action of actionsOf(part.does, part.also)) {
+      this.sink?.release(action, PREFIX + action, timeMs);
+    }
     part.shows(false, null);
   }
 

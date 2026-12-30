@@ -24,22 +24,23 @@ const STYLE = `
 .touch.on { display: block; }
 .touch div { box-sizing: border-box; }
 .touch .side { position: absolute; bottom: ${inset('bottom')}; }
-.touch .left { left: ${inset('left')}; top: ${inset('top')}; bottom: calc(${TOUCH.raised * 100}vh + env(safe-area-inset-bottom, 0px));
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+.touch .left { left: ${inset('left')}; bottom: calc(${TOUCH.raised * 100}vh + env(safe-area-inset-bottom, 0px)); }
 .touch .right { right: ${inset('right')}; top: ${inset('top')}; width: ${TOUCH.small * 2 + gap}px;
   display: flex; flex-direction: column; align-items: flex-end; gap: ${gap}px; }
 .touch .row { display: flex; gap: ${gap}px; }
 .touch .room { flex: 1; }
 .touch .button, .touch .pad { pointer-events: auto; touch-action: none; cursor: pointer; }
-.touch .button, .touch .way { background: ${PAPER}; border: 2px solid ${INK}; opacity: ${TOUCH.alpha}; }
+.touch .button, .touch .way, .touch .centre { background: ${PAPER}; border: 2px solid ${INK}; opacity: ${TOUCH.alpha}; }
 .touch .button { display: flex; align-items: center; justify-content: center; border-radius: 50%; }
 .touch .button.wide { border-radius: ${TOUCH.small / 2}px; padding: 0 12px; }
 .touch .pressed { opacity: ${TOUCH.pressedAlpha}; }
 .touch .button.pressed { transform: scale(0.94); }
-.touch .button.stays.pressed { background: ${INK}; color: ${PAPER}; border-color: ${PAPER}; transform: none; }
-.touch .pad { position: relative; margin-top: auto; width: ${wayPx * 3}px; height: ${wayPx * 3}px; }
+.touch .pad { position: relative; width: ${wayPx * 3}px; height: ${wayPx * 3}px; }
 .touch .way { position: absolute; left: ${wayPx}px; top: ${wayPx}px; width: ${wayPx}px; height: ${wayPx}px;
-  border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  border-radius: 10px 10px 0 0; border-bottom-width: 0; display: flex; align-items: center; justify-content: center; }
+.touch .centre { position: absolute; left: ${wayPx}px; top: ${wayPx}px; width: ${wayPx}px; height: ${wayPx}px;
+  border: 0; display: flex; align-items: center; justify-content: center; }
+.touch .centre::after { content: ''; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 6px -2px 0 0 ${INK}; }
 .touch .way::after { content: ''; border: 9px solid transparent; border-top-width: 0; border-bottom: 13px solid ${INK}; }
 .touch .turn { display: none; position: absolute; inset: 0; pointer-events: auto; background: ${css(WASHI_COLORS.ink)};
   color: ${PAPER}; align-items: center; justify-content: center; text-align: center; padding: 32px; font-size: 20px; }
@@ -84,18 +85,18 @@ export function installTouch(game: Phaser.Game): void {
     return { element, does, shows };
   };
 
-  const run = { ...button('run', TOUCH.small, left, true), stays: true };
-  run.element.classList.add('stays');
   const menu = button('menu', TOUCH.small, right, true);
   const spells = make('row', right);
   const light = button('light', TOUCH.small, spells);
   const reveal = button('reveal', TOUCH.small, spells);
   make('room', right);
-  const cancel = button('cancel', TOUCH.cancel, right);
+  const cancel = { ...button('cancel', TOUCH.cancel, right), also: 'run' as const };
   const confirm = button('confirm', TOUCH.confirm, right);
   cancel.element.style.alignSelf = 'flex-start';
 
   const cross = make('pad', left);
+  // The moon of the seals joins the four ways.
+  make('centre', cross);
   const ways = Object.entries(WAYS).map(([way, angle]) => {
     const arrow = make('way', cross);
     arrow.style.transform = `rotate(${angle}deg) translateY(-${wayPx}px)`;
@@ -106,7 +107,6 @@ export function installTouch(game: Phaser.Game): void {
   };
   const source = new TouchSource(
     [
-      run,
       menu,
       light,
       reveal,
@@ -153,7 +153,7 @@ export function installTouch(game: Phaser.Game): void {
   // A long press opens no menu of the browser over the game.
   window.addEventListener('contextmenu', (event) => on && event.preventDefault());
 
-  // On the map only: running, and each spell once learned.
+  // A spell's button comes with the spell, on the map only.
   const shown = new Map<HTMLElement, boolean>();
   const show = (element: HTMLElement, visible: boolean): void => {
     if (shown.get(element) === visible) return;
@@ -164,7 +164,6 @@ export function installTouch(game: Phaser.Game): void {
     if (!on) return;
     const progress = progressOf(game);
     const map = game.scene.isActive(WORLD_SCENE);
-    show(run.element, map);
     show(reveal.element, map && progress.knows('reveal'));
     show(light.element, map && progress.knows('light'));
   });
