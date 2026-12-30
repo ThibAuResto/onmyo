@@ -18,7 +18,7 @@ describe('TouchSource (#486)', () => {
   let state: ActionState;
   let confirm: EventTarget;
   let pad: EventTarget;
-  let run: EventTarget;
+  let back: EventTarget;
   let page: EventTarget;
   let source: TouchSource;
   const shows = vi.fn();
@@ -26,11 +26,11 @@ describe('TouchSource (#486)', () => {
   beforeEach(() => {
     state = new ActionState();
     [confirm, pad, page] = [new EventTarget(), new EventTarget(), new EventTarget()];
-    run = new EventTarget();
+    back = new EventTarget();
     source = new TouchSource(
       [
         { element: confirm, does: 'confirm', shows },
-        { element: run, does: 'run', stays: true, shows },
+        { element: back, does: 'cancel', also: 'run', shows },
         { element: pad, does: 'pad', shows, centre: () => ({ x: 100, y: 100 }) },
       ],
       page,
@@ -68,24 +68,15 @@ describe('TouchSource (#486)', () => {
     expect(state.isDown('up')).toBe(false);
   });
 
-  it('keeps running once pressed, until pressed again or the buttons go', () => {
-    const tap = (at: number): void => {
-      run.dispatchEvent(finger('pointerdown', 1, at));
-      run.dispatchEvent(finger('pointerup', 1, at + 5));
-      state.update();
-    };
-    tap(10);
-    page.dispatchEvent(new Event('blur'));
+  it('goes back and runs with one button, as long as it is held', () => {
+    pad.dispatchEvent(finger('pointerdown', 1, 10, 130, 100));
+    back.dispatchEvent(finger('pointerdown', 2, 20));
     state.update();
-    expect(state.isDown('run')).toBe(true);
-    tap(20);
-    expect(state.isDown('run')).toBe(false);
-    tap(30);
-    source.leaveAll(40);
+    expect(state.justPressed('cancel')).toBe(true);
+    expect([state.isDown('right'), state.isDown('run')]).toEqual([true, true]);
+    back.dispatchEvent(finger('pointerup', 2, 30));
     state.update();
-    expect(state.isDown('run')).toBe(false);
-    tap(50);
-    expect(state.isDown('run')).toBe(true);
+    expect([state.isDown('right'), state.isDown('run')]).toEqual([true, false]);
   });
 
   it('ignores a second finger on the same button, and lets go when the page goes away', () => {
