@@ -35,6 +35,16 @@ export function futon(color: 'indigo' | 'rose'): Bitmap {
   return f.outline().image;
 }
 
+/** A futon nobody slept in: the quilt folded square, the pillow on top. */
+export function futonMade(): Bitmap {
+  const f = new Figure(32, 62, INK);
+  f.part(PAPER, [poly([3, 2], [29, 2], [30, 60], [2, 60])], { light: 1, shade: 2 });
+  f.part(ramp(...P.rose), [box(4, 34, 24, 23)], { light: 2, shade: 3 });
+  f.tint(c(P.rose[0]), box(4, 41, 24, 1), box(4, 48, 24, 1));
+  f.part(PAPER, [oval(16, 33, 9, 4.6)], { light: 2, shade: 2 });
+  return f.outline().image;
+}
+
 /** A paper lamp on the floor. */
 export function andon(): Bitmap {
   const f = new Figure(26, 42, INK);

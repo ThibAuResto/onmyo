@@ -6,10 +6,10 @@ import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
-import { YEAR_6 } from '../../data/year6';
+import { YEAR_6, YEAR_6_BEATS } from '../../data/year6';
 import { lessonOf } from '../../data/lessons';
 import { YEAR_ENDS } from '../../data/exams';
-import { CROWDS, DECOR, type StepId } from '../../data/story';
+import { CROWDS, DECOR, SCENES, SPOTS, type StepId } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
 import { NO_VIGIL, placed, POST_IDS, spent } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
@@ -26,6 +26,7 @@ import {
   objectiveOf,
   sceneAsked,
   sceneIn,
+  spotsIn,
   stepOf,
 } from './storyNow';
 import { layZone } from './layZone';
@@ -72,6 +73,7 @@ const DAYS = [
   'y6Seabed',
   'y6Catch',
   'y6Wishes',
+  'y6Write',
   'y6Bed',
   'y6Morning',
   'y6Posts',
@@ -206,7 +208,7 @@ describe('the bottom of the sea (#501)', () => {
     progress.live('y6CrackSeen');
     expect(stepOf(progress)).toBe('y6Catch');
     progress.record({ species: 'sagibi', ...BOND });
-    expect(stepOf(progress)).toBe('y6Posts');
+    expect(stepOf(progress)).toBe('y6Wishes');
   });
 
   /** Where one can walk to from a spawn, over the crack or not, by what the step lays there. */
@@ -248,6 +250,77 @@ describe('the bottom of the sea (#501)', () => {
     ).toBe(true);
     const across = new Progress();
     expect(reached(across, islet).has('25,2')).toBe(true);
+  });
+});
+
+describe('the evening of the wishes (#502)', () => {
+  const evening = (): Progress => {
+    const progress = finished(5, 'soothed');
+    progress.nextYear();
+    for (const beat of ['y6Back', 'y6FirstRank', 'y6ChalkSeen'] as const) progress.live(beat);
+    progress.learn(['slow']);
+    for (const beat of ['y6Slipped', 'y6CrackSeen'] as const) progress.live(beat);
+    progress.record({ species: 'kiriami', ...BOND });
+    return progress;
+  };
+  const COURT = new Map(
+    SPOTS.filter(({ zone }) => zone === 'outdoor').map(({ area }) => [
+      area,
+      { x: 0, y: 0, width: 1, height: 1 },
+    ]),
+  );
+  const strips = (progress: Progress) =>
+    spotsIn('outdoor', COURT, progress).filter(({ spot }) => spot.area.startsWith('wish-'));
+
+  it("has everyone's wish read, one by one, before one's own", () => {
+    const progress = evening();
+    expect(stepOf(progress)).toBe('y6Wishes');
+    expect(strips(progress)).toHaveLength(6);
+    for (const { spot } of strips(progress)) {
+      expect(sceneAsked('outdoor', 'nao', progress)).toBeNull();
+      if (spot.beat !== undefined) progress.live(spot.beat);
+    }
+    expect(stepOf(progress)).toBe('y6Write');
+    // Still there to read again.
+    expect(strips(progress)).toHaveLength(6);
+  });
+
+  it("keeps the player's own, in a save too, and weighs none of the three", () => {
+    const scene = SCENES.find(({ beat }) => beat === 'y6Wished');
+    const replies = scene?.chat?.flatMap((exchange) => exchange.replies) ?? [];
+    expect(replies.map(({ beat }) => beat)).toEqual([
+      'y6WishRice',
+      'y6WishTogether',
+      'y6WishBlank',
+    ]);
+    for (const { beat, morale } of replies) {
+      expect(morale).toBeUndefined();
+      const progress = evening();
+      if (beat !== undefined) progress.live(beat);
+      expect(reload(progress).has(beat ?? 'y6Wished')).toBe(true);
+    }
+  });
+
+  it('leaves the bamboo by the water all summer, and Sora gone', () => {
+    const steps = YEAR_6.map(({ id }) => id);
+    const down = DECOR.filter(
+      ({ zone, props }) => zone === 'port' && props.some(([key]) => key === 'wishBambooDown'),
+    ).flatMap((def) => def.steps);
+    expect(down).toEqual(steps.slice(steps.indexOf('y6Bed')));
+    const progress = evening();
+    for (const beat of YEAR_6_BEATS.filter((b) => b.startsWith('y6Read'))) progress.live(beat);
+    progress.live('y6Wished');
+    expect(stepOf(progress)).toBe('y6Bed');
+    const sora = {
+      name: 'sora',
+      tile: { x: 8, y: 6 },
+      facing: 'down',
+      sheet: 'sora',
+      dialogue: 'y6Sora',
+    } as const;
+    expect(castIn('hall', [sora], new Map(), progress)).toEqual([]);
+    progress.live('y6BedMade');
+    expect(stepOf(progress)).toBe('y6Posts');
   });
 });
 

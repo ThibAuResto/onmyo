@@ -100,6 +100,10 @@ export const PROPS = {
   driftwood: { foot: ['###'], open: true },
   seaRock: { foot: TWO },
   shells: { foot: GROUND, flat: true },
+  // The evening of the wishes, year 6 (src/core/art/scenery/wishes.ts).
+  wishBamboo: { foot: ['######'] },
+  wishBambooDown: { foot: ['#####'] },
+  futonMade: { foot: ['#', '#'] },
   // The bottom of the sea, year 6 (src/core/art/scenery/seabed.ts).
   kelp0: { foot: ONE },
   kelp1: { foot: ONE },

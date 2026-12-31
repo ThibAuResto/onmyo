@@ -3918,6 +3918,80 @@
     },
     "y6SeaLater": {
       "1": "Mud, as far as one can see. Not now."
+    },
+    "y6WishesIn": {
+      "1": "It's the seventh evening of the seventh month. You write a wish, you hang it on the bamboo, and you read everyone else's. Tonight it's allowed.",
+      "2": "It does look an awful lot like ofuda, though."
+    },
+    "y6WishesLaugh": {
+      "1": "A silence. Then everyone laughs. Even Kiku. Even the headmaster."
+    },
+    "y6WishNao": {
+      "1": "\"That there's rice left.\""
+    },
+    "y6WishMio": {
+      "1": "\"That I don't have to count any more.\""
+    },
+    "y6WishYuki": {
+      "1": "\"That someone reads all this, one day.\""
+    },
+    "y6WishDirector": {
+      "1": "\"Sorry.\""
+    },
+    "y6WishRen": {
+      "1": "Nothing is written on it. The paper is blank, and the knot is tied twice."
+    },
+    "y6WishSora": {
+      "1": "\"One night of silence. Just one.\""
+    },
+    "y6PartyNao": {
+      "1": "Read first. You can write after, I'm keeping you a strip."
+    },
+    "y6PartyMio": {
+      "1": "It took me three minutes to write eight words. Don't laugh."
+    },
+    "y6PartyYuki": {
+      "1": "I'll copy it all into the register. Without the names."
+    },
+    "y6PartyDirector": {
+      "1": "The last time I wrote a wish, I was your age. It came true. Be careful."
+    },
+    "y6PartyRen": {
+      "1": "I couldn't think of one. So I left it empty."
+    },
+    "y6PartySora": {
+      "1": "Can't you hear it? No. It's nothing. It's the crickets."
+    },
+    "y6PartyKiku": {
+      "1": "I laughed. Don't write that down anywhere."
+    },
+    "y6PartyTomo": {
+      "1": "The creatures can't write. I made one for them, but it stayed in my pocket."
+    },
+    "y6NaoPaper": {
+      "1": "There's one left. It's yours. Here, the brush."
+    },
+    "y6WishAsk": {
+      "1": "What do you write?"
+    },
+    "y6WishedRice": {
+      "1": "We almost wrote the same thing! Then it counts double."
+    },
+    "y6WishedTogether": {
+      "1": "Nao reads over your shoulder. For once, no joke."
+    },
+    "y6WishedBlank": {
+      "1": "Ren looks at your strip, then at the other blank one. Not a word. Just a step aside, to make room for you."
+    },
+    "y6SoraBed": {
+      "1": "Sora's bed is made. The blanket is folded square, and it is cold.",
+      "2": "She hadn't slept since spring. She said there was too much noise, down there."
+    },
+    "y6NaoWaits": {
+      "1": "The kitchen door was open. I left it that way. In case she comes back through it."
+    },
+    "y6WishesStay": {
+      "1": "The bamboo stayed where it was thrown. The wishes are still hanging. The sea took none of them."
     }
   },
   "ceremony": {
@@ -4478,7 +4552,9 @@
       "theyRest": "Those who gave their all last night sleep in the sun.",
       "allLit": "In the evening, everything that burns is lit.",
       "nobodySleeps": "Everything is left lit. Nobody really sleeps.",
-      "classBell": "The bell for class rings all the same."
+      "classBell": "The bell for class rings all the same.",
+      "bambooThrown": "The bamboo is carried down to the port and thrown in, so the sea can take the wishes.",
+      "bambooStays": "The sea does not move. It stays there."
     }
   },
   "objective": {
@@ -4622,7 +4698,7 @@
     "y6Slip": "Slip between the creatures in the rank, down to the port.",
     "y6Seabed": "Go down to the bed of the sea, past the pier.",
     "y6Catch": "Catch a creature on the bed of the sea.",
-    "y6Wishes": "Join the others in the courtyard, for the wishes.",
+    "y6Wishes": "Read the wishes hung on the bamboo, in the courtyard ({{found}}/{{total}}).",
     "y6Bed": "Go and see Sora, in the dormitory.",
     "y6Morning": "Go up to the shrine.",
     "y6Posts2": "See Tomo: choose who watches where tonight.",
@@ -4644,7 +4720,8 @@
     "y6Hidden": "Find the little ones in hiding, with Akari ({{found}}/{{total}}).",
     "y6Crossing": "Lead the line across the bed of the sea, to Asanagi.",
     "y6Count": "Count the pupils, with Kiku.",
-    "y6Answer": "Go back to the school, for your shiki."
+    "y6Answer": "Go back to the school, for your shiki.",
+    "y6Write": "Write your wish. Nao is keeping you a strip."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -4805,7 +4882,8 @@
     "y6Hidden": "They do not want to leave.",
     "y6Crossing": "Everyone holds on to someone's sleeve.",
     "y6Count": "Last year, she stopped before the end.",
-    "y6Answer": "It was not in the line."
+    "y6Answer": "It was not in the line.",
+    "y6Write": "There is one strip of paper left."
   },
   "team": {
     "title": "The walled garden",
@@ -5053,6 +5131,11 @@
     "y6Yodomi": {
       "1": "Yodomi.",
       "2": "And then, when it lasts no longer?"
+    },
+    "y6WishAsk": {
+      "1": "That there's rice for everyone.",
+      "2": "That we're all still here next year.",
+      "3": "Nothing. A blank strip."
     }
   },
   "fragments": {
