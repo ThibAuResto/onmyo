@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { SheetKey } from '../../data/characters';
 import { SPECIES } from '../../data/combat/creatures';
+import { DARK_TINT } from '../../data/combat/darkness';
 import { TEAM_PANEL, teamStyle, WASHI_COLORS } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
 import type { Translator } from '../core/i18n/Translator';
@@ -37,6 +38,8 @@ export interface Entry {
   readonly sheet: SheetKey | null;
   readonly name: string;
   readonly how: string;
+  /** A creature gone over to darkness: drawn darker. */
+  readonly dark?: boolean;
 }
 
 /** One line of a column: its creature, its name and how it was captured. */
@@ -270,6 +273,8 @@ export abstract class ListsScene extends Phaser.Scene {
         }
         // The big creatures have a bigger frame: every one of them is shown in the box's (#422).
         if (member.sheet !== null) {
+          if (member.dark === true) line.icon.setTint(DARK_TINT);
+          else line.icon.clearTint();
           line.icon
             .setTexture(member.sheet, 0)
             .setPosition(box.icon.x, box.icon.y)

@@ -232,6 +232,20 @@ export class Progress {
     return this.party.flatMap((i) => (away.includes(i) ? [] : (this.bonds[i] ?? [])));
   }
 
+  /**
+   * One of the bound goes over to darkness (#57): the first the player bound, once and for all.
+   * It never refuses again. Its place in the bonds, or null if there is none.
+   */
+  turnDark(): number | null {
+    const already = this.bonds.findIndex(({ dark }) => dark);
+    if (already >= 0) return already;
+    const first = this.bonds.findIndex(({ mayTurnDark }) => mayTurnDark);
+    const bond = this.bonds[first];
+    if (bond === undefined) return null;
+    this.bonds[first] = { ...bond, dark: true, loyalty: 1 };
+    return first;
+  }
+
   /** Sends a bond from the team to the walled garden or back, if there is room (§5.4). */
   toggleTeam(bond: number): 'joins' | 'leaves' | 'full' {
     if (this.bonds[bond] === undefined) throw new RangeError(`No bond ${bond}`);

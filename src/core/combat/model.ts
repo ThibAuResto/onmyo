@@ -60,6 +60,8 @@ export interface SpeciesDef {
   readonly attacks: readonly string[];
   /** How fast its gestures run, the parry against it included: 1 (the default) is normal. */
   readonly tempo?: number;
+  /** Gone over to darkness: drawn darker than its kind. */
+  readonly dark?: true;
 }
 
 /** Danger rank (GAME_DESIGN.md §3.2): in year N, the player may approach rank N or less. */
@@ -183,4 +185,6 @@ export type StoryEnding = 'soothed' | 'repelled';
 export interface Bond extends CaptureOutcome {
   readonly species: string;
   readonly method: CaptureMethod;
+  /** Bound, it went over to darkness (docs/year-6.md, #57): its type, its colours, and it never refuses again. */
+  readonly dark?: true;
 }

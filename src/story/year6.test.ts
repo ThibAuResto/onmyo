@@ -4,7 +4,8 @@ import { TYPE_CHART } from '../../data/combat/types';
 import { HOUSE_IDS, HOUSE_TYPES, type HouseId } from '../../data/houses';
 import { UNSEEN } from '../../data/morning';
 import { rivalHouse, thirdHouse } from '../core/ceremony/ceremony';
-import { POSTS } from '../../data/vigil';
+import { ownSpecies } from '../../data/combat/darkness';
+import { assailant, NIGHTS, POSTS, type NightDef } from '../../data/vigil';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
 import { YEAR_3_BEATS } from '../../data/year3';
@@ -15,7 +16,7 @@ import { lessonOf } from '../../data/lessons';
 import { YEAR_ENDS } from '../../data/exams';
 import { CROWDS, DECOR, SCENES, SPOTS, type StepId } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
-import { NO_VIGIL, placed, POST_IDS, spent } from '../core/vigil/vigil';
+import { NO_VIGIL, placed, POST_IDS, spent, type PostId } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import { isTrial, trialGame, trialSaves } from '../save/trial';
@@ -37,7 +38,7 @@ import {
   stepOf,
 } from './storyNow';
 import { lanternsOut, layZone } from './layZone';
-import { watchAt, watchIn } from './vigilNow';
+import { assaultAt, echoOf, endsNight, nightNow, watchAt, watchIn } from './vigilNow';
 
 const reload = (progress: Progress): Progress =>
   Progress.restore(
@@ -412,9 +413,101 @@ describe('a night of vigil (#495)', () => {
       expect(decorIn('outdoor', back).map(([prop]) => prop)).toContain('barredGate');
     }
     progress.live('y6StrandOver1');
-    expect(stepOf(progress)).toBe('y6Soon');
+    expect(stepOf(progress)).toBe('y6Posts2');
     expect(watchIn('port', PLACES, progress)).toEqual([]);
     expect(decorIn('outdoor', progress).map(([prop]) => prop)).not.toContain('barredGate');
+  });
+
+  it('comes back twice, in another order, a little closer each time (#504)', () => {
+    const progress = trialGame();
+    for (const beat of ['y6Posted1', 'y6GateOver1', 'y6WallOver1', 'y6StrandOver1'] as const)
+      progress.live(beat);
+    const order: string[] = [];
+    const nights: (number | null)[] = [];
+    while (stepOf(progress) !== 'y6Soon') {
+      const step = stepOf(progress);
+      const scene = SCENES.find(
+        ({ steps, beat }) => step !== null && steps.includes(step) && !progress.has(beat),
+      );
+      if (step === null || scene === undefined) throw new Error(`Stuck at ${step}`);
+      if (scene.asked !== undefined) {
+        order.push(scene.asked);
+        nights.push(nightNow(progress));
+        expect(sceneAsked(scene.zone, scene.asked, reload(progress))?.beat).toBe(scene.beat);
+      }
+      const post = POST_IDS.find((id) => POSTS[id].npc === scene.asked);
+      if (post !== undefined) {
+        const assault = assaultAt(post, progress);
+        const crowd = crowdIn(scene.zone, progress);
+        expect(crowd?.apart).toEqual([{ area: assault?.area, kind: assault?.kind }]);
+        expect(watchIn(scene.zone, PLACES, progress).map(({ name }) => name)).toContain(
+          scene.asked,
+        );
+        expect(endsNight(post, progress)).toBe(scene.beat === 'y6GateOver2');
+      }
+      progress.live(scene.beat);
+    }
+    expect(order).toEqual([
+      'keeper',
+      'watchWall',
+      'watchStrand',
+      'watchGate',
+      'keeper',
+      'watchStrand',
+      'watchWall',
+    ]);
+    expect(nights).toEqual([null, 1, 1, 1, null, 2, 2]);
+    expect(progress.has('y6BellRang')).toBe(true);
+  });
+
+  it('is answered once by every year whose climax ended, both ways, and by no other (#504)', () => {
+    const nights: readonly Readonly<Partial<Record<PostId, NightDef>>>[] = NIGHTS;
+    const all = nights.flatMap((night) => Object.values(night));
+    const echoes = all.flatMap(({ echo }) => echo ?? []);
+    expect([...echoes].sort()).toEqual(['year1', 'year2', 'year3', 'year4', 'year5']);
+    const none = new Progress();
+    expect(all.map((assault) => echoOf(assault, none))).toEqual(all.map(() => null));
+    for (const ending of ['soothed', 'repelled'] as const) {
+      const progress = new Progress();
+      for (const id of echoes) progress.endClimax(id, ending);
+      const said = all.flatMap((assault) => echoOf(assault, progress)?.says ?? []);
+      expect(new Set(said).size).toBe(5);
+    }
+    // As much help both ways: a little less to beat.
+    const [{ gate }] = NIGHTS;
+    expect(assailant(gate, 4, 0, true).hp).toBeLessThan(assailant(gate, 4, 0).hp);
+  });
+
+  it('turns the first the player bound to darkness, for good, and in the team (#57)', () => {
+    const progress = trialGame();
+    const first = progress.bonds.findIndex(({ method }) => method === 'bind');
+    const team = [...progress.team];
+    expect(progress.turnDark()).toBe(first);
+    // Played again, the bell changes nobody else.
+    expect(progress.turnDark()).toBe(first);
+    const back = reload(progress);
+    expect(back.bonds.filter(({ dark }) => dark)).toEqual([back.bonds[first]]);
+    expect(back.bonds[first]).toMatchObject({ dark: true, loyalty: 1, method: 'bind' });
+    expect(back.team).toEqual(team);
+    const bond = back.bonds[first];
+    if (bond === undefined) throw new Error('No bond');
+    expect(ownSpecies(bond)).toMatchObject({ type: 'darkness', name: SPECIES[bond.species].name });
+    expect(ownSpecies({ species: bond.species })).toEqual(SPECIES[bond.species]);
+    back.vigil = placed(NO_VIGIL, 'strand', first);
+    expect(watchAt('strand', back).dark).toBe(true);
+  });
+
+  it('goes on with nobody bound: nothing changes (#504)', () => {
+    const progress = new Progress();
+    progress.record({
+      species: 'hayute',
+      method: 'tame',
+      morale: 1,
+      loyalty: 1,
+      mayTurnDark: false,
+    });
+    expect(progress.turnDark()).toBeNull();
+    expect(progress.bonds.some(({ dark }) => dark)).toBe(false);
   });
 
   it('has nobody twice: who may hold a post has left their usual place', () => {

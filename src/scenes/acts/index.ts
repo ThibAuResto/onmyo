@@ -19,7 +19,7 @@ import type { Act } from './stage';
 import { roadFirst, roofFirst, roofLast, roadSecond, roadThird, yearOneEcho } from './guardWalk';
 import { hundredEight } from './bells';
 import { ranksSeen } from './ranks';
-import { choosePosts, gateHeld, strandHeld, wallHeld } from './vigil';
+import { bellRings, choosePosts, gateHeld, strandHeld, wallHeld } from './vigil';
 import { takesTheirPart } from './morning';
 import { petalFalls } from './blossom';
 import { guardianGoes } from './farewell';
@@ -83,6 +83,7 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   kikuCounts,
   shikiLies,
   choosePosts,
+  bellRings,
   gateHeld,
   wallHeld,
   strandHeld,

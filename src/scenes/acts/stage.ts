@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import type { SheetKey } from '../../../data/characters';
-import type { SpeciesId } from '../../../data/combat/creatures';
 import type { PostId } from '../../core/vigil/vigil';
 import type { DuelId } from '../../../data/duels';
 import type { DialogueId } from '../../../data/dialogues';
@@ -12,6 +11,7 @@ import type { SpellLook } from '../../core/combat/spellEffect';
 import type { Follower } from '../../core/movement/Follower';
 import type { Direction, TilePoint } from '../../core/movement/Walker';
 import type { Npc } from '../../core/world/zone';
+import type { Watch } from '../../story/vigilNow';
 import type { Progress } from '../../progress/installProgress';
 import type { DialogueStart } from '../DialogueScene';
 import type { Embers } from '../Embers';
@@ -72,7 +72,7 @@ export interface ActStage {
   /** The fight at a post, then the map again; null if there was none. */
   vigil(
     post: PostId,
-    watcher: { readonly species: SpeciesId; readonly method: CaptureMethod },
+    watcher: Pick<Watch, 'species' | 'method' | 'dark'>,
   ): Promise<{ readonly won: boolean; readonly watched: boolean } | null>;
   /** Hodoki on a knot over that point of the map: true once open, false if the player lets go. */
   untie(
@@ -84,6 +84,8 @@ export interface ActStage {
   plays(track: TrackId): void;
   /** One of the crowd that stands by itself, the act's to move from now on (data/crowds.ts). */
   ofTheCrowd(area: string): Phaser.GameObjects.Image | null;
+  /** All of them, that no act moves. */
+  crowd(): readonly Phaser.GameObjects.Image[];
   /** Everyone steps back from where the player looks, up to so many tiles, without turning round. */
   fallBack(tiles: number, ms: number): Promise<void>;
   /** The scene is not over: it waits there, to be played again. */

@@ -542,7 +542,7 @@ function parseBond<Species extends string>(
   catalog: SaveCatalog<string, Species>,
 ): SavedBond<Species> {
   if (!isRecord(raw)) throw new SaveError('A bond is an object');
-  const { species, method, morale, loyalty, mayTurnDark } = raw;
+  const { species, method, morale, loyalty, mayTurnDark, dark } = raw;
   if (typeof species !== 'string' || !catalog.isSpecies(species)) {
     throw new SaveError('A bond has a known species');
   }
@@ -551,7 +551,16 @@ function parseBond<Species extends string>(
   if (typeof morale !== 'number' || !Number.isFinite(morale)) throw new SaveError('Bond morale');
   if (typeof loyalty !== 'number' || !Number.isFinite(loyalty)) throw new SaveError('Bond loyalty');
   if (typeof mayTurnDark !== 'boolean') throw new SaveError('Bond mayTurnDark');
-  return { species, method: known, morale, loyalty, mayTurnDark };
+  // Absent from any bond that did not change, and from the saves before year 6.
+  if (dark !== undefined && dark !== true) throw new SaveError('Bond dark');
+  return {
+    species,
+    method: known,
+    morale,
+    loyalty,
+    mayTurnDark,
+    ...(dark === true ? { dark } : {}),
+  };
 }
 
 function isRecord(value: unknown): value is Raw {

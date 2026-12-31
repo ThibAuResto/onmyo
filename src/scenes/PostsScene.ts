@@ -63,16 +63,18 @@ export class PostsScene extends ListsScene {
       const own = bond === null ? undefined : bonds[bond];
       const who = own === undefined ? this.school(id) : { ...SPECIES[own.species], own };
       const how = own === undefined ? '' : `, ${t(`vigil.how.${own.method}`)}`;
-      return { sheet: who.sheet, name: t(POSTS[id].name), how: `${who.name}${how}` };
+      const dark = own?.dark === true;
+      return { sheet: who.sheet, name: t(POSTS[id].name), how: `${who.name}${how}`, dark };
     });
-    const mine = bonds.map(({ species, method }, i): Entry => {
+    const mine = bonds.map(({ species, method, dark }, i): Entry => {
       const post = POST_IDS.find((id) => vigil.posts[id] === i);
       const how = !mayWatch(vigil, i)
         ? t('vigil.rests')
         : post !== undefined
           ? t(POSTS[post].name)
-          : t(`team.how.${method}`);
-      return { sheet: SPECIES[species].sheet, name: SPECIES[species].name, how };
+          : t(`team.how.${dark === true ? 'dark' : method}`);
+      const { sheet, name } = SPECIES[species];
+      return { sheet, name, how, dark: dark === true };
     });
     return {
       team: [...at, { sheet: null, name: t('vigil.night'), how: t('vigil.nightHow') }],

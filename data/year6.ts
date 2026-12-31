@@ -2,7 +2,8 @@
  * Year 6 of the story (docs/year-6.md), on the engine of data/story.ts. It is being
  * made: `y6Soon` says how far. Texts are provisional.
  */
-import { ASSAULTS } from './vigil';
+import { NIGHTS, POSTS, type NightDef } from './vigil';
+import type { PostId } from '../src/core/vigil/vigil';
 import type { CrowdDef } from './crowds';
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
@@ -131,8 +132,6 @@ export const YEAR_6 = [
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
   { id: 'y6Wall', done: (s) => s.has('y6WallOver1') },
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y6Soon', done: () => false },
   { id: 'y6Posts2', done: (s) => s.has('y6Posted2') },
   { id: 'y6Wall2', done: (s) => s.has('y6WallOver2') },
   { id: 'y6Strand2', done: (s) => s.has('y6StrandOver2') },
@@ -140,6 +139,8 @@ export const YEAR_6 = [
   { id: 'y6Posts3', done: (s) => s.has('y6Posted3') },
   { id: 'y6Strand3', done: (s) => s.has('y6StrandOver3') },
   { id: 'y6Wall3', done: (s) => s.has('y6WallOver3') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y6Soon', done: () => false },
   { id: 'y6Gate3', done: (s) => s.has('y6Offered') },
   { id: 'y6Duel', done: (s) => s.has('y6RenDuelled') },
   { id: 'y6Hill', done: (s) => s.has('y6OverTheWall') },
@@ -162,10 +163,18 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 };
 
 const ALL: readonly StepId[] = YEAR_6.map((step) => step.id);
-/** From dusk to dawn, a post after the other. */
-const NIGHT = ['y6Gate', 'y6Wall', 'y6Strand'] as const satisfies readonly StepId[];
-/** The steps where the posts are held (data/vigil.ts). */
+/** From dusk to dawn, a post after the other: another one first each night (data/vigil.ts). */
+export const VIGIL_NIGHTS = [
+  { gate: 'y6Gate', wall: 'y6Wall', strand: 'y6Strand' },
+  { wall: 'y6Wall2', strand: 'y6Strand2', gate: 'y6Gate2' },
+  // Its gate is still to be made.
+  { strand: 'y6Strand3', wall: 'y6Wall3', gate: 'y6Soon' },
+] as const satisfies readonly Readonly<Record<PostId, StepId>>[];
+const NIGHT: readonly StepId[] = VIGIL_NIGHTS.flatMap((night) => Object.values(night));
+/** The steps where the posts are held. */
 export const VIGIL_STEPS: ReadonlySet<StepId> = new Set(NIGHT);
+/** The days before, the posts still to be given out. */
+const EVES = ['y6Posts', 'y6Posts2', 'y6Posts3'] as const satisfies readonly StepId[];
 /** The evening of the first rank: everyone at the end of the road. */
 const FIRST = ['y6Ranks'] as const satisfies readonly StepId[];
 /** The evening of the wishes, everyone in the courtyard. */
@@ -210,6 +219,8 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
   [28, ['y6Wishes', 'y6Write', 'y6Bed']],
   [27, ['y6Priest', 'y6Morning']],
   [26, ['y6Posts']],
+  [25, ['y6Posts2']],
+  [24, ['y6Posts3']],
 ];
 /** On the road to the valley, those who wait, and the wall along it with a stroke a day. */
 const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
@@ -223,6 +234,17 @@ const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
   facing: 'left',
   mood: 'ranks',
 }));
+/** Those who touch the wall, still; one of them gets through where a post gives. */
+const RANKS: readonly CrowdDef[] = NIGHTS.flatMap((night, i) =>
+  (Object.entries(night) as [PostId, NightDef][]).map(([post, { ranks, area, kind }]) => ({
+    zone: POSTS[post].zone,
+    steps: [VIGIL_NIGHTS[i]?.[post] ?? 'y6Soon'],
+    areas: ranks,
+    facing: post === 'wall' ? ('right' as const) : ('up' as const),
+    mood: 'ranks' as const,
+    apart: [{ area, kind }],
+  })),
+);
 const WALL = { from: 26, to: 34, row: 12 } as const;
 const ofFront = (front: number): StepId | undefined =>
   FRONTS.find(([column]) => column === front)?.[1][0];
@@ -419,6 +441,76 @@ const SCENES: readonly SceneDef[] = [
     act: 'strandHeld',
     skip: 'y6Dawn',
   },
+  {
+    zone: 'outdoor',
+    steps: ['y6Posts2'],
+    asked: 'keeper',
+    beat: 'y6Posted2',
+    dialogue: 'y6TomoPosts2',
+    act: 'choosePosts',
+    skip: 'y6NightFalls2',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Wall2'],
+    asked: 'watchWall',
+    beat: 'y6WallOver2',
+    dialogue: 'y6WallReached2',
+    act: 'wallHeld',
+    skip: 'y6ToStrand2',
+  },
+  // The bell comes first, then whoever watches there.
+  {
+    zone: 'port',
+    steps: ['y6Strand2'],
+    beat: 'y6BellRang',
+    dialogue: 'y6BellFar',
+    act: 'bellRings',
+  },
+  {
+    zone: 'port',
+    steps: ['y6Strand2'],
+    asked: 'watchStrand',
+    beat: 'y6StrandOver2',
+    dialogue: 'y6StrandReached2',
+    act: 'strandHeld',
+    skip: 'y6ToGate',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Gate2'],
+    asked: 'watchGate',
+    beat: 'y6GateOver2',
+    dialogue: 'y6GateReached2',
+    act: 'gateHeld',
+    skip: 'y6Dawn',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Posts3'],
+    asked: 'keeper',
+    beat: 'y6Posted3',
+    dialogue: 'y6TomoPosts3',
+    act: 'choosePosts',
+    skip: 'y6NightFalls3',
+  },
+  {
+    zone: 'port',
+    steps: ['y6Strand3'],
+    asked: 'watchStrand',
+    beat: 'y6StrandOver3',
+    dialogue: 'y6StrandReached3',
+    act: 'strandHeld',
+    skip: 'y6ToGate',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Wall3'],
+    asked: 'watchWall',
+    beat: 'y6WallOver3',
+    dialogue: 'y6WallReached3',
+    act: 'wallHeld',
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -450,6 +542,26 @@ export const YEAR_6_SKIPS = {
     hour: 23.5,
     to: { zone: 'port', spawn: 'quay' },
   },
+  y6NightFalls2: {
+    lines: ['story.skip.secondNight'],
+    hour: 21.5,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
+  y6ToStrand2: {
+    lines: ['story.skip.farBell'],
+    hour: 23.5,
+    to: { zone: 'port', spawn: 'quay' },
+  },
+  y6ToGate: {
+    lines: ['story.skip.toGate'],
+    hour: 1,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
+  y6NightFalls3: {
+    lines: ['story.skip.thirdNight'],
+    hour: 21.5,
+    to: { zone: 'port', spawn: 'quay' },
+  },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -465,34 +577,7 @@ export const year6: YearDef = {
   rains: [],
   snows: [],
   mists: [],
-  // Those who touch the wall, still; one of them gets through where a post gives.
-  crowds: [
-    ...ROAD,
-    {
-      zone: 'outdoor',
-      steps: ['y6Gate'],
-      areas: ['vigil-gate-ranks', 'ranks-26'],
-      facing: 'up',
-      mood: 'ranks',
-      apart: [{ area: 'vigil-gate-one', kind: ASSAULTS.gate.kind }],
-    },
-    {
-      zone: 'outdoor',
-      steps: ['y6Wall'],
-      areas: ['vigil-wall-ranks'],
-      facing: 'right',
-      mood: 'ranks',
-      apart: [{ area: 'vigil-wall-one', kind: ASSAULTS.wall.kind }],
-    },
-    {
-      zone: 'port',
-      steps: ['y6Strand'],
-      areas: ['vigil-strand-ranks'],
-      facing: 'up',
-      mood: 'ranks',
-      apart: [{ area: 'vigil-strand-one', kind: ASSAULTS.strand.kind }],
-    },
-  ],
+  crowds: [...ROAD, ...RANKS],
   evenings: {
     // The port usually has its own hour, at dusk: this time, one sees how far the sea has gone.
     y6Quay: { hour: 11, music: 'theme' },
@@ -501,7 +586,7 @@ export const year6: YearDef = {
     // The morning nobody saw him go: whatever the clock says, it is that morning.
     y6Priest: { hour: 8, music: 'theme' },
     y6Morning: { hour: 9, music: 'theme' },
-    y6Posts: { hour: 17, music: 'theme', deserted: true },
+    ...Object.fromEntries(EVES.map((id) => [id, { hour: 17, music: 'theme', deserted: true }])),
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
     ),

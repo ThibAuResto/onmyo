@@ -204,6 +204,7 @@ import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { DARK_TINT } from '../../data/combat/darkness';
 import { watching } from '../core/vigil/vigil';
 import { watchIn } from '../story/vigilNow';
 import { POSTS_SCENE, type PostsScene } from './PostsScene';
@@ -674,6 +675,7 @@ export class WorldScene extends Phaser.Scene {
       const sprite = this.addCharacter(npc.sheet, x * TILE + TILE / 2, y * TILE + TILE / 2);
       sprite.setFrame(SHEET_COLUMN[npc.facing]).setDepth(sprite.y);
       this.wade(sprite, npc.tile);
+      if (npc.dark === true) sprite.setTint(DARK_TINT);
       this.npcSprites.set(npc, sprite);
     }
     for (const wild of this.wilds) {
@@ -1789,7 +1791,7 @@ export class WorldScene extends Phaser.Scene {
     const out = bonds
       .filter((_, i) => !away.includes(i))
       .slice(-(leaving ? DEPARTURE.own : GARDEN.shown))
-      .map(({ species, method }) => ({ species, method, own: true }));
+      .map(({ species, method, dark }) => ({ species, method, dark: dark === true, own: true }));
     const tiles = Array.from({ length: area.width * area.height }, (_, i) => ({
       x: area.x + (i % area.width),
       y: area.y + Math.floor(i / area.width),
@@ -1797,15 +1799,16 @@ export class WorldScene extends Phaser.Scene {
     // The students' own rest there too, from year 2 on.
     const usual = progressOf(this).year > 1 && (home || where !== 'away') ? GARDEN.school : [];
     const students = leaving ? DEPARTURE.file : usual;
-    const school = students.map((s) => ({ ...s, own: false }));
+    const school = students.map((s) => ({ ...s, dark: false, own: false }));
     const shown = leaving ? out.length + school.length : GARDEN.shown;
-    for (const { species, method, own } of [...out, ...school].slice(0, shown)) {
+    for (const { species, method, dark, own } of [...out, ...school].slice(0, shown)) {
       const free = tiles.filter(this.gardenFree);
       const tile = free[Math.floor(Math.random() * free.length)];
       if (tile === undefined) return;
       const x = tile.x * TILE + TILE / 2;
       const y = tile.y * TILE + TILE / 2;
       const sprite = this.add.sprite(x, y, SPECIES[species].sheet, SHEET_COLUMN.down).setDepth(y);
+      if (dark) sprite.setTint(DARK_TINT);
       this.idles(sprite);
       this.light(sprite);
       this.shine(sprite, species);
@@ -2239,6 +2242,7 @@ export class WorldScene extends Phaser.Scene {
       },
       untie: (at, startles) => this.untie(at, startles),
       ofTheCrowd: (area) => this.crowd?.lead(area) ?? null,
+      crowd: () => this.crowd?.images ?? [],
       fallBack: (tiles, ms) => this.fallBack(tiles, ms),
       notYet: () => {
         this.sceneOver = false;
@@ -2393,6 +2397,7 @@ export class WorldScene extends Phaser.Scene {
       }
       const actor = this.addActor(npc.sheet, npc.tile);
       actor.sprite.setFrame(SHEET_COLUMN[npc.facing]).setAlpha(0);
+      if (npc.dark === true) actor.sprite.setTint(DARK_TINT);
       this.wade(actor.sprite, npc.tile);
       this.tweens.add({ targets: actor.sprite, alpha: 1, duration: FADE_MS });
       this.npcSprites.set(npc, actor.sprite);

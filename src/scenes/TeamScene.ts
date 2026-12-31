@@ -11,6 +11,8 @@ interface Member {
   readonly species: SpeciesId;
   readonly bond: number | null;
   readonly method: CaptureMethod | null;
+  /** Gone over to darkness. */
+  readonly dark: boolean;
 }
 
 /**
@@ -38,10 +40,11 @@ export class TeamScene extends ListsScene {
 
   protected entries(): Record<Side, readonly Entry[]> {
     const { team, garden } = this.sides();
-    const entry = ({ species, method }: Member): Entry => ({
+    const entry = ({ species, method, dark }: Member): Entry => ({
       sheet: SPECIES[species].sheet,
       name: SPECIES[species].name,
-      how: this.texts.t(`team.how.${method ?? 'shiki'}`),
+      how: this.texts.t(`team.how.${dark ? 'dark' : (method ?? 'shiki')}`),
+      dark,
     });
     return { team: team.map(entry), garden: garden.map(entry) };
   }
@@ -55,11 +58,13 @@ export class TeamScene extends ListsScene {
     const { bonds, team, shiki } = progressOf(this.game);
     const member = (bond: number): Member[] => {
       const found = bonds[bond];
-      return found === undefined ? [] : [{ species: found.species, bond, method: found.method }];
+      if (found === undefined) return [];
+      const { species, method, dark } = found;
+      return [{ species, bond, method, dark: dark === true }];
     };
     return {
       team: [
-        ...(shiki === null ? [] : [{ species: shiki, bond: null, method: null }]),
+        ...(shiki === null ? [] : [{ species: shiki, bond: null, method: null, dark: false }]),
         ...team.flatMap(member),
       ],
       garden: bonds.flatMap((_, i) => (team.includes(i) ? [] : member(i))),
