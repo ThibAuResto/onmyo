@@ -139,14 +139,14 @@ export const ZONES = {
   port: {
     map: portUrl,
     outdoors: true,
-    spawns: ['pier', 'quay', 'aground'],
+    spawns: ['pier', 'quay', 'aground', 'shrine-path'],
     fixedHour: 19,
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */
   shrine: {
     map: shrineUrl,
     outdoors: true,
-    spawns: ['player'],
+    spawns: ['player', 'port-path'],
     // The night of the arrival, under a rising moon.
     fixedHour: 21.5,
   },

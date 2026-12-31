@@ -3874,6 +3874,34 @@
     },
     "y6MioAtWall": {
       "1": "I kept the chalk in my pocket. Just in case."
+    },
+    "y6Yodomi": {
+      "1": "I am four teachers short. So it will be me. Sit down.",
+      "2": "There is only one spell I truly know: Slow. The word is Yodomi. Water that stands still.",
+      "3": "It stops nothing. It only makes things last.",
+      "4": "I have run this school with it."
+    },
+    "y6YodomiAfter": {
+      "1": "In a fight, your gestures will have more time, for two turns. Once only.",
+      "2": "Outside, watch their heads. They turn to what moves. Yodomi holds them back a little.",
+      "3": "Some creatures have taken the way to the shrine. Pass between them, and see whether the port still leads anywhere."
+    },
+    "y6DirectorClass": {
+      "1": "When they look, stop. When they look away, go on. It is all I have ever done."
+    },
+    "y6KikuClass": {
+      "1": "Fifteen years since I last sat on this side. He explains well. Do not tell him."
+    },
+    "y6SlipSeen": {
+      "1": "Every head, all at once.",
+      "2": "None of them attacks. They watch you step back."
+    },
+    "y6Slipped": {
+      "1": "Nobody followed you this far. The port is deserted.",
+      "2": "At the end of the pier, where the sea used to be, a path goes down."
+    },
+    "portGate": {
+      "1": "Bamboo tied together bars the path to the port. It only opens when a boat comes in."
     }
   },
   "ceremony": {
@@ -3984,7 +4012,8 @@
     "tame": "Tame",
     "bind": "Bind",
     "heal": "Heal",
-    "shield": "Shield"
+    "shield": "Shield",
+    "slow": "Slow"
   },
   "capture": {
     "casts": "You cast {{spell}}: {{incantation}}!",
@@ -4089,6 +4118,11 @@
       "ordered": "On your order, {{name}} leaves the shadow of the wall!",
       "comes": "{{name}} leaps in front of {{friend}} and takes the blow!",
       "spent": "{{name}} has already given all it could."
+    },
+    "slow": {
+      "done": "Everything slows a little.",
+      "strong": "Everything slows, as if under water!",
+      "spent": "Yodomi can only be cast once per battle."
     }
   },
   "save": {
@@ -4170,7 +4204,8 @@
       "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks.",
       "light": "You can now cast Light, on the map: Akari goes on and off.",
       "shield": "You can cast Shield, in a fight: Kabai.",
-      "untie": "You can cast Untie, on the map: Hodoki, in front of a rope with ofuda."
+      "untie": "You can cast Untie, on the map: Hodoki, in front of a rope with ofuda.",
+      "slow": "You can cast Slow: Yodomi. In battle, and on the map, between the ranks."
     }
   },
   "exam": {
@@ -4313,7 +4348,8 @@
     "untie": "Untie",
     "pull": "Pull, in order",
     "letGo": "Let go",
-    "call": "Call your shiki"
+    "call": "Call your shiki",
+    "slow": "Yodomi: slow their heads"
   },
   "story": {
     "place": {
@@ -4342,7 +4378,8 @@
       "dream": "A dream",
       "pass": "The pass",
       "lake": "The frozen lake",
-      "valley": "Cherry Valley"
+      "valley": "Cherry Valley",
+      "portGate": "The path to the port"
     },
     "skip": {
       "night": "That night...",
@@ -4989,6 +5026,10 @@
     "y6TomoAsks": {
       "1": "Let's choose the posts.",
       "2": "My team, first."
+    },
+    "y6Yodomi": {
+      "1": "Yodomi.",
+      "2": "And then, when it lasts no longer?"
     }
   },
   "fragments": {

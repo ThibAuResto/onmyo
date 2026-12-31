@@ -163,6 +163,9 @@ export class Battle {
   private shields = 0;
   /** The guard that stands before the player's creature, and the blows it still takes. */
   private standing: Guard | null = null;
+  private slows = 0;
+  /** What Yodomi slows gestures by, and for how many of the foe's blows more. */
+  private still: { readonly by: number; readonly blows: number } | null = null;
   private captured: Bond | null = null;
   private watched = false;
 
@@ -474,6 +477,29 @@ export class Battle {
     this.strikeBack();
   }
 
+  /** How many times slower gestures run now: 1 when nothing slows them. */
+  get slowness(): number {
+    return this.still?.by ?? 1;
+  }
+
+  /** Yodomi is cast once a fight. */
+  get maySlow(): boolean {
+    return this.slows < this.setup.rules.slow.casts;
+  }
+
+  /**
+   * The player spends the turn on Yodomi, in any fight, a duel included: gestures run
+   * slower from the foe's answer on, then for some whole turns.
+   */
+  slow(gesture: GestureResult): void {
+    this.expect('choose');
+    if (!this.maySlow) throw new Error('Yodomi is spent');
+    const { landed, missed, turns } = this.setup.rules.slow;
+    this.still = { by: gesture === 'success' ? landed : missed, blows: turns + 1 };
+    this.slows += 1;
+    this.strikeBack();
+  }
+
   /** What the guard lets through of a blow it takes: it wears out. */
   private wearGuard(): number {
     if (this.standing === null) return 1;
@@ -500,6 +526,10 @@ export class Battle {
     const { player } = this;
     const hit = this.blow('foe', this.foeAttack, false, parry === 'success');
     this.incoming = null;
+    if (this.still !== null) {
+      const { by, blows } = this.still;
+      this.still = blows > 1 ? { by, blows: blows - 1 } : null;
+    }
     const { watcher, rules } = this.setup;
     const last = player.hp - hit.damage <= player.maxHp * rules.watcher.lastShare;
     if (watcher?.method === 'tame' && !this.watched && last) {

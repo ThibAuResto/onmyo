@@ -51,6 +51,13 @@ export const SPELLS: Readonly<Record<BattleSpell, SpellDef>> = {
     gesture: { kind: 'tap', durationMs: 1300, targetMs: 950, toleranceMs: 95 },
     variance: { position: 0.15, speed: 0.1 },
   },
+  /** The still water of year 6: held, let go late. */
+  slow: {
+    name: 'spell.slow',
+    incantation: 'Yodomi',
+    gesture: { kind: 'hold', minMs: 1050, maxMs: 1320, timeoutMs: 3000 },
+    variance: { position: 0.1, speed: 0.1 },
+  },
 };
 
 /**

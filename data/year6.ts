@@ -97,6 +97,8 @@ export const YEAR_6 = [
   { id: 'y6Quay', done: (s) => s.has('y6Back') },
   { id: 'y6Ranks', done: (s) => s.has('y6FirstRank') },
   { id: 'y6Chalk', done: (s) => s.has('y6ChalkSeen') },
+  { id: 'y6Lesson', done: (s) => s.taught },
+  { id: 'y6Slip', done: (s) => s.has('y6Slipped') },
   // The night to try, before the days that lead to it are made (#495): it goes back after `y6Unseen`.
   { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
@@ -104,8 +106,6 @@ export const YEAR_6 = [
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Lesson', done: (s) => s.taught },
-  { id: 'y6Slip', done: (s) => s.has('y6Slipped') },
   { id: 'y6Seabed', done: (s) => s.has('y6CrackSeen') },
   { id: 'y6Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y6Wishes', done: (s) => s.has('y6Wished') },
@@ -170,7 +170,11 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
 const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
   zone: 'outdoor',
   steps,
-  areas: [`ranks-${front}`],
+  // The day of the lesson over, some stand across the way to the shrine.
+  areas: [
+    `ranks-${front}`,
+    ...(steps.includes('y6Slip') ? ['slip-1', 'slip-2', 'slip-3', 'slip-4', 'slip-5'] : []),
+  ],
   facing: 'left',
   mood: 'ranks',
 }));
@@ -244,6 +248,7 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y6MioChalk',
     skip: 'y6ClassBell',
   },
+  { zone: 'port', steps: ['y6Slip'], beat: 'y6Slipped', dialogue: 'y6Slipped' },
   {
     zone: 'outdoor',
     steps: ['y6Posts'],
@@ -458,6 +463,26 @@ export const year6: YearDef = {
       dialogue: 'y6MioAtWall',
     },
     {
+      zone: 'classroom',
+      npc: 'director',
+      point: 'board-director',
+      works: true,
+      steps: ['y6Lesson', 'y6Slip'],
+      sheet: 'director',
+      facing: 'down',
+      dialogue: 'y6DirectorClass',
+    },
+    // The teacher sits with the class, that once.
+    {
+      zone: 'classroom',
+      npc: 'kiku',
+      point: 'table-kiku',
+      steps: ['y6Lesson', 'y6Slip'],
+      sheet: 'kiku',
+      facing: 'up',
+      dialogue: 'y6KikuClass',
+    },
+    {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
@@ -516,7 +541,9 @@ export const year6: YearDef = {
     { zone: 'house', npc: 'caretaker', steps: ALL },
     // Out in the night, by a post or on the way to one.
     { zone: 'outdoor', npc: 'keeper', steps: NIGHT },
-    { zone: 'classroom', npc: 'kiku', steps: NIGHT },
+    { zone: 'classroom', npc: 'kiku', steps: OUT },
+    { zone: 'house', npc: 'nao', steps: FIRST },
+    { zone: 'shrine', npc: 'director', steps: ['y6Lesson', 'y6Slip'] },
   ],
   lines: [],
   usual: USUAL,

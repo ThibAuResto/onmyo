@@ -32,7 +32,7 @@ export function isTrial(search: string): boolean {
 export function trialGame(): Progress {
   const progress = new Progress();
   progress.join('ardemont');
-  progress.learn(['tame', 'bind', 'heal', 'reveal', 'light', 'shield', 'untie']);
+  progress.learn(['tame', 'bind', 'heal', 'reveal', 'light', 'shield', 'untie', 'slow']);
   CAUGHT.forEach((species, i) => {
     const method = i < CAUGHT.length - BOUND ? 'tame' : 'bind';
     progress.record(bondOf(species, method, CAPTURE_RULES));

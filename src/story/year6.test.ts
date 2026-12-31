@@ -7,6 +7,7 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6 } from '../../data/year6';
+import { lessonOf } from '../../data/lessons';
 import { YEAR_ENDS } from '../../data/exams';
 import { CROWDS, type StepId } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
@@ -16,6 +17,7 @@ import { parseGameSave, snapshotGame } from '../save/gameSave';
 import { isTrial, trialGame, trialSaves } from '../save/trial';
 import {
   castIn,
+  barriersIn,
   crowdIn,
   decorIn,
   endingNow,
@@ -152,6 +154,33 @@ describe('the sea that does not move, and those who do (#498)', () => {
     expect(sceneAsked('outdoor', 'mio', progress)?.beat).toBe('y6ChalkSeen');
     progress.live('y6ChalkSeen');
     expect(strokes()).toBeGreaterThan(1);
+  });
+});
+
+describe('to make it last (#499)', () => {
+  it('opens the path to the port, shut in the years before', () => {
+    for (const year of [1, 2, 3, 4, 5])
+      expect(barriersIn('shrine', finished(year, 'soothed')), `year ${year}`).not.toEqual([]);
+    expect(barriersIn('shrine', new Progress())).not.toEqual([]);
+    const progress = finished(5, 'soothed');
+    progress.nextYear();
+    expect(barriersIn('shrine', progress)).toEqual([]);
+  });
+
+  it('has the headmaster teach, then ranks across the way to the shrine, down to the port', () => {
+    const progress = finished(5, 'soothed');
+    progress.nextYear();
+    for (const beat of ['y6Back', 'y6FirstRank', 'y6ChalkSeen'] as const) progress.live(beat);
+    expect(stepOf(progress)).toBe('y6Lesson');
+    expect(lessonOf('classroom', 'director', 6, 'y6Lesson')).toBe('slowYear6');
+    expect(crowdIn('outdoor', progress)?.areas).toHaveLength(1);
+    progress.learn(['slow']);
+    expect(reload(progress).knows('slow')).toBe(true);
+    expect(stepOf(progress)).toBe('y6Slip');
+    expect(crowdIn('outdoor', progress)?.areas.length).toBeGreaterThan(1);
+    expect(sceneIn('port', progress, 'enter')?.beat).toBe('y6Slipped');
+    progress.live('y6Slipped');
+    expect(crowdIn('outdoor', progress)?.areas).toHaveLength(1);
   });
 });
 

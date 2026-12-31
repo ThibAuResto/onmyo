@@ -93,7 +93,7 @@ Un sort, enseigné par la professeure Kiku ([`year-5.md`](year-5.md), étape 2).
 
 | Sort | Famille | Incantation | Sens | Ce qu'il fait |
 |---|---|---|---|---|
-| Ralentir / Slow | soutien et exploration | *Yodomi* (à vérifier) | 淀み, l'eau qui stagne | En combat, deux tours de gestes plus lents, une fois par combat. Sur la carte, les créatures en rang tournent la tête moins vite |
+| Ralentir / Slow | soutien et exploration | *Yodomi* | 淀み, l'eau qui stagne | En combat, deux tours de gestes plus lents, une fois par combat. Sur la carte, les créatures en rang tournent la tête moins vite |
 
 ## Année 7 (piste, provisoire)
 

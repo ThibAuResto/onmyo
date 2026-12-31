@@ -3874,6 +3874,34 @@
     },
     "y6MioAtWall": {
       "1": "J'ai gardé la craie dans ma poche. Au cas où."
+    },
+    "y6Yodomi": {
+      "1": "Il me manque quatre professeurs. Alors ce sera moi. Asseyez-vous.",
+      "2": "Je ne connais vraiment qu'un seul sort : Ralentir. Le mot, c'est Yodomi. L'eau qui stagne.",
+      "3": "Ça n'arrête rien. Ça fait seulement durer.",
+      "4": "J'ai dirigé cette école avec."
+    },
+    "y6YodomiAfter": {
+      "1": "En combat, tes gestes auront plus de temps, pendant deux tours. Une seule fois.",
+      "2": "Dehors, regarde bien leurs têtes. Elles se tournent vers ce qui bouge. Yodomi les retient un peu.",
+      "3": "Des créatures ont pris le chemin du sanctuaire. Passe entre elles, et va voir s'il reste une route par le port."
+    },
+    "y6DirectorClass": {
+      "1": "Quand elles regardent, ne bouge plus. Quand elles se détournent, avance. C'est tout ce que j'ai jamais fait."
+    },
+    "y6KikuClass": {
+      "1": "Quinze ans que je n'avais pas été assise de ce côté. Il explique bien. Ne le lui dis pas."
+    },
+    "y6SlipSeen": {
+      "1": "Toutes les têtes, d'un seul coup.",
+      "2": "Aucune n'attaque. Elles te regardent reculer."
+    },
+    "y6Slipped": {
+      "1": "Personne ne t'a suivi jusqu'ici. Le port est désert.",
+      "2": "Au bout du ponton, là où il y avait la mer, un chemin descend."
+    },
+    "portGate": {
+      "1": "Des bambous liés barrent le chemin du port. On ne l'ouvre que quand un bateau arrive."
     }
   },
   "ceremony": {
@@ -3984,7 +4012,8 @@
     "tame": "Apprivoiser",
     "bind": "Lier",
     "heal": "Soin",
-    "shield": "Protection"
+    "shield": "Protection",
+    "slow": "Ralentir"
   },
   "capture": {
     "casts": "Tu lances {{spell}} : {{incantation}} !",
@@ -4089,6 +4118,11 @@
       "ordered": "Sur ton ordre, {{name}} quitte l'ombre du mur !",
       "comes": "{{name}} se jette devant {{friend}} et prend le coup !",
       "spent": "{{name}} a déjà donné tout ce qu'elle pouvait."
+    },
+    "slow": {
+      "done": "Tout ralentit un peu.",
+      "strong": "Tout ralentit, comme dans l'eau !",
+      "spent": "Yodomi ne se trace qu'une fois par combat."
     }
   },
   "save": {
@@ -4170,7 +4204,8 @@
       "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées.",
       "light": "Tu sais lancer Lumière, sur la carte : Akari s'allume et s'éteint.",
       "shield": "Tu sais lancer Protection, en combat : Kabai.",
-      "untie": "Tu sais lancer Dénouer, sur la carte : Hodoki, devant une corde à ofuda."
+      "untie": "Tu sais lancer Dénouer, sur la carte : Hodoki, devant une corde à ofuda.",
+      "slow": "Tu sais lancer Ralentir : Yodomi. En combat, et sur la carte, entre les rangs."
     }
   },
   "exam": {
@@ -4313,7 +4348,8 @@
     "untie": "Dénouer",
     "pull": "Tirer, dans l'ordre",
     "letGo": "Lâcher",
-    "call": "Appeler ton shiki"
+    "call": "Appeler ton shiki",
+    "slow": "Yodomi : ralentir les têtes"
   },
   "story": {
     "place": {
@@ -4342,7 +4378,8 @@
       "dream": "Un rêve",
       "pass": "Le col",
       "lake": "Le lac gelé",
-      "valley": "Val aux cerisiers"
+      "valley": "Val aux cerisiers",
+      "portGate": "Le chemin du port"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -4989,6 +5026,10 @@
     "y6TomoAsks": {
       "1": "On choisit les postes.",
       "2": "Mon équipe, d'abord."
+    },
+    "y6Yodomi": {
+      "1": "Yodomi.",
+      "2": "Et après, quand ça ne dure plus ?"
     }
   },
   "fragments": {

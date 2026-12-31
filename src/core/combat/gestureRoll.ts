@@ -6,6 +6,8 @@ export interface GestureTune {
   readonly variance?: GestureVariance | undefined;
   /** 1 is normal; above runs the bar faster. */
   readonly tempo?: number | undefined;
+  /** Everything that many times slower, the zone as much wider (Yodomi): easier, unlike a tempo. */
+  readonly slowness?: number | undefined;
 }
 
 /** If the bounds cross (a bar too short for its zone), the low one wins. */
@@ -32,9 +34,29 @@ export function rollGesture(
   // Each draw in [-1, 1): the speed first, then the place of the zone.
   const speed = (tune.tempo ?? 1) * (1 + variance.speed * (2 * random() - 1));
   const place = variance.position * (2 * random() - 1);
-  return base.kind === 'tap'
-    ? rollTap(base, speed, place)
-    : rollHold(base, speed, place, holdBarSpan);
+  const rolled =
+    base.kind === 'tap' ? rollTap(base, speed, place) : rollHold(base, speed, place, holdBarSpan);
+  const { slowness = 1 } = tune;
+  return slowness === 1 ? rolled : stretched(rolled, slowness);
+}
+
+/** The same gesture, `by` times longer, all of it. */
+function stretched(def: GestureDef, by: number): GestureDef {
+  const long = (ms: number): number => Math.round(ms * by);
+  return def.kind === 'tap'
+    ? {
+        ...def,
+        durationMs: long(def.durationMs),
+        targetMs: long(def.targetMs),
+        toleranceMs: long(def.toleranceMs),
+      }
+    : {
+        ...def,
+        minMs: long(def.minMs),
+        maxMs: long(def.maxMs),
+        timeoutMs: long(def.timeoutMs),
+        ...(def.barMs === undefined ? {} : { barMs: long(def.barMs) }),
+      };
 }
 
 function rollTap(base: TapGesture, speed: number, place: number): TapGesture {

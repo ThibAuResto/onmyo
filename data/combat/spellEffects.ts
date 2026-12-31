@@ -41,6 +41,8 @@ export const SPELL_EFFECT = {
     /** What stays while it stands. */
     beads: 21,
   },
+  /** Still water: flat rings that open slower and slower under the foe, then stay. */
+  slow: { rings: [0.5, 0.85, 1.2], everyMs: 260, openMs: 900, flat: 0.34, foot: 44 },
   paper: { width: 13, height: 25 },
   colors: {
     ink: WASHI_COLORS.ink,
@@ -50,5 +52,6 @@ export const SPELL_EFFECT = {
     gold: WASHI_COLORS.gold,
     seal: ACCENTS.firstYear,
     leaf: 0x8fc46a,
+    water: 0x7fb4c9,
   },
 } as const;
