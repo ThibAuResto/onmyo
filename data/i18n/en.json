@@ -4167,6 +4167,48 @@
     },
     "y6KikuSora": {
       "1": "I left her on the list. I tried to cross out the line, and then I didn't."
+    },
+    "y6RenThere": {
+      "1": "Ren is in front of the torii, like the first time. His shiki stands beside him."
+    },
+    "y6RenOnceMore": {
+      "1": "We do one a year. I like things that get done every year.",
+      "2": "A duel. There's no reason."
+    },
+    "y6RenNotYet": {
+      "1": "Take your time. I'm guarding the torii. It reminds me of something."
+    },
+    "y6RenWaits": {
+      "1": "I'm here. I even swept."
+    },
+    "y6RenShikiUp": {
+      "1": "He got up this morning, on his own. He won't last the day, but he got up."
+    },
+    "y6RenBeaten": {
+      "1": "All right. Well played.",
+      "2": "Next time, it'll be me. I say that every year."
+    },
+    "y6RenWins": {
+      "1": "I won! Did you see? I won.",
+      "2": "Don't make that face. You'll get even next year."
+    },
+    "y6ThreeBound": {
+      "1": "Three of his have an ofuda on their backs. One of them has lost its colour. They wait, very straight, for him to tell them to go."
+    },
+    "y6NoneBound": {
+      "1": "There is not a single ofuda left on his. They jostle, they lie down on his feet."
+    },
+    "y6RenThatWay": {
+      "1": "Yes, well. Those won't leave in the middle of the night. I need one or two that stay."
+    },
+    "y6RenTheOther": {
+      "1": "I untied everything. I opened the door, and I waited. They stayed. I didn't understand it either."
+    },
+    "y6RenPutsAway": {
+      "1": "He laughs a little longer. Then he puts his things away, one by one, and it is over."
+    },
+    "y6RenThanks": {
+      "1": "Thank you. I needed to know if I remembered how."
     }
   },
   "ceremony": {
@@ -4348,7 +4390,8 @@
     "duel": {
       "sends": "{{rival}} sends {{name}} forward.",
       "down": "{{name}} is down.",
-      "won": "{{name}} is down. You beat {{rival}}!"
+      "won": "{{name}} is down. You beat {{rival}}!",
+      "says": "{{rival}}: {{words}}"
     },
     "exam": {
       "sends": "{{examiner}} sets a {{name}} loose. Tame it or bind it!",
@@ -4394,6 +4437,15 @@
       "done": "Everything slows a little.",
       "strong": "Everything slows, as if under water!",
       "spent": "Yodomi can only be cast once per battle."
+    },
+    "ren": {
+      "elbow": "Still that elbow in the air! You look like you're carrying a tray.",
+      "remembers": "This one remembers you. Not fondly.",
+      "obeys": "The bell changed her. She still obeys. Better, even.",
+      "untied": "I untied that one. She stayed. Go figure.",
+      "seasick": "You were always seasick, so they took the sea away. How thoughtful!",
+      "still": "She doesn't tremble any more. Did you notice?",
+      "trembled": "She was trembling, last year. Look at her now!"
     }
   },
   "save": {
@@ -4738,7 +4790,8 @@
       "toGate": "Back up the hill. Nobody runs any more.",
       "thirdNight": "The third night. The quay first.",
       "byCourtesy": "Morning comes. Nobody has slept.",
-      "noFourth": "They did not need a fourth night."
+      "noFourth": "They did not need a fourth night.",
+      "noReason": "Evening falls early, for a summer."
     }
   },
   "objective": {
@@ -5335,6 +5388,10 @@
     "y6HoshiOffers": {
       "1": "No.",
       "2": "(Say nothing.)"
+    },
+    "y6RenOnceMore": {
+      "1": "A duel, then.",
+      "2": "Not now."
     }
   },
   "fragments": {

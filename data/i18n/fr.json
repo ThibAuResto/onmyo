@@ -4167,6 +4167,48 @@
     },
     "y6KikuSora": {
       "1": "Je l'ai laissée sur la liste. J'ai essayé de rayer la ligne, et puis non."
+    },
+    "y6RenThere": {
+      "1": "Ren est devant le torii, comme la première fois. Son shiki est debout à côté de lui."
+    },
+    "y6RenOnceMore": {
+      "1": "On en fait un par an. J'aime bien les choses qui se font tous les ans.",
+      "2": "Un duel. Il n'y a pas de raison."
+    },
+    "y6RenNotYet": {
+      "1": "Prends ton temps. Je garde le torii, ça me rappelle quelque chose."
+    },
+    "y6RenWaits": {
+      "1": "Je suis là. J'ai même balayé."
+    },
+    "y6RenShikiUp": {
+      "1": "Il s'est levé ce matin, tout seul. Il ne tiendra pas la journée, mais il s'est levé."
+    },
+    "y6RenBeaten": {
+      "1": "Bon. Bien joué.",
+      "2": "La prochaine fois, ce sera moi. Je dis ça tous les ans."
+    },
+    "y6RenWins": {
+      "1": "J'ai gagné ! Tu as vu ? J'ai gagné.",
+      "2": "Ne fais pas cette tête. Tu prendras ta revanche l'an prochain."
+    },
+    "y6ThreeBound": {
+      "1": "Trois des siennes ont un ofuda sur le dos. L'une d'elles n'a plus sa couleur. Elles attendent, bien droites, qu'il leur dise de partir."
+    },
+    "y6NoneBound": {
+      "1": "Il n'y a plus un seul ofuda sur les siennes. Elles se poussent, elles se couchent sur ses pieds."
+    },
+    "y6RenThatWay": {
+      "1": "Oui, bon. Celles-là ne partiront pas en pleine nuit. J'ai besoin d'une ou deux qui restent."
+    },
+    "y6RenTheOther": {
+      "1": "J'ai tout dénoué. J'ai ouvert la porte, et j'ai attendu. Elles sont restées. Je n'ai pas compris non plus."
+    },
+    "y6RenPutsAway": {
+      "1": "Il rit encore un peu. Puis il range ses affaires, une par une, et c'est fini."
+    },
+    "y6RenThanks": {
+      "1": "Merci. J'avais besoin de savoir si je m'en souvenais."
     }
   },
   "ceremony": {
@@ -4348,7 +4390,8 @@
     "duel": {
       "sends": "{{rival}} fait avancer {{name}}.",
       "down": "{{name}} est K.O.",
-      "won": "{{name}} est K.O. Tu as battu {{rival}} !"
+      "won": "{{name}} est K.O. Tu as battu {{rival}} !",
+      "says": "{{rival}} : {{words}}"
     },
     "exam": {
       "sends": "{{examiner}} lâche un {{name}}. Apprivoise-le ou lie-le !",
@@ -4394,6 +4437,15 @@
       "done": "Tout ralentit un peu.",
       "strong": "Tout ralentit, comme dans l'eau !",
       "spent": "Yodomi ne se trace qu'une fois par combat."
+    },
+    "ren": {
+      "elbow": "Toujours ce coude en l'air ! On dirait que tu portes un plateau.",
+      "remembers": "Lui, il se souvient de toi. En mal.",
+      "obeys": "La cloche l'a changée. Elle obéit toujours. Mieux, même.",
+      "untied": "Celle-là, je l'ai dénouée. Elle est restée. Va savoir.",
+      "seasick": "Toi qui avais le mal de mer, ils ont enlevé la mer. Quelle attention !",
+      "still": "Elle ne tremble plus. Tu as remarqué ?",
+      "trembled": "Elle tremblait, l'an dernier. Regarde-la, maintenant !"
     }
   },
   "save": {
@@ -4738,7 +4790,8 @@
       "toGate": "On remonte. On ne court plus.",
       "thirdNight": "Troisième nuit. Le quai, d'abord.",
       "byCourtesy": "Le matin vient. Personne n'a dormi.",
-      "noFourth": "Ils n'ont pas eu besoin d'une quatrième nuit."
+      "noFourth": "Ils n'ont pas eu besoin d'une quatrième nuit.",
+      "noReason": "Le soir tombe tôt, pour un été."
     }
   },
   "objective": {
@@ -5335,6 +5388,10 @@
     "y6HoshiOffers": {
       "1": "Non.",
       "2": "(Ne rien dire.)"
+    },
+    "y6RenOnceMore": {
+      "1": "Un duel, alors.",
+      "2": "Pas maintenant."
     }
   },
   "fragments": {

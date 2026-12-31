@@ -20,6 +20,7 @@ import { roadFirst, roofFirst, roofLast, roadSecond, roadThird, yearOneEcho } fr
 import { hundredEight } from './bells';
 import { ranksSeen } from './ranks';
 import { bellRings, choosePosts, gateHeld, strandHeld, wallHeld } from './vigil';
+import { duelsOnceMore } from './onceMore';
 import { hoshiOffers } from './offer';
 import { takesTheirPart } from './morning';
 import { petalFalls } from './blossom';
@@ -86,6 +87,7 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   choosePosts,
   bellRings,
   hoshiOffers,
+  duelsOnceMore,
   gateHeld,
   wallHeld,
   strandHeld,

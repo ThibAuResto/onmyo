@@ -101,6 +101,8 @@ export type ActId =
   | 'bellRings'
   /** The third: Sora at the open gate, and what Sensei Hoshi offers (data/offer.ts). */
   | 'hoshiOffers'
+  /** One duel a year, like the first time (data/onceMore.ts). */
+  | 'duelsOnceMore'
   /** The guardian who did not wake up, and whose part the player's shiki took (data/morning.ts). */
   | 'takesTheirPart'
   | 'gateHeld'

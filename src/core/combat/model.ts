@@ -62,6 +62,8 @@ export interface SpeciesDef {
   readonly tempo?: number;
   /** Gone over to darkness: drawn darker than its kind. */
   readonly dark?: true;
+  /** Someone else bound it: it fights with an ofuda on. */
+  readonly bound?: true;
 }
 
 /** Danger rank (GAME_DESIGN.md §3.2): in year N, the player may approach rank N or less. */

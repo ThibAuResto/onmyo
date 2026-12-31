@@ -477,7 +477,7 @@ describe('a night of vigil (#495)', () => {
     expect(OFFER.hoshi.replies).toHaveLength(DIALOGUES[OFFER.hoshi.offers].choices.length);
     expect(OFFER.sora.answers).toHaveLength(DIALOGUES[OFFER.sora.calls].choices.length);
     progress.live('y6Offered');
-    expect(stepOf(progress)).toBe('y6Soon');
+    expect(stepOf(progress)).toBe('y6Duel');
     expect(watchIn('outdoor', PLACES, progress)).toEqual([]);
   });
 

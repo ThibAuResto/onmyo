@@ -9,7 +9,15 @@ import {
   YIELDS_AT,
   type ClimaxId,
 } from '../../data/climax';
-import { DUELS, duelists, fieldOf, leaningOf, type DuelId } from '../../data/duels';
+import {
+  DUELS,
+  duelists,
+  fieldOf,
+  leaningOf,
+  type DuelDef,
+  type DuelId,
+  type Leaning,
+} from '../../data/duels';
 import { EXAMS, type ExamCare, type ExamDef, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import {
@@ -52,6 +60,8 @@ import { matchupOf, type Matchup } from '../core/combat/damage';
 import { guardDabs, stillDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
+import { ART_PALETTE as P } from '../../data/palette';
+import { hexNumber } from '../core/art/pixels';
 import { DARK_TINT, ownSpecies } from '../../data/combat/darkness';
 import { assailant, type NightDef } from '../../data/vigil';
 import { assaultAt, echoOf, type Watch } from '../story/vigilNow';
@@ -312,6 +322,8 @@ export class BattleScene extends Phaser.Scene {
   private casting: { readonly look: SpellLook; ms: number } | null = null;
   private paper!: Phaser.GameObjects.Graphics;
   private foeSprite!: Phaser.GameObjects.Sprite;
+  /** On it, when its owner bound it. */
+  private foePaper!: Phaser.GameObjects.Graphics;
   /** An attack's effect on its target, and over it what a gesture or a spell adds (#326). */
   private blowSprite!: Phaser.GameObjects.Sprite;
   private overSprite!: Phaser.GameObjects.Sprite;
@@ -332,6 +344,8 @@ export class BattleScene extends Phaser.Scene {
   private spellNames: Phaser.GameObjects.Text[] = [];
   /** Every interface text, made sharp again on each resize. */
   private uiTexts: Phaser.GameObjects.Text[] = [];
+  /** Which way the player leans, as the fight begins: who the challenger brings hangs on it. */
+  private leaning: Leaning = 'light';
   /** The attacks of the creature out, then the side column, in menu order. */
   private entries: readonly MenuEntry[] = [];
 
@@ -343,6 +357,7 @@ export class BattleScene extends Phaser.Scene {
     this.shakes.clear();
     const progress = progressOf(this.game);
     const { house, shiki } = progress;
+    this.leaning = leaningOf(progress.morale.value);
     // Fights only happen after the ceremony, which hands the shiki over.
     if (house === null || shiki === null) {
       throw new Error('A fight needs a shiki: no house joined yet');
@@ -364,7 +379,7 @@ export class BattleScene extends Phaser.Scene {
             ? [CLIMAXES[data.climax].species]
             : data.kind === 'vigil'
               ? [this.assault(data.post).kind]
-              : fieldOf(data.duel, house, leaningOf(progress.morale.value));
+              : fieldOf(data.duel, house, this.leaning);
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
       (m) =>
@@ -489,7 +504,10 @@ export class BattleScene extends Phaser.Scene {
                 }
               : {
                   kind: 'duel',
-                  team: start.kind === 'duel' ? duelists(DUELS[start.duel], this.foes) : [],
+                  team:
+                    start.kind === 'duel'
+                      ? duelists(DUELS[start.duel], this.foes, this.leaning)
+                      : [],
                 },
       ...(start.kind === 'vigil'
         ? {
@@ -515,6 +533,7 @@ export class BattleScene extends Phaser.Scene {
     this.shadows = this.add.graphics();
     this.spellBehind = this.add.graphics();
     this.foeSprite = this.creature(this.battle.foe, FRAME_FRONT);
+    this.foePaper = this.ofuda();
     this.playerSprite = this.creature(this.battle.player, FRAME_BACK);
     this.blowSprite = addEffectSprite(this);
     this.overSprite = addEffectSprite(this);
@@ -524,6 +543,7 @@ export class BattleScene extends Phaser.Scene {
       this.shadows,
       this.spellBehind,
       this.foeSprite,
+      this.foePaper,
       this.playerSprite,
       this.blowSprite,
       this.overSprite,
@@ -582,7 +602,11 @@ export class BattleScene extends Phaser.Scene {
         ...(ally === null ? [] : [this.lentLine(ally)]),
       ],
       next: () =>
-        start.kind === 'climax' || start.kind === 'vigil' ? this.tellWays(foeName) : this.toMenu(),
+        start.kind === 'climax' || start.kind === 'vigil'
+          ? this.tellWays(foeName)
+          : start.kind === 'duel'
+            ? this.banter(start.duel, 0)
+            : this.toMenu(),
     };
     this.draw();
 
@@ -664,6 +688,11 @@ export class BattleScene extends Phaser.Scene {
     this.drainHp(delta);
     this.slideBand(delta);
     this.drawSpell(delta);
+    const { x, y, alpha } = this.foeSprite;
+    this.foePaper
+      .setPosition(x, y)
+      .setAlpha(alpha)
+      .setVisible(this.battle.foe.species.bound === true);
     this.draw();
   }
 
@@ -1434,6 +1463,21 @@ export class BattleScene extends Phaser.Scene {
     this.stage = {
       kind: 'message',
       lines: [this.sendsLine(duel, next.species.name)],
+      next: () => this.banter(duel, this.battle.foeIndex),
+    };
+  }
+
+  /** What the challenger says of the one that just came in, if anything; then the player chooses. */
+  private banter(duel: DuelId, index: number): void {
+    const { banter, name }: DuelDef = DUELS[duel];
+    const says = banter?.[this.leaning][index];
+    if (says === undefined) {
+      this.toMenu();
+      return;
+    }
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t('battle.duel.says', { rival: t.t(name), words: t.t(says) })],
       next: () => this.toMenu(),
     };
   }
@@ -1953,6 +1997,20 @@ export class BattleScene extends Phaser.Scene {
         g.fillRect(end - half, bar.y - B.cursorOver, B.cursorWidth, bar.height + 2 * B.cursorOver);
       }
     }
+  }
+
+  /** The ofuda of the one who bound the creature opposite, over it. */
+  private ofuda(): Phaser.GameObjects.Graphics {
+    const { ink, washi, vermilion } = P;
+    return this.add
+      .graphics()
+      .fillStyle(hexNumber(ink))
+      .fillRect(-5, -9, 10, 18)
+      .fillStyle(hexNumber(washi[0]))
+      .fillRect(-4, -8, 8, 16)
+      .fillStyle(hexNumber(vermilion[1]))
+      .fillRect(-1, -6, 2, 4)
+      .fillRect(-1, 0, 2, 6);
   }
 
   private creature(fighter: Fighter, frameIndex: number): Phaser.GameObjects.Sprite {

@@ -4,7 +4,7 @@ import { SPELLS } from '../../../data/combat/capture';
 import { ATTACKS, SPECIES } from '../../../data/combat/creatures';
 import { TYPES, type TypeId } from '../../../data/combat/types';
 import { EXAMS, type ExamDef } from '../../../data/exams';
-import { DUELS } from '../../../data/duels';
+import { DUELS, type DuelDef } from '../../../data/duels';
 import { TEXTS } from '../../../data/i18n/texts';
 import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
@@ -227,6 +227,11 @@ const holds = (ui: Size): void => {
           for (const key of ['battle.duel.sends', 'battle.duel.down', 'battle.duel.won']) {
             fits(t.t(key, { name, rival }), short.message);
           }
+        }
+        const { banter }: DuelDef = duel;
+        for (const key of Object.values(banter ?? {}).flat()) {
+          expect(t.t(key), key).not.toBe(key);
+          fits(t.t('battle.duel.says', { rival, words: t.t(key) }), short.message);
         }
       }
     });
