@@ -84,3 +84,32 @@ export const TOMORROW = {
   readonly calls: readonly DialogueId[];
   readonly [key: string]: unknown;
 };
+
+/** The end of year 6 (docs/year-6.md, step 13): they give way, then the door again, and the only answer. */
+export const RANKS_PART = {
+  /** How far each stood over the way, in px, and how long they take to clear it. */
+  px: 64,
+  /** Only those one sees, in px from the player. */
+  within: 340,
+  waitMs: 700,
+  ms: 2200,
+} as const;
+
+export const ANSWER = {
+  npc: 'ownShiki',
+  /** Wide as a hand, this time. */
+  moon: { ...TOMORROW.moon, sill: 84, end: 150, long: 96, alpha: 0.5, ms: 2600 },
+  waitMs: 1500,
+  /** It gets up with difficulty, and comes: tiles per second. */
+  speed: 1.1,
+  lifts: 'y6HeLifts',
+  comes: 'y6HeComes',
+  voice: 'y6YouCameBack',
+  looks: 'y6HeLooks',
+  /** Nothing, after the word is said; then the air's first notes, and the same word behind the door. */
+  silenceMs: 2600,
+  noteMs: 5200,
+  repeats: 'y6SameVoice',
+  word: 'y6Repeated',
+  endMs: 3200,
+} as const satisfies { readonly voice: DialogueId; readonly [key: string]: unknown };

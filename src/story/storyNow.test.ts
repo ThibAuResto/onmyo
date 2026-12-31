@@ -8,6 +8,7 @@ import { TEXTS } from '../../data/i18n/texts';
 import { OBJECTIVE_NOTE } from '../../data/ui/washi';
 import type { SpeciesId } from '../../data/combat/creatures';
 import type { StoryEnding } from '../core/combat/model';
+import { LAST_YEAR } from '../core/save/saveFormat';
 import { LOCALES } from '../core/i18n/locale';
 import { Translator } from '../core/i18n/Translator';
 import { metricsOf } from '../core/text/fontMetrics';
@@ -63,10 +64,11 @@ describe('year 1, from the port to the exam (docs/story.md)', () => {
           progress.nextYear();
           expect(stepOf(progress)).toBe(STORY[2]?.steps[0]?.id);
           expect(objectiveOf(progress)).not.toBeNull();
-          // A year not written yet asks for nothing.
-          while (STORY[progress.year] !== undefined) progress.nextYear();
-          expect(stepOf(progress)).toBeNull();
-          expect(objectiveOf(progress)).toBeNull();
+          // Every year has its story, to the last.
+          while (progress.year < LAST_YEAR) {
+            progress.nextYear();
+            expect(objectiveOf(progress)).not.toBeNull();
+          }
         });
 
   it('never has someone walk in who already stands where they go (#483)', () => {

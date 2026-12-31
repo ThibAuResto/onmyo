@@ -542,6 +542,7 @@ export class WorldScene extends Phaser.Scene {
     const progress = progressOf(this);
     this.step = stepOf(progress);
     this.evening = eveningAt(this.step);
+    hushMusic(this, this.evening?.level ?? 1);
     const { evening } = this;
     const inCourt = zone === PARTY.zone;
     if (evening?.lanterns !== undefined) this.lanternLevel = evening.lanterns;
@@ -859,7 +860,8 @@ export class WorldScene extends Phaser.Scene {
     this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
     if (this.entry.zone === VALLEY.zone) this.hearValley(delta);
-    else this.hearFrom(this.evening?.level ?? 1, delta);
+    // A scene that plays has the music in hand: a silence of its own lasts.
+    else if (this.hold !== 'talking') this.hearFrom(this.evening?.level ?? 1, delta);
     // Through the flash and the fade before a fight, its own track stays asked for.
     if (this.hold !== 'fighting') wantMusic(this, trackNow(this.musicNow(), progressOf(this)));
     // A creature back to full HP gives no more hint.

@@ -86,7 +86,7 @@ export const ZONES = {
     map: seabedUrl,
     outdoors: true,
     music: 'coast',
-    spawns: ['port', 'crack', 'islet'],
+    spawns: ['port', 'crack', 'islet', 'asanagi'],
   },
   /** The house on the islet, where the one who said no lived to the end (docs/year-6.md, step 11). */
   farRoom: {

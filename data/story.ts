@@ -21,6 +21,7 @@ import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
 import { year5, YEAR_5_BEATS, YEAR_5_SKIPS, type YEAR_5 } from './year5';
 import { YEAR_6_BEATS, YEAR_6_SKIPS, year6, type YEAR_6 } from './year6';
+import { year7, type YEAR_7 } from './year7';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -42,7 +43,13 @@ const BEATS = [
   'scrollTold',
 ] as const;
 type Step = (
-  typeof YEAR_1 | typeof YEAR_2 | typeof YEAR_3 | typeof YEAR_4 | typeof YEAR_5 | typeof YEAR_6
+  | typeof YEAR_1
+  | typeof YEAR_2
+  | typeof YEAR_3
+  | typeof YEAR_4
+  | typeof YEAR_5
+  | typeof YEAR_6
+  | typeof YEAR_7
 )[number];
 export const SKIPS = {
   ...YEAR_1_SKIPS,
@@ -401,6 +408,7 @@ export const STORY: Readonly<Partial<Record<number, YearDef>>> = {
   4: year4,
   5: year5,
   6: year6,
+  7: year7,
 };
 const EVERY_YEAR = Object.values(STORY).filter((year) => year !== undefined);
 
