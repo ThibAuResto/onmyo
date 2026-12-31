@@ -123,7 +123,9 @@ describe('the season of a school year (#292)', () => {
     );
     if (spring === undefined || autumn === undefined) throw new Error('no scenery');
     expect(autumn.lights).toEqual(spring.lights);
-    expect(autumn.placed.map((p) => p.frame)).not.toEqual(spring.placed.map((p) => p.frame));
+    // The bottom of the sea has one season only: nothing there to change.
+    if (zone !== 'seabed')
+      expect(autumn.placed.map((p) => p.frame)).not.toEqual(spring.placed.map((p) => p.frame));
     for (let y = 0; y < spring.height; y++)
       for (let x = 0; x < spring.width; x++) {
         // The drought bares the bed of the sea; nothing else opens, and nothing shuts.

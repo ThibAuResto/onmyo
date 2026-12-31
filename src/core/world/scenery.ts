@@ -29,6 +29,12 @@ const LETTERS = {
   d: 'sand',
   z: 'surf',
   e: 'seabed',
+  // Year 6: the bottom of the sea, dry; what grew on it; what is left of the water; the crack, and where it can be crossed.
+  k: 'seaFloor',
+  K: 'kelp',
+  a: 'saltPool',
+  x: 'chasm',
+  X: 'span',
   i: 'ice',
   h: 'hotSpring',
   Q: 'quayWall',
@@ -54,6 +60,9 @@ const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
   'sea',
   'surf',
   'hotSpring',
+  'kelp',
+  'saltPool',
+  'chasm',
   'quayWall',
   'void',
   'plaster',
@@ -242,6 +251,15 @@ function growing(terrain: (x: number, y: number) => Terrain, x: number, y: numbe
     case 'sand':
     case 'seabed':
       return roll < 0.03 ? one('shells') : [];
+    case 'seaFloor':
+      return roll < 0.035 ? one('shells') : [];
+    case 'kelp': {
+      // Stumps where one walks right behind: the tall ones would hide them.
+      const low = [-1, -2, -3].some((dy) => terrain(x, y + dy) !== 'kelp');
+      if (low) return one('kelp2', Math.round((hash(x, y, 12) - 0.5) * 12));
+      if ((x + y) % 2 !== 0) return [];
+      return one(roll < 0.5 ? 'kelp0' : 'kelp1', Math.round((hash(x, y, 12) - 0.5) * 14));
+    }
     case 'rice':
       return one(roll < 0.5 ? 'rice0' : 'rice1');
     case 'wall': {

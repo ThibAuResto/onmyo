@@ -85,7 +85,11 @@ const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = {
   pass: 4,
   strand: 5,
   valley: 5,
+  seabed: 6,
 };
+
+/** The way on foot to the bottom of the sea, and back: there only once the sea has gone (docs/year-6.md). */
+const DRY_WAYS: ReadonlySet<string> = new Set(['aground', 'seabed']);
 
 /** Students who look at their desk: the player comes from the side. */
 const AT_A_DESK: ReadonlySet<string> = new Set(['yuki']);
@@ -120,14 +124,15 @@ describe('zone maps', () => {
 
   it.each(zones)('%s has its doors and spawn points on walkable tiles', (zone) => {
     const { doors, spawns, isBlocked } = load(zone);
+    const dry = load(zone, false, 'drought').isBlocked;
     for (const door of doors) {
+      const isShut = DRY_WAYS.has(door.to) ? dry : isBlocked;
       for (const t of tilesOf(door.area)) {
-        expect(isBlocked(t.x, t.y), `door to "${door.to}" at ${t.x},${t.y}`).toBe(false);
+        expect(isShut(t.x, t.y), `door to "${door.to}" at ${t.x},${t.y}`).toBe(false);
       }
     }
     for (const [name, { tile }] of spawns) {
-      // Where the boat runs aground, the sea has gone.
-      const { isBlocked: shut } = name === 'aground' ? load(zone, false, 'drought') : { isBlocked };
+      const shut = DRY_WAYS.has(name) ? dry : isBlocked;
       expect(shut(tile.x, tile.y), `spawn "${name}"`).toBe(false);
     }
   });
@@ -151,7 +156,7 @@ describe('zone maps', () => {
     for (const { name, tile, species, since } of wilds) {
       if (since !== null) expect(isBeatId(since), `wild "${name}" since "${since}"`).toBe(true);
       expect(isSpeciesId(species), `wild "${name}" species "${species}"`).toBe(true);
-      // A house species is never wild; the fields open in year 2, the coast in year 3, the pass in year 4, the rest in year 1 (GAME_DESIGN.md §3.2).
+      // A house species is never wild; the fields open in year 2, the coast in year 3, the pass in year 4, the bottom of the sea in year 6, the rest in year 1 (GAME_DESIGN.md §3.2).
       if (isSpeciesId(species)) {
         const { sheet } = SPECIES[species];
         expect(BATTLE_ONLY_SHEETS.has(sheet), `wild "${name}" sheet not loaded`).toBe(false);
@@ -200,7 +205,8 @@ describe('zone maps', () => {
   );
 
   it.each(zones)('%s lets the player reach every door, creature and hideout', (zone) => {
-    const { doors, spawns, npcs, wilds, hideouts, isBlocked, size } = load(zone);
+    const { doors, spawns, npcs, wilds, hideouts, isBlocked: wet, size } = load(zone);
+    const dry = load(zone, false, 'drought').isBlocked;
     const key = ({ x, y }: { x: number; y: number }) => `${x},${y}`;
     // Those an act sends away do not stay in the way.
     const leaving = new Set<string>(
@@ -215,6 +221,7 @@ describe('zone maps', () => {
       { x, y: y - 1 },
     ];
     for (const [name, { tile: start }] of spawns) {
+      const isBlocked = DRY_WAYS.has(name) ? dry : wet;
       const seen = new Set([key(start)]);
       const queue = [start];
       for (let tile = queue.pop(); tile !== undefined; tile = queue.pop()) {
@@ -228,6 +235,7 @@ describe('zone maps', () => {
         }
       }
       for (const door of doors) {
+        if (DRY_WAYS.has(door.to) && !DRY_WAYS.has(name)) continue;
         expect(
           tilesOf(door.area).some((t) => seen.has(key(t))),
           `door to "${door.to}" from "${name}"`,
@@ -418,7 +426,8 @@ describe('the story on the maps (data/story.ts)', () => {
   it('lets the player reach whoever a scene waits to be talked to by, past the others (#483)', () => {
     for (const { zone, steps, asked } of SCENES) {
       if (asked === undefined) continue;
-      const { story, spawns, npcs, isBlocked } = load(zone);
+      const { story, spawns, npcs, isBlocked: wet } = load(zone);
+      const dry = load(zone, false, 'drought').isBlocked;
       const cast = CAST.filter(
         (c) => c.zone === zone && c.steps?.some((step) => steps.includes(step)) === true,
       ).map((c) => ({ name: c.npc, tile: story.get(c.point) }));
@@ -430,6 +439,7 @@ describe('the story on the maps (data/story.ts)', () => {
       const taken = new Set(there.map(({ tile }) => `${tile?.x},${tile?.y}`));
       const goal = there.find(({ name }) => name === asked)?.tile;
       for (const [name, spawn] of spawns) {
+        const isBlocked = DRY_WAYS.has(name) ? dry : wet;
         const queue = [spawn.tile];
         const seen = new Set<string>();
         let reached = false;

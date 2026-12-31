@@ -790,3 +790,34 @@ export function tokiHouse(snow = false): Drawn {
     );
   return finish(f, panes);
 }
+
+/** The house across the water (docs/year-6.md, step 11): one window, that looks at the school. Nobody has lit it for a long time. */
+export function farHouse(): Drawn {
+  const W = 176;
+  const H = 146;
+  const f = new Figure(W, H, INK);
+  const cx = W / 2;
+  const panes: Pane[] = [];
+  const door = cx - 16;
+  footing(f, 16, W - 16, 132, 144, door);
+  wall(f, 20, 74, W - 20, 134, [22, 54, 122, 154], false);
+  shoji(f, 28, 90, 24, 28, panes);
+  doorway(f, door, 88, 132, SLATE.slice(1));
+  roof(f, {
+    cx,
+    top: 18,
+    eaves: 84,
+    ridge: 42,
+    half: 84,
+    curl: 3,
+    colors: cover(THATCH, false),
+    thatch: true,
+  });
+  // Weed the wind has dried on the thatch, and the salt of all those storms.
+  f.fill((x, y) => {
+    if (!f.opaque(x, y) || y > 88) return null;
+    const n = noise(x, y, 8, 619);
+    return n > 0.74 ? parseHex(P.hairSilver[1]) : n < 0.2 ? parseHex(P.tea[0]) : null;
+  });
+  return finish(f, panes);
+}

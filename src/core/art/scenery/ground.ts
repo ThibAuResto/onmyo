@@ -236,6 +236,20 @@ export function paddy(x: number, y: number): Rgb {
   return color;
 }
 
+/** The bottom of the sea once it has dried: plates of mud, sand in long drifts over them, a crust of salt. */
+function seaFloor(x: number, y: number): Rgb {
+  const drift = noise(x * 0.5, y * 1.3, 48, 620) * 0.75 + noise(x, y, 14, 621) * 0.25;
+  if (drift > 0.6)
+    return drift < 0.62 ? c(P.earth[0]) : mixed(seabed(x, y + 4000), c(P.earth[2]), 0.45);
+  const salt = noise(x, y * 1.2, 30, 622) * 0.7 + noise(x, y, 5, 623) * 0.3;
+  const mud = driedMud(x, y, 32);
+  return salt > 0.68 ? mixed(mud, c(P.washi[0]), 0.6) : mud;
+}
+
+/** What is left of the water: flat, with the sky in it. */
+const saltPool = (x: number, y: number): Rgb =>
+  noise(x * 0.3, y * 2.2, 26, 624) > 0.6 ? c(P.water[1]) : stillWater(x, y);
+
 /** Bare earth between the stalks of ripe rice. */
 function stubble(x: number, y: number): Rgb {
   const n = noise(x, y, 8, 94) * 0.6 + hash(x >> 1, y >> 1, 95) * 0.4;
@@ -389,6 +403,15 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
       return sand(x, y);
     case 'seabed':
       return seabed(x, y);
+    case 'seaFloor':
+      return seaFloor(x, y);
+    case 'kelp':
+      return mixed(driedMud(x, y, 32), c(P.wood[0]), 0.35 + noise(x, y, 12, 625) * 0.4);
+    case 'saltPool':
+      return saltPool(x, y);
+    case 'chasm':
+    case 'span':
+      return INK_BELOW;
     case 'ice':
       return ice(x, y);
     case 'hotSpring':
@@ -440,8 +463,8 @@ function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
   }
 }
 
-/** How far the sea has drawn back from the quay, in px: it stopped there in spring, and has not moved since. */
-const DRAWN_BACK = 7 * TILE;
+/** How far the sea has drawn back from the quay, in px: out of sight, whoever stands there. */
+const DRAWN_BACK = 40 * TILE;
 /** How far up its own shore, on the coast. */
 const BARE_SHORE = 44;
 
@@ -566,7 +589,9 @@ export function groundKinds(scenery: Scenery): readonly Terrain[] {
       const dx = (noise(x, y, 22, 40) - 0.5) * 20 + (noise(x, y, 5, 41) - 0.5) * 5;
       const dy = (noise(x, y, 22, 42) - 0.5) * 20 + (noise(x, y, 5, 43) - 0.5) * 5;
       const near = scenery.terrain(Math.floor((x + dx) / TILE), Math.floor((y + dy) / TILE));
-      kinds[y * width + x] = BUILT.has(near) ? straight : near;
+      const kind = BUILT.has(near) ? straight : near;
+      // Whatever is laid across it, the crack is the same.
+      kinds[y * width + x] = kind === 'span' ? 'chasm' : kind;
     }
   }
   return kinds;
@@ -642,6 +667,7 @@ export function groundImage(
       }
       if ((kind === 'surf' || kind === 'sand' || kind === 'seabed') && season !== 'drought')
         color = shoreline(kind, x, y, color, kindAt);
+      if (kind === 'saltPool' || kind === 'chasm') color = edgeOf(kind, x, y, color, kindAt);
       if (kindAt(x, y - 4) === 'terrace' && kind !== 'terrace') color = shaded(color, 0.3);
       if (kind === 'sea') {
         const up = (d: number): Terrain => kindAt(x, y - d);
@@ -664,6 +690,38 @@ export function groundImage(
     fallenLeaves(image, scenery, kindAt);
   castShadows(image, scenery);
   return image;
+}
+
+const INK_BELOW = c(P.hairInk[0]);
+/** The rim of a pool: salt, then wet mud. The wall of the crack, seen from the south, down to where no light goes. */
+function edgeOf(
+  kind: 'saltPool' | 'chasm',
+  x: number,
+  y: number,
+  color: Rgb,
+  kindAt: (x: number, y: number) => Terrain,
+): Rgb {
+  if (kind === 'saltPool') {
+    const rim = [3, 7, 12].findIndex((d) =>
+      [
+        [d, 0],
+        [-d, 0],
+        [0, d],
+        [0, -d],
+      ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) !== kind),
+    );
+    if (rim === 0) return c(hash(x >> 1, y >> 1, 626) > 0.25 ? P.washi[0] : P.washi[2]);
+    return rim === 1 ? c(P.wood[1]) : rim === 2 ? c(P.sea[2]) : color;
+  }
+  let down = 1;
+  while (down < 60 && kindAt(x, y - down) === kind) down++;
+  if (kindAt(x, y + 2) !== kind) return c(P.wood[2]);
+  if (down >= 60) return color;
+  if (down < 3) return c(P.earth[2]);
+  // Layers, each older than the one above.
+  const layer = Math.floor((down + noise(x, y, 20, 627) * 10) / 8);
+  const stone = c([P.earth[0], P.wood[1], P.wood[2], P.wood[1]][layer % 4] ?? P.wood[1]);
+  return mixed(stone, INK_BELOW, Math.min(1, down / 52));
 }
 
 /** Where the sea comes and goes: wet sand, a lip of foam, then shallows one sees the sand through. */

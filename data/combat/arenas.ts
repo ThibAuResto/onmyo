@@ -45,6 +45,8 @@ export const ARENA_IDS = [
   'coastDry',
   'coastDryNight',
   'shrineDry',
+  'seabed',
+  'seabedNight',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
 
@@ -92,6 +94,8 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   coastDry: 'assets/gen/backdrops/coast-dry.png',
   coastDryNight: 'assets/gen/backdrops/coast-dry-night.png',
   shrineDry: 'assets/gen/backdrops/shrine-dry.png',
+  seabed: 'assets/gen/backdrops/seabed.png',
+  seabedNight: 'assets/gen/backdrops/seabed-night.png',
 };
 
 /** Their size in world px, and where the ground starts: the fight's layout puts that line in place. */
@@ -129,6 +133,7 @@ export function arenaOf(
   const night = dark ? 'Night' : '';
   // Bare for one night only: it has no day.
   if (zone === 'strand') return 'strand';
+  if (zone === 'seabed') return `seabed${night}`;
   // The snow never leaves it.
   if (zone === 'pass') return kind === 'climax' ? 'lake' : `pass${night}`;
   // In blossom, then under the rain.

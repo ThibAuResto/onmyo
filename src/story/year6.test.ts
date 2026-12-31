@@ -9,7 +9,7 @@ import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6 } from '../../data/year6';
 import { lessonOf } from '../../data/lessons';
 import { YEAR_ENDS } from '../../data/exams';
-import { CROWDS, type StepId } from '../../data/story';
+import { CROWDS, DECOR, type StepId } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
 import { NO_VIGIL, placed, POST_IDS, spent } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
@@ -28,6 +28,7 @@ import {
   sceneIn,
   stepOf,
 } from './storyNow';
+import { layZone } from './layZone';
 import { watchAt, watchIn } from './vigilNow';
 
 const reload = (progress: Progress): Progress =>
@@ -181,6 +182,72 @@ describe('to make it last (#499)', () => {
     expect(sceneIn('port', progress, 'enter')?.beat).toBe('y6Slipped');
     progress.live('y6Slipped');
     expect(crowdIn('outdoor', progress)?.areas).toHaveLength(1);
+  });
+});
+
+describe('the bottom of the sea (#501)', () => {
+  const atPort = (): Progress => {
+    const progress = finished(5, 'soothed');
+    progress.nextYear();
+    for (const beat of ['y6Back', 'y6FirstRank', 'y6ChalkSeen'] as const) progress.live(beat);
+    progress.learn(['slow']);
+    return progress;
+  };
+
+  it('is reached by the port, once the ranks are passed', () => {
+    const progress = atPort();
+    expect(heldBack('port', 'seabed', progress)).not.toBeNull();
+    progress.live('y6Slipped');
+    expect(stepOf(progress)).toBe('y6Seabed');
+    expect(heldBack('port', 'seabed', progress)).toBeNull();
+    expect(sceneIn('seabed', progress, 'enter')?.beat).toBe('y6SeabedIn');
+    progress.live('y6SeabedIn');
+    expect(sceneIn('seabed', progress, 'step')?.beat).toBe('y6CrackSeen');
+    progress.live('y6CrackSeen');
+    expect(stepOf(progress)).toBe('y6Catch');
+    progress.record({ species: 'sagibi', ...BOND });
+    expect(stepOf(progress)).toBe('y6Posts');
+  });
+
+  /** Where one can walk to from a spawn, over the crack or not, by what the step lays there. */
+  const reached = (progress: Progress, from: { x: number; y: number }): Set<string> => {
+    const { blocks } = layZone('seabed', progress);
+    const seen = new Set([`${from.x},${from.y}`]);
+    const queue = [from];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop())
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const next = { x: at.x + dx, y: at.y + dy };
+        if (seen.has(`${next.x},${next.y}`) || blocks(next.x, next.y)) continue;
+        seen.add(`${next.x},${next.y}`);
+        queue.push(next);
+      }
+    return seen;
+  };
+
+  it('keeps the islet out of reach until something is laid over the crack', () => {
+    const progress = atPort();
+    progress.live('y6Slipped');
+    const [port, islet] = [
+      { x: 25, y: 2 },
+      { x: 25, y: 43 },
+    ];
+    expect(reached(progress, port).has('25,36')).toBe(true);
+    expect(reached(progress, port).has('25,43')).toBe(false);
+    expect(
+      DECOR.some(
+        ({ zone, steps, props }) =>
+          zone === 'seabed' &&
+          steps.includes('y6Islet') &&
+          props.some(([key]) => key === 'mastBridge'),
+      ),
+    ).toBe(true);
+    const across = new Progress();
+    expect(reached(across, islet).has('25,2')).toBe(true);
   });
 });
 

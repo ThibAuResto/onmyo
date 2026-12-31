@@ -99,6 +99,8 @@ export const YEAR_6 = [
   { id: 'y6Chalk', done: (s) => s.has('y6ChalkSeen') },
   { id: 'y6Lesson', done: (s) => s.taught },
   { id: 'y6Slip', done: (s) => s.has('y6Slipped') },
+  { id: 'y6Seabed', done: (s) => s.has('y6CrackSeen') },
+  { id: 'y6Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   // The night to try, before the days that lead to it are made (#495): it goes back after `y6Unseen`.
   { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
@@ -106,8 +108,6 @@ export const YEAR_6 = [
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Seabed', done: (s) => s.has('y6CrackSeen') },
-  { id: 'y6Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
   { id: 'y6Wishes', done: (s) => s.has('y6Wished') },
   { id: 'y6Bed', done: (s) => s.has('y6BedMade') },
   { id: 'y6Morning', done: (s) => s.has('y6RenKnows') },
@@ -147,6 +147,11 @@ export const VIGIL_STEPS: ReadonlySet<StepId> = new Set(NIGHT);
 const FIRST = ['y6Ranks'] as const satisfies readonly StepId[];
 const OUT: readonly StepId[] = [...NIGHT, ...FIRST];
 const DAY = ALL.filter((id) => !OUT.includes(id) && id !== 'y6Quay' && id !== 'y6Chalk');
+
+/** Until the mast is laid over the crack, at the bottom of the sea. */
+const UNCROSSED = ALL.slice(0, ALL.indexOf('y6Islet'));
+/** Before the way down to it is found. */
+const ASHORE = ALL.slice(0, ALL.indexOf('y6Seabed'));
 
 /** Mio, as the spring of the second year left the sleeve. */
 const MIO = { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' } as const;
@@ -212,6 +217,7 @@ const USUAL: readonly LineDef[] = (
 
 const SPOTS: readonly SpotDef[] = [
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y6Door' },
+  { zone: 'seabed', area: 'crack-gap', steps: UNCROSSED, dialogue: 'y6CrackGap' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
 
@@ -249,6 +255,14 @@ const SCENES: readonly SceneDef[] = [
     skip: 'y6ClassBell',
   },
   { zone: 'port', steps: ['y6Slip'], beat: 'y6Slipped', dialogue: 'y6Slipped' },
+  { zone: 'seabed', steps: ['y6Seabed'], beat: 'y6SeabedIn', dialogue: 'y6SeabedIn' },
+  {
+    zone: 'seabed',
+    steps: ['y6Seabed'],
+    beat: 'y6CrackSeen',
+    dialogue: 'y6CrackSeen',
+    area: 'crack',
+  },
   {
     zone: 'outdoor',
     steps: ['y6Posts'],
@@ -369,14 +383,18 @@ export const year6: YearDef = {
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     // The one who does not know it any more, by its burrow.
     { zone: 'outdoor', steps: ALL, props: [['burrow', 2, 19]] },
-    // What the years before left: Yurazu under his stone, Toki's fire.
+    // Where the crack at the bottom of the sea can be crossed, once something is laid there.
+    { zone: 'seabed', steps: UNCROSSED, props: [['openCrack', 25, 38]], barrier: true },
+    {
+      zone: 'seabed',
+      steps: ALL.slice(UNCROSSED.length),
+      props: [['mastBridge', 25, 41]],
+    },
+    // What the years before left: the stone of the lake, and he is gone from under it; Toki's fire.
     {
       zone: 'pass',
       steps: ALL,
-      props: [
-        ['splitStone', 14, 8],
-        ['yurazuDeep', 19, 9],
-      ],
+      props: [['splitStone', 14, 8]],
       ending: 'soothed',
       of: 'year4',
     },
@@ -407,6 +425,8 @@ export const year6: YearDef = {
       steps: OUT,
       dialogue: 'y6NobodyOut' as const,
     })),
+    { zone: 'port', to: 'seabed', steps: ASHORE, dialogue: 'y6SeaLater' },
+    { zone: 'port', to: 'seabed', steps: NIGHT, dialogue: 'y6NobodyOut' },
     { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
   cast: [

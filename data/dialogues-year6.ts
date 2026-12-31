@@ -58,4 +58,8 @@ export const YEAR_6_DIALOGUES = {
   y6KikuClass: { speaker: 'npc.kiku.name', lines: lines('y6KikuClass', 1) },
   y6SlipSeen: { speaker: 'story.place.school', lines: lines('y6SlipSeen', 2) },
   y6Slipped: { speaker: 'story.place.port', lines: lines('y6Slipped', 2) },
+  y6SeabedIn: { speaker: 'story.place.seabed', lines: lines('y6SeabedIn', 3) },
+  y6CrackSeen: { speaker: 'story.place.seabed', lines: lines('y6CrackSeen', 3) },
+  y6CrackGap: { speaker: 'story.place.seabed', lines: lines('y6CrackGap', 1) },
+  y6SeaLater: { speaker: 'story.place.port', lines: lines('y6SeaLater', 1) },
 } as const satisfies Record<string, DialogueDef>;

@@ -3902,6 +3902,22 @@
     },
     "portGate": {
       "1": "Bamboo tied together bars the path to the port. It only opens when a boat comes in."
+    },
+    "y6SeabedIn": {
+      "1": "The mud has dried into plates. It holds.",
+      "2": "Weed still standing, that no longer moves. Anchors. Boats lying on their sides, one with a bucket still in it.",
+      "3": "Behind you, the school looks very small, up on its hill."
+    },
+    "y6CrackSeen": {
+      "1": "The sea floor stops there. A crack, from one side to the other. Nothing is heard falling.",
+      "2": "On the far side, there is an islet. With a roof.",
+      "3": "Nobody at school ever mentioned a roof."
+    },
+    "y6CrackGap": {
+      "1": "This is where the edges come closest. Too far to jump. It would take something to lay across."
+    },
+    "y6SeaLater": {
+      "1": "Mud, as far as one can see. Not now."
     }
   },
   "ceremony": {
@@ -4385,7 +4401,8 @@
       "pass": "The pass",
       "lake": "The frozen lake",
       "valley": "Cherry Valley",
-      "portGate": "The path to the port"
+      "portGate": "The path to the port",
+      "seabed": "The bottom of the sea"
     },
     "skip": {
       "night": "That night...",
