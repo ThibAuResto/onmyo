@@ -1,6 +1,6 @@
 /**
  * Year 6 of the story (docs/year-6.md), on the engine of data/story.ts. It is being
- * made: so far, one night of vigil. Texts are provisional.
+ * made: `y6Soon` says how far. Texts are provisional.
  */
 import { ASSAULTS } from './vigil';
 import type { StepDef } from '../src/core/story/steps';
@@ -10,6 +10,7 @@ import type {
   CastDef,
   LineDef,
   SceneDef,
+  Sought,
   SpotDef,
   StepId,
   StoryState,
@@ -19,21 +20,120 @@ import type {
 
 /** Moments no other part of the save tells. A save keeps these names: never rename one. */
 export const YEAR_6_BEATS = [
+  /** The boat aground before the port, then the school on foot. */
+  'y6Landed',
+  'y6Back',
+  /** The evening they stand at the end of the road; in the morning, one step nearer, and Mio's chalk. */
+  'y6FirstRank',
+  'y6ChalkSeen',
+  /** Yodomi on the map: past the rank, down to the port. */
+  'y6Slipped',
+  /** The bed of the sea. */
+  'y6SeabedIn',
+  'y6CrackSeen',
+  /** The evening of the wishes, the player's own (it weighs nothing), then Sora's bed. */
+  'y6WishesIn',
+  'y6WishRice',
+  'y6WishTogether',
+  'y6WishBlank',
+  'y6Wished',
+  'y6BedMade',
+  /** The morning nobody saw him go: the guardian of the third house. */
+  'y6Unseen',
+  'y6RenKnows',
   /** The first night: who watches where, then each post, held or not (`Vigil`, src/core/vigil/). */
   'y6Posted1',
   'y6GateOver1',
   'y6WallOver1',
   'y6StrandOver1',
+  /** The second, and its bell. */
+  'y6Posted2',
+  'y6WallOver2',
+  'y6BellRang',
+  'y6StrandOver2',
+  'y6GateOver2',
+  /** The third, that ends at the gate: Sora, and what Sensei Hoshi offers. */
+  'y6Posted3',
+  'y6StrandOver3',
+  'y6WallOver3',
+  'y6GateOver3',
+  'y6Offered',
+  /** Ren, at the torii, as the first time. */
+  'y6RenDuelled',
+  /** The last guardian comes down; in the morning, the school shuts. */
+  'y6OverTheWall',
+  'y6KeeperOver',
+  'y6SchoolShut',
+  /** Past the crack, the house across the water. */
+  'y6CrackCrossed',
+  'y6HouseIn',
+  'y6HouseRead',
+  /** The exam: the five who hide, the crossing, the count. */
+  'y6ExamBegun',
+  'y6FoundDorm',
+  'y6FoundClass',
+  'y6FoundGarden',
+  'y6FoundShrine',
+  'y6FoundWoods',
+  'y6Crossed',
+  'y6ExamPassed',
+  /** Back alone, for the shiki; and the one answer. */
+  'y6SchoolTaken',
+  'y6Tomorrow',
+] as const;
+
+const HIDDEN = [
+  'y6FoundDorm',
+  'y6FoundClass',
+  'y6FoundGarden',
+  'y6FoundShrine',
+  'y6FoundWoods',
 ] as const;
 
 export const YEAR_6 = [
+  // The night to try, before the days that lead to it are made (#495): it goes back after `y6Unseen`.
   { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
   { id: 'y6Wall', done: (s) => s.has('y6WallOver1') },
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
+  { id: 'y6Quay', done: (s) => s.has('y6Back') },
+  { id: 'y6Ranks', done: (s) => s.has('y6FirstRank') },
+  { id: 'y6Chalk', done: (s) => s.has('y6ChalkSeen') },
+  { id: 'y6Lesson', done: (s) => s.taught },
+  { id: 'y6Slip', done: (s) => s.has('y6Slipped') },
+  { id: 'y6Seabed', done: (s) => s.has('y6CrackSeen') },
+  { id: 'y6Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
+  { id: 'y6Wishes', done: (s) => s.has('y6Wished') },
+  { id: 'y6Bed', done: (s) => s.has('y6BedMade') },
+  { id: 'y6Morning', done: (s) => s.has('y6RenKnows') },
+  { id: 'y6Posts2', done: (s) => s.has('y6Posted2') },
+  { id: 'y6Wall2', done: (s) => s.has('y6WallOver2') },
+  { id: 'y6Strand2', done: (s) => s.has('y6StrandOver2') },
+  { id: 'y6Gate2', done: (s) => s.has('y6GateOver2') },
+  { id: 'y6Posts3', done: (s) => s.has('y6Posted3') },
+  { id: 'y6Strand3', done: (s) => s.has('y6StrandOver3') },
+  { id: 'y6Wall3', done: (s) => s.has('y6WallOver3') },
+  { id: 'y6Gate3', done: (s) => s.has('y6Offered') },
+  { id: 'y6Duel', done: (s) => s.has('y6RenDuelled') },
+  { id: 'y6Hill', done: (s) => s.has('y6OverTheWall') },
+  { id: 'y6Keeper', done: (s) => s.climaxOver },
+  { id: 'y6Shut', done: (s) => s.has('y6SchoolShut') },
+  { id: 'y6Islet', done: (s) => s.has('y6HouseIn') },
+  { id: 'y6House', done: (s) => s.has('y6HouseRead') },
+  { id: 'y6Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
+  { id: 'y6Exam', done: (s) => s.has('y6ExamBegun') },
+  { id: 'y6Hidden', done: (s) => HIDDEN.every((beat) => s.has(beat)) },
+  { id: 'y6Crossing', done: (s) => s.has('y6Crossed') },
+  { id: 'y6Count', done: (s) => s.has('y6ExamPassed') },
+  /** Back alone: it ends the year. */
+  { id: 'y6Answer', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
+
+const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
+  y6Hidden: { beats: HIDDEN },
+};
 
 const ALL: readonly StepId[] = YEAR_6.map((step) => step.id);
 /** From dusk to dawn, a post after the other. */
@@ -117,7 +217,7 @@ export const YEAR_6_SKIPS = {
 export const year6: YearDef = {
   season: 'drought',
   steps: YEAR_6,
-  sought: {},
+  sought: SOUGHT,
   nights: NIGHT,
   rains: [],
   snows: [],
