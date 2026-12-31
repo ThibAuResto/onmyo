@@ -28,7 +28,8 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
-import { pageArrowBox, tapOn } from './taps';
+import { mouseOf } from '../input/installMouse';
+import { aimOn, closingSeal, crossed, pageArrowBox } from './taps';
 
 type TextKey = Parameters<Translator['t']>[0];
 
@@ -124,7 +125,11 @@ export class TeamScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
+    if (
+      this.actions.justPressed('cancel') ||
+      this.actions.justPressed('menu') ||
+      crossed(this, this.screen, teamLayout(this.screen.ui).panel)
+    ) {
       playSfx(this, 'cancel');
       this.scene.stop();
       return;
@@ -134,8 +139,8 @@ export class TeamScene extends Phaser.Scene {
     const moves = gridMoves(this.actions);
     for (const move of moves) this.cursor = moveIn(this.cursor, move, counts);
     const tap = this.tapped();
-    if (tap === 'moves') this.cursor = moveIn(this.cursor, this.otherWay(), counts);
-    if (moves.length > 0 || tap === 'moves') {
+    if (tap === 'turns') this.cursor = moveIn(this.cursor, this.otherWay(), counts);
+    if (moves.length > 0 || tap === 'turns' || tap === 'moves' || this.scrolled(counts)) {
       playSfx(this, 'menuMove');
       this.message = 'team.help';
       this.layout();
@@ -152,8 +157,24 @@ export class TeamScene extends Phaser.Scene {
     return this.cursor.side === 'team' ? 'right' : 'left';
   }
 
-  /** A finger on a creature takes it (#486), one on the arrow turns the page. Null: on nothing. */
-  private tapped(): 'takes' | 'moves' | null {
+  /** The wheel turns the list under the cursor (#534), which stays where it is on the screen. */
+  private scrolled(counts: Record<TeamCursor['side'], number>): boolean {
+    const { side, row } = this.cursor;
+    const size = teamLayout(this.screen.ui).rows[side].length;
+    const top = this.top[side];
+    const last = Math.max(0, counts[side] - size);
+    const by = Math.max(0, Math.min(top + mouseOf(this).lines, last)) - top;
+    if (by === 0) return false;
+    this.top[side] += by;
+    this.cursor = { side, row: row + by };
+    return true;
+  }
+
+  /**
+   * A finger or a click on a creature takes it (#486), one on the arrow turns the page.
+   * The mouse over it puts the cursor there (#534). Null: nothing changes.
+   */
+  private tapped(): 'takes' | 'turns' | 'moves' | null {
     const at = teamLayout(this.screen.ui);
     const sides = this.sides();
     const shown = (['team', 'garden'] as const)
@@ -162,19 +183,21 @@ export class TeamScene extends Phaser.Scene {
         at.rows[side].map(({ rect }, i) => ({ side, row: this.top[side] + i, rect })),
       )
       .filter(({ side, row }) => sides[side][row] !== undefined);
-    const hit = tapOn(
+    const aim = aimOn(
       this,
       this.screen,
       shown.map(({ rect }) => rect),
     );
-    const line = hit === null ? undefined : shown[hit];
-    if (line !== undefined) {
-      this.cursor = { side: line.side, row: line.row };
-      return 'takes';
+    const line = aim === null ? undefined : shown[aim.at];
+    if (aim !== null && line !== undefined) {
+      const { side, row } = line;
+      const moved = side !== this.cursor.side || row !== this.cursor.row;
+      this.cursor = { side, row };
+      return aim.takes ? 'takes' : moved ? 'moves' : null;
     }
     const { y, height } = at.divider;
     const arrow = pageArrowBox(at.panel, y + height / 2, this.otherWay());
-    return at.paged && tapOn(this, this.screen, [arrow]) !== null ? 'moves' : null;
+    return at.paged && aimOn(this, this.screen, [arrow])?.takes === true ? 'turns' : null;
   }
 
   /** Who is on each side, the shiki first. */
@@ -217,7 +240,7 @@ export class TeamScene extends Phaser.Scene {
     const shows = (side: TeamCursor['side']): boolean => !at.paged || this.cursor.side === side;
     const sides = this.sides();
     const g = this.paper.clear();
-    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
     g.fillStyle(WASHI_COLORS.ink, headerAlpha);
     for (const line of [at.headerLine, at.footLine, ...(at.paged ? [] : [at.divider])]) {
       g.fillRect(line.x, line.y, line.width, line.height);

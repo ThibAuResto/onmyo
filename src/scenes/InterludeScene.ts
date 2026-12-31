@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { INTERLUDE, WASHI_COLORS } from '../../data/ui/washi';
 import type { TextLine } from '../core/i18n/textLine';
 import type { ActionReader } from '../core/input/actions';
+import { tapOf } from '../input/installTaps';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { metricsOf } from '../core/text/fontMetrics';
@@ -74,9 +75,10 @@ export class InterludeScene extends Phaser.Scene {
   }
 
   override update(): void {
-    // Confirm skips the words on screen: the player is not left waiting on black.
+    // Confirm, a finger or a click skips the words on screen: the player is not left waiting on black.
     // Not on the frame a fade just moved on by itself: that line would never show.
-    if (this.actions.justPressed('confirm') && this.shownOn !== this.game.loop.frame) {
+    const skips = this.actions.justPressed('confirm') || tapOf(this) !== null;
+    if (skips && this.shownOn !== this.game.loop.frame) {
       this.showNext();
     }
   }

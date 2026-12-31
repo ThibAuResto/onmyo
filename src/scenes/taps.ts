@@ -1,8 +1,9 @@
-import { PAGE_ARROW } from '../../data/ui/washi';
+import { PAGE_ARROW, PANEL } from '../../data/ui/washi';
 import type Phaser from 'phaser';
 import type { ScreenLayout } from '../core/scale';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { boxAt, type Point } from '../core/ui/tap';
+import { mouseOf } from '../input/installMouse';
 import { tapOf } from '../input/installTaps';
 
 /** A point of the canvas, in interface pixels. */
@@ -26,6 +27,43 @@ export function tapOn(
   const tap = tapAt(scene, screen);
   return tap === null ? null : boxAt(boxes, tap);
 }
+
+/** What the player means among the boxes of a menu. */
+interface Aim {
+  readonly at: number;
+  /** A finger or a click takes it; the mouse only passing over it puts the cursor there. */
+  readonly takes: boolean;
+}
+
+/** Which of these boxes this frame's tap takes, or the mouse has just come over (#534), or null. */
+export function aimOn(
+  scene: Phaser.Scene,
+  screen: ScreenLayout,
+  boxes: readonly (UiRect | undefined)[],
+): Aim | null {
+  const mouse = mouseOf(scene);
+  const over = mouse.over === null ? null : boxAt(boxes, inUi(mouse.over, screen));
+  if (over !== null) mouse.looks('pointer');
+  const taken = tapOn(scene, screen, boxes);
+  if (taken !== null) return { at: taken, takes: true };
+  return over === null ? null : { at: over, takes: false };
+}
+
+/** The seal in the corner of a panel: with the mouse, the cross that closes it (#534). */
+export const crossBox = ({ x, y, width }: UiRect): UiRect => ({
+  x: x + width - PANEL.seal.size,
+  y,
+  width: PANEL.seal.size,
+  height: PANEL.seal.size,
+});
+
+/** What the seal of a panel that closes shows. */
+export const closingSeal = (scene: Phaser.Scene): 'moon' | 'cross' =>
+  mouseOf(scene).used ? 'cross' : 'moon';
+
+/** True when the cross of this panel is clicked. */
+export const crossed = (scene: Phaser.Scene, screen: ScreenLayout, panel: UiRect): boolean =>
+  mouseOf(scene).used && aimOn(scene, screen, [crossBox(panel)])?.takes === true;
 
 /** Room for a finger round a page arrow (`drawPageArrow`, the same arguments). */
 export function pageArrowBox(panel: UiRect, y: number, to: 'left' | 'right'): UiRect {

@@ -3,19 +3,23 @@ import type { Point } from '../core/ui/tap';
 
 const REGISTRY_KEY = 'tap';
 
+/** Where an event of the page falls, in the canvas's pixels. */
+export function canvasPoint({ canvas }: Phaser.Game, event: MouseEvent): Point {
+  const { x, y, width, height } = canvas.getBoundingClientRect();
+  return {
+    x: ((event.clientX - x) * canvas.width) / width,
+    y: ((event.clientY - y) * canvas.height) / height,
+  };
+}
+
 /**
- * Where a finger lands on the canvas, beside the buttons (#486): seen for one
- * frame, like the edges of an action, in the canvas's pixels.
+ * Where a finger lands on the canvas, beside the buttons (#486), or the mouse
+ * clicks (#534): seen for one frame, like the edges of an action, in the canvas's pixels.
  */
 export function installTaps(game: Phaser.Game): void {
   let next: Point | null = null;
   game.canvas.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse') return;
-    const { x, y, width, height } = game.canvas.getBoundingClientRect();
-    next = {
-      x: ((event.clientX - x) * game.canvas.width) / width,
-      y: ((event.clientY - y) * game.canvas.height) / height,
-    };
+    if (event.button === 0) next = canvasPoint(game, event);
   });
   game.registry.set(REGISTRY_KEY, null);
   game.events.on(Phaser.Core.Events.PRE_STEP, () => {

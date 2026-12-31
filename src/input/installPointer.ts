@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Point } from '../core/ui/tap';
+import { canvasPoint } from './installTaps';
 
 const REGISTRY_KEY = 'pointer';
 
@@ -22,12 +23,7 @@ export function installPointer(game: Phaser.Game): void {
     (kind: PointerMove['kind']) =>
     (event: PointerEvent): void => {
       if (!event.isPrimary || (kind === 'down' && event.button !== 0)) return;
-      const { x, y, width, height } = game.canvas.getBoundingClientRect();
-      const move = {
-        kind,
-        x: ((event.clientX - x) * game.canvas.width) / width,
-        y: ((event.clientY - y) * game.canvas.height) / height,
-      };
+      const move = { kind, ...canvasPoint(game, event) };
       // Of a run of moves, only the last one counts.
       if (kind === 'move' && next.at(-1)?.kind === 'move') next.pop();
       next.push(move);

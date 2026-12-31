@@ -33,7 +33,8 @@ import { progressOf, type Progress } from '../progress/installProgress';
 import { keptNow } from '../story/storyNow';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
-import { inUi, pageArrowBox } from './taps';
+import { mouseOf } from '../input/installMouse';
+import { closingSeal, crossed, inUi, pageArrowBox } from './taps';
 import {
   centred,
   drawChosen,
@@ -153,6 +154,11 @@ export class PostsScene extends Phaser.Scene {
   }
 
   override update(): void {
+    if (crossed(this, this.screen, postsLayout(this.screen.ui).panel)) {
+      playSfx(this, 'cancel');
+      this.scene.stop();
+      return;
+    }
     for (const { kind, ...at } of pointerOf(this)) {
       this.pointed(kind, inUi(at, this.screen));
       if (this.decided) return;
@@ -292,9 +298,9 @@ export class PostsScene extends Phaser.Scene {
 
   private hovers(spot: Spot | null): void {
     const carries = this.press?.carries === true;
-    this.pointWith(
-      carries ? 'grabbing' : spot === null ? '' : spot.on === 'bond' ? 'grab' : 'pointer',
-    );
+    if (carries || spot !== null) {
+      this.pointWith(carries ? 'grabbing' : spot?.on === 'bond' ? 'grab' : 'pointer');
+    }
     if (JSON.stringify(spot) === JSON.stringify(this.over)) return;
     this.over = spot;
     this.refused = null;
@@ -302,7 +308,7 @@ export class PostsScene extends Phaser.Scene {
   }
 
   private pointWith(cursor: string): void {
-    this.game.canvas.style.cursor = cursor;
+    mouseOf(this).looks(cursor);
   }
 
   private spotAt(at: Point): Spot | null {
@@ -404,7 +410,7 @@ export class PostsScene extends Phaser.Scene {
     const { board, over, press } = this;
     const { vigil } = this.progress;
     const g = this.paper.clear();
-    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
     showText(this.title, this.texts.t('vigil.title'));
     this.title.setPosition(at.title.x, centred(at.title.y, at.title.height, this.title));
     const isAt = (spot: Spot | null, on: Spot): boolean =>
