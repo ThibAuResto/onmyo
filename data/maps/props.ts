@@ -187,6 +187,9 @@ export const PROPS = {
   irori: { foot: ['##', '##'] },
   teaTable: { foot: TWO },
   mealTable: { foot: ['###', '###'] },
+  /** The same, cleared; and with one bowl left, a lid on it. */
+  bareTable: { foot: ['###', '###'] },
+  soupTable: { foot: ['###', '###'] },
   desk: { foot: ['###'] },
   blackboard: { foot: ['###'] },
   mountainScroll: { foot: ONE },

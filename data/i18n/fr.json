@@ -4528,6 +4528,86 @@
     "y6LastRankSeen": {
       "1": "Ils nous ont vus. Tout le monde recule, sans crier.",
       "2": "Endors leurs têtes avec Yodomi, et on passe d'un trait."
+    },
+    "y6GoesBack": {
+      "1": "Tu redescends vers la mer. Mio te voit, et ne crie pas. Elle prend un bol, et pose une assiette dessus."
+    },
+    "y6NotThatDoor": {
+      "1": "Pas par là. Ton shiki n'aurait suivi qu'une seule porte."
+    },
+    "y6SchoolTaken": {
+      "1": "Le portail est ouvert. Ils sont tous là, dans la cour, sans un bruit.",
+      "2": "Ils s'écartent pour te laisser passer. Quelqu'un a balayé."
+    },
+    "y6AtYourPlace": {
+      "1": "La soupe de Nao est encore sur la table. Froide. Quelqu'un a mis un couvercle dessus.",
+      "2": "Sensei Hoshi est assis à ta place. Il a l'air fatigué."
+    },
+    "y6HisChin": {
+      "1": "Il ne dit rien. Il te montre la porte, du menton."
+    },
+    "y6SaysNothing": {
+      "1": "Il ne dit rien. Il regarde la porte."
+    },
+    "y6AgainstDoor": {
+      "1": "Ton shiki est couché contre la porte. Dessous, le trait de lune est large comme la main."
+    },
+    "y6HeLifts": {
+      "1": "Il lève la tête. Il pourrait rester."
+    },
+    "y6HeComes": {
+      "1": "Il se met debout, difficilement. Et il vient."
+    },
+    "y6YouCameBack": {
+      "1": "« Vous êtes revenus ? »"
+    },
+    "y6HeLooks": {
+      "1": "Ton shiki s'arrête. Il te regarde. Il faut dire quelque chose."
+    },
+    "y6SameVoice": {
+      "1": "Vous partez. Derrière, très bas, la même voix répète le mot, pour elle."
+    },
+    "y6Repeated": {
+      "1": "« Demain. »"
+    },
+    "y7Kiku": {
+      "1": "Le cours a lieu dehors. Prends une caisse, assieds-toi."
+    },
+    "y7Mio": {
+      "1": "Je compte encore, le soir. Vingt-cinq. Vingt-six, avec le tien."
+    },
+    "y7Yuki": {
+      "1": "Il manque un livre. Je sais lequel. Il va falloir y retourner."
+    },
+    "y7Tomo": {
+      "1": "Elles dorment sur la plage. Elles regardent l'école, toutes."
+    },
+    "y7Nao": {
+      "1": "Quelqu'un a fini ma soupe ? Froide ? Il fallait la réchauffer."
+    },
+    "y7Ren": {
+      "1": "Alors, tu lui as répondu quoi ? ... Ah."
+    },
+    "y7Director": {
+      "1": "On voit la lampe de mon bureau, d'ici. Je ne l'ai pas laissée allumée."
+    },
+    "y7Ume": {
+      "1": "Du poisson. Encore. Je ne me plains pas, je constate."
+    },
+    "y7Priest": {
+      "1": "Je prie sans sanctuaire. Ça marche aussi. Moins bien, pour les genoux."
+    },
+    "y7Toki": {
+      "1": "Vingt-six bols. Je n'en enlève pas."
+    },
+    "y7Elder": {
+      "1": "La lune ne revient pas. On finit par s'habituer. C'est ça qui m'ennuie."
+    },
+    "y7Fisher": {
+      "1": "La mer bouge un peu, depuis hier. Un tout petit peu."
+    },
+    "y7Little": {
+      "1": "On rentre quand, à la maison ?"
     }
   },
   "ceremony": {
@@ -4923,6 +5003,14 @@
         "learned3": "Sensei Hoshi veut partager ce poids entre toutes les créatures de l'île. Elles n'auraient plus mal. Elles n'auraient plus rien.",
         "passing": "Au matin, ton shiki s'est relevé. Il marche plus lentement.",
         "opening": "Année 6, l'été."
+      },
+      "year6": {
+        "end": "Fin de l'année 6",
+        "learned1": "Cette année, l'école a tenu trois nuits. Sensei Hoshi n'a pas eu à la prendre : tout le monde est parti.",
+        "learned2": "Pour garder la créature de la lune, un humain peut prendre la place des gardiens, toute sa vie. Pour la délier, il faut revenir, comme promis.",
+        "learned3": "Elle croit que ses amis sont revenus. Tu lui as répondu « Demain ». Eux aussi, ils avaient dit « Demain ».",
+        "passing": "À Asanagi, on compte vingt-six bols. Il en reste un.",
+        "opening": "Année 7. La pluie n'est pas revenue."
       }
     },
     "recap": {
@@ -5119,7 +5207,8 @@
       "sideBySide": "Vous rentrez côte à côte, et vous parlez du chemin pour les petits.",
       "lightsOut": "La nuit tombe. Personne n'allume.",
       "fiveMissing": "Sur le quai, Kiku compte. Vingt.",
-      "toAsanagi": "On remonte par la grève, un par un. Ça sent la soupe."
+      "toAsanagi": "On remonte par la grève, un par un. Ça sent la soupe.",
+      "sameWay": "Le même chemin, dans l'autre sens. Sans personne derrière."
     }
   },
   "objective": {
@@ -5250,7 +5339,6 @@
     "y5Count": "Rejoins les autres dans la grande salle.",
     "y5Door": "Va voir la porte scellée, avec ton shiki.",
     "y5Knot": "Dénoue la corde de Kiku, à côté d'elle.",
-    "y6Soon": "L'année 6 arrive bientôt.",
     "y5HomeWait": "Attends-la : elle ne sait plus où aller.",
     "y6Posts": "Va voir Tomo, au jardin clos : choisissez qui veille où.",
     "y6Gate": "Va au portail.",
@@ -5285,9 +5373,11 @@
     "y6Hidden": "Retrouve les petits qui se cachent, avec Akari ({{found}}/{{total}}).",
     "y6Crossing": "Mène la file au fond de la mer, jusqu'à Asanagi.",
     "y6Count": "Compte les élèves, avec Kiku.",
-    "y6Answer": "Retourne à l'école, chercher ton shiki.",
+    "y6Answer": "Retrouve ton shiki dans la grande salle.",
     "y6Write": "Écris ton vœu. Nao te garde un papier.",
-    "y6Priest": "Va voir le prêtre, au réfectoire."
+    "y6Priest": "Va voir le prêtre, au réfectoire.",
+    "y6Alone": "Retourne chercher ton shiki, par la mer.",
+    "y7Soon": "L'année 7 arrive bientôt."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -5414,7 +5504,6 @@
     "y5Count": "Pas de fête, cette année.",
     "y5Door": "Ton shiki regarde de ce côté depuis un moment.",
     "y5Knot": "Hodoki se lance devant le nœud, une boucle après l'autre.",
-    "y6Soon": "Merci d'avoir joué jusqu'ici !",
     "y6Posts": "Les rangs touchent le mur.",
     "y6Gate": "Le bois du portail craque.",
     "y6Wall": "Quelque chose marche dans les fleurs.",
@@ -5448,9 +5537,11 @@
     "y6Hidden": "Ils ne veulent pas partir.",
     "y6Crossing": "Tout le monde tient la manche de quelqu'un.",
     "y6Count": "L'an dernier, elle s'est arrêtée avant la fin.",
-    "y6Answer": "Il n'était pas dans la file.",
+    "y6Answer": "Il n'y a qu'une porte qu'il écoute.",
     "y6Write": "Il reste une bande de papier.",
-    "y6Priest": "Il s'est assis à une table vide. Il n'a rien mangé."
+    "y6Priest": "Il s'est assis à une table vide. Il n'a rien mangé.",
+    "y6Alone": "Il n'était pas dans la file.",
+    "y7Soon": "Merci d'avoir joué jusqu'ici !"
   },
   "team": {
     "title": "Le jardin clos",
@@ -5728,6 +5819,9 @@
     "y6KeeperChoose": {
       "1": "Le dénouer.",
       "2": "Resserrer le nœud."
+    },
+    "y6HeLooks": {
+      "1": "« Demain. »"
     }
   },
   "fragments": {

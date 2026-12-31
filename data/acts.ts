@@ -95,6 +95,9 @@ export type ActId =
   | 'notItsHome'
   | 'kikuCounts'
   | 'shikiLies'
+  | 'ranksPart'
+  | 'hoshiPoints'
+  | 'onlyAnswer'
   /** A vigil: who stands where, then each post as it gives (data/vigil.ts). */
   | 'choosePosts'
   /** The second night: far away, a bell, and one of the bound changes. */

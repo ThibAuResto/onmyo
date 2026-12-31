@@ -21,6 +21,7 @@ import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6, YEAR_6_BEATS } from '../../data/year6';
 import { lessonOf } from '../../data/lessons';
 import { YEAR_ENDS } from '../../data/exams';
+import { ANSWER } from '../../data/tomorrow';
 import { CEREMONY } from '../../data/ceremony';
 import { climaxFoe } from '../../data/climax';
 import type { ZoneKey } from '../../data/maps/zones';
@@ -37,6 +38,7 @@ import {
   crowdIn,
   decorIn,
   endingNow,
+  eveningAt,
   heldBack,
   lagsNow,
   objectiveOf,
@@ -625,9 +627,55 @@ describe('a night of vigil (#495)', () => {
     for (const zone of ['house', 'hall', 'classroom', 'shrine', 'outdoor'] as const)
       for (const { name } of cast(zone, there)) expect(names).not.toContain(name);
     there.live('y6ExamPassed');
-    expect(stepOf(there)).toBe('y6Soon');
+    expect(stepOf(there)).toBe('y6Alone');
     expect(hasStrayed(there)).toBe(true);
   });
+
+  it.each(['soothed', 'repelled'] as const)(
+    'goes back alone, answers the only word there is, and opens year 7: %s (#510)',
+    (ending) => {
+      const progress = trialGame('sagemer');
+      for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6GoesBack')))
+        progress.live(beat);
+      progress.endClimax('year6', ending);
+      for (const species of ['sagibi', 'ikunagi', 'kiriami'] as const)
+        progress.record({ species, ...BOND });
+      expect(stepOf(progress)).toBe('y6Alone');
+      expect(filedBehind(progress)).toEqual([]);
+      const back = SCENES.find(({ beat }) => beat === 'y6GoesBack');
+      expect(back).toMatchObject({ zone: 'village', area: 'back-alone', skip: 'y6SameWay' });
+      progress.live('y6GoesBack');
+      // The ranks are everywhere, whatever became of the last guardian.
+      for (const zone of ['port', 'outdoor', 'hall'] as const)
+        expect(crowdIn(zone, progress)?.areas[0]).toMatch(/^taken-/);
+      expect(sceneIn('outdoor', progress, 'enter')?.before).toBe('ranksPart');
+      progress.live('y6SchoolTaken');
+      expect(stepOf(progress)).toBe('y6Answer');
+      expect(heldBack('outdoor', 'hall', progress)).toBeNull();
+      expect(heldBack('outdoor', 'house', progress)).toBe('y6NotThatDoor');
+      // Not a sound, and no fire.
+      expect(eveningAt('y6Answer')).toMatchObject({ level: 0, byAkari: true });
+      const hall = cast('hall', progress);
+      expect(hall.map(({ name }) => name)).toEqual(['sensei', 'ownShiki']);
+      expect(hall[1]?.sheet).toBe('kawaroLies');
+      expect(sceneIn('hall', progress, 'enter')?.act).toBe('hoshiPoints');
+      progress.live('y6AtYourPlace');
+      expect(sceneIn('hall', progress, 'enter')).toBeNull();
+      expect(SCENES.filter(({ endsYear }) => endsYear === 'year6')).toMatchObject([
+        { zone: 'hall', act: 'onlyAnswer', beat: 'y6Tomorrow' },
+      ]);
+      expect(DIALOGUES[ANSWER.looks]).toMatchObject({ choices: [{}] });
+      const { shiki } = progress;
+      progress.live('y6Tomorrow');
+      expect(hasStrayed(progress)).toBe(false);
+      progress.nextYear();
+      const next = reload(progress);
+      expect([next.year, stepOf(next)]).toEqual([7, 'y7Soon']);
+      // It is never taken from the player (GAME_DESIGN.md §5.4).
+      expect(next.shiki).toBe(shiki);
+      expect(cast(YEAR_ENDS.year6.arrival.zone, next).length).toBeGreaterThan(10);
+    },
+  );
 
   it('ends at an open gate that nobody holds, with an offer nobody can accept (#505)', () => {
     const progress = trialGame();

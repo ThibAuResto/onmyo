@@ -22,14 +22,14 @@ import { layOut } from './scenery';
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
 
 describe('the season of a school year (#292)', () => {
-  it('is spring in year 1, autumn, summer, winter in year 4, a dry summer in year 6, and the look of the maps after', () => {
+  it('is spring in year 1, autumn, summer, winter in year 4, and dry from year 6 on', () => {
     expect(
       [1, 2, 3, 4, 6, 7].map((year) => {
         const progress = new Progress();
         while (progress.year < year) progress.nextYear();
         return seasonNow(progress);
       }),
-    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'drought', 'spring']);
+    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'drought', 'drought']);
   });
 
   it('changes the ground of every zone under the sky, and only theirs', () => {

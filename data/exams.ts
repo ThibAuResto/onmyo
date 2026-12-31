@@ -58,7 +58,9 @@ export interface ExamDef extends YearEnd {
 }
 
 /** On black once a year is over: what it taught, the time that goes by, then where things stand as the next one starts. */
-const turnOf = (year: 'year1' | 'year2' | 'year3' | 'year4' | 'year5'): readonly string[] =>
+const turnOf = (
+  year: 'year1' | 'year2' | 'year3' | 'year4' | 'year5' | 'year6',
+): readonly string[] =>
   ['learned1', 'learned2', 'learned3', 'passing', 'opening'].map(
     (page) => `exam.interlude.${year}.${page}`,
   );
@@ -217,6 +219,13 @@ export const YEAR_ENDS = {
     interlude: { before: ['exam.interlude.year5.end'], after: turnOf('year5') },
     // The boat does not reach the pier any more.
     arrival: { zone: 'port', spawn: 'aground' },
+    arrivalHour: 9,
+  },
+  year6: {
+    year: 6,
+    interlude: { before: ['exam.interlude.year6.end'], after: turnOf('year6') },
+    // The school is no longer theirs.
+    arrival: { zone: 'village', spawn: 'square' },
     arrivalHour: 9,
   },
 } as const satisfies Record<string, YearEnd>;

@@ -1,4 +1,12 @@
-import { kikuCounts, lostUntied, notItsHome, shikiLies } from './tomorrow';
+import {
+  kikuCounts,
+  lostUntied,
+  notItsHome,
+  shikiLies,
+  ranksPart,
+  hoshiPoints,
+  onlyAnswer,
+} from './tomorrow';
 import { renReads } from './refusal';
 import { gateGives, paradeGoes } from './parade';
 import { barsTheWay } from './barred';
@@ -102,6 +110,9 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   notItsHome,
   kikuCounts,
   shikiLies,
+  ranksPart,
+  hoshiPoints,
+  onlyAnswer,
   choosePosts,
   bellRings,
   hoshiOffers,

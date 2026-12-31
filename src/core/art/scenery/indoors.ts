@@ -210,6 +210,25 @@ export function table(meal: boolean): Bitmap {
   return f.outline().image;
 }
 
+/** The refectory's table once everyone has gone. `soup`: one bowl left, under its lid. */
+export function clearedTable(soup: boolean): Bitmap {
+  const [w, h] = [96, 66];
+  const f = new Figure(w, h, INK);
+  f.part(BOARD, [box(2, 9, w - 4, h - 30)], { light: 2, shade: 1 });
+  f.part(TIMBER, [box(2, h - 22, w - 4, 6), box(6, h - 17, 6, 8), box(w - 12, h - 17, 6, 8)], {
+    light: 1,
+    shade: 1,
+  });
+  for (let y = 15; y < h - 24; y += 8) f.tint(c(P.wood[2]), limb([8, y], 0.5, [w - 12, y], 0.5));
+  if (soup) {
+    f.part(VERMILION, [oval(48, 24, 8, 6)], { light: 1, shade: 2 });
+    f.part(IRON, [oval(48, 20, 9, 4)], { light: 1, shade: 1 });
+    f.part(IRON, [box(46, 14, 4, 3)], { light: 1 });
+    f.tint(c(P.wood[0]), limb([60, 20], 0.5, [62, 30], 0.5), limb([63, 20], 0.5, [65, 30], 0.5));
+  }
+  return f.outline().image;
+}
+
 /** A pupils' desk, three places: open books, brushes, an ink stone. */
 export function desk(): Bitmap {
   const f = new Figure(96, 48, INK);

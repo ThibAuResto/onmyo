@@ -1,10 +1,11 @@
 /**
  * Year 6 of the story (docs/year-6.md), on the engine of data/story.ts. It is being
- * made: `y6Soon` says how far. Texts are provisional.
+ * made. Texts are provisional.
  */
 import { NIGHTS, POSTS, type NightDef } from './vigil';
 import type { PostId } from '../src/core/vigil/vigil';
 import type { CrowdDef } from './crowds';
+import { ANSWER, TOMORROW } from './tomorrow';
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
 import { TYPE_CHART } from './combat/types';
@@ -99,7 +100,9 @@ export const YEAR_6_BEATS = [
   'y6Crossed',
   'y6ExamPassed',
   /** Back alone, for the shiki; and the one answer. */
+  'y6GoesBack',
   'y6SchoolTaken',
+  'y6AtYourPlace',
   'y6Tomorrow',
 ] as const;
 
@@ -158,10 +161,9 @@ export const YEAR_6 = [
   { id: 'y6Hidden', done: (s) => HIDDEN.every((beat) => s.has(beat)) },
   { id: 'y6Crossing', done: (s) => s.has('y6Crossed') },
   { id: 'y6Count', done: (s) => s.has('y6ExamPassed') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y6Soon', done: () => false },
-  /** Back alone: it ends the year. */
-  { id: 'y6Answer', done: () => false },
+  { id: 'y6Alone', done: (s) => s.has('y6SchoolTaken') },
+  /** It ends the year. */
+  { id: 'y6Answer', done: (s) => s.has('y6Tomorrow') },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
@@ -233,6 +235,8 @@ const BY_NIGHT = ['y6Hidden', 'y6Crossing'] as const satisfies readonly StepId[]
 /** Safe in Asanagi, all but one. */
 const SAFE = ALL.slice(ALL.indexOf('y6Count'));
 const GONE: readonly StepId[] = [...BY_NIGHT, ...SAFE];
+/** Back alone, where nobody should. */
+const BACK = ['y6Alone', 'y6Answer'] as const satisfies readonly StepId[];
 /** The school is shut, and they pack. */
 const PACKING = AFTER_HIM.filter((id) => id !== 'y6Shut' && !GONE.includes(id));
 /** Those who wait on the quay, to walk with the file. */
@@ -664,6 +668,40 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y6CountStarts',
     act: 'countAloud',
   },
+  {
+    zone: 'village',
+    steps: ['y6Alone'],
+    beat: 'y6GoesBack',
+    dialogue: 'y6GoesBack',
+    area: 'back-alone',
+    skip: 'y6SameWay',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Alone'],
+    beat: 'y6SchoolTaken',
+    before: 'ranksPart',
+    dialogue: 'y6SchoolTaken',
+  },
+  {
+    zone: 'hall',
+    steps: ['y6Answer'],
+    beat: 'y6AtYourPlace',
+    before: 'ranksPart',
+    dialogue: 'y6AtYourPlace',
+    act: 'hoshiPoints',
+    then: 'y6HisChin',
+  },
+  {
+    zone: 'hall',
+    steps: ['y6Answer'],
+    beat: 'y6Tomorrow',
+    dialogue: 'y6AgainstDoor',
+    // A step short of it: one sees it lie there.
+    area: 'answer-near',
+    act: 'onlyAnswer',
+    endsYear: 'year6',
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -741,6 +779,11 @@ export const YEAR_6_SKIPS = {
     hour: 23,
     to: { zone: 'village', spawn: 'square' },
   },
+  y6SameWay: {
+    lines: ['story.skip.sameWay'],
+    hour: 23,
+    to: { zone: 'seabed', spawn: 'asanagi' },
+  },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -751,7 +794,7 @@ export const year6: YearDef = {
   steps: YEAR_6,
   sought: SOUGHT,
   // By lantern too, the way across.
-  nights: [...OUT, 'y6Crossing'],
+  nights: [...OUT, 'y6Crossing', ...BACK],
   // It keeps its distance, this year, and lies down as soon as nobody walks.
   lags: { gap: 1, restMs: 1400 },
   strays: { after: 'y6FileLeaves', until: 'y6Tomorrow' },
@@ -759,6 +802,35 @@ export const year6: YearDef = {
   snows: [],
   mists: [],
   crowds: [
+    // The school is theirs, but for a way through.
+    {
+      zone: 'outdoor',
+      steps: BACK,
+      areas: ['taken-south', 'taken-west', 'taken-path-west', 'taken-path-east', 'ranks-24'],
+      facing: 'up',
+      mood: 'ranks',
+    },
+    {
+      zone: 'hall',
+      steps: BACK,
+      areas: ['taken-hall-left', 'taken-hall-right'],
+      facing: 'up',
+      mood: 'ranks',
+    },
+    {
+      zone: 'port',
+      steps: BACK,
+      areas: ['taken-strand-west', 'taken-strand-east'],
+      facing: 'up',
+      mood: 'ranks',
+    },
+    {
+      zone: 'seabed',
+      steps: BACK,
+      areas: ['last-rank-west', 'last-rank-east'],
+      facing: 'up',
+      mood: 'ranks',
+    },
     { zone: 'outdoor', steps: DARKEST, areas: ['over-wall'], facing: 'up', mood: 'ranks' },
     // Bound again, he stopped them where they stood.
     {
@@ -813,7 +885,19 @@ export const year6: YearDef = {
     },
     y6Crossing: { hour: 22.5, music: 'coast', lanterns: 0.5, deserted: true, empty: true },
     // All the fires at once.
-    ...Object.fromEntries(SAFE.map((id) => [id, { hour: 20.5, music: 'wishes', empty: true }])),
+    y6Count: { hour: 20.5, music: 'wishes', empty: true },
+    // The fires die down behind; at the school, not a sound.
+    y6Alone: { hour: 23, music: 'coast', lanterns: 0.5, deserted: true, empty: true },
+    y6Answer: {
+      hour: 23,
+      music: 'night',
+      level: 0,
+      lanterns: 0,
+      deserted: true,
+      empty: true,
+      dark: P.indigo[1],
+      byAkari: true,
+    },
     ...Object.fromEntries(EVES.map((id) => [id, { hour: 17, music: 'theme', deserted: true }])),
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
@@ -872,6 +956,18 @@ export const year6: YearDef = {
     ]),
     // One book too few, and a barrow of the others.
     { zone: 'classroom', steps: GONE, props: [['leftBook', 6, 8]] },
+    // Cleared, but for what Nao left.
+    {
+      zone: 'hall',
+      steps: BACK,
+      without: 'mealTable',
+      props: [
+        ['bareTable', 4, 7],
+        ['bareTable', 4, 10],
+        ['soupTable', 12, 7],
+        ['bareTable', 12, 10],
+      ],
+    },
     { zone: 'outdoor', steps: PACKING, props: [['bookBarrow', 27, 8]] },
     { zone: 'port', steps: BY_NIGHT, props: [['bookBarrow', 19, 11]], until: 'y6FileLeaves' },
     {
@@ -1006,10 +1102,36 @@ export const year6: YearDef = {
     { zone: 'outdoor', to: 'woods', steps: ['y6Crossing'], dialogue: 'y6RoadTaken' },
     { zone: 'port', to: 'seabed', steps: ['y6Hidden'], dialogue: 'y6NotAllHere' },
     { zone: 'village', to: 'coast', steps: SAFE, dialogue: 'y6StayByFires' },
+    ...(['house', 'classroom', 'woods', 'fields', 'pass', 'valley'] as const).map((to) => ({
+      zone: 'outdoor' as const,
+      to,
+      steps: BACK,
+      dialogue: 'y6NotThatDoor' as const,
+    })),
     { zone: 'port', to: 'seabed', steps: NIGHT, dialogue: 'y6NobodyOut' },
     { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
   cast: [
+    {
+      zone: 'hall',
+      npc: 'sensei',
+      point: 'hoshi-seat',
+      steps: BACK,
+      sheet: 'sensei',
+      facing: 'down',
+      dialogue: 'y6SaysNothing',
+    },
+    // Against the door, as in the spring.
+    ...OTHERS.map(({ rivalOf, own }): CastDef => ({
+      zone: 'hall',
+      npc: ANSWER.npc,
+      point: 'answer-shiki',
+      steps: BACK,
+      rivalOf,
+      sheet: TOMORROW.lies[own],
+      facing: 'left',
+      dialogue: 'y6AgainstDoor',
+    })),
     {
       zone: 'port',
       npc: 'director',

@@ -1,7 +1,8 @@
 /** The end of year 5 (docs/year-5.md, steps 12 and 13): the exam, the last meal, the door. */
 import Phaser from 'phaser';
-import { COUNT, LOST, NOT_HOME, TOMORROW } from '../../../data/tomorrow';
+import { ANSWER, COUNT, LOST, NOT_HOME, RANKS_PART, TOMORROW } from '../../../data/tomorrow';
 import { hushMusic } from '../../audio/music';
+import { playSfx } from '../../audio/playSfx';
 import { hexNumber } from '../../core/art/pixels';
 import type { TilePoint } from '../../core/movement/Walker';
 import { TILE } from '../../core/scale';
@@ -95,8 +96,11 @@ export const kikuCounts: Act = async (stage) => {
 };
 
 /** Moonlight on the floor, in bands, from under the door. */
-function moonUnder(scene: Phaser.Scene): Phaser.GameObjects.Graphics {
-  const { x, y, sill, end, long, tone, alpha } = TOMORROW.moon;
+function moonUnder(
+  scene: Phaser.Scene,
+  moon: typeof TOMORROW.moon | typeof ANSWER.moon,
+): Phaser.GameObjects.Graphics {
+  const { x, y, sill, end, long, tone, alpha } = moon;
   const beam = scene.add
     .graphics()
     .setDepth(ROOM_DARK_DEPTH + 1)
@@ -156,7 +160,7 @@ export const shikiLies: Act = async (stage) => {
   await stage.wait(waitMs);
   await stage.say({ id: sees });
 
-  const beam = moonUnder(scene);
+  const beam = moonUnder(scene, TOMORROW.moon);
   stage.plays('door');
   hushMusic(scene, 1);
   const note = stage.wait(noteMs);
@@ -165,4 +169,95 @@ export const shikiLies: Act = async (stage) => {
   await note;
   await stage.say({ id: TOMORROW.word });
   await stage.wait(TOMORROW.endMs);
+};
+
+/** They stood in the way: they step aside, all at once, without a sound but their heads. */
+export const ranksPart: Act = async (stage) => {
+  const { px, within, waitMs, ms } = RANKS_PART;
+  const [player] = stage.everyone();
+  if (player === undefined) return;
+  const near = stage
+    .crowd()
+    .filter((one) => Phaser.Math.Distance.BetweenPoints(one, player) < within);
+  const aside = near.map((one) => {
+    const { x, y } = one;
+    // Nearer the lane by its shortest side: from the south of the court, from the sides of the hall.
+    const across = Math.abs(y - player.y) < Math.abs(x - player.x);
+    one.setPosition(
+      across ? x + Math.sign(player.x - x) * px : x,
+      across ? y : y + Math.sign(player.y - y) * px,
+    );
+    return { one, x, y };
+  });
+  await stage.wait(waitMs);
+  playSfx(stage.scene, 'heads');
+  await Promise.all(
+    aside.map(
+      ({ one, x, y }) =>
+        new Promise<void>((done) => {
+          stage.scene.tweens.add({ targets: one, x, y, duration: ms, onComplete: () => done() });
+        }),
+    ),
+  );
+};
+
+/** Whoever sits there says nothing: he looks at the door, and the player does too. */
+export const hoshiPoints: Act = async (stage) => {
+  const sensei = stage.standing('sensei');
+  await stage.wait(ANSWER.waitMs / 2);
+  sensei?.sprite.setFrame(SHEET_COLUMN.left);
+  await stage.wait(ANSWER.waitMs);
+};
+
+export const onlyAnswer: Act = async (stage) => {
+  const { scene, progress } = stage;
+  const { npc, moon, waitMs, speed, lifts, comes, voice, looks, silenceMs, noteMs } = ANSWER;
+  const lying = stage.standing(npc);
+  const [player] = stage.everyone();
+  const sheet = progress.shiki;
+  if (lying === null || player === undefined || sheet === null) return;
+  stage.turn('up');
+  const beam = moonUnder(scene, moon);
+  scene.tweens.add({ targets: beam, alpha: 1, duration: moon.ms });
+  await stage.wait(moon.ms);
+  await stage.gesture(TOMORROW.press, 'prompt.call', () => {});
+  await stage.wait(waitMs);
+  await stage.say({ id: lifts });
+  // It could have stayed.
+  await stage.wait(waitMs);
+  lying.sprite.setVisible(false);
+  const shiki = stage.addActor(sheet, lying.tile);
+  shiki.sprite.setFrame(SHEET_COLUMN.down);
+  stage.breathes(shiki.sprite, true);
+  await stage.wait(waitMs);
+  await stage.say({ id: comes });
+  // Along the door, then down to the player's side.
+  const at = { x: Math.floor(player.x / TILE), y: Math.floor(player.y / TILE) };
+  const beside = at.x + (at.x >= lying.tile.x ? -1 : 1);
+  await stage.walk(
+    shiki,
+    [
+      { x: beside, y: lying.tile.y },
+      { x: beside, y: at.y - 1 },
+    ],
+    speed,
+  );
+  shiki.sprite.setFrame(SHEET_COLUMN.up);
+  await stage.wait(waitMs / 2);
+  await stage.say({ id: voice });
+  await stage.wait(waitMs);
+  shiki.sprite.setFrame(SHEET_COLUMN[beside < at.x ? 'right' : 'left']);
+  await stage.wait(waitMs);
+  await stage.say({ id: looks });
+  await stage.wait(silenceMs);
+  await stage.walk(shiki, [{ x: beside, y: at.y }], speed);
+  shiki.sprite.setFrame(SHEET_COLUMN.down);
+  stage.turn('down');
+  await stage.wait(waitMs);
+  await stage.say({ id: ANSWER.repeats });
+  stage.plays('tomorrow');
+  hushMusic(scene, 1);
+  await stage.wait(noteMs);
+  await stage.say({ id: ANSWER.word });
+  await stage.wait(ANSWER.endMs);
 };

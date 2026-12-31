@@ -4,6 +4,7 @@ import { YEAR_3_DIALOGUES } from './dialogues-year3';
 import { YEAR_4_DIALOGUES } from './dialogues-year4';
 import { YEAR_5_DIALOGUES } from './dialogues-year5';
 import { YEAR_6_DIALOGUES } from './dialogues-year6';
+import { YEAR_7_DIALOGUES } from './dialogues-year7';
 
 export type { DialogueDef };
 
@@ -218,6 +219,7 @@ export const DIALOGUES = {
   ...YEAR_4_DIALOGUES,
   ...YEAR_5_DIALOGUES,
   ...YEAR_6_DIALOGUES,
+  ...YEAR_7_DIALOGUES,
 } as const satisfies Record<string, DialogueDef>;
 
 export type DialogueId = keyof typeof DIALOGUES;

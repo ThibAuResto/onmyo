@@ -4528,6 +4528,86 @@
     "y6LastRankSeen": {
       "1": "They've seen us. Everyone back, no shouting.",
       "2": "Slow their heads with Yodomi, and we'll go through in one go."
+    },
+    "y6GoesBack": {
+      "1": "You go back down to the sea. Mio sees you, and does not shout. She takes a bowl, and puts a plate over it."
+    },
+    "y6NotThatDoor": {
+      "1": "Not that way. There is only one door your shiki would have gone to."
+    },
+    "y6SchoolTaken": {
+      "1": "The gate is open. They are all there, in the courtyard, without a sound.",
+      "2": "They step aside to let you through. Someone has swept."
+    },
+    "y6AtYourPlace": {
+      "1": "Nao's soup is still on the table. Cold. Someone has put a lid on it.",
+      "2": "Sensei Hoshi is sitting in your place. He looks tired."
+    },
+    "y6HisChin": {
+      "1": "He says nothing. He nods towards the door."
+    },
+    "y6SaysNothing": {
+      "1": "He says nothing. He is looking at the door."
+    },
+    "y6AgainstDoor": {
+      "1": "Your shiki is lying against the door. The line of moonlight under it is as wide as a hand."
+    },
+    "y6HeLifts": {
+      "1": "It raises its head. It could stay."
+    },
+    "y6HeComes": {
+      "1": "It gets to its feet, with difficulty. And it comes."
+    },
+    "y6YouCameBack": {
+      "1": "\"You came back?\""
+    },
+    "y6HeLooks": {
+      "1": "Your shiki stops. It looks at you. You have to say something."
+    },
+    "y6SameVoice": {
+      "1": "You leave. Behind you, very low, the same voice says the word again, to itself."
+    },
+    "y6Repeated": {
+      "1": "\"Tomorrow.\""
+    },
+    "y7Kiku": {
+      "1": "Class is outdoors. Take a crate, sit down."
+    },
+    "y7Mio": {
+      "1": "I still count, in the evening. Twenty-five. Twenty-six, with yours."
+    },
+    "y7Yuki": {
+      "1": "One book is missing. I know which one. We'll have to go back."
+    },
+    "y7Tomo": {
+      "1": "They sleep on the beach. They look at the school, all of them."
+    },
+    "y7Nao": {
+      "1": "Did somebody finish my soup? Cold? It wanted warming up."
+    },
+    "y7Ren": {
+      "1": "So, what did you answer it? ... Ah."
+    },
+    "y7Director": {
+      "1": "You can see the lamp in my study from here. I did not leave it lit."
+    },
+    "y7Ume": {
+      "1": "Fish. Again. I'm not complaining, I'm noticing."
+    },
+    "y7Priest": {
+      "1": "I pray without a shrine. It works too. Not so well, for the knees."
+    },
+    "y7Toki": {
+      "1": "Twenty-six bowls. I'm not taking one away."
+    },
+    "y7Elder": {
+      "1": "The moon isn't coming back. One gets used to it. That's what bothers me."
+    },
+    "y7Fisher": {
+      "1": "The sea has been moving a little, since yesterday. A very little."
+    },
+    "y7Little": {
+      "1": "When are we going home?"
     }
   },
   "ceremony": {
@@ -4923,6 +5003,14 @@
         "learned3": "Sensei Hoshi wants every creature on the island to share that weight. They would feel no more pain. They would feel nothing at all.",
         "passing": "In the morning, your shiki got up again. It walks more slowly.",
         "opening": "Year 6, summer."
+      },
+      "year6": {
+        "end": "End of year 6",
+        "learned1": "This year, the school held for three nights. Sensei Hoshi did not have to take it: everyone left.",
+        "learned2": "To keep the creature of the moon, a human can take the guardians' place, for life. To untie it, someone must come back, as promised.",
+        "learned3": "It believes its friends have come back. You told it \"Tomorrow\". They had said \"Tomorrow\" too.",
+        "passing": "In Asanagi, they count out twenty-six bowls. One is left over.",
+        "opening": "Year 7. The rain has not come back."
       }
     },
     "recap": {
@@ -5119,7 +5207,8 @@
       "sideBySide": "You walk back side by side, and talk about the way for the little ones.",
       "lightsOut": "Night falls. Nobody lights anything.",
       "fiveMissing": "On the quay, Kiku counts. Twenty.",
-      "toAsanagi": "You climb up the strand, one by one. It smells of soup."
+      "toAsanagi": "You climb up the strand, one by one. It smells of soup.",
+      "sameWay": "The same way, the other way round. With nobody behind."
     }
   },
   "objective": {
@@ -5250,7 +5339,6 @@
     "y5Count": "Join the others in the great hall.",
     "y5Door": "Go and see the sealed door, with your shiki.",
     "y5Knot": "Untie Kiku's rope, beside her.",
-    "y6Soon": "Year 6 is coming soon.",
     "y5HomeWait": "Wait for it: it no longer knows where to go.",
     "y6Posts": "See Tomo at the walled garden: choose who watches where.",
     "y6Gate": "Go to the gate.",
@@ -5285,9 +5373,11 @@
     "y6Hidden": "Find the little ones in hiding, with Akari ({{found}}/{{total}}).",
     "y6Crossing": "Lead the line across the bed of the sea, to Asanagi.",
     "y6Count": "Count the pupils, with Kiku.",
-    "y6Answer": "Go back to the school, for your shiki.",
+    "y6Answer": "Find your shiki in the great hall.",
     "y6Write": "Write your wish. Nao is keeping you a strip.",
-    "y6Priest": "Go and see the priest, in the refectory."
+    "y6Priest": "Go and see the priest, in the refectory.",
+    "y6Alone": "Go back for your shiki, by the sea.",
+    "y7Soon": "Year 7 is coming soon."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -5414,7 +5504,6 @@
     "y5Count": "No feast, this year.",
     "y5Door": "Your shiki has been looking that way for a while.",
     "y5Knot": "Hodoki is cast in front of the knot, one loop after another.",
-    "y6Soon": "Thank you for playing this far!",
     "y6Posts": "The ranks are at the wall.",
     "y6Gate": "The wood of the gate is creaking.",
     "y6Wall": "Something is walking in the flowers.",
@@ -5448,9 +5537,11 @@
     "y6Hidden": "They do not want to leave.",
     "y6Crossing": "Everyone holds on to someone's sleeve.",
     "y6Count": "Last year, she stopped before the end.",
-    "y6Answer": "It was not in the line.",
+    "y6Answer": "There is only one door it listens to.",
     "y6Write": "There is one strip of paper left.",
-    "y6Priest": "The old man sat down at an empty table. He hasn't eaten."
+    "y6Priest": "The old man sat down at an empty table. He hasn't eaten.",
+    "y6Alone": "It was not in the line.",
+    "y7Soon": "Thank you for playing this far!"
   },
   "team": {
     "title": "The walled garden",
@@ -5728,6 +5819,9 @@
     "y6KeeperChoose": {
       "1": "Untie him.",
       "2": "Tighten the knot."
+    },
+    "y6HeLooks": {
+      "1": "\"Tomorrow.\""
     }
   },
   "fragments": {
