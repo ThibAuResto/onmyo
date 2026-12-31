@@ -37,6 +37,12 @@ const TURFS: Readonly<Record<Season, Turf>> = {
     moss: ramp(P.green[0], P.green[1], '#48693f'),
     floor: ramp(P.cedar[0], P.cedar[1], P.cedar[2], P.green[1]),
   },
+  // Burnt by the sun: green only at the foot of the blades.
+  drought: {
+    meadow: ramp('#5d6538', '#7d7d44', '#979153', '#b0a765'),
+    moss: ramp(P.tea[0], P.tea[1], P.straw[0]),
+    floor: ramp(P.wood[0], P.tea[0], P.tea[1], P.tea[1]),
+  },
   autumn: {
     meadow: ramp(...P.straw),
     moss: ramp(P.tea[1], P.straw[0], P.straw[1]),
@@ -50,6 +56,8 @@ const TURFS: Readonly<Record<Season, Turf>> = {
 };
 /** The leaves each tree drops round its foot. */
 const LITTER: Readonly<Partial<Record<string, readonly string[]>>> = {
+  cherryDry: [P.tea[1], P.straw[1], P.straw[2]],
+  oldCherryDry: [P.tea[1], P.straw[1], P.straw[2]],
   cherryBrown: P.withered.slice(2),
   oldCherryBrown: P.withered.slice(2),
   cherryRust: [P.hairCopper[2], P.hairCopper[3], P.autumn[3]],
@@ -179,6 +187,36 @@ export function water(x: number, y: number, deep: boolean): Rgb {
     if (y % 6 === (edge ? 3 : 2)) return hash(cell, row, 18) > 0.7 ? c(P.water[1]) : c(P.sea[3]);
   }
   return at(SEA, swell < 0.42 ? (deep ? 0.9 : 1) : swell < 0.6 ? 1 : 2);
+}
+
+/** Nothing moves it any more: one flat sheet, a long pale band here and there where it holds the sky. */
+export function stillWater(x: number, y: number): Rgb {
+  const sheet = noise(x * 0.12, y * 0.9, 30, 160);
+  if (sheet > 0.66 && noise(x * 0.06, y * 2, 9, 161) > 0.55) return at(SEA, 2);
+  return at(SEA, sheet < 0.4 ? 0 : 1);
+}
+
+const DRIED = ramp('#5b4c3e', '#7f6d55', '#958265', '#ab987a');
+/** Mud the sun has split in plates, their edges curling up: `size` across. */
+export function driedMud(x: number, y: number, size = 24): Rgb {
+  // The plate one stands on, and how far the next one is.
+  const [u, v] = [x / size, (y * 1.35) / size];
+  let [first, second, id] = [9, 9, 0];
+  for (let j = Math.floor(v) - 1; j <= Math.floor(v) + 1; j++) {
+    for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++) {
+      const d = Math.hypot(
+        i + 0.12 + hash(i, j, 162) * 0.76 - u,
+        j + 0.12 + hash(i, j, 163) * 0.76 - v,
+      );
+      if (d < first) [first, second, id] = [d, first, hash(i, j, 164)];
+      else if (d < second) second = d;
+    }
+  }
+  const edge = (second - first) * size;
+  if (edge < 1.7) return at(DRIED, 0);
+  if (edge < 3.4) return at(DRIED, 3);
+  if (hash(x >> 1, y >> 1, 165) > 0.985) return at(DRIED, 1);
+  return at(DRIED, id > 0.5 ? 2 : id > 0.2 ? 1.9 : 1);
 }
 
 /** A flooded field: a skin of water over mud, the sky in it, the stubble of last month's rice in rows. */
@@ -402,6 +440,52 @@ function underSnow(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
   }
 }
 
+/** How far the sea has drawn back from the quay, in px: it stopped there in spring, and has not moved since. */
+const DRAWN_BACK = 7 * TILE;
+/** How far up its own shore, on the coast. */
+const BARE_SHORE = 44;
+
+/**
+ * No rain, no tide: cracks run over the ways, the pond and the fields have shrunk,
+ * and the sea lies flat a good way out, its old bed bare.
+ */
+function inDrought(
+  kind: Terrain,
+  x: number,
+  y: number,
+  color: Rgb,
+  kindAt: (x: number, y: number) => Terrain,
+): Rgb {
+  if (kind === 'earth') {
+    const cracked = noise(x, y, 44, 166);
+    return cracked > 0.56 ? mixed(color, driedMud(x, y, 20), 0.45) : color;
+  }
+  if (kind === 'paddy' || kind === 'mud') return driedMud(x, y);
+  if (kind === 'pond') {
+    const reach = 15 + Math.round(noise(x, y, 18, 167) * 16);
+    const near = [
+      [reach, 0],
+      [-reach, 0],
+      [0, reach],
+      [0, -reach],
+    ].some(([ox = 0, oy = 0]) => kindAt(x + ox, y + oy) !== 'pond');
+    return near ? driedMud(x, y, 16) : stillWater(x, y);
+  }
+  if (kind !== 'sea' && kind !== 'surf') return color;
+  const wander = Math.round((noise(x, 0, 60, 168) - 0.5) * 40 + (noise(x, 0, 13, 169) - 0.5) * 8);
+  const out = (kind === 'sea' ? DRAWN_BACK : BARE_SHORE) + wander;
+  /** Dry land that far up, whatever stands in the water between. */
+  const bare = (d: number): boolean => {
+    const above = kindAt(x, y - d);
+    return (above === 'pier' ? kindAt(x - 3 * TILE, y - d) : above) !== kind;
+  };
+  if (bare(out - 14)) return driedMud(x, y, kind === 'sea' ? 30 : 24);
+  // Wet still, then the white line the salt has left.
+  if (bare(out - 4)) return at(DRIED, hash(x >> 1, y, 170) > 0.8 ? 1 : 0);
+  if (bare(out)) return c(hash(x >> 2, y >> 1, 171) > 0.3 ? P.washi[1] : P.stone[3]);
+  return stillWater(x, y);
+}
+
 /** The rains of summer: the ways are darker, and puddles lie on them with the sky inside. */
 function afterRain(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
   if (kind !== 'earth' && kind !== 'paving' && kind !== 'pier') return color;
@@ -506,6 +590,7 @@ export function groundImage(
       let color = surface(kind, x, y, season);
       if (season === 'winter') color = underSnow(kind, x, y, color);
       if (season === 'summer' || season === 'lateSpring') color = afterRain(kind, x, y, color);
+      if (season === 'drought') color = inDrought(kind, x, y, color, kindAt);
       const turf = TURF.has(kind);
       if (
         !turf &&
@@ -538,7 +623,8 @@ export function groundImage(
             hash(Math.floor(x / 9), Math.floor(y / 7), 46) > 0.5
               ? at(PAVING, bank === 0 ? 1 : 2.4)
               : at(PAVING, bank === 0 ? 0 : 1);
-        else if (bank === 2) color = shaded(c(kind === 'pond' ? P.sea[1] : P.water[0]), 0.2);
+        else if (bank === 2 && season !== 'drought')
+          color = shaded(c(kind === 'pond' ? P.sea[1] : P.water[0]), 0.2);
       }
       if (kind === 'paddy') {
         const bank = [2, 4, 7].findIndex((d) =>
@@ -554,12 +640,12 @@ export function groundImage(
         else if (bank === 1) color = c(P.wood[0]);
         else if (bank === 2) color = shaded(color, 0.3);
       }
-      if (kind === 'surf' || kind === 'sand' || kind === 'seabed')
+      if ((kind === 'surf' || kind === 'sand' || kind === 'seabed') && season !== 'drought')
         color = shoreline(kind, x, y, color, kindAt);
       if (kindAt(x, y - 4) === 'terrace' && kind !== 'terrace') color = shaded(color, 0.3);
       if (kind === 'sea') {
         const up = (d: number): Terrain => kindAt(x, y - d);
-        if (up(5) === 'quayWall')
+        if (up(5) === 'quayWall' && season !== 'drought')
           color = hash(x >> 2, y >> 1, 47) > 0.45 ? c(P.water[2]) : c(P.water[1]);
         else if (up(16) === 'quayWall') color = shaded(color, 0.35);
         // The pier's shadow, its posts.
@@ -574,7 +660,8 @@ export function groundImage(
       image.data[px + 3] = 255;
     }
   }
-  if (season === 'autumn' || season === 'lateSpring') fallenLeaves(image, scenery, kindAt);
+  if (season === 'autumn' || season === 'lateSpring' || season === 'drought')
+    fallenLeaves(image, scenery, kindAt);
   castShadows(image, scenery);
   return image;
 }

@@ -115,7 +115,7 @@ export const YEAR_6_SKIPS = {
 } as const satisfies Record<string, TimeSkip>;
 
 export const year6: YearDef = {
-  season: 'summer',
+  season: 'drought',
   steps: YEAR_6,
   sought: {},
   nights: NIGHT,

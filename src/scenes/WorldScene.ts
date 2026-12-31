@@ -7,6 +7,7 @@ import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
+  MOONLESS_KEYFRAMES,
   FIELD_MOON,
   SHINE,
   SNOW_LIGHT,
@@ -18,7 +19,7 @@ import { wornIn } from '../../data/seasons';
 import { RAIN } from '../../data/rain';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, firesIn, layZone } from '../story/layZone';
-import { propId, type Scenery } from '../core/world/scenery';
+import { propId, type Scenery, type Terrain } from '../core/world/scenery';
 import { springsIn } from '../core/world/steam';
 import { attendantsAfter } from '../core/ceremony/ceremony';
 import type { ActionReader } from '../core/input/actions';
@@ -382,6 +383,8 @@ export class WorldScene extends Phaser.Scene {
   } | null = null;
   /** The spell was asked for in the middle of a step: cast as it ends. */
   private casting = false;
+  /** The light through the day: darker nights in a year without a moon. */
+  private sky = DAY_KEYFRAMES;
   /** The moon lying in each flooded field, at night. */
   private moons: { pool: MoonPool; image: Phaser.GameObjects.Image }[] = [];
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
@@ -523,12 +526,17 @@ export class WorldScene extends Phaser.Scene {
     this.barriers = barriersIn(zone, progress).map((prop) => propId(...prop));
     const drawn = this.showScenery(scenery);
     // Under whoever walks; unlit, it keeps its colour whatever the ambient.
-    this.moons = moonPools(scenery, evening?.moon === true ? ['paddy', 'pond'] : ['paddy']).map(
-      (pool) => ({
-        pool,
-        image: this.add.image(0, 0, SCENERY, FIELD_MOON.frames[0]).setDepth(-0.5),
-      }),
-    );
+    const moonless = seasonNow(progress) === 'drought';
+    this.sky = moonless ? MOONLESS_KEYFRAMES : DAY_KEYFRAMES;
+    const mirrors: readonly Terrain[] = moonless
+      ? []
+      : evening?.moon === true
+        ? ['paddy', 'pond']
+        : ['paddy'];
+    this.moons = moonPools(scenery, mirrors).map((pool) => ({
+      pool,
+      image: this.add.image(0, 0, SCENERY, FIELD_MOON.frames[0]).setDepth(-0.5),
+    }));
 
     this.npcs = parseNpcs(objectsOf(map, 'npcs'), TILE, {
       isSheet: isSheetKey,
@@ -993,7 +1001,7 @@ export class WorldScene extends Phaser.Scene {
   /** Ambient colour and lantern brightness for the clock's hour. */
   private applyDaylight(): void {
     if (this.clock === null) return;
-    const clear = lightAt(this.hourOf(this.clock), DAY_KEYFRAMES);
+    const clear = lightAt(this.hourOf(this.clock), this.sky);
     const now = this.weather?.kind === 'rain' ? under(RAIN.sky, clear, this.weather.left) : clear;
     const { lanterns } = now;
     const ambient = this.asShiki() ? DREAM_LIGHT : now.ambient;
