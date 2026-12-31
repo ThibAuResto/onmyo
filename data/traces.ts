@@ -229,6 +229,17 @@ export const TRACES: readonly TraceDef[] = [
       [18.6 + i * 0.5, y],
     ],
   })),
+  // What he wrote where he sat every evening, over his strokes (docs/year-6.md, step 11).
+  ...[4.6, 5.1, 7.2, 7.7].map((y, i): TraceDef => ({
+    zone: 'farRoom',
+    name: 'evenings',
+    steps: ['y6House'],
+    foot: 'words',
+    path: [
+      [12.4, y],
+      [7.6 + (i % 2) * 0.5, y],
+    ],
+  })),
   ...SIX.map(([foot, ...path]): TraceDef => ({
     zone: 'hearth',
     name: 'stone',

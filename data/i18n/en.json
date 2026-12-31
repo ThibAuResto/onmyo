@@ -4316,6 +4316,51 @@
     },
     "y6DirectorShuts": {
       "1": "Twenty-five. They have to be brought out of here, and the gate is not ours any more."
+    },
+    "y6WayNeeded": {
+      "1": "Twenty-five students. The road is full of them. That leaves the bottom of the sea.",
+      "2": "There was a roof, on the other side. Someone must have gone there once. I'm coming with you."
+    },
+    "y6RenOnTheWay": {
+      "1": "Go on, I'm right behind you. If you hear a stomach, it's mine."
+    },
+    "y6MastLaid": {
+      "1": "I spent the morning pushing that mast. It holds. I think.",
+      "2": "You go first. Out of politeness."
+    },
+    "y6HouseIn": {
+      "1": "A table. A bowl. A window."
+    },
+    "y6LooksOnSchool": {
+      "1": "It looks out on the school."
+    },
+    "y6HeLivedThere": {
+      "1": "The one who had said no lived here, across from it, to the end.",
+      "2": "Under the table, there are strokes in chalk. Hundreds of them."
+    },
+    "y6HouseWords": {
+      "1": "\"To keep her, someone must stay. We took our beasts, because they could not refuse.\"",
+      "2": "\"It was for one of us to sit there. A whole life. None of us raised a hand.\"",
+      "3": "\"To untie her, one must come back, as promised. And ask nothing more of her, ever, not even to forgive us.\"",
+      "4": "\"There is a third way: to wait for someone else to see to it. It is mine.\"",
+      "5": "\"I came to this window every evening. I never crossed.\""
+    },
+    "y6TheEvenings": {
+      "1": "The strokes under the table were the evenings."
+    },
+    "y6PutsTheBowl": {
+      "1": "Ren had taken the bowl in his hands without noticing. He puts it back in its place."
+    },
+    "y6SomeoneStays": {
+      "1": "Someone who stays.",
+      "2": "That, I can do. I've been getting ready for it since I was six."
+    },
+    "y6JustComeBack": {
+      "1": "To come back. Just that.",
+      "2": "They all died so as not to have to come back."
+    },
+    "y6BothKnow": {
+      "1": "He looks relieved. You understand what he has just decided. He understands that you have."
     }
   },
   "ceremony": {
@@ -4810,7 +4855,8 @@
       "lake": "The frozen lake",
       "valley": "Cherry Valley",
       "portGate": "The path to the port",
-      "seabed": "The bottom of the sea"
+      "seabed": "The bottom of the sea",
+      "farRoom": "The far house"
     },
     "skip": {
       "night": "That night...",
@@ -4900,7 +4946,8 @@
       "noFourth": "They did not need a fourth night.",
       "noReason": "Evening falls early, for a summer.",
       "darkest": "That night, there is not one star left.",
-      "hisBell": "In the morning, the headmaster rang the bell himself."
+      "hisBell": "In the morning, the headmaster rang the bell himself.",
+      "sideBySide": "You walk back side by side, and talk about the way for the little ones."
     }
   },
   "objective": {

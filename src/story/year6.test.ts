@@ -4,6 +4,9 @@ import { TYPE_CHART } from '../../data/combat/types';
 import { HOUSE_IDS, HOUSE_TYPES, type HouseId } from '../../data/houses';
 import { UNSEEN } from '../../data/morning';
 import { rivalHouse, thirdHouse } from '../core/ceremony/ceremony';
+import { leaningOf } from '../../data/duels';
+import { FAR_ROOM } from '../../data/farRoom';
+import { TRACES } from '../../data/traces';
 import { DIALOGUES } from '../../data/dialogues';
 import { OFFER } from '../../data/offer';
 import { ownSpecies } from '../../data/combat/darkness';
@@ -27,6 +30,7 @@ import { parseGameSave, snapshotGame } from '../save/gameSave';
 import { isTrial, trialGame, trialSaves } from '../save/trial';
 import {
   castIn,
+  companionOf,
   barriersIn,
   crowdIn,
   decorIn,
@@ -507,10 +511,40 @@ describe('a night of vigil (#495)', () => {
         expect(seen('hall').includes('asleepHayute')).toBe(ending === 'repelled');
         expect(sceneIn('hall', after, 'enter')?.beat).toBe('y6SchoolShut');
         after.live('y6SchoolShut');
-        expect(stepOf(after)).toBe('y6Soon');
+        expect(stepOf(after)).toBe('y6Islet');
       }
     },
   );
+
+  it('finds the house across the water with Ren, who takes the other way (#508)', () => {
+    const progress = trialGame();
+    for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6WayNeeded')))
+      progress.live(beat);
+    progress.endClimax('year6', 'soothed');
+    expect(stepOf(progress)).toBe('y6Islet');
+    expect(sceneIn('outdoor', progress, 'enter')?.beat).toBe('y6WayNeeded');
+    expect(companionOf(progress)?.npc).toBe('rival');
+    expect(cast('shrine', progress).map(({ name }) => name)).not.toContain('rival');
+    // The mast is across the crack, and the sea is open to them.
+    expect(decorIn('seabed', progress).map(([prop]) => prop)).toEqual(['mastBridge']);
+    expect(heldBack('port', 'seabed', progress)).toBeNull();
+    expect(sceneIn('farRoom', progress, 'enter')?.act).toBe('farWindow');
+    progress.live('y6HouseIn');
+    const back = reload(progress);
+    expect(stepOf(back)).toBe('y6House');
+    expect(companionOf(back)?.npc).toBe('rival');
+    expect(SCENES.find(({ beat }) => beat === 'y6HouseRead')).toMatchObject({
+      zone: 'farRoom',
+      revealed: 'evenings',
+      act: 'waysPart',
+    });
+    expect(TRACES.some(({ zone, name }) => zone === 'farRoom' && name === 'evenings')).toBe(true);
+    expect(FAR_ROOM.keeps[leaningOf(10)]).toBe('y6SomeoneStays');
+    expect(FAR_ROOM.keeps[leaningOf(-10)]).toBe('y6JustComeBack');
+    back.live('y6HouseRead');
+    expect(stepOf(back)).toBe('y6Soon');
+    expect(companionOf(back)).toBeNull();
+  });
 
   it('ends at an open gate that nobody holds, with an offer nobody can accept (#505)', () => {
     const progress = trialGame();

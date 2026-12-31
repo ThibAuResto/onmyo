@@ -81,6 +81,7 @@ export const YEAR_6_BEATS = [
   'y6KeeperOver',
   'y6SchoolShut',
   /** Past the crack, the house across the water. */
+  'y6WayNeeded',
   'y6CrackCrossed',
   'y6HouseIn',
   'y6HouseRead',
@@ -146,10 +147,10 @@ export const YEAR_6 = [
   { id: 'y6Hill', done: (s) => s.has('y6OverTheWall') },
   { id: 'y6Keeper', done: (s) => s.climaxOver },
   { id: 'y6Shut', done: (s) => s.has('y6SchoolShut') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y6Soon', done: () => false },
   { id: 'y6Islet', done: (s) => s.has('y6HouseIn') },
   { id: 'y6House', done: (s) => s.has('y6HouseRead') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y6Soon', done: () => false },
   { id: 'y6Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y6Exam', done: (s) => s.has('y6ExamBegun') },
   { id: 'y6Hidden', done: (s) => HIDDEN.every((beat) => s.has(beat)) },
@@ -215,6 +216,9 @@ const MIO = { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' } as const;
 const DARKEST = ['y6Hill', 'y6Keeper'] as const satisfies readonly StepId[];
 /** Once it is over, for the rest of the year. */
 const AFTER_HIM = ALL.slice(ALL.indexOf('y6Keeper') + 1);
+
+/** To the house across the water and back, Ren along. */
+const ACROSS = ['y6Islet', 'y6House'] as const satisfies readonly StepId[];
 
 const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = [
   [34, ['y6Ranks']],
@@ -567,6 +571,31 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y6SchoolShut',
     dialogue: { soothed: 'y6ShutOverHole', repelled: 'y6ShutTooTight' },
   },
+  // The house across the water: the one who said no, again.
+  { zone: 'outdoor', steps: ['y6Islet'], beat: 'y6WayNeeded', dialogue: 'y6WayNeeded' },
+  {
+    zone: 'seabed',
+    steps: ['y6Islet'],
+    beat: 'y6CrackCrossed',
+    dialogue: 'y6MastLaid',
+    area: 'crack',
+  },
+  {
+    zone: 'farRoom',
+    steps: ['y6Islet'],
+    beat: 'y6HouseIn',
+    dialogue: 'y6HouseIn',
+    act: 'farWindow',
+  },
+  {
+    zone: 'farRoom',
+    steps: ['y6House'],
+    beat: 'y6HouseRead',
+    dialogue: 'y6HouseWords',
+    revealed: 'evenings',
+    act: 'waysPart',
+    skip: 'y6SideBySide',
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -629,6 +658,11 @@ export const YEAR_6_SKIPS = {
     hour: 8,
     to: { zone: 'outdoor', spawn: 'keeper-after' },
   },
+  y6SideBySide: {
+    lines: ['story.skip.sideBySide'],
+    hour: 17,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -678,6 +712,7 @@ export const year6: YearDef = {
     y6Hill: { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true },
     y6Keeper: { hour: 22, music: 'lastGuardian', lanterns: 0.6, deserted: true },
     y6Shut: { hour: 6.2, music: 'theme' },
+    ...Object.fromEntries(ACROSS.map((id) => [id, { hour: 18.3, music: 'coast' }])),
     ...Object.fromEntries(EVES.map((id) => [id, { hour: 17, music: 'theme', deserted: true }])),
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
@@ -796,7 +831,7 @@ export const year6: YearDef = {
       of: 'year3',
     },
   ],
-  companions: [],
+  companions: [{ npc: 'rival', sheet: 'ren', steps: ACROSS, dialogue: 'y6RenOnTheWay' }],
   heldWays: [
     { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
     { zone: 'outdoor', to: 'valley', steps: ALL, dialogue: 'y6ValleyShut' },
@@ -1067,7 +1102,9 @@ export const year6: YearDef = {
         zone: CEREMONY.zone,
         npc: 'rival',
         point: `vigil-${rivalOf}`,
-        steps: ALL.filter((id) => !([...PARTY, 'y6Duel', ...DARKEST] as StepId[]).includes(id)),
+        steps: ALL.filter(
+          (id) => !([...PARTY, 'y6Duel', ...DARKEST, ...ACROSS] as StepId[]).includes(id),
+        ),
         rivalOf,
         sheet: 'ren',
         facing: 'down',
