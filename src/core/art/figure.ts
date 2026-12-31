@@ -236,3 +236,20 @@ function tones(colors: Ramp): readonly [Rgb, Rgb, Rgb, Rgb] {
   }
   return [dark, shaded, body, bright];
 }
+
+/** The same drawing, smaller, its feet where they were: the top of the screen is near. */
+export function shrunk(f: Figure, by: number) {
+  const [cx, foot] = [64, 122];
+  const small =
+    (shape: Shape): Shape =>
+    (x, y) =>
+      shape(cx + (x - cx) / by, foot + (y - foot) / by);
+  return {
+    part: (colors: Ramp, shapes: readonly Shape[], lighting?: Lighting) =>
+      f.part(colors, shapes.map(small), lighting),
+    orb: (colors: Ramp, x: number, y: number, rx: number, ry: number, turn?: number) =>
+      f.orb(colors, cx + (x - cx) * by, foot + (y - foot) * by, rx * by, ry * by, turn),
+    tint: (color: Rgb, ...shapes: readonly Shape[]) => f.tint(color, ...shapes.map(small)),
+    outline: () => f.outline(),
+  };
+}

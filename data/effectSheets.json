@@ -265,6 +265,48 @@
     "x": 106,
     "y": 64
   },
+  "poolLight": {
+    "width": 120,
+    "height": 89,
+    "frames": 26,
+    "x": 60,
+    "y": 64
+  },
+  "emberFeather": {
+    "width": 129,
+    "height": 94,
+    "frames": 24,
+    "x": 64,
+    "y": 88
+  },
+  "stillPassing": {
+    "width": 241,
+    "height": 73,
+    "frames": 32,
+    "x": 120,
+    "y": 64
+  },
+  "tailAtLast": {
+    "width": 138,
+    "height": 62,
+    "frames": 24,
+    "x": 69,
+    "y": 41
+  },
+  "cutKnot": {
+    "width": 109,
+    "height": 88,
+    "frames": 22,
+    "x": 1,
+    "y": 82
+  },
+  "heavyNet": {
+    "width": 138,
+    "height": 81,
+    "frames": 26,
+    "x": 70,
+    "y": 68
+  },
   "higherStill": {
     "width": 199,
     "height": 171,

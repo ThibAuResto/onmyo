@@ -199,9 +199,37 @@ Trois espèces de rang 5 au val aux cerisiers ([`year-5.md`](year-5.md)), Shinro
 
 **Noms et folklore, revérifiés un par un** (#453, recherches web générales du 2026-12-29) : rien pour Hanobu, Oboroga, Madeka ni les six attaques chez Pokémon et Yo-kai Watch. Le *nobusuma* est bien chez Sekien (1779), l'*itsumade* aussi, d'après le *Taiheiki*. **À éviter** : l'oiseau qui crie *au-dessus des cadavres* est un ajout moderne (Mizuki) ; Madeka demande seulement « jusqu'à quand ? ». **Pas vérifié** : les wikis eux-mêmes. Miagero de même au #460 : rien trouvé pour le nom, et le *mikoshi-nyūdō* est bien chez Sekien (1776). Ses deux noms d'attaque n'ont pas été cherchés un par un.
 
-## Années 6 et 7
+## Année 6 : les sauvages (#500)
 
-Année 6 ([`year-6.md`](year-6.md)) : trois nouvelles de rang 6, **Sagibi** (Lumière), **Ikunagi** (Eau) et **Kiriami** (Ténèbres), et Yurazu qu'on retrouve. Il reste, pour l'année 7, Miagero et 2 nouvelles, à choisir au moment de la détailler. Elles doivent monter en danger avec la révolte ([`story.md`](story.md)).
+Trois espèces de rang 6 au fond de la mer ([`year-6.md`](year-6.md)) et Yurazu qu'on retrouve. Origines et interdits sont dans `year-6.md`.
+
+| Espèce | Type | Rang | Où |
+|---|---|---|---|
+| **Sagibi** | 光 Lumière | 6 | Les mares qui restent |
+| **Ikunagi** | 水 Eau | 6 | Entre les épaves |
+| **Kiriami** | 闇 Ténèbres | 6 | Les vieux filets |
+| **Yurazu** | 岩 Roche | 6 | Le creux le plus profond. Facultatif |
+
+- **Sagibi** : un bihoreau, le cou rentré, une calotte indigo, la poitrine allumée comme une lampe qu'on a oubliée. Des étincelles en montent. Vraie source de lumière. Ni longues plumes, ni flammes sur le dos.
+- **Ikunagi** : une anguille posée en boucles sur le sable, la tête large et tranquille. La queue sort toujours du cadre : elle n'a pas fini de passer. Ni crinière, ni crocs, ni anneaux lumineux.
+- **Kiriami** : une crevette prune à bec d'oiseau qui flotte à hauteur des filets, une paire de lames au bout de chaque bras, des bouts de corde autour d'elle. Ni pinces rouges, ni étoile, ni ailes.
+- 64×64 sur la carte, 128×128 en combat.
+
+| | PV | Attaque | Défense | Attaques |
+|---|---|---|---|---|
+| **Sagibi** | 52 | 10 | 7 | « Lueur de la mare » (retenir), « Plume qui luit » (viser vite) |
+| **Ikunagi** | 66 | 5 | 3 | « Encore en train de passer » (retenir), « La queue, enfin » (viser) |
+| **Kiriami** | 52 | 10 | 7 | « Nœud coupé » (viser vite), « Vieux filet » (retenir) |
+| **Yurazu** | 78 | 6 | 5 | celles de l'année 4 |
+
+- **Équité** : Sagibi et Kiriami sont neutres face aux trois shiki. Ikunagi bat Aobi et craint Takoro ; Yurazu, de Roche, est rude pour deux des trois : ces deux-là frappent moins fort et tiennent plus longtemps. Chaque shiki seul peut apprivoiser ou lier chacun des quatre (testé).
+- **Yurazu se souvient** : déclouté en année 4, il fait confiance plus vite mais se laisse mal lier. Recloué, il faut lui demander plus longtemps. Sa force du climax reste celle de cette nuit-là.
+
+**Noms, revérifiés un par un** (#500, recherches web générales du 2026-12-31) : aucun personnage de jeu ou de dessin animé trouvé pour Sagibi, Ikunagi ni Kiriami. Proches : *Aosagibi* et *Amikiri*, les yōkai dont ils viennent. **Pas vérifié** : les wikis Pokémon et Yo-kai Watch eux-mêmes, ni les six noms d'attaque.
+
+## Année 7
+
+Il reste Miagero et 2 nouvelles, à choisir au moment de la détailler. Elles doivent monter en danger avec la révolte ([`story.md`](story.md)).
 
 ## Garde-fous de propriété intellectuelle (§2)
 

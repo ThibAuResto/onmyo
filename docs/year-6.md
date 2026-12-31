@@ -292,7 +292,7 @@ Trois nouvelles sauvages de rang 6. Le total de 28 ne bouge pas : il restera 2 s
 | **Kiriami** | 闇 Ténèbres | 6 | *Amikiri*, le coupeur de filets (Sekien, 1776). Elle coupe tout ce qui est noué, et ne comprend pas qu'on se fâche | Les vieux filets |
 | **Yurazu** | 岩 Roche | 6 | Le poisson-chat de l'année 4. Son rang le permet enfin. Facultatif, comme Okuro et Shinro, et il se souvient du choix | Le creux le plus profond |
 
-- **Équité** : Lumière et Ténèbres sont neutres face aux trois shiki. L'Eau bat le Feu et craint la Forêt : Ikunagi frappera moins fort et tiendra plus longtemps, comme Yudaki et Hanobu. Le dernier gardien est du type du shiki du joueur : à mesurer pour les trois confréries.
+- **Équité** : Lumière et Ténèbres sont neutres face aux trois shiki. L'Eau bat le Feu et craint la Forêt : Ikunagi frappe moins fort et tient plus longtemps, comme Yudaki et Hanobu. Le dernier gardien est du type du shiki du joueur : à mesurer pour les trois confréries.
 - **Interdits** : Sagibi sans longues plumes de glace ni flammes sur le dos (Artikodin, Sulfura). Ikunagi sans crinière ni air de dragon furieux (Léviator), sans anneaux lumineux (Milobellus). Kiriami sans pinces de homard rouge ni étoile sur la tête (Colhomard), sans allure de scorpion volant (Scorplane).
 
 ## La musique
@@ -339,7 +339,7 @@ Découpé en 18 issues, #494 à #511.
 - **Le nom de la légendaire** et son apparence : année 7.
 - **Ce que devient Sora** : année 7.
 - **Réglages** : force du dernier gardien et des veillées, équipe de Ren, durée de *Yodomi*.
-- **Noms** : Sagibi, Kiriami, Ikunagi et *Yodomi* (淀み, l'eau qui stagne) viennent de mots japonais. Une recherche web générale (2026-12-31) n'a rien dit de Sagibi ni de Kiriami, dans un sens ni dans l'autre. **Ikunagi et *Yodomi* n'ont pas été cherchés.** Tout est à vérifier un par un avant de coder.
+- **Noms** : Sagibi, Kiriami, Ikunagi et *Yodomi* (淀み, l'eau qui stagne) viennent de mots japonais. Cherchés un par un avant de coder (2026-12-31, #499 et #500) : aucun personnage ni sort de jeu ou de dessin animé trouvé. Ce n'est pas une recherche de marques.
 
 ## Garde-fous (§2)
 C'est l'année la plus exposée : un siège d'école rappelle vite *Harry Potter*.

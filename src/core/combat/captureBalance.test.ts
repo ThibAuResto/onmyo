@@ -21,9 +21,12 @@ const WILD = [
   'hanobu',
   'oboroga',
   'madeka',
+  'sagibi',
+  'ikunagi',
+  'kiriami',
 ] as const satisfies readonly SpeciesId[];
 /** Those met before, once a climax. */
-const MET = ['okuro', 'shinro'] as const satisfies readonly SpeciesId[];
+const MET = ['okuro', 'shinro', 'yurazu'] as const satisfies readonly SpeciesId[];
 const FIGHTS = 400;
 
 /** The same draws at each run: a test that changes its mind proves nothing. */
@@ -65,7 +68,7 @@ function play(
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
       capture: CAPTURE_RULES,
-      year: 5,
+      year: 6,
       random,
     });
     const gesture = () => (random() < skill ? 'success' : 'miss');
@@ -111,7 +114,7 @@ describe.each(pairs)('the capture balance, %s against %s (#183)', (shiki, wild) 
 
 const again = SHIKI.flatMap((shiki) => MET.map((wild) => [wild, shiki] as const));
 
-describe.each(again)('%s, met again, against %s (#393, #453)', (wild, shiki) => {
+describe.each(again)('%s, met again, against %s (#393, #453, #500)', (wild, shiki) => {
   it('remembers what was done: trust comes sooner to the one who was let go', () => {
     const [trusted, wary] = (['soothed', 'repelled'] as const).map((ending) =>
       play('tame', shiki, wild, 1, ending),

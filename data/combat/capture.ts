@@ -116,6 +116,20 @@ export const MET_BEFORE: Readonly<
       },
     },
   },
+  // Unnailed, he knows who pulled the stone out; nailed again, he does not turn over for nothing.
+  yurazu: {
+    year: 4,
+    rules: {
+      soothed: {
+        tame: { ...CAPTURE_RULES.tame, goal: 90 },
+        bind: { maxHpShare: 0.3, gestureHpShare: 0.4 },
+      },
+      repelled: {
+        tame: { ...CAPTURE_RULES.tame, goal: 200 },
+        bind: { maxHpShare: 0.5, gestureHpShare: 0.6 },
+      },
+    },
+  },
 };
 
 /** The hidden morale gauge runs from -MORALE_LIMIT (darkness) to +MORALE_LIMIT (light). */

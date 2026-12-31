@@ -116,6 +116,8 @@ export const CLIMAXES = {
     zone: 'pass',
     npc: 'yurazu',
     species: 'yurazu',
+    // Nailed under the ice, he shakes the whole island: far stronger than in his hollow (data/combat/creatures.ts).
+    strength: { hp: 100, attack: 22, defense: 10 },
     // Fire beats rock: without this, Ardemont's shiki wins alone.
     against: { ardemont: { hp: 130, attack: 26, defense: 10 } },
     morale: { soothed: 25, repelled: -25 },

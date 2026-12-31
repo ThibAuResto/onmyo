@@ -4006,7 +4006,13 @@
     "slowCircles": "Cercles lents",
     "untilWhen": "Jusqu'à quand",
     "higherStill": "Encore plus haut",
-    "sizeOfFear": "Taille de la peur"
+    "sizeOfFear": "Taille de la peur",
+    "poolLight": "Lueur de la mare",
+    "emberFeather": "Plume qui luit",
+    "stillPassing": "Encore en train de passer",
+    "tailAtLast": "La queue, enfin",
+    "cutKnot": "Nœud coupé",
+    "heavyNet": "Vieux filet"
   },
   "spell": {
     "tame": "Apprivoiser",

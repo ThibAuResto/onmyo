@@ -620,6 +620,82 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     hitMs: 120,
     colors: HAZE,
   },
+  poolLight: {
+    parts: [
+      { fx: 'fire/fire-ring', until: 1.05, speed: 1.6, options: { palette: MOON, reach: 58 } },
+      { fx: 'holy/sunburst', delay: 0.2, y: -20, speed: 1.3, until: 1, options: { palette: MOON } },
+    ],
+    seconds: 1.3,
+    hitMs: 200,
+    colors: MOON,
+  },
+  emberFeather: {
+    parts: every(
+      [
+        { x: -18, y: -6 },
+        { x: 16, y: 0, delay: 0.12, options: { seed: 9 } },
+      ],
+      {
+        fx: 'nature/leaf-storm',
+        speed: 1.8,
+        until: 0.95,
+        options: { palette: MOON, leaves: MOON.slice(2) },
+      },
+    ),
+    seconds: 1.2,
+    hitMs: 120,
+    colors: MOON,
+  },
+  stillPassing: {
+    parts: every([{ x: -14 }, { x: 14, delay: 0.3 }], {
+      fx: 'water/wave-crash',
+      speed: 2.3,
+      options: { palette: WATER },
+    }),
+    seconds: 1.6,
+    hitMs: 200,
+    colors: WATER,
+  },
+  tailAtLast: {
+    parts: [
+      { fx: 'impacts/heavy-landing', speed: 1.5, options: { palette: WATER, stone: P.sea[2] } },
+      { fx: 'fire/fire-ring', until: 0.9, speed: 2, options: { palette: WATER, reach: 64 } },
+    ],
+    seconds: 1.2,
+    hitMs: 100,
+    colors: WATER,
+  },
+  cutKnot: {
+    parts: every(
+      [
+        { x: -8, y: -4 },
+        { x: 10, y: 2, delay: 0.14, options: { seed: 4 } },
+      ],
+      {
+        fx: 'melee/double-slash',
+        speed: 1.4,
+        options: { palette: NIGHT },
+      },
+    ),
+    seconds: 1.1,
+    hitMs: 150,
+    colors: NIGHT,
+  },
+  heavyNet: {
+    parts: [
+      {
+        fx: 'shadow/shadow-tendrils',
+        from: 0.2,
+        until: 1.1,
+        speed: 2,
+        options: { palette: NIGHT },
+      },
+      { fx: 'impacts/heavy-landing', speed: 1.6, options: { palette: PAPER, stone: P.washi[2] } },
+    ],
+    seconds: 1.3,
+    hitMs: 150,
+    colors: [...NIGHT, ...PAPER],
+  },
   higherStill: {
     parts: every([{ x: -16 }, { x: 16, delay: 0.14 }, { delay: 0.3 }], {
       fx: 'fire/flame-pillar',

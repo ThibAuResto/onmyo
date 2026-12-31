@@ -16,6 +16,7 @@ import { LAST_STAGES, stageFrame } from '../world/farewell';
 import { hamatsu, isabi, tsuyuma } from './fightersYear3';
 import { obiko, taruhi, yudaki } from './fightersYear4';
 import { hanobu, madeka, oboroga } from './fightersYear5';
+import { ikunagi, kiriami, sagibi } from './fightersYear6';
 
 type Pose = 'front' | 'back';
 interface Scene {
@@ -1000,6 +1001,9 @@ export const FIGHTERS = {
   hanobu: { paint: hanobu, size: 96 },
   oboroga: { paint: oboroga, size: 128 },
   madeka: { paint: madeka, size: 128 },
+  sagibi: { paint: sagibi, size: 128 },
+  ikunagi: { paint: ikunagi, size: 128 },
+  kiriami: { paint: kiriami, size: 128 },
   yurazu: { paint: yurazuFights, size: 128 },
   miagero: { paint: miageroFights, size: 128 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;
