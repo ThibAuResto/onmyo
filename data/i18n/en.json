@@ -5853,27 +5853,28 @@
     "how": "Left, right: choose. Confirm: lay it down."
   },
   "vigil": {
-    "title": "The vigil",
-    "posts": "The posts",
-    "who": "Who keeps watch?",
+    "title": "Who watches where tonight?",
     "post": {
       "gate": "The gate",
       "wall": "The garden wall",
       "strand": "The strand"
     },
-    "help": "Confirm: choose who watches this post. Whoever keeps watch does not fight in your team.",
+    "help": "Choose a post, then a creature, or drag it there. Tonight, it will not fight in your team.",
+    "put": "Now choose a post for {{name}}.",
+    "carry": "Let go of {{name}} on a post.",
+    "drop": "Let go: {{name}} takes the place of {{who}}.",
+    "remove": "{{name}} already watches here. Confirm: the school takes the post back.",
+    "tooTired": "{{name}} gave its all last night: it rests until tomorrow.",
     "night": "Begin the night",
     "nightHelp": "Confirm: everyone is in place, and night falls.",
     "school": "From the school",
-    "rests": "Resting today",
-    "tooTired": "It gave its all last night: it rests until tomorrow.",
     "how": {
-      "tame": "tamed",
-      "bind": "bound"
+      "tame": "Will come by itself",
+      "bind": "Will strike on your order"
     },
     "does": {
-      "tame": "Tamed: it will come by itself, once, and may run to the next post.",
-      "bind": "Bound: it will strike on your order, once, harder. It will not leave its post."
+      "tame": "{{name}}, tamed: it will come by itself, once, and may run to the next post.",
+      "bind": "{{name}}, bound: it will strike on your order, once, harder. It will not leave its post."
     }
   }
 }

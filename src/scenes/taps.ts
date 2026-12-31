@@ -5,11 +5,16 @@ import type { UiRect } from '../core/ui/dialogueBand';
 import { boxAt, type Point } from '../core/ui/tap';
 import { tapOf } from '../input/installTaps';
 
+/** A point of the canvas, in interface pixels. */
+export const inUi = ({ x, y }: Point, { viewport, uiZoom }: ScreenLayout): Point => ({
+  x: (x - viewport.x) / uiZoom,
+  y: (y - viewport.y) / uiZoom,
+});
+
 /** This frame's tap in interface pixels, or null. */
-export function tapAt(scene: Phaser.Scene, { viewport, uiZoom }: ScreenLayout): Point | null {
+export function tapAt(scene: Phaser.Scene, screen: ScreenLayout): Point | null {
   const tap = tapOf(scene);
-  if (tap === null) return null;
-  return { x: (tap.x - viewport.x) / uiZoom, y: (tap.y - viewport.y) / uiZoom };
+  return tap === null ? null : inUi(tap, screen);
 }
 
 /** Which of these boxes this frame's tap means, or null. */

@@ -426,13 +426,40 @@ export const TEAM_PANEL = {
   footHeight: 28,
   foot: { font: 'text', size: 10.5 },
   cursor: 7,
-  /**
-   * The panel's own button, filled with the accent (#530): at the foot of the
-   * first list, or beside the title where the list has no room to spare.
-   */
-  button: { width: 196, height: 36, text: { font: 'strong', size: 12 }, moon: 20, gap: 4, line: 3 },
-  /** Its thin line: faint, then full under the cursor. */
+} as const;
+
+/**
+ * Who watches where, the night of a vigil (#533): a card for each post, every
+ * creature on a tray under them, and the button that lets the night fall.
+ */
+export const POSTS_PANEL = {
+  width: 460,
+  padX: 20,
+  headerHeight: 28,
+  title: { font: 'title', size: 16 },
+  /** From the top of a card: the post, who stands there, their name, what they will do. */
+  card: { height: 98, gap: 9, nameTop: 3, iconTop: 18, icon: 48, whoTop: 67, line: 14 },
+  name: { font: 'strong', size: 10.5 },
+  how: { font: 'text', size: 9.5 },
+  /** Under the cards, two lines: what the creature does, or what to do. */
+  noteTop: 2,
+  noteHeight: 28,
+  note: { font: 'text', size: 10.5 },
+  /** Creatures shown at once: the arrows turn to the others. */
+  slots: 9,
+  slot: { width: 44, height: 40, gap: 3, icon: 36 },
+  /** One at a post, or resting. */
+  awayAlpha: 0.3,
+  lineAlpha: 0.35,
+  buttonTop: 7,
+  /** Filled with the accent, unlike all the rest (#530). */
+  button: { width: 196, height: 30, text: { font: 'strong', size: 12 }, moon: 20, gap: 4, line: 3 },
+  /** The button's thin line: faint, then full under the cursor. */
   buttonLineAlpha: 0.45,
+  bottom: 9,
+  cursor: 7,
+  /** What the mouse or the finger carries, and how far it goes before it does. */
+  held: { icon: 52, from: 4 },
 } as const;
 
 /**
@@ -636,6 +663,23 @@ const TEAM_PANEL_COMPACT: TeamPanelStyle = {
   gardenRows: 3,
   bodyBottom: 2,
   footHeight: 34,
+};
+export const teamStyle = (ui: InterfaceWidth): TeamPanelStyle =>
+  isCompact(ui) ? TEAM_PANEL_COMPACT : TEAM_PANEL;
+
+export type PostsPanelStyle = Style<typeof POSTS_PANEL>;
+const POSTS_PANEL_COMPACT: PostsPanelStyle = {
+  ...POSTS_PANEL,
+  width: 308,
+  padX: 14,
+  headerHeight: 20,
+  card: { height: 60, gap: 5, nameTop: 1, iconTop: 14, icon: 32, whoTop: 46, line: 13 },
+  name: { font: 'strong', size: 9.5 },
+  noteTop: 1,
+  noteHeight: 27,
+  slots: 7,
+  slot: { width: 37, height: 32, gap: 3, icon: 30 },
+  buttonTop: 4,
   button: {
     width: 150,
     height: 18,
@@ -644,9 +688,11 @@ const TEAM_PANEL_COMPACT: TeamPanelStyle = {
     gap: 2,
     line: 2,
   },
+  bottom: 6,
+  held: { icon: 40, from: 4 },
 };
-export const teamStyle = (ui: InterfaceWidth): TeamPanelStyle =>
-  isCompact(ui) ? TEAM_PANEL_COMPACT : TEAM_PANEL;
+export const postsStyle = (ui: InterfaceWidth): PostsPanelStyle =>
+  isCompact(ui) ? POSTS_PANEL_COMPACT : POSTS_PANEL;
 
 export type TypePanelStyle = Style<typeof TYPE_PANEL>;
 /** One circle at a time: the one of the chosen type. */
