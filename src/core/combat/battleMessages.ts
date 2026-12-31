@@ -73,6 +73,14 @@ export function shieldLines(spell: SpellName, name: string, landed: boolean): Li
   ];
 }
 
+/** The still water spreads under both: gestures run slower. */
+export function slowLines(spell: SpellName, landed: boolean): Line[] {
+  return [
+    (t) => t.t('capture.casts', { spell: t.t(spell.name), incantation: spell.incantation }),
+    (t) => t.t(landed ? 'battle.slow.strong' : 'battle.slow.done'),
+  ];
+}
+
 /** Why it is not cast: the turn is not lost. */
 export function noHealLine(why: NoHeal, name: string): Line {
   return (t) => t.t(`battle.heal.${why}`, { name });

@@ -48,4 +48,14 @@ export const YEAR_6_DIALOGUES = {
   y6KikuRank: { speaker: 'npc.kiku.name', lines: lines('y6KikuRank', 1) },
   y6MioChalk: { speaker: 'npc.mio.name', lines: lines('y6MioChalk', 2) },
   y6MioAtWall: { speaker: 'npc.mio.name', lines: lines('y6MioAtWall', 1) },
+  y6Yodomi: {
+    speaker: 'npc.director.name',
+    lines: lines('y6Yodomi', 4),
+    choices: answers('y6Yodomi', 2),
+  },
+  y6YodomiAfter: { speaker: 'npc.director.name', lines: lines('y6YodomiAfter', 3) },
+  y6DirectorClass: { speaker: 'npc.director.name', lines: lines('y6DirectorClass', 1) },
+  y6KikuClass: { speaker: 'npc.kiku.name', lines: lines('y6KikuClass', 1) },
+  y6SlipSeen: { speaker: 'story.place.school', lines: lines('y6SlipSeen', 2) },
+  y6Slipped: { speaker: 'story.place.port', lines: lines('y6Slipped', 2) },
 } as const satisfies Record<string, DialogueDef>;

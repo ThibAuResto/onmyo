@@ -40,6 +40,7 @@ import {
   castLines,
   healLines,
   shieldLines,
+  slowLines,
   noHealLine,
   forbiddenLine,
   hitLines,
@@ -48,7 +49,7 @@ import {
   type Line,
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
-import { guardDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
+import { guardDabs, stillDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
 import { assailant, ASSAULTS } from '../../data/vigil';
@@ -192,8 +193,8 @@ const SHADOW_SIZE = { w: 112, h: 24 };
 const STONE = cssColor(WASHI_COLORS.stone);
 
 /** The spells of the menu, in its order; a duel has only those that capture nothing. */
-const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal', 'shield'];
-const CARES: readonly BattleSpell[] = ['heal', 'shield'];
+const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal', 'shield', 'slow'];
+const CARES: readonly BattleSpell[] = ['heal', 'shield', 'slow'];
 
 /** One row of the column right of the grid: a spell, an order to the one bound to the post, or calling another of the team. */
 type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'order' } | { kind: 'switch' };
@@ -770,6 +771,7 @@ export class BattleScene extends Phaser.Scene {
           else if (care?.calms === entry.method) this.stage = this.castStage(entry.method);
           else if (entry.method === 'heal') this.stage = this.healStage();
           else if (entry.method === 'shield') this.stage = this.shieldStage();
+          else if (entry.method === 'slow') this.stage = this.slowStage();
           else if (this.battle.mayCast) this.stage = this.castStage(entry.method);
           else this.forbidCast();
           return;
@@ -832,6 +834,11 @@ export class BattleScene extends Phaser.Scene {
           }
           if (method === 'shield') {
             this.afterShield(result);
+            return;
+          }
+          if (method === 'slow') {
+            this.battle.slow(result);
+            this.cared('slow', result, slowLines(SPELLS.slow, result === 'success'));
             return;
           }
           const cast = this.battle.cast(method, result);
@@ -1046,7 +1053,11 @@ export class BattleScene extends Phaser.Scene {
    */
   private castStage(method: BattleSpell): GestureStage {
     const { gesture, variance } = SPELLS[method];
-    const tune = { variance, tempo: this.battle.foe.species.tempo };
+    const tune = {
+      variance,
+      tempo: this.battle.foe.species.tempo,
+      slowness: this.battle.slowness,
+    };
     return {
       kind: 'cast',
       method,
@@ -1128,6 +1139,13 @@ export class BattleScene extends Phaser.Scene {
     return { kind: 'message', lines: [line], next: () => this.toMenu() };
   }
 
+  /** Yodomi's gesture, or that it was cast already: the turn is not lost then. */
+  private slowStage(): Stage {
+    if (this.battle.maySlow) return this.castStage('slow');
+    const line: Line = (t) => t.t('battle.slow.spent');
+    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+  }
+
   /** Whoever is out stands guard, and the foe strikes it. */
   private afterShield(result: GestureResult): void {
     this.battle.shield(result);
@@ -1153,7 +1171,9 @@ export class BattleScene extends Phaser.Scene {
   private drawSpell(delta: number): void {
     const { casting, homes } = this;
     if (casting === null) {
-      // The guard stays in sight as long as it stands.
+      // The guard and the still water stay in sight as long as they last.
+      const slowed = this.battle.slowness > 1;
+      paintDabs(this.spellBehind, slowed ? stillDabs(this.now, homes.foe) : []);
       paintDabs(this.spellFront, this.battle.guarded ? guardDabs(this.now, homes.player) : []);
       return;
     }
@@ -1240,7 +1260,11 @@ export class BattleScene extends Phaser.Scene {
   /** What makes a gesture vary: the attack, and the tempo of the creature throwing it. */
   private tune(attack: AttackDef, side: 'player' | 'foe'): GestureTune {
     const { species } = side === 'player' ? this.battle.player : this.battle.foe;
-    return { variance: attack.variance, tempo: species.tempo };
+    return {
+      variance: attack.variance,
+      tempo: species.tempo,
+      slowness: this.battle.slowness,
+    };
   }
 
   /** The blow's effect starts in the pause after the gesture, so as to land as that pause ends. */
@@ -1658,6 +1682,7 @@ export class BattleScene extends Phaser.Scene {
     const t = this.texts;
     const B = this.band;
     const { divider, title, rows } = this.layout.spells;
+    this.spellsTitle.setVisible(title.height > 0);
     if (!this.layout.paged) dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
     // With no spell (a duel), the column only calls the team.
     showText(

@@ -14,6 +14,7 @@ import {
   healLines,
   noHealLine,
   shieldLines,
+  slowLines,
   hitLines,
   joinLines,
   matchupLine,
@@ -208,7 +209,11 @@ const holds = (ui: Size): void => {
         fits(noHealLine('spent', name)(t), short.message);
         fits(joinLines(healLines(SPELLS.heal, name, 99), t), short.message);
         for (const landed of [true, false])
-          fits(joinLines(shieldLines(SPELLS.shield, name, landed), t), short.message);
+          for (const said of [
+            slowLines(SPELLS.slow, landed),
+            shieldLines(SPELLS.shield, name, landed),
+          ])
+            fits(joinLines(said, t), short.message);
       }
       for (const name of names) {
         for (const key of ['battle.appears', 'battle.fled', 'battle.lost']) {

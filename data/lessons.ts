@@ -86,6 +86,17 @@ export const LESSONS = {
     done: 'y5KikuKnot',
     teaches: ['untie'],
   },
+  /** To make it last: the headmaster himself, for want of teachers (docs/year-6.md, step 3). */
+  slowYear6: {
+    year: 6,
+    step: 'y6Lesson',
+    zone: 'classroom',
+    npc: 'director',
+    lesson: 'y6Yodomi',
+    after: 'y6YodomiAfter',
+    done: 'y6DirectorClass',
+    teaches: ['slow'],
+  },
 } as const satisfies Record<string, LessonDef>;
 
 export type LessonId = keyof typeof LESSONS;

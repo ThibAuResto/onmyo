@@ -432,7 +432,16 @@ const FIELDS_SHUT = EVERY_YEAR.flatMap(({ steps, fieldsOpen }) =>
   steps.map((step) => step.id).filter((id) => !fieldsOpen.includes(id)),
 );
 
+/** Bamboo across the path to the port too: the story takes one there, until year 6 has the sea drawn back. */
+export const PORT_GATE = {
+  zone: 'shrine',
+  area: 'port-gate',
+  props: [['fieldGate', 15, 28]],
+} as const satisfies { zone: ZoneKey; area: string; props: Plan['props'] };
+const PORT_SHUT = EVERY_YEAR.slice(0, 5).flatMap(({ steps }) => steps.map((step) => step.id));
+
 export const DECOR: readonly DecorDef[] = [
+  { zone: PORT_GATE.zone, steps: PORT_SHUT, props: PORT_GATE.props, barrier: true },
   { zone: FIELD_GATE.zone, steps: FIELDS_SHUT, props: FIELD_GATE.props, barrier: true },
   ...all((year) => year.decor),
 ];
@@ -445,6 +454,7 @@ export const SPOTS: readonly SpotDef[] = [
     steps: FIELDS_SHUT,
     dialogue: 'fieldGate',
   },
+  { zone: PORT_GATE.zone, area: PORT_GATE.area, steps: PORT_SHUT, dialogue: 'portGate' },
   // At any other time.
   { zone: 'house', area: 'bed', dialogue: 'bed' },
   { zone: 'hall', area: 'sealed-door', dialogue: 'door' },
@@ -470,4 +480,10 @@ export const DETOURS: readonly {
   readonly from: ZoneKey;
   readonly to: ZoneKey;
   readonly then: { readonly zone: ZoneKey; readonly spawn: string };
-}[] = [{ from: 'port', to: 'shrine', then: { zone: 'outdoor', spawn: 'player' } }];
+  /** From that school year on. */
+  readonly since?: number;
+}[] = [
+  // By the sixth year, one walks up and down between the two (PORT_GATE).
+  { from: 'port', to: 'shrine', then: { zone: 'shrine', spawn: 'port-path' }, since: 6 },
+  { from: 'port', to: 'shrine', then: { zone: 'outdoor', spawn: 'player' } },
+];

@@ -13,6 +13,7 @@ const RULES: CombatRules = {
   disobey: 0.3,
   heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
   shield: { missed: { through: 0.5, blows: 1 }, landed: { through: 0.2, blows: 2 }, casts: 1 },
+  slow: { missed: 1.5, landed: 2, turns: 2, casts: 1 },
   watcher: { lastShare: 0.25, orderFactor: 2 },
 };
 
@@ -739,5 +740,23 @@ describe('Kabai, the guard of year 4 (#390)', () => {
     expect(battle.mayShield).toBe(false);
     expect(() => battle.shield('success')).toThrow();
     expect(battle.phase).toBe('choose');
+  });
+
+  it('slows every gesture over two whole turns after the foe answers, once a fight', () => {
+    const battle = new Battle({ ...plain, team: [{ ...SHIKI, hp: 9999 }] });
+    expect(battle.slowness).toBe(1);
+    battle.slow('success');
+    expect(battle.phase).toBe('defend');
+    expect(battle.maySlow).toBe(false);
+    battle.resolveDefense('success');
+    for (let turn = 0; turn < 2; turn++) {
+      expect(battle.slowness).toBe(2);
+      battle.choose(0);
+      battle.resolveAttack('miss');
+      expect(battle.slowness).toBe(2);
+      battle.resolveDefense('success');
+    }
+    expect(battle.slowness).toBe(1);
+    expect(() => battle.slow('success')).toThrow();
   });
 });

@@ -18,6 +18,10 @@ const POSES = CROWD_SHEET.walk + CROWD_SHEET.bound.length;
 export const crowdFrame = (kind: number, facing: Direction, pose: number): number =>
   (kind * CROWD_SHEET.ways.length + CROWD_SHEET.ways.indexOf(facing)) * POSES + pose;
 
+/** The same one, in the same pose, looking that way. */
+export const facingFrame = (frame: number, facing: Direction): number =>
+  crowdFrame(Math.floor(frame / (POSES * CROWD_SHEET.ways.length)), facing, frame % POSES);
+
 const kindOf = (a: number, b: number): number => Math.floor(hash(a, b, 211) * CROWD_KINDS.length);
 
 /** The tiles ranks stand on: every one of the areas that nothing else takes. */

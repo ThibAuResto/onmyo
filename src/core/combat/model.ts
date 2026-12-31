@@ -103,6 +103,16 @@ export interface CombatRules {
     readonly casts: number;
   };
   /**
+   * Yodomi: every gesture runs that many times slower, its zone as much wider, over the
+   * strike back then so many whole turns; slower on a landed gesture. So many times a fight.
+   */
+  readonly slow: {
+    readonly missed: number;
+    readonly landed: number;
+    readonly turns: number;
+    readonly casts: number;
+  };
+  /**
    * Whoever watches over a post beside the team (docs/year-6.md): tamed, it steps in once, before
    * the blow that would leave the creature out no more than that share of its HP; bound, it
    * strikes once when told to, that much harder.
@@ -119,8 +129,8 @@ export interface Guard {
 /** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
 export type CaptureMethod = 'tame' | 'bind';
 
-/** Cast on one's own side: the care of year 2, the guard of year 4 (docs/spells.md). */
-export type CareSpell = 'heal' | 'shield';
+/** What helps one's own: the care of year 2, the guard of year 4, the still water of year 6 (docs/spells.md). */
+export type CareSpell = 'heal' | 'shield' | 'slow';
 
 /** What the battle menu casts: both captures, and what helps one's own. */
 export type BattleSpell = CaptureMethod | CareSpell;

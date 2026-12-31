@@ -54,6 +54,7 @@ export function spellFrame(
   if (look.method === 'tame') tame(behind, front, look.landed, ms, target, fade);
   else if (look.method === 'heal') heal(behind, front, look.landed, ms, caster, fade);
   else if (look.method === 'shield') shield(behind, front, look.landed, ms, caster, fade);
+  else if (look.method === 'slow') slow(behind, look.landed, ms, target, fade);
   else bind(behind, front, look, ms, caster, target, fade);
   return { behind, front };
 }
@@ -145,6 +146,41 @@ function shield(
       fade * up,
     );
   }
+}
+
+/** Rings on the ground, as on water that hardly moves. */
+function slow(behind: Dab[], landed: boolean, ms: number, at: Spot, fade: number): void {
+  const { rings, everyMs, openMs } = E.slow;
+  for (const [i, reach] of rings.slice(0, landed ? 3 : 2).entries()) {
+    const t = clamp((ms - i * everyMs) / openMs);
+    if (t > 0) pool(behind, at, reach * (1 - (1 - t) ** 3), fade * (1 - i * 0.2));
+  }
+}
+
+/** One of them, lit on its near side. */
+function pool(out: Dab[], at: Spot, scale: number, alpha: number): void {
+  const { flat, foot } = E.slow;
+  const { water, light } = E.colors;
+  const reach = E.star.reach * scale;
+  const steps = Math.max(8, Math.round((TAU * reach) / 5));
+  for (let i = 0; i < steps; i++) {
+    const angle = (i / steps) * TAU;
+    out.push({
+      x: Math.round(at.x + Math.cos(angle) * reach) - 2,
+      y: Math.round(at.y + foot + Math.sin(angle) * reach * flat),
+      w: 4,
+      h: 2,
+      color: Math.sin(angle) > 0.4 ? light : water,
+      alpha,
+    });
+  }
+}
+
+/** What stays of the still water while gestures are slow: one ring that hardly breathes. */
+export function stillDabs(ms: number, at: Spot): readonly Dab[] {
+  const out: Dab[] = [];
+  pool(out, at, 1 + 0.04 * Math.sin(ms / 900), 0.75);
+  return out;
 }
 
 /** What stays of the guard while it stands: an arc of beads that breathes, inked to show on snow. */

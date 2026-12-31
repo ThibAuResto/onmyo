@@ -151,9 +151,11 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   // A fourth item draws the rows closer, so the column stays as high as the grid.
   const tight = options.spells > 3;
   const rowGap = tight ? 1 : spells.row.gap;
-  const room = (gridHeight - spells.title.height) / options.spells - rowGap;
+  // A sixth takes the title's place: its rows would be too low to read.
+  const titleHeight = options.spells > 5 ? 0 : spells.title.height;
+  const room = (gridHeight - titleHeight) / options.spells - rowGap;
   const rowHeight = tight ? Math.min(spells.row.height, Math.floor(room)) : spells.row.height;
-  const rowsTop = gridTop + spells.title.height + rowGap;
+  const rowsTop = gridTop + titleHeight + rowGap;
   const spellRows = Array.from({ length: options.spells }, (_, i) => ({
     x: spellLeft,
     y: rowsTop + i * (rowHeight + rowGap),
@@ -190,7 +192,7 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     cells,
     spells: {
       divider: { x: dividerX, y: gridTop, width: 1, height: gridHeight },
-      title: { x: spellLeft, y: gridTop, width: spellWidth, height: spells.title.height },
+      title: { x: spellLeft, y: gridTop, width: spellWidth, height: titleHeight },
       rows: spellRows,
     },
     gesture,

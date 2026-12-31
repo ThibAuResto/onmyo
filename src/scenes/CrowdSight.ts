@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { CROWD_SHEET, type CrowdDef, type CrowdKind } from '../../data/crowds';
 import type { TilePoint } from '../core/movement/Walker';
-import { apartOn, marchAt, ranksOn, rankTiles } from '../core/world/crowd';
+import { hash } from '../core/art/noise';
+import { apartOn, facingFrame, marchAt, ranksOn, rankTiles } from '../core/world/crowd';
 import type { TileArea } from '../core/world/zone';
+import { facingTo } from './sheets';
 import { CROWD } from '../story/files';
 
 /** Above this far out of the view, nobody is drawn, in px. */
@@ -69,6 +71,27 @@ export class CrowdSight {
     const image = this.apart.get(area) ?? null;
     if (image !== null) this.led.add(image);
     return image;
+  }
+
+  /** Those whose head has turned look at that point; the others have their back to it all. */
+  look(turned: number, at: { readonly x: number; readonly y: number }): void {
+    this.images.forEach((image, i) => {
+      const { frame } = this.places[i] ?? {};
+      if (frame === undefined) return;
+      const to = facingTo(image, at);
+      // Never by showing their back: that is how they look away.
+      const seen = to !== 'up' ? to : at.x < image.x ? 'left' : 'right';
+      const sees = turned > hash(i, 3, 214) * 0.95;
+      image.setFrame(facingFrame(frame, sees ? seen : 'up'));
+    });
+  }
+
+  /** All of them in that colour, or in their own. */
+  tint(color: number | null): void {
+    for (const image of this.images) {
+      if (color === null) image.clearTint();
+      else image.setTint(color);
+    }
   }
 
   destroy(): void {

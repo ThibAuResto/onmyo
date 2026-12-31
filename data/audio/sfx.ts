@@ -468,6 +468,42 @@ export const SFX = {
     room: 0.35,
     loudness: -14,
   }),
+  /** Yodomi: water that settles; three low strings, each later than one expects, and a bowl. */
+  slow: spell({
+    layers: [
+      { kind: 'rub', ms: 1100, swell: 0.3, from: 900, to: 260, focus: 0.9, level: 0.5 },
+      { kind: 'plucked', hz: NOTE.D4, ms: 1200, bright: 0.2, level: 0.8 },
+      { kind: 'plucked', at: 260, hz: NOTE.A3, ms: 1100, bright: 0.2, level: 0.8 },
+      { kind: 'plucked', at: 600, hz: NOTE.D3, ms: 1200, bright: 0.2, level: 0.9 },
+      { kind: 'struck', at: 600, hz: NOTE.D4, modes: BELL, level: 0.3 },
+    ],
+    room: 0.45,
+    loudness: -15,
+  }),
+  /** A hundred heads turn at once: straw and dry leaves, no more. */
+  heads: {
+    family: 'interface',
+    sound: {
+      layers: [
+        { kind: 'rub', ms: 420, swell: 0.6, from: 700, to: 1500, focus: 0.7, level: 0.7 },
+        {
+          kind: 'grains',
+          at: 40,
+          ms: 380,
+          count: 40,
+          low: 700,
+          high: 2600,
+          grainMs: 7,
+          level: 0.5,
+        },
+      ],
+      stray: 0.5,
+      loudness: -22,
+    },
+    variants: 3,
+    pitchSpread: 0.05,
+    minGapMs: 300,
+  },
   /** Ink runs over the ground: a wet brush drawn long, one clear note behind it. */
   reveal: spell({
     layers: [

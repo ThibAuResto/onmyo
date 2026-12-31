@@ -16,6 +16,7 @@ import {
 } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { wornIn } from '../../data/seasons';
+import { SLIP } from '../../data/slip';
 import { TOMORROW } from '../../data/tomorrow';
 import { RAIN } from '../../data/rain';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
@@ -189,6 +190,7 @@ import {
   SHEET_COLUMN,
   stand,
 } from './sheets';
+import { Slip } from '../core/world/slip';
 import { Akari } from './Akari';
 import { Fret } from './Fret';
 import { AirSky } from './AirSky';
@@ -219,6 +221,8 @@ import { pathLength, pointAlong, type Point } from '../core/movement/path';
 
 /** Length of each half of a door transition (fade out, then fade in), in ms. */
 const FADE_MS = 250;
+/** How many times the ranks saw the player, kept from one try to the next. */
+const SEEN = 'slip.seen';
 /** White flash on the map when a fight starts, before its fade to black, in ms. */
 const FIGHT_FLASH_MS = 200;
 /** How far below the player the picture goes, in tiles, when a climax is met from afar. */
@@ -277,6 +281,9 @@ export class WorldScene extends Phaser.Scene {
   /** How the shiki drags behind this year, or null; and how long nobody has walked, in ms. */
   private lags: NonNullable<YearDef['lags']> | null = null;
   private stoodMs = 0;
+  /** The heads of those in rank, while the story has the player pass between them; a step just begun. */
+  private slip: Slip | null = null;
+  private stepBegun = false;
   /** Eyes in the dark, drawn again each frame. */
   private eyes: Phaser.GameObjects.Graphics | null = null;
   /** Who an act of the story keeps on the map for the next one, by name. */
@@ -602,6 +609,8 @@ export class WorldScene extends Phaser.Scene {
 
     this.lags = lagsNow(progress);
     this.stoodMs = 0;
+    this.slip = null;
+    this.stepBegun = false;
     this.follower = new Follower({
       tileX: placed.shiki.x,
       tileY: placed.shiki.y,
@@ -615,7 +624,10 @@ export class WorldScene extends Phaser.Scene {
       facing: spawn.facing,
       isBlocked: (x, y) => isBlocked(x, y) || this.lostAt(y),
       // The shiki walks only where the player walked: no wall in its way.
-      onStepStart: (from) => this.follower.follow(from),
+      onStepStart: (from) => {
+        this.follower.follow(from);
+        this.stepBegun = true;
+      },
       onStepEnd: (tile) => {
         const door = doorAt(doors, tile);
         const underfoot = STEP_SOUNDS[scenery.terrain(tile.x, tile.y)];
@@ -826,6 +838,7 @@ export class WorldScene extends Phaser.Scene {
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
     this.mist?.update(delta);
     this.crowd?.update(delta);
+    this.passBetween(delta);
     this.weather?.update(delta, this.fallsNow() === this.weather.kind);
     this.steam?.update(delta);
     this.air?.update(delta, this.firefliesNow());
@@ -1141,6 +1154,7 @@ export class WorldScene extends Phaser.Scene {
     const def = crowdIn(zone, progressOf(this));
     if (def === (this.crowd?.def ?? null)) return;
     this.crowd?.destroy();
+    this.slip = null;
     this.crowded = new Set();
     this.crowd = null;
     if (def === null) return;
@@ -1153,6 +1167,8 @@ export class WorldScene extends Phaser.Scene {
     });
     const crowd = new CrowdSight(this, def, areas, apart, (x, y) => !this.isBlocked(x, y));
     for (const image of crowd.images) this.light(image);
+    if (zone === SLIP.zone && this.step === SLIP.step)
+      this.slip = new Slip(SLIP, Number(this.data.get(SEEN) ?? 0));
     this.crowded = new Set(crowd.tiles.map(({ x, y }) => `${x},${y}`));
     this.crowd = crowd;
   }
@@ -1239,6 +1255,14 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
     }
+    // Nobody to talk to among them: the key casts.
+    if (confirm && this.maySlow()) {
+      this.slip?.slow();
+      playSfx(this, 'slow');
+      this.crowd?.tint(SLIP.tint);
+      void this.castAt({ method: 'slow', landed: true, held: true }, this.player, this.player);
+      return;
+    }
     const opening = chooseOpening({
       hold: this.hold,
       moving: this.mover.moving,
@@ -1281,6 +1305,8 @@ export class WorldScene extends Phaser.Scene {
         ],
         at: 'bottom',
       };
+    if (this.maySlow())
+      return { items: [{ action: 'confirm', label: 'prompt.slow' }], at: 'bottom' };
     if (this.hold !== 'free' || this.mover.moving) return null;
     // Someone in front would hide the one key the player has yet to learn.
     if (this.step !== null && REVEAL_HINTS.has(this.step) && this.mayReveal())
@@ -1336,6 +1362,51 @@ export class WorldScene extends Phaser.Scene {
     const { ms, found } = this.ink;
     const nothing = !found && ms >= REVEAL.runMs;
     return { action, label: nothing ? 'prompt.nothing' : 'prompt.spell', ready: revealReady(ms) };
+  }
+
+  private inPlace(area: string): boolean {
+    const place = this.storyPlaces.get(area);
+    return place !== undefined && inArea(place, this.mover.tile);
+  }
+
+  /** Yodomi, on the heads that turn: learned, rested, and the player by the ranks. */
+  private maySlow(): boolean {
+    return (
+      this.hold === 'free' &&
+      this.slip?.maySlow === true &&
+      progressOf(this).knows('slow') &&
+      this.inPlace(SLIP.near) &&
+      this.someoneAt(tileInFront(this.mover.tile, this.mover.facing)) === null
+    );
+  }
+
+  /** The heads turn, and look; a step begun then is seen. */
+  private passBetween(delta: number): void {
+    const { slip, crowd } = this;
+    const begun = this.stepBegun;
+    this.stepBegun = false;
+    if (slip === null || crowd === null || this.hold !== 'free') return;
+    const { heads, slowed } = slip;
+    slip.update(delta);
+    if (slowed && !slip.slowed) crowd.tint(null);
+    if (heads !== slip.heads && slip.heads === 'turning' && this.inPlace(SLIP.near))
+      playSfx(this, 'heads');
+    crowd.look(slip.turned, this.player);
+    if (begun && slip.heads === 'watching' && SLIP.lanes.some((lane) => this.inPlace(lane)))
+      void this.seenBetween();
+  }
+
+  /** Seen: back to the end one came in by, told the first time. */
+  private async seenBetween(): Promise<void> {
+    const times = Number(this.data.get(SEEN) ?? 0);
+    this.data.set(SEEN, times + 1);
+    this.hold = 'talking';
+    this.crowd?.look(1, this.player);
+    playSfx(this, 'rumble');
+    if (times === 0) await this.say({ id: SLIP.says });
+    else await this.wait(500);
+    const { west, north } = SLIP.back;
+    this.goTo(SLIP.zone, this.entry.spawn === north ? north : west, FADE_MS);
   }
 
   /** In a dream, the player is their shiki (data/dream.ts). */
@@ -2801,7 +2872,9 @@ export class WorldScene extends Phaser.Scene {
     const detour =
       progressOf(this).house === null
         ? undefined
-        : DETOURS.find((d) => d.from === from && d.to === door.to);
+        : DETOURS.find(
+            (d) => d.from === from && d.to === door.to && progressOf(this).year >= (d.since ?? 0),
+          );
     const { zone: to, spawn } = detour?.then ?? { zone: door.to, spawn: door.spawn };
     // Between two places outdoors there is only a path: no door slides.
     if (!ZONES[to].outdoors || !ZONES[from].outdoors) playSfx(this, 'door');

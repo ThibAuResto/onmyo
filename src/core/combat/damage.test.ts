@@ -13,6 +13,7 @@ const RULES: CombatRules = {
   disobey: 0.3,
   heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
   shield: { missed: { through: 0.5, blows: 1 }, landed: { through: 0.2, blows: 2 }, casts: 1 },
+  slow: { missed: 1.5, landed: 2, turns: 2, casts: 1 },
   watcher: { lastShare: 0.25, orderFactor: 2 },
 };
 

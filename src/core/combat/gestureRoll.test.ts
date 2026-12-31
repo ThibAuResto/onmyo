@@ -27,6 +27,20 @@ describe('rollGesture, tap', () => {
     });
   });
 
+  it('is slower and wider under Yodomi: as much of the bar, for longer', () => {
+    expect(rollGesture(TAP, { slowness: 2 }, always(0.3))).toEqual({
+      kind: 'tap',
+      durationMs: 2000,
+      targetMs: 1200,
+      toleranceMs: 200,
+    });
+    const plain = rollGesture(HOLD, {}, always(0.5));
+    const slow = rollGesture(HOLD, { slowness: 2 }, always(0.5));
+    if (plain.kind !== 'hold' || slow.kind !== 'hold') throw new Error('not a hold');
+    expect(slow.maxMs - slow.minMs).toBe(2 * (plain.maxMs - plain.minMs));
+    expect(slow.barMs).toBe(2 * (plain.barMs ?? 0));
+  });
+
   it('draws the speed, then the place of the zone', () => {
     // Speed: 1 + 0.5 × 0.5 = 1.25, so 800 ms; place: 0.25 × 0.5 × 800 = 100 ms later.
     const rolled = rollGesture(TAP, { variance: { position: 0.25, speed: 0.5 } }, always(0.75));
