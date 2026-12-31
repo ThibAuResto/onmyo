@@ -330,7 +330,7 @@ describe('the evening of the wishes (#502)', () => {
     const steps = YEAR_6.map(({ id }) => id);
     const down = DECOR.filter(
       ({ zone, props }) => zone === 'port' && props.some(([key]) => key === 'wishBambooDown'),
-    ).flatMap((def) => def.steps);
+    ).flatMap((def) => def.steps.filter((id) => steps.some((step) => step === id)));
     expect(down).toEqual(steps.slice(steps.indexOf('y6Bed')));
     const progress = evening();
     for (const beat of YEAR_6_BEATS.filter((b) => b.startsWith('y6Read'))) progress.live(beat);

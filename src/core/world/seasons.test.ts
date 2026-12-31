@@ -143,7 +143,8 @@ describe('the season of a school year (#292)', () => {
       for (let x = 0; x < spring.width; x++) {
         // The drought bares the bed of the sea; nothing else opens, and nothing shuts.
         const [bare, last] = (isDry(season) ? PLANS[zone].dried : undefined) ?? [1, 0];
-        const mud = spring.terrain(x, y) === 'sea' && y >= bare && y <= last;
+        const water = ['sea', 'surf'].includes(spring.terrain(x, y));
+        const mud = water && y >= bare && y <= last;
         if (!mud) expect(autumn.blocks(x, y)).toBe(spring.blocks(x, y));
         // A wider tree would hide someone the spring shows.
         if (!spring.hides(x, y) && !spring.blocks(x, y))

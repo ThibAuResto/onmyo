@@ -39,7 +39,9 @@ export type Extra =
   /** A Hayute hiding in the sleeve, its head out. */
   | 'sleeve'
   /** An ofuda tucked in the sleeve. */
-  | 'ofuda';
+  | 'ofuda'
+  /** One on the chest: Sensei Hoshi's silence (docs/year-7.md). */
+  | 'bound';
 
 export interface PersonLook {
   /** Adults are a head taller, in a long robe; students wear a coat over wide trousers, and so do children, a head shorter. */
@@ -99,6 +101,30 @@ const MIO: PersonLook = {
   sash: MOSS,
   trousers: TEA,
   extras: ['bundle'],
+};
+
+const UME: PersonLook = {
+  build: 'adult',
+  skin: P.skinPale,
+  eyes: P.wood[0],
+  hair: { style: 'bun', colors: CHESTNUT_HAIR },
+  coat: ROSE,
+  inner: WHITE,
+  sash: VERMILION,
+  trousers: ROSE,
+  extras: ['kerchief', 'apron'],
+};
+
+const FISHER: PersonLook = {
+  build: 'adult',
+  skin: P.skinDeep,
+  eyes: P.ink,
+  hair: { style: 'ponytail', colors: INK_HAIR },
+  coat: WATER,
+  inner: PAPER,
+  sash: WOOD,
+  trousers: TEA,
+  extras: ['kerchief'],
 };
 
 /** Everyone but the player. Keys are the sheets' names (data/characters.ts). */
@@ -201,17 +227,9 @@ export const PEOPLE = {
     extras: ['apron', 'keys'],
   },
   /** Ume, in the kitchens. */
-  ume: {
-    build: 'adult',
-    skin: P.skinPale,
-    eyes: P.wood[0],
-    hair: { style: 'bun', colors: CHESTNUT_HAIR },
-    coat: ROSE,
-    inner: WHITE,
-    sash: VERMILION,
-    trousers: ROSE,
-    extras: ['kerchief', 'apron'],
-  },
+  ume: UME,
+  /** The same, across the water (docs/year-7.md, step 3). */
+  umeBound: { ...UME, extras: ['kerchief', 'apron', 'bound'] },
   /** Teacher Kiku and her circle of types. */
   kiku: {
     build: 'adult',
@@ -249,17 +267,8 @@ export const PEOPLE = {
     extras: ['apron', 'hairpin'],
   },
   /** A fisherwoman of Asanagi, whose boat has not left the beach since the winter. */
-  fisher: {
-    build: 'adult',
-    skin: P.skinDeep,
-    eyes: P.ink,
-    hair: { style: 'ponytail', colors: INK_HAIR },
-    coat: WATER,
-    inner: PAPER,
-    sash: WOOD,
-    trousers: TEA,
-    extras: ['kerchief'],
-  },
+  fisher: FISHER,
+  fisherBound: { ...FISHER, extras: ['kerchief', 'bound'] },
   /** The oldest man of the village. */
   elder: {
     build: 'adult',
@@ -295,6 +304,33 @@ export const PEOPLE = {
     trousers: NIGHT,
   },
 } as const satisfies Record<string, PersonLook>;
+
+/**
+ * Those who went back to the school for the silence, among the creatures of a
+ * crowd (data/crowds.ts): a row each, in this order. Nobody one has a name for.
+ */
+export const FOLK: readonly PersonLook[] = (
+  [
+    ['adult', P.skinTan, 'short', INK_HAIR, TEA, WOOD, ['strawHat']],
+    ['adult', P.skinPale, 'long', BROWN_HAIR, PLUM, GOLD, []],
+    ['adult', P.skinDeep, 'bun', GREY_HAIR, STONE, WOOD, ['kerchief']],
+    ['student', P.skinPale, 'ponytail', INK_HAIR, INDIGO, VERMILION, []],
+    ['student', P.skinTan, 'curly', AUBURN_HAIR, MOSS, GOLD, []],
+    ['adult', P.skinPale, 'bald', WHITE_HAIR, WOOD, STONE, ['beard']],
+    ['student', P.skinDeep, 'bob', BROWN_HAIR, ROSE, PLUM, ['glasses']],
+    ['adult', P.skinTan, 'swept', INK_HAIR, WATER, TEA, ['apron']],
+  ] as const
+).map(([build, skin, style, colors, coat, sash, extras]) => ({
+  build,
+  skin,
+  eyes: P.ink,
+  hair: { style, colors },
+  coat,
+  inner: PAPER,
+  sash,
+  trousers: STONE,
+  extras: [...extras, 'bound'],
+}));
 
 export type PersonId = keyof typeof PEOPLE;
 export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];

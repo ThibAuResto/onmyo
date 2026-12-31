@@ -89,7 +89,7 @@ export function tansu(): Bitmap {
 }
 
 /** Shelves of bound books, scrolls and jars. */
-export function bookshelf(): Bitmap {
+export function bookshelf(full = true): Bitmap {
   const f = new Figure(64, 84, INK);
   f.part(BOARD, [box(1, 3, 62, 80)], { light: 1, shade: 2 });
   f.part(BOARD, [box(0, 0, 64, 5)], { light: 1, shade: 1 });
@@ -105,6 +105,7 @@ export function bookshelf(): Bitmap {
   ];
   for (const [i, y] of [8, 27, 46, 65].entries()) {
     f.tint(c(P.lines.wood), box(4, y, 56, 16));
+    if (!full) continue;
     for (let x = 6, k = 0; x < 57; k++) {
       const roll = hash(k, i, 60);
       if (roll > 0.8 && x < 49) {
@@ -455,19 +456,20 @@ function seal(f: Figure): void {
 }
 
 /** The kitchen's stove: rice steaming on two fires. */
-export function stove(): Bitmap {
+export function stove(lit = true): Bitmap {
   const f = new Figure(64, 58, INK);
   f.part(PAPER, [poly([2, 57], [3, 26], [61, 26], [62, 57])], { light: 1, shade: 4 });
   f.part(BOARD, [box(1, 22, 62, 6)], { light: 1, shade: 1 });
   for (const x of [18, 46]) {
     f.part(IRON, [both(oval(x, 52, 9, 13), (_x, y) => y < 57)], { light: 0, shade: 0 });
-    f.tint(
-      c(P.vermilion[2]),
-      both(oval(x, 54, 6, 8), (_x, y) => y < 56),
-    ).tint(
-      c(P.gold[0]),
-      both(oval(x, 55, 3.4, 5), (_x, y) => y < 56),
-    );
+    if (lit)
+      f.tint(
+        c(P.vermilion[2]),
+        both(oval(x, 54, 6, 8), (_x, y) => y < 56),
+      ).tint(
+        c(P.gold[0]),
+        both(oval(x, 55, 3.4, 5), (_x, y) => y < 56),
+      );
     f.part(IRON, [oval(x, 20, 11, 6.6)], { light: 1, shade: 2 });
     f.part(BOARD, [oval(x, 13, 10.6, 3.8), box(x - 6, 9, 12, 3)], { light: 1, shade: 1 });
   }

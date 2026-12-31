@@ -218,6 +218,11 @@ export const PROPS = {
   bowlsSome: { foot: ['###'] },
   bowlsMany: { foot: ['###'] },
   cleanStove: { foot: ONE },
+  /** The empty school: a stove gone cold, shelves cleared, a vase someone sees to, and the last book. */
+  coldStove: { foot: TWO },
+  bareShelf: { foot: TWO },
+  leafVase: { foot: ONE },
+  oldBook: { foot: TWO },
   directorCrate: { foot: TWO },
   leftCoat: { foot: TWO },
 } as const satisfies Record<string, PropDef>;

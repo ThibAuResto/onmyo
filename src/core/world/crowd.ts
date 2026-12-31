@@ -1,4 +1,4 @@
-import { CROWD_KINDS, CROWD_SHEET, MARCH, type CrowdKind } from '../../../data/crowds';
+import { CROWD_FOLK, CROWD_KINDS, CROWD_SHEET, MARCH, type CrowdKind } from '../../../data/crowds';
 import { hash } from '../art/noise';
 import type { Direction, TilePoint } from '../movement/Walker';
 import { TILE } from '../scale';
@@ -23,6 +23,9 @@ export const facingFrame = (frame: number, facing: Direction): number =>
   crowdFrame(Math.floor(frame / (POSES * CROWD_SHEET.ways.length)), facing, frame % POSES);
 
 const kindOf = (a: number, b: number): number => Math.floor(hash(a, b, 211) * CROWD_KINDS.length);
+/** The row of someone among them. */
+const folkOf = (a: number, b: number): number =>
+  CROWD_KINDS.length + Math.floor(hash(a, b, 215) * CROWD_FOLK);
 
 /** The tiles ranks stand on: every one of the areas that nothing else takes. */
 export const rankTiles = (
@@ -36,13 +39,13 @@ export const rankTiles = (
     })).filter(({ x, y }) => free(x, y)),
   );
 
-/** Ranks of the bound: always the same one on the same tile. */
-export const ranksOn = (tiles: readonly TilePoint[], facing: Direction): Standing[] =>
+/** Ranks of the bound, people among them or not: always the same one on the same tile. */
+export const ranksOn = (tiles: readonly TilePoint[], facing: Direction, folk = false): Standing[] =>
   tiles.map(({ x, y }) => ({
     x: (x + 0.5) * TILE,
     y: (y + 0.5) * TILE,
     frame: crowdFrame(
-      kindOf(x, y),
+      folk && hash(x, y, 216) < 0.5 ? folkOf(x, y) : kindOf(x, y),
       facing,
       CROWD_SHEET.walk + Math.floor(hash(x, y, 212) * CROWD_SHEET.bound.length),
     ),

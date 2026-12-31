@@ -4672,6 +4672,104 @@
     },
     "y7LittleLate": {
       "1": "Ma maman est partie de l'autre côté. Elle a dit que c'était calme, là-bas."
+    },
+    "y6LoudSand": {
+      "1": "Par là, c'est Asanagi. Le sable crie sous les pieds. Ce n'est pas le moment de se faire entendre."
+    },
+    "y7RenComes": {
+      "1": "Tu y vas. Je le vois à tes sandales. Alors j'y vais.",
+      "2": "De jour. Rien que les ailes. On regarde, et on rentre manger."
+    },
+    "y7SeaNotYet": {
+      "1": "De l'autre côté, c'est l'école. Pas maintenant."
+    },
+    "y7SchoolIn": {
+      "1": "La cour est pleine, et l'on n'entend rien. Des bêtes, et des gens. Tous debout, tous tournés vers la même porte.",
+      "2": "Tu cherches un visage que tu connais. Tu en trouves trois."
+    },
+    "y7JustTheWings": {
+      "1": "Ils ne nous regardent même pas. ... Les ailes. On a dit les ailes."
+    },
+    "y7RenAlong": {
+      "1": "Je marche derrière. Si l'un d'eux tourne la tête, je préfère le voir avant toi."
+    },
+    "y7DormSeen": {
+      "1": "Les lits sont faits. Le tien aussi, mieux que tu ne l'as jamais fait.",
+      "2": "Entre les lits, ils se tiennent debout. Une pêcheuse d'Asanagi. Un Iwabe. Une élève partie au printemps. Un ofuda sur chacun."
+    },
+    "y7RenBed": {
+      "1": "Ils ont plié ma couverture en quatre. Je déteste ça. Personne ne le savait, à part eux."
+    },
+    "y7KitchenSeen": {
+      "1": "La cuisine est propre, et elle ne sent rien. C'est la première fois.",
+      "2": "Ume est là. Elle a les yeux ouverts, et de la farine sur les mains."
+    },
+    "y7RenUme": {
+      "1": "Ume ? C'est nous. On n'a rien mangé. ... D'habitude, ça marche."
+    },
+    "y7LibrarySeen": {
+      "1": "Yuki a tout emporté, et les étagères vides ont été époussetées.",
+      "2": "Le livre laissé en classe n'y est plus. Quelqu'un l'a rapporté ici, à sa place. Il tient tout seul au milieu de la pièce."
+    },
+    "y7WingsSeen": {
+      "1": "Tout est à sa place. Même eux. ... Et ce livre ? Yuki l'a laissé exprès, celui-là. Avec Yuki, c'est toujours exprès."
+    },
+    "y7FisherStill": {
+      "1": "Elle ne répond pas. Elle respire, lentement, au même rythme que les autres. Ses bottes sont encore mouillées."
+    },
+    "y7UmeStill": {
+      "1": "Tu dis son nom. Rien ne bouge dans ses yeux. Elle n'a pas l'air triste. Elle n'a l'air de rien."
+    },
+    "y7ColdStove": {
+      "1": "Le fourneau est froid. Un filet de fumée en sort quand même, très mince."
+    },
+    "y7Vase": {
+      "1": "Une branche rouge dans un vase. L'eau est claire. Quelqu'un l'a changée ce matin."
+    },
+    "y7OldBook": {
+      "1": "Le plus vieux livre de l'école. On ne lit plus la couverture, et il ne veut pas s'ouvrir."
+    },
+    "y7HallNotYet": {
+      "1": "Pas la grande salle. Pas à deux, pas aujourd'hui."
+    },
+    "y7RanksAcross": {
+      "1": "Ils sont serrés d'un bord à l'autre. Tu ne passeras pas sans en bousculer un."
+    },
+    "y7EchoKuromoya": {
+      "1": "Il est assis au bord du chemin, comme un chien qu'on a laissé là. Il ne gronde pas. Il regarde la colline."
+    },
+    "y7EchoOkuro": {
+      "1": "Le loup a quitté sa montagne. Il s'est assis face à l'école, et il attend de voir."
+    },
+    "y7EchoShinro": {
+      "1": "Elle a la coquille entrouverte. Pas de brume, cette fois. Elle regarde, comme tout le monde."
+    },
+    "y7EchoYurazu": {
+      "1": "Couché dans la vase, sans trembler. Ses moustaches pointent vers la colline."
+    },
+    "y7EchoMiagero": {
+      "1": "Si tu ne lèves pas les yeux, elle est toute petite. Elle non plus ne lève pas les yeux. Elle regarde la porte."
+    },
+    "y7StoneKuromoya": {
+      "1": "La pierre où tu l'as repoussé. Quelqu'un l'a descendue jusqu'ici. La corde vibre, tout bas."
+    },
+    "y7StoneOkuro": {
+      "1": "Un loup tient là-dessous. La corde vibre. C'est la même note que tout à l'heure."
+    },
+    "y7StoneShinro": {
+      "1": "La corde fait trois fois le tour de la pierre. Elle vibre, sans vent, sur une seule note."
+    },
+    "y7StoneYurazu": {
+      "1": "Sous la pierre, il pousse un peu. La corde tient. Elle chante plus fort de ce côté-là, vers la colline."
+    },
+    "y7StoneMiagero": {
+      "1": "Une ombre tient sous cette pierre. Toutes les cordes de l'île chantent la même note, et c'est ici qu'on l'entend le mieux."
+    },
+    "kitchenDoor": {
+      "1": "La porte de la cuisine. Une voix, derrière : « Pas tant que c'est chaud ! »"
+    },
+    "libraryDoor": {
+      "1": "La porte de la bibliothèque. Un mot est épinglé dessus : « On range. Revenez quand ce sera fini. » Le papier a jauni."
     }
   },
   "ceremony": {
@@ -5175,7 +5273,9 @@
       "portGate": "Le chemin du port",
       "seabed": "Le fond de la mer",
       "farRoom": "La maison d'en face",
-      "file": "La file"
+      "file": "La file",
+      "kitchen": "La cuisine",
+      "library": "La bibliothèque"
     },
     "skip": {
       "night": "Cette nuit-là...",

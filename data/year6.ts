@@ -205,7 +205,7 @@ const ASLEEP = ALL.slice(0, ALL.indexOf('y6Priest'));
 const FOUND = ['y6Priest', 'y6Morning'] as const satisfies readonly StepId[];
 const ONE_LEFT = ALL.slice(ALL.indexOf('y6Morning') + 1);
 /** By Ren's house: the third, that Ren's own would beat, and the player's. */
-const OTHERS = HOUSE_IDS.map((rivalOf) => {
+export const OTHERS = HOUSE_IDS.map((rivalOf) => {
   const third = rivalHouse(rivalOf, HOUSE_TYPES, TYPE_CHART);
   return { rivalOf, third, own: rivalHouse(third, HOUSE_TYPES, TYPE_CHART) };
 });
@@ -282,7 +282,7 @@ const RANKS: readonly CrowdDef[] = NIGHTS.flatMap((night, i) =>
     apart: [{ area, kind }],
   })),
 );
-const WALL = { from: 26, to: 34, row: 12 } as const;
+export const WALL = { from: 26, to: 34, row: 12 } as const;
 const ofFront = (front: number): StepId | undefined =>
   FRONTS.find(([column]) => column === front)?.[1][0];
 /** Low wall from one end to the other, chalked where a front has been. */
@@ -300,14 +300,14 @@ const CHALKED: readonly DecorDef[] = Array.from(
 });
 
 /** The last one, bound again. */
-const SEALED = {
+export const SEALED = {
   ardemont: 'guardianAobiSealed',
   sagemer: 'guardianKawaroSealed',
   sylvegarde: 'guardianTakoroSealed',
 } as const satisfies Record<HouseId, SheetKey>;
 
 /** Where each guardian sits, before the hall. */
-const COURT = {
+export const COURT = {
   ardemont: [6, 4],
   sagemer: [11, 4],
   sylvegarde: [16, 4],
@@ -1102,6 +1102,9 @@ export const year6: YearDef = {
     { zone: 'outdoor', to: 'woods', steps: ['y6Crossing'], dialogue: 'y6RoadTaken' },
     { zone: 'port', to: 'seabed', steps: ['y6Hidden'], dialogue: 'y6NotAllHere' },
     { zone: 'village', to: 'coast', steps: SAFE, dialogue: 'y6StayByFires' },
+    { zone: 'village', to: 'seabed', steps: SAFE, dialogue: 'y6StayByFires' },
+    // Nobody walks up to Asanagi before that night.
+    { zone: 'seabed', to: 'village', steps: ALL, dialogue: 'y6LoudSand' },
     ...(['house', 'classroom', 'woods', 'fields', 'pass', 'valley'] as const).map((to) => ({
       zone: 'outdoor' as const,
       to,

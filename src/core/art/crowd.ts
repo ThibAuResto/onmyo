@@ -1,7 +1,10 @@
-import { CROWD_KINDS, CROWD_SHEET } from '../../../data/crowds';
+import { CROWD_FOLK, CROWD_KINDS, CROWD_SHEET } from '../../../data/crowds';
+import { POSE } from '../../../data/gait';
 import { ART_PALETTE as P } from '../../../data/palette';
+import { FOLK } from '../../../data/people';
 import { CREATURES, creatureSheet, FACINGS } from './creatures';
 import { hash } from './noise';
+import { personSheet } from './people';
 import { blit, createBitmap, parseHex, type Bitmap, type Rgb } from './pixels';
 
 const PETALS = P.withered.slice(1).map(parseHex);
@@ -65,24 +68,32 @@ function bound(image: Bitmap, large: boolean, lean: number): void {
 export function crowdSheet(): Bitmap {
   const { size, ways, walk, bound: marks } = CROWD_SHEET;
   const poses = walk + marks.length;
-  const sheet = createBitmap(ways.length * poses * size, CROWD_KINDS.length * size);
-  for (const [row, kind] of CROWD_KINDS.entries()) {
-    const from = creatureSheet(kind);
-    const own: number = CREATURES[kind].size;
+  const sheet = createBitmap(ways.length * poses * size, (CROWD_KINDS.length + CROWD_FOLK) * size);
+  const rows = [
+    ...CROWD_KINDS.map((kind) => ({
+      from: creatureSheet(kind),
+      own: CREATURES[kind].size as number,
+      folk: false,
+    })),
+    ...FOLK.map((look) => ({ from: personSheet(look), own: size as number, folk: true })),
+  ];
+  for (const [row, { from, own, folk }] of rows.entries()) {
     // Smaller ones stand on the same ground: the middle of their tile.
     const [dx, dy] = own === size ? [0, 0] : [(size - own) / 2, size - own];
     for (const [i, way] of ways.entries()) {
       const column = FACINGS.indexOf(way);
       const cell = (pose: number): Bitmap => {
         const one = createBitmap(size, size);
-        blit(one, from, dx, dy, { x: column * own, y: pose * own, width: own, height: own });
+        // Four of the eight rows someone walks in.
+        const line = folk ? (pose === 0 ? POSE.stand : POSE.walk + pose * 2 - 1) : pose;
+        blit(one, from, dx, dy, { x: column * own, y: line * own, width: own, height: own });
         return one;
       };
       for (let pose = 0; pose < poses; pose++) {
         const one = cell(pose < walk ? pose : 0);
         if (pose >= walk) {
-          covered(one, marks[pose - walk] === 'moss', row * 4 + i);
-          bound(one, own === size, way === 'left' ? -1 : way === 'right' ? 1 : 0);
+          covered(one, !folk && marks[pose - walk] === 'moss', row * 4 + i);
+          if (!folk) bound(one, own === size, way === 'left' ? -1 : way === 'right' ? 1 : 0);
         }
         blit(sheet, one, (i * poses + pose) * size, row * size);
       }

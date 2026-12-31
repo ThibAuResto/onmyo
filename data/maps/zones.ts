@@ -11,6 +11,8 @@ import passUrl from './pass.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import farRoomUrl from './farRoom.tmj?url';
+import kitchenUrl from './kitchen.tmj?url';
+import libraryUrl from './library.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
 import seabedUrl from './seabed.tmj?url';
 import strandUrl from './strand.tmj?url';
@@ -122,7 +124,7 @@ export const ZONES = {
     map: villageUrl,
     outdoors: true,
     music: 'coast',
-    spawns: ['coast', 'square', 'toki-door', 'fire'],
+    spawns: ['coast', 'square', 'toki-door', 'fire', 'shore'],
   },
   /** Toki's house. */
   tokiHouse: {
@@ -170,7 +172,18 @@ export const ZONES = {
   house: {
     map: houseUrl,
     outdoors: false,
-    spawns: ['entrance', 'bed'],
+    spawns: ['entrance', 'bed', 'kitchen-door'],
+  },
+  /** The kitchen, past the dormitory, and the library, past the classroom: only in year 7 (docs/year-7.md). */
+  kitchen: {
+    map: kitchenUrl,
+    outdoors: false,
+    spawns: ['entrance'],
+  },
+  library: {
+    map: libraryUrl,
+    outdoors: false,
+    spawns: ['entrance'],
   },
   /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
   hall: {
@@ -181,7 +194,7 @@ export const ZONES = {
   classroom: {
     map: classroomUrl,
     outdoors: false,
-    spawns: ['entrance'],
+    spawns: ['entrance', 'library-door'],
   },
 } as const satisfies Record<string, ZoneDef>;
 

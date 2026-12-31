@@ -15,9 +15,11 @@ import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import {
   castIn,
+  crowdIn,
   decorIn,
   endingNow,
   hasTurned,
+  heldBack,
   objectiveOf,
   sceneAsked,
   stepOf,
@@ -115,13 +117,13 @@ describe('those who go across (#548)', () => {
       seventh('y7TracksSeen', 'y7NoteRead'),
       seventh('y7TracksSeen', 'y7NoteRead', 'y7CoatFound'),
     ];
-    expect(steps.map(stepOf)).toEqual(['y7Tracks', 'y7Bowls', 'y7Lamp', 'y7Soon']);
+    expect(steps.map(stepOf)).toEqual(['y7Tracks', 'y7Bowls', 'y7Lamp', 'y7Home']);
     const [first, bowls, lamp, after] = steps.map(inVillage);
     expect(first).toEqual(expect.arrayContaining(['fisher', 'ume', 'director', 'nao', 'toki']));
     for (const gone of ['fisher', 'ume']) expect(bowls).not.toContain(gone);
     expect(bowls).toContain('director');
     for (const there of [lamp, after]) expect(there).not.toContain('director');
-    expect(after).toEqual(expect.arrayContaining(['nao', 'kiku', 'mio', 'rival', 'toki']));
+    expect(after).toEqual(expect.arrayContaining(['nao', 'kiku', 'mio', 'toki']));
   });
 
   it('leaves more full bowls each time, a clean stove, and a folded coat', () => {
@@ -144,5 +146,80 @@ describe('those who go across (#548)', () => {
     expect([hasTurned(lamp), trackNow('coast', lamp)]).toEqual([false, 'coastLast']);
     lamp.live('y7CoatFound');
     expect([hasTurned(lamp), trackNow('coast', lamp)]).toEqual([true, 'coastBare']);
+  });
+});
+
+describe('the empty school (#549)', () => {
+  const home = ['y7TracksSeen', 'y7NoteRead', 'y7CoatFound'] as const;
+
+  it('is a way there and back, by the bottom of the sea, that opens once the coat is found', () => {
+    for (const [progress, held] of [
+      [seventh('y7TracksSeen', 'y7NoteRead'), true],
+      [seventh(...home), false],
+      [seventh(...home, 'y7SchoolIn'), false],
+    ] as const) {
+      expect(heldBack('village', 'seabed', progress)).toBe(held ? 'y7SeaNotYet' : null);
+      for (const [from, to] of [
+        ['seabed', 'village'],
+        ['seabed', 'port'],
+        ['port', 'seabed'],
+        ['port', 'shrine'],
+        ['shrine', 'port'],
+        ['outdoor', 'shrine'],
+        ['house', 'kitchen'],
+        ['kitchen', 'house'],
+        ['classroom', 'library'],
+        ['library', 'classroom'],
+      ] as const)
+        expect(heldBack(from, to, progress), `${from} to ${to}`).toBeNull();
+    }
+    // Not the great hall: he is there.
+    expect(heldBack('outdoor', 'hall', seventh(...home))).toBe('y7HallNotYet');
+  });
+
+  it('keeps the two new rooms shut in every year before', () => {
+    for (let year = 1; year <= 6; year++) {
+      const progress = new Progress();
+      for (let at = 1; at < year; at++) progress.nextYear();
+      expect(heldBack('house', 'kitchen', progress), `year ${year}`).not.toBeNull();
+      expect(heldBack('classroom', 'library', progress), `year ${year}`).not.toBeNull();
+    }
+  });
+
+  it('has people among the creatures, and the wings to go round', () => {
+    const progress = seventh(...home, 'y7SchoolIn');
+    expect(stepOf(progress)).toBe('y7Wings');
+    for (const zone of ['outdoor', 'port', 'house', 'kitchen', 'classroom', 'library'] as const)
+      expect(crowdIn(zone, progress)?.folk, zone).toBe(true);
+    for (const beat of ['y7DormSeen', 'y7KitchenSeen', 'y7LibrarySeen'] as const)
+      progress.live(beat);
+    expect(stepOf(progress)).not.toBe('y7Wings');
+  });
+
+  it('meets on the way whatever became of five climaxes, and nothing for one never lived', () => {
+    const echoes = (progress: Progress): number =>
+      CAST.filter(({ point }) => point.startsWith('echo-')).filter(({ zone, npc }) => {
+        const points = new Map(
+          CAST.map(({ point }) => [point, { x: 1, y: 1, width: 1, height: 1 }] as const),
+        );
+        return castIn(zone, [], points, progress).some(({ name }) => name === npc);
+      }).length;
+    const stones = (progress: Progress): number =>
+      (['shrine', 'port', 'seabed', 'outdoor'] as const).flatMap((zone) =>
+        decorIn(zone, progress).filter(([prop]) => prop === 'ropedRock'),
+      ).length;
+    for (const [ending, loose, held] of [
+      ['soothed', 5, 0],
+      ['repelled', 0, 5],
+    ] as const) {
+      const progress = finished(6, ending);
+      progress.nextYear();
+      for (const beat of home) progress.live(beat);
+      expect([echoes(progress), stones(progress)], ending).toEqual([loose, held]);
+    }
+    const none = new Progress();
+    for (let at = 1; at < 7; at++) none.nextYear();
+    for (const beat of home) none.live(beat);
+    expect([echoes(none), stones(none)]).toEqual([0, 0]);
   });
 });

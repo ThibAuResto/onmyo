@@ -24,6 +24,9 @@ export const CROWD_KINDS = [
 ] as const;
 export type CrowdKind = (typeof CROWD_KINDS)[number];
 
+/** People stand among them from year 7 on (docs/year-7.md, step 3): their rows come after the creatures', as in `FOLK` (data/people.ts). */
+export const CROWD_FOLK = 8;
+
 /** Its image: a row for each kind, and in it, for each way they face, the four rows of a walk then two of the bound. */
 export const CROWD_SHEET = {
   url: 'assets/gen/crowd.png',
@@ -51,6 +54,8 @@ export interface CrowdDef {
    * `march`: that many, at a slow step, over and over from one end of the area to the other.
    */
   readonly mood: 'ranks' | { readonly march: number };
+  /** People too, about one in two. */
+  readonly folk?: true;
   /** Those who stand by themselves, on a tile named in the `story` layer: a scene can untie them. */
   readonly apart?: readonly { readonly area: string; readonly kind: CrowdKind }[];
 }

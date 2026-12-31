@@ -3,8 +3,26 @@
  * made: `y7Soon` says how far. Texts are provisional.
  */
 import type { StepDef } from '../src/core/story/steps';
+import type { ClimaxId } from './climax';
+import type { SheetKey } from './characters';
+import type { CrowdDef } from './crowds';
 import { LITTLE_ONES } from './examNight';
-import type { CastDef, SceneDef, Sought, StepId, StoryState, TimeSkip, YearDef } from './story';
+import type { DialogueId } from './dialogues';
+import type { ZoneKey } from './maps/zones';
+import { UNSEEN } from './morning';
+import { CEREMONY } from './ceremony';
+import { COURT, OTHERS, SEALED, WALL } from './year6';
+import type {
+  CastDef,
+  DecorDef,
+  SceneDef,
+  Sought,
+  SpotDef,
+  StepId,
+  StoryState,
+  TimeSkip,
+  YearDef,
+} from './story';
 
 /** Moments no other part of the save tells. A save keeps these names: never rename one. */
 export const YEAR_7_BEATS = [
@@ -13,6 +31,7 @@ export const YEAR_7_BEATS = [
   'y7NoteRead',
   'y7CoatFound',
   /** The empty school, with Ren: its three wings, then the book Yuki left there. */
+  'y7RenComes',
   'y7SchoolIn',
   'y7DormSeen',
   'y7KitchenSeen',
@@ -46,10 +65,10 @@ export const YEAR_7 = [
   { id: 'y7Tracks', done: (s) => s.has('y7TracksSeen') },
   { id: 'y7Bowls', done: (s) => s.has('y7NoteRead') },
   { id: 'y7Lamp', done: (s) => s.has('y7CoatFound') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y7Soon', done: () => false },
   { id: 'y7Home', done: (s) => s.has('y7SchoolIn') },
   { id: 'y7Wings', done: (s) => WINGS.every((beat) => s.has(beat)) },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y7Soon', done: () => false },
   { id: 'y7Register', done: (s) => s.has('y7RegisterRead') },
   { id: 'y7Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y7Exam', done: (s) => s.has('y7ExamPassed') },
@@ -65,7 +84,7 @@ export const YEAR_7 = [
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
-  y7Wings: { beats: WINGS },
+  y7Wings: { beats: WINGS, done: 'y7WingsSeen' },
 };
 
 const ALL: readonly StepId[] = YEAR_7.map((step) => step.id);
@@ -76,6 +95,91 @@ const FIRST = ['y7Tracks'] as const satisfies readonly StepId[];
 /** The village empties, a few of them at each step: the game never says how many (docs/year-7.md, step 1). */
 const LATER = since('y7Bowls');
 const WITHOUT_HIM = since('y7Home');
+/** The school is Sensei Hoshi's, and those who went across stand there. */
+const TAKEN = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Walk'));
+/** By day, to the wings and back: Ren along. */
+const OVER_THERE = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Exam'));
+const NOT_YET = ALL.slice(0, ALL.indexOf('y7Home'));
+
+/** On the way, whoever the climaxes of five years were: loose, and turned to the hill; or the stone that holds them. */
+const ECHOES: readonly {
+  readonly of: ClimaxId;
+  readonly zone: ZoneKey;
+  readonly sheet: SheetKey;
+  readonly facing: 'up' | 'left' | 'right';
+  readonly loose: DialogueId;
+  readonly held: DialogueId;
+  /** The stone's tile. */
+  readonly stone: readonly [number, number];
+}[] = [
+  {
+    of: 'year1',
+    zone: 'shrine',
+    sheet: 'kuromoya',
+    facing: 'left',
+    loose: 'y7EchoKuromoya',
+    held: 'y7StoneKuromoya',
+    stone: [17, 27],
+  },
+  {
+    of: 'year2',
+    zone: 'port',
+    sheet: 'okuroSit',
+    facing: 'up',
+    loose: 'y7EchoOkuro',
+    held: 'y7StoneOkuro',
+    stone: [21, 10],
+  },
+  {
+    of: 'year3',
+    zone: 'seabed',
+    sheet: 'shinro',
+    facing: 'up',
+    loose: 'y7EchoShinro',
+    held: 'y7StoneShinro',
+    stone: [33, 24],
+  },
+  {
+    of: 'year4',
+    zone: 'port',
+    sheet: 'yurazu',
+    facing: 'up',
+    loose: 'y7EchoYurazu',
+    held: 'y7StoneYurazu',
+    stone: [7, 25],
+  },
+  {
+    of: 'year5',
+    zone: 'outdoor',
+    sheet: 'miagero',
+    facing: 'left',
+    loose: 'y7EchoMiagero',
+    held: 'y7StoneMiagero',
+    stone: [32, 10],
+  },
+];
+
+/** Creatures and people side by side, by the areas they stand on. */
+const STILL: readonly CrowdDef[] = (
+  [
+    [
+      'outdoor',
+      ['taken-south', 'taken-west', 'taken-path-west', 'taken-path-east', 'ranks-24'],
+      'up',
+    ],
+    ['port', ['taken-strand-west', 'taken-strand-east'], 'up'],
+    ['house', ['still-dorm-1', 'still-dorm-2', 'still-dorm-3'], 'down'],
+    ['classroom', ['still-class-1', 'still-class-2', 'still-class-3'], 'up'],
+    ['library', ['still-library-1', 'still-library-2'], 'down'],
+  ] as const
+).map(([zone, areas, facing]) => ({
+  zone,
+  steps: TAKEN,
+  areas,
+  facing,
+  mood: 'ranks',
+  folk: true,
+}));
 
 /** Round the fires, where the last evening left them (data/year6.ts); what each says, then once Ume has gone. */
 const ROUND_THE_FIRES = [
@@ -88,6 +192,34 @@ const ROUND_THE_FIRES = [
 ] as const;
 
 const SCENES: readonly SceneDef[] = [
+  { zone: 'village', steps: ['y7Home'], beat: 'y7RenComes', dialogue: 'y7RenComes' },
+  {
+    zone: 'outdoor',
+    steps: ['y7Home'],
+    beat: 'y7SchoolIn',
+    dialogue: 'y7SchoolIn',
+    then: 'y7JustTheWings',
+  },
+  {
+    zone: 'house',
+    steps: ['y7Wings'],
+    beat: 'y7DormSeen',
+    dialogue: 'y7DormSeen',
+    then: 'y7RenBed',
+  },
+  {
+    zone: 'kitchen',
+    steps: ['y7Wings'],
+    beat: 'y7KitchenSeen',
+    dialogue: 'y7KitchenSeen',
+    then: 'y7RenUme',
+  },
+  {
+    zone: 'library',
+    steps: ['y7Wings'],
+    beat: 'y7LibrarySeen',
+    dialogue: 'y7LibrarySeen',
+  },
   {
     zone: 'village',
     steps: FIRST,
@@ -142,15 +274,92 @@ export const year7: YearDef = {
   rains: [],
   snows: [],
   mists: [],
-  crowds: [],
+  crowds: [
+    ...STILL,
+    // One walks between Ume and a Hayute.
+    {
+      zone: 'kitchen',
+      steps: TAKEN,
+      areas: ['still-kitchen-1', 'still-kitchen-2'],
+      facing: 'down',
+      mood: 'ranks',
+      folk: true,
+      apart: [{ area: 'still-hayute', kind: 'hayute' }],
+    },
+  ],
   evenings: {
     y7Bowls: { hour: 18.6, music: 'coast' },
+    // By day, for once: the port and the shrine too.
+    ...Object.fromEntries(OVER_THERE.map((id) => [id, { hour: 15 }])),
   },
   garden: {},
   revealHints: [],
   lightHints: [],
   fieldsOpen: [],
   decor: [
+    // What the sixth year left.
+    {
+      zone: 'outdoor',
+      steps: ALL,
+      props: [
+        ['burrow', 2, 19],
+        ...Array.from(
+          { length: WALL.to - WALL.from + 1 },
+          (_, i) => ['roadWallChalk', WALL.from + i, WALL.row] as const,
+        ),
+      ],
+    },
+    {
+      zone: 'outdoor',
+      steps: ALL,
+      ending: 'soothed',
+      of: 'year6',
+      props: [['fallenWing', 11, 7]],
+    },
+    { zone: 'port', steps: ALL, props: [['wishBambooDown', 7, 13]] },
+    { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
+    { zone: 'pass', steps: ALL, props: [['splitStone', 14, 8]], ending: 'soothed', of: 'year4' },
+    { zone: 'pass', steps: ALL, props: [['nailStone', 14, 8]], ending: 'repelled', of: 'year4' },
+    { zone: 'seabed', steps: ALL, props: [['mastBridge', 25, 41]] },
+    ...OTHERS.flatMap(({ rivalOf, third, own }): DecorDef[] => [
+      {
+        zone: CEREMONY.zone,
+        steps: ALL,
+        rivalOf,
+        props: [
+          ['renCoat', COURT[rivalOf][0], COURT[rivalOf][1]],
+          [UNSEEN.left[third].trace, ...COURT[third]],
+          [UNSEEN.left[own].trace, ...COURT[own]],
+        ],
+      },
+    ]),
+    ...ECHOES.map(({ of, zone, stone }): DecorDef => ({
+      zone,
+      steps: WITHOUT_HIM,
+      ending: 'repelled',
+      of,
+      props: [['ropedRock', ...stone]],
+    })),
+    // Every bed made, by whom one does not know.
+    {
+      zone: 'house',
+      steps: ALL,
+      without: 'futonBlue',
+      props: [
+        ['futonMade', 5, 6],
+        ['futonMade', 12, 6],
+      ],
+    },
+    {
+      zone: 'house',
+      steps: ALL,
+      without: 'futonRose',
+      props: [
+        ['futonMade', 7, 5],
+        ['futonMade', 14, 6],
+        ['leafVase', 6, 9],
+      ],
+    },
     { zone: 'village', steps: ALL, props: [['bookBarrow', 14, 15]] },
     { zone: 'village', steps: since('y7Tracks'), props: [['footprints', 29, 21]] },
     // The next nights', beside them.
@@ -177,10 +386,62 @@ export const year7: YearDef = {
       of: 'year3',
     },
   ],
-  companions: [],
+  companions: [{ npc: 'rival', sheet: 'ren', steps: OVER_THERE, dialogue: 'y7RenAlong' }],
   // The school is Sensei Hoshi's: nobody leaves the village for now.
-  heldWays: [{ zone: 'village', to: 'coast', steps: ALL, dialogue: 'y6RoadTaken' }],
+  heldWays: [
+    { zone: 'village', to: 'coast', steps: ALL, dialogue: 'y6RoadTaken' },
+    { zone: 'village', to: 'seabed', steps: NOT_YET, dialogue: 'y7SeaNotYet' },
+    { zone: 'outdoor', to: 'hall', steps: TAKEN, dialogue: 'y7HallNotYet' },
+    ...(['woods', 'fields', 'pass', 'valley'] as const).map((to) => ({
+      zone: 'outdoor' as const,
+      to,
+      steps: TAKEN,
+      dialogue: 'y7RanksAcross' as const,
+    })),
+  ],
   cast: [
+    ...ECHOES.map(({ of, zone, sheet, facing, loose }): CastDef => ({
+      zone,
+      npc: `echo-${of}`,
+      point: `echo-${of}`,
+      steps: WITHOUT_HIM,
+      ending: 'soothed',
+      of,
+      sheet,
+      facing,
+      dialogue: loose,
+    })),
+    // The last guardian, bound again before the hall.
+    ...OTHERS.map(({ rivalOf, own }): CastDef => ({
+      zone: 'outdoor',
+      npc: 'keptGuardian',
+      point: 'keeper-sealed',
+      steps: ALL,
+      ending: 'repelled',
+      of: 'year6',
+      rivalOf,
+      sheet: SEALED[own],
+      facing: 'down',
+      dialogue: 'y6EyesOpen',
+    })),
+    {
+      zone: 'house',
+      npc: 'fisher',
+      point: 'still-fisher',
+      steps: TAKEN,
+      sheet: 'fisherBound',
+      facing: 'right',
+      dialogue: 'y7FisherStill',
+    },
+    {
+      zone: 'kitchen',
+      npc: 'ume',
+      point: 'still-ume',
+      steps: TAKEN,
+      sheet: 'umeBound',
+      facing: 'right',
+      dialogue: 'y7UmeStill',
+    },
     ...ROUND_THE_FIRES.flatMap(([npc, sheet, facing, first, later]): CastDef[] => {
       const them = {
         zone: 'village',
@@ -191,7 +452,11 @@ export const year7: YearDef = {
       } as const;
       return [
         { ...them, steps: FIRST, dialogue: first },
-        { ...them, steps: LATER, dialogue: later },
+        {
+          ...them,
+          steps: npc === 'ren' ? LATER.filter((id) => !OVER_THERE.includes(id)) : LATER,
+          dialogue: later,
+        },
       ];
     }),
     ...LITTLE_ONES.flatMap(({ npc, sheet }): CastDef[] => {
@@ -245,7 +510,24 @@ export const year7: YearDef = {
       dialogue: 'y7NaoLate',
     },
   ],
-  absent: [{ zone: 'village', npc: 'fisher', steps: LATER }],
+  absent: [
+    { zone: 'village', npc: 'fisher', steps: LATER },
+    ...(
+      [
+        ['outdoor', 'sensei'],
+        ['outdoor', 'rival'],
+        ['outdoor', 'keeper'],
+        ['house', 'caretaker'],
+        ['house', 'nao'],
+        ['hall', 'ume'],
+        ['hall', 'sora'],
+        ['classroom', 'kiku'],
+        ['classroom', 'yuki'],
+        ['shrine', 'priest'],
+        ['shrine', 'director'],
+      ] as const
+    ).map(([zone, npc]) => ({ zone, npc, steps: ALL })),
+  ],
   lines: [
     { zone: 'village', npc: 'toki', steps: LATER, dialogue: 'y7TokiLate' },
     { zone: 'village', npc: 'elder', steps: LATER, dialogue: 'y7ElderLate' },
@@ -257,6 +539,17 @@ export const year7: YearDef = {
   ],
   scenes: SCENES,
   spots: [
+    ...ECHOES.map(({ of, zone, held }): SpotDef => ({
+      zone,
+      area: `echo-stone-${of.slice(-1)}`,
+      steps: WITHOUT_HIM,
+      ending: 'repelled',
+      of,
+      dialogue: held,
+    })),
+    { zone: 'kitchen', area: 'cold-stove', steps: ALL, dialogue: 'y7ColdStove' },
+    { zone: 'kitchen', area: 'kitchen-vase', steps: ALL, dialogue: 'y7Vase' },
+    { zone: 'library', area: 'old-book', steps: ALL, dialogue: 'y7OldBook' },
     { zone: 'village', area: 'y7-bowls', steps: LATER, dialogue: 'y7BowlsLeft' },
     { zone: 'village', area: 'y7-stove', steps: since('y7Lamp'), dialogue: 'y7StoveAgain' },
     { zone: 'village', area: 'y7-crate', steps: WITHOUT_HIM, dialogue: 'y7CoatAgain' },

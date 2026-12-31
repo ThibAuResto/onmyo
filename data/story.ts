@@ -156,7 +156,8 @@ export interface GardenMood {
 /** A step with its own hour and its own music, whatever the clock says. */
 export interface EveningDef {
   readonly hour: number;
-  readonly music: TrackId;
+  /** Each zone's own unless said. */
+  readonly music?: TrackId;
   /** The full moon lies in the ponds too. */
   readonly moon?: true;
   /** How loud the music is, from 0 to 1, if it is only heard from afar. */
@@ -271,6 +272,8 @@ export interface CastDef {
   readonly until?: BeatId;
   /** Only if the last climax ended so. */
   readonly ending?: StoryEnding;
+  /** That climax, whichever came after it. */
+  readonly of?: ClimaxId;
   /** Only if this is the rival's house: his guardian and his shiki are its own. */
   readonly rivalOf?: HouseId;
   /** Past `until`, they are back at their usual place, not gone. */
@@ -371,6 +374,9 @@ export interface SpotDef {
   readonly steps?: readonly StepId[];
   /** Only if this is the rival's house. */
   readonly rivalOf?: HouseId;
+  /** Only if that climax ended so. */
+  readonly ending?: StoryEnding;
+  readonly of?: ClimaxId;
   readonly dialogue: Told;
   /** Text key of what confirm does here. */
   readonly prompt?: string;
@@ -431,7 +437,13 @@ export const CROWDS = all((year) => year.crowds);
 export const REVEAL_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.revealHints));
 export const LIGHT_HINTS: ReadonlySet<StepId> = new Set(all((year) => year.lightHints));
 export const COMPANIONS = all((year) => year.companions);
-export const HELD_WAYS = all((year) => year.heldWays);
+/** The kitchen and the library: nobody but Ume and Yuki goes in, until the school is empty (docs/year-7.md, step 3). */
+const ROOMS_SHUT = EVERY_YEAR.slice(0, 6).flatMap(({ steps }) => steps.map((step) => step.id));
+export const HELD_WAYS: readonly HeldWayDef[] = [
+  ...all((year) => year.heldWays),
+  { zone: 'house', to: 'kitchen', steps: ROOMS_SHUT, dialogue: 'kitchenDoor' },
+  { zone: 'classroom', to: 'library', steps: ROOMS_SHUT, dialogue: 'libraryDoor' },
+];
 /**
  * Whoever is cast during a step has left their usual place, in every zone; with
  * `until`, they are gone altogether once that beat is past and the zone is left.
