@@ -18,6 +18,7 @@ import * as stones from './stones';
 import * as parade from './parade';
 import * as seabed from './seabed';
 import * as valley from './valley';
+import * as wishes from './wishes';
 
 const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, panes });
 
@@ -112,6 +113,9 @@ const BARE = {
   driftwood: () => plain(coast.driftwood()),
   seaRock: () => plain(coast.seaRock()),
   clamHollow: () => plain(coast.clamHollow()),
+  wishBamboo: () => plain(wishes.wishBamboo()),
+  wishBambooDown: () => plain(wishes.wishBambooDown()),
+  futonMade: () => plain(indoors.futonMade()),
   kelp0: () => plain(seabed.kelp(0)),
   kelp1: () => plain(seabed.kelp(1)),
   kelp2: () => plain(seabed.kelp(2)),

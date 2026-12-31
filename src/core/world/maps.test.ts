@@ -500,7 +500,12 @@ describe('the story on the maps (data/story.ts)', () => {
 
   it('lets the player reach every spot from every way in', () => {
     for (const { zone, area } of SPOTS) {
-      const { story, spawns, isBlocked, size } = load(zone);
+      // On the bed of the sea, once it has dried.
+      const { story, spawns, isBlocked, size } = load(
+        zone,
+        false,
+        area === 'wishes' ? 'drought' : undefined,
+      );
       const place = story.get(area);
       if (place === undefined) throw new Error(`${zone} has no story area ${area}`);
       for (const [name, spawn] of spawns) {

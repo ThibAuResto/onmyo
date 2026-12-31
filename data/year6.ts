@@ -36,6 +36,12 @@ export const YEAR_6_BEATS = [
   'y6CrackSeen',
   /** The evening of the wishes, the player's own (it weighs nothing), then Sora's bed. */
   'y6WishesIn',
+  'y6ReadNao',
+  'y6ReadMio',
+  'y6ReadYuki',
+  'y6ReadDirector',
+  'y6ReadRen',
+  'y6ReadSora',
   'y6WishRice',
   'y6WishTogether',
   'y6WishBlank',
@@ -85,6 +91,17 @@ export const YEAR_6_BEATS = [
   'y6Tomorrow',
 ] as const;
 
+/** What each hung on the bamboo, from left to right. */
+const WISHES = [
+  ['nao', 'y6ReadNao', 'y6WishNao'],
+  ['mio', 'y6ReadMio', 'y6WishMio'],
+  ['yuki', 'y6ReadYuki', 'y6WishYuki'],
+  ['director', 'y6ReadDirector', 'y6WishDirector'],
+  ['ren', 'y6ReadRen', 'y6WishRen'],
+  ['sora', 'y6ReadSora', 'y6WishSora'],
+] as const;
+const READ = WISHES.map(([, beat]) => beat);
+
 const HIDDEN = [
   'y6FoundDorm',
   'y6FoundClass',
@@ -101,6 +118,9 @@ export const YEAR_6 = [
   { id: 'y6Slip', done: (s) => s.has('y6Slipped') },
   { id: 'y6Seabed', done: (s) => s.has('y6CrackSeen') },
   { id: 'y6Catch', done: (s) => s.caught.some((species) => s.wanted.includes(species)) },
+  { id: 'y6Wishes', done: (s) => READ.every((beat) => s.has(beat)) },
+  { id: 'y6Write', done: (s) => s.has('y6Wished') },
+  { id: 'y6Bed', done: (s) => s.has('y6BedMade') },
   // The night to try, before the days that lead to it are made (#495): it goes back after `y6Unseen`.
   { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
@@ -108,8 +128,6 @@ export const YEAR_6 = [
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Wishes', done: (s) => s.has('y6Wished') },
-  { id: 'y6Bed', done: (s) => s.has('y6BedMade') },
   { id: 'y6Morning', done: (s) => s.has('y6RenKnows') },
   { id: 'y6Posts2', done: (s) => s.has('y6Posted2') },
   { id: 'y6Wall2', done: (s) => s.has('y6WallOver2') },
@@ -135,6 +153,7 @@ export const YEAR_6 = [
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
+  y6Wishes: { beats: READ },
   y6Hidden: { beats: HIDDEN },
 };
 
@@ -145,11 +164,18 @@ const NIGHT = ['y6Gate', 'y6Wall', 'y6Strand'] as const satisfies readonly StepI
 export const VIGIL_STEPS: ReadonlySet<StepId> = new Set(NIGHT);
 /** The evening of the first rank: everyone at the end of the road. */
 const FIRST = ['y6Ranks'] as const satisfies readonly StepId[];
+/** The evening of the wishes, everyone in the courtyard. */
+const PARTY = ['y6Wishes', 'y6Write'] as const satisfies readonly StepId[];
 const OUT: readonly StepId[] = [...NIGHT, ...FIRST];
-const DAY = ALL.filter((id) => !OUT.includes(id) && id !== 'y6Quay' && id !== 'y6Chalk');
+const DAY = ALL.filter(
+  (id) =>
+    !OUT.includes(id) && !PARTY.some((step) => step === id) && id !== 'y6Quay' && id !== 'y6Chalk',
+);
 
 /** Until the mast is laid over the crack, at the bottom of the sea. */
 const UNCROSSED = ALL.slice(0, ALL.indexOf('y6Islet'));
+/** Once the bamboo is thrown to the sea, that does not take it. */
+const THROWN = ALL.slice(ALL.indexOf('y6Bed'));
 /** Before the way down to it is found. */
 const ASHORE = ALL.slice(0, ALL.indexOf('y6Seabed'));
 
@@ -167,7 +193,7 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
   [31, ['y6Slip']],
   [30, ['y6Seabed']],
   [29, ['y6Catch']],
-  [28, ['y6Wishes', 'y6Bed']],
+  [28, ['y6Wishes', 'y6Write', 'y6Bed']],
   [27, ['y6Morning']],
   [26, ['y6Posts']],
 ];
@@ -216,6 +242,22 @@ const USUAL: readonly LineDef[] = (
 ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: ALL, dialogue }));
 
 const SPOTS: readonly SpotDef[] = [
+  ...WISHES.flatMap(([who, beat, dialogue]): SpotDef[] => [
+    {
+      zone: 'outdoor',
+      area: `wish-${who}`,
+      steps: ['y6Wishes'],
+      dialogue,
+      beat,
+    },
+    {
+      zone: 'outdoor',
+      area: `wish-${who}`,
+      steps: ['y6Write'],
+      dialogue,
+    },
+  ]),
+  { zone: 'port', area: 'wishes', steps: THROWN, dialogue: 'y6WishesStay' },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y6Door' },
   { zone: 'seabed', area: 'crack-gap', steps: UNCROSSED, dialogue: 'y6CrackGap' },
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
@@ -262,6 +304,39 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y6CrackSeen',
     dialogue: 'y6CrackSeen',
     area: 'crack',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Wishes'],
+    beat: 'y6WishesIn',
+    dialogue: 'y6WishesIn',
+    then: 'y6WishesLaugh',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Write'],
+    asked: 'nao',
+    beat: 'y6Wished',
+    dialogue: 'y6NaoPaper',
+    // Kept, and it weighs nothing (docs/year-6.md, step 5).
+    chat: [
+      {
+        ask: 'y6WishAsk',
+        replies: [
+          { say: 'y6WishedRice', beat: 'y6WishRice' },
+          { say: 'y6WishedTogether', beat: 'y6WishTogether' },
+          { say: 'y6WishedBlank', beat: 'y6WishBlank' },
+        ],
+      },
+    ],
+    skip: 'y6BambooThrown',
+  },
+  {
+    zone: 'house',
+    steps: ['y6Bed'],
+    beat: 'y6BedMade',
+    dialogue: 'y6SoraBed',
+    area: 'sora-bed',
   },
   {
     zone: 'outdoor',
@@ -312,6 +387,7 @@ export const YEAR_6_SKIPS = {
     hour: 10,
     to: { zone: 'outdoor', spawn: 'gate-down' },
   },
+  y6BambooThrown: { lines: ['story.skip.bambooThrown', 'story.skip.bambooStays'], hour: 5.4 },
   y6NightFalls: {
     lines: ['story.skip.noMoon'],
     hour: 21.5,
@@ -367,6 +443,7 @@ export const year6: YearDef = {
     // The port usually has its own hour, at dusk: this time, one sees how far the sea has gone.
     y6Quay: { hour: 11, music: 'theme' },
     y6Ranks: { hour: 21, music: 'night', deserted: true },
+    ...Object.fromEntries(PARTY.map((id) => [id, { hour: 19.8, music: 'wishes', deserted: true }])),
     y6Posts: { hour: 17, music: 'theme', deserted: true },
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
@@ -383,6 +460,26 @@ export const year6: YearDef = {
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     // The one who does not know it any more, by its burrow.
     { zone: 'outdoor', steps: ALL, props: [['burrow', 2, 19]] },
+    {
+      zone: 'outdoor',
+      steps: PARTY,
+      props: [
+        ['wishBamboo', 8, 13],
+        ['paperLantern', 7, 13],
+        ['paperLantern', 14, 13],
+      ],
+    },
+    { zone: 'port', steps: THROWN, props: [['wishBambooDown', 7, 13]] },
+    // Nobody has slept in Sora's.
+    {
+      zone: 'house',
+      steps: THROWN,
+      without: 'futonRose',
+      props: [
+        ['futonRose', 7, 5],
+        ['futonMade', 14, 6],
+      ],
+    },
     // Where the crack at the bottom of the sea can be crossed, once something is laid there.
     { zone: 'seabed', steps: UNCROSSED, props: [['openCrack', 25, 38]], barrier: true },
     {
@@ -473,6 +570,26 @@ export const year6: YearDef = {
       facing: 'right',
       dialogue,
     })),
+    ...(
+      [
+        ['nao', 'nao', 'nao', 'up', 'y6PartyNao'],
+        ['mio', 'mio', MIO, 'up', 'y6PartyMio'],
+        ['yuki', 'yuki', 'yuki', 'left', 'y6PartyYuki'],
+        ['director', 'director', 'director', 'up', 'y6PartyDirector'],
+        ['rival', 'ren', 'ren', 'right', 'y6PartyRen'],
+        ['sora', 'sora', 'sora', 'down', 'y6PartySora'],
+        ['kiku', 'kiku', 'kiku', 'left', 'y6PartyKiku'],
+        ['keeper', 'keeper', 'keeper', 'left', 'y6PartyTomo'],
+      ] as const
+    ).map(([npc, seat, sheet, facing, dialogue]): CastDef => ({
+      zone: 'outdoor',
+      npc,
+      point: `wishes-${seat}`,
+      steps: PARTY,
+      sheet,
+      facing,
+      dialogue,
+    })),
     {
       zone: 'outdoor',
       npc: 'mio',
@@ -536,7 +653,7 @@ export const year6: YearDef = {
         zone: CEREMONY.zone,
         npc: 'rival',
         point: `vigil-${rivalOf}`,
-        steps: ALL,
+        steps: ALL.filter((id) => !PARTY.some((step) => step === id)),
         rivalOf,
         sheet: 'ren',
         facing: 'down',
@@ -562,10 +679,15 @@ export const year6: YearDef = {
     // Out in the night, by a post or on the way to one.
     { zone: 'outdoor', npc: 'keeper', steps: NIGHT },
     { zone: 'classroom', npc: 'kiku', steps: OUT },
-    { zone: 'house', npc: 'nao', steps: FIRST },
+    { zone: 'house', npc: 'nao', steps: [...FIRST, ...PARTY] },
+    { zone: 'classroom', npc: 'kiku', steps: PARTY },
+    { zone: 'classroom', npc: 'yuki', steps: PARTY },
+    { zone: 'shrine', npc: 'director', steps: PARTY },
+    // That night, she goes out by the kitchen door.
+    { zone: 'hall', npc: 'sora', steps: [...PARTY, ...THROWN] },
     { zone: 'shrine', npc: 'director', steps: ['y6Lesson', 'y6Slip'] },
   ],
-  lines: [],
+  lines: [{ zone: 'house', npc: 'nao', steps: ['y6Bed', 'y6Posts'], dialogue: 'y6NaoWaits' }],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,

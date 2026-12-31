@@ -44,7 +44,10 @@ export function trialGame(): Progress {
     progress.nextYear();
   }
   // The days before the first night are behind.
-  for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6Posted1'))) progress.live(beat);
+  const lived = YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6Posted1'));
+  // One wish only: the others were not written.
+  for (const beat of lived)
+    if (beat !== 'y6WishTogether' && beat !== 'y6WishBlank') progress.live(beat);
   return progress;
 }
 

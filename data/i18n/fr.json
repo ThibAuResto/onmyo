@@ -3918,6 +3918,80 @@
     },
     "y6SeaLater": {
       "1": "De la vase, à perte de vue. Pas maintenant."
+    },
+    "y6WishesIn": {
+      "1": "C'est le septième soir du septième mois. On écrit un vœu, on l'accroche au bambou, et on lit ceux des autres. C'est permis, ce soir.",
+      "2": "Ça ressemble quand même drôlement à des ofuda."
+    },
+    "y6WishesLaugh": {
+      "1": "Un silence. Puis tout le monde rit. Même Kiku. Même le directeur."
+    },
+    "y6WishNao": {
+      "1": "« Qu'il reste du riz. »"
+    },
+    "y6WishMio": {
+      "1": "« Que je n'aie plus à compter. »"
+    },
+    "y6WishYuki": {
+      "1": "« Que quelqu'un lise tout ça, un jour. »"
+    },
+    "y6WishDirector": {
+      "1": "« Pardon. »"
+    },
+    "y6WishRen": {
+      "1": "Il n'y a rien d'écrit. Le papier est blanc, et le nœud est fait deux fois."
+    },
+    "y6WishSora": {
+      "1": "« Une nuit de silence. Une seule. »"
+    },
+    "y6PartyNao": {
+      "1": "Lis d'abord. Tu écriras après, je te garde un papier."
+    },
+    "y6PartyMio": {
+      "1": "J'ai mis trois minutes à écrire six mots. Ne ris pas."
+    },
+    "y6PartyYuki": {
+      "1": "Je recopierai tout dans le registre. Sans les noms."
+    },
+    "y6PartyDirector": {
+      "1": "La dernière fois que j'ai écrit un vœu, j'avais ton âge. Il a été exaucé. Méfie-toi."
+    },
+    "y6PartyRen": {
+      "1": "Je n'ai pas trouvé. Alors je n'ai rien mis."
+    },
+    "y6PartySora": {
+      "1": "Vous n'entendez pas ? Non. C'est rien. C'est les grillons."
+    },
+    "y6PartyKiku": {
+      "1": "J'ai ri. Ne le note nulle part."
+    },
+    "y6PartyTomo": {
+      "1": "Les bêtes ne savent pas écrire. J'en ai fait un pour elles, mais il est resté dans ma poche."
+    },
+    "y6NaoPaper": {
+      "1": "Il en reste une. C'est la tienne. Tiens, le pinceau."
+    },
+    "y6WishAsk": {
+      "1": "Qu'est-ce que tu écris ?"
+    },
+    "y6WishedRice": {
+      "1": "On a presque écrit la même chose ! Alors ça compte double."
+    },
+    "y6WishedTogether": {
+      "1": "Nao lit par-dessus ton épaule. Pour une fois, pas de blague."
+    },
+    "y6WishedBlank": {
+      "1": "Ren regarde ton papier, puis le sien. Il ne dit rien. Il se pousse un peu, pour te faire de la place."
+    },
+    "y6SoraBed": {
+      "1": "Le lit de Sora est fait. La couverture est pliée en carré, et elle est froide.",
+      "2": "Elle n'avait pas dormi depuis le printemps. Elle disait qu'il y avait trop de bruit, là-dessous."
+    },
+    "y6NaoWaits": {
+      "1": "La porte de la cuisine était ouverte. Je l'ai laissée comme ça. Au cas où elle reviendrait par là."
+    },
+    "y6WishesStay": {
+      "1": "Le bambou est resté là où on l'a jeté. Les vœux sont toujours accrochés. La mer n'en a pris aucun."
     }
   },
   "ceremony": {
@@ -4478,7 +4552,9 @@
       "theyRest": "Celles qui ont donné cette nuit dorment au soleil.",
       "allLit": "Le soir, on allume tout ce qu'on a.",
       "nobodySleeps": "On laisse tout allumé. Personne ne dort vraiment.",
-      "classBell": "La cloche du cours sonne quand même."
+      "classBell": "La cloche du cours sonne quand même.",
+      "bambooThrown": "On porte le bambou au port, et on le jette, pour que la mer emporte les vœux.",
+      "bambooStays": "La mer ne bouge pas. Il reste là."
     }
   },
   "objective": {
@@ -4622,7 +4698,7 @@
     "y6Slip": "Passe entre les créatures du rang, jusqu'au port.",
     "y6Seabed": "Descends au fond de la mer, au bout du ponton.",
     "y6Catch": "Capture une créature du fond de la mer.",
-    "y6Wishes": "Rejoins les autres dans la cour, pour les vœux.",
+    "y6Wishes": "Lis les vœux accrochés au bambou, dans la cour ({{found}}/{{total}}).",
     "y6Bed": "Va voir Sora, au dortoir.",
     "y6Morning": "Monte au sanctuaire.",
     "y6Posts2": "Va voir Tomo : choisissez qui veille où, cette nuit.",
@@ -4644,7 +4720,8 @@
     "y6Hidden": "Retrouve les petits qui se cachent, avec Akari ({{found}}/{{total}}).",
     "y6Crossing": "Mène la file au fond de la mer, jusqu'à Asanagi.",
     "y6Count": "Compte les élèves, avec Kiku.",
-    "y6Answer": "Retourne à l'école, chercher ton shiki."
+    "y6Answer": "Retourne à l'école, chercher ton shiki.",
+    "y6Write": "Écris ton vœu. Nao te garde un papier."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -4805,7 +4882,8 @@
     "y6Hidden": "Ils ne veulent pas partir.",
     "y6Crossing": "Tout le monde tient la manche de quelqu'un.",
     "y6Count": "L'an dernier, elle s'est arrêtée avant la fin.",
-    "y6Answer": "Il n'était pas dans la file."
+    "y6Answer": "Il n'était pas dans la file.",
+    "y6Write": "Il reste une bande de papier."
   },
   "team": {
     "title": "Le jardin clos",
@@ -5053,6 +5131,11 @@
     "y6Yodomi": {
       "1": "Yodomi.",
       "2": "Et après, quand ça ne dure plus ?"
+    },
+    "y6WishAsk": {
+      "1": "Qu'il y ait du riz pour tout le monde.",
+      "2": "Qu'on soit encore tous là l'an prochain.",
+      "3": "Rien. Un papier blanc."
     }
   },
   "fragments": {
