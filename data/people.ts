@@ -37,7 +37,9 @@ export type Extra =
   | 'prayerBeads'
   | 'bundle'
   /** A Hayute hiding in the sleeve, its head out. */
-  | 'sleeve';
+  | 'sleeve'
+  /** An ofuda tucked in the sleeve. */
+  | 'ofuda';
 
 export interface PersonLook {
   /** Adults are a head taller, in a long robe; students wear a coat over wide trousers, and so do children, a head shorter. */
@@ -75,6 +77,17 @@ const PLUM: Hexes = P.plum;
 const ROSE: Hexes = P.rose;
 const TEA: Hexes = P.tea;
 const PERSIMMON: Hexes = [P.autumn[0], P.autumn[1], P.autumn[2], P.autumn[3]];
+
+const SORA = {
+  build: 'student',
+  skin: P.skinDeep,
+  eyes: P.ink,
+  hair: { style: 'ponytail', colors: BROWN_HAIR },
+  coat: WATER,
+  inner: WHITE,
+  sash: GOLD,
+  trousers: STONE,
+} as const satisfies PersonLook;
 
 const MIO: PersonLook = {
   build: 'student',
@@ -123,16 +136,9 @@ export const PEOPLE = {
     sash: WOOD,
     trousers: WOOD,
   },
-  sora: {
-    build: 'student',
-    skin: P.skinDeep,
-    eyes: P.ink,
-    hair: { style: 'ponytail', colors: BROWN_HAIR },
-    coat: WATER,
-    inner: WHITE,
-    sash: GOLD,
-    trousers: STONE,
-  },
+  sora: SORA,
+  /** The same, the third night of the siege (docs/year-6.md): she wrote it herself. */
+  soraOfuda: { ...SORA, extras: ['ofuda'] },
   /** Mio, new in year 2 (docs/year-2.md): braids, and a bundle too big for her. */
   mio: MIO,
   /** The same once her Hayute is tamed: it lives in her sleeve (#297). */

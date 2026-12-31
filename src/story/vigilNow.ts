@@ -1,3 +1,4 @@
+import type { StepId } from '../../data/story';
 import type { SheetKey } from '../../data/characters';
 import { SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import type { ZoneKey } from '../../data/maps/zones';
@@ -25,6 +26,10 @@ export function nightNow(progress: Progress): number | null {
   const night = VIGIL_NIGHTS.findIndex((steps) => Object.values(steps).some((id) => id === step));
   return night < 0 ? null : night;
 }
+
+/** The step when that post is walked to tonight. */
+const stepAt = (post: PostId, progress: Progress): StepId | undefined =>
+  VIGIL_NIGHTS[nightNow(progress) ?? -1]?.[post];
 
 /** What comes at that post tonight, or null if nothing does. */
 export function assaultAt(post: PostId, progress: Progress): NightDef | null {
@@ -79,6 +84,8 @@ export function watchIn(
     const { zone: at, npc: name, point, facing } = POSTS[id];
     const place = places.get(point);
     if (at !== zone || place === undefined) return [];
+    // Its hour has come, and nothing does: the post is given up.
+    if (stepAt(id, progress) === step && assaultAt(id, progress) === null) return [];
     const { sheet, dark } = watchAt(id, progress);
     const tile = { x: place.x, y: place.y };
     return [

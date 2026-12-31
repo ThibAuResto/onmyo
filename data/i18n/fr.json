@@ -4113,6 +4113,60 @@
     },
     "y6BellTheirs": {
       "1": "C'est celle d'un élève. Elle revient à sa place, sans un bruit. Ses couleurs ont changé. En haut, quelqu'un l'appelle, et elle remonte tout de suite. Trop vite."
+    },
+    "y6GateOpen": {
+      "1": "Le portail est ouvert. Personne ne l'a forcé. De chaque côté, les rangs ont laissé un passage."
+    },
+    "y6SoraThere": {
+      "1": "C'est Sora. Elle est debout entre deux créatures, bien coiffée, un ofuda glissé dans la manche. Elle sourit."
+    },
+    "y6SoraCalm": {
+      "1": "C'est calme. Tu ne peux pas savoir comme c'est calme."
+    },
+    "y6SoraCalled": {
+      "1": "Tu ne l'avais jamais vue reposée."
+    },
+    "y6SoraGoodEvening": {
+      "1": "Bonsoir.",
+      "2": "Tu devrais dormir un peu."
+    },
+    "y6SoraLooks": {
+      "1": "Tu ne dis rien. Tu vois, c'est mieux."
+    },
+    "y6SoraKnot": {
+      "1": "Le nœud ne glisse pas. Cet ofuda, c'est elle qui l'a écrit. Hodoki ne dénoue pas ce que quelqu'un a noué pour soi.",
+      "2": "Elle ne vient pas."
+    },
+    "y6HoshiAshamed": {
+      "1": "Sensei Hoshi arrive derrière elle, son râteau sur l'épaule. Il a l'air plus vieux. Il a l'air d'avoir honte."
+    },
+    "y6HoshiThreeTimes": {
+      "1": "Je n'ai jamais voulu ça pour les élèves. Elle est venue toute seule. Elle me l'a demandé. Trois fois."
+    },
+    "y6HoshiHand": {
+      "1": "Il pose une main sur ton épaule. Il regarde ton shiki, qui s'est assis."
+    },
+    "y6HoshiOffers": {
+      "1": "Il n'en a plus pour très longtemps, tu le sais.",
+      "2": "Laisse-moi la porte, et ils portent tous un peu. Le tien se relève. Je ne te mens pas : je ne t'ai jamais menti sur ce que ça fait."
+    },
+    "y6HoshiNo": {
+      "1": "Non. Je sais. C'est ce que j'aurais dit, moi, à ta place."
+    },
+    "y6HoshiNothing": {
+      "1": "Tu n'as pas dit non."
+    },
+    "y6HoshiThink": {
+      "1": "Réfléchis. On n'est pas pressés."
+    },
+    "y6RanksBack": {
+      "1": "Les rangs reculent d'un pas, tous ensemble. Pour la nuit. Par politesse."
+    },
+    "y6MioSora": {
+      "1": "Elle m'a dit bonsoir, à moi aussi. Comme quand on se croise dans l'escalier."
+    },
+    "y6KikuSora": {
+      "1": "Je l'ai laissée sur la liste. J'ai essayé de rayer la ligne, et puis non."
     }
   },
   "ceremony": {
@@ -4682,7 +4736,9 @@
       "secondNight": "Deuxième nuit. Ils ont commencé par le jardin.",
       "farBell": "Tout le monde court vers la grève.",
       "toGate": "On remonte. On ne court plus.",
-      "thirdNight": "Troisième nuit. Le quai, d'abord."
+      "thirdNight": "Troisième nuit. Le quai, d'abord.",
+      "byCourtesy": "Le matin vient. Personne n'a dormi.",
+      "noFourth": "Ils n'ont pas eu besoin d'une quatrième nuit."
     }
   },
   "objective": {
@@ -5271,6 +5327,14 @@
     "y6RenKnows": {
       "1": "Je ne le savais pas.",
       "2": "Ne rien répondre."
+    },
+    "y6SoraCalled": {
+      "1": "Sora. Viens.",
+      "2": "(Ne rien dire.)"
+    },
+    "y6HoshiOffers": {
+      "1": "Non.",
+      "2": "(Ne rien dire.)"
     }
   },
   "fragments": {
