@@ -21,7 +21,7 @@ import { year3, YEAR_3, YEAR_3_BEATS, YEAR_3_SKIPS } from './year3';
 import { year4, YEAR_4_BEATS, YEAR_4_SKIPS, type YEAR_4 } from './year4';
 import { year5, YEAR_5_BEATS, YEAR_5_SKIPS, type YEAR_5 } from './year5';
 import { YEAR_6_BEATS, YEAR_6_SKIPS, year6, type YEAR_6 } from './year6';
-import { year7, type YEAR_7 } from './year7';
+import { YEAR_7_BEATS, YEAR_7_SKIPS, year7, type YEAR_7 } from './year7';
 
 /**
  * The story's engine: what a school year is made of, then every year put
@@ -39,6 +39,7 @@ const BEATS = [
   ...YEAR_4_BEATS,
   ...YEAR_5_BEATS,
   ...YEAR_6_BEATS,
+  ...YEAR_7_BEATS,
   /** The scroll of a saved game has said what it is (#481). */
   'scrollTold',
 ] as const;
@@ -58,6 +59,7 @@ export const SKIPS = {
   ...YEAR_4_SKIPS,
   ...YEAR_5_SKIPS,
   ...YEAR_6_SKIPS,
+  ...YEAR_7_SKIPS,
 } as const satisfies Record<string, TimeSkip>;
 
 /** A moment of the story no other part of the save tells. */
