@@ -426,6 +426,13 @@ export const TEAM_PANEL = {
   footHeight: 28,
   foot: { font: 'text', size: 10.5 },
   cursor: 7,
+  /**
+   * The panel's own button, filled with the accent (#530): at the foot of the
+   * first list, or beside the title where the list has no room to spare.
+   */
+  button: { width: 196, height: 36, text: { font: 'strong', size: 12 }, moon: 20, gap: 4, line: 3 },
+  /** Its thin line: faint, then full under the cursor. */
+  buttonLineAlpha: 0.45,
 } as const;
 
 /**
@@ -629,6 +636,14 @@ const TEAM_PANEL_COMPACT: TeamPanelStyle = {
   gardenRows: 3,
   bodyBottom: 2,
   footHeight: 34,
+  button: {
+    width: 150,
+    height: 18,
+    text: { font: 'strong', size: 10.5 },
+    moon: 14,
+    gap: 2,
+    line: 2,
+  },
 };
 export const teamStyle = (ui: InterfaceWidth): TeamPanelStyle =>
   isCompact(ui) ? TEAM_PANEL_COMPACT : TEAM_PANEL;

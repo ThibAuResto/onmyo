@@ -29,6 +29,8 @@ export interface TeamLayout {
   readonly heads: Readonly<Record<TeamCursor['side'], UiRect>>;
   readonly rows: Readonly<Record<TeamCursor['side'], readonly TeamRow[]>>;
   readonly foot: UiRect;
+  /** The panel's own button, if it has one: never one of the rows. */
+  readonly button: UiRect;
 }
 
 /** The panel, centred on an interface `ui` wide and high. */
@@ -98,6 +100,19 @@ export function teamLayout(ui: Size): TeamLayout {
       width: p.width - 2 * p.padX,
       height: p.footHeight - 1 - PANEL.border,
     },
+    button: paged
+      ? {
+          x: panel.x + p.width - PANEL.seal.size - PANEL.innerLineInset - p.button.width,
+          y: panel.y + (p.headerHeight - p.button.height) / 2,
+          width: p.button.width,
+          height: p.button.height,
+        }
+      : {
+          x: lefts.team,
+          y: headsY + p.headHeight + listHeight - p.button.height,
+          width: p.button.width,
+          height: p.button.height,
+        },
   };
 }
 
