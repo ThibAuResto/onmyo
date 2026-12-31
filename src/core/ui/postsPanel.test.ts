@@ -59,7 +59,7 @@ describe.each([
     const wide = (text: string, { font, size }: { font: WashiFont; size: number }): number =>
       measureText(text, metricsOf(font), size);
     expect(wide(t.t('vigil.title'), style.title)).toBeLessThanOrEqual(at.title.width);
-    const names = Object.values(SPECIES).map(({ name }) => name);
+    const names: string[] = Object.values(SPECIES).map(({ name }) => name);
     const holders = Object.values(POSTS).map(({ holder }) => t.t(holder.name));
     const card = at.cards[0];
     if (card === undefined) throw new Error('no card');
@@ -77,8 +77,24 @@ describe.each([
     const { font, size } = style.note;
     const longest = (all: readonly string[]): string =>
       all.reduce((a, b) => (wide(b, style.note) > wide(a, style.note) ? b : a));
-    const params = { name: longest(names), who: longest(holders) };
-    const says = ['help', 'put', 'carry', 'drop', 'remove', 'tooTired', 'nightHelp'];
+    const posts = Object.values(POSTS).map(({ name }) => t.t(name));
+    const params = {
+      name: longest(names.concat(holders)),
+      who: longest(names.concat(holders)),
+      post: longest(posts),
+    };
+    const says = [
+      'help',
+      'helpKeys',
+      'put',
+      'carry',
+      'drop',
+      'swap',
+      'holder',
+      'remove',
+      'tooTired',
+      'nightHelp',
+    ];
     for (const key of [...says, 'does.tame', 'does.bind']) {
       const text = t.t(`vigil.${key}`, params);
       const fit = fitText(text, metricsOf(font), size, { width: at.note.width, maxLines: 2 });
