@@ -107,6 +107,9 @@ export type ActId =
   | 'overTheWall'
   /** The morning after him: he dies free, or stands there for good. */
   | 'lastMorning'
+  /** The house across the water, then what each of the two keeps of it (data/farRoom.ts). */
+  | 'farWindow'
+  | 'waysPart'
   /** The guardian who did not wake up, and whose part the player's shiki took (data/morning.ts). */
   | 'takesTheirPart'
   | 'gateHeld'

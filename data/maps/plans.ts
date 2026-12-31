@@ -977,6 +977,33 @@ const tokiHouse: Plan = {
   ],
 };
 
+/** The house on the islet (docs/year-6.md, step 11): a table, a bowl, a window. */
+const farRoom: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '      PPPPPPPP      ', // 1
+    '      PPPPPPPP      ', // 2
+    '      wwwwwwww      ', // 3
+    '      wwwwwwww      ', // 4
+    '      wwwwwwww      ', // 5
+    '      wwwwwwww      ', // 6
+    '      wwwwwwww      ', // 7
+    '      wwwwwwww      ', // 8
+    '      wwwwwwww      ', // 9
+    '         =          ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['farWindow', 9, 2],
+    ['eveningTally', 8, 5],
+    ['eveningTally', 8, 7],
+    ['loneTable', 9, 6],
+    ['driftwood', 6, 4],
+  ],
+};
+
 /** The pass (docs/year-4.md, step 7): the slope, the springs, the wolf's cedars, the lake under its ice. */
 const pass: Plan = {
   // prettier-ignore
@@ -1248,6 +1275,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   valley,
   village,
   tokiHouse,
+  farRoom,
   fields,
   oldPath,
   hearth,

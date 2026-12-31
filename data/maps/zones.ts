@@ -10,6 +10,7 @@ import outdoorUrl from './outdoor.tmj?url';
 import passUrl from './pass.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
+import farRoomUrl from './farRoom.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
 import seabedUrl from './seabed.tmj?url';
 import strandUrl from './strand.tmj?url';
@@ -86,6 +87,12 @@ export const ZONES = {
     outdoors: true,
     music: 'coast',
     spawns: ['port', 'crack', 'islet'],
+  },
+  /** The house on the islet, where the one who said no lived to the end (docs/year-6.md, step 11). */
+  farRoom: {
+    map: farRoomUrl,
+    outdoors: false,
+    spawns: ['entrance'],
   },
   /** The hill of the academy as the shiki dreams it, before the school (docs/year-4.md). */
   dream: {

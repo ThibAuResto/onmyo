@@ -202,6 +202,10 @@ export const PROPS = {
   starGlobe: { foot: ONE },
   letterTray: { foot: ONE },
   tideScroll: { foot: ONE },
+  /** The house across the water: its window, its table with one bowl, and what is under it. */
+  farWindow: { foot: ['###'] },
+  loneTable: { foot: TWO },
+  eveningTally: { foot: ['....'], flat: true },
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;

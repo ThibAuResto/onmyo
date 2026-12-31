@@ -9,6 +9,7 @@ import { shinroShut } from '../shinro';
 import { goneImage } from '../fighters';
 import { yurazuDeep } from '../yurazu';
 import * as coast from './coast';
+import * as farRoom from './farRoom';
 import * as fields from './fields';
 import * as hearth from './hearth';
 import * as indoors from './indoors';
@@ -145,6 +146,9 @@ const BARE = {
   coastFire: () => plain(coast.coastHearth(true)),
   letterTray: () => plain(indoors.letterTray()),
   tideScroll: () => plain(indoors.scroll('tide')),
+  farWindow: () => plain(farRoom.farWindow()),
+  loneTable: () => plain(farRoom.loneTable()),
+  eveningTally: () => plain(farRoom.eveningTally()),
   snowPole: () => plain(pass.snowPole()),
   icicleRock: () => plain(pass.icicleRock()),
   iceCliff: () => plain(pass.iceCliff()),

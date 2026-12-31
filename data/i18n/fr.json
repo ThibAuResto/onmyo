@@ -4316,6 +4316,51 @@
     },
     "y6DirectorShuts": {
       "1": "Vingt-cinq. Il faut les faire sortir d'ici, et le portail n'est plus à nous."
+    },
+    "y6WayNeeded": {
+      "1": "Vingt-cinq élèves. Par la route, ils sont dessus. Il reste le fond de la mer.",
+      "2": "Il y avait un toit, de l'autre côté. Quelqu'un a bien dû y aller un jour. Je viens avec toi."
+    },
+    "y6RenOnTheWay": {
+      "1": "Avance, je te suis. Si tu entends un bruit d'estomac, c'est moi."
+    },
+    "y6MastLaid": {
+      "1": "J'ai passé la matinée à pousser ce mât. Il tient. Je crois.",
+      "2": "Passe en premier. Par politesse."
+    },
+    "y6HouseIn": {
+      "1": "Une table. Un bol. Une fenêtre."
+    },
+    "y6LooksOnSchool": {
+      "1": "Elle donne sur l'école."
+    },
+    "y6HeLivedThere": {
+      "1": "Celui qui avait dit non a vécu là, en face, jusqu'à la fin.",
+      "2": "Sous la table, il y a des traits à la craie. Des centaines."
+    },
+    "y6HouseWords": {
+      "1": "« Pour la garder, il faut quelqu'un qui reste. Nous avons pris nos bêtes, parce qu'elles ne pouvaient pas refuser. »",
+      "2": "« C'était à l'un de nous de s'asseoir là. Une vie entière. Aucun n'a levé la main. »",
+      "3": "« Pour la délier, il faut revenir, comme promis. Et ne plus rien lui demander, jamais, même de nous pardonner. »",
+      "4": "« Il y a une troisième façon : attendre que quelqu'un d'autre s'en charge. C'est la mienne. »",
+      "5": "« Je suis venu à cette fenêtre tous les soirs. Je n'ai jamais traversé. »"
+    },
+    "y6TheEvenings": {
+      "1": "Les traits sous la table, c'étaient les soirs."
+    },
+    "y6PutsTheBowl": {
+      "1": "Ren avait pris le bol dans ses mains sans s'en rendre compte. Il le repose à sa place."
+    },
+    "y6SomeoneStays": {
+      "1": "Quelqu'un qui reste.",
+      "2": "Ça, je sais faire. Je m'y prépare depuis que j'ai six ans."
+    },
+    "y6JustComeBack": {
+      "1": "Revenir. Juste ça.",
+      "2": "Ils sont tous morts pour ne pas avoir à revenir."
+    },
+    "y6BothKnow": {
+      "1": "Il a l'air soulagé. Tu comprends ce qu'il vient de décider. Il comprend que tu as compris."
     }
   },
   "ceremony": {
@@ -4810,7 +4855,8 @@
       "lake": "Le lac gelé",
       "valley": "Val aux cerisiers",
       "portGate": "Le chemin du port",
-      "seabed": "Le fond de la mer"
+      "seabed": "Le fond de la mer",
+      "farRoom": "La maison d'en face"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -4900,7 +4946,8 @@
       "noFourth": "Ils n'ont pas eu besoin d'une quatrième nuit.",
       "noReason": "Le soir tombe tôt, pour un été.",
       "darkest": "Cette nuit-là, il n'y a plus une étoile.",
-      "hisBell": "Au matin, le directeur a fait sonner la cloche lui-même."
+      "hisBell": "Au matin, le directeur a fait sonner la cloche lui-même.",
+      "sideBySide": "Vous rentrez côte à côte, et vous parlez du chemin pour les petits."
     }
   },
   "objective": {
