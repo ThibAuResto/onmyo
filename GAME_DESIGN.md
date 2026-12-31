@@ -41,7 +41,7 @@ L'univers s'inspire de l'ambiance « école de sorcellerie » sans rien reprendr
 - Chaque **année scolaire est un chapitre** (l'équivalent des arènes Pokémon).
 - Chaque année se termine par un **examen** (l'équivalent d'un badge), suivi d'un **saut dans le temps** jusqu'à l'année suivante. Pas de saisons à gérer.
 - Chaque année, le joueur a le droit d'approcher des créatures **plus dangereuses**, et **de nouvelles zones** de l'île s'ouvrent.
-- **7e année** : capture de la **créature légendaire** et **fin lumière ou ténèbres**.
+- **7e année** : la **créature légendaire**, qu'on dénoue ou à qui l'on se lie, et **fin lumière ou ténèbres**.
 - Bestiaire total : **28 espèces** sur les 7 années, tout compris (révisé le 2026-11-20, #19 ; avant : 40 à 50). L'année 1 en montre 6, dont **2 sauvages** à capturer (§5.5).
 
 ### 3.2 Rangs de danger
@@ -69,7 +69,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes
 - **Le joueur** est un élève ordinaire, sans prophétie. **Son shiki entend la légendaire.**
 - **Les 3 gardiens de confrérie** sont les piliers du sceau. Celui du rival s'éteint en année 5.
 - **Forme** : kishōtenketsu. Début (années 1–2), développement (3–4), retournement (5), fin (6–7). Chaque année suit la même boucle, apporte une vraie nouveauté et livre un fragment du secret.
-- **Une seule légendaire**, créature originale aux racines lunaires, nom et apparence à venir.
+- **Une seule légendaire**, Machiyoi, créature originale aux racines lunaires (#542).
 - **Les deux fins** sauvent l'île, chacune avec son prix. **Lumière** : on gagne sa confiance et on la libère. **Ténèbres** : on la lie et on devient le gardien du sceau. La scène varie un peu selon la confrérie.
 - **L'année 1** est une histoire fermée : pleines lunes scénarisées, un yōkai égaré qu'on apaise ou qu'on refoule, la porte scellée visible toute l'année, et un appel en dernière scène.
 - **L'année 2** (validée le 2026-12-24, #289, détail : [`docs/year-2.md`](docs/year-2.md)) : à l'automne, les créatures des élèves quittent l'école la nuit. Une enquête avec le rival, un loup qu'on croit voleur et qui les raccompagne, et trois fondateurs là où l'école n'en cite qu'un.
@@ -77,6 +77,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes
 - **L'année 4** (#383, détail : [`docs/year-4.md`](docs/year-4.md)) : en hiver, la terre tremble et Asanagi se réfugie à l'école. En rêve, on joue le shiki. Les fondateurs ont lié la légendaire parce qu'elle leur faisait confiance.
 - **L'année 5** (#445, détail : [`docs/year-5.md`](docs/year-5.md)) : au printemps, le gardien de Ren s'éteint. Tenir le sceau use les gardiens, et le conseil le savait. Le prof de capture veut répartir le sceau entre toutes les créatures. L'école se divise.
 - **L'année 6** (#492, détail : [`docs/year-6.md`](docs/year-6.md)) : en été, la lune ne se lève plus. Un siège qui avance d'un pas par nuit, le dernier gardien qui se lève, les deux moyens de lier ou de délier la légendaire, et l'école qui ferme.
+- **L'année 7** (#542, détail : [`docs/year-7.md`](docs/year-7.md)) : un automne sans lune. La porte est ouverte et la légendaire attend toujours, parce qu'on lui a dit « demain ». Le dernier cours, Sensei Hoshi, le dernier duel, et la réponse qu'on lui doit.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
@@ -166,7 +167,7 @@ Décidé le 2026-11-20 (#19). Détail et fiches de dessin : [`docs/bestiary.md`]
 - **Espèces de confrérie** : le gardien et son jeune sont la même espèce (jeune 32×32, gardien 64×64). Jamais sauvages. **Aobi** (Feu, Ardemont, renard au feu follet bleu), **Kawaro** (Eau, Sagemer, kappa), **Takoro** (Forêt, Sylvegarde, esprit du bambou).
 - **Pas d'évolution de forme** : le shiki (glossaire) gagne des attaques, pas un nouveau sprite. Les sauvages n'évoluent pas.
 - **Année 1** : **Hayute** (Vent, rang 1, d'après le kamaitachi) et **Iwabe** (Roche, rang 1, d'après la légende du nurikabe). Le **yōkai égaré** est une nue, Ténèbres, rang 5.
-- **La légendaire** est Lumière, hors classe. Nom et apparence plus tard.
+- **La légendaire**, Machiyoi, est Lumière, hors classe. Elle n'entre jamais dans l'équipe (#542).
 - **Garde-fous** : folklore d'avant 1900, noms inventés, rien de calqué sur Pokémon (ni renard de feu à queue en flamme, ni tortue d'eau, ni dino-plante).
 
 ---
