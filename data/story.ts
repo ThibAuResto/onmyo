@@ -68,9 +68,10 @@ export interface YearDef {
   readonly season: Look;
   /**
    * Once this is lived, the year changes colour: its season, its music (`TURNS`,
-   * data/music/tracks.ts), and it rains. The lanterns of the rival's house go out for good.
+   * data/music/tracks.ts), and it may rain. The lanterns of a house go out for good
+   * (`darkHouses`, src/story/layZone.ts).
    */
-  readonly turn?: { readonly beat: BeatId; readonly season: Season };
+  readonly turn?: { readonly beat: BeatId; readonly season: Season; readonly rains?: true };
   /** The shiki gets left that many tiles further behind, and lies down once the player has stood that long. */
   readonly lags?: { readonly gap: number; readonly restMs: number };
   /** What the player has to do, in order. */

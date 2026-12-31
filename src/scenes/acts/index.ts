@@ -20,6 +20,7 @@ import { roadFirst, roofFirst, roofLast, roadSecond, roadThird, yearOneEcho } fr
 import { hundredEight } from './bells';
 import { ranksSeen } from './ranks';
 import { choosePosts, gateHeld, strandHeld, wallHeld } from './vigil';
+import { takesTheirPart } from './morning';
 import { petalFalls } from './blossom';
 import { guardianGoes } from './farewell';
 import { screenMoon } from './screenMoon';
@@ -29,6 +30,7 @@ import { renTakesFire, renWillGuard, tokiAnswers } from './village';
 /** Every set piece of the story, by the name its scenes call it (data/acts.ts). */
 export const ACTS: Readonly<Record<ActId, Act>> = {
   ranksSeen,
+  takesTheirPart,
   moonVeils,
   departure,
   filePasses,

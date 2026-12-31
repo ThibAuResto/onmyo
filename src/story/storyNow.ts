@@ -93,6 +93,10 @@ export function hasTurned(progress: Progress): boolean {
   return turn !== undefined && progress.has(turn.beat);
 }
 
+/** It rains, since then. */
+export const rainsSince = (progress: Progress): boolean =>
+  hasTurned(progress) && STORY[progress.year]?.turn?.rains === true;
+
 /** How far behind the player the shiki gets left this year, and how soon it lies down; null in a year it keeps up. */
 export const lagsNow = (progress: Progress): NonNullable<YearDef['lags']> | null =>
   STORY[progress.year]?.lags ?? null;
@@ -104,7 +108,7 @@ export function trackNow(track: TrackId, progress: Progress): TrackId {
 
 /** The hour of the light when the clock says `hour`: winter has short days, and so has a spring that turned. */
 export function skyHour(hour: number, progress: Progress): number {
-  if (hasTurned(progress)) return sunHour(hour, LATE_SPRING_SUN);
+  if (seasonNow(progress) === 'lateSpring') return sunHour(hour, LATE_SPRING_SUN);
   return STORY[progress.year]?.season === 'winter' ? sunHour(hour, WINTER_SUN) : hour;
 }
 

@@ -3992,6 +3992,60 @@
     },
     "y6WishesStay": {
       "1": "The bamboo stayed where it was thrown. The wishes are still hanging. The sea took none of them."
+    },
+    "y6PriestSits": {
+      "1": "One of them did not wake up.",
+      "2": "I don't even know at what hour. I was asleep."
+    },
+    "y6FoundFox": {
+      "1": "His fires are out, all four of them. He is still sitting there, eyes closed, as he was last night."
+    },
+    "y6FoundKappa": {
+      "1": "His bowl is empty. He is still sitting there, eyes closed, as he was last night."
+    },
+    "y6FoundBamboo": {
+      "1": "He flowered in the night, all at once. Bamboo flowers only once. He is still sitting there, eyes closed."
+    },
+    "y6NoName": {
+      "1": "You try to remember his name. You never asked. Nobody here ever asked."
+    },
+    "y6PriestTells": {
+      "1": "Three guardians, three shares of the door. When one goes out, his young takes his.",
+      "2": "In spring, it was for Ren's young one to go. Yours went before it."
+    },
+    "y6RenKnows": {
+      "1": "He took my shiki's share. Since spring.",
+      "2": "And you, you never told me."
+    },
+    "y6RenHeKnew": {
+      "1": "No. But your shiki knew."
+    },
+    "y6RenItShows": {
+      "1": "You didn't know. It shows. But your shiki knew."
+    },
+    "y6TheyStay": {
+      "1": "The two young ones sleep against each other. Nobody dares wake them."
+    },
+    "y6PlaceFox": {
+      "1": "Four black rings in the gravel, cold. That is all he left."
+    },
+    "y6PlaceKappa": {
+      "1": "A bowl upside down, half sunk in the gravel. That is all he left."
+    },
+    "y6PlaceBamboo": {
+      "1": "Dry leaves, in a ring. There is no wind any more, so they stay. That is all he left."
+    },
+    "y6SleepsLong": {
+      "1": "He sleeps. Between two breaths, you have time to count to ten."
+    },
+    "y6OwnSleeps": {
+      "1": "Your guardian sleeps. He opens one eye as your shiki goes by, and shuts it again."
+    },
+    "y6PriestOne": {
+      "1": "Only one breath, now. I no longer sleep."
+    },
+    "y6RenFeeds": {
+      "1": "I bring them one bowl for the two of them. They leave it."
     }
   },
   "ceremony": {
@@ -4554,7 +4608,10 @@
       "nobodySleeps": "Everything is left lit. Nobody really sleeps.",
       "classBell": "The bell for class rings all the same.",
       "bambooThrown": "The bamboo is carried down to the port and thrown in, so the sea can take the wishes.",
-      "bambooStays": "The sea does not move. It stays there."
+      "bambooStays": "The sea does not move. It stays there.",
+      "soraSought": "They look for Sora all day. Nobody saw her leave.",
+      "nextBell": "The next day, the morning bell does not ring.",
+      "oneLeft": "There is only one left."
     }
   },
   "objective": {
@@ -4721,7 +4778,8 @@
     "y6Crossing": "Lead the line across the bed of the sea, to Asanagi.",
     "y6Count": "Count the pupils, with Kiku.",
     "y6Answer": "Go back to the school, for your shiki.",
-    "y6Write": "Write your wish. Nao is keeping you a strip."
+    "y6Write": "Write your wish. Nao is keeping you a strip.",
+    "y6Priest": "Go and see the priest, in the refectory."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -4862,7 +4920,7 @@
     "y6Catch": "The ones still free have taken shelter there.",
     "y6Wishes": "It is the seventh evening of the seventh month.",
     "y6Bed": "At dawn, the kitchen door stands open.",
-    "y6Morning": "The priest is sitting in the refectory. He has not eaten.",
+    "y6Morning": "There were two guardians left.",
     "y6Posts2": "They have come one more step.",
     "y6Wall2": "Second night. They started with the garden.",
     "y6Strand2": "Very far away, a bell has rung.",
@@ -4883,7 +4941,8 @@
     "y6Crossing": "Everyone holds on to someone's sleeve.",
     "y6Count": "Last year, she stopped before the end.",
     "y6Answer": "It was not in the line.",
-    "y6Write": "There is one strip of paper left."
+    "y6Write": "There is one strip of paper left.",
+    "y6Priest": "The old man sat down at an empty table. He hasn't eaten."
   },
   "team": {
     "title": "The walled garden",
@@ -5136,6 +5195,10 @@
       "1": "That there's rice for everyone.",
       "2": "That we're all still here next year.",
       "3": "Nothing. A blank strip."
+    },
+    "y6RenKnows": {
+      "1": "I didn't know.",
+      "2": "Say nothing."
     }
   },
   "fragments": {
