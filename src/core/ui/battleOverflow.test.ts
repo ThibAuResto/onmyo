@@ -6,6 +6,7 @@ import { TYPES, type TypeId } from '../../../data/combat/types';
 import { EXAMS, type ExamDef } from '../../../data/exams';
 import { HOUSE_IDS } from '../../../data/houses';
 import { DUELS, type DuelDef } from '../../../data/duels';
+import { QUESTIONS, TELLS } from '../../../data/machiyoi';
 import { TEXTS } from '../../../data/i18n/texts';
 import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
@@ -31,7 +32,7 @@ import { fitText, measureText } from '../text/textLayout';
 import keyboard from '../../../data/input/keyboard.json';
 import { controlNameKey } from '../input/controls';
 import { parseMapping } from '../input/mapping';
-import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
+import { answerRows, badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
 // languages, with every creature and attack, on the narrowest interface, and
@@ -273,6 +274,21 @@ const holds = (ui: Size): void => {
         expect(text).not.toMatch(/^battle\.|\{\{/);
         fits(text, short.message);
       }
+    });
+
+    it(`${locale}: each question fits the message, and each answer its row (#545)`, () => {
+      const said = QUESTIONS.flatMap(({ asks, toldTrue, spared }) => [asks, toldTrue, spared]);
+      for (const key of [TELLS, 'machiyoi.appears', 'machiyoi.goal', 'machiyoi.yields', ...said]) {
+        expect(t.t(key), key).not.toBe(key);
+        fits(t.t(key), short.message);
+      }
+      fits(t.t('machiyoi.answer'), layout.prompt);
+      const rows = answerRows(battleLayout(ui, { trust: false, creatureSize: 96, spells: 0 }));
+      expect(rows).toHaveLength(2);
+      const room = defined(rows[0]).width - 2 * B.grid.padX;
+      for (const { truth, spare } of QUESTIONS)
+        for (const key of [spare, ...(typeof truth === 'string' ? [truth] : Object.values(truth))])
+          expect(width(t.t(key), B.attack.font, B.attack.size), key).toBeLessThanOrEqual(room);
     });
 
     it(`${locale}: each attack fits any cell, its icon, badge and gesture included`, () => {

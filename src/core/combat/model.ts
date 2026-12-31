@@ -130,6 +130,20 @@ export interface Guard {
   readonly blows: number;
 }
 
+/**
+ * One that asks questions as she fights (docs/year-7.md): at which shares of her HP, in order,
+ * then where she says herself what was hidden from her, if anything was. Under the last of them
+ * she gives in. `truth`, `spared`: how hard she strikes next, once answered so. `told`: the same of the blow
+ * that comes with what she says herself, by how much was hidden.
+ */
+export interface AskRules {
+  readonly at: readonly number[];
+  readonly tellsAt: number;
+  readonly truth: number;
+  readonly spared: number;
+  readonly told: readonly number[];
+}
+
 /** The two ways to capture (GAME_DESIGN.md §6): light and darkness. */
 export type CaptureMethod = 'tame' | 'bind';
 

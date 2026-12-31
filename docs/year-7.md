@@ -190,6 +190,7 @@ Elle joue, comme autrefois. Elle ne sait plus sa force. Chaque bond ouvre le sol
 - **Dire vrai** la blesse, et elle frappe plus fort au tour suivant : c'est du chagrin, pas de la colère.
 - **La ménager** la calme tout de suite. Mais elle n'est pas bête, et à chaque mensonge elle devient plus silencieuse. À la fin, elle dit elle-même ce qu'on lui cache, et ce tour-là est le plus dur du jeu.
 - **Les deux se gagnent.** La morale ne bouge pas. Dans les deux cas, elle finit par savoir.
+- **Réglage** (#545, `data/machiyoi.ts`) : elle s'arrête à 80, 60 et 42 % de ses PV pour demander. Vrai : un coup plus fort (×1,2). Ménagée : un coup plus doux (×0,7), puis, à 32 %, celui où elle dit tout elle-même (de ×1,7 à ×2,7 selon ce qu'on lui a caché). Face à moins de quatre créatures, elle est moins forte. À essayer avec `?trial=machiyoi`.
 
 Elle s'arrête. Elle est couchée dans l'herbe, elle respire vite. Elle regarde le shiki, longtemps, puis le joueur. Pour la première fois, elle le voit, **lui**, et pas les autres.
 

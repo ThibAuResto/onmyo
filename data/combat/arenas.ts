@@ -120,12 +120,14 @@ const NIGHT_TO = 6;
  * duel at its gate, else the zone it breaks out in, at that hour and in that season.
  */
 export function arenaOf(
-  kind: 'wild' | 'duel' | 'exam' | 'climax' | 'vigil',
+  kind: 'wild' | 'duel' | 'exam' | 'climax' | 'vigil' | 'asked',
   zone: ZoneKey,
   storyNight: boolean,
   hour: number,
   season: Look = 'spring',
 ): ArenaId {
+  // The hill behind the door is drawn with her (#558): till then, the moon of the shrine.
+  if (kind === 'asked') return 'shrine';
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
   const dry = season === 'drought';
   if (zone === 'shrine' || gate) return dry ? 'shrineDry' : 'shrine';

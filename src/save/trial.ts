@@ -24,15 +24,22 @@ const CAUGHT = [
   'ikunagi',
 ] as const satisfies readonly SpeciesId[];
 const BOUND = 4;
-const YEAR = 6;
+/**
+ * What can be tried apart from the player's own games: `?trial=vigil` (#495), and
+ * `?trial=machiyoi`, the one who asks, as soon as the game opens (#545).
+ */
+const TRIAL_YEARS = { vigil: 6, machiyoi: 7 } as const;
+/** Where the game keeps which one it is. */
+export const TRIAL_KEY = 'trial';
+export type Trial = keyof typeof TRIAL_YEARS;
 
-/** `?trial=vigil`: a game to try the vigil with, apart from the player's own (#495). */
-export function isTrial(search: string): boolean {
-  return new URLSearchParams(search).get('trial') === 'vigil';
+export function trialIn(search: string): Trial | null {
+  const asked = new URLSearchParams(search).get('trial');
+  return asked === 'vigil' || asked === 'machiyoi' ? asked : null;
 }
 
-/** A game of year 6 on the day of its first vigil, all that comes before it behind. */
-export function trialGame(house: HouseId = 'ardemont'): Progress {
+/** A game of year 6 on the day of its first vigil, all that comes before it behind; or of the last year. */
+export function trialGame(house: HouseId = 'ardemont', trial: Trial = 'vigil'): Progress {
   const progress = new Progress();
   progress.join(house);
   progress.learn(['tame', 'bind', 'heal', 'reveal', 'light', 'shield', 'untie', 'slow']);
@@ -40,10 +47,11 @@ export function trialGame(house: HouseId = 'ardemont'): Progress {
     const method = i < CAUGHT.length - BOUND ? 'tame' : 'bind';
     progress.record(bondOf(species, method, CAPTURE_RULES));
   });
-  while (progress.year < YEAR) {
+  while (progress.year < TRIAL_YEARS[trial]) {
     for (const climax of climaxesOf(progress.year)) progress.endClimax(climax, 'soothed');
     progress.nextYear();
   }
+  if (trial !== 'vigil') return progress;
   // The days before the first night are behind.
   const lived = YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6Posted1'));
   // One wish only: the others were not written.
@@ -53,9 +61,9 @@ export function trialGame(house: HouseId = 'ardemont'): Progress {
 }
 
 /** The trial's saves, in this page's memory only: a reload starts it over. */
-export async function trialSaves(): Promise<Saves<GameSave>> {
+export async function trialSaves(trial: Trial = 'vigil'): Promise<Saves<GameSave>> {
   const store = new MemoryStore();
   const first = await Saves.open(store, parseGameSave);
-  await first.write(snapshotGame(trialGame(), BED, new Date()));
+  await first.write(snapshotGame(trialGame('ardemont', trial), BED, new Date()));
   return Saves.open(store, parseGameSave);
 }

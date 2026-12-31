@@ -30,7 +30,7 @@ import type { StoryEnding } from '../core/combat/model';
 import { NO_VIGIL, placed, POST_IDS, spent, type PostId } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { isTrial, trialGame, trialSaves } from '../save/trial';
+import { trialGame, trialIn, trialSaves } from '../save/trial';
 import {
   castIn,
   companionOf,
@@ -777,8 +777,10 @@ describe('a night of vigil (#495)', () => {
   });
 
   it('can be tried apart from the games of the player (?trial=vigil)', async () => {
-    expect(isTrial('?trial=vigil')).toBe(true);
-    expect(isTrial('?debug')).toBe(false);
+    expect(trialIn('?trial=vigil')).toBe('vigil');
+    expect(trialIn('?debug')).toBeNull();
+    expect(trialIn('?trial=machiyoi')).toBe('machiyoi');
+    expect(trialGame('sagemer', 'machiyoi').year).toBe(7);
     const saves = await trialSaves();
     expect(saves.locked).toBeNull();
     const { loaded } = saves;

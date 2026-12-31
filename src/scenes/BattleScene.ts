@@ -10,6 +10,15 @@ import {
   type ClimaxId,
 } from '../../data/climax';
 import {
+  ASKING,
+  MACHIYOI,
+  machiyoiFor,
+  QUESTIONS,
+  TELLS,
+  truthOf,
+  type Question,
+} from '../../data/machiyoi';
+import {
   DUELS,
   duelists,
   fieldOf,
@@ -91,6 +100,7 @@ import {
   trustBoxes,
 } from '../core/ui/battleMenu';
 import {
+  answerRows,
   badgeWidth,
   battleLayout,
   slideBand,
@@ -162,6 +172,7 @@ interface WildFoe {
  * a duel of the data (data/duels.ts), whose team the scene puts together, or
  * a year's exam (data/exams.ts): the examiner's creature, to tame or bind,
  * or a year's climax (data/climax.ts): its creature, to fight until it gives in,
+ * or the one behind the door, who asks (data/machiyoi.ts),
  * or a post of the vigils (data/vigil.ts): one of the bound, the same, beside whoever watches there.
  */
 export type BattleStart =
@@ -169,6 +180,7 @@ export type BattleStart =
   | { readonly kind: 'duel'; readonly duel: DuelId }
   | { readonly kind: 'exam'; readonly exam: ExamId; readonly species: SpeciesId }
   | { readonly kind: 'climax'; readonly climax: ClimaxId }
+  | { readonly kind: 'asked' }
   | {
       readonly kind: 'vigil';
       readonly post: PostId;
@@ -229,6 +241,8 @@ type Stage =
    * turn, or `forced` once the creature out is down, with no way back.
    */
   | { kind: 'team'; forced: boolean; cursor: number }
+  /** She asked: the truth, or sparing her. */
+  | { kind: 'ask'; cursor: number }
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
   | { kind: 'cast'; method: BattleSpell; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
@@ -383,7 +397,9 @@ export class BattleScene extends Phaser.Scene {
             ? [climaxSpecies(data.climax, house)]
             : data.kind === 'vigil'
               ? [this.assault(data.post).kind]
-              : fieldOf(data.duel, house, this.leaning);
+              : data.kind === 'asked'
+                ? []
+                : fieldOf(data.duel, house, this.leaning);
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
       (m) =>
@@ -429,7 +445,11 @@ export class BattleScene extends Phaser.Scene {
     const fighting = [...this.teamIds, ...this.foes, ...beside];
     const { house } = progressOf(this.game);
     const boss =
-      start.kind === 'climax' && house !== null ? [climaxFoe(start.climax, house).sheet] : [];
+      start.kind === 'climax' && house !== null
+        ? [climaxFoe(start.climax, house).sheet]
+        : start.kind === 'asked'
+          ? [MACHIYOI.sheet]
+          : [];
     for (const sheet of [...fighting.map((id) => SPECIES[id].sheet), ...boss]) {
       const { key, url, size } = fighterArt(sheet);
       if (!this.textures.exists(key)) {
@@ -437,7 +457,8 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     const attacks = fighting.flatMap((id): readonly AttackId[] => SPECIES[id].attacks);
-    preloadEffects(this, [...attacks, 'strong', 'parried', 'freed', 'sealed']);
+    const hers = start.kind === 'asked' ? MACHIYOI.attacks : [];
+    preloadEffects(this, [...attacks, ...hers, 'strong', 'parried', 'freed', 'sealed']);
   }
 
   create(): void {
@@ -464,7 +485,9 @@ export class BattleScene extends Phaser.Scene {
               id: this.assault(start.post).kind,
               species: this.assailantAt(start.post),
             }
-          : null;
+          : start.kind === 'asked'
+            ? { id: 'machiyoi', species: machiyoiFor(this.teamIds.length), asks: ASKING }
+            : null;
     const bonds = progressOf(this).teamBonds;
     this.battle = new Battle({
       team: [
@@ -508,6 +531,7 @@ export class BattleScene extends Phaser.Scene {
                   species: boss.species,
                   id: boss.id,
                   yieldsAt: YIELDS_AT,
+                  ...('asks' in boss ? { asks: boss.asks } : {}),
                 }
               : {
                   kind: 'duel',
@@ -604,11 +628,13 @@ export class BattleScene extends Phaser.Scene {
               ? (t) => t.t('battle.climax.appears', { name: foeName })
               : start.kind === 'vigil'
                 ? (t) => t.t('battle.vigil.appears', { name: foeName })
-                : this.sendsLine(start.duel, foeName),
+                : start.kind === 'asked'
+                  ? (t) => t.t('machiyoi.appears')
+                  : this.sendsLine(start.duel, foeName),
         ...(ally === null ? [] : [this.lentLine(ally)]),
       ],
       next: () =>
-        start.kind === 'climax' || start.kind === 'vigil'
+        start.kind === 'climax' || start.kind === 'vigil' || start.kind === 'asked'
           ? this.tellWays(foeName)
           : start.kind === 'duel'
             ? this.banter(start.duel, 0)
@@ -624,7 +650,7 @@ export class BattleScene extends Phaser.Scene {
   private tellWays(name: string): void {
     this.stage = {
       kind: 'message',
-      lines: [(t) => t.t('battle.climax.goal', { name })],
+      lines: [(t) => t.t(this.asked ? 'machiyoi.goal' : 'battle.climax.goal', { name })],
       next: () => this.tellWatcher(),
     };
   }
@@ -682,7 +708,7 @@ export class BattleScene extends Phaser.Scene {
       trust: this.battle.trust > 0,
       creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
       // Picking who comes out, the grid takes the whole width.
-      spells: this.stage.kind === 'team' ? 0 : this.side.length,
+      spells: this.stage.kind === 'team' || this.stage.kind === 'ask' ? 0 : this.side.length,
       bandHeight: this.bandHeight,
     });
   }
@@ -705,7 +731,7 @@ export class BattleScene extends Phaser.Scene {
   /** Before the first menu, gesture of a kind or parry, a message says how it works (#50). */
   private offerTip(): void {
     const { stage } = this;
-    if (stage.kind === 'message' || stage.kind === 'team') return;
+    if (stage.kind === 'message' || stage.kind === 'team' || stage.kind === 'ask') return;
     const moment: TipMoment =
       stage.kind === 'attack' || stage.kind === 'cast'
         ? { kind: 'gesture', gesture: stage.run.def.kind }
@@ -743,7 +769,7 @@ export class BattleScene extends Phaser.Scene {
   /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
   private bandTarget(): number {
     const { height, messageHeight } = this.band;
-    return this.stage.kind === 'menu' || this.stage.kind === 'team' ? height : messageHeight;
+    return ['menu', 'team', 'ask'].includes(this.stage.kind) ? height : messageHeight;
   }
 
   /** Slides the band towards its height for the stage; only the band moves. */
@@ -767,6 +793,7 @@ export class BattleScene extends Phaser.Scene {
     // menu's cursor still follows the arrows, so no press is lost (#107).
     // A confirm waits for the end of the slide (#164): from then on, the cursor stays put.
     if (this.bandHeight !== this.bandTarget()) {
+      // An answer is weighed: no press from before it shows takes one.
       if (stage.kind !== 'menu' && stage.kind !== 'team') return;
       if (!this.earlyConfirm) {
         if (stage.kind === 'menu') this.moveCursor();
@@ -787,6 +814,9 @@ export class BattleScene extends Phaser.Scene {
         return;
       case 'team':
         this.stepTeam(stage, confirm);
+        return;
+      case 'ask':
+        this.stepAnswer(stage, confirm);
         return;
       case 'menu': {
         this.moveCursor();
@@ -907,6 +937,13 @@ export class BattleScene extends Phaser.Scene {
       if (mate.at !== stage.cursor && !mate.takes) playSfx(this, 'menuMove');
       stage.cursor = mate.at;
       return mate.takes;
+    }
+    if (stage.kind === 'ask') {
+      const answer = aimOn(this, this.screen, answerRows(this.layout));
+      if (answer === null) return false;
+      if (answer.at !== stage.cursor && !answer.takes) playSfx(this, 'menuMove');
+      stage.cursor = answer.at;
+      return answer.takes;
     }
     if (stage.kind !== 'menu') return false;
     const onSide = this.entries[this.cursor]?.kind !== 'attack';
@@ -1053,6 +1090,61 @@ export class BattleScene extends Phaser.Scene {
       kind: 'message',
       lines: [(t) => t.t('battle.team.switch', { back: from, name: out })],
       // Calling another in costs the turn: the foe strikes the newcomer.
+      next: () => {
+        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      },
+    };
+  }
+
+  /** She who asks is across. */
+  private get asked(): boolean {
+    return this.start.kind === 'asked';
+  }
+
+  /** What the player may answer now: the truth first. */
+  private answersNow(): readonly [string, string] {
+    const question = this.questionNow();
+    return [truthOf(question, progressOf(this).endingOf('year6')), question.spare];
+  }
+
+  private questionNow(): Question {
+    const question = QUESTIONS[this.battle.question];
+    if (question === undefined) throw new Error(`No question #${this.battle.question}`);
+    return question;
+  }
+
+  /** She stops, and asks. */
+  private ask(): void {
+    const { asks } = this.questionNow();
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t(asks)],
+      next: () => {
+        this.stage = { kind: 'ask', cursor: 0 };
+        this.relayout();
+      },
+    };
+  }
+
+  /** The answer is given, she hears it, and strikes. */
+  private stepAnswer(stage: Extract<Stage, { kind: 'ask' }>, confirm: boolean): void {
+    if (gridMoves(this.actions).filter((move) => move === 'up' || move === 'down').length % 2) {
+      stage.cursor = 1 - stage.cursor;
+      playSfx(this, 'menuMove');
+    }
+    if (!confirm) return;
+    playSfx(this, 'confirm');
+    const truth = stage.cursor === 0;
+    const { toldTrue, spared } = this.questionNow();
+    this.battle.answer(truth);
+    this.strikesAfter((t) => t.t(truth ? toldTrue : spared));
+  }
+
+  /** What she says or does, then her blow. */
+  private strikesAfter(line: Line): void {
+    this.stage = {
+      kind: 'message',
+      lines: [line],
       next: () => {
         this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
       },
@@ -1414,7 +1506,7 @@ export class BattleScene extends Phaser.Scene {
     if (phase === 'yielded') {
       this.stage = {
         kind: 'message',
-        lines: [(t) => t.t('battle.climax.yields', { name })],
+        lines: [(t) => t.t(this.asked ? 'machiyoi.yields' : 'battle.climax.yields', { name })],
         next: () => this.finish('yielded'),
       };
     } else if (phase === 'fled') {
@@ -1454,6 +1546,10 @@ export class BattleScene extends Phaser.Scene {
         lines: [(t) => t.t('battle.team.down', { name })],
         next: () => this.openTeam(true),
       };
+    } else if (phase === 'ask') {
+      this.ask();
+    } else if (this.battle.tells) {
+      this.strikesAfter((t) => t.t(TELLS));
     } else if (phase === 'defend') {
       this.stage = {
         kind: 'parry',
@@ -1589,6 +1685,7 @@ export class BattleScene extends Phaser.Scene {
     return JSON.stringify([
       stage.kind,
       stage.kind === 'team' ? [stage.cursor, stage.forced] : null,
+      stage.kind === 'ask' ? stage.cursor : null,
       stage.kind === 'message' ? joinLines(stage.lines, texts) : null,
       [this.cursor, this.bandHeight, texts.locale, pointingOf(this)],
       [shownHp, foe.hp, player.hp, trust, trustGoal, active, foeIndex],
@@ -1619,7 +1716,9 @@ export class BattleScene extends Phaser.Scene {
     const inMenu = settled && stage.kind === 'menu';
     // Compact, the menu shows the grid or the spells: the one the cursor is on (#137).
     const onSide = inMenu && this.entries[this.cursor]?.kind !== 'attack';
-    const inGrid = (inMenu && !(layout.paged && onSide)) || (settled && stage.kind === 'team');
+    const inGrid =
+      (inMenu && !(layout.paged && onSide)) ||
+      (settled && (stage.kind === 'team' || stage.kind === 'ask'));
     const inSide = inMenu && (!layout.paged || onSide);
     for (const cell of this.cells) setVisible(cell, inGrid);
     for (const name of this.spellNames) name.setVisible(inSide);
@@ -1643,6 +1742,10 @@ export class BattleScene extends Phaser.Scene {
         this.drawTeam(g, stage.cursor);
         break;
       }
+      case 'ask':
+        this.showMessage(t.t('machiyoi.answer'), layout.prompt);
+        this.drawAnswers(g, stage.cursor);
+        break;
       case 'attack':
       case 'cast':
       case 'parry': {
@@ -1796,6 +1899,22 @@ export class BattleScene extends Phaser.Scene {
    * The team in the grid (#159): each one's name, type and HP. The one out
    * and those down are greyed: they cannot come out.
    */
+  private drawAnswers(g: Phaser.GameObjects.Graphics, cursor: number): void {
+    const B = this.band;
+    for (const cell of this.cells) setVisible(cell, false);
+    answerRows(this.layout).forEach((rect, i) => {
+      const name = this.cells[i]?.name;
+      const answer = this.answersNow()[i];
+      if (name === undefined || answer === undefined) return;
+      if (i === cursor) drawChosen(g, rect);
+      else frame(g, rect, WASHI_COLORS.ink, 1);
+      showText(name.setVisible(true), this.texts.t(answer));
+      inkOf(name, INK);
+      name.setPosition(rect.x + B.grid.padX, centred(rect.y, rect.height, name));
+      if (i === cursor) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
+    });
+  }
+
   private drawTeam(g: Phaser.GameObjects.Graphics, cursor: number): void {
     const t = this.texts;
     const B = this.band;
