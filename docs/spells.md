@@ -1,6 +1,6 @@
 # Sorts et incantations
 
-> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 (#289) et l'année 3 (#348) sont validées ; l'année 4 (#383) aussi ; l'année 5 est proposée (#445), les années 6 et 7 sont des pistes.
+> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 (#289) et l'année 3 (#348) sont validées ; l'année 4 (#383) aussi ; l'année 5 (#445) aussi ; l'année 6 est décrite dans [`year-6.md`](year-6.md), l'année 7 est une piste.
 
 ## L'outil : le pinceau et l'ofuda
 
@@ -89,11 +89,16 @@ Un sort, enseigné par la professeure Kiku ([`year-5.md`](year-5.md), étape 2).
 - Première recherche web générale le 2026-12-29 : seulement un nom de famille rare.
 - **Revérifié avant de coder** (#452) : rien pour Pokémon, Yo-kai Watch, Naruto ni Jujutsu Kaisen en recherche générale. Le mot sert en arts martiaux (*te hodoki*, se dégager d'une prise). Les wikis eux-mêmes n'ont pas été fouillés.
 
-## Années 6 et 7 (pistes, provisoires)
+## Année 6 ([`year-6.md`](year-6.md))
+
+| Sort | Famille | Incantation | Sens | Ce qu'il fait |
+|---|---|---|---|---|
+| Ralentir / Slow | soutien et exploration | *Yodomi* (à vérifier) | 淀み, l'eau qui stagne | En combat, deux tours de gestes plus lents, une fois par combat. Sur la carte, les créatures en rang tournent la tête moins vite |
+
+## Année 7 (piste, provisoire)
 
 | Année | Sort | Famille | Incantation (à vérifier) |
 |---|---|---|---|
-| 6 | Sorts tactiques (révéler une faiblesse, ralentir) | soutien | à choisir |
 | 7 | **Le grand sort du sceau**, appris en cérémonie | à part | à choisir |
 
 **Le grand sort du sceau** : un sort, deux gestes, un par fin. Aux **ténèbres**, on **scelle** la légendaire et on devient gardien du sceau. À la **lumière**, on **dénoue** le sceau et on la libère. Le joueur choisit le geste au moment de la fin. Noms, incantations et scène viendront avec l'année 7.

@@ -201,7 +201,7 @@ Trois espèces de rang 5 au val aux cerisiers ([`year-5.md`](year-5.md)), Shinro
 
 ## Années 6 et 7
 
-Il reste 7 sauvages : Yurazu, Miagero et 5 nouvelles, de rang 6 ou 7. On les choisit au moment de détailler chaque année. Elles doivent monter en danger avec la révolte ([`story.md`](story.md)).
+Année 6 ([`year-6.md`](year-6.md)) : trois nouvelles de rang 6, **Sagibi** (Lumière), **Ikunagi** (Eau) et **Kiriami** (Ténèbres), et Yurazu qu'on retrouve. Il reste, pour l'année 7, Miagero et 2 nouvelles, à choisir au moment de la détailler. Elles doivent monter en danger avec la révolte ([`story.md`](story.md)).
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -230,5 +230,5 @@ Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/a
 
 ## Ce qui reste ouvert
 - **Noms** des gardiens, du yōkai égaré et de la légendaire.
-- **Les 5 sauvages** encore à choisir pour les années 6 et 7, en plus de Yurazu et de Miagero.
+- **Les 2 sauvages** encore à choisir pour l'année 7, en plus de Miagero.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.

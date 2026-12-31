@@ -136,13 +136,16 @@ Décidée au #383, détail : [`year-4.md`](year-4.md). En hiver, la terre trembl
 
 Proposée au #445, détail : [`year-5.md`](year-5.md). Au printemps, le gardien de Ren s'éteint, et le registre du conseil dit pourquoi : tenir le sceau use les gardiens, et leurs petits doivent les remplacer. Sensei Hoshi veut répartir le sceau entre toutes les créatures de l'île, pour que plus aucune ne meure. L'école se coupe en deux, Ren s'en va, et la nuit de la parade, on laisse passer **Miagero** (lumière) ou on lui barre la route (ténèbres). Le fragment : l'un des fondateurs avait dit non. L'année finit plus noire qu'elle n'a commencé : des créatures ne se réveillent pas, Ren ne revient qu'à moitié, et le shiki du joueur se couche devant la porte.
 
-## Années 6 et 7 (pistes)
+## Année 6
 
-Une ligne par année. Ce sont des **pistes** : on détaillera chaque année au moment de la coder.
+Détail : [`year-6.md`](year-6.md). En été, la lune ne se lève plus et la mer s'arrête. Des créatures immobiles, envoyées par Sensei Hoshi, se rapprochent de l'école d'un pas par nuit. On veille avec ses créatures, Sora s'en va, et le dernier gardien, celui du joueur, se lève : on le dénoue (lumière) ou on resserre son nœud (ténèbres). Le fragment : pour garder la légendaire, un humain doit prendre la place des gardiens ; pour la délier, il faut revenir, comme promis. L'école ferme, et le joueur, en partant, répond « Demain ».
+
+## Année 7 (piste)
+
+Une ligne, à détailler au moment de la coder.
 
 | Année | Signe de la révolte | Fragment du secret | Nouveauté |
 |---|---|---|---|
-| 6 | L'académie est assiégée | Comment lier ou libérer la légendaire | Les créatures apprivoisées se battent aux côtés du joueur |
 | 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |
 
 ## Garde-fous de propriété intellectuelle (§2)
