@@ -218,7 +218,7 @@ Trois espèces de rang 6 au fond de la mer ([`year-6.md`](year-6.md)) et Yurazu 
 | | PV | Attaque | Défense | Attaques |
 |---|---|---|---|---|
 | **Sagibi** | 52 | 10 | 7 | « Lueur de la mare » (retenir), « Plume qui luit » (viser vite) |
-| **Ikunagi** | 66 | 5 | 3 | « Encore en train de passer » (retenir), « La queue, enfin » (viser) |
+| **Ikunagi** | 66 | 5 | 3 | « Passage sans fin » (retenir), « La queue, enfin » (viser) |
 | **Kiriami** | 52 | 10 | 7 | « Nœud coupé » (viser vite), « Vieux filet » (retenir) |
 | **Yurazu** | 78 | 6 | 5 | celles de l'année 4 |
 
