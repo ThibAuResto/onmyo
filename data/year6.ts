@@ -140,9 +140,9 @@ export const YEAR_6 = [
   { id: 'y6Strand3', done: (s) => s.has('y6StrandOver3') },
   { id: 'y6Wall3', done: (s) => s.has('y6WallOver3') },
   { id: 'y6Gate3', done: (s) => s.has('y6Offered') },
+  { id: 'y6Duel', done: (s) => s.has('y6RenDuelled') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Duel', done: (s) => s.has('y6RenDuelled') },
   { id: 'y6Hill', done: (s) => s.has('y6OverTheWall') },
   { id: 'y6Keeper', done: (s) => s.climaxOver },
   { id: 'y6Shut', done: (s) => s.has('y6SchoolShut') },
@@ -220,7 +220,7 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
   [27, ['y6Priest', 'y6Morning']],
   [26, ['y6Posts']],
   [25, ['y6Posts2']],
-  [24, ['y6Posts3', 'y6Soon']],
+  [24, ['y6Posts3', 'y6Duel', 'y6Soon']],
 ];
 /** On the road to the valley, those who wait, and the wall along it with a stroke a day. */
 const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
@@ -270,7 +270,7 @@ const COURT = {
 } as const satisfies Record<HouseId, readonly [number, number]>;
 
 /** The days after the third night. */
-const AFTER_SORA = ['y6Soon', 'y6Duel'] as const satisfies readonly StepId[];
+const AFTER_SORA = ['y6Duel', 'y6Soon'] as const satisfies readonly StepId[];
 
 const USUAL: readonly LineDef[] = (
   [
@@ -523,6 +523,15 @@ const SCENES: readonly SceneDef[] = [
     act: 'hoshiOffers',
     skip: 'y6ByCourtesy',
   },
+  {
+    zone: 'outdoor',
+    steps: ['y6Duel'],
+    beat: 'y6RenDuelled',
+    dialogue: 'y6RenThere',
+    area: 'duel-near',
+    act: 'duelsOnceMore',
+    skip: 'y6NoReason',
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -575,6 +584,7 @@ export const YEAR_6_SKIPS = {
     to: { zone: 'port', spawn: 'quay' },
   },
   y6ByCourtesy: { lines: ['story.skip.byCourtesy', 'story.skip.noFourth'], hour: 9 },
+  y6NoReason: { lines: ['story.skip.noReason'], hour: 18 },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -872,13 +882,23 @@ export const year6: YearDef = {
       facing: 'up',
       dialogue: 'y6PriestOne',
     },
+    // Before the torii, as the first year.
+    {
+      zone: 'outdoor',
+      npc: 'duelRen',
+      point: 'duel-ren',
+      steps: ['y6Duel'],
+      sheet: 'ren',
+      facing: 'down',
+      dialogue: 'y6RenWaits',
+    },
     // By the empty place, still.
     ...HOUSE_IDS.flatMap((rivalOf): CastDef[] => [
       {
         zone: CEREMONY.zone,
         npc: 'rival',
         point: `vigil-${rivalOf}`,
-        steps: ALL.filter((id) => !PARTY.some((step) => step === id)),
+        steps: ALL.filter((id) => id !== 'y6Duel' && !PARTY.some((step) => step === id)),
         rivalOf,
         sheet: 'ren',
         facing: 'down',
@@ -888,11 +908,22 @@ export const year6: YearDef = {
         zone: CEREMONY.zone,
         npc: 'renShiki',
         point: `vigil-shiki-${rivalOf}`,
-        steps: ALL,
+        steps: ALL.filter((id) => id !== 'y6Duel'),
         rivalOf,
         sheet: shikiOf(rivalOf),
         facing: 'left',
         dialogue: 'y5RenShikiEmpty',
+      },
+      // It got up, that morning.
+      {
+        zone: 'outdoor',
+        npc: 'renShiki',
+        point: 'duel-shiki',
+        steps: ['y6Duel'],
+        rivalOf,
+        sheet: shikiOf(rivalOf),
+        facing: 'down',
+        dialogue: 'y6RenShikiUp',
       },
     ]),
   ],

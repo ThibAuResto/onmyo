@@ -122,7 +122,10 @@ describe('the duels', () => {
     for (let n = 0; n < 200; n++) {
       const battle = new Battle({
         team: [shikiOf(house), ...team].map((mate) => SPECIES[mate]),
-        opponent: { kind: 'duel', team: duelists(DUELS[id], teamOf(id, house, leaning)) },
+        opponent: {
+          kind: 'duel',
+          team: duelists(DUELS[id], teamOf(id, house, leaning), leaning),
+        },
         attacks: ATTACKS,
         chart: TYPE_CHART,
         rules: COMBAT_RULES,
@@ -214,6 +217,33 @@ describe('the duels', () => {
         expect(met.down, house).toBeGreaterThan(1);
         expect(play('rivalYear5', house, mates, 0, way).won, house).toBeLessThan(0.2);
         expect(play('rivalYear5', house, mates.slice(0, 2), 0.85, way).won, house).toBeGreaterThan(
+          0.5,
+        );
+      }
+    },
+  );
+
+  it.each(['light', 'dark'] as const)(
+    'of year 6, five again, three bound or none: %s (#506)',
+    (way) => {
+      const mates = ['tadoro', 'teruga', 'isabi'] as const;
+      for (const house of HOUSE_IDS) {
+        const field = teamOf('rivalYear6', house, way);
+        const team = duelists(DUELS.rivalYear6, field, way);
+        expect(team).toHaveLength(5);
+        // Never his shiki.
+        expect(team[0]?.bound).toBeUndefined();
+        expect(team.filter(({ bound }) => bound)).toHaveLength(way === 'light' ? 3 : 0);
+        const dark = team.filter((mate) => mate.dark);
+        expect(dark).toHaveLength(way === 'light' ? 1 : 0);
+        for (const mate of dark) expect(mate).toMatchObject({ bound: true, type: 'darkness' });
+        // Something to say of each.
+        expect(DUELS.rivalYear6.banter[way]).toHaveLength(5);
+        const met = play('rivalYear6', house, mates, 0.5, way);
+        expect(met.won, house).toBeGreaterThan(0.7);
+        expect(met.down, house).toBeGreaterThan(1);
+        expect(play('rivalYear6', house, mates, 0, way).won, house).toBeLessThan(0.2);
+        expect(play('rivalYear6', house, mates.slice(0, 2), 0.85, way).won, house).toBeGreaterThan(
           0.5,
         );
       }

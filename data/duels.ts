@@ -1,6 +1,7 @@
 import { RIVAL, type SheetKey } from './characters';
 import type { SpeciesDef } from '../src/core/combat/model';
 import { SPECIES, type SpeciesId } from './combat/creatures';
+import { ownSpecies } from './combat/darkness';
 import { TYPE_CHART } from './combat/types';
 import { duelTeam } from '../src/core/ceremony/ceremony';
 import type { DialogueId } from './dialogues';
@@ -46,6 +47,12 @@ export interface DuelDef {
   readonly swayed?: Readonly<Record<Leaning, { readonly species: SpeciesId } & Strength>>;
   /** A year's exam (data/exams.ts): the examiner fights with the team alone, no shiki first, and only when they examine. */
   readonly exam?: true;
+  /** Which of the field he bound, by their place in it: an ofuda on each. */
+  readonly bound?: Readonly<Record<Leaning, readonly number[]>>;
+  /** The one of those that went over to darkness (data/combat/darkness.ts). */
+  readonly turned?: Readonly<Partial<Record<Leaning, number>>>;
+  /** What the challenger says as each comes in, by its place in the field: text keys. */
+  readonly banter?: Readonly<Record<Leaning, readonly string[]>>;
   /** An act of the story brings it (data/barred.ts): talking to the challenger never does. */
   readonly byAct?: true;
 }
@@ -166,6 +173,51 @@ export const DUELS = {
     },
     byAct: true,
   },
+  // « Like the first time » (docs/year-6.md, step 9): five again, but he went the player's other way.
+  rivalYear6: {
+    year: 6,
+    zone: 'outdoor',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y6RenOnceMore',
+    accept: 0,
+    declined: 'y6RenNotYet',
+    won: 'y6RenBeaten',
+    lost: 'y6RenWins',
+    done: 'y6RenBeaten',
+    team: {
+      ardemont: ['iwabe', 'tadoro', 'isabi'],
+      sagemer: ['hayute', 'teruga', 'tsuyuma'],
+      sylvegarde: ['hayute', 'tsuzumo', 'hamatsu'],
+    },
+    grown: { hp: 62, attack: 13, defense: 11 },
+    trained: { hp: 43, attack: 10, defense: 9 },
+    // The one that trembled last year, grown.
+    swayed: {
+      light: { species: 'madeka', hp: 46, attack: 11, defense: 8 },
+      dark: { species: 'oboroga', hp: 46, attack: 11, defense: 8 },
+    },
+    bound: { light: [2, 3, 4], dark: [] },
+    turned: { light: 2 },
+    banter: {
+      light: [
+        'battle.ren.elbow',
+        'battle.ren.remembers',
+        'battle.ren.obeys',
+        'battle.ren.seasick',
+        'battle.ren.still',
+      ],
+      dark: [
+        'battle.ren.elbow',
+        'battle.ren.remembers',
+        'battle.ren.untied',
+        'battle.ren.seasick',
+        'battle.ren.trembled',
+      ],
+    },
+    byAct: true,
+  },
   // The exam of year 3 (docs/year-3.md, step 10): Sensei Hoshi, with creatures of the three years.
   senseiYear3: {
     year: 3,
@@ -226,16 +278,19 @@ export function fieldOf(duel: DuelId, house: HouseId, leaning: Leaning = 'light'
 
 /** The duel's team as it fights: the first, the others, then the one that sways, as strong as they have become. */
 export function duelists(
-  { grown, trained, swayed }: DuelDef,
+  { grown, trained, swayed, bound, turned }: DuelDef,
   team: readonly SpeciesId[],
+  leaning: Leaning = 'light',
 ): SpeciesDef[] {
   return team.map((id, i) => {
-    const last = i === team.length - 1 ? swayed : undefined;
-    const own = last === undefined ? undefined : id === last.light.species ? last.light : last.dark;
-    if (own !== undefined) {
-      const { hp, attack, defense } = own;
-      return { ...SPECIES[id], hp, attack, defense };
-    }
-    return { ...SPECIES[id], ...(i === 0 ? grown : trained) };
+    const own = i === team.length - 1 ? swayed?.[leaning] : undefined;
+    const { hp, attack, defense } = own ?? (i === 0 ? grown : trained) ?? SPECIES[id];
+    return {
+      ...(turned?.[leaning] === i ? ownSpecies({ species: id, dark: true }) : SPECIES[id]),
+      hp,
+      attack,
+      defense,
+      ...(bound?.[leaning].includes(i) === true ? { bound: true as const } : {}),
+    };
   });
 }

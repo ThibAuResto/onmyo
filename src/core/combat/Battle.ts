@@ -239,6 +239,12 @@ export class Battle {
     return this.fighting;
   }
 
+  /** The place of the creature opposite in its team: 0 for the first, or the only one. */
+  get foeIndex(): number {
+    const { opponent } = this.setup;
+    return opponent.kind === 'duel' ? opponent.team.length - 1 - this.waiting.length : 0;
+  }
+
   /** True against a team: no capture, and the next foe steps in when one falls. */
   get isDuel(): boolean {
     return this.setup.opponent.kind === 'duel';
