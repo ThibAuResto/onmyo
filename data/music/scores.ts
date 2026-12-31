@@ -643,6 +643,8 @@ const everyBar = (name: string, bars: number): string => Array<string>(bars).fil
 
 /** The flutes of year 5: a third of the air they had, enough to know them (`Score.breath`). */
 const SOFT = 0.33;
+/** Slow notes leave that breath bare for seconds at a time: a trace of it is enough then. */
+const FAINT = 0.1;
 
 /** The school's air as year 4 plays it, bar by bar: each piece of year 5 has some of it. */
 const AIR = {
@@ -1146,14 +1148,14 @@ const STILL = {
       added: [
         {
           instrument: 'pad',
-          level: -23,
+          level: -26,
           pan: 0,
-          patterns: { d: 'Bb1+F2/4' },
+          patterns: { d: 'Bb2+F3/4' },
           order: everyBar('d', 9),
         },
       ],
     }),
-    breath: SOFT,
+    breath: FAINT,
   },
   /** The bottom of the sea: the tune of the coast, so slow that it takes a while to know it. */
   seabed: {
@@ -1165,7 +1167,7 @@ const STILL = {
       reverb: 0.52,
       added: [],
     }),
-    breath: SOFT,
+    breath: FAINT,
   },
   /** The evening of the wishes: the one bright piece of the year, and the air has its last note back. */
   wishes: {
