@@ -7,6 +7,7 @@ import { WILD_HINT } from '../../data/combat/wild';
 import { isDialogueId, type DialogueId } from '../../data/dialogues';
 import {
   DAY_KEYFRAMES,
+  HELD_KEYFRAMES,
   MOONLESS_KEYFRAMES,
   FIELD_MOON,
   SHINE,
@@ -15,7 +16,7 @@ import {
   EYES,
 } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
-import { wornIn } from '../../data/seasons';
+import { isDry, wornIn } from '../../data/seasons';
 import { SLIP, SLIP_WAYS, type SlipWay } from '../../data/slip';
 import { TOMORROW } from '../../data/tomorrow';
 import { RAIN } from '../../data/rain';
@@ -554,8 +555,10 @@ export class WorldScene extends Phaser.Scene {
     this.barriers = barriersIn(zone, progress).map((prop) => propId(...prop));
     const drawn = this.showScenery(scenery);
     // Under whoever walks; unlit, it keeps its colour whatever the ambient.
-    const moonless = seasonNow(progress) === 'drought';
-    this.sky = moonless ? MOONLESS_KEYFRAMES : DAY_KEYFRAMES;
+    const season = seasonNow(progress);
+    const moonless = isDry(season);
+    this.sky =
+      season === 'heldAutumn' ? HELD_KEYFRAMES : moonless ? MOONLESS_KEYFRAMES : DAY_KEYFRAMES;
     const mirrors: readonly Terrain[] = moonless
       ? []
       : evening?.moon === true

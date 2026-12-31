@@ -27,8 +27,8 @@ const ROUND_THE_FIRES = [
 ] as const;
 
 export const year7: YearDef = {
-  // No rain since: nothing has changed colour.
-  season: 'drought',
+  // No rain since, and no wind: the leaves have turned, and hold.
+  season: 'heldAutumn',
   steps: YEAR_7,
   // It keeps its distance still.
   lags: { gap: 1, restMs: 1400 },

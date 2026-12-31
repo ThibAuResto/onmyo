@@ -5,7 +5,11 @@ import type { ZoneKey } from './maps/zones';
  * The look of the island, a school year each: a decor, not a season to manage
  * (GAME_DESIGN.md §3.1), declared with the year (data/story.ts). `spring` is the maps as their plans draw them.
  */
-export type Season = 'spring' | 'summer' | 'autumn' | 'winter' | 'lateSpring' | 'drought';
+export type Season =
+  'spring' | 'summer' | 'autumn' | 'winter' | 'lateSpring' | 'drought' | 'heldAutumn';
+/** The rain has not come: the summer of year 6, and all of year 7. */
+export const isDry = (season: Look): season is 'drought' | 'heldAutumn' =>
+  season === 'drought' || season === 'heldAutumn';
 /** What the story asks of the sky: a season, or the first snow, that only the courtyard and the shrine have seen (#305). */
 export type Look = Season | 'firstSnow';
 
@@ -33,6 +37,10 @@ export type SeasonalKey =
   | 'oldCherryDry'
   | 'bushDry'
   | 'boatAground'
+  | 'cherryHeld'
+  | 'mapleHeld'
+  | 'oldCherryHeld'
+  | 'bushHeld'
   | 'cherryBrown'
   | 'oldCherryBrown'
   | 'bareCherry'
@@ -160,6 +168,24 @@ export const SEASON_LOOKS: Readonly<
     sealedDoor: ['sealedDoorMore'],
     boat: ['boatAground'],
   },
+  // The autumn of year 7 (docs/year-7.md): the leaves have turned, dark, and not one of them falls.
+  heldAutumn: {
+    sakura: ['cherryHeld'],
+    maple: ['mapleHeld'],
+    oldSakura: ['oldCherryHeld'],
+    bush: ['bushHeld', 'bushDry'],
+    azalea: ['bushHeld'],
+    camellia: ['bushHeld'],
+    reeds0: ['susuki0'],
+    reeds1: ['susuki1'],
+    fern: ['fernBronze'],
+    daisy: ['fernBronze'],
+    spiderlily: ['fernBronze'],
+    bellflower: ['fernBronze'],
+    lilies: ['liliesFaded'],
+    sealedDoor: ['sealedDoorMore'],
+    boat: ['boatAground'],
+  },
   winter: {
     ...SNOWY,
     sakura: ['bareCherry'],
@@ -223,7 +249,7 @@ export const WINTER_ZONES: readonly ZoneKey[] = [
 ];
 /** Opened by one season, and drawn in both springs of year 5: the village is lived in again, the valley opens. */
 const SPRING_AGAIN: readonly ZoneKey[] = ['coast', 'village', 'valley'];
-/** Where the rain has not come in year 6. The pass keeps its snow, the old hearth its autumn. */
+/** Where the rain has not come in years 6 and 7. The pass keeps its snow, the old hearth its autumn. */
 export const DRY_ZONES: readonly ZoneKey[] = [
   'outdoor',
   'port',
@@ -244,7 +270,7 @@ export const zonesIn = (season: Season): readonly ZoneKey[] =>
 export function wornIn(zone: ZoneKey, look: Look): Season {
   const snowy = look === 'firstSnow' || look === 'winter';
   if ((look === 'spring' || look === 'lateSpring') && SPRING_AGAIN.includes(zone)) return look;
-  if (look === 'drought' && DRY_ZONES.includes(zone)) return look;
+  if (isDry(look) && DRY_ZONES.includes(zone)) return look;
   if (!snowy) return ONE_SEASON[zone] ?? look;
   const zones = look === 'winter' ? WINTER_ZONES : FIRST_SNOW_ZONES;
   return zones.includes(zone) ? 'winter' : (ONE_SEASON[zone] ?? 'autumn');

@@ -4,7 +4,7 @@
  */
 import { ART_PALETTE as P } from '../../../../data/palette';
 import { TILE } from '../../scale';
-import type { Season } from '../../../../data/seasons';
+import { isDry, type Season } from '../../../../data/seasons';
 import type { Scenery, Terrain } from '../../world/scenery';
 import { hash, noise } from '../noise';
 import { createBitmap, parseHex, type Bitmap, type Rgb } from '../pixels';
@@ -42,6 +42,12 @@ const TURFS: Readonly<Record<Season, Turf>> = {
     meadow: ramp('#5d6538', '#7d7d44', '#979153', '#b0a765'),
     moss: ramp(P.tea[0], P.tea[1], P.straw[0]),
     floor: ramp(P.wood[0], P.tea[0], P.tea[1], P.tea[1]),
+  },
+  // The drought, once cold: grey grass, and earth the colour of old iron.
+  heldAutumn: {
+    meadow: ramp('#454c4d', '#575f5e', '#6b7270', '#828783'),
+    moss: ramp('#33393c', '#454c4d', '#575f5e'),
+    floor: ramp('#2a2430', '#38303a', '#463c44', '#554a4e'),
   },
   autumn: {
     meadow: ramp(...P.straw),
@@ -509,6 +515,11 @@ function inDrought(
   return stillWater(x, y);
 }
 
+/** Year 7 is the coldest: what is not grass goes towards the blue of the stones. */
+export const COLD = c('#4c5670');
+const inTheCold = (kind: Terrain, color: Rgb): Rgb =>
+  TURF.has(kind) || INDOORS.has(kind) ? color : mixed(color, COLD, 0.5);
+
 /** The rains of summer: the ways are darker, and puddles lie on them with the sky inside. */
 function afterRain(kind: Terrain, x: number, y: number, color: Rgb): Rgb {
   if (kind !== 'earth' && kind !== 'paving' && kind !== 'pier') return color;
@@ -615,7 +626,8 @@ export function groundImage(
       let color = surface(kind, x, y, season);
       if (season === 'winter') color = underSnow(kind, x, y, color);
       if (season === 'summer' || season === 'lateSpring') color = afterRain(kind, x, y, color);
-      if (season === 'drought') color = inDrought(kind, x, y, color, kindAt);
+      if (isDry(season)) color = inDrought(kind, x, y, color, kindAt);
+      if (season === 'heldAutumn') color = inTheCold(kind, color);
       const turf = TURF.has(kind);
       if (
         !turf &&
@@ -648,7 +660,7 @@ export function groundImage(
             hash(Math.floor(x / 9), Math.floor(y / 7), 46) > 0.5
               ? at(PAVING, bank === 0 ? 1 : 2.4)
               : at(PAVING, bank === 0 ? 0 : 1);
-        else if (bank === 2 && season !== 'drought')
+        else if (bank === 2 && !isDry(season))
           color = shaded(c(kind === 'pond' ? P.sea[1] : P.water[0]), 0.2);
       }
       if (kind === 'paddy') {
@@ -665,13 +677,13 @@ export function groundImage(
         else if (bank === 1) color = c(P.wood[0]);
         else if (bank === 2) color = shaded(color, 0.3);
       }
-      if ((kind === 'surf' || kind === 'sand' || kind === 'seabed') && season !== 'drought')
+      if ((kind === 'surf' || kind === 'sand' || kind === 'seabed') && !isDry(season))
         color = shoreline(kind, x, y, color, kindAt);
       if (kind === 'saltPool' || kind === 'chasm') color = edgeOf(kind, x, y, color, kindAt);
       if (kindAt(x, y - 4) === 'terrace' && kind !== 'terrace') color = shaded(color, 0.3);
       if (kind === 'sea') {
         const up = (d: number): Terrain => kindAt(x, y - d);
-        if (up(5) === 'quayWall' && season !== 'drought')
+        if (up(5) === 'quayWall' && !isDry(season))
           color = hash(x >> 2, y >> 1, 47) > 0.45 ? c(P.water[2]) : c(P.water[1]);
         else if (up(16) === 'quayWall') color = shaded(color, 0.35);
         // The pier's shadow, its posts.

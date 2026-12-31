@@ -29,6 +29,12 @@ export const MOONLESS_KEYFRAMES: readonly DayKeyframe[] = DAY_KEYFRAMES.map((key
   key.lanterns === 1 ? { ...key, ambient: 0x32376c } : key,
 );
 
+/** The autumn of year 7 (docs/year-7.md): no moon either, a cold light by day, and a dusk with no gold in it. */
+export const HELD_KEYFRAMES: readonly DayKeyframe[] = MOONLESS_KEYFRAMES.map((key) => {
+  if (key.lanterns === 1) return key;
+  return { ...key, ambient: key.lanterns === 0 ? 0xc6d0e8 : 0xa88ca4 };
+});
+
 /** The short days of winter: an hour of the clock, and the hour of the light above it has. */
 export const WINTER_SUN: SunHours = [
   [0, 0],

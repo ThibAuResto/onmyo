@@ -128,7 +128,7 @@ export function pine(snow = false): Bitmap {
 /** A cherry tree, in flower, withered or rusted by autumn. `large` is the old one of the walled garden. */
 export function sakura(
   large: boolean,
-  season: 'spring' | 'lateSpring' | 'summer' | 'autumn' | 'drought' = 'spring',
+  season: 'spring' | 'lateSpring' | 'summer' | 'autumn' | 'drought' | 'heldAutumn' = 'spring',
 ): Bitmap {
   const foliage = {
     spring: P.blossom,
@@ -136,6 +136,7 @@ export function sakura(
     summer: GREEN,
     autumn: RUST,
     drought: PARCHED,
+    heldAutumn: HELD,
   }[season];
   const s = large ? 1.32 : 1;
   const line = season === 'summer' ? LEAF_LINE : RUST_LINE;
@@ -192,7 +193,8 @@ export function sakura(
     );
   leaves(f, crown, ramp(...foliage), 7, 5);
   f.outline();
-  if (season === 'summer') return f.image;
+  // In year 7, nothing lets go.
+  if (season === 'summer' || season === 'heldAutumn') return f.image;
   // Petals that let go.
   const petal = parseHex(foliage[2]);
   for (let i = 0; i < 14; i++)
@@ -200,8 +202,8 @@ export function sakura(
   return f.image;
 }
 
-/** A small maple, red the whole year round: spirits like its shade. */
-export function maple(): Bitmap {
+/** A small maple, red the whole year round: spirits like its shade. `held`: darker, in year 7. */
+export function maple(held = false): Bitmap {
   const f = new Figure(80, 84, RUST_LINE);
   f.part(
     BARK,
@@ -224,7 +226,7 @@ export function maple(): Bitmap {
       [40, 18, 17, 13],
       [40, 34, 20, 12],
     ],
-    ramp(...P.autumn),
+    ramp(...(held ? BLOODED : P.autumn)),
     31,
     4,
   );
@@ -238,6 +240,10 @@ const RUST = [P.hairCopper[0], P.hairCopper[1], P.hairCopper[2], P.hairCopper[3]
 const GREEN = [P.cedar[1], P.green[1], P.meadow[0], P.meadow[1], P.meadow[2]];
 
 /** After months without rain: leaves that hang, more straw than green. */
+/** The maples of year 7, a shade above its cherry trees. */
+const BLOODED = [P.hairAuburn[0], '#631915', '#7c2219', '#97301f', '#b0452e'];
+/** Dark red, and dry: the leaves of year 7. */
+const HELD = ['#2b1019', '#45161f', '#5c1e26', '#74292e', '#8c3a3a'];
 const PARCHED = [P.tea[0], P.tea[1], '#7d8145', P.tea[2], P.straw[2]];
 
 /** A ginkgo in autumn: an upright tree, all gold. */
@@ -314,10 +320,11 @@ const BUSHES = {
   red: P.autumn,
   snow: LADEN,
   dry: PARCHED,
+  held: HELD,
 } as const;
 
 export function bush(
-  kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 'snow' | 'dry',
+  kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 'snow' | 'dry' | 'held',
 ): Bitmap {
   const turned = kind === 'bronze' || kind === 'red';
   const f = new Figure(36, 30, turned ? RUST_LINE : LEAF_LINE);

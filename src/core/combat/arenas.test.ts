@@ -9,6 +9,8 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('climax', 'shrine', true, 22, 'drought')).toBe('shrineDry');
     expect(arenaOf('duel', 'outdoor', true, 22, 'drought')).toBe('shrineDry');
     expect(arenaOf('climax', 'pass', false, 12, 'drought')).toBe('lake');
+    expect(arenaOf('wild', 'coast', false, 22, 'heldAutumn')).toBe('coastHeldNight');
+    expect(arenaOf('duel', 'outdoor', true, 22, 'heldAutumn')).toBe('shrineHeld');
   });
 
   it('is the zone the fight breaks out in, at that hour', () => {

@@ -45,6 +45,15 @@ export const ARENA_IDS = [
   'coastDry',
   'coastDryNight',
   'shrineDry',
+  'academyHeld',
+  'academyHeldNight',
+  'woodsHeld',
+  'woodsHeldNight',
+  'fieldsHeld',
+  'fieldsHeldNight',
+  'coastHeld',
+  'coastHeldNight',
+  'shrineHeld',
   'seabed',
   'seabedNight',
 ] as const;
@@ -94,6 +103,15 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   coastDry: 'assets/gen/backdrops/coast-dry.png',
   coastDryNight: 'assets/gen/backdrops/coast-dry-night.png',
   shrineDry: 'assets/gen/backdrops/shrine-dry.png',
+  academyHeld: 'assets/gen/backdrops/academy-held.png',
+  academyHeldNight: 'assets/gen/backdrops/academy-held-night.png',
+  woodsHeld: 'assets/gen/backdrops/woods-held.png',
+  woodsHeldNight: 'assets/gen/backdrops/woods-held-night.png',
+  fieldsHeld: 'assets/gen/backdrops/fields-held.png',
+  fieldsHeldNight: 'assets/gen/backdrops/fields-held-night.png',
+  coastHeld: 'assets/gen/backdrops/coast-held.png',
+  coastHeldNight: 'assets/gen/backdrops/coast-held-night.png',
+  shrineHeld: 'assets/gen/backdrops/shrine-held.png',
   seabed: 'assets/gen/backdrops/seabed.png',
   seabedNight: 'assets/gen/backdrops/seabed-night.png',
 };
@@ -129,8 +147,8 @@ export function arenaOf(
   // The hill behind the door is drawn with her (#558): till then, the moon of the shrine.
   if (kind === 'asked') return 'shrine';
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
-  const dry = season === 'drought';
-  if (zone === 'shrine' || gate) return dry ? 'shrineDry' : 'shrine';
+  const dry = season === 'drought' ? 'Dry' : season === 'heldAutumn' ? 'Held' : null;
+  if (zone === 'shrine' || gate) return dry === null ? 'shrine' : `shrine${dry}`;
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   const night = dark ? 'Night' : '';
   // Bare for one night only: it has no day.
@@ -141,7 +159,7 @@ export function arenaOf(
   // In blossom, then under the rain.
   if (zone === 'valley') return season === 'lateSpring' ? `valleyLate${night}` : `valley${night}`;
   const place = PLACE_OF[zone] ?? 'academy';
-  if (dry) return `${place}Dry${night}`;
+  if (dry !== null) return `${place}${dry}${night}`;
   if (season === 'winter') return `${place}Winter${night}`;
   // One season opens these.
   if (place === 'fields' || place === 'coast') return `${place}${night}`;
