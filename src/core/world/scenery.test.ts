@@ -23,6 +23,14 @@ describe('layOut', () => {
     expect(blocks(1, 0)).toBe(false);
   });
 
+  it('lets one walk on the bed of the sea where the drought has bared it, and only then', () => {
+    const plan: Plan = { rows: ['QH', 'sH', 'ss', 'ss'], props: [], dried: [1, 2] };
+    const rowsOpen = (season: 'summer' | 'drought'): boolean[] =>
+      [0, 1, 2, 3].map((y) => !layOut(plan, atlas, LOOK, season).blocks(0, y));
+    expect(rowsOpen('summer')).toEqual([false, false, false, false]);
+    expect(rowsOpen('drought')).toEqual([false, true, true, false]);
+  });
+
   it('puts a drawing on its foot, behind whoever stands on that row', () => {
     const { placed } = lay(['::::', '::::', '::::'], [['rock', 1, 2]]);
     const [rock] = placed;

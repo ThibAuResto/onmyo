@@ -217,6 +217,7 @@ const outdoor: Plan = {
 
 /** The harbour where the boat lands the new students. */
 const port: Plan = {
+  dried: [13, 17],
   // prettier-ignore
   rows: [
     '##############::##############', // 0

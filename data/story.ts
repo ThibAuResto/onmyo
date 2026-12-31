@@ -71,6 +71,8 @@ export interface YearDef {
    * data/music/tracks.ts), and it rains. The lanterns of the rival's house go out for good.
    */
   readonly turn?: { readonly beat: BeatId; readonly season: Season };
+  /** The shiki gets left that many tiles further behind, and lies down once the player has stood that long. */
+  readonly lags?: { readonly gap: number; readonly restMs: number };
   /** What the player has to do, in order. */
   readonly steps: readonly StepDef<StepId, StoryState>[];
   readonly sought: Readonly<Partial<Record<StepId, Sought>>>;

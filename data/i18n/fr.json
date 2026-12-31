@@ -3826,6 +3826,54 @@
     },
     "y6TomoAsks": {
       "1": "On place tout le monde ?"
+    },
+    "y6Landed": {
+      "1": "Le bateau s'arrête d'un coup, loin du quai. Il a touché le fond.",
+      "2": "La mer n'a plus bougé depuis le printemps. On descend, les sandales à la main, et on finit à pied dans la vase sèche."
+    },
+    "y6Counts": {
+      "1": "Vingt-six.",
+      "2": "Je m'étais préparé à dix. Merci d'être venus.",
+      "3": "Vous auriez dû rester chez vous."
+    },
+    "y6DirectorQuay": {
+      "1": "Montez avant ce soir. On allumera tout, là-haut."
+    },
+    "y6KidQuay": {
+      "1": "On a marché sur la mer ! Enfin, là où elle était."
+    },
+    "y6FisherQuay": {
+      "1": "Une mer qui s'arrête, ça ne sent même pas. C'est ça qui me gêne."
+    },
+    "y6Back": {
+      "1": "La cour est à moitié vide. Quelqu'un a sorti toutes les lanternes, en plein jour.",
+      "2": "On parle moins fort que l'an dernier, sans savoir pourquoi."
+    },
+    "y6RankSeen": {
+      "1": "Au bout de la route, à la limite de la lumière, quelque chose ne bouge pas."
+    },
+    "y6RankThere": {
+      "1": "Des créatures, debout, en rang. Un ofuda sur chacune.",
+      "2": "Elles ne grognent pas. Elles n'attaquent pas. Elles regardent l'école."
+    },
+    "y6TomoKnows": {
+      "1": "Celles du val. La petite, devant, mangeait dans ma main l'an dernier."
+    },
+    "y6MioLeaves": {
+      "1": "On rentre. On laisse tout allumé."
+    },
+    "y6NaoRank": {
+      "1": "Je leur ai fait bonsoir. Je ne sais pas pourquoi. Aucune n'a cligné des yeux."
+    },
+    "y6KikuRank": {
+      "1": "Elles ne sont pas venues se battre. J'aurais su quoi faire."
+    },
+    "y6MioChalk": {
+      "1": "Hier soir, j'ai fait un trait à la craie sur le muret, juste devant la première.",
+      "2": "Regarde où il est, ce matin."
+    },
+    "y6MioAtWall": {
+      "1": "J'ai gardé la craie dans ma poche. Au cas où."
     }
   },
   "ceremony": {
@@ -4367,7 +4415,10 @@
       "noMoon": "La nuit tombe. Pas de lune.",
       "toStrand": "En bas, la cloche du port sonne une seule fois.",
       "vigilOver": "L'aube. Les rangs ne bougent plus.",
-      "theyRest": "Celles qui ont donné cette nuit dorment au soleil."
+      "theyRest": "Celles qui ont donné cette nuit dorment au soleil.",
+      "allLit": "Le soir, on allume tout ce qu'on a.",
+      "nobodySleeps": "On laisse tout allumé. Personne ne dort vraiment.",
+      "classBell": "La cloche du cours sonne quand même."
     }
   },
   "objective": {

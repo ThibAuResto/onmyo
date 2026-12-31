@@ -9,23 +9,27 @@ export interface FollowerOptions {
   onStepStart?: (from: TilePoint) => void;
   /** Up to this many tiles off its trail, it walks back to it instead of jumping there. */
   walksBack?: number;
+  /** It lets the leader get this many tiles further ahead before it follows. */
+  gap?: number;
 }
 
 /**
  * Walks, tile by tile, the trail of tiles a leader leaves behind.
  * It only goes where the leader went, so it never needs its own collision.
  * Feed it with `follow()` from the leader's `onStepStart`, then `update()`
- * with the same tiles as the leader: it stays one tile behind.
+ * with the same tiles as the leader: it stays one tile behind, or further with a `gap`.
  */
 export class Follower extends Walker {
   private readonly trail: TilePoint[] = [];
   private readonly onStepStart: ((from: TilePoint) => void) | undefined;
   private readonly walksBack: number;
+  private readonly gap: number;
 
   constructor(options: FollowerOptions) {
     super(options.tileX, options.tileY, options.facing);
     this.onStepStart = options.onStepStart;
     this.walksBack = options.walksBack ?? 1;
+    this.gap = options.gap ?? 0;
   }
 
   /** Queues a tile to walk to, after the ones already queued. */
@@ -52,6 +56,7 @@ export class Follower extends Walker {
 
   /** Starts a step to the next trail tile. False when the trail is empty. */
   private startNext(): boolean {
+    if (this.trail.length <= this.gap) return false;
     const next = this.trail.shift();
     if (next === undefined) return false;
     const dx = next.x - this.tileX;

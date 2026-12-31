@@ -9,6 +9,7 @@ import { isDialogueId } from '../../../data/dialogues';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import { MAX_LIGHTS } from '../lighting/lanterns';
 import { isSpeciesId, SPECIES } from '../../../data/combat/creatures';
+import type { Season } from '../../../data/seasons';
 import { PLANS } from '../../../data/maps/plans';
 import { PROPS } from '../../../data/maps/props';
 import atlas from '../../../data/maps/scenery.json';
@@ -50,7 +51,7 @@ const files: Record<string, string> = import.meta.glob('../../../data/maps/*.tmj
 });
 
 /** Checks the real map files, so a broken door shows up here, not mid-game. */
-function load(zone: ZoneKey, evening = false) {
+function load(zone: ZoneKey, evening = false, season?: Season) {
   const text = files[`../../../data/maps/${zone}.tmj`];
   if (text === undefined) throw new Error(`No map file for zone "${zone}"`);
   const map = JSON.parse(text) as TiledMap;
@@ -59,7 +60,7 @@ function load(zone: ZoneKey, evening = false) {
 
   // The year's end party lays more out in the courtyard (#278).
   const props = [...PLANS[zone].props, ...(evening ? PARTY.props : [])];
-  const scenery = layOut({ ...PLANS[zone], props }, atlas, LANTERN_DEFAULTS);
+  const scenery = layOut({ ...PLANS[zone], props }, atlas, LANTERN_DEFAULTS, season);
 
   return {
     doors: parseDoors(objects('doors'), TILE),
@@ -125,7 +126,9 @@ describe('zone maps', () => {
       }
     }
     for (const [name, { tile }] of spawns) {
-      expect(isBlocked(tile.x, tile.y), `spawn "${name}"`).toBe(false);
+      // Where the boat runs aground, the sea has gone.
+      const { isBlocked: shut } = name === 'aground' ? load(zone, false, 'drought') : { isBlocked };
+      expect(shut(tile.x, tile.y), `spawn "${name}"`).toBe(false);
     }
   });
 

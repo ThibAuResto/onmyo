@@ -1,4 +1,5 @@
-import { CLIMAX_IDS } from '../../data/climax';
+import { climaxesOf } from '../../data/climax';
+import { YEAR_6_BEATS } from '../../data/year6';
 import type { SpeciesId } from '../../data/combat/creatures';
 import { CAPTURE_RULES } from '../../data/combat/capture';
 import { BED } from '../../data/story';
@@ -20,13 +21,14 @@ const CAUGHT = [
   'obiko',
 ] as const satisfies readonly SpeciesId[];
 const BOUND = 3;
+const YEAR = 6;
 
 /** `?trial=vigil`: a game to try the vigil with, apart from the player's own (#495). */
 export function isTrial(search: string): boolean {
   return new URLSearchParams(search).get('trial') === 'vigil';
 }
 
-/** A game at the start of year 6, five years behind it. */
+/** A game of year 6 on the day of its first vigil, all that comes before it behind. */
 export function trialGame(): Progress {
   const progress = new Progress();
   progress.join('ardemont');
@@ -35,10 +37,12 @@ export function trialGame(): Progress {
     const method = i < CAUGHT.length - BOUND ? 'tame' : 'bind';
     progress.record(bondOf(species, method, CAPTURE_RULES));
   });
-  for (const climax of CLIMAX_IDS) {
-    progress.endClimax(climax, 'soothed');
+  while (progress.year < YEAR) {
+    for (const climax of climaxesOf(progress.year)) progress.endClimax(climax, 'soothed');
     progress.nextYear();
   }
+  // The days before the first night are behind.
+  for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6Posted1'))) progress.live(beat);
   return progress;
 }
 

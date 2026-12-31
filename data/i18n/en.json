@@ -3826,6 +3826,54 @@
     },
     "y6TomoAsks": {
       "1": "Shall we put everyone in place?"
+    },
+    "y6Landed": {
+      "1": "The boat stops short, far from the quay. It has touched the bottom.",
+      "2": "The sea has not moved since spring. Everyone climbs down, sandals in hand, and walks the rest over the dry mud."
+    },
+    "y6Counts": {
+      "1": "Twenty-six.",
+      "2": "I had prepared myself for ten. Thank you for coming.",
+      "3": "You should have stayed at home."
+    },
+    "y6DirectorQuay": {
+      "1": "Go up before tonight. We will light everything, up there."
+    },
+    "y6KidQuay": {
+      "1": "We walked on the sea! Well, where it used to be."
+    },
+    "y6FisherQuay": {
+      "1": "A sea that stops does not even smell. That is what bothers me."
+    },
+    "y6Back": {
+      "1": "The courtyard is half empty. Someone has brought out every lantern, in broad daylight.",
+      "2": "People speak more softly than last year, and do not know why."
+    },
+    "y6RankSeen": {
+      "1": "At the end of the road, where the light stops, something does not move."
+    },
+    "y6RankThere": {
+      "1": "Creatures, standing in rank. An ofuda on each one.",
+      "2": "They do not growl. They do not attack. They look at the school."
+    },
+    "y6TomoKnows": {
+      "1": "The ones from the valley. The little one in front ate out of my hand last year."
+    },
+    "y6MioLeaves": {
+      "1": "Let's go in. We leave everything lit."
+    },
+    "y6NaoRank": {
+      "1": "I wished them good evening. I do not know why. Not one of them blinked."
+    },
+    "y6KikuRank": {
+      "1": "They have not come to fight. I would have known what to do."
+    },
+    "y6MioChalk": {
+      "1": "Last night I drew a line of chalk on the low wall, right in front of the first one.",
+      "2": "Look where it is this morning."
+    },
+    "y6MioAtWall": {
+      "1": "I kept the chalk in my pocket. Just in case."
     }
   },
   "ceremony": {
@@ -4367,7 +4415,10 @@
       "noMoon": "Night falls. No moon.",
       "toStrand": "Down below, the port bell rings only once.",
       "vigilOver": "Dawn. The ranks have stopped moving.",
-      "theyRest": "Those who gave their all last night sleep in the sun."
+      "theyRest": "Those who gave their all last night sleep in the sun.",
+      "allLit": "In the evening, everything that burns is lit.",
+      "nobodySleeps": "Everything is left lit. Nobody really sleeps.",
+      "classBell": "The bell for class rings all the same."
     }
   },
   "objective": {

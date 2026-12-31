@@ -66,6 +66,8 @@ export interface Plan {
   readonly rows: readonly string[];
   /** What stands there: its key, then the tile of its foot's bottom left corner. */
   readonly props: readonly (readonly [key: PropKey, x: number, y: number])[];
+  /** The rows of its sea one can walk on in the drought of year 6, the first and the last: bare mud. */
+  readonly dried?: readonly [number, number];
 }
 
 /** Where a drawing is in the atlas. Written by `bun run scenery:gen`. */
@@ -161,10 +163,12 @@ export function layOut(
       });
     });
   }
+  const [bare, last] = (season === 'drought' ? plan.dried : undefined) ?? [height, -1];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const kind = terrain(x, y);
-      if (BLOCKING.has(kind)) blocked.add(y * width + x);
+      const dry = kind === 'sea' && y >= bare && y <= last;
+      if (BLOCKING.has(kind) && !dry) blocked.add(y * width + x);
       if (!taken.has(y * width + x)) standing.push(...growing(terrain, x, y));
     }
   }

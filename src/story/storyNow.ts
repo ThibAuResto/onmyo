@@ -42,6 +42,7 @@ import {
   type StepId,
   type StoryState,
   type Told,
+  type YearDef,
 } from '../../data/story';
 import { TRACES, type TraceDef } from '../../data/traces';
 import type { TilePoint } from '../core/movement/Walker';
@@ -91,6 +92,10 @@ export function hasTurned(progress: Progress): boolean {
   const turn = STORY[progress.year]?.turn;
   return turn !== undefined && progress.has(turn.beat);
 }
+
+/** How far behind the player the shiki gets left this year, and how soon it lies down; null in a year it keeps up. */
+export const lagsNow = (progress: Progress): NonNullable<YearDef['lags']> | null =>
+  STORY[progress.year]?.lags ?? null;
 
 /** The track as it sounds now: it darkens with the years, and within one that has turned. */
 export function trackNow(track: TrackId, progress: Progress): TrackId {

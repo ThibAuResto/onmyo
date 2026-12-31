@@ -3,6 +3,8 @@
  * or an answer names the one it calls (data/story.ts). Each has its own data.
  */
 export type ActId =
+  /** The first evening of year 6: the eye goes to those who stand at the end of the road (data/ranks.ts). */
+  | 'ranksSeen'
   /** The moon veils itself and the lanterns falter: the end of year 1. */
   | 'moonVeils'
   /** The garden's creatures leave in file (data/departure.ts). */
