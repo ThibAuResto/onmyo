@@ -52,7 +52,7 @@ describe('battleLayout', () => {
       BATTLE_BAND.badge.kanjiSize,
       BATTLE_BAND.badge.nameSize,
       BATTLE_BAND.gestureTag.size,
-      BATTLE_BAND.spells.title.size,
+      BATTLE_BAND.spells.row.size,
     ];
     for (const size of sizes) expect(size).toBeGreaterThanOrEqual(READABILITY.minSize);
     const { lineHeight, size } = BATTLE_BAND.text;
@@ -73,7 +73,7 @@ describe('battleLayout', () => {
 
       it('keeps the menu line, the cells and the spells in the menu band', () => {
         expect(inside(lines(prompt), band)).toBe(true);
-        for (const r of [...cells, ...spells.rows, spells.title, spells.divider]) {
+        for (const r of [...cells, ...spells.rows, spells.divider]) {
           expect(inside(r, band)).toBe(true);
         }
         expect(inside(band, screen)).toBe(true);
@@ -106,8 +106,7 @@ describe('battleLayout', () => {
         cells.forEach((a, i) =>
           cells.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)),
         );
-        for (const row of [spells.title, ...spells.rows])
-          expect(row.x).toBeGreaterThan(spells.divider.x);
+        for (const row of spells.rows) expect(row.x).toBeGreaterThan(spells.divider.x);
         expect(layout.gesture.bar.y).toBeGreaterThanOrEqual(bottom(lines(layout.gesture.text)));
       });
 
@@ -140,6 +139,18 @@ describe('battleLayout', () => {
       });
     });
   }
+
+  it.each([UI_REFERENCE, { width: 480, height: 270 }, HUGE_UI])(
+    'makes each spell a button a finger finds, on $width×$height (#539)',
+    (ui) => {
+      for (const spells of [1, 2, 3, 4, 5, 6]) {
+        const { rows } = battleLayout(ui, { trust: true, creatureSize: 0, spells }).spells;
+        expect(rows).toHaveLength(spells);
+        for (const row of rows) expect(row.height).toBeGreaterThanOrEqual(20);
+        rows.forEach((a, i) => rows.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)));
+      }
+    },
+  );
 
   describe('slideBand', () => {
     const { height, messageHeight, slideMs } = BATTLE_BAND;
@@ -177,7 +188,7 @@ describe('battleLayout', () => {
   describe('compact, at the largest text size (#137)', () => {
     const ui = HUGE_UI;
     const layout = layoutAt(ui);
-    const { band, cells, spells, prompt, wildCard, playerCard } = layout;
+    const { band, cells, prompt, wildCard, playerCard } = layout;
     const screen = { x: 0, y: 0, ...ui };
     const { messageHeight, promptGap } = battleBandStyle(ui);
     const short = battleLayout(ui, {
@@ -187,11 +198,11 @@ describe('battleLayout', () => {
       bandHeight: messageHeight,
     });
 
-    it('keeps the grid, or the 4 rows of the spells, in the band, under the line', () => {
+    it('keeps the grid, or the spells, in the band, under the line', () => {
       expect(layout.paged).toBe(true);
       expect(inside(band, screen)).toBe(true);
       const { rows } = battleLayout(ui, { trust: true, creatureSize: 0, spells: 5 }).spells;
-      for (const r of [...cells, spells.title, ...rows]) {
+      for (const r of [...cells, ...rows]) {
         expect(inside(r, band)).toBe(true);
         expect(r.y).toBeGreaterThanOrEqual(prompt.y + prompt.lineHeight + promptGap);
       }

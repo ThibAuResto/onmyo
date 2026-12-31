@@ -38,7 +38,9 @@ import { keptNow } from '../story/storyNow';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { mouseOf } from '../input/installMouse';
-import { closingSeal, crossed, inUi, pageArrowBox } from './taps';
+import { pointingOf } from '../input/pointing';
+import { wantsStill } from './motion';
+import { closingSeal, crossed, inUi, pageArrowBox, slackOf } from './taps';
 import {
   centred,
   drawChosen,
@@ -320,7 +322,8 @@ export class PostsScene extends Phaser.Scene {
     }
     if (this.hintMs === 0) this.lift(this.looksOf({ who: 'bond', bond, from: null }));
     this.hintMs += delta;
-    const { way, alpha } = dragHint(this.hintMs);
+    // Asked for less motion, the hand waits on the creature: the note says the rest.
+    const { way, alpha } = wantsStill() ? { way: 0, alpha: 1 } : dragHint(this.hintMs);
     const x = Math.round(Phaser.Math.Linear(from.x + from.width / 2, to.x + to.width / 2, way));
     const y = Math.round(Phaser.Math.Linear(middleOf(from), middleOf(to), way));
     this.held.setPosition(x, y).setAlpha(alpha * HINT_ALPHA);
@@ -381,6 +384,7 @@ export class PostsScene extends Phaser.Scene {
     const hit = boxAt(
       spots.map(({ box }) => box),
       at,
+      slackOf(this, this.screen),
     );
     return hit === null ? null : (spots[hit]?.spot ?? null);
   }
@@ -401,6 +405,7 @@ export class PostsScene extends Phaser.Scene {
     const hit = boxAt(
       turns.map((to) => pageArrowBox(panel, y, to)),
       at,
+      slackOf(this, this.screen),
     );
     return hit === null ? null : (turns[hit] ?? null);
   }
@@ -455,14 +460,16 @@ export class PostsScene extends Phaser.Scene {
         : this.refusal({ does: 'keeps', post: held.post });
     }
     const spot = over ?? board.cursor;
-    if (spot.on === 'night') return t('vigil.nightHelp');
+    const does = t(`vigil.press.${pointingOf(this)}`);
+    if (spot.on === 'night') return t('vigil.nightHelp', { does });
     if (spot.on === 'bond' && board.hand !== spot.bond) {
       const name = this.nameOf(spot.bond);
       const method = this.bonds[spot.bond]?.method;
       if (!mayWatch(vigil, spot.bond)) return t('vigil.tooTired', { name });
       const post = postOf(vigil, spot.bond);
       if (post !== null) {
-        return t('vigil.remove', { name: this.looksOf({ who: 'school', post }).name, who: name });
+        const { name: back } = this.looksOf({ who: 'school', post });
+        return t('vigil.remove', { does, name: back, who: name });
       }
       if (method !== undefined) return t(`vigil.does.${method}`, { name });
     }

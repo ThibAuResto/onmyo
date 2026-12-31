@@ -15,6 +15,7 @@ import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { press } from '../input/installMouse';
+import { wantsStill } from './motion';
 import { showText } from './pixelText';
 import { drawScroll } from './savedScrollArt';
 import { fitUiCamera, onScreenResize } from './screen';
@@ -212,7 +213,7 @@ export class PromptScene extends Phaser.Scene {
   /** The spell was asked for before it was ready. */
   refuse(action: Spell['action']): void {
     const corner = this.corners.find(({ spell }) => spell?.action === action);
-    if (corner !== undefined) corner.shakeMs = KEY_PROMPT.spell.shakeMs;
+    if (corner !== undefined && !wantsStill()) corner.shakeMs = KEY_PROMPT.spell.shakeMs;
   }
 
   override update(_time: number, delta: number): void {

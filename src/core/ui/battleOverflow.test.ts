@@ -139,13 +139,13 @@ const holds = (ui: Size): void => {
   const layout = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 5,
+    spells: 6,
   });
   /** Messages and gestures show in the shorter band. */
   const short = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 5,
+    spells: 6,
     bandHeight: B.messageHeight,
   });
   for (const locale of LOCALES) {
@@ -291,16 +291,16 @@ const holds = (ui: Size): void => {
       }
     });
 
-    it(`${locale}: the spells and their title fit their column`, () => {
+    it(`${locale}: the spells fit their buttons`, () => {
       const row = defined(layout.spells.rows[0]);
       for (const spell of Object.values(SPELLS)) {
         const w = width(t.t(spell.name), B.spells.row.font, B.spells.row.size);
         expect(w + 2 * B.spells.row.padX, spell.name).toBeLessThanOrEqual(row.width);
       }
-      const order = width(t.t('battle.vigil.order'), B.spells.row.font, B.spells.row.size);
-      expect(order + 2 * B.spells.row.padX).toBeLessThanOrEqual(row.width);
-      const title = width(t.t('battle.spells'), B.spells.title.font, B.spells.title.size);
-      expect(title).toBeLessThanOrEqual(layout.spells.title.width);
+      for (const key of ['battle.vigil.order', 'battle.team.switchTo']) {
+        const wide = width(t.t(key), B.spells.row.font, B.spells.row.size);
+        expect(wide + 2 * B.spells.row.padX, key).toBeLessThanOrEqual(row.width);
+      }
     });
 
     it(`${locale}: each creature's name and badge fit its card`, () => {

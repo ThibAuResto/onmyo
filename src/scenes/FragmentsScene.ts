@@ -18,7 +18,7 @@ import { FRAGMENT_ART } from './fragmentArt';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { centred, cssColor, drawPaper, drawSeal, frame, preloadWashi, washiText } from './washi';
-import { mouseOf } from '../input/installMouse';
+import { pointingOf } from '../input/pointing';
 import { aimOn, crossBox, crossed, tapOn } from './taps';
 
 export const FRAGMENTS_SCENE = 'Fragments';
@@ -209,7 +209,7 @@ export class FragmentsScene extends Phaser.Scene {
     );
 
     const choosing = this.laying !== null;
-    if (choosing && mouseOf(this).used) {
+    if (choosing && pointingOf(this) !== 'keys') {
       drawSeal(g, crossBox({ x: 0, y: 0, ...this.screen.ui }), this.accent, 'cross');
     }
     at.hand(hand.length).forEach((place, i) => {
@@ -226,7 +226,7 @@ export class FragmentsScene extends Phaser.Scene {
     const under = hand[cursor];
     const shown = choosing && under !== undefined;
     showText(this.name, shown ? this.texts.t(`fragments.${under}.name`) : '');
-    showText(this.how, shown ? this.texts.t('fragments.how') : '');
+    showText(this.how, shown ? this.texts.t(`fragments.how.${pointingOf(this)}`) : '');
     for (const [text, box] of [
       [this.name, at.name],
       [this.how, at.how],

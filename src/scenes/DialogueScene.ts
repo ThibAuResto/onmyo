@@ -27,7 +27,16 @@ import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { fitUiCamera, onScreenResize } from './screen';
-import { drawCursor, drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
+import {
+  centred,
+  drawChosen,
+  drawCursor,
+  drawOfudaColumn,
+  drawPaper,
+  frame,
+  preloadWashi,
+  washiText,
+} from './washi';
 import { showText } from './pixelText';
 import { aimOn } from './taps';
 
@@ -187,11 +196,10 @@ export class DialogueScene extends Phaser.Scene {
     if (!this.dialogue.choosing) return aimOn(this, this.screen, [this.band.band])?.takes === true;
     const { panel } = this;
     if (panel === null) return false;
-    const { rowHeight } = this.style.choices;
     const aim = aimOn(
       this,
       this.screen,
-      panel.rows.map(({ y }) => ({ ...panel.panel, y, height: rowHeight })),
+      panel.rows.map(({ rect }) => rect),
     );
     if (aim === null) return false;
     const before = this.dialogue.choice;
@@ -279,13 +287,16 @@ export class DialogueScene extends Phaser.Scene {
   private drawChoices(): void {
     const panel = this.panel;
     if (panel === null) return;
-    const { rowHeight, cursor } = this.style.choices;
+    const { borderAlpha, cursor } = this.style.choices;
     const g = this.choiceArt.clear();
     drawPaper(g, panel.panel, this.accent, { innerLine: false });
-    panel.rows.forEach((row, i) => {
+    panel.rows.forEach(({ rect, x }, i) => {
       const text = this.choiceRows[i];
-      text?.setPosition(row.x, row.y + Math.round((rowHeight - text.height) / 2));
-      if (i === this.dialogue.choice) drawCursor(g, row.cursorX, row.cursorY, cursor, this.accent);
+      text?.setPosition(x, centred(rect.y, rect.height, text));
+      if (i === this.dialogue.choice) {
+        drawChosen(g, rect);
+        drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
+      } else frame(g, rect, WASHI_COLORS.ink, borderAlpha);
     });
   }
 

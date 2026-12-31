@@ -4772,9 +4772,7 @@
       "tap": "Appuyer",
       "hold": "Maintenir"
     },
-    "spells": "Sorts",
     "team": {
-      "title": "Équipe",
       "switchTo": "Changer",
       "choose": "Qui prend la place de {{name}} ?",
       "chooseDown": "Qui envoies-tu au combat ?",
@@ -4881,7 +4879,7 @@
     "undoFailed": "Échec de l'annulation : réessaie.",
     "takeConfirm": "Reprendre cette partie ici ? Valide encore.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?",
-    "detail": "{{name}} : {{creatures}}",
+    "detail": "{{name}}, année {{year}} : {{creatures}}",
     "home": "Écran d'accueil",
     "done": "Partie sauvegardée"
   },
@@ -5548,7 +5546,11 @@
     "team": "Ton équipe",
     "garden": "Au jardin ({{count}})",
     "empty": "Personne pour l'instant.",
-    "help": "Confirmer : l'envoyer de l'autre côté. Annuler : partir.",
+    "help": {
+      "keys": "Confirmer : l'envoyer de l'autre côté. Annuler : partir.",
+      "mouse": "Clique sur une créature : elle change de côté.",
+      "touch": "Touche une créature : elle change de côté."
+    },
     "joins": "Te voilà en bonne compagnie : elle vient avec toi.",
     "leaves": "Elle reste au jardin, Tomo veille sur elle.",
     "full": "Ton équipe est complète : laisse d'abord quelqu'un au jardin.",
@@ -5576,8 +5578,16 @@
     "look": "Allure",
     "outfit": "Tenue",
     "begin": "Partir pour l'île",
-    "help": "Haut, bas : choisir. Gauche, droite : changer.",
-    "helpName": "Confirmer : écrire la lettre. Annuler : effacer.",
+    "help": {
+      "keys": "Haut, bas : choisir. Gauche, droite : changer.",
+      "mouse": "Clique sur un choix pour le changer.",
+      "touch": "Touche un choix pour le changer."
+    },
+    "helpName": {
+      "keys": "Confirmer : écrire la lettre. Annuler : effacer.",
+      "mouse": "Clique sur les lettres, puis sur « Terminé ».",
+      "touch": "Touche les lettres, puis « Terminé »."
+    },
     "erase": "Effacer",
     "done": "Terminé",
     "looks": {
@@ -5850,7 +5860,11 @@
       "ask": "Et depuis ? Qui paie ?",
       "line": "Depuis, leurs bêtes tiennent la porte. Quand l'une s'éteint, son petit la remplace."
     },
-    "how": "Gauche, droite : choisir. Confirmer : poser."
+    "how": {
+      "keys": "Gauche, droite : choisir. Confirmer : poser.",
+      "mouse": "Clique sur un fragment pour le poser.",
+      "touch": "Touche un fragment, puis encore une fois pour le poser."
+    }
   },
   "vigil": {
     "title": "Qui veille où, cette nuit ?",
@@ -5867,10 +5881,10 @@
     "drop": "Lâche : {{name}} remplace {{who}}.",
     "swap": "Lâche {{name}} sur une créature : elle prendra le poste.",
     "holder": "{{name}} ne garde qu'un poste : {{post}}.",
-    "remove": "Confirmer : {{name}} reprend son poste, et {{who}} revient.",
+    "remove": "{{does}} : {{name}} reprend son poste, et {{who}} revient.",
     "tooTired": "{{name}} a tout donné la nuit dernière : elle se repose jusqu'à demain.",
     "night": "Commencer la nuit",
-    "nightHelp": "Confirmer : tout le monde est à sa place, la nuit tombe.",
+    "nightHelp": "{{does}} : tout le monde est à sa place, la nuit tombe.",
     "school": "De l'école",
     "how": {
       "tame": "Viendra d'elle-même",
@@ -5879,6 +5893,11 @@
     "does": {
       "tame": "{{name}}, apprivoisée : elle viendra d'elle-même, une fois, et peut courir au poste voisin.",
       "bind": "{{name}}, liée : elle frappera sur ton ordre, une fois, plus fort. Elle ne quittera pas son poste."
+    },
+    "press": {
+      "keys": "Confirmer",
+      "mouse": "Clique",
+      "touch": "Touche"
     }
   }
 }

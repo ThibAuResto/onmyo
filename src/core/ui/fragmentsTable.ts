@@ -1,5 +1,5 @@
 import { FRAGMENTS, FRAGMENTS_TABLE as T } from '../../../data/fragments';
-import { isCompact } from '../../../data/ui/washi';
+import { isCompact, PANEL } from '../../../data/ui/washi';
 import type { Size } from '../scale';
 import type { UiRect } from './dialogueBand';
 
@@ -25,9 +25,10 @@ export function fragmentsLayout(ui: Size): FragmentsLayout {
   const width = T.card.width * k;
   const height = T.card.height * k;
   const gapY = compact ? T.gap.y / 2 : T.gap.y;
-  const row = (count: number, y: number): UiRect[] => {
+  const row = (count: number, y: number, room = ui.width): UiRect[] => {
     const gap = T.gap.x * k;
-    const left = Math.round((ui.width - count * width - (count - 1) * gap) / 2);
+    const wide = count * width + (count - 1) * gap;
+    const left = Math.round(Math.min((ui.width - wide) / 2, room - wide));
     return Array.from({ length: count }, (_, i) => ({
       x: left + i * (width + gap),
       y,
@@ -48,7 +49,8 @@ export function fragmentsLayout(ui: Size): FragmentsLayout {
   const nameTop = handTop + height + gapY / 2;
   return {
     k,
-    slots: row(FRAGMENTS.truth.length, top),
+    // Clear of the cross in the corner of the screen (#539).
+    slots: row(FRAGMENTS.truth.length, top, ui.width - PANEL.seal.size - 2),
     page,
     name: { ...under, y: nameTop },
     how: { ...under, y: nameTop + T.text.lineHeight },

@@ -82,6 +82,7 @@ describe.each([
       name: longest(names.concat(holders)),
       who: longest(names.concat(holders)),
       post: longest(posts),
+      does: longest(['keys', 'mouse', 'touch'].map((by) => t.t(`vigil.press.${by}`))),
     };
     const says = [
       'help',

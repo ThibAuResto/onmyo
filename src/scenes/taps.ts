@@ -2,8 +2,9 @@ import { PAGE_ARROW, PANEL } from '../../data/ui/washi';
 import type Phaser from 'phaser';
 import type { ScreenLayout } from '../core/scale';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { boxAt, type Point } from '../core/ui/tap';
+import { boxAt, FINGER_SLACK, TAP_SLACK, type Point } from '../core/ui/tap';
 import { mouseOf } from '../input/installMouse';
+import { pointingOf } from '../input/pointing';
 import { tapOf } from '../input/installTaps';
 
 /** A point of the canvas, in interface pixels. */
@@ -18,6 +19,12 @@ export function tapAt(scene: Phaser.Scene, screen: ScreenLayout): Point | null {
   return tap === null ? null : inUi(tap, screen);
 }
 
+/** How far beside a box the player still means it, in interface pixels. */
+export const slackOf = (scene: Phaser.Scene, { uiZoom }: ScreenLayout): number =>
+  pointingOf(scene) === 'touch'
+    ? Math.max(TAP_SLACK, (FINGER_SLACK * window.devicePixelRatio) / uiZoom)
+    : TAP_SLACK;
+
 /** Which of these boxes this frame's tap means, or null. */
 export function tapOn(
   scene: Phaser.Scene,
@@ -25,7 +32,7 @@ export function tapOn(
   boxes: readonly (UiRect | undefined)[],
 ): number | null {
   const tap = tapAt(scene, screen);
-  return tap === null ? null : boxAt(boxes, tap);
+  return tap === null ? null : boxAt(boxes, tap, slackOf(scene, screen));
 }
 
 /** What the player means among the boxes of a menu. */
@@ -49,7 +56,7 @@ export function aimOn(
   return over === null ? null : { at: over, takes: false };
 }
 
-/** The seal in the corner of a panel: with the mouse, the cross that closes it (#534). */
+/** The seal in the corner of a panel: the cross that closes it, for whoever points (#534, #539). */
 export const crossBox = ({ x, y, width }: UiRect): UiRect => ({
   x: x + width - PANEL.seal.size,
   y,
@@ -59,11 +66,11 @@ export const crossBox = ({ x, y, width }: UiRect): UiRect => ({
 
 /** What the seal of a panel that closes shows. */
 export const closingSeal = (scene: Phaser.Scene): 'moon' | 'cross' =>
-  mouseOf(scene).used ? 'cross' : 'moon';
+  pointingOf(scene) === 'keys' ? 'moon' : 'cross';
 
-/** True when the cross of this panel is clicked. */
+/** True when the cross of this panel is clicked, or touched. */
 export const crossed = (scene: Phaser.Scene, screen: ScreenLayout, panel: UiRect): boolean =>
-  mouseOf(scene).used && aimOn(scene, screen, [crossBox(panel)])?.takes === true;
+  pointingOf(scene) !== 'keys' && aimOn(scene, screen, [crossBox(panel)])?.takes === true;
 
 /** Room for a finger round a page arrow (`drawPageArrow`, the same arguments). */
 export function pageArrowBox(panel: UiRect, y: number, to: 'left' | 'right'): UiRect {

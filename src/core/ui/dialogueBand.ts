@@ -98,12 +98,9 @@ function portraitFrame(band: UiRect, size: number): { frame: UiRect; image: UiRe
 export interface ChoicePanelLayout {
   readonly panel: UiRect;
   readonly rows: readonly {
-    /** Left of the answer's text, and the row's top. */
+    readonly rect: UiRect;
+    /** Left of the answer's text. */
     readonly x: number;
-    readonly y: number;
-    /** Centre of the cursor diamond when this row is picked. */
-    readonly cursorX: number;
-    readonly cursorY: number;
   }[];
 }
 
@@ -117,9 +114,9 @@ export function choicePanel(
   band: DialogueBandLayout,
   widths: readonly number[],
 ): ChoicePanelLayout {
-  const { rowHeight, padX, padY, cursor, cursorGap, gap } = style.choices;
-  const width = Math.ceil(Math.max(0, ...widths)) + 2 * padX + cursor + cursorGap;
-  const height = widths.length * rowHeight + 2 * padY;
+  const { rowHeight, rowGap, padX, pad, gap } = style.choices;
+  const width = Math.ceil(Math.max(0, ...widths)) + 2 * (padX + pad);
+  const height = widths.length * (rowHeight + rowGap) - rowGap + 2 * pad;
   const panel = {
     x: band.band.x + band.band.width - width,
     y: band.name.y - gap - height,
@@ -127,13 +124,13 @@ export function choicePanel(
     height,
   };
   const rows = widths.map((_, i) => {
-    const y = panel.y + padY + i * rowHeight;
-    return {
-      x: panel.x + padX + cursor + cursorGap,
-      y,
-      cursorX: panel.x + padX + cursor / 2,
-      cursorY: y + rowHeight / 2,
+    const rect = {
+      x: panel.x + pad,
+      y: panel.y + pad + i * (rowHeight + rowGap),
+      width: width - 2 * pad,
+      height: rowHeight,
     };
+    return { rect, x: rect.x + padX };
   });
   return { panel, rows };
 }

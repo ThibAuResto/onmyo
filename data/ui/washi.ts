@@ -52,6 +52,9 @@ export const PANEL = {
   cross: { size: 9, stroke: 2 },
 } as const;
 
+/** The ink of a button's frame at rest: 3 to 1 on the paper at least (#539). */
+const REST_ALPHA = 0.5;
+
 /** The washi fonts (ADR 0009): one family per weight, loaded by `this.load.font`. */
 export const FONTS = {
   /** Zen Maru Gothic 500: sentences. */
@@ -104,16 +107,18 @@ export const DIALOGUE_BAND = {
   more: { width: 11, height: 8, right: 15, bottom: 11, periodSeconds: 1.2, faint: 0.55, sink: 2 },
   /**
    * The answers, on a paper panel at the band's right, above the name tab
-   * (#110): one per row, the cursor diamond left of the one picked.
+   * (#110): a button each (#539), the cursor on the one picked.
    */
   choices: {
     font: 'text',
     size: 12,
-    rowHeight: 20,
+    rowHeight: 22,
+    rowGap: 3,
+    /** From a button's side to its text, then from the paper's edge to the buttons. */
     padX: 12,
-    padY: 7,
-    cursor: 6,
-    cursorGap: 8,
+    pad: 7,
+    borderAlpha: REST_ALPHA,
+    cursor: 7,
     /** Space between the panel and the name tab under it. */
     gap: 6,
   },
@@ -156,21 +161,24 @@ export const BATTLE_BAND = {
   gestureLines: 2,
   /** Between the menu's line and the grid. */
   promptGap: 6,
-  grid: { columnGap: 8, rowGap: 5, cellHeight: 38, padX: 6, padY: 5 },
+  grid: { columnGap: 6, rowGap: 5, cellHeight: 38, padX: 5, padY: 5 },
   /** An attack's name, its effectiveness icon on the right. */
   attack: { font: 'strong', size: 10.5, lineHeight: 13 },
   /** Its badge and gesture under it. */
-  badge: { height: 12, kanjiSize: 8, nameSize: 8, padX: 4 } satisfies BadgeStyle,
-  gestureTag: { font: 'strong', size: 8, gap: 4 },
+  badge: { height: 12, kanjiSize: 8, nameSize: 8.5, padX: 4 } satisfies BadgeStyle,
+  gestureTag: { font: 'strong', size: 8.5, gap: 4 },
   /** The effectiveness icon: a square with a triangle, up (strong) or down (weak). */
   icon: { size: 11, gap: 4, triangle: { width: 6, height: 5 } },
-  /** The capture spells, right of the grid past a dotted line. */
+  /**
+   * The capture spells, buttons right of the grid past a dotted line (#539):
+   * `rows` high at most, in two columns past that.
+   */
   spells: {
-    width: 85,
-    gap: 11,
-    padLeft: 10,
-    title: { font: 'title', size: 8.5, height: 13 },
-    row: { font: 'strong', size: 10.5, height: 16, gap: 4, padX: 3 },
+    width: 139,
+    gap: 5,
+    padLeft: 5,
+    rows: 3,
+    row: { font: 'strong', size: 10.5, gap: 3, columnGap: 4, padX: 5 },
   },
   /** The cursor's diamond, centred on the left edge of the chosen item. */
   cursor: 7,
@@ -191,7 +199,7 @@ export const BATTLE_CARD = {
   /** Name in Shippori Mincho, its badge beside it. */
   name: { font: 'title', size: 14 },
   nameGap: 7,
-  badge: { height: 15, kanjiSize: 9.5, nameSize: 8, padX: 5 } satisfies BadgeStyle,
+  badge: { height: 15, kanjiSize: 9.5, nameSize: 8.5, padX: 5 } satisfies BadgeStyle,
   /** HP: the bar under the name; the shiki's numbers on its right. */
   hp: { gap: 6, barHeight: 7, rowHeight: 12, text: { font: 'strong', size: 10 }, textGap: 7 },
   /** Trust, once taming has begun: a label, boxes of moon gold, « 1/3 ». */
@@ -200,7 +208,7 @@ export const BATTLE_CARD = {
     rowHeight: 8,
     boxes: 3,
     box: { width: 22, height: 6, gap: 2 },
-    text: { font: 'strong', size: 8 },
+    text: { font: 'strong', size: 8.5 },
     textGap: 5,
   },
 } as const;
@@ -271,7 +279,7 @@ export const SAVE_PANEL = {
     gap: 4,
     padX: 8,
     label: { font: 'strong', size: 10.5 },
-    borderAlpha: 0.35,
+    borderAlpha: REST_ALPHA,
   },
   /**
    * The message line, under a faint ink line: a sentence, so 12 px Zen Maru
@@ -399,7 +407,7 @@ export const SETTINGS_PANEL = {
   /** Between the header's line and the rows, and under the last row. */
   bodyTop: 13,
   bodyBottom: 16,
-  row: { height: 26, gap: 7, padX: 10, borderAlpha: 0.35 },
+  row: { height: 26, gap: 7, padX: 10, borderAlpha: REST_ALPHA },
   label: { font: 'strong', size: 10.5 },
   /** The value, centred between its arrows, at the right of its row. */
   value: { font: 'text', size: 10.5, width: 110, arrow: { width: 5, height: 8 } },
@@ -417,11 +425,14 @@ export const TEAM_PANEL = {
   /** Above each column, its name. */
   headHeight: 22,
   head: { font: 'strong', size: 10.5 },
+  /** Where a list goes on (#539): two arrows level with its name, and a bar at its right. */
+  turn: { box: 20, width: 9, height: 5, faint: 0.3 },
+  bar: { gap: 4, width: 3, alpha: 0.18 },
   teamRows: 4,
   /** What the garden shows at once: the list scrolls past them. */
   gardenRows: 5,
   row: { height: 32, gap: 2, iconX: 6, icon: 32, textX: 46, padRight: 6 },
-  rowAlpha: 0.35,
+  rowAlpha: REST_ALPHA,
   name: { font: 'strong', size: 10.5 },
   how: { font: 'text', size: 9.5 },
   bodyBottom: 6,
@@ -452,7 +463,7 @@ export const POSTS_PANEL = {
   slot: { width: 44, height: 40, gap: 3, icon: 36 },
   /** One at a post, or resting. */
   awayAlpha: 0.3,
-  lineAlpha: 0.35,
+  lineAlpha: REST_ALPHA,
   buttonTop: 7,
   /** Filled with the accent, unlike all the rest (#530). */
   button: { width: 196, height: 30, text: { font: 'strong', size: 12 }, moon: 20, gap: 4, line: 3 },
@@ -523,7 +534,7 @@ export const AVATAR_PANEL = {
   footHeight: 30,
   title: { font: 'title', size: 16 },
   headerAlpha: 0.3,
-  rowAlpha: 0.35,
+  rowAlpha: REST_ALPHA,
   /** The character walks on the spot, drawn this many times its size. */
   figure: { width: 130, height: 174 },
   /** The middle of the drawn body in its frame, from the top: heads leave room for tall hats. */
@@ -570,7 +581,7 @@ const DIALOGUE_BAND_COMPACT: DialogueBandStyle = {
   bottom: 5,
   column: 20,
   padLeft: 9,
-  choices: { ...DIALOGUE_BAND.choices, rowHeight: 18, padX: 7, padY: 4, gap: 2 },
+  choices: { ...DIALOGUE_BAND.choices, rowHeight: 19, rowGap: 2, padX: 8, pad: 5, gap: 2 },
 };
 export const dialogueStyle = (ui: InterfaceWidth): DialogueBandStyle =>
   isCompact(ui) ? DIALOGUE_BAND_COMPACT : DIALOGUE_BAND;
@@ -593,7 +604,7 @@ const BATTLE_BAND_COMPACT: BattleBandStyle = {
     ...BATTLE_BAND.spells,
     gap: 0,
     padLeft: 0,
-    row: { ...BATTLE_BAND.spells.row, gap: 2, padX: 8 },
+    row: { ...BATTLE_BAND.spells.row, columnGap: 6, padX: 8 },
   },
   gestureBar: { ...BATTLE_BAND.gestureBar, gap: 4 },
 };

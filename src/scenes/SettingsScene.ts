@@ -206,7 +206,9 @@ export class SettingsScene extends Phaser.Scene {
     // The arrows stand on both sides of the value.
     const from = Math.min(box.value.x, box.arrows.left.x);
     const value = { ...box.value, x: from, width: box.rect.x + box.rect.width - from };
-    if (point.x >= from) setting.step(stepAt(value, point));
+    // Its name does what a confirm does: mutes the music, or turns to the next value (#539).
+    if (point.x < from) return 'takes';
+    setting.step(stepAt(value, point));
     return 'moves';
   }
 

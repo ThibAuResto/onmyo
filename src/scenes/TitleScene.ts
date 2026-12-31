@@ -56,7 +56,7 @@ import {
   washiText,
 } from './washi';
 import { stepAt } from '../core/ui/tap';
-import { mouseOf } from '../input/installMouse';
+import { pointingOf } from '../input/pointing';
 import { aimOn, closingSeal, crossBox, crossed, tapAt } from './taps';
 
 /** `continue` only shows once there is a game (#271). */
@@ -212,7 +212,8 @@ export class TitleScene extends Phaser.Scene {
     const moves = gridMoves(this.actions);
     const tap = this.tapped();
     const confirm = this.actions.justPressed('confirm') || tap === 'takes';
-    const cancel = this.actions.justPressed('cancel') || this.goesBack();
+    const crossed = this.goesBack();
+    const cancel = this.actions.justPressed('cancel') || crossed;
     if (moves.length === 0 && !confirm && !cancel && tap === null) return;
     for (const move of moves) {
       if (this.phase === 'letters') this.board = moveOnBoard(this.board, move);
@@ -231,17 +232,17 @@ export class TitleScene extends Phaser.Scene {
       this.confirm();
     } else if (cancel && this.phase !== 'title') {
       playSfx(this, 'cancel');
-      this.cancel();
+      if (crossed && this.phase === 'letters') this.closeLetters();
+      else this.cancel();
     }
     this.layout();
   }
 
-  /** Where the cross of the mouse is (#534): on the panel, or in the corner of the screen. */
+  /** Where the cross is (#534): on the panel, or in the corner of the screen. */
   private crossOn(): UiRect | null {
     const { ui } = this.screen;
     if (this.phase === 'slots') return { x: 0, y: 0, ...ui };
-    // Under the letters, « done » goes back.
-    return this.phase === 'avatar' ? avatarLayout(ui).panel : null;
+    return this.phase === 'title' ? null : avatarLayout(ui).panel;
   }
 
   private goesBack(): boolean {
@@ -464,7 +465,7 @@ export class TitleScene extends Phaser.Scene {
       : this.menu().map((entry) => this.texts.t(`title.${entry}`));
     const boxes = titleEntries(ui, labels.length, choosing);
     const [first] = boxes;
-    if (choosing && mouseOf(this).used) {
+    if (choosing && pointingOf(this) !== 'keys') {
       drawSeal(g, crossBox({ x: 0, y: 0, ...ui }), this.accent, 'cross');
     }
     const line = this.headline();
@@ -511,8 +512,7 @@ export class TitleScene extends Phaser.Scene {
     const at = avatarLayout(this.screen.ui);
     const { headerAlpha, rowAlpha, row, cursor, zoom, foot } = avatarStyle(this.screen.ui);
     const g = this.paper;
-    const seal = this.phase === 'avatar' ? closingSeal(this) : 'moon';
-    drawPaper(g, at.panel, this.accent, { seal });
+    drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
     g.fillStyle(WASHI_COLORS.ink, headerAlpha);
     for (const line of [at.headerLine, at.footLine]) {
       g.fillRect(line.x, line.y, line.width, line.height);
@@ -530,7 +530,7 @@ export class TitleScene extends Phaser.Scene {
     this.write(
       this.foot,
       wrapText(
-        this.texts.t(naming ? 'avatar.helpName' : 'avatar.help'),
+        this.texts.t(`avatar.${naming ? 'helpName' : 'help'}.${pointingOf(this)}`),
         metricsOf(foot.font),
         foot.size,
         at.foot.width,

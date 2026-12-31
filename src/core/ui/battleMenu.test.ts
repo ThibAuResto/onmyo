@@ -13,10 +13,25 @@ describe('the battle menu grid', () => {
   });
 
   it('puts the spells in a third column', () => {
-    expect([0, 1].map(spellCell)).toEqual([
+    expect([0, 1].map((i) => spellCell(i, 2))).toEqual([
       { column: 2, row: 0 },
       { column: 2, row: 1 },
     ]);
+  });
+
+  it('puts more than three spells in two columns, and the cursor reaches them all (#539)', () => {
+    expect([0, 1, 2, 3, 4].map((i) => spellCell(i, 5))).toEqual([
+      { column: 2, row: 0 },
+      { column: 3, row: 0 },
+      { column: 2, row: 1 },
+      { column: 3, row: 1 },
+      { column: 2, row: 2 },
+    ]);
+    const sizes = menuColumnSizes(4, 5);
+    expect(sizes).toEqual([2, 2, 3, 2]);
+    expect(moveInGrid(attackCell(1), 'right', sizes)).toEqual(spellCell(0, 5));
+    expect(moveInGrid(spellCell(0, 5), 'right', sizes)).toEqual(spellCell(1, 5));
+    expect(moveInGrid(spellCell(4, 5), 'right', sizes)).toEqual(spellCell(3, 5));
   });
 
   it('counts the rows of each column, for 1 to 4 attacks and 2 spells', () => {
@@ -35,8 +50,8 @@ describe('the battle menu grid', () => {
     const sizes = menuColumnSizes(4, 2);
     expect(moveInGrid(attackCell(0), 'down', sizes)).toEqual(attackCell(2));
     expect(moveInGrid(attackCell(2), 'right', sizes)).toEqual(attackCell(3));
-    expect(moveInGrid(attackCell(3), 'right', sizes)).toEqual(spellCell(1));
-    expect(moveInGrid(spellCell(1), 'right', sizes)).toEqual(attackCell(2));
+    expect(moveInGrid(attackCell(3), 'right', sizes)).toEqual(spellCell(1, 2));
+    expect(moveInGrid(spellCell(1, 2), 'right', sizes)).toEqual(attackCell(2));
   });
 
   it('never stops on an empty cell with 3 attacks', () => {
@@ -49,8 +64,8 @@ describe('the battle menu grid', () => {
 
   it('skips the empty second column with a single attack', () => {
     const sizes = menuColumnSizes(1, 2);
-    expect(moveInGrid(attackCell(0), 'right', sizes)).toEqual(spellCell(0));
-    expect(moveInGrid(spellCell(0), 'left', sizes)).toEqual(attackCell(0));
+    expect(moveInGrid(attackCell(0), 'right', sizes)).toEqual(spellCell(0, 2));
+    expect(moveInGrid(spellCell(0, 2), 'left', sizes)).toEqual(attackCell(0));
   });
 
   it('wraps a duel menu, with no spell column, from the last attack to the first (#107)', () => {
