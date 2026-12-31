@@ -122,11 +122,14 @@ Elle suit [`year-6.md`](year-6.md).
 3. **Le climax** : il est là, son shiki dans l'équipe du joueur.
 4. **Le choix** : dans la maison du fondateur, il décide de rester à la place des gardiens (joueur lumière) ou de revenir délier la légendaire (joueur ténèbres).
 
-## Année 7 (piste)
+## Année 7 (#542)
 
-| Année | Le rival |
-|---|---|
-| 7 | Avec le joueur, il bat le prof. Puis la porte s'ouvre, leurs voies se séparent : **duel contre le rival**, puis la légendaire. |
+Elle suit [`year-7.md`](year-7.md).
+
+1. **Le grand sort** : il l'apprend avec le joueur. Chacun voit quel geste l'autre fait le mieux.
+2. **Sensei Hoshi** : ils le battent à deux.
+3. **Le dernier duel**, sur les marches de la porte : cinq créatures, son shiki en dernier. Il veut l'autre fin, et surtout il veut sauver son ami de la sienne. Il faut le gagner.
+4. **Après** : en fin lumière, il quitte l'île. En fin ténèbres, il revient chaque soir de l'autre côté de la porte.
 
 Le duel de chaque année tombe le plus souvent avant l'examen.
 

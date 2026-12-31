@@ -1,6 +1,6 @@
 # Sorts et incantations
 
-> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 (#289) et l'année 3 (#348) sont validées ; l'année 4 (#383) aussi ; l'année 5 (#445) aussi ; l'année 6 est décrite dans [`year-6.md`](year-6.md), l'année 7 est une piste.
+> Décidés le 2026-11-20 (#22). Résumé dans [GAME_DESIGN.md §8](../GAME_DESIGN.md). Les sorts de l'année 1 vivent dans `data/combat/capture.ts` (`SPELLS`). L'année 1 est ferme, l'année 2 (#289) et l'année 3 (#348) sont validées ; l'année 4 (#383) aussi ; l'année 5 (#445) aussi ; l'année 6 est décrite dans [`year-6.md`](year-6.md), l'année 7 dans [`year-7.md`](year-7.md).
 
 ## L'outil : le pinceau et l'ofuda
 
@@ -95,13 +95,14 @@ Un sort, enseigné par la professeure Kiku ([`year-5.md`](year-5.md), étape 2).
 |---|---|---|---|---|
 | Ralentir / Slow | soutien et exploration | *Yodomi* | 淀み, l'eau qui stagne | En combat, deux tours de gestes plus lents, une fois par combat. Sur la carte, les créatures en rang tournent la tête moins vite |
 
-## Année 7 (piste, provisoire)
+## Année 7 ([`year-7.md`](year-7.md), #542)
 
-| Année | Sort | Famille | Incantation (à vérifier) |
-|---|---|---|---|
-| 7 | **Le grand sort du sceau**, appris en cérémonie | à part | à choisir |
+| Sort (FR / EN) | Famille | Incantation | Sens | Ce qu'il fait |
+|---|---|---|---|---|
+| **Le grand sort du sceau** / The great seal | à part | *Musubi* | 結び, le nœud, le lien | Un sort, deux gestes, un par fin. **Dénouer** (lumière) : six boucles, et la légendaire est libre. **Nouer** (ténèbres) : le joueur passe la corde à son propre poignet |
 
-**Le grand sort du sceau** : un sort, deux gestes, un par fin. Aux **ténèbres**, on **scelle** la légendaire et on devient gardien du sceau. À la **lumière**, on **dénoue** le sceau et on la libère. Le joueur choisit le geste au moment de la fin. Noms, incantations et scène viendront avec l'année 7.
+- Appris en cérémonie, sur le sable. On apprend les deux gestes ; la **jauge de morale** dit lequel servira (GAME_DESIGN.md §6), et le joueur le fait lui-même.
+- Il ne sert qu'une fois, jamais en combat. Incantation à revérifier avant de coder.
 
 ## Ce qu'on évite (§2)
 

@@ -140,13 +140,9 @@ Proposée au #445, détail : [`year-5.md`](year-5.md). Au printemps, le gardien 
 
 Détail : [`year-6.md`](year-6.md). En été, la lune ne se lève plus et la mer s'arrête. Des créatures immobiles, envoyées par Sensei Hoshi, se rapprochent de l'école d'un pas par nuit. On veille avec ses créatures, Sora s'en va, et le dernier gardien, celui du joueur, se lève : on le dénoue (lumière) ou on resserre son nœud (ténèbres). Le fragment : pour garder la légendaire, un humain doit prendre la place des gardiens ; pour la délier, il faut revenir, comme promis. L'école ferme, et le joueur, en partant, répond « Demain ».
 
-## Année 7 (piste)
+## Année 7
 
-Une ligne, à détailler au moment de la coder.
-
-| Année | Signe de la révolte | Fragment du secret | Nouveauté |
-|---|---|---|---|
-| 7 | La porte s'ouvre | — | Le joueur et le rival battent le prof de capture ensemble, puis duel contre le rival, puis la légendaire, puis la fin |
+Proposée au #542, détail : [`year-7.md`](year-7.md). Un automne où pas une feuille ne tombe. La porte est ouverte, et la légendaire ne sort pas : on lui a dit « demain ». Les gens d'Asanagi rejoignent les rangs un par un, de leur plein gré. Le fragment : dans le premier registre d'appel, le premier nom est le sien, **Machiyoi**, « absente ». Le joueur donne le premier cours en guise d'examen, apprend *Musubi*, bat Sensei Hoshi avec Ren, puis Ren, et va répondre à celle qui attend. **Lumière** : il la dénoue et lui dit qu'il ne reviendra pas ; l'école s'effondre, la lune remonte. **Ténèbres** : il se lie lui-même, et reste.
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -154,9 +150,9 @@ Une ligne, à détailler au moment de la coder.
 - **Évité** : un mage noir qui revient, une marque sur le bras, un nom qu'on n'ose pas dire, un culte masqué, un élu marqué ou une prophétie (*Harry Potter*). Une équipe maléfique qui chasse la légendaire (*Pokémon*).
 
 ## Ce qui reste ouvert
-- **Noms** : la légendaire, le prof de capture, les fondateurs, le yōkai égaré.
-- **Apparence de la légendaire** et du yōkai égaré (à dessiner en code). Le bestiaire ([`bestiary.md`](bestiary.md), #19) fixe leur type : légendaire Lumière, yōkai égaré Ténèbres (une nue, rang 5).
-- **La légendaire rejoint-elle l'équipe ?** En fin lumière, elle est apprivoisée puis libérée ; en fin ténèbres, liée. Sa place dans l'équipe après la fin reste à trancher.
+- **Noms** : le yōkai égaré. La légendaire s'appelle Machiyoi (#542), le prof de capture reste Sensei Hoshi, et les fondateurs n'auront pas de nom.
+- **Apparence** : celle de la légendaire est décrite dans [`year-7.md`](year-7.md), à dessiner en code. Le bestiaire ([`bestiary.md`](bestiary.md), #19) fixe leur type : légendaire Lumière, yōkai égaré Ténèbres (une nue, rang 5).
+- **La légendaire ne rejoint jamais l'équipe** (#542). Après la fin, la partie reprend à la veille.
 - Le bestiaire ([`bestiary.md`](bestiary.md), #19), le rival ([`rival.md`](rival.md), #18) et la cérémonie ([`ceremony.md`](ceremony.md), #20) sont décidés.
 - **Réglages** de la jauge de morale (seuils des fins).
 

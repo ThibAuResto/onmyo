@@ -79,7 +79,7 @@ Deux espèces de rang 1, dans la zone extérieure de l'année 1 (#113, qui place
 - **Rang** : hors classe.
 - **Racines** : le folklore lunaire japonais (lapin de la lune, *Taketori monogatari*, dragons), sans kami réel ([`story.md`](story.md)).
 - **Taille** : 64×64 ou plus.
-- **Nom et apparence** : plus tard.
+- **Nom** : Machiyoi, de *matsuyoi* (待宵), le soir où l'on attend quelqu'un. **Apparence** : un lièvre de lune à la taille d'une colline, un œil ouvert et un œil éteint ([`year-7.md`](year-7.md)). Elle n'entre jamais dans l'équipe.
 
 ## Année 2 : les sauvages (validés, #289)
 
@@ -229,7 +229,7 @@ Trois espèces de rang 6 au fond de la mer ([`year-6.md`](year-6.md)) et Yurazu 
 
 ## Année 7
 
-Il reste Miagero et 2 nouvelles, à choisir au moment de la détailler. Elles doivent monter en danger avec la révolte ([`story.md`](story.md)).
+Proposées au #542, détail et interdits dans [`year-7.md`](year-7.md) : **Shojime** (霊 Esprit, rang 7), **Usukemu** (火 Feu, rang 7), **Miagero** enfin capturable, facultatif, et la légendaire **Machiyoi**.
 
 ## Garde-fous de propriété intellectuelle (§2)
 
@@ -257,6 +257,5 @@ Kuromoya a été réglé à nouveau dans #188 (90 / 16 / 14 avant) : avec ces ch
 Sprites dessinés en code (`src/core/art/creatures.ts` sur la carte, `src/core/art/fighters.ts` en combat), sans aucun sprite en entrée.
 
 ## Ce qui reste ouvert
-- **Noms** des gardiens, du yōkai égaré et de la légendaire.
-- **Les 2 sauvages** encore à choisir pour l'année 7, en plus de Miagero.
+- **Noms** des gardiens et du yōkai égaré.
 - **Le shiki grandit-il un jour en sprite** (jeune → adulte) ? Tranché plus tard dans l'arc.
