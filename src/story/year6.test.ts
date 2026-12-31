@@ -1,12 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../../data/combat/creatures';
 import { POSTS } from '../../data/vigil';
-import { YEAR_6, YEAR_6_BEATS } from '../../data/year6';
+import { YEAR_1_BEATS } from '../../data/year1';
+import { YEAR_2_BEATS } from '../../data/year2';
+import { YEAR_3_BEATS } from '../../data/year3';
+import { YEAR_4_BEATS } from '../../data/year4';
+import { YEAR_5_BEATS } from '../../data/year5';
+import { YEAR_6 } from '../../data/year6';
+import type { StoryEnding } from '../core/combat/model';
 import { NO_VIGIL, placed, POST_IDS, spent } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
 import { isTrial, trialGame, trialSaves } from '../save/trial';
-import { castIn, crowdIn, decorIn, heldBack, sceneAsked, sceneIn, stepOf } from './storyNow';
+import {
+  castIn,
+  crowdIn,
+  decorIn,
+  endingNow,
+  heldBack,
+  objectiveOf,
+  sceneAsked,
+  sceneIn,
+  stepOf,
+} from './storyNow';
 import { watchAt, watchIn } from './vigilNow';
 
 const reload = (progress: Progress): Progress =>
@@ -17,6 +33,55 @@ const reload = (progress: Progress): Progress =>
       ) as unknown,
     ),
   );
+
+const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
+
+/** The first years of a game, whole: every spell, a creature each, how each climax went. */
+function finished(years: number, ending: StoryEnding): Progress {
+  const progress = new Progress();
+  progress.join('sagemer');
+  const lived = [
+    [['tame', 'bind'], 'iwabe', YEAR_1_BEATS, 'year1'],
+    [['heal', 'reveal'], 'tadoro', YEAR_2_BEATS, 'year2'],
+    [['light'], 'isabi', YEAR_3_BEATS, 'year3'],
+    [['shield'], 'obiko', YEAR_4_BEATS, 'year4'],
+    [['untie'], 'madeka', YEAR_5_BEATS, 'year5'],
+  ] as const;
+  for (const [spells, species, beats, climax] of lived.slice(0, years)) {
+    progress.learn(spells);
+    progress.record({ species, ...BOND });
+    for (const beat of beats) progress.live(beat);
+    progress.endClimax(climax, ending);
+    if (progress.year < years) progress.nextYear();
+  }
+  return progress;
+}
+
+describe('year 6 (#497)', () => {
+  it.each(['soothed', 'repelled'] as const)('goes on from a finished year 5, %s', (ending) => {
+    const before = finished(5, ending);
+    const progress = reload(before);
+    progress.nextYear();
+    expect(progress.year).toBe(6);
+    expect(progress.house).toBe(before.house);
+    expect(progress.bonds).toEqual(before.bonds);
+    expect(endingNow(progress)).toBe(ending);
+    for (const beat of YEAR_5_BEATS) expect(progress.has(beat)).toBe(true);
+    expect(YEAR_6.some((step) => step.id === stepOf(progress))).toBe(true);
+    expect(objectiveOf(progress)).not.toBeNull();
+    // And kept so by a save of the sixth year.
+    expect(reload(progress)).toEqual(progress);
+  });
+
+  it.each([1, 2, 3, 4, 5])('leaves a game of year %i where it was', (year) => {
+    const progress = finished(year, 'soothed');
+    const back = reload(progress);
+    expect(back).toEqual(progress);
+    expect(back.year).toBe(year);
+    expect(stepOf(back)).toBe(stepOf(progress));
+    expect(objectiveOf(back)).not.toBeNull();
+  });
+});
 
 const PLACES = new Map(
   POST_IDS.map((id) => [POSTS[id].point, { x: 1, y: 2, width: 1, height: 1 }]),
@@ -49,7 +114,6 @@ describe('a night of vigil (#495)', () => {
     expect(stepOf(progress)).toBe('y6Soon');
     expect(watchIn('port', PLACES, progress)).toEqual([]);
     expect(decorIn('outdoor', progress).map(([prop]) => prop)).not.toContain('barredGate');
-    expect(YEAR_6_BEATS.every((beat) => progress.has(beat))).toBe(true);
   });
 
   it('has nobody twice: who may hold a post has left their usual place', () => {
