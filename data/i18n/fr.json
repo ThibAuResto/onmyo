@@ -5853,27 +5853,28 @@
     "how": "Gauche, droite : choisir. Confirmer : poser."
   },
   "vigil": {
-    "title": "La veillée",
-    "posts": "Les postes",
-    "who": "Qui veille ?",
+    "title": "Qui veille où, cette nuit ?",
     "post": {
       "gate": "Le portail",
       "wall": "Le mur du jardin",
       "strand": "La grève"
     },
-    "help": "Confirmer : choisir qui veille à ce poste. Celle qui veille ne combat pas dans ton équipe.",
+    "help": "Choisis un poste, puis une créature, ou fais-la glisser. Cette nuit, elle ne combattra pas dans ton équipe.",
+    "put": "Et maintenant, choisis un poste pour {{name}}.",
+    "carry": "Lâche {{name}} sur un poste.",
+    "drop": "Lâche : {{name}} prend la place de {{who}}.",
+    "remove": "{{name}} veille déjà ici. Confirmer : l'école reprend le poste.",
+    "tooTired": "{{name}} a tout donné la nuit dernière : elle se repose jusqu'à demain.",
     "night": "Commencer la nuit",
     "nightHelp": "Confirmer : tout le monde est à sa place, la nuit tombe.",
     "school": "De l'école",
-    "rests": "Se repose aujourd'hui",
-    "tooTired": "Elle a donné cette nuit : elle se repose jusqu'à demain.",
     "how": {
-      "tame": "apprivoisée",
-      "bind": "liée"
+      "tame": "Viendra d'elle-même",
+      "bind": "Frappera sur ton ordre"
     },
     "does": {
-      "tame": "Apprivoisée : elle viendra d'elle-même, une fois, et peut courir au poste voisin.",
-      "bind": "Liée : elle frappera sur ton ordre, une fois, plus fort. Elle ne quittera pas son poste."
+      "tame": "{{name}}, apprivoisée : elle viendra d'elle-même, une fois, et peut courir au poste voisin.",
+      "bind": "{{name}}, liée : elle frappera sur ton ordre, une fois, plus fort. Elle ne quittera pas son poste."
     }
   }
 }

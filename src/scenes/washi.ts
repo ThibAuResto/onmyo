@@ -5,6 +5,7 @@ import {
   PAGE_ARROW,
   PANEL,
   WASHI_COLORS,
+  type PostsPanelStyle,
   type WashiFont,
 } from '../../data/ui/washi';
 import { crescent } from '../core/ui/crescent';
@@ -91,7 +92,7 @@ export function drawPaper(
 }
 
 /** A crescent moon in the accent's moon colour, centred on a square of the accent. */
-export function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
+function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
   const { radius, ...cut } = PANEL.moon;
   const centre = { x: square.x + square.width / 2, y: square.y + square.height / 2 };
   const outline = crescent(centre, Math.min(square.width, square.height) * radius, cut);
@@ -182,6 +183,27 @@ export function drawChosen(g: Phaser.GameObjects.Graphics, rect: UiRect): void {
   g.fillStyle(WASHI_COLORS.white, 1);
   g.fillRect(rect.x, rect.y, rect.width, rect.height);
   frame(g, rect, WASHI_COLORS.ink, 1);
+}
+
+/** A button filled with the accent (#530): its moon and `label` in the middle, a thin line round them. */
+export function drawSealButton(
+  g: Phaser.GameObjects.Graphics,
+  label: Phaser.GameObjects.Text,
+  box: UiRect,
+  { button, buttonLineAlpha }: Pick<PostsPanelStyle, 'button' | 'buttonLineAlpha'>,
+  accent: Accent,
+  chosen: boolean,
+): void {
+  const { moon, gap, line, text } = button;
+  g.fillStyle(WASHI_COLORS.ink, 1).fillRect(box.x, box.y, box.width, box.height);
+  const inside = inset(box, PANEL.border);
+  g.fillStyle(accent.color, 1).fillRect(inside.x, inside.y, inside.width, inside.height);
+  frame(g, inset(box, line), accent.moon, chosen ? 1 : buttonLineAlpha);
+  label.setFontSize(text.size).setColor(cssColor(accent.moon));
+  const left = box.x + Math.round((box.width - moon - gap - label.width) / 2);
+  const top = box.y + (box.height - moon) / 2;
+  drawMoon(g, { x: left, y: top, width: moon, height: moon }, accent);
+  label.setPosition(left + moon + gap, centred(box.y, box.height, label));
 }
 
 /** Top of `text` so that it sits centred on a row `height` px high starting at `top`. */

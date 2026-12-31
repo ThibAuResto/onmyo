@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES, TEAM_SIZE } from '../../../data/combat/creatures';
-import { POSTS } from '../../../data/vigil';
 import { FONTS, PANEL, TEAM_PANEL, teamStyle } from '../../../data/ui/washi';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
@@ -55,71 +54,6 @@ describe('the team panel (#219)', () => {
           row?.how.width ?? 0,
         );
       }
-    }
-  });
-
-  it('holds the posts of a vigil too, in every language (#495)', () => {
-    for (const locale of LOCALES) {
-      const t = new Translator(TEXTS, locale);
-      const width = (text: string, style: { font: keyof typeof FONTS; size: number }): number =>
-        measureText(text, metricsOf(style.font), style.size);
-      const says = [
-        'vigil.help',
-        'vigil.nightHelp',
-        'vigil.tooTired',
-        'vigil.does.tame',
-        'vigil.does.bind',
-      ];
-      for (const key of says) {
-        expect(width(t.t(key), TEAM_PANEL.foot), key).toBeLessThanOrEqual(at.foot.width);
-      }
-      const { name, how } = at.rows.team[0] ?? { name: { width: 0 }, how: { width: 0 } };
-      const posts = Object.values(POSTS).map((post) => post.name);
-      const holders = Object.values(POSTS).map((post) => post.holder.name);
-      for (const key of [...posts, ...holders]) {
-        expect(width(t.t(key), TEAM_PANEL.name), key).toBeLessThanOrEqual(name.width);
-      }
-      for (const key of ['vigil.school', 'vigil.rests', ...posts]) {
-        expect(width(t.t(key), TEAM_PANEL.how), key).toBeLessThanOrEqual(how.width);
-      }
-      for (const species of Object.values(SPECIES)) {
-        for (const method of ['tame', 'bind']) {
-          const text = `${species.name}, ${t.t(`vigil.how.${method}`)}`;
-          expect(width(text, TEAM_PANEL.how), text).toBeLessThanOrEqual(how.width);
-        }
-      }
-    }
-  });
-
-  it.each([
-    ['full', ui],
-    ['compact', HUGE_UI],
-  ])('%s, sets the button of a vigil apart from the posts and the title (#530)', (_, size) => {
-    const { button, rows, title, footLine, headerLine } = teamLayout(size);
-    const style = teamStyle(size);
-    const posts = rows.team.slice(0, Object.keys(POSTS).length).map(({ rect }) => rect);
-    for (const rect of [...posts, ...rows.garden.map((row) => row.rect)]) {
-      const apart =
-        button.y >= rect.y + rect.height + 10 ||
-        button.y + button.height <= rect.y ||
-        button.x + button.width <= rect.x;
-      expect(apart).toBe(true);
-    }
-    expect(button.y + button.height).toBeLessThanOrEqual(footLine.y);
-    for (const locale of LOCALES) {
-      const t = new Translator(TEXTS, locale);
-      const wide = (text: string, { font, size }: typeof style.title | typeof style.name): number =>
-        measureText(text, metricsOf(font), size);
-      const label =
-        wide(t.t('vigil.night'), style.button.text) + style.button.moon + style.button.gap;
-      expect(label).toBeLessThanOrEqual(button.width - 2 * style.button.line - 8);
-      if (button.y < headerLine.y) {
-        expect(title.x + wide(t.t('vigil.title'), style.title)).toBeLessThan(button.x);
-      }
-      const area = { width: teamLayout(size).foot.width, maxLines: 2 };
-      const { foot } = style;
-      const fit = fitText(t.t('vigil.nightHelp'), metricsOf(foot.font), foot.size, area);
-      expect(fit).toMatchObject({ fits: true });
     }
   });
 
