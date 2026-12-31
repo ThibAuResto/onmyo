@@ -155,7 +155,8 @@ describe('the music of each year (#385)', () => {
   it('hums no more than the first three notes of the air after the answer (#494)', () => {
     const score: Score = SCORES.tomorrow;
     const flute = score.parts.find(({ instrument }) => instrument === 'flute');
-    const steps = notesOf(flute ?? score.parts[0]!, 4).map(({ frequency }) => frequency);
+    if (flute === undefined) throw new Error('No flute');
+    const steps = notesOf(flute, 4).map(({ frequency }) => frequency);
     expect(steps.map((hz) => Math.round(12 * Math.log2(hz / (steps[0] ?? hz))))).toEqual([0, 1, 0]);
   });
 
