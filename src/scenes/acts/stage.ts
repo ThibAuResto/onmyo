@@ -1,5 +1,7 @@
 import type Phaser from 'phaser';
 import type { SheetKey } from '../../../data/characters';
+import type { SpeciesId } from '../../../data/combat/creatures';
+import type { PostId } from '../../core/vigil/vigil';
 import type { DuelId } from '../../../data/duels';
 import type { DialogueId } from '../../../data/dialogues';
 import type { TrackId } from '../../../data/music/tracks';
@@ -63,6 +65,15 @@ export interface ActStage {
   gesture(def: GestureDef, label: string, draw: (ms: number) => void): Promise<GestureResult>;
   /** A duel, then the map again: true once won. */
   duel(id: DuelId): Promise<boolean>;
+  /** The panel of the team, until it closes. */
+  team(): Promise<void>;
+  /** The panel of the posts (src/scenes/PostsScene.ts): true once the player lets the night fall. */
+  posts(): Promise<boolean>;
+  /** The fight at a post, then the map again; null if there was none. */
+  vigil(
+    post: PostId,
+    watcher: { readonly species: SpeciesId; readonly method: CaptureMethod },
+  ): Promise<{ readonly won: boolean; readonly watched: boolean } | null>;
   /** Hodoki on a knot over that point of the map: true once open, false if the player lets go. */
   untie(
     at: { readonly x: number; readonly y: number },

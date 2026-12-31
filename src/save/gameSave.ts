@@ -18,6 +18,7 @@ import { isBeatId, type BeatId } from '../../data/story';
 import { DEFAULT_AVATAR } from '../../data/player';
 import { avatarOf } from '../core/ui/avatar';
 import { firstOf } from '../core/combat/team';
+import { NO_VIGIL } from '../core/vigil/vigil';
 import type { Progress } from '../progress/installProgress';
 
 /** The save format (core/save) bound to this game's zones, species, houses, duels and climaxes. */
@@ -69,6 +70,8 @@ const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId
     10: (old) => ({ ...old, version: 11, avatar: DEFAULT_AVATAR }),
     // Up to version 11, year 1 ended in a closed room (#118): year 2 begins off the boat (#291).
     11: (old) => ({ ...old, version: 12, place: placeAfterYear1(old['place']) }),
+    // Version 12 came before the nights of year 6 (#495): nobody was at a post.
+    12: (old) => ({ ...old, version: 13, vigil: NO_VIGIL }),
   },
 };
 
@@ -111,7 +114,7 @@ export function gameSaveFromFile(text: string): GameSave {
 /**
  * The game as it is now: where the player stands, the morale, every bond, the
  * house and the shiki, the duels won, the spells known, the hurt wild creatures,
- * the school year, the climaxes ended, the wild creatures captured, the beats of the story, the team, the player's character.
+ * the school year, the climaxes ended, the wild creatures captured, the beats of the story, the team, the player's character, who watches over the posts.
  */
 export function snapshotGame(progress: Progress, place: GamePlace, now: Date): GameSave {
   const { bonds, house, shiki, duels, spells, year, climaxes } = progress;
@@ -130,6 +133,7 @@ export function snapshotGame(progress: Progress, place: GamePlace, now: Date): G
       beats: progress.beats,
       team: progress.team,
       avatar: progress.avatar,
+      vigil: progress.vigil,
     },
     place,
     now,

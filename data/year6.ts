@@ -1,18 +1,46 @@
 /**
- * Year 6 of the story, on the engine of data/story.ts: it opens, and stops there.
- * Its story is still to be made.
+ * Year 6 of the story (docs/year-6.md), on the engine of data/story.ts. It is being
+ * made: so far, one night of vigil. Texts are provisional.
  */
+import { ASSAULTS } from './vigil';
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
 import { HOUSE_IDS, shikiOf } from './houses';
-import type { CastDef, LineDef, SpotDef, StepId, StoryState, YearDef } from './story';
+import type {
+  CastDef,
+  LineDef,
+  SceneDef,
+  SpotDef,
+  StepId,
+  StoryState,
+  TimeSkip,
+  YearDef,
+} from './story';
+
+/** Moments no other part of the save tells. A save keeps these names: never rename one. */
+export const YEAR_6_BEATS = [
+  /** The first night: who watches where, then each post, held or not (`Vigil`, src/core/vigil/). */
+  'y6Posted1',
+  'y6GateOver1',
+  'y6WallOver1',
+  'y6StrandOver1',
+] as const;
 
 export const YEAR_6 = [
+  { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
+  { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
+  { id: 'y6Wall', done: (s) => s.has('y6WallOver1') },
+  { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 const ALL: readonly StepId[] = YEAR_6.map((step) => step.id);
+/** From dusk to dawn, a post after the other. */
+const NIGHT = ['y6Gate', 'y6Wall', 'y6Strand'] as const satisfies readonly StepId[];
+/** The steps where the posts are held (data/vigil.ts). */
+export const VIGIL_STEPS: ReadonlySet<StepId> = new Set(NIGHT);
+const DAY = ALL.filter((id) => !NIGHT.some((night) => night === id));
 
 const USUAL: readonly LineDef[] = (
   [
@@ -34,21 +62,105 @@ const SPOTS: readonly SpotDef[] = [
   { zone: 'hall', area: 'founder', steps: ALL, dialogue: 'y2Founder' },
 ];
 
+const SCENES: readonly SceneDef[] = [
+  {
+    zone: 'outdoor',
+    steps: ['y6Posts'],
+    asked: 'keeper',
+    beat: 'y6Posted1',
+    dialogue: 'y6TomoPosts',
+    act: 'choosePosts',
+    skip: 'y6NightFalls',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Gate'],
+    asked: 'watchGate',
+    beat: 'y6GateOver1',
+    dialogue: 'y6GateReached',
+    act: 'gateHeld',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Wall'],
+    asked: 'watchWall',
+    beat: 'y6WallOver1',
+    dialogue: 'y6WallReached',
+    act: 'wallHeld',
+    skip: 'y6ToStrand',
+  },
+  {
+    zone: 'port',
+    steps: ['y6Strand'],
+    asked: 'watchStrand',
+    beat: 'y6StrandOver1',
+    dialogue: 'y6StrandReached',
+    act: 'strandHeld',
+    skip: 'y6Dawn',
+  },
+];
+
+export const YEAR_6_SKIPS = {
+  y6NightFalls: {
+    lines: ['story.skip.noMoon'],
+    hour: 21.5,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
+  y6ToStrand: {
+    lines: ['story.skip.toStrand'],
+    hour: 23.5,
+    to: { zone: 'port', spawn: 'quay' },
+  },
+  y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
+} as const satisfies Record<string, TimeSkip>;
+
 export const year6: YearDef = {
   season: 'summer',
   steps: YEAR_6,
   sought: {},
-  nights: [],
+  nights: NIGHT,
   rains: [],
   snows: [],
   mists: [],
-  crowds: [],
-  evenings: {},
+  // Those who touch the wall, still; one of them gets through where a post gives.
+  crowds: [
+    {
+      zone: 'outdoor',
+      steps: ['y6Gate'],
+      areas: ['vigil-gate-ranks'],
+      facing: 'up',
+      mood: 'ranks',
+      apart: [{ area: 'vigil-gate-one', kind: ASSAULTS.gate.kind }],
+    },
+    {
+      zone: 'outdoor',
+      steps: ['y6Wall'],
+      areas: ['vigil-wall-ranks'],
+      facing: 'right',
+      mood: 'ranks',
+      apart: [{ area: 'vigil-wall-one', kind: ASSAULTS.wall.kind }],
+    },
+    {
+      zone: 'port',
+      steps: ['y6Strand'],
+      areas: ['vigil-strand-ranks'],
+      facing: 'up',
+      mood: 'ranks',
+      apart: [{ area: 'vigil-strand-one', kind: ASSAULTS.strand.kind }],
+    },
+  ],
+  evenings: {
+    y6Posts: { hour: 17, music: 'theme', deserted: true },
+    ...Object.fromEntries(
+      NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
+    ),
+  },
   garden: {},
   revealHints: [],
   lightHints: [],
   fieldsOpen: [],
   decor: [
+    { zone: 'outdoor', steps: NIGHT, props: [['barredGate', 20, 27]] },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     // The one who does not know it any more, by its burrow.
@@ -84,13 +196,21 @@ export const year6: YearDef = {
   heldWays: [
     { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
     { zone: 'outdoor', to: 'valley', steps: ALL, dialogue: 'y6ValleyShut' },
+    // Nobody leaves their post.
+    ...(['pass', 'shrine', 'fields'] as const).map((to) => ({
+      zone: 'outdoor' as const,
+      to,
+      steps: NIGHT,
+      dialogue: 'y6NobodyOut' as const,
+    })),
+    { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
   cast: [
     {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
-      steps: ALL,
+      steps: DAY,
       sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
       facing: 'right',
       dialogue: 'y6Mio',
@@ -101,7 +221,7 @@ export const year6: YearDef = {
       sheet: 'hayute',
       after: 'y2MioBind',
       point: 'feast-hayute',
-      steps: ALL,
+      steps: DAY,
       facing: 'down',
       dialogue: 'y3MioHayuteAfter',
     },
@@ -143,10 +263,13 @@ export const year6: YearDef = {
     { zone: 'outdoor', npc: 'sensei', steps: ALL },
     { zone: 'outdoor', npc: 'rival', steps: ALL },
     { zone: 'house', npc: 'caretaker', steps: ALL },
+    // Out in the night, by a post or on the way to one.
+    { zone: 'outdoor', npc: 'keeper', steps: NIGHT },
+    { zone: 'classroom', npc: 'kiku', steps: NIGHT },
   ],
   lines: [],
   usual: USUAL,
-  scenes: [],
+  scenes: SCENES,
   spots: SPOTS,
   duels: [],
 };

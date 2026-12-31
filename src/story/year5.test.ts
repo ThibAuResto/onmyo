@@ -431,7 +431,7 @@ describe('year 5 (#450)', () => {
     progress.live('y5Tomorrow');
     progress.nextYear();
     const next = reload(progress);
-    expect(stepOf(next)).toBe('y6Soon');
+    expect(stepOf(next)).toBe('y6Posts');
     // It is never taken from the player (GAME_DESIGN.md §5.4).
     expect(next.shiki).toBe(shiki);
   });

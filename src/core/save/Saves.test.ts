@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { NO_VIGIL } from '../vigil/vigil';
 import { parseSave, SAVE_VERSION, type SaveCatalog, type SaveData } from './saveFormat';
 import { MemoryStore } from './SaveStore';
 import { Saves, SlotLockedError } from './Saves';
@@ -42,6 +43,7 @@ function saveAt(zone: Zone, morale = 0): SaveData<Zone, 'fox'> {
     beats: [],
     team: [],
     avatar: AVATAR,
+    vigil: NO_VIGIL,
   };
 }
 

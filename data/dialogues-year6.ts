@@ -1,6 +1,6 @@
-import { lines, type DialogueDef } from './dialogueLines';
+import { answers, lines, type DialogueDef } from './dialogueLines';
 
-/** Year 6 (its story is still to be made): what everyone says as it opens. Texts are provisional. */
+/** Year 6 (docs/year-6.md): what everyone says as it opens, and the vigils. Texts are provisional. */
 export const YEAR_6_DIALOGUES = {
   y6Ren: { speaker: 'npc.rival.name', lines: lines('y6Ren', 1) },
   y6Mio: { speaker: 'npc.mio.name', lines: lines('y6Mio', 1) },
@@ -15,4 +15,23 @@ export const YEAR_6_DIALOGUES = {
   y6Door: { speaker: 'story.place.door', lines: lines('y6Door', 1) },
   y6ValleyShut: { speaker: 'story.place.school', lines: lines('y6ValleyShut', 1) },
   y6Lost: { speaker: 'story.place.school', lines: lines('y6Lost', 1) },
+  y6TomoPosts: { speaker: 'npc.keeper.name', lines: lines('y6TomoPosts', 1) },
+  y6TomoAsks: {
+    speaker: 'npc.keeper.name',
+    lines: lines('y6TomoAsks', 1),
+    choices: answers('y6TomoAsks', 2),
+  },
+  y6GateReached: { speaker: 'story.place.school', lines: lines('y6GateReached', 1) },
+  y6WallReached: { speaker: 'story.place.garden', lines: lines('y6WallReached', 1) },
+  y6StrandReached: { speaker: 'story.place.port', lines: lines('y6StrandReached', 1) },
+  y6OneThrough: { speaker: 'story.place.school', lines: lines('y6OneThrough', 1) },
+  y6OneKneels: { speaker: 'story.place.school', lines: lines('y6OneKneels', 1) },
+  y6OneWaits: { speaker: 'story.place.school', lines: lines('y6OneWaits', 1) },
+  y6OneWakes: { speaker: 'story.place.school', lines: lines('y6OneWakes', 1) },
+  y6OneSits: { speaker: 'story.place.garden', lines: lines('y6OneSits', 1) },
+  y6PostStays: { speaker: 'story.place.school', lines: lines('y6PostStays', 1) },
+  y6PostComes: { speaker: 'story.place.school', lines: lines('y6PostComes', 1) },
+  y6PostGives: { speaker: 'story.place.school', lines: lines('y6PostGives', 1) },
+  y6Watches: { speaker: 'story.place.school', lines: lines('y6Watches', 1) },
+  y6NobodyOut: { speaker: 'story.place.school', lines: lines('y6NobodyOut', 1) },
 } as const satisfies Record<string, DialogueDef>;

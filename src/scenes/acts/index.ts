@@ -18,6 +18,7 @@ import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
 import { roadFirst, roofFirst, roofLast, roadSecond, roadThird, yearOneEcho } from './guardWalk';
 import { hundredEight } from './bells';
+import { choosePosts, gateHeld, strandHeld, wallHeld } from './vigil';
 import { petalFalls } from './blossom';
 import { guardianGoes } from './farewell';
 import { screenMoon } from './screenMoon';
@@ -77,4 +78,8 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   notItsHome,
   kikuCounts,
   shikiLies,
+  choosePosts,
+  gateHeld,
+  wallHeld,
+  strandHeld,
 };

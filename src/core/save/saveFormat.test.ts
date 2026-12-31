@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NO_VIGIL } from '../vigil/vigil';
 import {
   fromFileText,
   migrate,
@@ -58,6 +59,8 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
     9: (old) => ({ ...old, version: 10, team: [] }),
     10: (old) => ({ ...old, version: 11, avatar: AVATAR }),
     11: (old) => ({ ...old, version: 12 }),
+    // Version 12 had no posts.
+    12: (old) => ({ ...old, version: 13, vigil: NO_VIGIL }),
   },
 };
 
@@ -99,6 +102,7 @@ const STATE = {
   beats: ['dusk'],
   team: [2, 0],
   avatar: AVATAR,
+  vigil: NO_VIGIL,
 } as const;
 
 const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
@@ -118,6 +122,7 @@ const VALID: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
   beats: ['dusk'],
   team: [2, 0],
   avatar: AVATAR,
+  vigil: NO_VIGIL,
 };
 
 describe('snapshot', () => {
@@ -141,6 +146,7 @@ describe('snapshot', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     };
     const save = snapshot(state, { zone: 'field', spawn: 'start' }, NOW);
     bonds.push(BOUND);
@@ -243,6 +249,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 
@@ -260,6 +267,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 
@@ -276,6 +284,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 
@@ -291,6 +300,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 
@@ -305,6 +315,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 
@@ -318,6 +329,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 
@@ -330,6 +342,7 @@ describe('parseSave', () => {
       beats: [],
       team: [],
       avatar: AVATAR,
+      vigil: NO_VIGIL,
     });
   });
 

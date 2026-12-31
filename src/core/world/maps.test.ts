@@ -1,3 +1,6 @@
+import { ASSAULTS, POSTS } from '../../../data/vigil';
+import { VIGIL_STEPS } from '../../../data/year6';
+import { POST_IDS } from '../vigil/vigil';
 import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { NAMED_PARTS } from '../../../data/places';
@@ -416,7 +419,11 @@ describe('the story on the maps (data/story.ts)', () => {
       const cast = CAST.filter(
         (c) => c.zone === zone && c.steps?.some((step) => steps.includes(step)) === true,
       ).map((c) => ({ name: c.npc, tile: story.get(c.point) }));
-      const there = [...npcs.filter((n) => !cast.some((c) => c.name === n.name)), ...cast];
+      const posts = POST_IDS.map((id) => POSTS[id])
+        .filter((post) => post.zone === zone && steps.some((step) => VIGIL_STEPS.has(step)))
+        .map((post) => ({ name: post.npc, tile: story.get(post.point) }));
+      const usual = npcs.filter((n) => !cast.some((c) => c.name === n.name));
+      const there = [...usual, ...cast, ...posts];
       const taken = new Set(there.map(({ tile }) => `${tile?.x},${tile?.y}`));
       const goal = there.find(({ name }) => name === asked)?.tile;
       for (const [name, spawn] of spawns) {
@@ -439,6 +446,21 @@ describe('the story on the maps (data/story.ts)', () => {
           }
         }
         expect(reached, `${zone}: ${asked} from ${name}`).toBe(true);
+      }
+    }
+  });
+
+  it('has room where one of the bound lands at a post, comes to help, or goes in (#495)', () => {
+    for (const id of POST_IDS) {
+      const { zone, point } = POSTS[id];
+      const { story, isBlocked } = load(zone);
+      const { area, lands, joins } = ASSAULTS[id];
+      expect(story.get(area), id).toBeDefined();
+      for (const { x, y } of [lands, joins]) {
+        expect(isBlocked(x, y), `${id} ${x},${y}`).toBe(false);
+        // The player talks to whoever watches from a tile next to them: never on it.
+        const at = story.get(point);
+        expect(Math.abs(x - (at?.x ?? x)) + Math.abs(y - (at?.y ?? y)), id).toBeGreaterThan(1);
       }
     }
   });

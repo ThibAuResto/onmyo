@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bond } from '../core/combat/model';
 import { SAVE_VERSION, SaveError, toFileText } from '../core/save/saveFormat';
+import { NO_VIGIL, placed, spent } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
 import { gameSaveFromFile, parseGameSave, snapshotGame } from './gameSave';
 
@@ -163,6 +164,30 @@ describe('game save', () => {
     expect(parseGameSave(waiting).place).toEqual({ zone: 'port', spawn: 'pier' });
     expect(parseGameSave(waiting).year).toBe(2);
     expect(parseGameSave({ ...save, version: 11 }).place).toEqual(save.place);
+  });
+
+  it('keeps who watches where, and a save from before the posts (version 12) has nobody there (#495)', () => {
+    const progress = played();
+    progress.vigil = { ...spent(placed(NO_VIGIL, 'wall', 1), 1), lost: 2 };
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    const back = Progress.restore(gameSaveFromFile(toFileText(save)));
+    expect(back.vigil).toEqual(progress.vigil);
+    // At a post, it does not fight with the team.
+    expect(back.teamBonds).toHaveLength(played().teamBonds.length - 1);
+
+    const v12: Record<string, unknown> = { ...save, version: 12 };
+    delete v12['vigil'];
+    expect(Progress.restore(parseGameSave(v12)).vigil).toEqual(NO_VIGIL);
+
+    const posts = { gate: 0, wall: 0, strand: null };
+    for (const bad of [
+      { ...save.vigil, posts },
+      { ...save.vigil, posts: { ...posts, wall: 99 } },
+      { ...save.vigil, tired: [1, 1] },
+      { ...save.vigil, lost: -1 },
+      null,
+    ])
+      expect(() => parseGameSave({ ...save, vigil: bad })).toThrow(SaveError);
   });
 
   it('wins a duel only once', () => {

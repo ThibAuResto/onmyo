@@ -98,7 +98,7 @@ const NIGHT_TO = 6;
  * duel at its gate, else the zone it breaks out in, at that hour and in that season.
  */
 export function arenaOf(
-  kind: 'wild' | 'duel' | 'exam' | 'climax',
+  kind: 'wild' | 'duel' | 'exam' | 'climax' | 'vigil',
   zone: ZoneKey,
   storyNight: boolean,
   hour: number,

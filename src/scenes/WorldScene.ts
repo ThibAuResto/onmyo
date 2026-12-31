@@ -198,6 +198,9 @@ import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { watching } from '../core/vigil/vigil';
+import { watchIn } from '../story/vigilNow';
+import { POSTS_SCENE, type PostsScene } from './PostsScene';
 import { TEAM_SCENE } from './TeamScene';
 import { TYPES_SCENE } from './TypesScene';
 import { GARDEN } from '../../data/garden';
@@ -1652,12 +1655,19 @@ export class WorldScene extends Phaser.Scene {
   /** The garden's keeper opens the team's screen; the garden then shows who stayed. */
   private openTeam(): void {
     this.hold = 'menu';
-    this.scene.get(TEAM_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.fillGarden();
-      void autoSaveOf(this).save();
-      this.release('menu');
+    void this.keepersPanel(TEAM_SCENE).then(() => this.release('menu'));
+  }
+
+  /** A panel of the garden's keeper, until it closes: the garden then shows who stayed. */
+  private keepersPanel(key: typeof TEAM_SCENE | typeof POSTS_SCENE): Promise<void> {
+    return new Promise((resolve) => {
+      this.scene.get(key).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.fillGarden();
+        void autoSaveOf(this).save();
+        resolve();
+      });
+      this.scene.launch(key);
     });
-    this.scene.launch(TEAM_SCENE);
   }
 
   /** A tile of the walled garden nobody stands on. */
@@ -1677,17 +1687,18 @@ export class WorldScene extends Phaser.Scene {
     );
   };
 
-  /** Puts the creatures out of the team in the garden, the latest captured first. */
+  /** Puts the creatures out of the team, and at no post, in the garden, the latest captured first. */
   private fillGarden(home = false): void {
     for (const { sprite } of this.residents) sprite.destroy();
     this.residents = [];
     const area = this.storyPlaces.get(GARDEN.area);
     if (area === undefined) return;
-    const { bonds, team } = progressOf(this);
+    const { bonds, team, vigil } = progressOf(this);
+    const away = [...team, ...watching(vigil)];
     const { students: where } = gardenNow(progressOf(this));
     const leaving = where === 'gathered';
     const out = bonds
-      .filter((_, i) => !team.includes(i))
+      .filter((_, i) => !away.includes(i))
       .slice(-(leaving ? DEPARTURE.own : GARDEN.shown))
       .map(({ species, method }) => ({ species, method, own: true }));
     const tiles = Array.from({ length: area.width * area.height }, (_, i) => ({
@@ -2127,6 +2138,16 @@ export class WorldScene extends Phaser.Scene {
         }),
       duel: async (duel) =>
         (await this.battle({ kind: 'duel', duel }, 'talking'))?.outcome === 'won',
+      team: () => this.keepersPanel(TEAM_SCENE),
+      posts: async () => {
+        await this.keepersPanel(POSTS_SCENE);
+        return this.scene.get<PostsScene>(POSTS_SCENE).nightFalls;
+      },
+      vigil: async (post, watcher) => {
+        const end = await this.battle({ kind: 'vigil', post, watcher }, 'talking');
+        if (end === undefined) return null;
+        return { won: end.outcome === 'yielded', watched: end.watched === true };
+      },
       untie: (at, startles) => this.untie(at, startles),
       ofTheCrowd: (area) => this.crowd?.lead(area) ?? null,
       fallBack: (tiles, ms) => this.fallBack(tiles, ms),
@@ -2242,7 +2263,10 @@ export class WorldScene extends Phaser.Scene {
       const climax = climaxOf(zone, npc.name);
       return climax === null || this.climaxWaits(climax);
     });
-    return castIn(zone, npcs, this.storyPlaces, progress);
+    return [
+      ...castIn(zone, npcs, this.storyPlaces, progress),
+      ...watchIn(zone, this.storyPlaces, progress),
+    ];
   }
 
   /** The story moved on without leaving the map (#417): whoever is elsewhere now fades away, whoever came fades in. */

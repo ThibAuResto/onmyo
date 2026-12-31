@@ -13,6 +13,7 @@ const RULES: CombatRules = {
   disobey: 0.3,
   heal: { share: 0.4, gestureFactor: 1.5, casts: 1 },
   shield: { missed: { through: 0.5, blows: 1 }, landed: { through: 0.2, blows: 2 }, casts: 1 },
+  watcher: { lastShare: 0.25, orderFactor: 2 },
 };
 
 const TAP = { kind: 'tap', durationMs: 1000, targetMs: 500, toleranceMs: 100 } as const;
@@ -373,6 +374,66 @@ describe('Battle against a boss', () => {
     const battle = boss();
     expect(battle.mayCast).toBe(false);
     expect(() => battle.cast('tame', 'success')).toThrow();
+  });
+});
+
+describe('Battle beside a watcher (docs/year-6.md)', () => {
+  const beside = (method: 'tame' | 'bind', foeHp = 90) =>
+    new Battle({
+      ...setup(() => 0),
+      opponent: { kind: 'boss', species: { ...WILD, hp: foeHp }, id: 'one', yieldsAt: 0.25 },
+      watcher: { species: { ...SHIKI, name: 'Watch' }, method },
+    });
+
+  it('tamed, comes by itself before the last blow, once, and strikes back', () => {
+    const battle = beside('tame');
+    expect(() => battle.order()).toThrow();
+    battle.choose(1);
+    battle.resolveAttack('miss');
+    const far = battle.resolveDefense('miss');
+    expect(far.answered).toBeUndefined();
+    const { player } = battle;
+    player.hp = 10;
+    const foeHp = battle.foe.hp;
+    battle.choose(1);
+    const mine = battle.resolveAttack('miss');
+    const hit = battle.resolveDefense('miss');
+    expect(hit.damage).toBe(0);
+    expect(player.hp).toBe(10);
+    expect(hit.answered?.damage).toBeGreaterThan(0);
+    expect(battle.foe.hp).toBe(foeHp - mine.damage - (hit.answered?.damage ?? 0));
+    expect(battle.watcherSpent).toBe(true);
+    expect(battle.phase).toBe('choose');
+    // The next one falls on whoever is out.
+    battle.foe.hp = 40;
+    battle.choose(1);
+    battle.resolveAttack('miss');
+    expect(battle.resolveDefense('miss').damage).toBeGreaterThan(0);
+    expect(player.hp).toBeLessThan(10);
+  });
+
+  it('bound, strikes when told to, harder, once, and costs no turn', () => {
+    const battle = beside('bind', 60);
+    const hit = battle.order();
+    expect(battle.phase).toBe('choose');
+    expect(hit.attack.name).toBe('a.bash');
+    battle.choose(1);
+    expect(hit.damage).toBe(battle.resolveAttack('miss').damage * 2);
+    battle.resolveDefense('miss');
+    expect(() => battle.order()).toThrow();
+    // It never comes by itself.
+    battle.player.hp = 1;
+    battle.choose(1);
+    battle.resolveAttack('miss');
+    expect(battle.resolveDefense('miss').answered).toBeUndefined();
+    expect(battle.phase).toBe('lost');
+  });
+
+  it('may end the fight', () => {
+    const battle = beside('bind');
+    battle.foe.hp = 12;
+    battle.order();
+    expect(battle.phase).toBe('yielded');
   });
 });
 

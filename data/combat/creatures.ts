@@ -627,4 +627,5 @@ export const COMBAT_RULES: CombatRules = {
     landed: { through: 0.25, blows: 2 },
     casts: 1,
   },
+  watcher: { lastShare: 0.25, orderFactor: 1.6 },
 };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES, TEAM_SIZE } from '../../../data/combat/creatures';
+import { POSTS } from '../../../data/vigil';
 import { FONTS, PANEL, TEAM_PANEL, teamStyle } from '../../../data/ui/washi';
 import { TEXTS } from '../../../data/i18n/texts';
 import { LOCALES } from '../i18n/locale';
@@ -53,6 +54,33 @@ describe('the team panel (#219)', () => {
         expect(width(t.t(`team.how.${how}`), TEAM_PANEL.how)).toBeLessThanOrEqual(
           row?.how.width ?? 0,
         );
+      }
+    }
+  });
+
+  it('holds the posts of a vigil too, in every language (#495)', () => {
+    for (const locale of LOCALES) {
+      const t = new Translator(TEXTS, locale);
+      const width = (text: string, style: { font: keyof typeof FONTS; size: number }): number =>
+        measureText(text, metricsOf(style.font), style.size);
+      const says = ['vigil.help', 'vigil.tooTired', 'vigil.does.tame', 'vigil.does.bind'];
+      for (const key of says) {
+        expect(width(t.t(key), TEAM_PANEL.foot), key).toBeLessThanOrEqual(at.foot.width);
+      }
+      const { name, how } = at.rows.team[0] ?? { name: { width: 0 }, how: { width: 0 } };
+      const posts = Object.values(POSTS).map((post) => post.name);
+      const holders = Object.values(POSTS).map((post) => post.holder.name);
+      for (const key of ['vigil.night', ...posts, ...holders]) {
+        expect(width(t.t(key), TEAM_PANEL.name), key).toBeLessThanOrEqual(name.width);
+      }
+      for (const key of ['vigil.nightHow', 'vigil.school', 'vigil.rests', ...posts]) {
+        expect(width(t.t(key), TEAM_PANEL.how), key).toBeLessThanOrEqual(how.width);
+      }
+      for (const species of Object.values(SPECIES)) {
+        for (const method of ['tame', 'bind']) {
+          const text = `${species.name}, ${t.t(`vigil.how.${method}`)}`;
+          expect(width(text, TEAM_PANEL.how), text).toBeLessThanOrEqual(how.width);
+        }
       }
     }
   });

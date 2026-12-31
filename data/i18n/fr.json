@@ -3781,6 +3781,51 @@
     },
     "y6Lost": {
       "1": "Elle est assise devant son terrier. Elle n'y entre pas."
+    },
+    "y6TomoPosts": {
+      "1": "Ils touchent le mur. Cette nuit, il faut quelqu'un au portail, quelqu'un au mur du jardin, quelqu'un sur la grève. Qui veille où ? Demande aussi à celles du jardin. Elles n'attendent que ça."
+    },
+    "y6GateReached": {
+      "1": "Personne ne crie, dehors. Il y a juste ce poids contre le bois, qui ne s'en va pas."
+    },
+    "y6WallReached": {
+      "1": "Elles sont passées par l'ouest, sans un bruit. Elles regardent le mur du jardin, toutes en même temps."
+    },
+    "y6StrandReached": {
+      "1": "La mer ne bouge pas. Sur le ponton, elles sont déjà là, l'une derrière l'autre."
+    },
+    "y6OneThrough": {
+      "1": "Ça cède. L'une d'elles passe !"
+    },
+    "y6OneKneels": {
+      "1": "Elle ne se bat plus. L'ofuda, sur son dos, tient par un nœud. Dénoue-le, doucement."
+    },
+    "y6OneWaits": {
+      "1": "Elle attend, sans te regarder. Le nœud tient toujours."
+    },
+    "y6OneWakes": {
+      "1": "Elle cligne des yeux. Elle regarde le mur, puis toi. Elle choisit ce côté-ci."
+    },
+    "y6OneSits": {
+      "1": "Elle s'assoit là, les yeux ouverts. Rien d'autre. Au moins, elle ne pousse plus."
+    },
+    "y6PostStays": {
+      "1": "Ton équipe n'en peut plus. La créature liée au poste, elle, n'a pas reculé d'un pas. Le poste tient."
+    },
+    "y6PostComes": {
+      "1": "Ton équipe n'en peut plus. Quelqu'un arrive en courant du poste voisin, sans que tu l'aies demandé. Le poste tient."
+    },
+    "y6PostGives": {
+      "1": "Le poste a cédé. Personne n'est blessé. Les rangs ont avancé d'un pas, et ils s'arrêtent là, pour cette nuit."
+    },
+    "y6Watches": {
+      "1": "Rien n'a bougé ici, pour l'instant."
+    },
+    "y6NobodyOut": {
+      "1": "Personne ne quitte l'école cette nuit."
+    },
+    "y6TomoAsks": {
+      "1": "On place tout le monde ?"
     }
   },
   "ceremony": {
@@ -3987,6 +4032,15 @@
       "strong": "{{name}} se met devant, et tient bon !",
       "takes": "La garde amortit le coup.",
       "spent": "Kabai ne se trace qu'une fois par combat."
+    },
+    "vigil": {
+      "appears": "{{name}} avance, l'ofuda sur le dos !",
+      "tame": "{{name}} veille ici avec toi, et viendra d'elle-même quand il le faudra.",
+      "bind": "{{name}} veille ici, et n'attend que ton ordre.",
+      "order": "Ordre",
+      "ordered": "Sur ton ordre, {{name}} quitte l'ombre du mur !",
+      "comes": "{{name}} se jette devant {{friend}} et prend le coup !",
+      "spent": "{{name}} a déjà donné tout ce qu'elle pouvait."
     }
   },
   "save": {
@@ -4309,7 +4363,11 @@
       "stayedThere": "Tomo est resté là-bas jusqu'au soir.",
       "lastMeal": "Pas de fête, cette année. On se retrouve dans la grande salle, ceux qui restent.",
       "nobodyTalks": "On mange sans parler. On monte se coucher tôt.",
-      "shikiScratches": "Dans la nuit, ton shiki te réveille. Il veut redescendre."
+      "shikiScratches": "Dans la nuit, ton shiki te réveille. Il veut redescendre.",
+      "noMoon": "La nuit tombe. Pas de lune.",
+      "toStrand": "En bas, la cloche du port sonne une seule fois.",
+      "vigilOver": "L'aube. Les rangs ne bougent plus.",
+      "theyRest": "Celles qui ont donné cette nuit dorment au soleil."
     }
   },
   "objective": {
@@ -4441,7 +4499,11 @@
     "y5Door": "Va voir la porte scellée, avec ton shiki.",
     "y5Knot": "Dénoue la corde de Kiku, à côté d'elle.",
     "y6Soon": "L'année 6 arrive bientôt.",
-    "y5HomeWait": "Attends-la : elle ne sait plus où aller."
+    "y5HomeWait": "Attends-la : elle ne sait plus où aller.",
+    "y6Posts": "Va voir Tomo, au jardin clos : choisissez qui veille où.",
+    "y6Gate": "Va au portail.",
+    "y6Wall": "Va au mur du jardin, côté ouest.",
+    "y6Strand": "Va sur le quai, au bord de la grève."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -4568,7 +4630,11 @@
     "y5Count": "Pas de fête, cette année.",
     "y5Door": "Ton shiki regarde de ce côté depuis un moment.",
     "y5Knot": "Hodoki se lance devant le nœud, une boucle après l'autre.",
-    "y6Soon": "Merci d'avoir joué jusqu'ici !"
+    "y6Soon": "Merci d'avoir joué jusqu'ici !",
+    "y6Posts": "Les rangs touchent le mur.",
+    "y6Gate": "Le bois du portail craque.",
+    "y6Wall": "Quelque chose marche dans les fleurs.",
+    "y6Strand": "La cloche du port a sonné."
   },
   "team": {
     "title": "Le jardin clos",
@@ -4808,6 +4874,10 @@
     "y5KikuExamAsk": {
       "1": "On y va.",
       "2": "Pas encore."
+    },
+    "y6TomoAsks": {
+      "1": "On choisit les postes.",
+      "2": "Mon équipe, d'abord."
     }
   },
   "fragments": {
@@ -4837,5 +4907,29 @@
       "line": "Depuis, leurs bêtes tiennent la porte. Quand l'une s'éteint, son petit la remplace."
     },
     "how": "Gauche, droite : choisir. Confirmer : poser."
+  },
+  "vigil": {
+    "title": "La veillée",
+    "posts": "Les postes",
+    "who": "Qui veille ?",
+    "post": {
+      "gate": "Le portail",
+      "wall": "Le mur du jardin",
+      "strand": "La grève"
+    },
+    "help": "Confirmer : choisir qui veille à ce poste. Celle qui veille ne combat pas dans ton équipe.",
+    "night": "La nuit peut tomber",
+    "nightHow": "Tout le monde est à sa place",
+    "school": "De l'école",
+    "rests": "Se repose aujourd'hui",
+    "tooTired": "Elle a donné cette nuit : elle se repose jusqu'à demain.",
+    "how": {
+      "tame": "apprivoisée",
+      "bind": "liée"
+    },
+    "does": {
+      "tame": "Apprivoisée : elle viendra d'elle-même, une fois, et peut courir au poste voisin.",
+      "bind": "Liée : elle frappera sur ton ordre, une fois, plus fort. Elle ne quittera pas son poste."
+    }
   }
 }

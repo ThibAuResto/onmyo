@@ -1,3 +1,4 @@
+import { POST_IDS, type PostId, type Vigil } from '../vigil/vigil';
 import type { Bond, CaptureMethod, SpellId, StoryEnding } from '../combat/model';
 
 /**
@@ -7,9 +8,9 @@ import type { Bond, CaptureMethod, SpellId, StoryEnding } from '../combat/model'
  * version 6 the school year (#118), version 7 the story encounters ended (#188),
  * version 8 the captured wild creatures (#174), version 9 the beats of the story (#220),
  * version 10 the team picked among the bonds (#219), version 11 the player's name and look (#220), version 12 drops the room year 2
- * waited in (#291).
+ * waited in (#291), version 13 adds who watches over which post in year 6 (#495).
  */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** The school years: 1 to 7 (GAME_DESIGN.md §3.1). */
 export const LAST_YEAR = 7;
@@ -122,6 +123,8 @@ export interface SaveData<
   /** The bonds in the team, by their place in `bonds`; the shiki is always there, and not listed. */
   readonly team: readonly number[];
   readonly avatar: SavedAvatar;
+  /** Who watches where, by their place in `bonds`: nobody before year 6. */
+  readonly vigil: Vigil;
 }
 
 /** What the player has done, as a save keeps it (the place apart). */
@@ -147,6 +150,7 @@ export interface SavedState<
   readonly beats: readonly Beat[];
   readonly team: readonly number[];
   readonly avatar: SavedAvatar;
+  readonly vigil: Vigil;
 }
 
 /** Why a save cannot be read: corrupt or tampered with, or from a newer game. */
@@ -203,6 +207,7 @@ export function snapshot<
     beats: [...state.beats],
     team: [...state.team],
     avatar: { ...state.avatar },
+    vigil: state.vigil,
   };
 }
 
@@ -266,6 +271,7 @@ export function parseSave<
     beats,
     team,
     avatar,
+    vigil,
   } = save;
   if (typeof year !== 'number' || !Number.isInteger(year) || year < 1 || year > LAST_YEAR) {
     throw new SaveError(`A save has a school year, 1 to ${LAST_YEAR}`);
@@ -297,6 +303,7 @@ export function parseSave<
     beats: parseBeats(beats, catalog),
     team: parseTeam(team, bonds.length, catalog.teamBonds),
     avatar: parseAvatar(avatar, catalog),
+    vigil: parseVigil(vigil, bonds.length),
   };
 }
 
@@ -408,6 +415,24 @@ function parseTeam(raw: unknown, bonds: number, most: number): number[] {
   });
   if (new Set(team).size !== team.length) throw new SaveError('A bond is in the team once');
   return team;
+}
+
+/** The posts of year 6: bonds of the save, each at one of them at most. */
+function parseVigil(raw: unknown, bonds: number): Vigil {
+  if (!isRecord(raw) || !isRecord(raw['posts'])) throw new SaveError('A save has its posts');
+  const { posts, tired, lost } = raw;
+  const at = (id: PostId): number | null => {
+    const bond = (posts as Raw)[id];
+    if (bond === null) return null;
+    return parseTeam([bond], bonds, 1)[0] ?? null;
+  };
+  const read = { gate: at('gate'), wall: at('wall'), strand: at('strand') };
+  const watching = POST_IDS.flatMap((id) => read[id] ?? []);
+  if (new Set(watching).size !== watching.length) throw new SaveError('A bond is at one post');
+  if (typeof lost !== 'number' || !Number.isInteger(lost) || lost < 0) {
+    throw new SaveError('A save counts the posts that gave');
+  }
+  return { posts: read, tired: parseTeam(tired, bonds, bonds), lost };
 }
 
 /** The beats of the story lived: known ones, each once. An unknown one refuses the save, as for the duels. */

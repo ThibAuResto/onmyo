@@ -102,6 +102,12 @@ export interface CombatRules {
     readonly landed: Guard;
     readonly casts: number;
   };
+  /**
+   * Whoever watches over a post beside the team (docs/year-6.md): tamed, it steps in once, before
+   * the blow that would leave the creature out no more than that share of its HP; bound, it
+   * strikes once when told to, that much harder.
+   */
+  readonly watcher: { readonly lastShare: number; readonly orderFactor: number };
 }
 
 /** A guard: the share of a blow that goes through, and how many blows it takes. */

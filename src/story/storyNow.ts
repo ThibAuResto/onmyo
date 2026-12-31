@@ -54,7 +54,7 @@ import { LATE_SPRING_SUN, WINTER_SUN } from '../../data/lighting';
 import { sunHour } from '../core/lighting/dayCycle';
 import type { Progress } from '../progress/installProgress';
 
-type StoryNpc = Npc<SheetKey, DialogueId>;
+export type StoryNpc = Npc<SheetKey, DialogueId>;
 
 function storyState(progress: Progress): StoryState {
   const { lessons, species } = examRequired(progress.year);
