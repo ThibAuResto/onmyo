@@ -16,13 +16,15 @@ import atlas from '../../../data/maps/scenery.json';
 import { layOut } from './scenery';
 import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
-import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
+import { climaxFoe, CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS, duelOf, type DuelDef } from '../../../data/duels';
 import { BED, CAST, DETOURS, isBeatId, SCENES, SPOTS, STORY_DUELS } from '../../../data/story';
 import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
-import { HOUSE_IDS } from '../../../data/houses';
+import { HOUSE_IDS, HOUSE_TYPES } from '../../../data/houses';
+import { TYPE_CHART } from '../../../data/combat/types';
+import { rivalHouse } from '../ceremony/ceremony';
 import {
   doorAt,
   inArea,
@@ -341,7 +343,7 @@ describe('the duels on the maps', () => {
 describe('the climaxes on the maps', () => {
   it('place each creature in its zone once, with its species’ sheet and its meeting', () => {
     for (const id of CLIMAX_IDS) {
-      const { zone, npc, species, meet } = CLIMAXES[id];
+      const { zone, npc, meet } = CLIMAXES[id];
       const { npcs, story } = load(zone);
       // Always on the map, or only there for its step, by the story's cast.
       const cast = CAST.filter((c) => c.zone === zone && c.npc === npc);
@@ -350,12 +352,17 @@ describe('the climaxes on the maps', () => {
         expect(story.has(c.point), id).toBe(true);
       }
       const found = [...npcs.filter((n) => n.name === npc), ...cast];
-      expect(found, id).toHaveLength(1);
-      const [creature] = found;
-      if (creature === undefined) return;
-      expect(creature.sheet).toBe(SPECIES[species].sheet);
-      // The scene plays the climax's meeting, not the NPC's own dialogue: keep them the same.
-      expect(creature.dialogue).toBe(meet);
+      for (const house of HOUSE_IDS) {
+        // One a house, when it is the player's own guardian.
+        const rival = rivalHouse(house, HOUSE_TYPES, TYPE_CHART);
+        const [creature, ...others] = found.filter(
+          (c) => !('rivalOf' in c) || c.rivalOf === undefined || c.rivalOf === rival,
+        );
+        expect(others, id).toEqual([]);
+        expect(creature?.sheet, id).toBe(climaxFoe(id, house).sheet);
+        // The scene plays the climax's meeting, not the NPC's own dialogue: keep them the same.
+        expect(creature?.dialogue, id).toBe(meet);
+      }
     }
   });
 

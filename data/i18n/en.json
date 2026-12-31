@@ -4209,6 +4209,113 @@
     },
     "y6RenThanks": {
       "1": "Thank you. I needed to know if I remembered how."
+    },
+    "y6Darkest": {
+      "1": "It is the darkest night. Ren is already outside."
+    },
+    "y6RanksCross": {
+      "1": "They are over the wall. Nobody ran. They come up the courtyard, one row after another."
+    },
+    "y6RenTheDoor": {
+      "1": "They're going to the door. It's there, under the great hall.",
+      "2": "There's only the two of us."
+    },
+    "y6HeRises": {
+      "1": "Up on the hill, the last guardian has got up.",
+      "2": "For weeks, he has carried alone what three used to carry."
+    },
+    "y6RousedFox": {
+      "1": "His flames are not blue any more. They are white, and they light nothing."
+    },
+    "y6RousedKappa": {
+      "1": "His bowl is empty. He does not bow any more."
+    },
+    "y6RousedBamboo": {
+      "1": "The whole summer has dried him. He creaks at every step, and he keeps walking."
+    },
+    "y6PastHisYoung": {
+      "1": "He walked past his young. He did not see him."
+    },
+    "y6NobodyNear": {
+      "1": "He has planted himself before the great hall. He only knows one thing now: nobody comes near the door. Not the ranks, not the students, not his young."
+    },
+    "y6RenStillHas": {
+      "1": "Mine can still stand. For one night, he will.",
+      "2": "I'm right beside you. Go when you want."
+    },
+    "y6RenGoOn": {
+      "1": "He isn't even looking at me. You're the one he's waiting for."
+    },
+    "y6RenShikiReady": {
+      "1": "Ren's young one is shaking on his legs. He does not sit down."
+    },
+    "y6KeeperMeet": {
+      "1": "The last guardian bars your way. He is the one who entrusted your shiki to you, the first night.",
+      "2": "He does not recognise you."
+    },
+    "y6KeeperDeclined": {
+      "1": "You step back. He does not move. He never moved from here."
+    },
+    "y6KeeperLost": {
+      "1": "He pushes you back, and returns to the door. He did not hurt you more than he had to."
+    },
+    "y6KeeperChoose": {
+      "1": "He falls to his knees. Your shiki comes closer. The old guardian sniffs him for a long time.",
+      "2": "The rope that holds him is worn down to its last strand."
+    },
+    "y6KeeperUntied": {
+      "1": "The rope falls. He is himself again, long enough to know his young.",
+      "2": "He lies down in the grass, not before the door, and looks at the sky, where there is no moon."
+    },
+    "y6KeeperTied": {
+      "1": "A new ofuda, very clean. He straightens up at once.",
+      "2": "He is strong. He is calm. His eyes are open."
+    },
+    "y6Dawns": {
+      "1": "Day breaks. There is not a footstep to be heard."
+    },
+    "y6InTheGrass": {
+      "1": "He is still lying in the grass. He is barely breathing. He has nothing left to guard."
+    },
+    "y6HisYoungLies": {
+      "1": "His young lies down against him."
+    },
+    "y6DiedFree": {
+      "1": "He is the only one of the three who died free."
+    },
+    "y6HallOpens": {
+      "1": "Then what he held up comes down. The floor of the great hall opens, and part of the roof falls into the courtyard."
+    },
+    "y6CarriesAll": {
+      "1": "Your shiki gets up. He walks more slowly than yesterday. He carries all of it now, and he is alone."
+    },
+    "y6StandsStrong": {
+      "1": "He has not closed his eyes all night. The door does not move any more."
+    },
+    "y6PushesHisPaw": {
+      "1": "His young nudges him, three times. He does not look down. He will not look down again."
+    },
+    "y6RanksStop": {
+      "1": "In the courtyard, the ranks have stopped. He stands straight, like them. That makes one more rank."
+    },
+    "y6BreathesBetter": {
+      "1": "Your shiki breathes better. He sat down with his back to him all the same."
+    },
+    "y6EyesOpen": {
+      "1": "His eyes are open. You wave a hand before them. Nothing."
+    },
+    "y6ShutOverHole": {
+      "1": "The roof has fallen, and there is a hole under our beds. We do not sleep over a hole.",
+      "2": "Every headmaster tells himself he will be the one to find a way. I am the one who shuts it.",
+      "3": "Take what you can carry. The school is closed."
+    },
+    "y6ShutTooTight": {
+      "1": "The knot holds. It even pulls on the little ones' creatures: this morning, three did not wake up.",
+      "2": "Every headmaster tells himself he will be the one to find a way. I am the one who shuts it.",
+      "3": "Take what you can carry. The school is closed."
+    },
+    "y6DirectorShuts": {
+      "1": "Twenty-five. They have to be brought out of here, and the gate is not ours any more."
     }
   },
   "ceremony": {
@@ -4791,7 +4898,9 @@
       "thirdNight": "The third night. The quay first.",
       "byCourtesy": "Morning comes. Nobody has slept.",
       "noFourth": "They did not need a fourth night.",
-      "noReason": "Evening falls early, for a summer."
+      "noReason": "Evening falls early, for a summer.",
+      "darkest": "That night, there is not one star left.",
+      "hisBell": "In the morning, the headmaster rang the bell himself."
     }
   },
   "objective": {
@@ -5392,6 +5501,14 @@
     "y6RenOnceMore": {
       "1": "A duel, then.",
       "2": "Not now."
+    },
+    "y6KeeperMeet": {
+      "1": "Step forward.",
+      "2": "Step back."
+    },
+    "y6KeeperChoose": {
+      "1": "Untie him.",
+      "2": "Tighten the knot."
     }
   },
   "fragments": {

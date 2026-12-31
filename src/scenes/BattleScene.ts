@@ -5,7 +5,7 @@ import {
   allyOf,
   climaxesOf,
   climaxFoe,
-  CLIMAXES,
+  climaxSpecies,
   YIELDS_AT,
   type ClimaxId,
 } from '../../data/climax';
@@ -110,7 +110,7 @@ import { SPELL_EFFECT } from '../../data/combat/spellEffects';
 import { ARENA_ART, ARENA_FILES, arenaOf, type ArenaId } from '../../data/combat/arenas';
 import { NIGHT_STEPS } from '../../data/story';
 import { dayClockOf } from '../lighting/installDayClock';
-import { seasonNow, skyHour, stepOf } from '../story/storyNow';
+import { eveningAt, seasonNow, skyHour, stepOf } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
@@ -376,7 +376,7 @@ export class BattleScene extends Phaser.Scene {
         : data.kind === 'exam'
           ? [data.species]
           : data.kind === 'climax'
-            ? [CLIMAXES[data.climax].species]
+            ? [climaxSpecies(data.climax, house)]
             : data.kind === 'vigil'
               ? [this.assault(data.post).kind]
               : fieldOf(data.duel, house, this.leaning);
@@ -400,7 +400,7 @@ export class BattleScene extends Phaser.Scene {
       data.kind,
       data.zone,
       night,
-      skyHour(dayClockOf(this).hour, progress),
+      eveningAt(step)?.hour ?? skyHour(dayClockOf(this).hour, progress),
       seasonNow(progress),
     );
     this.fading = true;
@@ -423,8 +423,11 @@ export class BattleScene extends Phaser.Scene {
     const { start } = this;
     const beside = start.kind === 'vigil' ? [start.watcher.species] : [];
     const fighting = [...this.teamIds, ...this.foes, ...beside];
-    for (const id of fighting) {
-      const { key, url, size } = fighterArt(SPECIES[id].sheet);
+    const { house } = progressOf(this.game);
+    const boss =
+      start.kind === 'climax' && house !== null ? [climaxFoe(start.climax, house).sheet] : [];
+    for (const sheet of [...fighting.map((id) => SPECIES[id].sheet), ...boss]) {
+      const { key, url, size } = fighterArt(sheet);
       if (!this.textures.exists(key)) {
         this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
@@ -451,7 +454,7 @@ export class BattleScene extends Phaser.Scene {
     const { house } = progressOf(this);
     const boss =
       start.kind === 'climax' && house !== null
-        ? { id: CLIMAXES[start.climax].species, species: climaxFoe(start.climax, house) }
+        ? { id: climaxSpecies(start.climax, house), species: climaxFoe(start.climax, house) }
         : start.kind === 'vigil'
           ? {
               id: this.assault(start.post).kind,

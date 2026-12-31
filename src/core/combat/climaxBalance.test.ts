@@ -3,6 +3,7 @@ import {
   allyOf,
   CLIMAX_IDS,
   climaxFoe,
+  climaxSpecies,
   CLIMAXES,
   YIELDS_AT,
   type ClimaxId,
@@ -26,12 +27,13 @@ const MATES = ['teruga', 'hayute'] as const;
 
 /** Share of 200 nights a climax's creature gives in, and how many are down, by share of landed gestures. */
 function night(climax: ClimaxId, house: HouseId, skill: number, mates: readonly SpeciesId[]) {
-  const { species } = CLIMAXES[climax];
   const lent = allyOf(climax);
   const ally =
     lent === null
       ? []
-      : fieldOf(lent.duel, house).map((id) => ({ ...SPECIES[id], ...lent.strength }));
+      : fieldOf(lent.duel, house)
+          .slice(0, 1)
+          .map((id) => ({ ...SPECIES[id], ...lent.strength }));
   const random = seeded(11);
   const gesture = () => (random() < skill ? 'success' : 'miss');
   let [won, down] = [0, 0];
@@ -43,7 +45,7 @@ function night(climax: ClimaxId, house: HouseId, skill: number, mates: readonly 
       opponent: {
         kind: 'boss',
         species: climaxFoe(climax, house),
-        id: species,
+        id: climaxSpecies(climax, house),
         yieldsAt: YIELDS_AT,
       },
       attacks: ATTACKS,
@@ -76,6 +78,7 @@ const TEAMS = {
   year3: { full: ['tadoro', 'teruga', 'hamatsu'], weak: ['hayute', 'iwabe', 'tadoro'] },
   year4: { full: ['taruhi', 'okuro', 'hamatsu'], weak: ['hayute', 'iwabe', 'yudaki'] },
   year5: { full: ['oboroga', 'okuro', 'hamatsu'], weak: ['hayute', 'hanobu', 'yudaki'] },
+  year6: { full: ['oboroga', 'okuro'], weak: ['hayute', 'yudaki'] },
 } as const satisfies Record<ClimaxId, Record<'full' | 'weak', readonly SpeciesId[]>>;
 
 describe.each(CLIMAX_IDS)('the climax of %s', (id) => {

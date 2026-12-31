@@ -91,7 +91,7 @@ export interface NightDef {
   /** Untied, it wakes and comes to the good side of the wall, or sits there, eyes open. */
   readonly then: 'wakes' | 'sits';
   /** The climax that answers there, whichever way it ended: nothing if it never did. */
-  readonly echo?: ClimaxId;
+  readonly echo?: EchoedId;
 }
 
 /** The three nights (docs/year-6.md, step 7). The gate of the last one is no fight. */
@@ -209,9 +209,12 @@ export interface EchoDef {
   readonly seal?: true;
 }
 
+/** The climaxes of the years behind. */
+type EchoedId = Exclude<ClimaxId, 'year6'>;
+
 const FILE = [21, 20, 19, 18, 17, 16].map((y) => ({ x: 14, y }));
 
-export const ECHOES: Readonly<Record<ClimaxId, Readonly<Record<StoryEnding, EchoDef>>>> = {
+export const ECHOES: Readonly<Record<EchoedId, Readonly<Record<StoryEnding, EchoDef>>>> = {
   year1: {
     soothed: {
       says: 'y6EchoLost',

@@ -8,8 +8,10 @@ import type { CrowdDef } from './crowds';
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
 import { TYPE_CHART } from './combat/types';
+import type { SheetKey } from './characters';
 import { FAREWELL } from './farewell';
 import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from './houses';
+import { KEEPER } from './keeper';
 import { UNSEEN } from './morning';
 import { rivalHouse } from '../src/core/ceremony/ceremony';
 import type {
@@ -141,11 +143,11 @@ export const YEAR_6 = [
   { id: 'y6Wall3', done: (s) => s.has('y6WallOver3') },
   { id: 'y6Gate3', done: (s) => s.has('y6Offered') },
   { id: 'y6Duel', done: (s) => s.has('y6RenDuelled') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y6Soon', done: () => false },
   { id: 'y6Hill', done: (s) => s.has('y6OverTheWall') },
   { id: 'y6Keeper', done: (s) => s.climaxOver },
   { id: 'y6Shut', done: (s) => s.has('y6SchoolShut') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y6Soon', done: () => false },
   { id: 'y6Islet', done: (s) => s.has('y6HouseIn') },
   { id: 'y6House', done: (s) => s.has('y6HouseRead') },
   { id: 'y6Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
@@ -209,6 +211,11 @@ const MIO = { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' } as const;
  * The column of the road where the front rank stands, a tile nearer each time
  * the story moves on. The game never says so: one sees it, against the chalk.
  */
+/** The darkest night: the ranks over the wall, and the last guardian before the door. */
+const DARKEST = ['y6Hill', 'y6Keeper'] as const satisfies readonly StepId[];
+/** Once it is over, for the rest of the year. */
+const AFTER_HIM = ALL.slice(ALL.indexOf('y6Keeper') + 1);
+
 const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = [
   [34, ['y6Ranks']],
   [33, ['y6Chalk']],
@@ -220,7 +227,7 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
   [27, ['y6Priest', 'y6Morning']],
   [26, ['y6Posts']],
   [25, ['y6Posts2']],
-  [24, ['y6Posts3', 'y6Duel', 'y6Soon']],
+  [24, ['y6Posts3', 'y6Duel', ...AFTER_HIM]],
 ];
 /** On the road to the valley, those who wait, and the wall along it with a stroke a day. */
 const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
@@ -262,6 +269,13 @@ const CHALKED: readonly DecorDef[] = Array.from(
   ];
 });
 
+/** The last one, bound again. */
+const SEALED = {
+  ardemont: 'guardianAobiSealed',
+  sagemer: 'guardianKawaroSealed',
+  sylvegarde: 'guardianTakoroSealed',
+} as const satisfies Record<HouseId, SheetKey>;
+
 /** Where each guardian sits, before the hall. */
 const COURT = {
   ardemont: [6, 4],
@@ -270,7 +284,7 @@ const COURT = {
 } as const satisfies Record<HouseId, readonly [number, number]>;
 
 /** The days after the third night. */
-const AFTER_SORA = ['y6Duel', 'y6Soon'] as const satisfies readonly StepId[];
+const AFTER_SORA = ['y6Duel'] as const satisfies readonly StepId[];
 
 const USUAL: readonly LineDef[] = (
   [
@@ -532,6 +546,27 @@ const SCENES: readonly SceneDef[] = [
     act: 'duelsOnceMore',
     skip: 'y6NoReason',
   },
+  {
+    zone: 'outdoor',
+    steps: ['y6Hill'],
+    beat: 'y6OverTheWall',
+    dialogue: 'y6Darkest',
+    act: 'overTheWall',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Shut'],
+    beat: 'y6KeeperOver',
+    dialogue: 'y6Dawns',
+    act: 'lastMorning',
+    skip: 'y6BellAtDawn',
+  },
+  {
+    zone: 'hall',
+    steps: ['y6Shut'],
+    beat: 'y6SchoolShut',
+    dialogue: { soothed: 'y6ShutOverHole', repelled: 'y6ShutTooTight' },
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -584,7 +619,16 @@ export const YEAR_6_SKIPS = {
     to: { zone: 'port', spawn: 'quay' },
   },
   y6ByCourtesy: { lines: ['story.skip.byCourtesy', 'story.skip.noFourth'], hour: 9 },
-  y6NoReason: { lines: ['story.skip.noReason'], hour: 18 },
+  y6NoReason: {
+    lines: ['story.skip.noReason', 'story.skip.darkest'],
+    hour: 23,
+    to: { zone: 'outdoor', spawn: 'house-door' },
+  },
+  y6BellAtDawn: {
+    lines: ['story.skip.hisBell'],
+    hour: 8,
+    to: { zone: 'outdoor', spawn: 'keeper-after' },
+  },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -601,6 +645,16 @@ export const year6: YearDef = {
   snows: [],
   mists: [],
   crowds: [
+    { zone: 'outdoor', steps: DARKEST, areas: ['over-wall'], facing: 'up', mood: 'ranks' },
+    // Bound again, he stopped them where they stood.
+    {
+      zone: 'outdoor',
+      steps: AFTER_HIM,
+      ending: 'repelled',
+      areas: ['over-stopped', 'ranks-24'],
+      facing: 'up',
+      mood: 'ranks',
+    },
     ...ROAD,
     ...RANKS,
     // Through the gate, on either side of a lane.
@@ -620,6 +674,10 @@ export const year6: YearDef = {
     // The morning nobody saw him go: whatever the clock says, it is that morning.
     y6Priest: { hour: 8, music: 'theme' },
     y6Morning: { hour: 9, music: 'theme' },
+    // No music but his, and the dawn after.
+    y6Hill: { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true },
+    y6Keeper: { hour: 22, music: 'lastGuardian', lanterns: 0.6, deserted: true },
+    y6Shut: { hour: 6.2, music: 'theme' },
     ...Object.fromEntries(EVES.map((id) => [id, { hour: 17, music: 'theme', deserted: true }])),
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
@@ -637,6 +695,43 @@ export const year6: YearDef = {
       props: [['barredGate', 20, 27]],
     },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
+    // Someone has lit the way to the door: one must see who stands there.
+    {
+      zone: 'outdoor',
+      steps: DARKEST,
+      props: [
+        ['paperLantern', 7, 9],
+        ['paperLantern', 11, 9],
+      ],
+    },
+    // Let go, he holds nothing up any more.
+    {
+      zone: 'outdoor',
+      steps: AFTER_HIM,
+      after: 'y6KeeperOver',
+      ending: 'soothed',
+      props: [['fallenWing', 11, 7]],
+    },
+    { zone: 'hall', steps: AFTER_HIM, ending: 'soothed', props: [['brokenFloor', 10, 5]] },
+    // Bound again, his knot pulls on every creature: the little ones' do not wake up.
+    {
+      zone: 'hall',
+      steps: AFTER_HIM,
+      ending: 'repelled',
+      props: [
+        ['asleepHayute', 7, 9],
+        ['asleepIwabe', 11, 7],
+        ['asleepTeruga', 11, 10],
+      ],
+    },
+    ...OTHERS.flatMap(({ rivalOf, own }): DecorDef[] => [
+      {
+        zone: CEREMONY.zone,
+        rivalOf,
+        steps: [...DARKEST, ...AFTER_HIM],
+        props: [[UNSEEN.left[own].trace, ...COURT[own]]],
+      },
+    ]),
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     // The one who does not know it any more, by its burrow.
     { zone: 'outdoor', steps: ALL, props: [['burrow', 2, 19]] },
@@ -714,6 +809,12 @@ export const year6: YearDef = {
     })),
     { zone: 'port', to: 'seabed', steps: ASHORE, dialogue: 'y6SeaLater' },
     { zone: 'outdoor', to: 'port', steps: ['y6Gate3'], dialogue: 'y6NobodyOut' },
+    ...(['pass', 'shrine', 'fields', 'port'] as const).map((to) => ({
+      zone: 'outdoor' as const,
+      to,
+      steps: DARKEST,
+      dialogue: 'y6NobodyOut' as const,
+    })),
     { zone: 'port', to: 'seabed', steps: NIGHT, dialogue: 'y6NobodyOut' },
     { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
@@ -851,7 +952,7 @@ export const year6: YearDef = {
       (
         [
           [third, ASLEEP, 'y6SleepsLong'],
-          [own, ALL, 'y6OwnSleeps'],
+          [own, ALL.slice(0, ALL.indexOf('y6Hill')), 'y6OwnSleeps'],
         ] as const
       ).map(([house, steps, dialogue]) => ({
         zone: CEREMONY.zone,
@@ -892,13 +993,81 @@ export const year6: YearDef = {
       facing: 'down',
       dialogue: 'y6RenWaits',
     },
+    // The last one, before the door, then as the player left him.
+    ...OTHERS.flatMap(({ rivalOf, own }): CastDef[] => {
+      const his = { zone: 'outdoor', rivalOf, facing: 'down' } as const;
+      return [
+        {
+          ...his,
+          npc: 'lastGuardian',
+          point: 'keeper-stands',
+          steps: ['y6Keeper'],
+          sheet: KEEPER.roused[own].sheet,
+          dialogue: 'y6KeeperMeet',
+        },
+        {
+          ...his,
+          npc: 'keptGuardian',
+          point: 'keeper-rest',
+          steps: AFTER_HIM,
+          until: 'y6KeeperOver',
+          ending: 'soothed',
+          sheet: KEEPER.rests[own],
+          dialogue: 'y6InTheGrass',
+        },
+        {
+          ...his,
+          npc: 'keptGuardian',
+          point: 'keeper-sealed',
+          steps: AFTER_HIM,
+          ending: 'repelled',
+          sheet: SEALED[own],
+          dialogue: 'y6EyesOpen',
+        },
+        {
+          ...his,
+          npc: 'keeperShiki',
+          point: 'keeper-shiki',
+          steps: ['y6Keeper'],
+          sheet: shikiOf(rivalOf),
+          dialogue: 'y6RenShikiReady',
+        },
+      ];
+    }),
+    {
+      zone: 'outdoor',
+      npc: 'keeperRen',
+      point: 'hill-ren',
+      steps: ['y6Hill'],
+      sheet: 'ren',
+      facing: 'down',
+      dialogue: 'y6RenTheDoor',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'keeperRen',
+      point: 'keeper-ren',
+      steps: ['y6Keeper'],
+      sheet: 'ren',
+      facing: 'left',
+      dialogue: 'y6RenGoOn',
+    },
+    {
+      zone: 'hall',
+      npc: 'director',
+      point: 'chalk-director',
+      steps: ['y6Shut'],
+      sheet: 'director',
+      facing: 'down',
+      dialogue: 'y6DirectorShuts',
+    },
     // By the empty place, still.
     ...HOUSE_IDS.flatMap((rivalOf): CastDef[] => [
       {
         zone: CEREMONY.zone,
         npc: 'rival',
         point: `vigil-${rivalOf}`,
-        steps: ALL.filter((id) => id !== 'y6Duel' && !PARTY.some((step) => step === id)),
+        steps: ALL.filter((id) => !([...PARTY, 'y6Duel', ...DARKEST] as StepId[]).includes(id)),
         rivalOf,
         sheet: 'ren',
         facing: 'down',
@@ -908,7 +1077,7 @@ export const year6: YearDef = {
         zone: CEREMONY.zone,
         npc: 'renShiki',
         point: `vigil-shiki-${rivalOf}`,
-        steps: ALL.filter((id) => id !== 'y6Duel'),
+        steps: ALL.filter((id) => !(['y6Duel', ...DARKEST] as StepId[]).includes(id)),
         rivalOf,
         sheet: shikiOf(rivalOf),
         facing: 'left',
@@ -941,7 +1110,8 @@ export const year6: YearDef = {
     { zone: 'shrine', npc: 'director', steps: PARTY },
     // That night, she goes out by the kitchen door.
     { zone: 'hall', npc: 'sora', steps: [...PARTY, ...THROWN] },
-    { zone: 'shrine', npc: 'director', steps: ['y6Lesson', 'y6Slip'] },
+    { zone: 'shrine', npc: 'director', steps: ['y6Lesson', 'y6Slip', 'y6Shut'] },
+    { zone: 'hall', npc: 'sora', steps: ['y6Shut'] },
   ],
   lines: [
     { zone: CEREMONY.zone, npc: 'priest', steps: ONE_LEFT, dialogue: 'y6PriestOne' },

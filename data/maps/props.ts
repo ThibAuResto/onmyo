@@ -154,6 +154,8 @@ export const PROPS = {
   barredGate: { foot: ['####'] },
   fallenGate: { foot: ['#..#'] },
   fallenWing: { foot: ['###'] },
+  /** The floor of the great hall, open over what is under it. */
+  brokenFloor: { foot: ['###'] },
   burrow: { foot: ['##'] },
   strawMats: { foot: ['###'], open: true },
   // Sensei Hoshi's: he comes to take the petals off their backs.

@@ -16,7 +16,10 @@ import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6, YEAR_6_BEATS } from '../../data/year6';
 import { lessonOf } from '../../data/lessons';
 import { YEAR_ENDS } from '../../data/exams';
-import { CROWDS, DECOR, SCENES, SPOTS, type StepId } from '../../data/story';
+import { CEREMONY } from '../../data/ceremony';
+import { climaxFoe } from '../../data/climax';
+import type { ZoneKey } from '../../data/maps/zones';
+import { CAST, CROWDS, DECOR, SCENES, SPOTS, type StepId } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
 import { NO_VIGIL, placed, POST_IDS, spent, type PostId } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
@@ -391,6 +394,15 @@ const PLACES = new Map(
   POST_IDS.map((id) => [POSTS[id].point, { x: 1, y: 2, width: 1, height: 1 }]),
 );
 
+/** Whoever the story puts there, wherever the map has them. */
+const cast = (zone: ZoneKey, progress: Progress) =>
+  castIn(
+    zone,
+    [],
+    new Map(CAST.map(({ point }) => [point, { x: 1, y: 1, width: 1, height: 1 }])),
+    progress,
+  );
+
 describe('a night of vigil (#495)', () => {
   it('is prepared by day with Tomo, then goes from post to post', () => {
     const progress = trialGame();
@@ -426,7 +438,7 @@ describe('a night of vigil (#495)', () => {
       progress.live(beat);
     const order: string[] = [];
     const nights: (number | null)[] = [];
-    while (stepOf(progress) !== 'y6Soon') {
+    while (stepOf(progress) !== 'y6Hill') {
       const step = stepOf(progress);
       const scene = SCENES.find(
         ({ steps, beat }) => step !== null && steps.includes(step) && !progress.has(beat),
@@ -461,6 +473,44 @@ describe('a night of vigil (#495)', () => {
     expect(nights).toEqual([null, 1, 1, 1, null, 2, 2]);
     expect(progress.has('y6BellRang')).toBe(true);
   });
+
+  it.each(HOUSE_IDS)(
+    'is over once the last guardian of %s is stopped, either way (#507)',
+    (house) => {
+      for (const ending of ['soothed', 'repelled'] as const) {
+        const progress = trialGame(house);
+        for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6OverTheWall')))
+          progress.live(beat);
+        expect(stepOf(progress)).toBe('y6Hill');
+        expect(sceneIn('outdoor', progress, 'enter')?.act).toBe('overTheWall');
+        expect(crowdIn('outdoor', progress)?.areas).toContain('over-wall');
+        // Off the hill already: it is he who comes down.
+        expect(cast('shrine', progress).map(({ name }) => name)).not.toContain(
+          CEREMONY.guardians[house].npc,
+        );
+        progress.live('y6OverTheWall');
+        expect(stepOf(progress)).toBe('y6Keeper');
+        const his = cast('outdoor', progress).filter(({ name }) => name === 'lastGuardian');
+        expect(his.map(({ sheet }) => sheet)).toEqual([climaxFoe('year6', house).sheet]);
+        progress.endClimax('year6', ending);
+        const after = reload(progress);
+        expect(stepOf(after)).toBe('y6Shut');
+        expect(sceneIn('outdoor', after, 'enter')?.act).toBe('lastMorning');
+        const kept = () => cast('outdoor', after).filter(({ name }) => name === 'keptGuardian');
+        expect(kept()).toHaveLength(1);
+        after.live('y6KeeperOver');
+        // Free, he is gone; bound again, he is there for good.
+        expect(kept()).toHaveLength(ending === 'repelled' ? 1 : 0);
+        const seen = (zone: 'hall' | 'outdoor') => decorIn(zone, after).map(([prop]) => prop);
+        expect(seen('outdoor').includes('fallenWing')).toBe(ending === 'soothed');
+        expect(seen('hall').includes('brokenFloor')).toBe(ending === 'soothed');
+        expect(seen('hall').includes('asleepHayute')).toBe(ending === 'repelled');
+        expect(sceneIn('hall', after, 'enter')?.beat).toBe('y6SchoolShut');
+        after.live('y6SchoolShut');
+        expect(stepOf(after)).toBe('y6Soon');
+      }
+    },
+  );
 
   it('ends at an open gate that nobody holds, with an offer nobody can accept (#505)', () => {
     const progress = trialGame();

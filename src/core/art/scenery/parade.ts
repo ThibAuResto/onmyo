@@ -48,6 +48,29 @@ export function fallenGate(): Bitmap {
   return f.outline().image;
 }
 
+/** The floor of the great hall, open: boards broken off round a hole with no bottom. */
+export function brokenFloor(): Bitmap {
+  const f = new Figure(96, 44, INK);
+  f.part(
+    [INK, INK, parseHex(P.indigo[0])],
+    [poly([6, 24], [18, 12], [40, 14], [56, 8], [82, 13], [92, 25], [78, 36], [50, 34], [28, 40])],
+    { light: 0, shade: 0 },
+  );
+  // The boards point down into it.
+  for (const [x, y, dx, dy] of [
+    [8, 20, 16, 6],
+    [22, 9, 7, 14],
+    [44, 8, -3, 13],
+    [66, 6, 4, 13],
+    [90, 18, -15, 6],
+    [80, 38, -8, -11],
+    [52, 38, 2, -12],
+    [26, 42, 6, -12],
+  ] as const)
+    f.part(TIMBER, [limb([x, y], 3.6, [x + dx, y + dy], 2.2)], { light: 1, shade: 1 });
+  return f.image;
+}
+
 /** A wing of the dormitory, come down: its roof on the ground, its paper doors under it. */
 export function fallenWing(): Bitmap {
   const f = new Figure(118, 84, INK);

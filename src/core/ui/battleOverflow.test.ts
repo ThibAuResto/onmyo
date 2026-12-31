@@ -1,9 +1,10 @@
-import { CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
+import { CLIMAX_IDS, climaxFoe } from '../../../data/climax';
 import { describe, expect, it } from 'vitest';
 import { SPELLS } from '../../../data/combat/capture';
 import { ATTACKS, SPECIES } from '../../../data/combat/creatures';
 import { TYPES, type TypeId } from '../../../data/combat/types';
 import { EXAMS, type ExamDef } from '../../../data/exams';
+import { HOUSE_IDS } from '../../../data/houses';
 import { DUELS, type DuelDef } from '../../../data/duels';
 import { TEXTS } from '../../../data/i18n/texts';
 import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
@@ -35,7 +36,10 @@ import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
 // languages, with every creature and attack, on the narrowest interface, and
 // on the compact one of the largest text size (#137).
-const names = Object.values(SPECIES).map((s) => s.name);
+const names = [
+  ...Object.values(SPECIES).map((s) => s.name),
+  ...HOUSE_IDS.map((house) => climaxFoe('year6', house).name),
+];
 const attacks: AttackDef[] = Object.values(ATTACKS);
 /** HP never reach 3 digits: the widest damage and HP the texts get. */
 const MAX_HP = Math.max(...Object.values(SPECIES).map((s) => s.hp));
@@ -188,9 +192,11 @@ const holds = (ui: Size): void => {
       }
       // The climax (#421): what it asks, and when it gives in.
       for (const id of CLIMAX_IDS) {
-        const { name } = SPECIES[CLIMAXES[id].species];
-        for (const key of ['goal', 'yields']) {
-          fits(t.t(`battle.climax.${key}`, { name }), short.message);
+        for (const house of HOUSE_IDS) {
+          const { name } = climaxFoe(id, house);
+          for (const key of ['goal', 'yields']) {
+            fits(t.t(`battle.climax.${key}`, { name }), short.message);
+          }
         }
       }
       // A vigil (#495): who comes, who watches there, and what they do.

@@ -29,6 +29,11 @@ interface Scene {
    * goes, up to `LAST_STAGES`. Nothing: awake.
    */
   readonly last?: number;
+  /**
+   * The last guardian (docs/year-6.md, step 10): `roused`, worn out and knowing nobody,
+   * or `sealed`, himself again under a fresh ofuda, his eyes wide open for good.
+   */
+  readonly spell?: 'roused' | 'sealed';
   /** Drawn in two, the head lower than the body: a bow. */
   readonly only?: 'body' | 'head';
 }
@@ -43,7 +48,7 @@ const RED = ramp(P.lines.vermilion, P.vermilion[0], P.vermilion[1], P.vermilion[
 const GOLD = ramp(P.lines.gold, P.gold[2], P.gold[1], P.gold[0]);
 
 /** A blue flame that hangs in the air: outer blue, pale heart, no ink round it. */
-function wisp(f: Figure, x: number, y: number, r: number, lean: number): void {
+function wisp(f: Figure, x: number, y: number, r: number, lean: number, white = false): void {
   const flame = (k: number, color: string): void => {
     const shape = [
       oval(x, y, r * k, r * k),
@@ -56,13 +61,28 @@ function wisp(f: Figure, x: number, y: number, r: number, lean: number): void {
     ];
     f.part([c(color), c(color), c(color)], shape, { light: 0, shade: 0, line: false });
   };
-  flame(1.25, P.water[0]);
-  flame(0.95, P.water[1]);
-  flame(0.62, P.water[2]);
+  flame(1.25, white ? P.stone[3] : P.water[0]);
+  flame(0.95, white ? P.hairSilver[2] : P.water[1]);
+  flame(0.62, white ? P.washi[0] : P.water[2]);
   flame(0.34, P.white);
 }
 
-const aobi: Painter = ({ f, back, elder, last }) => {
+/** A fresh ofuda, straight and very white, over the chest. */
+function freshOfuda(f: Figure, x: number, y: number): void {
+  f.part(MASK, [poly([x - 8, y], [x + 8, y], [x + 8, y + 26], [x - 8, y + 26])], {
+    light: 1,
+    shade: 1,
+  });
+  f.tint(
+    c(P.vermilion[1]),
+    oval(x, y + 6, 3, 3),
+    limb([x, y + 10], 1, [x, y + 23], 1),
+    limb([x - 4, y + 13], 0.9, [x + 4, y + 13], 0.9),
+    limb([x - 4, y + 18], 0.9, [x + 4, y + 18], 0.9),
+  );
+}
+
+const aobi: Painter = ({ f, back, elder, last, spell }) => {
   const tail = (): void => {
     f.part(DUSK_LIT, [limb([60, 82], 5, [78, 66], 11), oval(80, 58, 11, 13, 0.3)], {
       light: 2,
@@ -153,7 +173,15 @@ const aobi: Painter = ({ f, back, elder, last }) => {
       const x = (d: number): number => 48 + m * d;
       if (last === undefined) {
         f.tint(INK, poly([x(5), 44], [x(8), 39], [x(16), 35], [x(14), 42], [x(9), 45]));
-        f.tint(c(P.gold[0]), oval(x(10), 41, 1.7, 2.1));
+        // Roused, there is nobody behind the mask; sealed, the eyes are wide open.
+        if (spell === undefined) f.tint(c(P.gold[0]), oval(x(10), 41, 1.7, 2.1));
+        else {
+          f.tint(INK, oval(x(10.5), 41, 5, spell === 'sealed' ? 5 : 3.6));
+          f.tint(
+            c(P.white),
+            oval(x(10.5), 41, spell === 'sealed' ? 2.6 : 1.4, spell === 'sealed' ? 3 : 1.4),
+          );
+        }
       } else {
         f.tint(INK, limb([x(5), 42], 0.9, [x(10), 44], 1), limb([x(10), 44], 1, [x(16), 40], 0.8));
       }
@@ -187,18 +215,24 @@ const aobi: Painter = ({ f, back, elder, last }) => {
       poly([47.5, 72], [48.5, 72], [48.5, 77], [47.5, 77]),
     );
     if (elder) f.orb(GOLD, 48, 59, 4.6, 4.6);
+    if (spell === 'sealed') freshOfuda(f, 48, 64);
   }
   f.outline();
   // They go out one by one, like the lamps of a house.
   const lit = 4 - (last ?? 0);
-  if (lit > 2) wisp(f, 12, 26, 4, 2);
-  if (lit > 1) wisp(f, back ? 84 : 86, 22, 4.6, -2);
-  if (lit > 3) wisp(f, back ? 14 : 13, 72, 3.2, -1);
-  if (elder && lit > 0) wisp(f, 48, 12, 3.4, 1);
+  const white = spell === 'roused';
+  if (lit > 2) wisp(f, 12, 26, white ? 6 : 4, 2, white);
+  if (lit > 1) wisp(f, back ? 84 : 86, 22, white ? 6.4 : 4.6, -2, white);
+  if (lit > 3) wisp(f, back ? 14 : 13, 72, white ? 5 : 3.2, -1, white);
+  if (elder && lit > 0) wisp(f, 48, 12, white ? 4.4 : 3.4, 1, white);
 };
 
-const kawaro: Painter = ({ f, back, elder, last, only }) => {
-  const skin = ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
+const kawaro: Painter = ({ f, back, elder, last, only, spell }) => {
+  // Out of water, his skin has dried.
+  const skin =
+    spell === 'roused'
+      ? ramp(P.earth[0], P.stone[1], P.stone[2], P.stone[3])
+      : ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
   const belly = ramp(P.green[1], P.washi[2], P.washi[1], P.washi[0]);
   const hair = ramp(P.ink, P.indigo[0], P.indigo[1], P.indigo[2]);
   const water = ramp(P.lines.water, P.water[0], P.water[1], P.water[2]);
@@ -304,7 +338,7 @@ const kawaro: Painter = ({ f, back, elder, last, only }) => {
       limb([58, 30], 0.6, [61, 52], 0.6),
     );
   } else {
-    f.tint(c(P.green[3]), oval(48, 48, 13, 6.4));
+    f.tint(c(spell === 'roused' ? P.stone[3] : P.green[3]), oval(48, 48, 13, 6.4));
     f.part(
       hair,
       [
@@ -328,7 +362,11 @@ const kawaro: Painter = ({ f, back, elder, last, only }) => {
     // Sly eyes, half shut, one brow up; a grin to one side.
     for (const m of [-1, 1]) {
       const x = (d: number): number => 48 + m * d;
-      if (last === undefined) {
+      if (spell !== undefined) {
+        const wide = spell === 'sealed';
+        f.tint(c(P.white), oval(x(10), 41, 6, wide ? 6 : 4.4));
+        f.tint(INK, oval(x(10), 41, wide ? 1.8 : 1, wide ? 2.6 : 1));
+      } else if (last === undefined) {
         f.tint(
           c(P.white),
           both(oval(x(10), 40, 6, 5), (_x, py) => py > 37.5),
@@ -341,27 +379,32 @@ const kawaro: Painter = ({ f, back, elder, last, only }) => {
       } else {
         f.tint(INK, limb([x(4), 40], 0.9, [x(9), 42], 1), limb([x(9), 42], 1, [x(15), 40], 0.8));
       }
-      f.tint(c(P.vermilion[3]), oval(x(17), 45, 2.2, 1.4));
+      if (spell !== 'roused') f.tint(c(P.vermilion[3]), oval(x(17), 45, 2.2, 1.4));
     }
     f.tint(
       INK,
-      limb([39, 49], 0.7, [48, 52], 0.8),
-      limb([48, 52], 0.8, [58, 47], 0.7),
+      ...(spell === undefined
+        ? [limb([39, 49], 0.7, [48, 52], 0.8), limb([48, 52], 0.8, [58, 47], 0.7)]
+        : [limb([41, 51], 0.7, [55, 51], 0.7)]),
       oval(46, 45.4, 0.8, 0.8),
       oval(50, 45.4, 0.8, 0.8),
     );
-    f.tint(c(P.white), poly([52, 50.6], [55, 49.4], [54, 53]));
+    if (spell === undefined) f.tint(c(P.white), poly([52, 50.6], [55, 49.4], [54, 53]));
     if (elder)
       f.part(FUR, [poly([39, 53], [48, 55], [57, 53], [55, 66], [48, 80], [41, 66])], {
         light: 1,
         shade: 3,
       });
+    if (spell === 'sealed') freshOfuda(f, 48, 62);
   }
   // The dish of water on its head.
   f.part(MASK, [oval(48, 18, 17, 6)], { light: 1, shade: 2 });
   // Bowed low enough, it pours out: then only its bottom shows.
-  if (last === LAST_STAGES) {
+  if (last === LAST_STAGES || spell === 'roused') {
     f.tint(c(P.washi[2]), oval(48, 16.6, 13, 3.6));
+    // Dry since the spring: it has cracked.
+    if (spell === 'roused')
+      f.tint(INK, limb([42, 14.6], 0.6, [47, 17], 0.6), limb([47, 17], 0.6, [45, 19.6], 0.5));
     f.outline();
     return;
   }
@@ -409,9 +452,10 @@ const FLOWERS: readonly Point[] = [
 ];
 const FLOWERING = [0, 5, 14, FLOWERS.length, FLOWERS.length] as const;
 
-const takoro: Painter = ({ f, back, elder, last }) => {
+const takoro: Painter = ({ f, back, elder, last, spell }) => {
   // It flowers once, then the cane goes pale.
-  const gone = last === LAST_STAGES;
+  // The last of the three dried where he stood, a whole summer.
+  const gone = last === LAST_STAGES || spell === 'roused';
   const cane = gone
     ? ramp(P.withered[0], P.withered[1], P.withered[2], P.withered[3])
     : ramp(P.green[0], P.green[1], P.green[2], P.green[3]);
@@ -522,14 +566,28 @@ const takoro: Painter = ({ f, back, elder, last }) => {
       const x = (d: number): number => 48 + m * d;
       f.tint(
         INK,
-        last === undefined
-          ? oval(x(5), 47, 1.7, 2.8)
-          : both(oval(x(5), 47, 2.8, 2), not(oval(x(5), 46, 2.8, 2))),
+        spell !== undefined
+          ? oval(x(5), 47, spell === 'sealed' ? 3.6 : 3, spell === 'sealed' ? 4 : 2.2)
+          : last === undefined
+            ? oval(x(5), 47, 1.7, 2.8)
+            : both(oval(x(5), 47, 2.8, 2), not(oval(x(5), 46, 2.8, 2))),
       ).tint(c(P.vermilion[3]), oval(x(8), 52, 1.8, 1.1));
       f.tint(c(P.green[1]), limb([x(3), 41.6], 0.6, [x(7), 41], 0.6));
     }
     if (last === undefined) f.dots(c(P.white), [42, 45], [52, 45]);
-    f.tint(INK, limb([45.6, 53], 0.5, [48, 54], 0.5), limb([50.4, 53], 0.5, [48, 54], 0.5));
+    // It creaks at every step: the cane has split.
+    if (spell === 'roused')
+      f.tint(
+        INK,
+        limb([57, 24], 0.8, [54, 34], 0.8),
+        limb([54, 34], 0.8, [59, 44], 0.6),
+        limb([39, 64], 0.8, [43, 74], 0.7),
+        limb([43, 74], 0.7, [38, 84], 0.6),
+      );
+    if (spell === 'sealed') freshOfuda(f, 48, 61);
+    if (spell === undefined)
+      f.tint(INK, limb([45.6, 53], 0.5, [48, 54], 0.5), limb([50.4, 53], 0.5, [48, 54], 0.5));
+    else f.tint(INK, limb([45, 54], 0.5, [51, 54], 0.5));
   } else {
     f.tint(
       c(P.green[0]),
@@ -1018,10 +1076,10 @@ function draw(
   zoom: number,
   left = 0,
   top = 0,
-  evening: Pick<Scene, 'last' | 'only'> = {},
+  state: Pick<Scene, 'last' | 'only' | 'spell'> = {},
 ): Bitmap {
   const f = new Figure(side, side, INK, false, { zoom, x: left, y: top });
-  FIGHTERS[id].paint({ f, back: pose === 'back', elder, ...evening });
+  FIGHTERS[id].paint({ f, back: pose === 'back', elder, ...state });
   return f.image;
 }
 
@@ -1040,14 +1098,28 @@ export type GuardianId = (typeof GUARDIANS)[number];
 const GUARDIAN_FRAME = 64;
 
 /** A guardian's sheet, in the layout of every character sheet. It never walks: it faces us, or away. */
-export function guardianSheet(id: GuardianId): Bitmap {
+export function guardianSheet(id: GuardianId, spell?: Scene['spell']): Bitmap {
   const zoom = GUARDIAN_FRAME / FIGHTERS[id].size;
   const sheet = createBitmap(4 * GUARDIAN_FRAME, 4 * GUARDIAN_FRAME);
   for (let column = 0; column < 4; column++) {
-    const image = draw(id, column === 1 ? 'back' : 'front', true, GUARDIAN_FRAME, zoom);
+    const image = draw(id, column === 1 ? 'back' : 'front', true, GUARDIAN_FRAME, zoom, 0, 0, {
+      ...(spell && { spell }),
+    });
     for (let row = 0; row < 4; row++)
       blit(sheet, image, column * GUARDIAN_FRAME, row * GUARDIAN_FRAME);
   }
+  return sheet;
+}
+
+/** The last guardian as he is fought: a head taller than his young, and whole on the smallest screen, facing us, then from behind. */
+export const ROUSED_SIZE = 112;
+export function rousedSheet(id: GuardianId): Bitmap {
+  const zoom = ROUSED_SIZE / FIGHTERS[id].size;
+  const sheet = createBitmap(2 * ROUSED_SIZE, ROUSED_SIZE);
+  (['front', 'back'] as const).forEach((pose, i) => {
+    const image = draw(id, pose, true, ROUSED_SIZE, zoom, 0, 0, { spell: 'roused' });
+    blit(sheet, image, i * ROUSED_SIZE, 0);
+  });
   return sheet;
 }
 
@@ -1078,6 +1150,34 @@ export function lastSheet(id: GuardianId): Bitmap {
   for (let stage = 1; stage <= LAST_STAGES; stage++) at(stageFrame(stage), lastImage(id, stage));
   return sheet;
 }
+
+/** The same, on his back, head to the left: he had time to lie down where he liked (docs/year-6.md, step 10). */
+export function restSheet(id: GuardianId): Bitmap {
+  const from = lastSheet(id);
+  const size = GUARDIAN_FRAME;
+  const sheet = createBitmap(from.width, from.height);
+  const laid = Array.from({ length: 4 + LAST_STAGES }, (_, frame) => {
+    const [x0, y0] = [(frame % 4) * size, Math.floor(frame / 4) * size];
+    const lying = createBitmap(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++)
+        blit(lying, from, y, size - 1 - x, { x: x0 + x, y: y0 + y, width: 1, height: 1 });
+    }
+    return { lying, x0, y0 };
+  });
+  // Down to the ground again, by as much each time: measured without his flames, at the end.
+  const last = laid.at(-1)?.lying ?? from;
+  let under = 0;
+  while (under < size && isRowEmpty(last, size - 1 - under)) under++;
+  for (const { lying, x0, y0 } of laid)
+    blit(sheet, lying, x0, y0 + under, { x: 0, y: 0, width: size, height: size - under });
+  return sheet;
+}
+
+const isRowEmpty = ({ width, data }: Bitmap, y: number): boolean => {
+  for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] !== 0) return false;
+  return true;
+};
 
 /** Where a guardian's face is, for its portrait. */
 const FACES: Readonly<Record<GuardianId, Point>> = {

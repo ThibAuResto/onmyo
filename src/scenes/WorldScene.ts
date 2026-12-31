@@ -103,7 +103,6 @@ import {
   NIGHT_STEPS,
   REVEAL_HINTS,
   LIGHT_HINTS,
-  EVENINGS,
   RAIN_STEPS,
   SNOW_STEPS,
   type EveningDef,
@@ -152,6 +151,7 @@ import {
   toldNow,
   keptNow,
   trackNow,
+  eveningAt,
 } from '../story/storyNow';
 import type { StoryEnding } from '../core/combat/model';
 import { yearRecap } from '../story/yearRecap';
@@ -404,6 +404,8 @@ export class WorldScene extends Phaser.Scene {
   private lanterns: { lantern: Lantern; light: Phaser.GameObjects.Light }[] = [];
   /** What the hour lights, and whether it does now: not in broad daylight. */
   private lit = new Set<Lightable>();
+  /** The place is told as it was, until the map comes again: no new step shows meanwhile. */
+  private leaving = false;
   private dark = false;
   /** Lit windows and lanterns, unlit by the hour: they shine by themselves. */
   private glows: Phaser.GameObjects.Image[] = [];
@@ -499,6 +501,7 @@ export class WorldScene extends Phaser.Scene {
     this.lanternLevel = 1;
     this.groundLight = 1;
     this.step = null;
+    this.leaving = false;
     this.spots = [];
     this.spotArt = null;
     this.glint = null;
@@ -800,7 +803,8 @@ export class WorldScene extends Phaser.Scene {
     this.fret?.update(delta, frets ? (this.companion?.sprite ?? null) : null);
     if (this.mover.moving) this.walked = true;
     const step = stepOf(progressOf(this));
-    if (step !== this.step) {
+    // About to be laid out anew: until then, it is still that night.
+    if (step !== this.step && !this.leaving) {
       this.step = step;
       // Only what an evening turns into: the one to come waits for the next map.
       if (this.evening !== null) this.evening = eveningAt(step) ?? this.evening;
@@ -2634,12 +2638,13 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       // Beaten, it is the player's to let go or to seal: no answer is not one.
+      const { after } = climax;
+      this.leaving = after !== undefined;
       let ending: StoryEnding | undefined;
       while (ending === undefined) ending = CHOSEN[(await this.say({ id: climax.choose })) ?? -1];
       progressOf(this).endClimax(id, ending);
       void autoSaveOf(this).save();
       playSfx(this, ending === 'soothed' ? 'tamed' : 'bound');
-      const { after } = climax;
       // Laid out anew once all is black, the place still holds them while it is told.
       if (after === undefined) this.removeNpc(npc.name);
       await this.say({ id: climax.ended[ending] });
@@ -3032,10 +3037,6 @@ export class WorldScene extends Phaser.Scene {
 function walkKey(sheet: SheetKey, dir: Direction, pace: Pace = 'walk'): string {
   return `${sheet}-${pace}-${dir}`;
 }
-
-/** The hour and music a step has of its own, if any (data/story.ts). */
-const eveningAt = (step: StepId | null): EveningDef | null =>
-  step === null ? null : (EVENINGS[step] ?? null);
 
 function sameTile(a: TilePoint, b: TilePoint): boolean {
   return a.x === b.x && a.y === b.y;

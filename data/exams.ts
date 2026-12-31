@@ -1,4 +1,5 @@
-import { CLIMAX_IDS, CLIMAXES, climaxesOf, type ClimaxId } from './climax';
+import { HOUSE_IDS } from './houses';
+import { CLIMAX_IDS, climaxesOf, climaxSpecies, type ClimaxId } from './climax';
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import type { DialogueDef, DialogueId } from './dialogues';
 import type { DuelId } from './duels';
@@ -238,7 +239,9 @@ export function examOf(zone: ZoneKey, npc: string, year: number, step?: StepId):
  * Wild species no exam asks to catch: the climaxes' creatures, met to soothe
  * or push back, not to capture. Kuromoya, the lost yokai of year 1 (docs/story.md).
  */
-const STORY_ONLY: ReadonlySet<SpeciesId> = new Set(CLIMAX_IDS.map((id) => CLIMAXES[id].species));
+const STORY_ONLY: ReadonlySet<SpeciesId> = new Set(
+  CLIMAX_IDS.flatMap((id) => HOUSE_IDS.map((house) => climaxSpecies(id, house))),
+);
 
 /**
  * What a year's exam asks for: every lesson of that year, every wild species
