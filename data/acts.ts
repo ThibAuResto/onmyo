@@ -92,4 +92,9 @@ export type ActId =
   | 'lostUntied'
   | 'notItsHome'
   | 'kikuCounts'
-  | 'shikiLies';
+  | 'shikiLies'
+  /** A vigil: who stands where, then each post as it gives (data/vigil.ts). */
+  | 'choosePosts'
+  | 'gateHeld'
+  | 'wallHeld'
+  | 'strandHeld';

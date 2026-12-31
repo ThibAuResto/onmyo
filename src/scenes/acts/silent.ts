@@ -5,6 +5,7 @@ import { ART_PALETTE as P } from '../../../data/palette';
 import { SILENT } from '../../../data/silent';
 import { playSfx } from '../../audio/playSfx';
 import { hexNumber } from '../../core/art/pixels';
+import type { Direction } from '../../core/movement/Walker';
 import { TILE } from '../../core/scale';
 import { crowdFrame } from '../../core/world/crowd';
 import { SCENERY } from '../../story/files';
@@ -27,10 +28,16 @@ export function layPaper(stage: ActStage, one: Image): Phaser.GameObjects.Graphi
 }
 
 /** Unties one of them: its ofuda on the ground, or null if the player lets go. */
-export async function untied(stage: ActStage, one: Image, kind: CrowdKind, startles?: () => void) {
+export async function untied(
+  stage: ActStage,
+  one: Image,
+  kind: CrowdKind,
+  startles?: () => void,
+  faces: Direction = 'up',
+) {
   const { scene } = stage;
   const { knot, ofuda, waitMs } = SILENT;
-  stage.turn('up');
+  stage.turn(faces);
   if (!(await stage.untie({ x: one.x, y: one.y + knot.y }, startles))) return null;
   const paper = layPaper(stage, one);
   one.setFrame(free(kind, 'down'));

@@ -3781,6 +3781,51 @@
     },
     "y6Lost": {
       "1": "It is sitting outside its burrow. It doesn't go in."
+    },
+    "y6TomoPosts": {
+      "1": "They're at the wall. Tonight we need someone at the gate, someone at the garden wall, someone down on the strand. Who keeps watch where? Ask the ones in the garden too. They've been waiting for it."
+    },
+    "y6GateReached": {
+      "1": "No one is shouting out there. There's only that weight against the wood, and it doesn't go away."
+    },
+    "y6WallReached": {
+      "1": "They came in from the west without a sound. They're looking at the garden wall, all at once."
+    },
+    "y6StrandReached": {
+      "1": "The sea doesn't move. They're already there on the pier, one behind the other."
+    },
+    "y6OneThrough": {
+      "1": "It gives. One of them gets through!"
+    },
+    "y6OneKneels": {
+      "1": "It isn't fighting any more. The ofuda on its back is held by a knot. Untie it, gently."
+    },
+    "y6OneWaits": {
+      "1": "It waits, without looking at you. The knot still holds."
+    },
+    "y6OneWakes": {
+      "1": "It blinks. It looks at the wall, then at you. It chooses this side."
+    },
+    "y6OneSits": {
+      "1": "It sits down right there, eyes open. Nothing else. At least it has stopped pushing."
+    },
+    "y6PostStays": {
+      "1": "Your team has nothing left. But the creature bound to the post hasn't given a single step. The post holds."
+    },
+    "y6PostComes": {
+      "1": "Your team has nothing left. Someone comes running from the next post, though you never asked. The post holds."
+    },
+    "y6PostGives": {
+      "1": "The post has given way. No one is hurt. The ranks took one step forward, and there they stop, for tonight."
+    },
+    "y6Watches": {
+      "1": "Nothing has moved here, for now."
+    },
+    "y6NobodyOut": {
+      "1": "No one leaves the school tonight."
+    },
+    "y6TomoAsks": {
+      "1": "Shall we put everyone in place?"
     }
   },
   "ceremony": {
@@ -3987,6 +4032,15 @@
       "strong": "{{name}} steps in front, and stands firm!",
       "takes": "The guard softens the blow.",
       "spent": "Kabai is only drawn once a fight."
+    },
+    "vigil": {
+      "appears": "{{name}} steps forward, an ofuda on its back!",
+      "tame": "{{name}} keeps watch here with you, and will come by itself when it must.",
+      "bind": "{{name}} keeps watch here, and only waits for your order.",
+      "order": "Order",
+      "ordered": "On your order, {{name}} leaves the shadow of the wall!",
+      "comes": "{{name}} leaps in front of {{friend}} and takes the blow!",
+      "spent": "{{name}} has already given all it could."
     }
   },
   "save": {
@@ -4309,7 +4363,11 @@
       "stayedThere": "Tomo stayed there until evening.",
       "lastMeal": "No party this year. Those who are left meet in the great hall.",
       "nobodyTalks": "They eat without talking. They go up to bed early.",
-      "shikiScratches": "In the night, your shiki wakes you. It wants to go back down."
+      "shikiScratches": "In the night, your shiki wakes you. It wants to go back down.",
+      "noMoon": "Night falls. No moon.",
+      "toStrand": "Down below, the port bell rings only once.",
+      "vigilOver": "Dawn. The ranks have stopped moving.",
+      "theyRest": "Those who gave their all last night sleep in the sun."
     }
   },
   "objective": {
@@ -4441,7 +4499,11 @@
     "y5Door": "Go and see the sealed door, with your shiki.",
     "y5Knot": "Untie Kiku's rope, beside her.",
     "y6Soon": "Year 6 is coming soon.",
-    "y5HomeWait": "Wait for it: it no longer knows where to go."
+    "y5HomeWait": "Wait for it: it no longer knows where to go.",
+    "y6Posts": "See Tomo at the walled garden: choose who watches where.",
+    "y6Gate": "Go to the gate.",
+    "y6Wall": "Go to the garden wall, on the west side.",
+    "y6Strand": "Go to the quay, by the strand."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -4568,7 +4630,11 @@
     "y5Count": "No feast, this year.",
     "y5Door": "Your shiki has been looking that way for a while.",
     "y5Knot": "Hodoki is cast in front of the knot, one loop after another.",
-    "y6Soon": "Thank you for playing this far!"
+    "y6Soon": "Thank you for playing this far!",
+    "y6Posts": "The ranks are at the wall.",
+    "y6Gate": "The wood of the gate is creaking.",
+    "y6Wall": "Something is walking in the flowers.",
+    "y6Strand": "The port bell has rung."
   },
   "team": {
     "title": "The walled garden",
@@ -4808,6 +4874,10 @@
     "y5KikuExamAsk": {
       "1": "Let's go.",
       "2": "Not yet."
+    },
+    "y6TomoAsks": {
+      "1": "Let's choose the posts.",
+      "2": "My team, first."
     }
   },
   "fragments": {
@@ -4837,5 +4907,29 @@
       "line": "Since then, their beasts have held the door. When one goes out, its young one replaces it."
     },
     "how": "Left, right: choose. Confirm: lay it down."
+  },
+  "vigil": {
+    "title": "The vigil",
+    "posts": "The posts",
+    "who": "Who keeps watch?",
+    "post": {
+      "gate": "The gate",
+      "wall": "The garden wall",
+      "strand": "The strand"
+    },
+    "help": "Confirm: choose who watches this post. Whoever keeps watch does not fight in your team.",
+    "night": "Let the night fall",
+    "nightHow": "Everyone is in place",
+    "school": "From the school",
+    "rests": "Resting today",
+    "tooTired": "It gave its all last night: it rests until tomorrow.",
+    "how": {
+      "tame": "tamed",
+      "bind": "bound"
+    },
+    "does": {
+      "tame": "Tamed: it will come by itself, once, and may run to the next post.",
+      "bind": "Bound: it will strike on your order, once, harder. It will not leave its post."
+    }
   }
 }

@@ -11,6 +11,7 @@ import type { Bond, SpellId, StoryEnding } from '../core/combat/model';
 import { DEFAULT_AVATAR, type Avatar } from '../../data/player';
 import { avatarOf } from '../core/ui/avatar';
 import { firstOf, toggled } from '../core/combat/team';
+import { NO_VIGIL, watching, type Vigil } from '../core/vigil/vigil';
 import { Morale } from '../core/morale/Morale';
 import {
   LAST_YEAR,
@@ -58,6 +59,8 @@ export class Progress {
     team: readonly number[] = firstOf(bonds.length, TEAM_SIZE),
     /** The player's own character, chosen on the title screen. */
     public avatar: Avatar = DEFAULT_AVATAR,
+    /** Who watches over the posts of year 6 (docs/year-6.md). */
+    public vigil: Vigil = NO_VIGIL,
   ) {
     this.party = [...team];
     this.lived = [...beats];
@@ -91,6 +94,7 @@ export class Progress {
       | 'beats'
       | 'team'
       | 'avatar'
+      | 'vigil'
     >,
   ): Progress {
     return new Progress(
@@ -106,6 +110,7 @@ export class Progress {
       save.beats,
       save.team,
       avatarOf(save.avatar) ?? DEFAULT_AVATAR,
+      save.vigil,
     );
   }
 
@@ -221,9 +226,10 @@ export class Progress {
     return this.party;
   }
 
-  /** The bonds of the team, in the order they fight. */
+  /** The bonds of the team, in the order they fight: less those at a post. */
   get teamBonds(): SpeciesBond[] {
-    return this.party.flatMap((i) => this.bonds[i] ?? []);
+    const away = watching(this.vigil);
+    return this.party.flatMap((i) => (away.includes(i) ? [] : (this.bonds[i] ?? [])));
   }
 
   /** Sends a bond from the team to the walled garden or back, if there is room (§5.4). */

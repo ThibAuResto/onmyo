@@ -1,3 +1,4 @@
+import { NO_VIGIL } from '../core/vigil/vigil';
 import { describe, expect, it } from 'vitest';
 import type { Bond } from '../core/combat/model';
 import { Progress } from './installProgress';
@@ -131,6 +132,7 @@ describe('Progress climaxes (#188)', () => {
       beats: [],
       team: [],
       avatar: { name: 'Haru', look: 'short', outfit: 'sea' },
+      vigil: NO_VIGIL,
     });
     expect(progress.endingOf('year1')).toBe('soothed');
   });

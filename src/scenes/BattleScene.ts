@@ -51,7 +51,16 @@ import { matchupOf, type Matchup } from '../core/combat/damage';
 import { guardDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
-import type { AttackDef, BattleSpell, CareSpell, Rank, StoryRules } from '../core/combat/model';
+import { assailant, ASSAULTS } from '../../data/vigil';
+import type { PostId } from '../core/vigil/vigil';
+import type {
+  AttackDef,
+  BattleSpell,
+  CaptureMethod,
+  CareSpell,
+  Rank,
+  StoryRules,
+} from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
 import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
@@ -136,13 +145,19 @@ interface WildFoe {
  * What the world passes to `scene.launch(BATTLE_SCENE, …)`: a wild creature,
  * a duel of the data (data/duels.ts), whose team the scene puts together, or
  * a year's exam (data/exams.ts): the examiner's creature, to tame or bind,
- * or a year's climax (data/climax.ts): its creature, to fight until it gives in.
+ * or a year's climax (data/climax.ts): its creature, to fight until it gives in,
+ * or a post of the vigils (data/vigil.ts): one of the bound, the same, beside whoever watches there.
  */
 export type BattleStart =
   | { readonly kind: 'wild'; readonly wild: WildFoe }
   | { readonly kind: 'duel'; readonly duel: DuelId }
   | { readonly kind: 'exam'; readonly exam: ExamId; readonly species: SpeciesId }
-  | { readonly kind: 'climax'; readonly climax: ClimaxId };
+  | { readonly kind: 'climax'; readonly climax: ClimaxId }
+  | {
+      readonly kind: 'vigil';
+      readonly post: PostId;
+      readonly watcher: { readonly species: SpeciesId; readonly method: CaptureMethod };
+    };
 
 /** A fight, and the zone it breaks out in: the place behind it. */
 export type BattleLaunch = BattleStart & { readonly zone: ZoneKey };
@@ -153,6 +168,8 @@ export type BattleLaunch = BattleStart & { readonly zone: ZoneKey };
  */
 export interface BattleEnd {
   readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | 'soothed' | 'yielded';
+  /** Whoever watches over the post has acted. */
+  readonly watched?: boolean;
 }
 
 /** The room a creature takes, in world px. A larger one rises over it, from the same ground. */
@@ -178,13 +195,14 @@ const STONE = cssColor(WASHI_COLORS.stone);
 const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal', 'shield'];
 const CARES: readonly BattleSpell[] = ['heal', 'shield'];
 
-/** One row of the column right of the grid: a capture spell, or calling another of the team. */
-type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'switch' };
+/** One row of the column right of the grid: a spell, an order to the one bound to the post, or calling another of the team. */
+type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'order' } | { kind: 'switch' };
 
 /** One item of the menu: an attack in the grid, or an item of the side column. */
 type MenuEntry =
   | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
   | { kind: 'spell'; method: BattleSpell; cell: GridCell }
+  | { kind: 'order'; cell: GridCell }
   | { kind: 'switch'; cell: GridCell };
 
 type Stage =
@@ -341,15 +359,20 @@ export class BattleScene extends Phaser.Scene {
           ? [data.species]
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
-            : fieldOf(data.duel, house, leaningOf(progress.morale.value));
+            : data.kind === 'vigil'
+              ? [ASSAULTS[data.post].kind]
+              : fieldOf(data.duel, house, leaningOf(progress.morale.value));
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
       (m) =>
         progress.knows(m) &&
-        ((data.kind !== 'duel' && data.kind !== 'climax') || CARES.includes(m)) &&
+        (data.kind === 'wild' || data.kind === 'exam' || CARES.includes(m)) &&
         (this.care === null || this.care.spells.includes(m)),
     );
     this.side = [
+      ...(data.kind === 'vigil' && data.watcher.method === 'bind'
+        ? [{ kind: 'order' } as const]
+        : []),
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
     ];
@@ -379,13 +402,15 @@ export class BattleScene extends Phaser.Scene {
     preloadWashi(this);
     const place = arenaKey(this.arenaId);
     if (!this.textures.exists(place)) this.load.image(place, ARENA_FILES[this.arenaId]);
-    for (const id of [...this.teamIds, ...this.foes]) {
+    const { start } = this;
+    const beside = start.kind === 'vigil' ? [start.watcher.species] : [];
+    const fighting = [...this.teamIds, ...this.foes, ...beside];
+    for (const id of fighting) {
       const { key, url, size } = fighterArt(SPECIES[id].sheet);
       if (!this.textures.exists(key)) {
         this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
     }
-    const fighting = [...this.teamIds, ...this.foes];
     const attacks = fighting.flatMap((id): readonly AttackId[] => SPECIES[id].attacks);
     preloadEffects(this, [...attacks, 'strong', 'parried', 'freed', 'sealed']);
   }
@@ -406,10 +431,15 @@ export class BattleScene extends Phaser.Scene {
     const care = this.care;
     // A climax starts over at full HP each time: a loss keeps nothing (docs/story.md).
     const { house } = progressOf(this);
-    const climax =
+    const boss =
       start.kind === 'climax' && house !== null
         ? { id: CLIMAXES[start.climax].species, species: climaxFoe(start.climax, house) }
-        : null;
+        : start.kind === 'vigil'
+          ? {
+              id: ASSAULTS[start.post].kind,
+              species: assailant(start.post, this.teamIds.length, progressOf(this).vigil.lost),
+            }
+          : null;
     this.battle = new Battle({
       team: [
         ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((id) => SPECIES[id]),
@@ -443,17 +473,25 @@ export class BattleScene extends Phaser.Scene {
                 hp: Math.max(1, Math.floor(wild.hp)),
                 ...metBefore(wild.species, progressOf(this.game)),
               }
-            : climax !== null
+            : boss !== null
               ? {
                   kind: 'boss',
-                  species: climax.species,
-                  id: climax.id,
+                  species: boss.species,
+                  id: boss.id,
                   yieldsAt: YIELDS_AT,
                 }
               : {
                   kind: 'duel',
                   team: start.kind === 'duel' ? duelists(DUELS[start.duel], this.foes) : [],
                 },
+      ...(start.kind === 'vigil'
+        ? {
+            watcher: {
+              species: SPECIES[start.watcher.species],
+              method: start.watcher.method,
+            },
+          }
+        : {}),
       attacks: ATTACKS,
       chart: TYPE_CHART,
       rules: COMBAT_RULES,
@@ -531,10 +569,13 @@ export class BattleScene extends Phaser.Scene {
                 })
             : start.kind === 'climax'
               ? (t) => t.t('battle.climax.appears', { name: foeName })
-              : this.sendsLine(start.duel, foeName),
+              : start.kind === 'vigil'
+                ? (t) => t.t('battle.vigil.appears', { name: foeName })
+                : this.sendsLine(start.duel, foeName),
         ...(ally === null ? [] : [this.lentLine(ally)]),
       ],
-      next: () => (start.kind === 'climax' ? this.tellWays(foeName) : this.toMenu()),
+      next: () =>
+        start.kind === 'climax' || start.kind === 'vigil' ? this.tellWays(foeName) : this.toMenu(),
     };
     this.draw();
 
@@ -547,6 +588,21 @@ export class BattleScene extends Phaser.Scene {
     this.stage = {
       kind: 'message',
       lines: [(t) => t.t('battle.climax.goal', { name })],
+      next: () => this.tellWatcher(),
+    };
+  }
+
+  /** Who fights beside the team tonight, and how: by itself, or on an order. */
+  private tellWatcher(): void {
+    const { watcher } = this.battle;
+    if (watcher === null) {
+      this.toMenu();
+      return;
+    }
+    const { name } = watcher.species;
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t(`battle.vigil.${watcher.method}`, { name })],
       next: () => this.toMenu(),
     };
   }
@@ -702,6 +758,10 @@ export class BattleScene extends Phaser.Scene {
             const line: Line = (t) => t.t('battle.team.nobody');
             this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
           }
+          return;
+        }
+        if (entry.kind === 'order') {
+          this.giveOrder();
           return;
         }
         if (entry.kind === 'spell') {
@@ -1200,8 +1260,60 @@ export class BattleScene extends Phaser.Scene {
     return { x, y: y + CREATURE_SIZE / 2 - FEET_MARGIN };
   }
 
+  /** The one bound to the post strikes, told to; the player's turn is not over. */
+  private giveOrder(): void {
+    const { name } = this.battle.watcher?.species ?? this.battle.player.species;
+    if (this.battle.watcherSpent) {
+      playSfx(this, 'cancel');
+      this.stage = {
+        kind: 'message',
+        lines: [(t) => t.t('battle.vigil.spent', { name })],
+        next: () => this.toMenu(),
+      };
+      return;
+    }
+    const hit = this.battle.order();
+    this.watcherActs([(t) => t.t('battle.vigil.ordered', { name })], hit);
+  }
+
+  /** Whoever watches over the post stands where the team's own does, the time of a blow. */
+  private watcherActs(lines: readonly Line[], hit: Hit): void {
+    const { watcher, player, foe } = this.battle;
+    if (watcher === null) return;
+    this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
+    this.dress(this.playerSprite, watcher, FRAME_BACK);
+    playSfx(this, 'shield');
+    this.stage = {
+      kind: 'message',
+      lines,
+      next: () => {
+        const id = ATTACK_IDS.get(hit.attack);
+        if (id !== undefined) playEffect(this.blowSprite, id, { at: this.feet('foe') });
+        this.shake(this.foeSprite);
+        playSfx(this, 'hitStrong');
+        const said = hitLines(hit, watcher.species.name, foe.species.name);
+        this.stage = {
+          kind: 'message',
+          // It has no gesture, landed or missed: the attack, then what it did.
+          lines: said.filter((_, i) => i !== 1),
+          next: () => {
+            this.dress(this.playerSprite, player, FRAME_BACK);
+            this.afterMessage(foe);
+          },
+        };
+      },
+    };
+  }
+
   /** Shows what a hit did, then moves on to the next phase of the fight. */
   private afterHit(hit: Hit): void {
+    if (hit.answered !== undefined) {
+      const { watcher, player } = this.battle;
+      const name = watcher?.species.name ?? '';
+      const friend = player.species.name;
+      this.watcherActs([(t) => t.t('battle.vigil.comes', { name, friend })], hit.answered);
+      return;
+    }
     const target = hit.target === 'foe' ? this.battle.foe : this.battle.player;
     const sprite = hit.target === 'foe' ? this.foeSprite : this.playerSprite;
     this.foeSprite.setPosition(this.homes.foe.x, this.homes.foe.y);
@@ -1326,7 +1438,7 @@ export class BattleScene extends Phaser.Scene {
     this.keepWild(outcome);
     this.fading = true;
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      const end: BattleEnd = { outcome };
+      const end: BattleEnd = { outcome, watched: this.battle.watcherSpent };
       this.scene.resume(WORLD_SCENE, end);
       emitBattleEnd(this.game, end);
       this.scene.stop();
@@ -1562,7 +1674,13 @@ export class BattleScene extends Phaser.Scene {
       if (chosen) drawChosen(g, row);
       showText(
         name,
-        t.t(item.kind === 'spell' ? SPELLS[item.method].name : 'battle.team.switchTo'),
+        t.t(
+          item.kind === 'spell'
+            ? SPELLS[item.method].name
+            : item.kind === 'order'
+              ? 'battle.vigil.order'
+              : 'battle.team.switchTo',
+        ),
       );
       name.setPosition(row.x + B.spells.row.padX, centred(row.y, row.height, name));
       if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
@@ -1814,7 +1932,7 @@ export class BattleScene extends Phaser.Scene {
   /** Puts a fighter's drawing on a sprite, its feet where every fighter has theirs. */
   private dress(
     sprite: Phaser.GameObjects.Sprite,
-    fighter: Fighter,
+    fighter: Pick<Fighter, 'species'>,
     frameIndex: number,
   ): Phaser.GameObjects.Sprite {
     const { key, size } = fighterArt(fighter.species.sheet);

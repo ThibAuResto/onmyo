@@ -192,6 +192,15 @@ const holds = (ui: Size): void => {
           fits(t.t(`battle.climax.${key}`, { name }), short.message);
         }
       }
+      // A vigil (#495): who comes, who watches there, and what they do.
+      for (const name of names) {
+        for (const key of ['appears', 'tame', 'bind', 'ordered', 'spent']) {
+          fits(t.t(`battle.vigil.${key}`, { name }), short.message);
+        }
+        for (const friend of names) {
+          fits(t.t('battle.vigil.comes', { name, friend }), short.message);
+        }
+      }
       // The school rule, at its widest: rank 7 against year 6.
       for (const name of names) {
         fits(forbiddenLine(name, 7, 6)(t), short.message);
@@ -272,6 +281,8 @@ const holds = (ui: Size): void => {
         const w = width(t.t(spell.name), B.spells.row.font, B.spells.row.size);
         expect(w + 2 * B.spells.row.padX, spell.name).toBeLessThanOrEqual(row.width);
       }
+      const order = width(t.t('battle.vigil.order'), B.spells.row.font, B.spells.row.size);
+      expect(order + 2 * B.spells.row.padX).toBeLessThanOrEqual(row.width);
       const title = width(t.t('battle.spells'), B.spells.title.font, B.spells.title.size);
       expect(title).toBeLessThanOrEqual(layout.spells.title.width);
     });

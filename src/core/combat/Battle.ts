@@ -63,9 +63,17 @@ export interface BattleSetup {
   readonly chart: TypeChart;
   readonly rules: CombatRules;
   readonly capture: CaptureRules;
+  /** Who watches over the place with the team, without a turn of its own (docs/year-6.md). */
+  readonly watcher?: Watcher;
   /** The school year (1 to 7): it sets which ranks may be captured. */
   readonly year: number;
   readonly random: () => number;
+}
+
+/** A creature beside the team, that acts once in its own way: by itself if tamed, when told to if bound. */
+export interface Watcher {
+  readonly species: SpeciesDef;
+  readonly method: CaptureMethod;
 }
 
 /**
@@ -132,6 +140,8 @@ export interface Hit {
   readonly parried: boolean;
   /** It met a guard (Kabai). */
   readonly guarded: boolean;
+  /** The watcher took it in place of the creature out, unhurt, and struck back. */
+  readonly answered?: Hit;
 }
 
 /**
@@ -154,6 +164,7 @@ export class Battle {
   /** The guard that stands before the player's creature, and the blows it still takes. */
   private standing: Guard | null = null;
   private captured: Bond | null = null;
+  private watched = false;
 
   constructor(private readonly setup: BattleSetup) {
     if (!Number.isInteger(setup.year) || setup.year < 1 || setup.year > 7) {
@@ -309,7 +320,7 @@ export class Battle {
    */
   resolveAttack(gesture: GestureResult): Hit {
     this.expect('attack');
-    const hit = this.strike('player', this.playerAttack, gesture === 'success', false);
+    const hit = this.strike(this.playerAttack, gesture === 'success');
     this.chosen = null;
     if (this.gaveIn) this.current = 'yielded';
     else if (this.fighting.hp > 0) this.strikeBack();
@@ -486,15 +497,75 @@ export class Battle {
    */
   resolveDefense(parry: GestureResult): Hit {
     this.expect('defend');
-    const hit = this.strike('foe', this.foeAttack, false, parry === 'success');
+    const { player } = this;
+    const hit = this.blow('foe', this.foeAttack, false, parry === 'success');
     this.incoming = null;
-    if (this.player.hp > 0) this.current = 'choose';
+    const { watcher, rules } = this.setup;
+    const last = player.hp - hit.damage <= player.maxHp * rules.watcher.lastShare;
+    if (watcher?.method === 'tame' && !this.watched && last) {
+      const answered = this.watcherStrikes(watcher, 1);
+      this.current = this.gaveIn ? 'yielded' : 'choose';
+      return { ...hit, damage: 0, answered };
+    }
+    player.hp = Math.max(0, player.hp - hit.damage);
+    if (player.hp > 0) this.current = 'choose';
     else this.current = this.team.some((mate) => mate.hp > 0) ? 'down' : 'lost';
     return hit;
   }
 
-  private strike(attacker: Side, attack: AttackDef, amplified: boolean, parried: boolean): Hit {
-    const from = attacker === 'player' ? this.player : this.fighting;
+  /** Who watches over the place, or null. */
+  get watcher(): Watcher | null {
+    return this.setup.watcher ?? null;
+  }
+
+  /** It has acted: once a fight. */
+  get watcherSpent(): boolean {
+    return this.watched;
+  }
+
+  /** The one bound to the place strikes, told to: it costs no turn, and may end the fight. */
+  order(): Hit {
+    this.expect('choose');
+    const { watcher, rules } = this.setup;
+    if (watcher?.method !== 'bind' || this.watched) throw new Error('Nobody to give an order to');
+    const hit = this.watcherStrikes(watcher, rules.watcher.orderFactor);
+    if (this.gaveIn) this.current = 'yielded';
+    return hit;
+  }
+
+  /** The attack of the watcher that does the most against the foe. */
+  private watcherStrikes({ species }: Watcher, factor: number): Hit {
+    const { chart, rules } = this.setup;
+    const type = this.fighting.species.type;
+    const worth = (def: AttackDef): number =>
+      def.power * effectiveness(def.type, type, chart, rules);
+    const [first, ...rest] = species.attacks.map((id) => this.attackDef(id));
+    if (first === undefined) throw new Error(`${species.name} has no attack`);
+    const best = rest.reduce((a, b) => (worth(b) > worth(a) ? b : a), first);
+    this.watched = true;
+    return {
+      ...this.strike({ ...best, power: best.power * factor }, false, species),
+      attack: best,
+    };
+  }
+
+  /** The player's side hurts the foe. */
+  private strike(attack: AttackDef, amplified: boolean, by = this.player.species): Hit {
+    const hit = this.blow('player', attack, amplified, false, by);
+    // A story creature or a boss is weakened, never beaten down.
+    const floor = this.isStory || this.yieldsAt !== null ? 1 : 0;
+    this.fighting.hp = Math.max(floor, this.fighting.hp - hit.damage);
+    return hit;
+  }
+
+  /** What an attack does, before anyone is hurt. */
+  private blow(
+    attacker: Side,
+    attack: AttackDef,
+    amplified: boolean,
+    parried: boolean,
+    from = attacker === 'player' ? this.player.species : this.fighting.species,
+  ): Hit {
     const to = attacker === 'player' ? this.fighting : this.player;
     const { chart, rules, random } = this.setup;
     const factor = effectiveness(attack.type, to.species.type, chart, rules);
@@ -502,7 +573,7 @@ export class Battle {
     const dealt = damage(
       {
         power: attack.power,
-        attack: from.species.attack,
+        attack: from.attack,
         defense: to.species.defense,
         effectiveness: factor,
         amplified,
@@ -512,9 +583,6 @@ export class Battle {
       },
       rules,
     );
-    // A story creature or a boss is weakened, never beaten down.
-    const floor = to === this.fighting && (this.isStory || this.yieldsAt !== null) ? 1 : 0;
-    to.hp = Math.max(floor, to.hp - dealt);
     return {
       attacker,
       target: attacker === 'player' ? 'foe' : 'player',

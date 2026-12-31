@@ -14,6 +14,7 @@ import { installSfx } from './audio/playSfx';
 import { installPreferences } from './preferences/installPreferences';
 import { installProgress, Progress } from './progress/installProgress';
 import { installSave, openSaves } from './save/installSave';
+import { isTrial, trialSaves } from './save/trial';
 import { DEBUG_SCENE, DebugScene } from './scenes/DebugScene';
 
 /** The window in device pixels: the canvas draws every one of them (ADR 0005). */
@@ -22,7 +23,10 @@ const currentCanvas = (): Size =>
 const cssZoom = (): number => 1 / window.devicePixelRatio;
 
 // The saved game is read before the world starts, so it starts where the player left.
-const { saves, volatile } = await openSaves();
+// `?trial=vigil` never sees the player's games: it lives in this page only.
+const { saves, volatile } = isTrial(window.location.search)
+  ? { saves: await trialSaves(), volatile: true }
+  : await openSaves();
 const progress = saves.loaded === null ? new Progress() : Progress.restore(saves.loaded);
 
 const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
