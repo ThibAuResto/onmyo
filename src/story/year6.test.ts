@@ -670,7 +670,7 @@ describe('a night of vigil (#495)', () => {
       expect(hasStrayed(progress)).toBe(false);
       progress.nextYear();
       const next = reload(progress);
-      expect([next.year, stepOf(next)]).toEqual([7, 'y7Soon']);
+      expect([next.year, stepOf(next)]).toEqual([7, 'y7Tracks']);
       // It is never taken from the player (GAME_DESIGN.md §5.4).
       expect(next.shiki).toBe(shiki);
       expect(cast(YEAR_ENDS.year6.arrival.zone, next).length).toBeGreaterThan(10);

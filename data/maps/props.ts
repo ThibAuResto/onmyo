@@ -212,6 +212,14 @@ export const PROPS = {
   /** The library in Yuki's barrow, and the one forgotten on purpose. */
   bookBarrow: { foot: TWO },
   leftBook: { foot: ['.'], flat: true },
+  /** Asanagi in year 7: steps that go one way, Toki's bowls still full, and what two of them left. */
+  footprints: { foot: ['....'], flat: true },
+  bowlsFew: { foot: ['###'] },
+  bowlsSome: { foot: ['###'] },
+  bowlsMany: { foot: ['###'] },
+  cleanStove: { foot: ONE },
+  directorCrate: { foot: TWO },
+  leftCoat: { foot: TWO },
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;

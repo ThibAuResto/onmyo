@@ -4604,10 +4604,74 @@
       "1": "The moon isn't coming back. One gets used to it. That's what bothers me."
     },
     "y7Fisher": {
-      "1": "The sea has been moving a little, since yesterday. A very little."
+      "1": "There are footprints on the beach this morning. I know those boots."
     },
     "y7Little": {
       "1": "When are we going home?"
+    },
+    "y7TracksSeen": {
+      "1": "Footprints, in the wet sand. Several people. They were walking, in no hurry.",
+      "2": "They all go towards the school. None of them comes back."
+    },
+    "y7TracksRen": {
+      "1": "Nobody came for them. I kept watch all night. They went by themselves."
+    },
+    "y7TokiBowls": {
+      "1": "Twenty-six bowls. I fill every one. In the evening some are left, and I don't put them away.",
+      "2": "Ume's stove is cold. Clean, as good as new. This was on it. You read it. I haven't got my eyes."
+    },
+    "y7UmeNote": {
+      "1": "\"I am tired, that's all.\""
+    },
+    "y7NaoCoat": {
+      "1": "His coat. Folded. The keys of the school. The list of the pupils, and he crossed his own name out. With a ruler.",
+      "2": "He went to turn it off."
+    },
+    "y7NobodyLaughs": {
+      "1": "Nobody laughs. Not even Nao.",
+      "2": "Across the water, the office window is still lit. You take the keys. Nobody else had held out a hand."
+    },
+    "y7CoatAgain": {
+      "1": "His coat is still folded. Nobody dares to sit on the crate."
+    },
+    "y7StoveAgain": {
+      "1": "Ume's stove. \"I am tired, that's all.\" She left the lid on, so the note would not blow away. There is no wind."
+    },
+    "y7BowlsLeft": {
+      "1": "Full bowls. The soup is cold. Toki counted them, and said nothing."
+    },
+    "y7KikuLate": {
+      "1": "This morning I put out one crate too many. Then two. I leave them outside."
+    },
+    "y7MioLate": {
+      "1": "In the evening, I count less loudly. Nobody asked me to."
+    },
+    "y7YukiLate": {
+      "1": "I still have a book to go and fetch. It's a good reason to get up. Not everyone has one."
+    },
+    "y7TomoLate": {
+      "1": "They sleep facing the hill. I talk to them from behind. They twitch an ear. That's something."
+    },
+    "y7NaoLate": {
+      "1": "Ume used to say I put in too much salt. I put in too much, on purpose. She didn't come to grumble."
+    },
+    "y7RenLate": {
+      "1": "They aren't cowards. They're tired. With cowards, I'd know what to do."
+    },
+    "y7DirectorLate": {
+      "1": "My lamp, still. Thirty years I've been telling people to turn it off when they leave."
+    },
+    "y7PriestLate": {
+      "1": "They ask me if it is wrong to go. I looked in my books. Nobody had asked the question."
+    },
+    "y7TokiLate": {
+      "1": "An empty bowl, I wash. A full one, I leave."
+    },
+    "y7ElderLate": {
+      "1": "They go at night, and they shut their door behind them. Well-mannered people."
+    },
+    "y7LittleLate": {
+      "1": "My mum went to the other side. She said it was quiet there."
     }
   },
   "ceremony": {
@@ -5206,7 +5270,10 @@
       "lightsOut": "Night falls. Nobody lights anything.",
       "fiveMissing": "On the quay, Kiku counts. Twenty.",
       "toAsanagi": "You climb up the strand, one by one. It smells of soup.",
-      "sameWay": "The same way, the other way round. With nobody behind."
+      "sameWay": "The same way, the other way round. With nobody behind.",
+      "eachNight": "The nights go by. In the morning, there are more footprints.",
+      "lampSeen": "In the evening, the headmaster looks at his lit window, across the water.",
+      "notThere": "One morning, he is not there to call the roll."
     }
   },
   "objective": {
