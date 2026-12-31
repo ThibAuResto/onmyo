@@ -4,6 +4,7 @@ import { PLANS } from '../../../data/maps/plans';
 import { ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import {
+  DRY_ZONES,
   groundOf,
   ONE_SEASON,
   SEASON_LOOKS,
@@ -21,14 +22,14 @@ import { layOut } from './scenery';
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
 
 describe('the season of a school year (#292)', () => {
-  it('is spring in year 1, autumn, summer, winter in year 4, and the look of the maps after', () => {
+  it('is spring in year 1, autumn, summer, winter in year 4, a dry summer in year 6, and the look of the maps after', () => {
     expect(
-      [1, 2, 3, 4, 7].map((year) => {
+      [1, 2, 3, 4, 6, 7].map((year) => {
         const progress = new Progress();
         while (progress.year < year) progress.nextYear();
         return seasonNow(progress);
       }),
-    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'spring']);
+    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'drought', 'spring']);
   });
 
   it('changes the ground of every zone under the sky, and only theirs', () => {
@@ -73,6 +74,13 @@ describe('the season of a school year (#292)', () => {
     expect(groundOf('pass', 'lateSpring')).toBe('ground-pass-winter');
   });
 
+  it('dries up in year 6, but for the snow of the pass and the old hearth (#496)', () => {
+    for (const zone of DRY_ZONES) expect(groundOf(zone, 'drought')).toBe(`ground-${zone}-drought`);
+    expect(groundOf('pass', 'drought')).toBe('ground-pass-winter');
+    expect(groundOf('hearth', 'drought')).toBe('ground-hearth-autumn');
+    expect(groundOf('house', 'drought')).toBe('ground-house');
+  });
+
   it('turns once the guardian has died: the season, the hours, the lanterns of a house (#448)', () => {
     const progress = new Progress();
     while (progress.year < 5) progress.nextYear();
@@ -107,6 +115,7 @@ describe('the season of a school year (#292)', () => {
     ...zonesIn('lateSpring').map((zone) => [zone, 'lateSpring'] as const),
     ...zonesIn('summer').map((zone) => [zone, 'summer'] as const),
     ...zonesIn('autumn').map((zone) => [zone, 'autumn'] as const),
+    ...zonesIn('drought').map((zone) => [zone, 'drought'] as const),
     ...zonesIn('winter').map((zone) => [zone, 'winter'] as const),
   ])('%s keeps its ways, its lights and its places to hide in %s', (zone, season) => {
     const [spring, autumn] = (['spring', season] as const).map((s) =>

@@ -24,6 +24,11 @@ export const DAY_KEYFRAMES: readonly DayKeyframe[] = [
   { hour: 21, ambient: 0x3a3f78, lanterns: 1 },
 ];
 
+/** The summer of year 6 (docs/year-6.md): no moon rises. The night is darker, and still blue: one sees the way. */
+export const MOONLESS_KEYFRAMES: readonly DayKeyframe[] = DAY_KEYFRAMES.map((key) =>
+  key.lanterns === 1 ? { ...key, ambient: 0x32376c } : key,
+);
+
 /** The short days of winter: an hour of the clock, and the hour of the light above it has. */
 export const WINTER_SUN: SunHours = [
   [0, 0],

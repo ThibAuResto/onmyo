@@ -87,6 +87,7 @@ const SEASONS = [
   'autumn',
   'winter',
   'lateSpring',
+  'drought',
 ] as const satisfies readonly Season[];
 
 /** Every file this script writes, by path. */

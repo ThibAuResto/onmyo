@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { arenaOf } from '../../../data/combat/arenas';
 
 describe('arenaOf (#49)', () => {
+  it('has no moon in the dry summer, the shrine included (#496)', () => {
+    expect(arenaOf('vigil', 'outdoor', true, 22, 'drought')).toBe('academyDryNight');
+    expect(arenaOf('wild', 'coast', false, 12, 'drought')).toBe('coastDry');
+    expect(arenaOf('wild', 'hearth', false, 12, 'drought')).toBe('woodsDry');
+    expect(arenaOf('climax', 'shrine', true, 22, 'drought')).toBe('shrineDry');
+    expect(arenaOf('duel', 'outdoor', true, 22, 'drought')).toBe('shrineDry');
+    expect(arenaOf('climax', 'pass', false, 12, 'drought')).toBe('lake');
+  });
+
   it('is the zone the fight breaks out in, at that hour', () => {
     expect(arenaOf('wild', 'woods', false, 12)).toBe('woods');
     expect(arenaOf('wild', 'woods', false, 22)).toBe('woodsNight');

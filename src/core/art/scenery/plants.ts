@@ -128,11 +128,15 @@ export function pine(snow = false): Bitmap {
 /** A cherry tree, in flower, withered or rusted by autumn. `large` is the old one of the walled garden. */
 export function sakura(
   large: boolean,
-  season: 'spring' | 'lateSpring' | 'summer' | 'autumn' = 'spring',
+  season: 'spring' | 'lateSpring' | 'summer' | 'autumn' | 'drought' = 'spring',
 ): Bitmap {
-  const foliage = { spring: P.blossom, lateSpring: P.withered, summer: GREEN, autumn: RUST }[
-    season
-  ];
+  const foliage = {
+    spring: P.blossom,
+    lateSpring: P.withered,
+    summer: GREEN,
+    autumn: RUST,
+    drought: PARCHED,
+  }[season];
   const s = large ? 1.32 : 1;
   const line = season === 'summer' ? LEAF_LINE : RUST_LINE;
   const f = new Figure(Math.round(96 * s), Math.round(92 * s), line);
@@ -233,6 +237,9 @@ const RUST = [P.hairCopper[0], P.hairCopper[1], P.hairCopper[2], P.hairCopper[3]
 /** The same in summer: deep, and nearly blue under the rain. */
 const GREEN = [P.cedar[1], P.green[1], P.meadow[0], P.meadow[1], P.meadow[2]];
 
+/** After months without rain: leaves that hang, more straw than green. */
+const PARCHED = [P.tea[0], P.tea[1], '#7d8145', P.tea[2], P.straw[2]];
+
 /** A ginkgo in autumn: an upright tree, all gold. */
 export function ginkgo(): Bitmap {
   const f = new Figure(84, 106, RUST_LINE);
@@ -306,9 +313,12 @@ const BUSHES = {
   bronze: [P.tea[0], P.tea[1], P.straw[1], P.straw[2], P.ginkgo[2]],
   red: P.autumn,
   snow: LADEN,
+  dry: PARCHED,
 } as const;
 
-export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 'snow'): Bitmap {
+export function bush(
+  kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 'snow' | 'dry',
+): Bitmap {
   const turned = kind === 'bronze' || kind === 'red';
   const f = new Figure(36, 30, turned ? RUST_LINE : LEAF_LINE);
   leaves(
@@ -319,7 +329,7 @@ export function bush(kind: 'plain' | 'azalea' | 'camellia' | 'bronze' | 'red' | 
       [18, 14, 13, 11],
       [18, 22, 14, 7],
     ],
-    ramp(...BUSHES[turned || kind === 'snow' ? kind : 'green']),
+    ramp(...BUSHES[kind === 'plain' || kind === 'azalea' || kind === 'camellia' ? 'green' : kind]),
     kind.length,
     3,
   );

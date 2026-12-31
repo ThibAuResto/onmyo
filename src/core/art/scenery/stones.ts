@@ -445,8 +445,8 @@ export function nets(): Bitmap {
   return f.outline().image;
 }
 
-/** The boat that brings the new students, moored, its lantern lit. */
-export function boat(): Bitmap {
+/** The boat that brings the new students, moored, its lantern lit; or aground, no water under it. */
+export function boat(aground = false): Bitmap {
   const f = new Figure(128, 112, INK);
   f.part(TIMBER, [poly([60, 80], [60, 8], [64, 8], [64, 80])], { light: 1, shade: 1 });
   f.part(PAPER, [poly([24, 14], [100, 14], [96, 40], [100, 62], [24, 62], [28, 40])], {
@@ -471,6 +471,7 @@ export function boat(): Bitmap {
   f.part(TIMBER, [limb([112, 72], 1.2, [112, 46], 1.2)], { shade: 0 });
   f.part(PAPER, [oval(112, 48, 5, 6)], { light: 1, shade: 1 });
   f.outline();
+  if (aground) return f.image;
   f.fill((x, y) =>
     y >= 103 && y <= 106 && x > 10 && x < 114 && (x + y * 3) % 7 < 4 ? c(P.water[2]) : null,
   );

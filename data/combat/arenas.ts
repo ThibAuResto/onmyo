@@ -36,6 +36,15 @@ export const ARENA_IDS = [
   'valleyNight',
   'valleyLate',
   'valleyLateNight',
+  'academyDry',
+  'academyDryNight',
+  'woodsDry',
+  'woodsDryNight',
+  'fieldsDry',
+  'fieldsDryNight',
+  'coastDry',
+  'coastDryNight',
+  'shrineDry',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
 
@@ -74,6 +83,15 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   valleyNight: 'assets/gen/backdrops/valley-night.png',
   valleyLate: 'assets/gen/backdrops/valley-late.png',
   valleyLateNight: 'assets/gen/backdrops/valley-late-night.png',
+  academyDry: 'assets/gen/backdrops/academy-dry.png',
+  academyDryNight: 'assets/gen/backdrops/academy-dry-night.png',
+  woodsDry: 'assets/gen/backdrops/woods-dry.png',
+  woodsDryNight: 'assets/gen/backdrops/woods-dry-night.png',
+  fieldsDry: 'assets/gen/backdrops/fields-dry.png',
+  fieldsDryNight: 'assets/gen/backdrops/fields-dry-night.png',
+  coastDry: 'assets/gen/backdrops/coast-dry.png',
+  coastDryNight: 'assets/gen/backdrops/coast-dry-night.png',
+  shrineDry: 'assets/gen/backdrops/shrine-dry.png',
 };
 
 /** Their size in world px, and where the ground starts: the fight's layout puts that line in place. */
@@ -105,7 +123,8 @@ export function arenaOf(
   season: Look = 'spring',
 ): ArenaId {
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
-  if (zone === 'shrine' || gate) return 'shrine';
+  const dry = season === 'drought';
+  if (zone === 'shrine' || gate) return dry ? 'shrineDry' : 'shrine';
   const dark = storyNight || hour >= NIGHT_FROM || hour < NIGHT_TO;
   const night = dark ? 'Night' : '';
   // Bare for one night only: it has no day.
@@ -115,6 +134,7 @@ export function arenaOf(
   // In blossom, then under the rain.
   if (zone === 'valley') return season === 'lateSpring' ? `valleyLate${night}` : `valley${night}`;
   const place = PLACE_OF[zone] ?? 'academy';
+  if (dry) return `${place}Dry${night}`;
   if (season === 'winter') return `${place}Winter${night}`;
   // One season opens these.
   if (place === 'fields' || place === 'coast') return `${place}${night}`;

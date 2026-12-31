@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_KEYFRAMES, WINTER_SUN } from '../../../data/lighting';
+import { DAY_KEYFRAMES, MOONLESS_KEYFRAMES, WINTER_SUN } from '../../../data/lighting';
 import { DayClock, isPlainDay, lightAt, sunHour, type DayKeyframe } from './dayCycle';
 
 const KEYS: readonly DayKeyframe[] = [
@@ -94,5 +94,19 @@ describe('the short days of winter (#386)', () => {
       expect(now).toBeLessThan(24);
       before = now;
     }
+  });
+});
+
+describe('a night without a moon (#496)', () => {
+  it('is darker than the others, never black, and its days are the same', () => {
+    const parts = (color: number): number[] => [color >> 16, (color >> 8) & 255, color & 255];
+    const [night, moonless] = [DAY_KEYFRAMES, MOONLESS_KEYFRAMES].map((keys) =>
+      parts(lightAt(0, keys).ambient),
+    );
+    for (const [i, part] of (moonless ?? []).entries()) {
+      expect(part).toBeLessThan(night?.[i] ?? 0);
+      expect(part).toBeGreaterThan(0x20);
+    }
+    expect(lightAt(12, MOONLESS_KEYFRAMES)).toEqual(lightAt(12, DAY_KEYFRAMES));
   });
 });
