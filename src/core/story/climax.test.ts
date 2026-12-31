@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { CHOSEN, CLIMAX_IDS, CLIMAXES, climaxesOf, climaxOf } from '../../../data/climax';
+import {
+  CHOSEN,
+  climaxFoe,
+  CLIMAX_IDS,
+  CLIMAXES,
+  climaxesOf,
+  climaxOf,
+  climaxSpecies,
+} from '../../../data/climax';
 import { CAPTURE_RULES } from '../../../data/combat/capture';
 import { SPECIES } from '../../../data/combat/creatures';
 import { DIALOGUES, type DialogueDef } from '../../../data/dialogues';
+import { ROUSED_SIZE } from '../art/fighters';
+import { fighterArt } from '../../../data/characters';
+import { HOUSE_IDS, shikiOf } from '../../../data/houses';
 import { TEXTS } from '../../../data/i18n/texts';
 import { mayCapture } from '../combat/capture';
 import { LOCALES } from '../i18n/locale';
@@ -16,10 +27,23 @@ describe('the climaxes (docs/story.md, #188)', () => {
 
   it('face a wild creature the school would never let the player capture that year', () => {
     for (const id of CLIMAX_IDS) {
-      const { species, year } = CLIMAXES[id];
-      const { origin } = SPECIES[species];
-      expect(origin.kind, id).toBe('wild');
-      if (origin.kind === 'wild') expect(mayCapture(origin.rank, year), id).toBe(false);
+      const { year } = CLIMAXES[id];
+      for (const house of HOUSE_IDS) {
+        const { origin } = SPECIES[climaxSpecies(id, house)];
+        // The last one is nobody's to catch: the guardian of the player's own house.
+        expect(origin.kind, id).toBe(id === 'year6' ? 'house' : 'wild');
+        if (origin.kind === 'wild') expect(mayCapture(origin.rank, year), id).toBe(false);
+      }
+    }
+  });
+
+  it('give the last one its own look and name, by the player’s house (docs/year-6.md, step 10)', () => {
+    for (const house of HOUSE_IDS) {
+      const foe = climaxFoe('year6', house);
+      expect(climaxSpecies('year6', house)).toBe(shikiOf(house));
+      expect(foe.name).not.toBe(SPECIES[shikiOf(house)].name);
+      expect(foe.name).toMatch(/^[A-Z][a-z]+$/);
+      expect(fighterArt(foe.sheet).size).toBe(ROUSED_SIZE);
     }
   });
 

@@ -78,6 +78,16 @@ export const SHEETS = {
   guardianAobiLast: 'assets/gen/guardians/aobiLast.png',
   guardianKawaroLast: 'assets/gen/guardians/kawaroLast.png',
   guardianTakoroLast: 'assets/gen/guardians/takoroLast.png',
+  /** The last of the three: worn out and knowing nobody, then bound again for good (docs/year-6.md, step 10). */
+  guardianAobiRoused: 'assets/gen/guardians/aobiRoused.png',
+  guardianKawaroRoused: 'assets/gen/guardians/kawaroRoused.png',
+  guardianTakoroRoused: 'assets/gen/guardians/takoroRoused.png',
+  guardianAobiRest: 'assets/gen/guardians/aobiRest.png',
+  guardianKawaroRest: 'assets/gen/guardians/kawaroRest.png',
+  guardianTakoroRest: 'assets/gen/guardians/takoroRest.png',
+  guardianAobiSealed: 'assets/gen/guardians/aobiSealed.png',
+  guardianKawaroSealed: 'assets/gen/guardians/kawaroSealed.png',
+  guardianTakoroSealed: 'assets/gen/guardians/takoroSealed.png',
 } as const;
 
 export type SheetKey = keyof typeof SHEETS;
@@ -118,6 +128,15 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   guardianAobiLast: 5,
   guardianKawaroLast: 5,
   guardianTakoroLast: 5,
+  guardianAobiRoused: 6,
+  guardianKawaroRoused: 6,
+  guardianTakoroRoused: 6,
+  guardianAobiRest: 6,
+  guardianKawaroRest: 6,
+  guardianTakoroRest: 6,
+  guardianAobiSealed: 6,
+  guardianKawaroSealed: 6,
+  guardianTakoroSealed: 6,
 };
 
 /** Every sheet a game may show on its maps in that school year. */
@@ -201,6 +220,9 @@ const FIGHTER_SIZES = {
   ikunagi: 128,
   kiriami: 128,
   miagero: 128,
+  guardianAobiRoused: 112,
+  guardianKawaroRoused: 112,
+  guardianTakoroRoused: 112,
 } as const satisfies Partial<Record<SheetKey, number>>;
 
 export interface FighterArt {

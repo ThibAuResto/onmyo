@@ -4,6 +4,7 @@ import type { DuelId, Strength } from './duels';
 import type { HouseId } from './houses';
 import type { ZoneKey } from './maps/zones';
 import type { StepId } from './story';
+import type { SheetKey } from './characters';
 import type { SpeciesDef, StoryEnding } from '../src/core/combat/model';
 
 /**
@@ -20,8 +21,10 @@ export interface ClimaxDef {
   /** Where it waits: a zone, and its name in that map's `npcs` layer, or in the story's cast. */
   readonly zone: ZoneKey;
   readonly npc: string;
-  /** The creature fought: wild, of a rank above the year (the tests check it). */
-  readonly species: SpeciesId;
+  /** The creature fought: wild, of a rank above the year (the tests check it); or, by the player's house, its own guardian. */
+  readonly species: SpeciesId | Readonly<Record<HouseId, SpeciesId>>;
+  /** What it goes by that night, and looks like, if not as its kind does. */
+  readonly guise?: Readonly<Record<HouseId, { readonly name: string; readonly sheet: SheetKey }>>;
   /** Its strength that night, if not what it has when wild. */
   readonly strength?: Strength;
   /** The same against a house whose shiki it is weak to: as hard a night for everyone. */
@@ -146,6 +149,30 @@ export const CLIMAXES = {
     reach: 'parade-reach',
     after: 'parade',
   },
+  // The last of the three, the player's: he keeps the door, from everyone (docs/year-6.md, step 10).
+  year6: {
+    year: 6,
+    step: 'y6Keeper',
+    zone: 'outdoor',
+    npc: 'lastGuardian',
+    species: { ardemont: 'aobi', sagemer: 'kawaro', sylvegarde: 'takoro' },
+    // Said of a parent: whose young the player's shiki is.
+    guise: {
+      ardemont: { name: 'Oyaobi', sheet: 'guardianAobiRoused' },
+      sagemer: { name: 'Oyawaro', sheet: 'guardianKawaroRoused' },
+      sylvegarde: { name: 'Oyatoro', sheet: 'guardianTakoroRoused' },
+    },
+    strength: { hp: 130, attack: 22, defense: 11 },
+    morale: { soothed: 25, repelled: -25 },
+    meet: 'y6KeeperMeet',
+    choose: 'y6KeeperChoose',
+    accept: 0,
+    declined: 'y6KeeperDeclined',
+    lost: 'y6KeeperLost',
+    ended: { soothed: 'y6KeeperUntied', repelled: 'y6KeeperTied' },
+    ally: { duel: 'rivalYear6', strength: { hp: 45, attack: 11, defense: 10 } },
+    after: 'keeper-after',
+  },
 } as const satisfies Record<string, ClimaxDef>;
 
 export type ClimaxId = keyof typeof CLIMAXES;
@@ -156,10 +183,21 @@ export function isClimaxId(value: string): value is ClimaxId {
   return Object.hasOwn(CLIMAXES, value);
 }
 
+/** Which creature it is, for a player of that house. */
+export function climaxSpecies(id: ClimaxId, house: HouseId): SpeciesId {
+  const { species }: ClimaxDef = CLIMAXES[id];
+  return typeof species === 'string' ? species : species[house];
+}
+
 /** Its creature as it fights that night. */
 export function climaxFoe(id: ClimaxId, house: HouseId): SpeciesDef {
-  const { species, strength, against }: ClimaxDef = CLIMAXES[id];
-  return { ...SPECIES[species], ...strength, ...against?.[house] };
+  const { strength, against, guise }: ClimaxDef = CLIMAXES[id];
+  return {
+    ...SPECIES[climaxSpecies(id, house)],
+    ...guise?.[house],
+    ...strength,
+    ...against?.[house],
+  };
 }
 
 /** The climax waiting in `zone` under that name, if any. */

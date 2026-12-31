@@ -19,6 +19,8 @@ import {
   guardianPortrait,
   GUARDIANS,
   guardianSheet,
+  restSheet,
+  rousedSheet,
   lastSheet,
 } from '../src/core/art/fighters';
 import { encodePng } from './png';
@@ -33,6 +35,17 @@ export function drawnFiles(): Record<string, Bitmap> {
     ...Object.fromEntries(FIGHTER_IDS.map((id) => [`${OUT}/fighters/${id}.png`, fighterSheet(id)])),
     ...Object.fromEntries(GUARDIANS.map((id) => [`${OUT}/guardians/${id}.png`, guardianSheet(id)])),
     ...Object.fromEntries(GUARDIANS.map((id) => [`${OUT}/guardians/${id}Last.png`, lastSheet(id)])),
+    ...Object.fromEntries(
+      GUARDIANS.flatMap((id) => [
+        [`${OUT}/guardians/${id}Roused.png`, guardianSheet(id, 'roused')],
+        [`${OUT}/guardians/${id}Rest.png`, restSheet(id)],
+        [`${OUT}/guardians/${id}Sealed.png`, guardianSheet(id, 'sealed')],
+        [
+          `${OUT}/fighters/guardian${id.charAt(0).toUpperCase()}${id.slice(1)}Roused.png`,
+          rousedSheet(id),
+        ],
+      ]),
+    ),
     ...Object.fromEntries(
       GUARDIANS.map((id) => [`${OUT}/portraits/${id}.png`, guardianPortrait(id)]),
     ),

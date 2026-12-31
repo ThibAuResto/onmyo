@@ -4209,6 +4209,113 @@
     },
     "y6RenThanks": {
       "1": "Merci. J'avais besoin de savoir si je m'en souvenais."
+    },
+    "y6Darkest": {
+      "1": "C'est la nuit la plus noire. Ren est déjà dehors."
+    },
+    "y6RanksCross": {
+      "1": "Ils ont passé le mur. Personne n'a couru. Ils montent la cour, une rangée après l'autre."
+    },
+    "y6RenTheDoor": {
+      "1": "Ils vont à la porte. Elle est là, sous la grande salle.",
+      "2": "On n'est que deux."
+    },
+    "y6HeRises": {
+      "1": "En haut de la colline, le dernier gardien s'est levé.",
+      "2": "Il porte seul, depuis des semaines, ce que trois portaient."
+    },
+    "y6RousedFox": {
+      "1": "Ses flammes ne sont plus bleues. Elles sont blanches, et elles n'éclairent rien."
+    },
+    "y6RousedKappa": {
+      "1": "Sa coupelle est vide. Il ne s'incline plus."
+    },
+    "y6RousedBamboo": {
+      "1": "Tout l'été l'a séché. Il craque à chaque pas, et il avance quand même."
+    },
+    "y6PastHisYoung": {
+      "1": "Il est passé devant son petit. Il ne l'a pas vu."
+    },
+    "y6NobodyNear": {
+      "1": "Il s'est planté devant la grande salle. Il ne sait plus qu'une chose : personne n'approche de la porte. Ni les rangs, ni les élèves, ni son petit."
+    },
+    "y6RenStillHas": {
+      "1": "Le mien tient encore debout. Pour une nuit, il tiendra.",
+      "2": "Je suis à côté de toi. Vas-y quand tu veux."
+    },
+    "y6RenGoOn": {
+      "1": "Il ne me regarde même pas. C'est toi qu'il attend."
+    },
+    "y6RenShikiReady": {
+      "1": "Le petit de Ren tremble sur ses pattes. Il ne s'assoit pas."
+    },
+    "y6KeeperMeet": {
+      "1": "Le dernier gardien te barre la route. C'est lui qui t'a confié ton shiki, la première nuit.",
+      "2": "Il ne te reconnaît pas."
+    },
+    "y6KeeperDeclined": {
+      "1": "Tu recules. Il ne bouge pas. Il n'a jamais bougé d'ici."
+    },
+    "y6KeeperLost": {
+      "1": "Il te repousse, et il retourne devant la porte. Il ne t'a pas fait plus de mal qu'il ne fallait."
+    },
+    "y6KeeperChoose": {
+      "1": "Il tombe à genoux. Ton shiki s'approche. Le vieux gardien le renifle longtemps.",
+      "2": "La corde qui le tient est usée jusqu'au dernier brin."
+    },
+    "y6KeeperUntied": {
+      "1": "La corde tombe. Il redevient lui, le temps de reconnaître son petit.",
+      "2": "Il se couche dans l'herbe, pas devant la porte, et il regarde le ciel où il n'y a pas de lune."
+    },
+    "y6KeeperTied": {
+      "1": "Un ofuda neuf, bien propre. Il se redresse d'un coup.",
+      "2": "Il est fort. Il est calme. Il a les yeux ouverts."
+    },
+    "y6Dawns": {
+      "1": "Le jour se lève. On n'entend plus un pas."
+    },
+    "y6InTheGrass": {
+      "1": "Il est encore couché dans l'herbe. Il respire à peine. Il n'a plus rien à garder."
+    },
+    "y6HisYoungLies": {
+      "1": "Son petit se couche contre lui."
+    },
+    "y6DiedFree": {
+      "1": "C'est le seul des trois qui soit mort libre."
+    },
+    "y6HallOpens": {
+      "1": "Alors ce qu'il tenait descend. Le sol de la grande salle s'ouvre, et une partie du toit tombe dans la cour."
+    },
+    "y6CarriesAll": {
+      "1": "Ton shiki se relève. Il marche plus lentement qu'hier. Il porte tout, maintenant, et il est seul."
+    },
+    "y6StandsStrong": {
+      "1": "Il n'a pas fermé les yeux de la nuit. La porte ne bouge plus."
+    },
+    "y6PushesHisPaw": {
+      "1": "Son petit le pousse du museau, trois fois. Il ne baisse pas les yeux. Il ne les baissera plus."
+    },
+    "y6RanksStop": {
+      "1": "Dans la cour, les rangs se sont arrêtés. Il se tient droit, comme eux. Ça fait un rang de plus."
+    },
+    "y6BreathesBetter": {
+      "1": "Ton shiki respire mieux. Il s'est quand même assis dos à lui."
+    },
+    "y6EyesOpen": {
+      "1": "Il a les yeux ouverts. Tu passes la main devant. Rien."
+    },
+    "y6ShutOverHole": {
+      "1": "Le toit est tombé, et il y a un trou sous nos lits. On ne dort plus au-dessus d'un trou.",
+      "2": "Chaque directeur se dit que c'est lui qui trouvera. Je suis celui qui ferme.",
+      "3": "Prenez ce que vous pouvez porter. L'école est fermée."
+    },
+    "y6ShutTooTight": {
+      "1": "Le nœud tient. Il tire même sur les créatures des petits : ce matin, trois ne se sont pas réveillées.",
+      "2": "Chaque directeur se dit que c'est lui qui trouvera. Je suis celui qui ferme.",
+      "3": "Prenez ce que vous pouvez porter. L'école est fermée."
+    },
+    "y6DirectorShuts": {
+      "1": "Vingt-cinq. Il faut les faire sortir d'ici, et le portail n'est plus à nous."
     }
   },
   "ceremony": {
@@ -4791,7 +4898,9 @@
       "thirdNight": "Troisième nuit. Le quai, d'abord.",
       "byCourtesy": "Le matin vient. Personne n'a dormi.",
       "noFourth": "Ils n'ont pas eu besoin d'une quatrième nuit.",
-      "noReason": "Le soir tombe tôt, pour un été."
+      "noReason": "Le soir tombe tôt, pour un été.",
+      "darkest": "Cette nuit-là, il n'y a plus une étoile.",
+      "hisBell": "Au matin, le directeur a fait sonner la cloche lui-même."
     }
   },
   "objective": {
@@ -5392,6 +5501,14 @@
     "y6RenOnceMore": {
       "1": "Un duel, alors.",
       "2": "Pas maintenant."
+    },
+    "y6KeeperMeet": {
+      "1": "Avancer.",
+      "2": "Reculer."
+    },
+    "y6KeeperChoose": {
+      "1": "Le dénouer.",
+      "2": "Resserrer le nœud."
     }
   },
   "fragments": {

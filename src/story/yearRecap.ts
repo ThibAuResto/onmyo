@@ -1,4 +1,4 @@
-import { CLIMAXES, climaxesOf } from '../../data/climax';
+import { climaxesOf, climaxFoe } from '../../data/climax';
 import { SPECIES } from '../../data/combat/creatures';
 import { HOUSES } from '../../data/houses';
 import type { TextLine } from '../core/i18n/textLine';
@@ -20,9 +20,9 @@ export function yearRecap(progress: Progress): readonly TextLine[] {
     { key: 'exam.recap.bound', params: { count: caught('bind') } },
     ...climaxesOf(year).flatMap((id) => {
       const ending = progress.endingOf(id);
-      return ending === null
+      return ending === null || house === null
         ? []
-        : [{ key: `exam.recap.${ending}`, params: { name: SPECIES[CLIMAXES[id].species].name } }];
+        : [{ key: `exam.recap.${ending}`, params: { name: climaxFoe(id, house).name } }];
     }),
   ];
 }

@@ -15,6 +15,7 @@ import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
   CAST,
+  type EveningDef,
   type Kept,
   COMPANIONS,
   CROWDS,
@@ -429,3 +430,7 @@ export function objectiveOf(progress: Progress): {
     },
   };
 }
+
+/** The hour and music a step has of its own, if any (data/story.ts). */
+export const eveningAt = (step: StepId | null): EveningDef | null =>
+  step === null ? null : (EVENINGS[step] ?? null);

@@ -103,6 +103,10 @@ export type ActId =
   | 'hoshiOffers'
   /** One duel a year, like the first time (data/onceMore.ts). */
   | 'duelsOnceMore'
+  /** The ranks are over the wall, and the last guardian comes down (data/keeper.ts). */
+  | 'overTheWall'
+  /** The morning after him: he dies free, or stands there for good. */
+  | 'lastMorning'
   /** The guardian who did not wake up, and whose part the player's shiki took (data/morning.ts). */
   | 'takesTheirPart'
   | 'gateHeld'

@@ -2,6 +2,7 @@ import { climaxesOf } from '../../data/climax';
 import { YEAR_6_BEATS } from '../../data/year6';
 import type { SpeciesId } from '../../data/combat/creatures';
 import { CAPTURE_RULES } from '../../data/combat/capture';
+import type { HouseId } from '../../data/houses';
 import { BED } from '../../data/story';
 import { bondOf } from '../core/combat/capture';
 import { MemoryStore } from '../core/save/SaveStore';
@@ -31,9 +32,9 @@ export function isTrial(search: string): boolean {
 }
 
 /** A game of year 6 on the day of its first vigil, all that comes before it behind. */
-export function trialGame(): Progress {
+export function trialGame(house: HouseId = 'ardemont'): Progress {
   const progress = new Progress();
-  progress.join('ardemont');
+  progress.join(house);
   progress.learn(['tame', 'bind', 'heal', 'reveal', 'light', 'shield', 'untie', 'slow']);
   CAUGHT.forEach((species, i) => {
     const method = i < CAUGHT.length - BOUND ? 'tame' : 'bind';
