@@ -546,6 +546,13 @@ Ouvert le 2026-12-31 (#492). L'histoire : [`docs/year-6.md`](docs/year-6.md). Di
 - L'année 6 s'enchaîne après l'année 5, sur la même sauvegarde.
 - **Terminé quand** les six années se jouent d'une traite, avec les trois confréries et les deux voies.
 
+#### Bilan du Jalon 6 (2026-12-31)
+- **Terminé** : un robot a joué les six années au clavier, avec les trois confréries et les deux voies, sans erreur console (#511). Des parties enregistrées pendant l'année 2 et à la fin des années 2, 4 et 5 vont jusqu'au bout. L'année 6 a aussi été rechargée à chacune de ses étapes jouables, et jouée une fois avec une équipe entièrement liée.
+- **Poids** : premier chargement de **5,33 Mo** sur 10.
+- **Fps** : 0,2 à 1,4 ms de calcul par image dans l'année 6, rangs compris (107 créatures à l'écran). La mesure sur GPU intégré manque toujours (#119).
+- **À faire à la main** : jouer les veillées et le dernier gardien pour juger leur difficulté, écouter les musiques en jouant, essayer sur un vrai téléphone (#486).
+- **L'année 7** s'ouvre à Asanagi et s'arrête là : son histoire reste à écrire.
+
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)
