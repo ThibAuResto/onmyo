@@ -643,6 +643,8 @@ const everyBar = (name: string, bars: number): string => Array<string>(bars).fil
 
 /** The flutes of year 5: a third of the air they had, enough to know them (`Score.breath`). */
 const SOFT = 0.33;
+/** Slow notes leave that breath bare for seconds at a time: a trace of it is enough then. */
+const FAINT = 0.1;
 
 /** The school's air as year 4 plays it, bar by bar: each piece of year 5 has some of it. */
 const AIR = {
@@ -1030,6 +1032,349 @@ const PARADE = {
   },
 } as const satisfies Record<string, Score>;
 
+/** The school's air an octave down, for the strings when no flute is left. */
+const LOW_AIR = {
+  a: 'A3/2 Bb3/0.5 A3/1.5',
+  b: 'G3/1 A3/0.5 G3/0.5 Eb3/2',
+  c: 'D3/3 -/1',
+  d: 'D4/1.5 Bb3/0.5 A3/2',
+} as const;
+
+const STILL_STRINGS = {
+  a: 'D3/1 A3/1 D4/1 Eb4/0.5 D4/0.5',
+  b: 'G3/1 D4/1 G4/1.5 A4/0.5',
+  c: 'Bb3/1 D4/0.5 Eb4/0.5 D4/2',
+  d: 'A3/1.5 G3/0.5 A3/2',
+  e: 'D3+A3/2 -/2',
+} as const;
+
+/** The same piece in a lower key, nothing else changed. */
+const sunk = (score: Score, lower: number): Score => ({
+  ...darken(score, {
+    bpm: score.bpm,
+    lower,
+    flat: [],
+    rests: { every: 1, of: [] },
+    reverb: score.reverb,
+    added: [],
+  }),
+  breath: SOFT,
+});
+
+/**
+ * Year 6 (docs/year-6.md): the moon does not rise and the sea has stopped. The same
+ * tunes again, lower and slower, and they wait: they stop in the middle, a bar goes
+ * by, they pick up where they were.
+ */
+const STILL = {
+  /** The school's air, with holes in it. Only the low strings go on. */
+  themeStill: sunk(
+    {
+      bpm: 52,
+      beatsPerBar: 4,
+      reverb: 0.44,
+      parts: [
+        {
+          instrument: 'pad',
+          level: -27,
+          pan: 0,
+          patterns: { d: 'D2+A2/4', g: 'G2+D3/4', b: 'Bb1+F2/4', e: 'Eb2+Bb2/4' },
+          order: 'd g d d  b d g e  d d',
+        },
+        {
+          instrument: 'koto',
+          level: -19,
+          pan: -0.3,
+          patterns: STILL_STRINGS,
+          order: 'a b e .  c e b .  a e',
+        },
+        {
+          instrument: 'flute',
+          level: -20,
+          pan: 0.3,
+          patterns: { a: AIR.a, b: AIR.b, d: AIR.d },
+          order: 'a b . .  d . b .  a .',
+        },
+        step('. . . s  . . . s  . s'),
+      ],
+    },
+    2,
+  ),
+  /** Once a second guardian has died: no flute, no drum, the air one string at a time. */
+  themeBare: sunk(
+    {
+      bpm: 48,
+      beatsPerBar: 4,
+      reverb: 0.5,
+      parts: [
+        {
+          instrument: 'koto',
+          level: -18,
+          pan: -0.15,
+          patterns: { a: LOW_AIR.a, b: LOW_AIR.b, d: LOW_AIR.d },
+          order: 'a . b .  d b . a  .',
+        },
+        {
+          instrument: 'pad',
+          level: -26,
+          pan: 0,
+          patterns: { d: 'D2+A2/4', g: 'G2+D3/4', e: 'Eb2+Bb2/4' },
+          order: 'd d g e  d g e d  d',
+        },
+      ],
+    },
+    2,
+  ),
+  /** The hall, almost in a whisper. */
+  indoorsStill: {
+    ...darken(remains(FIRST_YEARS.indoors, 3, 12, ['koto', 'bass', 'flute']), {
+      bpm: 50,
+      lower: 5,
+      flat: ['E', 'B'],
+      rests: { every: 4, of: ['koto', 'flute'] },
+      reverb: 0.36,
+      added: [],
+    }),
+    breath: SOFT,
+  },
+  /** The nights with no moon: one low note held, and the night's tune far above it. */
+  nightStill: {
+    ...darken(remains(FIRST_YEARS.night, 0, 9, ['koto', 'flute']), {
+      bpm: 47,
+      lower: 4,
+      flat: [],
+      rests: { every: 5, of: ['koto', 'flute'] },
+      reverb: 0.54,
+      added: [
+        {
+          instrument: 'pad',
+          level: -26,
+          pan: 0,
+          patterns: { d: 'Bb2+F3/4' },
+          order: everyBar('d', 9),
+        },
+      ],
+    }),
+    breath: FAINT,
+  },
+  /** The bottom of the sea: the tune of the coast, so slow that it takes a while to know it. */
+  seabed: {
+    ...darken(remains(FIRST_YEARS.coast, 8, 20, ['pad', 'koto', 'flute']), {
+      bpm: 46,
+      lower: 5,
+      flat: ['B'],
+      rests: { every: 5, of: ['koto'] },
+      reverb: 0.52,
+      added: [],
+    }),
+    breath: FAINT,
+  },
+  /** The evening of the wishes: the one bright piece of the year, and the air has its last note back. */
+  wishes: {
+    bpm: 74,
+    beatsPerBar: 4,
+    reverb: 0.3,
+    breath: SOFT,
+    parts: [
+      {
+        instrument: 'pad',
+        level: -28,
+        pan: 0,
+        patterns: { d: 'D3+A3/4', g: 'G2+D3/4', b: 'B2+F#3/4', a: 'A2+E3/4' },
+        order: 'd b g a  d g d a  b g d d',
+      },
+      {
+        instrument: 'koto',
+        level: -18,
+        pan: -0.3,
+        patterns: {
+          a: 'D4/0.5 A4/0.5 D5/0.5 E5/0.5 D5/1 A4/0.5 G4/0.5',
+          b: 'B3/0.5 G4/0.5 B4/0.5 D5/0.5 B4/1 A4/1',
+          c: 'G3/0.5 D4/0.5 G4/0.5 A4/0.5 B4/1 G4/1',
+          d: 'A3/0.5 E4/0.5 A4/0.5 B4/0.5 A4/1 E4/1',
+          e: 'D4+A4/2 -/2',
+        },
+        order: 'a b c d  a c e d  b c a e',
+      },
+      {
+        instrument: 'flute',
+        level: -19,
+        pan: 0.3,
+        patterns: {
+          a: 'A4/2 B4/0.5 A4/1.5',
+          b: 'G4/1 A4/0.5 G4/0.5 E4/2',
+          c: 'D4/3 -/1',
+          d: 'D5/1.5 B4/0.5 A4/2',
+        },
+        order: '. . . .  a b c .  d b c .',
+      },
+      {
+        instrument: 'bell',
+        level: -30,
+        pan: 0.45,
+        patterns: { a: 'D6/4', b: '-/2 A5/2', c: '-/1 E6/1 D6/2' },
+        order: 'a . b .  c . a .  b . c .',
+      },
+    ],
+  },
+  /** The three nights on the wall: two steps, a stop. It never goes faster. */
+  vigil: {
+    bpm: 63,
+    beatsPerBar: 4,
+    reverb: 0.38,
+    breath: SOFT,
+    parts: [
+      {
+        instrument: 'taiko',
+        level: -24,
+        pan: 0,
+        patterns: { a: 'A1/1 A1/3' },
+        order: everyBar('a', 12),
+      },
+      {
+        instrument: 'pad',
+        level: -26,
+        pan: 0,
+        patterns: { d: 'C2+G2/4', e: 'Db2+Ab2/4', g: 'F2+C3/4' },
+        order: 'd d d e  d g d e  d g e d',
+      },
+      {
+        instrument: 'koto',
+        level: -20,
+        pan: -0.3,
+        patterns: {
+          a: 'G3/2 Ab3/0.5 G3/1.5',
+          b: 'F3/1 G3/0.5 F3/0.5 Db3/2',
+          d: 'C4/1.5 Ab3/0.5 G3/2',
+          e: 'C3+G3/4',
+        },
+        order: 'e . a b  e . d b  e . a b',
+      },
+      {
+        // The same call, a bar late, from the other end of the wall.
+        instrument: 'flute',
+        level: -26,
+        pan: 0.45,
+        patterns: { a: 'G4/2 Ab4/0.5 G4/1.5', d: 'C5/1.5 Ab4/0.5 G4/2' },
+        order: '. . . a  . . . d  . . . a',
+      },
+    ],
+  },
+  /** The fights, and the duel: the first year's, with its feet in the mud. */
+  battleStill: {
+    ...darken(remains(FIRST_YEARS.battle, 4, 24, ['taiko', 'bass', 'koto', 'lead']), {
+      bpm: 114,
+      lower: 5,
+      flat: [],
+      rests: { every: 4, of: ['koto'] },
+      reverb: 0.28,
+      added: [],
+    }),
+    breath: SOFT,
+  },
+  /** The last guardian: the air of the night he gave the shiki away, turned into a fight. */
+  lastGuardian: sunk(
+    {
+      bpm: 94,
+      beatsPerBar: 4,
+      reverb: 0.3,
+      parts: [
+        {
+          instrument: 'taiko',
+          level: -22,
+          pan: 0,
+          patterns: {
+            a: 'A1/1.5 A1/1.5 A1/1',
+            b: 'A1/1.5 A1/0.5 A1/1 D2/1',
+          },
+          order: 'a a a b  a b a b  a b a b  a b a b',
+        },
+        {
+          instrument: 'bass',
+          level: -21,
+          pan: 0,
+          patterns: {
+            d: 'D2/0.75 D2/0.75 A2/0.5 D2/0.75 Eb2/0.75 D2/0.5',
+            g: 'G2/0.75 G2/0.75 D3/0.5 G2/0.75 F2/0.75 Eb2/0.5',
+            b: 'Bb2/0.75 Bb2/0.75 F2/0.5 Bb2/0.75 A2/0.75 G2/0.5',
+            e: 'Eb2/0.75 Eb2/0.75 Bb2/0.5 Eb2/0.75 D2/0.75 Eb2/0.5',
+          },
+          order: 'd d d e  d g d e  b g d e  d g b e',
+        },
+        {
+          instrument: 'pad',
+          level: -28,
+          pan: 0,
+          patterns: {
+            d: 'D2+A2/4',
+            g: 'G2+D3/4',
+            b: 'Bb2+F3/4',
+            e: 'Eb2+Bb2/4',
+          },
+          order: 'd d d e  d g d e  b g d e  d g b e',
+        },
+        {
+          instrument: 'koto',
+          level: -21,
+          pan: -0.35,
+          patterns: {
+            d: 'D3/0.5 A3/0.5 D4/0.5 A3/0.5 Eb4/0.5 D4/0.5 A3/0.5 G3/0.5',
+            g: 'G3/0.5 D4/0.5 G4/0.5 D4/0.5 A4/0.5 G4/0.5 Eb4/0.5 D4/0.5',
+            b: 'Bb3/0.5 D4/0.5 F4/0.5 D4/0.5 G4/0.5 F4/0.5 D4/0.5 Bb3/0.5',
+            e: 'Eb3/0.5 Bb3/0.5 Eb4/0.5 Bb3/0.5 G4/0.5 Eb4/0.5 D4/0.5 Bb3/0.5',
+          },
+          order: '. . d e  d g d e  b g d e  d g b .',
+        },
+        {
+          instrument: 'flute',
+          level: -18,
+          pan: 0.25,
+          patterns: AIR,
+          order: '. . . .  a b c .  d b c .  a b d b',
+        },
+        {
+          instrument: 'bell',
+          level: -28,
+          pan: 0.5,
+          patterns: { a: 'D4/4' },
+          order: 'a . . .  a . . .  a . . .  a . . .',
+        },
+      ],
+    },
+    2,
+  ),
+  /** After the player's answer: the air's first three notes, hummed under the door. */
+  tomorrow: {
+    bpm: 46,
+    beatsPerBar: 4,
+    reverb: 0.5,
+    breath: SOFT,
+    parts: [
+      {
+        instrument: 'flute',
+        level: -21,
+        pan: 0,
+        patterns: { a: LOW_AIR.a },
+        order: 'a . . . . .',
+      },
+      {
+        instrument: 'koto',
+        level: -25,
+        pan: -0.1,
+        patterns: { a: 'D3/2 -/2' },
+        order: 'a . . . . .',
+      },
+      {
+        instrument: 'pad',
+        level: -27,
+        pan: 0,
+        patterns: { d: 'D2+A2/4' },
+        order: 'd d . . . .',
+      },
+    ],
+  },
+} as const satisfies Record<string, Score>;
+
 export const SCORES = {
   ...FIRST_YEARS,
   ...WINTER,
@@ -1038,6 +1383,7 @@ export const SCORES = {
   ...SPRING,
   ...RAIN,
   ...PARADE,
+  ...STILL,
 } as const satisfies Record<string, Score>;
 
 export type ScoreId = keyof typeof SCORES;

@@ -314,6 +314,7 @@ Elle continue de s'assombrir : les mêmes mélodies, plus sombres qu'en année 5
 - **Écoutée et validée avant de coder le reste**, comme pour l'année 5.
 
 ## Ce que l'année demande au jeu
+Découpé en 18 issues, #494 à #511.
 
 - **Lieux** : le fond de la mer et l'îlot, la maison d'en face. L'école, le port et le sanctuaire en été sec et sans lune, la cour avec ses rangs, la grande salle abîmée ou occupée.
 - **Personnages à dessiner** : aucun nouveau. Sora à l'ofuda, les trois gardiens debout sur la carte et en combat (ils ont déjà un dessin de combat).
