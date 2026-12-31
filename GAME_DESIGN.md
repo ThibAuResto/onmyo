@@ -555,7 +555,12 @@ Ouvert le 2026-12-31 (#492). L'histoire : [`docs/year-6.md`](docs/year-6.md). Di
 - **Poids** : premier chargement de **5,33 Mo** sur 10.
 - **Fps** : 0,2 à 1,4 ms de calcul par image dans l'année 6, rangs compris (107 créatures à l'écran). La mesure sur GPU intégré manque toujours (#119).
 - **À faire à la main** : jouer les veillées et le dernier gardien pour juger leur difficulté, écouter les musiques en jouant, essayer sur un vrai téléphone (#486).
-- **L'année 7** s'ouvre à Asanagi et s'arrête là : son histoire reste à écrire.
+- **L'année 7** s'ouvre à Asanagi et s'arrête là : c'est le Jalon 7.
+
+### Jalon 7 — Année 7
+Ouvert le 2026-12-31 (#542). L'histoire : [`docs/year-7.md`](docs/year-7.md). Dix-neuf issues, dans l'ordre : les musiques, Machiyoi à l'essai, Asanagi et l'école vide, la veille, Sensei Hoshi et Ren, les deux fins (#544 à #562).
+- L'année 7 s'enchaîne après l'année 6, sur la même sauvegarde.
+- **Terminé quand** les sept années se jouent d'une traite, jusqu'aux deux fins, avec les trois confréries.
 
 ---
 

@@ -95,6 +95,20 @@ export const TRACKS = {
   battleStill: fromScore('battleStill', 0.26),
   lastGuardian: fromScore('lastGuardian', 0.28),
   tomorrow: fromScore('tomorrow', 0.15),
+  // Year 7 (docs/year-7.md): what is left of them all, then the two endings.
+  themeLast: fromScore('themeLast', 0.44),
+  indoorsLast: fromScore('indoorsLast', 0.26),
+  nightLast: fromScore('nightLast', 0.3),
+  coastLast: fromScore('coastLast', 0.27),
+  coastBare: fromScore('coastBare', 0.42),
+  lesson: fromScore('lesson', 0.26),
+  eve: fromScore('eve', 0.34),
+  sevenYears: fromScore('sevenYears', 0.31),
+  lullaby: fromScore('lullaby', 0.3),
+  battleLast: fromScore('battleLast', 0.28),
+  machiyoi: fromScore('machiyoi', 0.29),
+  released: fromScore('released', 0.38),
+  stayed: fromScore('stayed', 0.34),
 } as const satisfies Record<string, MusicTrack>;
 
 export type TrackId = keyof typeof TRACKS;
@@ -127,6 +141,13 @@ const ERAS: Readonly<Partial<Record<number, Era>>> = {
     night: 'nightStill',
     battle: 'battleStill',
   },
+  7: {
+    theme: 'themeLast',
+    indoors: 'indoorsLast',
+    coast: 'coastLast',
+    night: 'nightLast',
+    battle: 'battleLast',
+  },
 };
 
 /** What they become within a year, once it has turned (`YearDef.turn`, data/story.ts). */
@@ -145,6 +166,8 @@ const TURNS: Readonly<Partial<Record<number, Era>>> = {
   },
   // Once the third house's guardian has not woken up.
   6: { theme: 'themeBare' },
+  // Once the headmaster has gone across too.
+  7: { coast: 'coastBare' },
 };
 
 /** The track as it sounds that school year, before or after the year has turned. */
@@ -183,4 +206,8 @@ export const FROM_THE_TOP: ReadonlySet<TrackId> = new Set<TrackId>([
   'battleStill',
   'lastGuardian',
   'tomorrow',
+  'battleLast',
+  'machiyoi',
+  'released',
+  'stayed',
 ]);

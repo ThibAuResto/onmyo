@@ -44,6 +44,22 @@ describe('darken (#385)', () => {
   });
 });
 
+const LAST_YEAR = [
+  'themeLast',
+  'indoorsLast',
+  'nightLast',
+  'coastLast',
+  'coastBare',
+  'lesson',
+  'eve',
+  'sevenYears',
+  'lullaby',
+  'battleLast',
+  'machiyoi',
+  'released',
+  'stayed',
+] as const satisfies readonly ScoreId[];
+
 describe('the music of each year (#385)', () => {
   it('is what it was for three years', () => {
     for (const year of [1, 2, 3])
@@ -78,6 +94,69 @@ describe('the music of each year (#385)', () => {
     for (const id of ['woods', 'fields'] as const) expect(trackIn(6, id)).toBe(`${id}Rain`);
   });
 
+  it('has nothing left of the year before in year 7, and less once it has turned (#544)', () => {
+    for (const id of ['theme', 'indoors', 'coast', 'night', 'battle'] as const)
+      expect(trackIn(7, id)).toBe(`${id}Last`);
+    expect(trackIn(7, 'coast', true)).toBe('coastBare');
+    expect(trackIn(7, 'theme', true)).toBe('themeLast');
+  });
+
+  it('is slower in year 7 than in year 6, piece after piece (#544)', () => {
+    for (const [last, before] of [
+      ['themeLast', 'themeStill'],
+      ['indoorsLast', 'indoorsStill'],
+      ['nightLast', 'nightStill'],
+      ['coastLast', 'seabed'],
+      ['coastBare', 'coastLast'],
+      ['eve', 'wishes'],
+      ['battleLast', 'battleStill'],
+      ['machiyoi', 'lastGuardian'],
+    ] as const)
+      expect(SCORES[last].bpm, last).toBeLessThan(SCORES[before].bpm);
+  });
+
+  it('holds no note low enough to crackle, nor a flute on its own, in year 7 (#544)', () => {
+    for (const id of LAST_YEAR) {
+      const score: Score = SCORES[id];
+      const bars = (part: Score['parts'][number]): string[] => part.order.trim().split(/\s+/);
+      for (const part of score.parts) {
+        if (part.instrument === 'pad')
+          for (const { frequency } of notesOf(part, score.beatsPerBar))
+            expect(frequency, id).toBeGreaterThan(61);
+        if (part.instrument !== 'flute') continue;
+        expect(score.breath, id).toBeLessThanOrEqual(0.33);
+        bars(part).forEach((bar, i) => {
+          if (bar === '.') return;
+          const under = score.parts.filter((other) => other !== part && bars(other)[i] !== '.');
+          expect(under.length, `${id}, bar ${i + 1}`).toBeGreaterThan(0);
+        });
+      }
+    }
+  });
+
+  it('gives the air its last note back in the two endings, and nowhere else (#544)', () => {
+    const last = (id: ScoreId, instrument: string): string | undefined => {
+      const score: Score = SCORES[id];
+      const part = score.parts.find((one) => one.instrument === instrument);
+      const bar =
+        part?.order
+          .trim()
+          .split(/\s+/)
+          .filter((name) => name !== '.')
+          .at(-1) ?? '';
+      return part?.patterns[bar];
+    };
+    expect(last('released', 'flute')).toBe('D4/3 -/1');
+    // From below: the strings, once the flute has given up.
+    expect(last('stayed', 'koto')).toBe('D3/4');
+    expect(last('stayed', 'flute')).not.toContain('D4');
+    const school: Score = SCORES.themeLast;
+    const sunkLast = /(^| )C[34]\/[34]/;
+    for (const part of school.parts)
+      if (part.instrument === 'flute')
+        for (const bar of Object.values(part.patterns)) expect(bar).not.toMatch(sunkLast);
+  });
+
   it('keeps the last note of the school for the door (#447)', () => {
     const notes = (id: ScoreId): readonly string[] => {
       const air: Score = SCORES[id];
@@ -95,7 +174,7 @@ describe('the music of each year (#385)', () => {
     });
   });
 
-  it('has some of the tune of year 4 in every piece of years 5 and 6 (#447, #494)', () => {
+  it('has some of the tune of year 4 in every piece of years 5 to 7 (#447, #494, #544)', () => {
     // A tune by its steps, whatever its key and speed: the notes of a part, one after the other.
     const tunes = (score: Score): string[] =>
       score.parts
@@ -123,6 +202,13 @@ describe('the music of each year (#385)', () => {
       'wishes',
       'vigil',
       'lastGuardian',
+      'themeLast',
+      'eve',
+      'sevenYears',
+      'lullaby',
+      'machiyoi',
+      'released',
+      'stayed',
     ] as const)
       expect(
         tunes(SCORES[id]).some((tune) => AIR.test(tune)),
@@ -141,6 +227,12 @@ describe('the music of each year (#385)', () => {
       ['nightStill', 'nightWinter'],
       ['seabed', 'coastWinter'],
       ['battleStill', 'battle'],
+      ['indoorsLast', 'indoorsStill'],
+      ['nightLast', 'nightStill'],
+      ['coastLast', 'seabed'],
+      ['coastBare', 'coastWinter'],
+      ['lesson', 'indoors'],
+      ['battleLast', 'battleStill'],
     ] as const) {
       const whole = tunes(SCORES[before]);
       const phrases = tunes(SCORES[rain]).flatMap((tune) => {

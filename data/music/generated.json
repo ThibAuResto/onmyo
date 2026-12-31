@@ -1,5 +1,5 @@
 {
-  "source": "5afde7515c6e13c7",
+  "source": "759d8e3476635b94",
   "tracks": {
     "indoors": {
       "duration": 38.694739,
@@ -239,6 +239,84 @@
       "duration": 32.104354,
       "loopStart": 0.2,
       "loopEnd": 31.504354,
+      "fade": 0.2
+    },
+    "themeLast": {
+      "duration": 47.756531,
+      "loopStart": 0.2,
+      "loopEnd": 47.156531,
+      "fade": 0.2
+    },
+    "indoorsLast": {
+      "duration": 45.451156,
+      "loopStart": 0.2,
+      "loopEnd": 44.851156,
+      "fade": 0.2
+    },
+    "nightLast": {
+      "duration": 46.514286,
+      "loopStart": 0.2,
+      "loopEnd": 45.914286,
+      "fade": 0.2
+    },
+    "coastLast": {
+      "duration": 47.942857,
+      "loopStart": 0.2,
+      "loopEnd": 47.342857,
+      "fade": 0.2
+    },
+    "coastBare": {
+      "duration": 45.8,
+      "loopStart": 0.2,
+      "loopEnd": 45.2,
+      "fade": 0.2
+    },
+    "lesson": {
+      "duration": 44.436372,
+      "loopStart": 0.2,
+      "loopEnd": 43.836372,
+      "fade": 0.2
+    },
+    "eve": {
+      "duration": 48.8,
+      "loopStart": 0.2,
+      "loopEnd": 48.2,
+      "fade": 0.2
+    },
+    "sevenYears": {
+      "duration": 47.942857,
+      "loopStart": 0.2,
+      "loopEnd": 47.342857,
+      "fade": 0.2
+    },
+    "lullaby": {
+      "duration": 40.8,
+      "loopStart": 0.2,
+      "loopEnd": 40.2,
+      "fade": 0.2
+    },
+    "battleLast": {
+      "duration": 48.8,
+      "loopStart": 0.2,
+      "loopEnd": 48.2,
+      "fade": 0.2
+    },
+    "machiyoi": {
+      "duration": 48.8,
+      "loopStart": 0.2,
+      "loopEnd": 48.2,
+      "fade": 0.2
+    },
+    "released": {
+      "duration": 48.8,
+      "loopStart": 0.2,
+      "loopEnd": 48.2,
+      "fade": 0.2
+    },
+    "stayed": {
+      "duration": 47.756531,
+      "loopStart": 0.2,
+      "loopEnd": 47.156531,
       "fade": 0.2
     }
   }
