@@ -9,7 +9,7 @@ import {
   type BattleCardStyle,
 } from '../../../data/ui/washi';
 import type { Size } from '../scale';
-import { ATTACK_SLOTS, attackCell } from './battleMenu';
+import { ATTACK_COLUMNS, ATTACK_SLOTS, attackCell, spellCell, spellColumns } from './battleMenu';
 import type { UiRect } from './dialogueBand';
 
 /** A text area: its top-left corner, width, and room in lines. */
@@ -53,7 +53,7 @@ export interface BattleLayout {
   readonly spells: {
     /** The dotted line on their left. */
     readonly divider: UiRect;
-    readonly title: UiRect;
+    /** One per spell, in menu order. */
     readonly rows: readonly UiRect[];
   };
   /** A gesture: its instruction, then the timing bar. */
@@ -148,20 +148,20 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   const dividerX = left + gridWidth + spells.gap;
   const spellLeft = paged ? left : dividerX + spells.padLeft;
   const spellWidth = left + width - spellLeft;
-  // A fourth item draws the rows closer, so the column stays as high as the grid.
-  const tight = options.spells > 3;
-  const rowGap = tight ? 1 : spells.row.gap;
-  // A sixth takes the title's place: its rows would be too low to read.
-  const titleHeight = options.spells > 5 ? 0 : spells.title.height;
-  const room = (gridHeight - titleHeight) / options.spells - rowGap;
-  const rowHeight = tight ? Math.min(spells.row.height, Math.floor(room)) : spells.row.height;
-  const rowsTop = gridTop + titleHeight + rowGap;
-  const spellRows = Array.from({ length: options.spells }, (_, i) => ({
-    x: spellLeft,
-    y: rowsTop + i * (rowHeight + rowGap),
-    width: spellWidth,
-    height: rowHeight,
-  }));
+  const columns = spellColumns(options.spells);
+  const { row } = spells;
+  const spellSize = {
+    width: Math.floor((spellWidth - (columns - 1) * row.columnGap) / columns),
+    height: Math.floor((gridHeight - (spells.rows - 1) * row.gap) / spells.rows),
+  };
+  const spellRows = Array.from({ length: options.spells }, (_, i) => {
+    const cell = spellCell(i, options.spells);
+    return {
+      x: spellLeft + (cell.column - ATTACK_COLUMNS) * (spellSize.width + row.columnGap),
+      y: gridTop + cell.row * (spellSize.height + row.gap),
+      ...spellSize,
+    };
+  });
 
   const gestureText = text(top, B.gestureLines);
   const bar = B.gestureBar;
@@ -192,7 +192,6 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     cells,
     spells: {
       divider: { x: dividerX, y: gridTop, width: 1, height: gridHeight },
-      title: { x: spellLeft, y: gridTop, width: spellWidth, height: titleHeight },
       rows: spellRows,
     },
     gesture,

@@ -67,6 +67,7 @@ const holds = (ui: Size, messageLines: number): void => {
         ...CREATURE_COUNTS.map((count) =>
           t.t('save.detail', {
             name: 'M'.repeat(NAME_MAX),
+            year: 7,
             creatures: t.t('save.creatures', { count }),
           }),
         ),

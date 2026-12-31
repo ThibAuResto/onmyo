@@ -28,6 +28,10 @@ export interface TeamLayout {
   readonly footLine: UiRect;
   readonly heads: Readonly<Record<TeamCursor['side'], UiRect>>;
   readonly rows: Readonly<Record<TeamCursor['side'], readonly TeamRow[]>>;
+  /** Level with a list's name, what turns it when it does not show whole (#539). */
+  readonly turns: Readonly<Record<TeamCursor['side'], Readonly<Record<'up' | 'down', UiRect>>>>;
+  /** How far down each list is: the bar at its right. */
+  readonly bars: Readonly<Record<TeamCursor['side'], UiRect>>;
   readonly foot: UiRect;
 }
 
@@ -72,6 +76,19 @@ export function teamLayout(ui: Size): TeamLayout {
       };
     });
   const footTop = panel.y + height - p.footHeight;
+  const turn = (x: number, place: number): UiRect => ({
+    x: x + column - place * p.turn.box,
+    y: headsY,
+    width: p.turn.box,
+    height: p.headHeight,
+  });
+  const turns = (x: number) => ({ up: turn(x, 2), down: turn(x, 1) });
+  const bar = (x: number, rows: number): UiRect => ({
+    x: x + column + p.bar.gap,
+    y: headsY + p.headHeight,
+    width: p.bar.width,
+    height: rows * (p.row.height + p.row.gap) - p.row.gap,
+  });
   const head = (x: number): UiRect => ({ x, y: headsY, width: column, height: p.headHeight });
   return {
     panel,
@@ -92,6 +109,8 @@ export function teamLayout(ui: Size): TeamLayout {
     footLine: { ...inner, y: footTop, height: 1 },
     heads: { team: head(lefts.team), garden: head(lefts.garden) },
     rows: { team: rowsOf(lefts.team, p.teamRows), garden: rowsOf(lefts.garden, p.gardenRows) },
+    turns: { team: turns(lefts.team), garden: turns(lefts.garden) },
+    bars: { team: bar(lefts.team, p.teamRows), garden: bar(lefts.garden, p.gardenRows) },
     foot: {
       x: lefts.team,
       y: footTop + 1,
@@ -114,6 +133,13 @@ export function moveIn(
   const side = move === 'left' ? 'team' : 'garden';
   if (side === cursor.side || counts[side] === 0) return cursor;
   return { side, row: Math.min(cursor.row, counts[side] - 1) };
+}
+
+/** The part of a list's bar that stands for the `size` rows shown of `count`, from `top` on. */
+export function thumbOf(bar: UiRect, top: number, size: number, count: number): UiRect {
+  const height = Math.round((bar.height * size) / count);
+  const y = bar.y + Math.round(((bar.height - height) * top) / Math.max(1, count - size));
+  return { ...bar, y, height };
 }
 
 /** First creature shown of a list seen through `size` rows, so that `row` is in view. */

@@ -7,7 +7,7 @@ import { Translator } from '../i18n/Translator';
 import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
-import { moveIn, teamLayout, windowTop } from './teamPanel';
+import { moveIn, teamLayout, thumbOf, windowTop } from './teamPanel';
 
 describe('the team panel (#219)', () => {
   const ui = narrowestUi(BASE, UI_REFERENCE);
@@ -37,7 +37,9 @@ describe('the team panel (#219)', () => {
       const width = (text: string, style: { font: keyof typeof FONTS; size: number }): number =>
         measureText(text, metricsOf(style.font), style.size);
       for (const key of [
-        'team.help',
+        'team.help.keys',
+        'team.help.mouse',
+        'team.help.touch',
         'team.joins',
         'team.leaves',
         'team.full',
@@ -73,6 +75,29 @@ describe('the team panel (#219)', () => {
     expect(windowTop(3, 1, 5)).toBe(1);
   });
 
+  it.each([UI_REFERENCE, ui, HUGE_UI])(
+    'shows on $width×$height where a list goes on (#539)',
+    (size) => {
+      const { panel, turns, bars, heads, rows } = teamLayout(size);
+      const { head } = teamStyle(size);
+      for (const side of ['team', 'garden'] as const) {
+        const bar = bars[side];
+        expect(bar.x).toBeGreaterThan(
+          (rows[side][0]?.rect.x ?? 0) + (rows[side][0]?.rect.width ?? 0),
+        );
+        expect(bar.x + bar.width).toBeLessThan(panel.x + panel.width - PANEL.border);
+        for (const locale of LOCALES) {
+          const says = new Translator(TEXTS, locale).t(`team.${side}`, { count: 99 });
+          const end = heads[side].x + measureText(says, metricsOf(head.font), head.size);
+          expect(end).toBeLessThan(turns[side].up.x);
+        }
+        expect(thumbOf(bar, 0, 5, 12).y).toBe(bar.y);
+        const last = thumbOf(bar, 7, 5, 12);
+        expect(last.y + last.height).toBe(bar.y + bar.height);
+      }
+    },
+  );
+
   it('on the compact interface, shows one side at a time, scrolling down (#137)', () => {
     const small = teamLayout(HUGE_UI);
     const { foot, name, how } = teamStyle(HUGE_UI);
@@ -88,7 +113,13 @@ describe('the team panel (#219)', () => {
     const row = small.rows.team[0];
     for (const locale of LOCALES) {
       const t = new Translator(TEXTS, locale);
-      for (const key of ['help', 'joins', 'leaves', 'full', 'shikiStays']) {
+      for (const key of [
+        ...['keys', 'mouse', 'touch'].map((by) => `help.${by}`),
+        'joins',
+        'leaves',
+        'full',
+        'shikiStays',
+      ]) {
         const area = { width: small.foot.width, maxLines: 2 };
         const fit = fitText(t.t(`team.${key}`), metricsOf(foot.font), foot.size, area);
         expect(fit, key).toMatchObject({ fits: true });

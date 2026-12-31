@@ -3,11 +3,9 @@ import { FIELD_SPLITS, FIRST_TREMOR, type Tremor } from '../../../data/tremors';
 import { playSfx } from '../../audio/playSfx';
 import { TILE } from '../screen';
 import { hash } from '../../core/art/noise';
+import { wantsStill } from '../motion';
 import { toneOf } from './mirage';
 import type { Act } from './stage';
-
-/** The system's own setting: less motion asked, the picture does not shake. */
-const wantsStill = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The ground shakes: heard always, seen unless the player asked for less motion. */
 export function tremble(scene: Phaser.Scene, { shake: strength, ms }: Tremor): void {

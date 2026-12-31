@@ -28,12 +28,12 @@ describe('a speaker with a portrait (#42)', () => {
 
 describe('choicePanel', () => {
   const band = dialogueBand(UI, 60);
-  const { rowHeight, padX, padY, cursor, cursorGap } = DIALOGUE_BAND.choices;
+  const { rowHeight, rowGap, padX, pad, cursor } = DIALOGUE_BAND.choices;
   const { panel, rows } = choicePanel(DIALOGUE_BAND, band, [100, 180, 140]);
 
   it('is as wide as the widest answer, one row per answer', () => {
-    expect(panel.width).toBe(180 + 2 * padX + cursor + cursorGap);
-    expect(panel.height).toBe(3 * rowHeight + 2 * padY);
+    expect(panel.width).toBe(180 + 2 * (padX + pad));
+    expect(panel.height).toBe(3 * rowHeight + 2 * (rowGap + pad));
     expect(rows).toHaveLength(3);
   });
 
@@ -42,11 +42,14 @@ describe('choicePanel', () => {
     expect(panel.y + panel.height).toBeLessThan(band.name.y);
   });
 
-  it('puts each answer right of its cursor, inside the panel', () => {
+  it('makes each answer a button, its text right of its cursor (#539)', () => {
     for (const row of rows) {
-      expect(row.cursorX + cursor / 2).toBeLessThan(row.x);
-      expect(row.y).toBeGreaterThanOrEqual(panel.y);
-      expect(row.y + rowHeight).toBeLessThanOrEqual(panel.y + panel.height);
+      const { x, y, width, height } = row.rect;
+      expect(x + cursor / 2).toBeLessThan(row.x);
+      expect(x).toBeGreaterThan(panel.x);
+      expect(x + width).toBeLessThan(panel.x + panel.width);
+      expect(y).toBeGreaterThan(panel.y);
+      expect(y + height).toBeLessThan(panel.y + panel.height);
     }
   });
 });

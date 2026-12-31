@@ -37,6 +37,10 @@ export function setTouched(game: Phaser.Game, touched: boolean): void {
   game.registry.set(TOUCHED_KEY, touched);
 }
 
+/** Whether it does now. */
+export const isTouched = (owner: { readonly registry: Phaser.Data.DataManager }): boolean =>
+  owner.registry.get(TOUCHED_KEY) === true;
+
 /** The only door from a scene (or the game) to the input: actions, never keys. */
 export function actionsOf(owner: { readonly registry: Phaser.Data.DataManager }): ActionReader {
   const actions: unknown = owner.registry.get(REGISTRY_KEY);
@@ -57,5 +61,5 @@ export function controlNameOf(
 ): string {
   const mapping = owner.registry.get(MAPPING_KEY) as ControlMapping | undefined;
   if (mapping === undefined) throw new Error('Input layer missing: call installInput(game) first');
-  return texts.t(controlNameKey(mapping, action, owner.registry.get(TOUCHED_KEY) === true));
+  return texts.t(controlNameKey(mapping, action, isTouched(owner)));
 }

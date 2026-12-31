@@ -4772,9 +4772,7 @@
       "tap": "Tap",
       "hold": "Hold"
     },
-    "spells": "Spells",
     "team": {
-      "title": "Team",
       "switchTo": "Switch",
       "choose": "Who takes {{name}}'s place?",
       "chooseDown": "Who do you send in?",
@@ -4881,7 +4879,7 @@
     "undoFailed": "Could not undo: try again.",
     "takeConfirm": "Take this game back here? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?",
-    "detail": "{{name}}: {{creatures}}",
+    "detail": "{{name}}, year {{year}}: {{creatures}}",
     "home": "Title screen",
     "done": "Game saved"
   },
@@ -5548,7 +5546,11 @@
     "team": "Your team",
     "garden": "In the garden ({{count}})",
     "empty": "Nobody for now.",
-    "help": "Confirm: send it to the other side. Cancel: leave.",
+    "help": {
+      "keys": "Confirm: send it to the other side. Cancel: leave.",
+      "mouse": "Click a creature: it changes sides.",
+      "touch": "Tap a creature: it changes sides."
+    },
     "joins": "Good company: it comes with you.",
     "leaves": "It stays in the garden, in Tomo's care.",
     "full": "Your team is full: leave someone in the garden first.",
@@ -5576,8 +5578,16 @@
     "look": "Look",
     "outfit": "Outfit",
     "begin": "Leave for the island",
-    "help": "Up, down: choose. Left, right: change.",
-    "helpName": "Confirm: write the letter. Cancel: erase.",
+    "help": {
+      "keys": "Up, down: choose. Left, right: change.",
+      "mouse": "Click a choice to change it.",
+      "touch": "Tap a choice to change it."
+    },
+    "helpName": {
+      "keys": "Confirm: write the letter. Cancel: erase.",
+      "mouse": "Click the letters, then Done.",
+      "touch": "Tap the letters, then Done."
+    },
     "erase": "Erase",
     "done": "Done",
     "looks": {
@@ -5850,7 +5860,11 @@
       "ask": "And since then? Who pays?",
       "line": "Since then, their beasts have held the door. When one goes out, its young one replaces it."
     },
-    "how": "Left, right: choose. Confirm: lay it down."
+    "how": {
+      "keys": "Left, right: choose. Confirm: lay it down.",
+      "mouse": "Click a fragment to lay it down.",
+      "touch": "Tap a fragment, then once more to lay it down."
+    }
   },
   "vigil": {
     "title": "Who watches where tonight?",
@@ -5867,10 +5881,10 @@
     "drop": "Let go: {{name}} replaces {{who}}.",
     "swap": "Let go of {{name}} on a creature: it will take the post.",
     "holder": "{{name}} keeps only one post: {{post}}.",
-    "remove": "Confirm: {{name}} takes the post back, and {{who}} returns.",
+    "remove": "{{does}}: {{name}} takes the post back, and {{who}} returns.",
     "tooTired": "{{name}} gave its all last night: it rests until tomorrow.",
     "night": "Begin the night",
-    "nightHelp": "Confirm: everyone is in place, and night falls.",
+    "nightHelp": "{{does}}: everyone is in place, and night falls.",
     "school": "From the school",
     "how": {
       "tame": "Will come by itself",
@@ -5879,6 +5893,11 @@
     "does": {
       "tame": "{{name}}, tamed: it will come by itself, once, and may run to the next post.",
       "bind": "{{name}}, bound: it will strike on your order, once, harder. It will not leave its post."
+    },
+    "press": {
+      "keys": "Confirm",
+      "mouse": "Click",
+      "touch": "Tap"
     }
   }
 }

@@ -12,7 +12,7 @@ import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { moveIn, teamLayout, windowTop, type TeamCursor } from '../core/ui/teamPanel';
+import { moveIn, teamLayout, thumbOf, windowTop, type TeamCursor } from '../core/ui/teamPanel';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
@@ -29,6 +29,7 @@ import {
   washiText,
 } from './washi';
 import { mouseOf } from '../input/installMouse';
+import { pointingOf } from '../input/pointing';
 import { aimOn, closingSeal, crossed, pageArrowBox } from './taps';
 
 type TextKey = Parameters<Translator['t']>[0];
@@ -138,9 +139,15 @@ export class TeamScene extends Phaser.Scene {
     const counts = { team: sides.team.length, garden: sides.garden.length };
     const moves = gridMoves(this.actions);
     for (const move of moves) this.cursor = moveIn(this.cursor, move, counts);
-    const tap = this.tapped();
+    const tap = this.tapped(counts);
     if (tap === 'turns') this.cursor = moveIn(this.cursor, this.otherWay(), counts);
-    if (moves.length > 0 || tap === 'turns' || tap === 'moves' || this.scrolled(counts)) {
+    if (
+      moves.length > 0 ||
+      tap === 'turns' ||
+      tap === 'moves' ||
+      // The wheel turns the list under the cursor (#534).
+      this.scroll(this.cursor.side, mouseOf(this).lines, counts)
+    ) {
       playSfx(this, 'menuMove');
       this.message = 'team.help';
       this.layout();
@@ -157,37 +164,78 @@ export class TeamScene extends Phaser.Scene {
     return this.cursor.side === 'team' ? 'right' : 'left';
   }
 
-  /** The wheel turns the list under the cursor (#534), which stays where it is on the screen. */
-  private scrolled(counts: Record<TeamCursor['side'], number>): boolean {
-    const { side, row } = this.cursor;
+  /** Turns a list by `lines`; the cursor on it stays where it is on the screen. */
+  private scroll(
+    side: TeamCursor['side'],
+    lines: number,
+    counts: Record<TeamCursor['side'], number>,
+  ): boolean {
     const size = teamLayout(this.screen.ui).rows[side].length;
     const top = this.top[side];
     const last = Math.max(0, counts[side] - size);
-    const by = Math.max(0, Math.min(top + mouseOf(this).lines, last)) - top;
+    const by = Math.max(0, Math.min(top + lines, last)) - top;
     if (by === 0) return false;
     this.top[side] += by;
-    this.cursor = { side, row: row + by };
+    if (this.cursor.side === side) this.cursor = { side, row: this.cursor.row + by };
     return true;
+  }
+
+  /** Compact, one side at a time: the one the cursor is on, an arrow towards the other. */
+  private shows(side: TeamCursor['side']): boolean {
+    return !teamLayout(this.screen.ui).paged || this.cursor.side === side;
+  }
+
+  /** The two arrows and the bar of a list longer than its place; the arrow that leads nowhere is faint. */
+  private drawTurns(g: Phaser.GameObjects.Graphics, side: TeamCursor['side'], count: number): void {
+    const at = teamLayout(this.screen.ui);
+    const { turn, bar } = teamStyle(this.screen.ui);
+    const size = at.rows[side].length;
+    const top = this.top[side];
+    if (count <= size) return;
+    for (const to of ['up', 'down'] as const) {
+      const box = at.turns[side][to];
+      const goes = to === 'up' ? top > 0 : top + size < count;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const tip = to === 'up' ? -turn.height / 2 : turn.height / 2;
+      g.fillStyle(goes ? this.accent.color : WASHI_COLORS.ink, goes ? 1 : turn.faint);
+      g.fillTriangle(x - turn.width / 2, y - tip, x + turn.width / 2, y - tip, x, y + tip);
+    }
+    const track = at.bars[side];
+    const thumb = thumbOf(track, top, size, count);
+    g.fillStyle(WASHI_COLORS.ink, bar.alpha);
+    g.fillRect(track.x, track.y, track.width, track.height);
+    g.fillStyle(this.accent.color, 1);
+    g.fillRect(thumb.x, thumb.y, thumb.width, thumb.height);
   }
 
   /**
    * A finger or a click on a creature takes it (#486), one on the arrow turns the page.
-   * The mouse over it puts the cursor there (#534). Null: nothing changes.
+   * An arrow over a list turns that one by a page (#539).
+   * The mouse over a creature puts the cursor there (#534). Null: nothing changes.
    */
-  private tapped(): 'takes' | 'turns' | 'moves' | null {
+  private tapped(counts: Record<TeamCursor['side'], number>): 'takes' | 'turns' | 'moves' | null {
     const at = teamLayout(this.screen.ui);
     const sides = this.sides();
     const shown = (['team', 'garden'] as const)
-      .filter((side) => !at.paged || this.cursor.side === side)
+      .filter((side) => this.shows(side))
       .flatMap((side) =>
         at.rows[side].map(({ rect }, i) => ({ side, row: this.top[side] + i, rect })),
       )
       .filter(({ side, row }) => sides[side][row] !== undefined);
-    const aim = aimOn(
-      this,
-      this.screen,
-      shown.map(({ rect }) => rect),
-    );
+    const arrows = (['team', 'garden'] as const)
+      .filter((side) => this.shows(side) && counts[side] > at.rows[side].length)
+      .flatMap((side) => (['up', 'down'] as const).map((to) => ({ side, to })));
+    // Together: between an arrow and a creature, the nearest is the one meant.
+    const aim = aimOn(this, this.screen, [
+      ...shown.map(({ rect }) => rect),
+      ...arrows.map(({ side, to }) => at.turns[side][to]),
+    ]);
+    const turn = aim === null ? undefined : arrows[aim.at - shown.length];
+    if (aim !== null && turn !== undefined) {
+      const page = at.rows[turn.side].length * (turn.to === 'up' ? -1 : 1);
+      return aim.takes && this.scroll(turn.side, page, counts) ? 'moves' : null;
+    }
     const line = aim === null ? undefined : shown[aim.at];
     if (aim !== null && line !== undefined) {
       const { side, row } = line;
@@ -236,8 +284,6 @@ export class TeamScene extends Phaser.Scene {
   private layout(): void {
     const at = teamLayout(this.screen.ui);
     const { rowAlpha, cursor, headerAlpha, foot } = teamStyle(this.screen.ui);
-    // Compact, one side at a time: the one the cursor is on, an arrow towards the other.
-    const shows = (side: TeamCursor['side']): boolean => !at.paged || this.cursor.side === side;
     const sides = this.sides();
     const g = this.paper.clear();
     drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
@@ -256,13 +302,15 @@ export class TeamScene extends Phaser.Scene {
       at.heads.garden,
       this.texts.t('team.garden', { count: sides.garden.length }),
     );
-    this.heads.team.setVisible(shows('team'));
-    this.heads.garden.setVisible(shows('garden'));
+    this.heads.team.setVisible(this.shows('team'));
+    this.heads.garden.setVisible(this.shows('garden'));
     if (at.paged && (this.cursor.side === 'garden' || sides.garden.length > 0)) {
       const to = this.cursor.side === 'team' ? 'right' : 'left';
       drawPageArrow(g, at.panel, at.divider.y + at.divider.height / 2, to, this.accent);
     }
-    const message = this.texts.t(this.message);
+    const message = this.texts.t(
+      this.message === 'team.help' ? `team.help.${pointingOf(this)}` : this.message,
+    );
     put(
       this.foot,
       at.foot,
@@ -283,12 +331,13 @@ export class TeamScene extends Phaser.Scene {
       const count = side === 'team' ? TEAM_SIZE : sides.garden.length;
       this.top[side] = Math.max(0, Math.min(this.top[side], count - size));
       this.lines[side].forEach((line, i) => {
-        const seen = shows(side) && i < size;
+        const seen = this.shows(side) && i < size;
         line.name.setVisible(seen);
         line.how.setVisible(seen);
         if (!seen) line.icon.setVisible(false);
       });
-      if (!shows(side)) continue;
+      if (!this.shows(side)) continue;
+      this.drawTurns(g, side, sides[side].length);
       at.rows[side].forEach((box, i) => {
         const index = this.top[side] + i;
         const member = sides[side][index];

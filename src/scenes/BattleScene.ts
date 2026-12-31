@@ -114,6 +114,7 @@ import { eveningAt, seasonNow, skyHour, stepOf } from '../story/storyNow';
 import { playSfx } from '../audio/playSfx';
 import { SFX_RULES } from '../../data/audio/sfx';
 import { WORLD_SCENE } from './keys';
+import { wantsStill } from './motion';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
@@ -134,7 +135,7 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
-import { mouseOf } from '../input/installMouse';
+import { pointingOf } from '../input/pointing';
 import { aimOn, crossBox, crossed, pageArrowBox } from './taps';
 
 export const BATTLE_SCENE = 'Battle';
@@ -216,9 +217,8 @@ type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'order' } | { k
 /** One item of the menu: an attack in the grid, or an item of the side column. */
 type MenuEntry =
   | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
-  | { kind: 'spell'; method: BattleSpell; cell: GridCell }
-  | { kind: 'order'; cell: GridCell }
-  | { kind: 'switch'; cell: GridCell };
+  /** `index`: its place on the side column. */
+  | (SideItem & { index: number; cell: GridCell });
 
 type Stage =
   /** `holdMs`: it stays at least that long, for what plays meanwhile. */
@@ -342,7 +342,8 @@ export class BattleScene extends Phaser.Scene {
   /** The message as last wrapped, to wrap it again only when it changes. */
   private wrapped = { text: '', width: 0 };
   private cells: CellTexts[] = [];
-  private spellsTitle!: Phaser.GameObjects.Text;
+  /** What `draw` last drew. */
+  private drawn: { looks: string; layout: BattleLayout | null } = { looks: '', layout: null };
   private spellNames: Phaser.GameObjects.Text[] = [];
   /** Every interface text, made sharp again on each resize. */
   private uiTexts: Phaser.GameObjects.Text[] = [];
@@ -356,6 +357,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleLaunch): void {
+    this.drawn = { looks: '', layout: null };
     this.shakes.clear();
     const progress = progressOf(this.game);
     const { house, shiki } = progress;
@@ -566,7 +568,6 @@ export class BattleScene extends Phaser.Scene {
       badge: this.badgeTexts(badge),
       tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
-    this.spellsTitle = this.text(spells.title.font, spells.title.size).setColor(STONE);
     this.spellNames = this.side.map(() => this.text(spells.row.font, spells.row.size));
     this.rows = Array.from({ length: this.band.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
@@ -911,7 +912,7 @@ export class BattleScene extends Phaser.Scene {
     const onSide = this.entries[this.cursor]?.kind !== 'attack';
     const boxes = this.entries.map((entry) => {
       if (paged && (entry.kind !== 'attack') !== onSide) return undefined;
-      return entry.kind === 'attack' ? cells[entry.index] : spells.rows[entry.cell.row];
+      return entry.kind === 'attack' ? cells[entry.index] : spells.rows[entry.index];
     });
     const entry = aimOn(this, this.screen, boxes);
     if (entry !== null) {
@@ -949,7 +950,11 @@ export class BattleScene extends Phaser.Scene {
         def,
         cell: attackCell(index),
       })),
-      ...this.side.map((item, i): MenuEntry => ({ ...item, cell: spellCell(i) })),
+      ...this.side.map((item, index): MenuEntry => ({
+        ...item,
+        index,
+        cell: spellCell(index, this.side.length),
+      })),
     ];
     this.cursor = 0;
   }
@@ -1545,6 +1550,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private shake(sprite: Phaser.GameObjects.Sprite): void {
+    if (wantsStill()) return;
     // A shake still running is cut short: the new one shakes around the same rest x.
     const running = this.shakes.get(sprite);
     if (running !== undefined) {
@@ -1576,8 +1582,28 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Redraws the paper and sets every text in the current language. */
+  /** All that `draw` shows, but for a gesture, which never stops: while it is the same, nothing is drawn again (#539). */
+  private looksNow(): string {
+    const { battle, stage, shownHp, texts } = this;
+    const { foe, player, trust, trustGoal, active, foeIndex } = battle;
+    return JSON.stringify([
+      stage.kind,
+      stage.kind === 'team' ? [stage.cursor, stage.forced] : null,
+      stage.kind === 'message' ? joinLines(stage.lines, texts) : null,
+      [this.cursor, this.bandHeight, texts.locale, pointingOf(this)],
+      [shownHp, foe.hp, player.hp, trust, trustGoal, active, foeIndex],
+      battle.team.map(({ hp }) => hp),
+      [foe.species.name, player.species.name],
+    ]);
+  }
+
+  /** Redraws the paper and sets every text in the current language, if anything changed. */
   private draw(): void {
+    const { kind } = this.stage;
+    const looks = kind === 'attack' || kind === 'cast' || kind === 'parry' ? '' : this.looksNow();
+    const { drawn } = this;
+    if (looks !== '' && drawn.looks === looks && drawn.layout === this.layout) return;
+    this.drawn = { looks, layout: this.layout };
     const g = this.paper.clear();
     const t = this.texts;
     const { battle, layout } = this;
@@ -1596,7 +1622,6 @@ export class BattleScene extends Phaser.Scene {
     const inGrid = (inMenu && !(layout.paged && onSide)) || (settled && stage.kind === 'team');
     const inSide = inMenu && (!layout.paged || onSide);
     for (const cell of this.cells) setVisible(cell, inGrid);
-    this.spellsTitle.setVisible(inSide && this.side.length > 0);
     for (const name of this.spellNames) name.setVisible(inSide);
     for (const row of this.rows) row.setVisible(settled);
     if (!settled) return;
@@ -1724,11 +1749,13 @@ export class BattleScene extends Phaser.Scene {
 
   private menuArrow(onSide: boolean) {
     const { band, column, spells, cells } = this.layout;
-    const { title } = spells;
-    // Level with the spells' title, where the cursor never goes.
     if (onSide) {
       const page = { ...band, x: column.x + column.width };
-      const y = title.y + title.height / 2;
+      // Between two rows, where the cursor never is.
+      const y =
+        (spells.rows[0]?.y ?? band.y) +
+        (spells.rows[0]?.height ?? 0) +
+        this.band.spells.row.gap / 2;
       return { page, y, to: 'left', box: pageArrowBox(page, y, 'left') } as const;
     }
     const last = cells.at(-1);
@@ -1740,22 +1767,16 @@ export class BattleScene extends Phaser.Scene {
   private drawSide(g: Phaser.GameObjects.Graphics): void {
     const t = this.texts;
     const B = this.band;
-    const { divider, title, rows } = this.layout.spells;
-    this.spellsTitle.setVisible(title.height > 0);
+    const { divider, rows } = this.layout.spells;
     if (!this.layout.paged) dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
-    // With no spell (a duel), the column only calls the team.
-    showText(
-      this.spellsTitle,
-      t.t(this.methods.length > 0 ? 'battle.spells' : 'battle.team.title'),
-    );
-    this.spellsTitle.setPosition(title.x, centred(title.y, title.height, this.spellsTitle));
+    const current = this.entries[this.cursor];
     rows.forEach((row, i) => {
       const name = this.spellNames[i];
       const item = this.side[i];
       if (name === undefined || item === undefined) return;
-      const current = this.entries[this.cursor];
-      const chosen = current !== undefined && current.kind !== 'attack' && current.cell.row === i;
+      const chosen = current !== undefined && current.kind !== 'attack' && current.index === i;
       if (chosen) drawChosen(g, row);
+      else frame(g, row, WASHI_COLORS.ink, 1);
       showText(
         name,
         t.t(
@@ -1778,7 +1799,7 @@ export class BattleScene extends Phaser.Scene {
   private drawTeam(g: Phaser.GameObjects.Graphics, cursor: number): void {
     const t = this.texts;
     const B = this.band;
-    if (this.stage.kind === 'team' && !this.stage.forced && mouseOf(this).used) {
+    if (this.stage.kind === 'team' && !this.stage.forced && pointingOf(this) !== 'keys') {
       drawSeal(g, crossBox(this.layout.band), this.accent, 'cross');
     }
     this.layout.cells.forEach((rect, i) => {

@@ -7,6 +7,8 @@ export interface Point {
 
 /** How far beside a box a finger still means it, in interface pixels. */
 export const TAP_SLACK = 3;
+/** A finger is no arrow: it means what it lands this near to, in CSS pixels, whatever the text size (#539). */
+export const FINGER_SLACK = 11;
 
 /**
  * The box a finger means: the one under it, else the nearest within `slack`.

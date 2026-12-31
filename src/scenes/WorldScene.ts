@@ -830,9 +830,10 @@ export class WorldScene extends Phaser.Scene {
     if (this.castStale && this.hold === 'free' && !this.mover.moving && !this.casting)
       this.recast();
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
-    prompts.show(this.promptNow());
+    const prompt = this.promptNow();
+    prompts.show(prompt);
     prompts.spells(
-      [this.arawaNow(), this.akariNow(), this.menuNow()].filter((spell) => spell !== null),
+      [this.arawaNow(), this.akariNow(), this.menuNow(prompt)].filter((spell) => spell !== null),
     );
     const note =
       frets && led !== null ? { key: led.wait, params: {} } : objectiveOf(progressOf(this));
@@ -1384,9 +1385,13 @@ export class WorldScene extends Phaser.Scene {
     };
   }
 
-  /** The menu in the corner, for the mouse (#534): the keys have theirs, and so has a finger. */
-  private menuNow(): Spell | null {
+  /**
+   * The menu in the corner, for the mouse (#534): the keys have theirs, and so has a finger.
+   * Not while the help at the foot of the screen already offers it (#539).
+   */
+  private menuNow(prompt: Prompt | null): Spell | null {
     if (this.hold !== 'free' || !mouseOf(this).used) return null;
+    if (prompt?.items.some(({ action }) => action === 'menu') === true) return null;
     return { action: 'menu', label: 'prompt.menu', ready: 1 };
   }
 

@@ -29,6 +29,11 @@ describe.each([UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI])(
       });
     });
 
+    it('leaves the corner to the cross (#539)', () => {
+      const last = at.slots.at(-1);
+      expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThan(ui.width - PANEL.seal.size);
+    });
+
     describe.each(LOCALES)('in %s', (locale) => {
       const texts = new Translator(TEXTS, locale);
       const metrics = metricsOf(T.text.font);
@@ -49,7 +54,10 @@ describe.each([UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI])(
           const name = texts.t(`fragments.${fragment}.name`);
           expect(measureText(name, metricsOf(T.name.font), T.name.size)).toBeLessThan(ui.width);
         }
-        expect(measureText(texts.t('fragments.how'), metrics, T.text.size)).toBeLessThan(ui.width);
+        for (const by of ['keys', 'mouse', 'touch']) {
+          const how = texts.t(`fragments.how.${by}`);
+          expect(measureText(how, metrics, T.text.size)).toBeLessThan(ui.width);
+        }
         const width = Math.min(maxWidth, ui.width - 12) - 2 * padX;
         const all = FRAGMENTS.truth.flatMap(({ fragment }) =>
           wrapText(texts.t(`fragments.${fragment}.line`), metrics, size, width),

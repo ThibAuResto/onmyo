@@ -75,7 +75,9 @@ describe.each(INTERFACES)('the title screen and the character panel on $width×$
       ]) {
         expect(width(`avatar.${key}`, row.label), key).toBeLessThan(room);
       }
-      for (const key of ['help', 'helpName']) {
+      for (const key of ['help', 'helpName'].flatMap((help) =>
+        ['keys', 'mouse', 'touch'].map((by) => `${help}.${by}`),
+      )) {
         const area = { width: at.foot.width, maxLines: isCompact(ui) ? 2 : 1 };
         const fit = fitText(texts.t(`avatar.${key}`), metricsOf(foot.font), foot.size, area);
         expect(fit, key).toMatchObject({ fits: true });
