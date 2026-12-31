@@ -59,6 +59,9 @@ export const SHEETS = {
   hanobu: 'assets/gen/creatures/hanobu.png',
   oboroga: 'assets/gen/creatures/oboroga.png',
   madeka: 'assets/gen/creatures/madeka.png',
+  sagibi: 'assets/gen/creatures/sagibi.png',
+  ikunagi: 'assets/gen/creatures/ikunagi.png',
+  kiriami: 'assets/gen/creatures/kiriami.png',
   /** The great clam of the strand (src/core/art/shinro.ts). */
   shinro: 'assets/gen/creatures/shinro.png',
   /** The catfish of the frozen lake (src/core/art/yurazu.ts). */
@@ -105,6 +108,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   hanobu: 5,
   oboroga: 5,
   madeka: 5,
+  sagibi: 6,
+  ikunagi: 6,
+  kiriami: 6,
   miagero: 5,
   guardianAobiLast: 5,
   guardianKawaroLast: 5,
@@ -188,6 +194,9 @@ const FIGHTER_SIZES = {
   hanobu: 96,
   oboroga: 128,
   madeka: 128,
+  sagibi: 128,
+  ikunagi: 128,
+  kiriami: 128,
   miagero: 128,
 } as const satisfies Partial<Record<SheetKey, number>>;
 

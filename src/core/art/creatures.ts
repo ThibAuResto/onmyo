@@ -17,6 +17,7 @@ import { okuro, okuroSit, tadoro, teruga, tsuzumo } from './creaturesYear2';
 import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
 import { obiko, taruhi, yudaki } from './creaturesYear4';
 import { hanobu, madeka, oboroga } from './creaturesYear5';
+import { ikunagi, kiriami, sagibi } from './creaturesYear6';
 
 export const FACINGS = ['down', 'up', 'left', 'right'] as const;
 
@@ -568,6 +569,9 @@ export const CREATURES = {
   hanobu: { paint: hanobu, size: 32 },
   oboroga: { paint: oboroga, size: 64 },
   madeka: { paint: madeka, size: 64 },
+  sagibi: { paint: sagibi, size: 64 },
+  ikunagi: { paint: ikunagi, size: 64 },
+  kiriami: { paint: kiriami, size: 64 },
   yurazu: { paint: yurazu, size: 192 },
   miagero: { paint: miagero, size: 192 },
 } as const satisfies Record<string, { paint: Painter; size: number }>;

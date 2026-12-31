@@ -90,7 +90,7 @@ describe('combat data', () => {
     expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
   });
 
-  it('has the 6 species of year 1, the 3 of year 2, the 3 of years 3, 4 and 5 (docs/bestiary.md)', () => {
+  it('has the 6 species of year 1, the 3 of year 2, the 3 of years 3 to 6 (docs/bestiary.md)', () => {
     const origins = Object.fromEntries(
       Object.entries(SPECIES).map(([id, species]) => [id, species.origin]),
     );
@@ -117,6 +117,9 @@ describe('combat data', () => {
       oboroga: { kind: 'wild', rank: 5 },
       madeka: { kind: 'wild', rank: 5 },
       miagero: { kind: 'wild', rank: 7 },
+      sagibi: { kind: 'wild', rank: 6 },
+      ikunagi: { kind: 'wild', rank: 6 },
+      kiriami: { kind: 'wild', rank: 6 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',
@@ -305,6 +308,32 @@ describe('combat data', () => {
     // In the team, Shinro is worth a shiki, not the dream of that night.
     expect(shinro.attack).toBeLessThanOrEqual(SPECIES.aobi.attack);
     expect(climaxFoe('year3', 'ardemont')).toMatchObject({ hp: 100, attack: 22, defense: 11 });
+  });
+
+  it('keeps the creatures of the bottom of the sea fair to the three shiki (#500)', () => {
+    const { sagibi, ikunagi, kiriami, yurazu, oboroga, aobi } = SPECIES;
+    const { hp, attack, defense } = sagibi;
+    expect(kiriami).toMatchObject({ hp, attack, defense });
+    // Water and rock beat some shiki: they strike softer, and last longer.
+    for (const wild of [ikunagi, yurazu]) {
+      expect(wild.attack).toBeLessThan(attack);
+      expect(wild.hp).toBeGreaterThan(hp);
+    }
+    for (const wild of [sagibi, kiriami])
+      for (const { type } of houseSpecies()) {
+        expect(effectiveness(type, wild.type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+        expect(effectiveness(wild.type, type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+      }
+    // Harder than the valley, and none worth more than a shiki in the team.
+    const strengthOf = (species: SpeciesDef) => species.hp * species.attack;
+    for (const wild of [sagibi, kiriami])
+      expect(strengthOf(wild)).toBeGreaterThan(strengthOf(oboroga));
+    for (const wild of [ikunagi, yurazu])
+      expect(strengthOf(wild) * COMBAT_RULES.strong).toBeGreaterThan(strengthOf(oboroga));
+    for (const wild of [sagibi, kiriami, ikunagi, yurazu])
+      expect(wild.attack).toBeLessThanOrEqual(aobi.attack);
+    // The year 4 climax has not moved.
+    expect(climaxFoe('year4', 'sagemer')).toMatchObject({ hp: 100, attack: 22, defense: 10 });
   });
 
   it('puts every timing target inside its gesture', () => {

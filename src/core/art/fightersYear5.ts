@@ -3,42 +3,15 @@
  * of fighters.ts (docs/bestiary.md).
  */
 import { ART_PALETTE as P } from '../../../data/palette';
-import {
-  both,
-  limb,
-  not,
-  oval,
-  poly,
-  type Figure,
-  type Lighting,
-  type Point,
-  type Shape,
-} from './figure';
+import { both, limb, not, oval, poly, shrunk, type Figure, type Point } from './figure';
 import { hash } from './noise';
-import { parseHex, type Rgb } from './pixels';
-import { ramp, type Ramp } from './sculpt';
+import { parseHex } from './pixels';
+import { ramp } from './sculpt';
 
 type Painter = (scene: { readonly f: Figure; readonly back: boolean }) => void;
 
 const c = parseHex;
 const INK = c(P.ink);
-
-/** The same drawing, smaller, its feet where they were: the top of the screen is near. */
-function shrunk(f: Figure, by: number) {
-  const [cx, foot] = [64, 122];
-  const small =
-    (shape: Shape): Shape =>
-    (x, y) =>
-      shape(cx + (x - cx) / by, foot + (y - foot) / by);
-  return {
-    part: (colors: Ramp, shapes: readonly Shape[], lighting?: Lighting) =>
-      f.part(colors, shapes.map(small), lighting),
-    orb: (colors: Ramp, x: number, y: number, rx: number, ry: number, turn?: number) =>
-      f.orb(colors, cx + (x - cx) * by, foot + (y - foot) * by, rx * by, ry * by, turn),
-    tint: (color: Rgb, ...shapes: readonly Shape[]) => f.tint(color, ...shapes.map(small)),
-    outline: () => f.outline(),
-  };
-}
 
 /** Hanobu: held out flat on the air, thinner than a sheet, petals caught on its skin. */
 export const hanobu: Painter = ({ f, back }) => {

@@ -267,6 +267,51 @@ export const ATTACKS = {
     gesture: TAP,
     variance: WILD,
   },
+  // Sagibi, light: a lamp in the pools that are left.
+  poolLight: {
+    name: 'attack.poolLight',
+    type: 'light',
+    power: 13,
+    gesture: HOLD,
+    variance: LIVELY,
+  },
+  emberFeather: {
+    name: 'attack.emberFeather',
+    type: 'light',
+    power: 13,
+    gesture: QUICK_TAP,
+    variance: STEADY,
+  },
+  // Ikunagi, water: it goes by, and goes by again; then, at last, the tail.
+  stillPassing: {
+    name: 'attack.stillPassing',
+    type: 'water',
+    power: 13,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  tailAtLast: {
+    name: 'attack.tailAtLast',
+    type: 'water',
+    power: 13,
+    gesture: TAP,
+    variance: WILD,
+  },
+  // Kiriami, darkness: whatever is tied, it cuts.
+  cutKnot: {
+    name: 'attack.cutKnot',
+    type: 'darkness',
+    power: 13,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  heavyNet: {
+    name: 'attack.heavyNet',
+    type: 'darkness',
+    power: 13,
+    gesture: HOLD,
+    variance: STEADY,
+  },
   // Miagero, darkness: a neck that goes on, then all of everyone's fear at once.
   higherStill: {
     name: 'attack.higherStill',
@@ -527,17 +572,20 @@ export const SPECIES = {
   },
   /**
    * Rock, rank 6: the catfish that shakes the ground, after the namazu a stone holds down.
-   * The climax of year 4, too high to be captured then (docs/bestiary.md).
+   * The climax of year 4, too high to be captured then: his strength that night is the climax's
+   * (data/climax.ts). His lake gone dry in year 6, he waits in a hollow of the sea. Rock beats two
+   * shiki of the three: he strikes softer, and lasts longer.
    */
   yurazu: {
     name: 'Yurazu',
     type: 'rock',
     origin: { kind: 'wild', rank: 6 },
     sheet: 'yurazu',
-    hp: 100,
-    attack: 22,
-    defense: 10,
+    hp: 78,
+    attack: 6,
+    defense: 5,
     attacks: ['risingBack', 'deepSilt'],
+    tempo: 0.85,
   },
   /**
    * Rank 5, in the cherry valley. Wind: the flat beast that glides, after the nobusuma. Wind
@@ -577,6 +625,48 @@ export const SPECIES = {
     attack: 10,
     defense: 6,
     attacks: ['slowCircles', 'untilWhen'],
+  },
+  /**
+   * Rank 6, at the bottom of the sea (docs/year-6.md). Light: the night heron whose breast
+   * glows, after the aosaginohi, the only light left in the sky that year.
+   */
+  sagibi: {
+    name: 'Sagibi',
+    type: 'light',
+    origin: { kind: 'wild', rank: 6 },
+    sheet: 'sagibi',
+    hp: 52,
+    attack: 10,
+    defense: 7,
+    attacks: ['poolLight', 'emberFeather'],
+    light: { radius: 170, color: 0xffdf9a, intensity: 1.5 },
+  },
+  /**
+   * Water, rank 6: the eel that takes days to go by, after the ikuchi. Water beats fire and
+   * fears the forest: it strikes softer, and lasts longer.
+   */
+  ikunagi: {
+    name: 'Ikunagi',
+    type: 'water',
+    origin: { kind: 'wild', rank: 6 },
+    sheet: 'ikunagi',
+    hp: 66,
+    attack: 5,
+    defense: 3,
+    attacks: ['stillPassing', 'tailAtLast'],
+    tempo: 0.85,
+  },
+  /** Darkness, rank 6: the net-cutter, after the amikiri. It cuts all that is tied, and means no harm. */
+  kiriami: {
+    name: 'Kiriami',
+    type: 'darkness',
+    origin: { kind: 'wild', rank: 6 },
+    sheet: 'kiriami',
+    hp: 52,
+    attack: 10,
+    defense: 7,
+    attacks: ['cutKnot', 'heavyNet'],
+    tempo: 1.15,
   },
   /**
    * Darkness, rank 7: the shadow that grows as one looks up, after the mikoshi-nyudo.
