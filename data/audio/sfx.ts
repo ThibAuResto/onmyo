@@ -611,6 +611,8 @@ export const STEP_SOUNDS: Readonly<Partial<Record<Terrain, SfxId>>> = {
   gravel: 'stepGravel',
   sand: 'stepEarth',
   seabed: 'stepEarth',
+  seaFloor: 'stepEarth',
+  span: 'stepWood',
   // Only where the drought has left it bare.
   sea: 'stepEarth',
   ice: 'stepStone',

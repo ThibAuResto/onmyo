@@ -12,6 +12,7 @@ import { classrooms, dormitory, greatHall, type Drawn } from './scenery/building
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
 import { driedMud, grass, sand, seabed, stillWater, water } from './scenery/ground';
 import { bentPine, driftwood, seaRock, turnedBoat } from './scenery/coast';
+import { anchor, kelp, ribs, wreck } from './scenery/seabed';
 import { ice, icicleRock, nailStone, snowPole } from './scenery/pass';
 import { bareTree, snowed, tuft } from './scenery/snow';
 import {
@@ -370,6 +371,16 @@ function bareBed(x: number, d: number): Rgb {
   );
 }
 
+/** The same bed a year and a half later, with no sea at all: plates of mud as far as one sees, salt in the hollows. */
+function dryBed(x: number, d: number): Rgb {
+  const near = 0.35 + (d / 200) * 0.9;
+  const u = Math.floor((x - ARENA_ART.width / 2) / near + 1000);
+  const v = Math.floor((d / near ** 1.1) * 1.4);
+  // Too far to tell the plates apart.
+  if (d < 7) return c(noise(x, 0, 24, 630) > 0.5 ? P.earth[0] : P.earth[1]);
+  return noise(u, v * 1.6, 34, 631) > 0.7 ? c(P.washi[1]) : driedMud(u, v * 1.6, 30);
+}
+
 /** The academy's alley: slabs that narrow towards the great hall, grass either side. */
 function alley(x: number, d: number, meadow: Rgb): Rgb {
   const { width } = ARENA_ART;
@@ -410,6 +421,7 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
     [426, 20],
   ],
   lake: [],
+  seabed: [],
   shrine: [
     [236, 16],
     [404, 16],
@@ -417,7 +429,16 @@ const LANTERNS: Readonly<Record<Place, readonly (readonly [x: number, foot: numb
 };
 
 type Place =
-  'academy' | 'woods' | 'fields' | 'coast' | 'strand' | 'shrine' | 'pass' | 'lake' | 'valley';
+  | 'academy'
+  | 'woods'
+  | 'fields'
+  | 'coast'
+  | 'strand'
+  | 'shrine'
+  | 'pass'
+  | 'lake'
+  | 'valley'
+  | 'seabed';
 const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, season: Season]>> = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
@@ -461,6 +482,8 @@ const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, se
   coastDry: ['coast', false, 'drought'],
   coastDryNight: ['coast', true, 'drought'],
   shrineDry: ['shrine', true, 'drought'],
+  seabed: ['seabed', false, 'drought'],
+  seabedNight: ['seabed', true, 'drought'],
 };
 
 /** The harvest lanterns of the fields: their middle and their foot. */
@@ -555,6 +578,19 @@ function standing(place: Place, season: Season): Stands {
       [30, on(seaRock()), 58],
       [590, on(seaRock()), 40],
       [626, on(driftwood()), 92],
+    ];
+  }
+  if (place === 'seabed') {
+    return [
+      [250, far(on(kelp(0))), 6],
+      [276, far(on(kelp(1))), 8],
+      [404, far(on(wreck())), 10],
+      [48, far(on(ribs())), 12],
+      [150, on(kelp(1)), 26],
+      [20, on(kelp(0)), 40],
+      [612, on(kelp(0)), 30],
+      [576, on(kelp(2)), 44],
+      [92, on(anchor()), 60],
     ];
   }
   if (place === 'woods') {
@@ -674,7 +710,8 @@ export function arenaArt(kind: ArenaId): Bitmap {
           ? stillWater(x * 2, y * 4)
           : water(x * 2, y * 4, true),
     );
-  else if (place !== 'pass' && place !== 'lake') woodline(land, horizon + 2, 1, 0, true, season);
+  else if (place !== 'pass' && place !== 'lake' && place !== 'seabed')
+    woodline(land, horizon + 2, 1, 0, true, season);
   fill(land, horizon, height, (x, y) => {
     // The ground runs away from the eye: its grain widens as it comes near.
     const d = y - horizon;
@@ -684,6 +721,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
     if (place === 'shrine') return raked(x, d);
     if (place === 'coast') return dry ? bareShore(x, d) : shore(x, d, winter);
     if (place === 'strand') return bareBed(x, d);
+    if (place === 'seabed') return dryBed(x, d);
     if (place === 'pass') return snowfield(x, d);
     if (place === 'lake') return ice(u, Math.floor(v * 1.7));
     if (place === 'fields') return terraces(x, d, grass(u, v, season), season);
@@ -785,7 +823,8 @@ function nightLights(image: Bitmap, place: Place, season: Season): void {
     season === 'drought' ||
     place === 'shrine' ||
     place === 'coast' ||
-    place === 'strand'
+    place === 'strand' ||
+    place === 'seabed'
   )
     return;
   for (let i = 0; i < 24; i++) {

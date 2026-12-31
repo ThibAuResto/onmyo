@@ -67,6 +67,11 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('wild', 'woods', false, 12, 'firstSnow')).toBe('woodsAutumn');
   });
 
+  it('has the bottom of the sea, day and night (#501)', () => {
+    expect(arenaOf('wild', 'seabed', false, 12, 'drought')).toBe('seabed');
+    expect(arenaOf('wild', 'seabed', false, 22, 'drought')).toBe('seabedNight');
+  });
+
   it('is dark on the nights of the story, whatever the clock says', () => {
     expect(arenaOf('wild', 'woods', true, 12)).toBe('woodsNight');
   });

@@ -217,7 +217,7 @@ const outdoor: Plan = {
 
 /** The harbour where the boat lands the new students. */
 const port: Plan = {
-  dried: [13, 17],
+  dried: [13, 29],
   // prettier-ignore
   rows: [
     '##############::##############', // 0
@@ -533,6 +533,97 @@ const strand: Plan = {
     ['seaRock', 36, 8],
     ['seaRock', 47, 11],
     ['seaRock', 46, 5],
+  ],
+};
+
+/** The bottom of the sea, south of the port (docs/year-6.md, step 4): bare in year 6, a crack across it, and past it an islet with a roof. */
+const seabed: Plan = {
+  // prettier-ignore
+  rows: [
+    'KKKKKKKKKKKKKKKKKKKKKKKKkkkkKKKKKKKKKKKKKKKKKKKKKKKK', // 0
+    'KKKKKKKKKKKKKKKKKKKKKKKKkkkkKKKKKKKKKKKKKKKKKKKKKKKK', // 1
+    'KKKKKKKKKKKKKKKKKKKKKKKKkkkkKKKKKKKKKKKKKKKKKKKKKKKK', // 2
+    'KKKKKKKKKKKKKKKKKKKKKKkkkkkkKKkKKKKKKKKKKKKKKKKKKKKK', // 3
+    'KKKKKKKKKKKKKKKKKKkKKkkkkkkkkkKKkKKKKKKKKKKKKKKKKKKK', // 4
+    'KKKKKKKKKKKKKKKKkkKkkkkkkkkkkkkkkKKKKKKKKKKKKKKKKKKK', // 5
+    'KKKKKKKKKKKKKKKkkKkkkkkkkkkkkkkkkkkKKKKKKKKKKKKKKKKK', // 6
+    'KKKKKKKKKKKKKKkKkkkkkkkkkkkkkkkkkkKkkKKKKKKKKKKKKKKK', // 7
+    'KKKKKKKKKKKKKKKkkkkkkkkkkkkkkkkkkkkkKKKKKKKKKKKKKKKK', // 8
+    'KKKKKKKKKKKKKKkkkkkkkkkkkkkkkkkkkkkKkkKKKKKKKKKKKKKK', // 9
+    'KKKKKKKKKkkKKkkKkkkkkkkkkkkkkkkkkkkkkKKkkKKkKKKKKKKK', // 10
+    'KKKKKKKKkkkkkkKkkkkkkkkkkkkkkkkkkkkkKkkkkkkKKkKKKKKK', // 11
+    'KKKKKKkkkkkkkkkkKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKkKKKK', // 12
+    'KKKKKkkkkkkkkkkkkkKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKKK', // 13
+    'KKKKkkkkakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKkKKK', // 14
+    'KKKkkkkaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 15
+    'KKkKkkaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKkKK', // 16
+    'KKKkkkkaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKK', // 17
+    'KKkkkkkkkaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 18
+    'KKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaakkkkkkkKK', // 19
+    'KKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaaakkkkkKKK', // 20
+    'KKKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaaakkkkKKKK', // 21
+    'KKKKkkKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKKKK', // 22
+    'KKKKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKkkKKKKKKK', // 23
+    'KKKKKKKKKkkKkkkkaaaaakkkkkkkkkkkkkkkkKkkKKkkKKKKKKKK', // 24
+    'KKKKkKKkkkkkkkkkaaaaakkkkkkkkkkkkkkkkkkkkkkkkkKKKKKK', // 25
+    'KKKkKkkkkkkkkkkkkaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkKKKK', // 26
+    'KKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKkKK', // 27
+    'KKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 28
+    'KKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 29
+    'KKKKkkkkkkkkkkkkkkKkkkkkkkkkkkkkKKkkkkkkkkkkkkkkkkKK', // 30
+    'KKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 31
+    'KKKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKKK', // 32
+    'KKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKKKK', // 33
+    'KKKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaakkkkkkkkkkKKKKK', // 34
+    'KKKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkaaaaakkkkkkkkkkKKKKK', // 35
+    'KKKKKkkkkkkxxxxxxkkkkkkkkkkkkxxxxxxkkkkkkkkkkkkxxxxx', // 36
+    'xxKKKKKKxxxxxxxxxxxxKkKKkkXxxxxxxxxxxxKKKKKKxxxxxxxx', // 37
+    'xxxxxxxxxxxxxxxxxxxxxxxxxXXxxxxxxxxxxxxxxxxxxxxxxxxx', // 38
+    'xxxxxxxxxxxxxxxxxxxxxxxxxXXxxxxxxxxxxxxxxxxxxxxxxxxx', // 39
+    'xxxxxxxxxxxKKKKKKxxxxxxxxXXxxKKKKKKxxxxxxxxxxxxKKKKK', // 40
+    'KKxxxxxxKKKKKKKKKKKKxxxxxXkkkkkkkKKKKKxxxxxxKKKKKKKK', // 41
+    'KKKKKKKKKKKKKKKKKKkKkkkkkkkkkkkkkkKKKKKKKKKKKKKKKKKK', // 42
+    'KKKKKKKKKKKKKKKKkkKkkkkkkkkkkkkkkKkkKKKKKKKKKKKKKKKK', // 43
+    'KKKKKKKKKKKKKKKkkkkkkkkkkkkkkkkkkkkkkkkKKKKKKKKKKKKK', // 44
+    'KKKKKKKKKKKKKkkkkkkkkkkkkkkkkkkkkkkkkkKkkKKKKKKKKKKK', // 45
+    'KKKKKKKKKKKKkkkkkkkkkkkdkddkdkddkkkkkkkkKKkKKKKKKKKK', // 46
+    'KKKKKKKKKKKkkkkkkkkdkdddkddkddddkdkkkkkKkkKKKKKKKKKK', // 47
+    'KKKKKKKKKKkKKkkkkkkkddddddddddddddkkkkkkkKKKKKKKKKKK', // 48
+    'KKKKKKKKKKKKkkKkkkkkddddddddddddkkkkkkkkKKKKKKKKKKKK', // 49
+    'KKKKKKKKKKKKKKkkkkkkkkdddddddddkkkkkkkKKKKKKKKKKKKKK', // 50
+    'KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK', // 51
+  ],
+  // prettier-ignore
+  props: [
+    ['wreck', 30, 11],
+    ['anchor', 17, 9],
+    ['seaRock', 14, 8],
+    ['seaRock', 34, 7],
+    ['ribs', 34, 16],
+    ['turnedBoat', 42, 14],
+    ['anchor', 45, 19],
+    ['deadNets', 5, 20],
+    ['deadNets', 14, 21],
+    ['seaRock', 4, 13],
+    ['wreck', 24, 22],
+    ['driftwood', 30, 26],
+    ['ribs', 14, 25],
+    ['seaRock', 36, 24],
+    ['deadNets', 38, 30],
+    ['wreck', 42, 28],
+    ['seaRock', 47, 31],
+    ['seaRock', 4, 30],
+    ['giantShell', 7, 27],
+    ['giantShell', 31, 14],
+    ['giantShell', 44, 35],
+    ['anchor', 20, 35],
+    ['seaRock', 9, 35],
+    ['ribs', 37, 33],
+    ['farHouse', 24, 48],
+    ['bentPineSmall', 20, 49],
+    ['bentPine', 32, 50],
+    ['turnedBoat', 33, 47],
+    ['seaRock', 18, 46],
   ],
 };
 
@@ -1151,6 +1242,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   woods,
   coast,
   strand,
+  seabed,
   dream,
   pass,
   valley,

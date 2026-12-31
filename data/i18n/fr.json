@@ -3902,6 +3902,22 @@
     },
     "portGate": {
       "1": "Des bambous liés barrent le chemin du port. On ne l'ouvre que quand un bateau arrive."
+    },
+    "y6SeabedIn": {
+      "1": "La vase a séché en plaques. Elle porte.",
+      "2": "Des algues debout, qui ne bougent plus. Des ancres. Des barques couchées, avec encore un seau dedans.",
+      "3": "Derrière toi, l'école a l'air toute petite, en haut de sa colline."
+    },
+    "y6CrackSeen": {
+      "1": "Le fond s'arrête là. Une crevasse, d'un bord à l'autre. On n'entend rien tomber.",
+      "2": "De l'autre côté, il y a un îlot. Avec un toit.",
+      "3": "Personne à l'école n'a jamais parlé d'un toit."
+    },
+    "y6CrackGap": {
+      "1": "C'est ici que les bords sont le plus près. Trop loin pour sauter. Il faudrait quelque chose à poser en travers."
+    },
+    "y6SeaLater": {
+      "1": "De la vase, à perte de vue. Pas maintenant."
     }
   },
   "ceremony": {
@@ -4385,7 +4401,8 @@
       "pass": "Le col",
       "lake": "Le lac gelé",
       "valley": "Val aux cerisiers",
-      "portGate": "Le chemin du port"
+      "portGate": "Le chemin du port",
+      "seabed": "Le fond de la mer"
     },
     "skip": {
       "night": "Cette nuit-là...",

@@ -16,6 +16,7 @@ import * as plants from './plants';
 import * as snow from './snow';
 import * as stones from './stones';
 import * as parade from './parade';
+import * as seabed from './seabed';
 import * as valley from './valley';
 
 const plain = (image: Bitmap, panes: readonly Pane[] = []): Drawn => ({ image, panes });
@@ -111,6 +112,17 @@ const BARE = {
   driftwood: () => plain(coast.driftwood()),
   seaRock: () => plain(coast.seaRock()),
   clamHollow: () => plain(coast.clamHollow()),
+  kelp0: () => plain(seabed.kelp(0)),
+  kelp1: () => plain(seabed.kelp(1)),
+  kelp2: () => plain(seabed.kelp(2)),
+  wreck: () => plain(seabed.wreck()),
+  anchor: () => plain(seabed.anchor()),
+  ribs: () => plain(seabed.ribs()),
+  deadNets: () => plain(seabed.deadNets()),
+  giantShell: () => plain(seabed.giantShell()),
+  openCrack: () => plain(seabed.openCrack()),
+  mastBridge: () => plain(seabed.mastBridge()),
+  farHouse: () => buildings.farHouse(),
   shinroShut: () => plain(shinroShut()),
   shells: () => plain(coast.shells()),
   fisherHouse0: () => buildings.fisherHouse(0),

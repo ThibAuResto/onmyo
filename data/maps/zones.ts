@@ -11,6 +11,7 @@ import passUrl from './pass.tmj?url';
 import portUrl from './port.tmj?url';
 import shrineUrl from './shrine.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
+import seabedUrl from './seabed.tmj?url';
 import strandUrl from './strand.tmj?url';
 import valleyUrl from './valley.tmj?url';
 import villageUrl from './village.tmj?url';
@@ -78,6 +79,13 @@ export const ZONES = {
     spawns: ['coast', 'midway', 'shinro'],
     fixedHour: 23,
   },
+  /** The bottom of the sea, south of the port: wild creatures of rank 6, and an islet past the crack (docs/year-6.md). */
+  seabed: {
+    map: seabedUrl,
+    outdoors: true,
+    music: 'coast',
+    spawns: ['port', 'crack', 'islet'],
+  },
   /** The hill of the academy as the shiki dreams it, before the school (docs/year-4.md). */
   dream: {
     map: dreamUrl,
@@ -139,7 +147,7 @@ export const ZONES = {
   port: {
     map: portUrl,
     outdoors: true,
-    spawns: ['pier', 'quay', 'aground', 'shrine-path'],
+    spawns: ['pier', 'quay', 'aground', 'shrine-path', 'seabed'],
     fixedHour: 19,
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */

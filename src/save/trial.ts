@@ -9,7 +9,7 @@ import { Saves } from '../core/save/Saves';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame, type GameSave } from './gameSave';
 
-/** Who the trial's player has caught: tamed, but for the last three. */
+/** Who the trial's player has caught: tamed, but for the last ones. */
 const CAUGHT = [
   'oboroga',
   'taruhi',
@@ -19,8 +19,10 @@ const CAUGHT = [
   'okuro',
   'madeka',
   'obiko',
+  // Of that year: the days before the first night ask for one.
+  'ikunagi',
 ] as const satisfies readonly SpeciesId[];
-const BOUND = 3;
+const BOUND = 4;
 const YEAR = 6;
 
 /** `?trial=vigil`: a game to try the vigil with, apart from the player's own (#495). */

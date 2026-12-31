@@ -100,6 +100,19 @@ export const PROPS = {
   driftwood: { foot: ['###'], open: true },
   seaRock: { foot: TWO },
   shells: { foot: GROUND, flat: true },
+  // The bottom of the sea, year 6 (src/core/art/scenery/seabed.ts).
+  kelp0: { foot: ONE },
+  kelp1: { foot: ONE },
+  kelp2: { foot: ONE },
+  wreck: { foot: ['####'] },
+  anchor: { foot: ONE },
+  ribs: { foot: ['###'], open: true },
+  deadNets: { foot: ['###'], open: true },
+  giantShell: { foot: TWO },
+  /** Across its crack: nothing, then the mast laid there. */
+  openCrack: { foot: ['##'], flat: true },
+  mastBridge: { foot: ['..', '..', '..', '..', '..'], flat: true },
+  farHouse: { foot: ['#####', '#####', '#####', '##.##'] },
   // Where Shinro has lain, on the strand: she stands in the gap.
   clamHollow: { foot: ['#######', '#######', '###.###'], flat: true },
   /** Shinro, shut for good. */
