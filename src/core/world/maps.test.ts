@@ -516,6 +516,37 @@ describe('the story on the maps (data/story.ts)', () => {
     expect(covered).toEqual([]);
   });
 
+  // The crossing (docs/year-6.md, step 12): one lane in the last rank, then the sand that opens.
+  it.each(['last-rank-lane', 'sand-opens'])('nobody reaches Asanagi round the %s', (way) => {
+    const { story, spawns, isBlocked } = load('seabed');
+    const [from, over, shore] = [spawns.get('port')?.tile, story.get(way), story.get('to-asanagi')];
+    if (!from || !over || !shore) throw new Error(way);
+    const ranks = ['last-rank-west', 'last-rank-east'].map((name) => story.get(name));
+    const walk = (shut: boolean): boolean => {
+      const seen = new Set([`${from.x},${from.y}`]);
+      const queue = [from];
+      for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+        if (inArea(shore, at)) return true;
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const) {
+          const next = { x: at.x + dx, y: at.y + dy };
+          const key = `${next.x},${next.y}`;
+          if (seen.has(key) || isBlocked(next.x, next.y) || (shut && inArea(over, next))) continue;
+          if (ranks.some((rank) => rank !== undefined && inArea(rank, next))) continue;
+          seen.add(key);
+          queue.push(next);
+        }
+      }
+      return false;
+    };
+    expect(walk(false)).toBe(true);
+    expect(walk(true)).toBe(false);
+  });
+
   it('lets the player reach every spot from every way in', () => {
     for (const { zone, area } of SPOTS) {
       // On the bed of the sea, once it has dried.

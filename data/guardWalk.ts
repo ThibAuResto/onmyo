@@ -3,8 +3,8 @@ import type { DialogueId } from './dialogues';
 import { ART_PALETTE as P } from './palette';
 import type { Tremor } from './tremors';
 
-/** What comes down on whoever walks: stones, or snow. */
-export type Falling = 'stones' | 'snow';
+/** What comes down on whoever walks: stones, snow, or the sand that has just burst open. */
+export type Falling = 'stones' | 'snow' | 'sand';
 
 /** One place of the road where the ground gives way. */
 export interface Fall {
@@ -12,6 +12,8 @@ export interface Fall {
   readonly tremor: Tremor;
   /** When the ring closes on the group, and how long it is awaited, in ms. */
   readonly closesMs: number;
+  /** What is said once everyone has stepped back, if not the usual. */
+  readonly back?: DialogueId;
 }
 
 /**
@@ -28,8 +30,8 @@ export const GUARD_WALK = {
   deaf: 0.6,
   /** After the ring has closed, how long before it is too late, in ms. */
   lateMs: 420,
-  /** Round the group: room on each side of it, in px, how flat the circle lies, and how far apart its beads are. */
-  circle: { room: 26, least: 44, height: 40, gap: 11 },
+  /** Round the group: room on each side of it, in px, no wider than one sees, how flat the circle lies, and how far apart its beads are. */
+  circle: { room: 26, least: 44, most: 150, height: 40, gap: 11 },
   /** How much wider than the circle the ring starts. */
   opens: 1.9,
   /** While a press would count: the circle fills, and its beads grow. */
@@ -41,6 +43,7 @@ export const GUARD_WALK = {
   tones: {
     stones: [P.stone[0], P.stone[1], P.stone[2]],
     snow: [P.snow[1], P.snow[2], P.snow[3]],
+    sand: [P.earth[1], P.earth[2], P.earth[3]],
   },
   bead: P.gold[1],
   /** The circle that waits: gold, for white is lost among the snowflakes. */
@@ -58,6 +61,8 @@ export const FALLS = {
   third: { what: 'stones', tremor: { shake: 0.006, ms: 2400 }, closesMs: 1500 },
   // The exam (step 11): off the roofs, with hardly a tremor.
   dormitory: { what: 'snow', tremor: { shake: 0.0015, ms: 1600 }, closesMs: 1650 },
+  // The bottom of the sea opens (docs/year-6.md, step 12): what lay on it goes up, and comes down.
+  seabed: { what: 'sand', tremor: { shake: 0.004, ms: 2200 }, closesMs: 1700, back: 'y6SandBack' },
   greatHall: { what: 'snow', tremor: { shake: 0.002, ms: 1500 }, closesMs: 1300 },
 } as const satisfies Record<string, Fall>;
 

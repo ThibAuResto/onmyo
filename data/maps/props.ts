@@ -206,6 +206,9 @@ export const PROPS = {
   farWindow: { foot: ['###'] },
   loneTable: { foot: TWO },
   eveningTally: { foot: ['....'], flat: true },
+  /** The library in Yuki's barrow, and the one forgotten on purpose. */
+  bookBarrow: { foot: TWO },
+  leftBook: { foot: ['.'], flat: true },
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;

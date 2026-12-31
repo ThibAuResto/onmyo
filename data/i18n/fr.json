@@ -4361,6 +4361,173 @@
     },
     "y6BothKnow": {
       "1": "Il a l'air soulagé. Tu comprends ce qu'il vient de décider. Il comprend que tu as compris."
+    },
+    "y6KikuList": {
+      "1": "Pas d'épreuve écrite, cette année. Pas d'examinateur. Il y a ma liste.",
+      "2": "L'an dernier, je me suis arrêtée avant la fin. Cette fois, on va jusqu'au bout.",
+      "3": "Vingt-cinq noms à mener de l'autre côté. Cette nuit, par le fond de la mer."
+    },
+    "y6MioCounts": {
+      "1": "Il en manque, je compte. Ils vont là où ils se sentent chez eux : le jardin, le dortoir, la classe, le sanctuaire, le torii des bois.",
+      "2": "Garde Akari allumée. Ils ont peur du noir, et ils s'y cachent quand même."
+    },
+    "y6LittleGarden": {
+      "1": "Je voulais rester avec les bêtes. Mais elles sont parties sans moi."
+    },
+    "y6LittleDorm": {
+      "1": "J'ai fait mon lit. Comme ça, on voit bien que quelqu'un habite là."
+    },
+    "y6LittleClass": {
+      "1": "Je n'ai pas fini d'apprendre à lire. Si l'école ferme, je m'arrête où ?"
+    },
+    "y6LittleShrine": {
+      "1": "Il y avait un gardien, ici. Alors j'ai pensé que c'était l'endroit le plus sûr."
+    },
+    "y6LittleWoods": {
+      "1": "Je m'étais dit : si je rentre à la maison par la route, personne ne le saura.",
+      "2": "Et puis je les ai vus."
+    },
+    "y6HoldsSleeve": {
+      "1": "Une petite main serre la manche de devant. Elle ne la lâche pas pour répondre."
+    },
+    "y6TomoQuay": {
+      "1": "J'ai ouvert la grille du jardin. Je marche devant mes bêtes. Elles suivent, si je ne me retourne pas."
+    },
+    "y6YukiQuay": {
+      "1": "Tous les livres. J'en ai oublié un. Exprès. Il faudra bien revenir le chercher."
+    },
+    "y6KikuQuay": {
+      "1": "Je ferme la marche. Comme ça, je vois toutes les têtes."
+    },
+    "y6NotAllHere": {
+      "1": "Pas encore. Il en manque."
+    },
+    "y6RoadTaken": {
+      "1": "Pas par là. La route est à eux."
+    },
+    "y6FileLeaves": {
+      "1": "Vingt-cinq. Chacun tient la manche de quelqu'un. On ne lâche pas, on ne court pas.",
+      "2": "Ton shiki s'est mis tout au bout, derrière moi. Cette année, il suit toujours de loin."
+    },
+    "y6SandLoud": {
+      "1": "Le sable glisse sous les pieds, puis il s'ouvre. Tout ce qui dormait dessus monte d'un coup."
+    },
+    "y6SandBack": {
+      "1": "Personne n'a rien ! Tenez-vous bien, on repasse."
+    },
+    "y6SeesFires": {
+      "1": "Là-haut, regarde. Elle a allumé tous les feux."
+    },
+    "y6CountStarts": {
+      "1": "Personne ne s'assoit. On compte d'abord.",
+      "2": "Un nom après l'autre, à voix haute. Dis-les avec moi."
+    },
+    "y6CountUpTo": {
+      "1": "Dix-neuf. Vingt. Vingt et un. Vingt-deux."
+    },
+    "y6Count23": {
+      "1": "« Koji. » Vingt-trois."
+    },
+    "y6Count24": {
+      "1": "« Mitsu. » Vingt-quatre."
+    },
+    "y6Count25": {
+      "1": "« Aki. » Vingt-cinq."
+    },
+    "y6CountSora": {
+      "1": "« Sora. »"
+    },
+    "y6CountPassed": {
+      "1": "Vingt-cinq. Je n'ai rien à noter d'autre.",
+      "2": "C'était l'examen. Vous l'avez, tous."
+    },
+    "y6TokiBowls": {
+      "1": "Vingt-cinq ? J'ai mis vingt-six bols."
+    },
+    "y6TokiEats": {
+      "1": "Tant pis. Celui-là, on le garde au chaud. Asseyez-vous, ça brûle."
+    },
+    "y6NotInLine": {
+      "1": "Tout le monde souffle sur son bol. Il fait bon.",
+      "2": "Tu baisses la main, sans regarder, là où il y a toujours une tête.",
+      "3": "Il n'y a rien. Ton shiki n'était pas dans la file."
+    },
+    "y6KikuSafe": {
+      "1": "J'ai rangé la liste. Dépliée."
+    },
+    "y6MioSafe": {
+      "1": "J'ai gardé la place à côté de moi. On ne sait jamais."
+    },
+    "y6YukiSafe": {
+      "1": "Trois cent douze livres. Il en manque un, tout va bien."
+    },
+    "y6TomoSafe": {
+      "1": "Elles se sont couchées en tas. Comme au jardin."
+    },
+    "y6NaoSafe": {
+      "1": "J'ai laissé la soupe sur la table. Si quelqu'un y retourne, elle sera froide, mais elle sera là."
+    },
+    "y6RenSafe": {
+      "1": "J'ai porté le mien sur mon dos. Il pèse moins que mon sac.",
+      "2": "Où est le tien ?"
+    },
+    "y6DirectorSafe": {
+      "1": "Quarante ans que je n'avais pas mangé dehors."
+    },
+    "y6UmeSafe": {
+      "1": "Du riz pour tout le monde. Ma main avait raison."
+    },
+    "y6PriestSafe": {
+      "1": "Je dors debout. C'est bon signe : je n'écoute plus."
+    },
+    "y6TokiSafe": {
+      "1": "Reprends-en. On ne traverse pas la mer le ventre vide."
+    },
+    "y6ElderSafe": {
+      "1": "Une maison neuve, il faut du bruit dedans pour qu'elle tienne. Merci."
+    },
+    "y6FisherSafe": {
+      "1": "Venir par le fond de la mer. À pied. Personne ne me croira."
+    },
+    "y6LittleEats": {
+      "1": "C'est vrai qu'on a réussi l'examen ? Je n'ai fait que marcher."
+    },
+    "y6StayByFires": {
+      "1": "Pas par la route. Reste près du feu."
+    },
+    "y6NaoPacks": {
+      "1": "Le riz, on l'emporte. La soupe, je la ferai quand même, le dernier soir."
+    },
+    "y6UmePacks": {
+      "1": "On cuit tout ce qui reste. Ma main a enfin raison."
+    },
+    "y6KikuPacks": {
+      "1": "Je n'emporte qu'une feuille. Elle est pliée en quatre."
+    },
+    "y6YukiPacks": {
+      "1": "Un par un, dans la brouette. Ils n'aiment pas être pressés."
+    },
+    "y6TomoPacks": {
+      "1": "Elles ne sortiront pas toutes seules. Il faudra que je marche devant."
+    },
+    "y6MioPacks": {
+      "1": "Ma valise est prête. Je l'ai faite deux fois, et défaite deux fois."
+    },
+    "y6DirectorLast": {
+      "1": "Je partirai le dernier. C'est la seule chose que je sache encore faire."
+    },
+    "y6RenPacks": {
+      "1": "J'ai fait son sac. C'est idiot, il n'a rien. J'y ai mis son bol."
+    },
+    "y6PriestNone": {
+      "1": "Plus un souffle, la nuit. J'écoute encore. C'est l'habitude."
+    },
+    "y6PriestHeld": {
+      "1": "Le dernier ne dort pas, il tient. Ça ne fait pas de bruit, tenir."
+    },
+    "y6LastRankSeen": {
+      "1": "Ils nous ont vus. Tout le monde recule, sans crier.",
+      "2": "Endors leurs têtes avec Yodomi, et on passe d'un trait."
     }
   },
   "ceremony": {
@@ -4824,7 +4991,8 @@
     "pull": "Tirer, dans l'ordre",
     "letGo": "Lâcher",
     "call": "Appeler ton shiki",
-    "slow": "Yodomi : ralentir les têtes"
+    "slow": "Yodomi : ralentir les têtes",
+    "count": "Dire le nom suivant"
   },
   "story": {
     "place": {
@@ -4856,7 +5024,8 @@
       "valley": "Val aux cerisiers",
       "portGate": "Le chemin du port",
       "seabed": "Le fond de la mer",
-      "farRoom": "La maison d'en face"
+      "farRoom": "La maison d'en face",
+      "file": "La file"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -4947,7 +5116,10 @@
       "noReason": "Le soir tombe tôt, pour un été.",
       "darkest": "Cette nuit-là, il n'y a plus une étoile.",
       "hisBell": "Au matin, le directeur a fait sonner la cloche lui-même.",
-      "sideBySide": "Vous rentrez côte à côte, et vous parlez du chemin pour les petits."
+      "sideBySide": "Vous rentrez côte à côte, et vous parlez du chemin pour les petits.",
+      "lightsOut": "La nuit tombe. Personne n'allume.",
+      "fiveMissing": "Sur le quai, Kiku compte. Vingt.",
+      "toAsanagi": "On remonte par la grève, un par un. Ça sent la soupe."
     }
   },
   "objective": {

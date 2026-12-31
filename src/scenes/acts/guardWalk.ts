@@ -18,13 +18,16 @@ interface Circle {
   readonly ry: number;
 }
 
-/** The circle that holds everyone, on the ground. */
+/** The circle that holds everyone, on the ground; round the player alone if the file is too long to show. */
 function around(sprites: readonly Phaser.GameObjects.Sprite[]): Circle {
-  const { room, least, height } = GUARD_WALK.circle;
+  const { room, least, most, height } = GUARD_WALK.circle;
   const xs = sprites.map((s) => s.x);
   const ys = sprites.map((s) => s.y);
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  const [player] = sprites;
+  if (player !== undefined && Math.max(right - left, bottom - top) / 2 + room > most)
+    return { x: player.x, y: player.y + 8, rx: least * 2, ry: height * 1.6 };
   return {
     x: (left + right) / 2,
     y: (top + bottom) / 2 + 8,
@@ -170,13 +173,14 @@ async function under(stage: ActStage, fall: Fall): Promise<void> {
   scene.data.set(MISSES, misses + 1);
   // They step back in time: it lands where they were.
   await Promise.all([falls(scene, fall, circle, false), stage.fallBack(back.tiles, back.ms)]);
-  await stage.say({ id: says.back });
+  await stage.say({ id: fall.back ?? says.back });
   stage.notYet();
 }
 
 export const roadFirst: Act = (stage) => under(stage, FALLS.first);
 export const roadSecond: Act = (stage) => under(stage, FALLS.second);
 export const roadThird: Act = (stage) => under(stage, FALLS.third);
+export const sandOpens: Act = (stage) => under(stage, FALLS.seabed);
 export const roofFirst: Act = (stage) => under(stage, FALLS.dormitory);
 export const roofLast: Act = (stage) => under(stage, FALLS.greatHall);
 

@@ -102,6 +102,12 @@ export const rainsSince = (progress: Progress): boolean =>
 export const lagsNow = (progress: Progress): NonNullable<YearDef['lags']> | null =>
   STORY[progress.year]?.lags ?? null;
 
+/** The shiki did not come along, for now: it is not behind the player. */
+export function hasStrayed(progress: Progress): boolean {
+  const strays = STORY[progress.year]?.strays;
+  return strays !== undefined && progress.has(strays.after) && !progress.has(strays.until);
+}
+
 /** The track as it sounds now: it darkens with the years, and within one that has turned. */
 export function trackNow(track: TrackId, progress: Progress): TrackId {
   return trackIn(progress.year, track, hasTurned(progress));
@@ -257,7 +263,7 @@ export function gardenNow(progress: Progress): GardenMood {
 /** Who walks with the player during the step, or null. */
 export function companionOf(progress: Progress): CompanionDef | null {
   return during(
-    COMPANIONS.filter((c) => c.behind !== true),
+    COMPANIONS.filter((c) => c.behind !== true && inTime(c, progress)),
     stepOf(progress),
   );
 }
@@ -265,7 +271,7 @@ export function companionOf(progress: Progress): CompanionDef | null {
 /** Who else walks in file behind them, in order. */
 export function filedBehind(progress: Progress): readonly CompanionDef[] {
   const step = stepOf(progress);
-  return COMPANIONS.filter((c) => c.behind === true && holds(c, step));
+  return COMPANIONS.filter((c) => c.behind === true && holds(c, step) && inTime(c, progress));
 }
 
 /** The ways of the zone the player is held back from now. */
@@ -355,12 +361,13 @@ export function spotAt(
   return null;
 }
 
-/** What sets a scene off: coming in, stepping on its area, Arawa, or Akari put out. */
-export type SceneCue = 'enter' | 'step' | 'reveal' | 'dark' | 'talk';
+/** What sets a scene off: coming in, stepping on its area, Arawa, or Akari put out or lit. */
+export type SceneCue = 'enter' | 'step' | 'reveal' | 'dark' | 'lit' | 'talk';
 
-const cueOf = ({ revealed, dark, asked, area }: SceneDef): SceneCue => {
+const cueOf = ({ revealed, dark, lit, asked, area }: SceneDef): SceneCue => {
   if (revealed !== undefined) return 'reveal';
   if (dark !== undefined) return 'dark';
+  if (lit !== undefined) return 'lit';
   if (asked !== undefined) return 'talk';
   return area !== undefined ? 'step' : 'enter';
 };
@@ -393,6 +400,18 @@ export const sceneOn = (
 ): SceneDef | null =>
   scenesIn(zone, progress, 'step').find(({ area }) => {
     const place = places.get(area ?? '');
+    return place !== undefined && inArea(place, tile);
+  }) ?? null;
+
+/** The scene that waits for Akari to burn on this tile, or null. */
+export const sceneLit = (
+  zone: ZoneKey,
+  places: ReadonlyMap<string, TileArea>,
+  tile: TilePoint,
+  progress: Progress,
+): SceneDef | null =>
+  (progress.lit ? scenesIn(zone, progress, 'lit') : []).find(({ lit }) => {
+    const place = places.get(lit ?? '');
     return place !== undefined && inArea(place, tile);
   }) ?? null;
 
