@@ -332,10 +332,10 @@ La plus sombre des sept, puis, à la toute fin, la seule qui se résout. Les mê
 | **Fin ténèbres** | Le même air, étouffé, entendu à travers un plancher. La dernière note vient d'en bas |
 
 - **On garde les règles qui ont marché** : on reconnaît la mélodie de l'année 4, un tiers de souffle de flûte (un dixième sur les notes lentes et exposées), jamais de flûte seule, pas de note tenue trop grave, aucun bruit ajouté, aucun grésillement.
-- **Écoutée et validée avant de coder le reste**, comme pour les années 5 et 6.
+- **Reprise de l'année 6** : chaque morceau part de celui de l'été sans lune, plus lent et plus sombre. L'utilisateur a laissé le choix (2026-12-31) : pas d'écoute avant de coder, il jugera en jouant.
 
 ## Ce que l'année demande au jeu
-À découper en issues après validation.
+Découpé en 19 issues, #544 à #562.
 
 - **Lieux** : Asanagi en automne sec, l'école occupée (dortoir, cuisine, bibliothèque, bureau), les marches et la porte ouverte, la colline derrière la porte, l'épilogue sur la plage, la porte vue de l'intérieur.
 - **Personnages à dessiner** : Machiyoi (carte et combat, le plus grand dessin du jeu), les gens à l'ofuda, Hoshi assis. Aucun nouveau personnage humain.
