@@ -69,13 +69,17 @@ export function crowdSheet(): Bitmap {
   const { size, ways, walk, bound: marks } = CROWD_SHEET;
   const poses = walk + marks.length;
   const sheet = createBitmap(ways.length * poses * size, (CROWD_KINDS.length + CROWD_FOLK) * size);
+  // Four of the eight rows someone walks in.
+  const lines = Array.from({ length: walk }, (_, pose) =>
+    pose === 0 ? POSE.stand : POSE.walk + pose * 2 - 1,
+  );
   const rows = [
     ...CROWD_KINDS.map((kind) => ({
-      from: creatureSheet(kind),
+      from: creatureSheet(kind, walk),
       own: CREATURES[kind].size as number,
       folk: false,
     })),
-    ...FOLK.map((look) => ({ from: personSheet(look), own: size as number, folk: true })),
+    ...FOLK.map((look) => ({ from: personSheet(look, lines), own: size as number, folk: true })),
   ];
   for (const [row, { from, own, folk }] of rows.entries()) {
     // Smaller ones stand on the same ground: the middle of their tile.
@@ -84,8 +88,7 @@ export function crowdSheet(): Bitmap {
       const column = FACINGS.indexOf(way);
       const cell = (pose: number): Bitmap => {
         const one = createBitmap(size, size);
-        // Four of the eight rows someone walks in.
-        const line = folk ? (pose === 0 ? POSE.stand : POSE.walk + pose * 2 - 1) : pose;
+        const line = (folk ? lines[pose] : pose) ?? pose;
         blit(one, from, dx, dy, { x: column * own, y: line * own, width: own, height: own });
         return one;
       };

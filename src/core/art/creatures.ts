@@ -578,12 +578,12 @@ export const CREATURES = {
 export type DrawnCreature = keyof typeof CREATURES;
 export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];
 
-/** The whole sheet of a creature. */
-export function creatureSheet(id: DrawnCreature): Bitmap {
+/** The whole sheet of a creature; its other rows left blank if only the first `rows` are asked for. */
+export function creatureSheet(id: DrawnCreature, rows: number = CREATURE_POSES): Bitmap {
   const { paint, size } = CREATURES[id];
   const sheet = createBitmap(4 * size, CREATURE_POSES * size);
   FACINGS.forEach((facing, column) => {
-    for (let step = 0; step < CREATURE_POSES; step++) {
+    for (let step = 0; step < rows; step++) {
       const view = facing === 'left' || facing === 'right' ? 'side' : facing;
       const s = new Sculpt(size, INK, facing === 'right');
       paint(s, view, step);

@@ -1142,10 +1142,11 @@ function frame(look: PersonLook, facing: number, row: number): Bitmap {
   return f.outline().image;
 }
 
-/** The sheet of someone: four facings, a row by pose. */
-export function personSheet(look: PersonLook): Bitmap {
+/** The sheet of someone: four facings, a row by pose; the others left blank if only some `rows` are asked for. */
+export function personSheet(look: PersonLook, rows?: readonly number[]): Bitmap {
   const sheet = createBitmap(4 * PERSON_FRAME, PERSON_POSES * PERSON_FRAME);
   for (let row = 0; row < PERSON_POSES; row++) {
+    if (rows?.includes(row) === false) continue;
     for (let facing = 0; facing < 4; facing++) {
       blit(sheet, frame(look, facing, row), facing * PERSON_FRAME, row * PERSON_FRAME, {
         x: 0,
