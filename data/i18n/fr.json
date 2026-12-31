@@ -4046,6 +4046,73 @@
     },
     "y6RenFeeds": {
       "1": "Je leur apporte un bol pour deux. Ils le laissent."
+    },
+    "y6TomoPosts2": {
+      "1": "Un pas de plus. Je les ai comptés trois fois, et c'est toujours un pas de plus. On recommence. Laisse dormir celles qui ont donné hier."
+    },
+    "y6TomoPosts3": {
+      "1": "Je ne vois plus l'herbe, entre eux et nous. Une dernière nuit. Après, je ne sais pas."
+    },
+    "y6WallReached2": {
+      "1": "Elles sont contre les pierres, maintenant. Quand l'une respire, toutes respirent."
+    },
+    "y6StrandReached2": {
+      "1": "Elles ont quitté le ponton. Elles sont sur la grève, en rangs, de chaque côté."
+    },
+    "y6GateReached2": {
+      "1": "Le bois plie. Dehors, personne ne pousse. Elles s'appuient, c'est tout, comme on s'appuie quand on est fatigué."
+    },
+    "y6StrandReached3": {
+      "1": "On ne voit plus la mer. On ne voit plus que des dos, des oreilles, des ofuda, jusqu'au bout."
+    },
+    "y6WallReached3": {
+      "1": "Dans le jardin, plus rien ne bouge. Celles de dedans et celles de dehors se regardent."
+    },
+    "y6EchoLost": {
+      "1": "Un cri, tout près. Kuromoya est là, celui que tu as laissé partir. Il a crié avant que les rangs bougent. Tu es prêt à temps."
+    },
+    "y6EchoLostSeal": {
+      "1": "Le vieux sceau de Kuromoya tient toujours, sur le chemin du sanctuaire. Les rangs n'y passent pas. Il y en a moins, ici."
+    },
+    "y6EchoWolf": {
+      "1": "Okuro sort du noir, sans un bruit. Il ramène deux petites, les yeux bien ouverts. Il les pose là, et il repart."
+    },
+    "y6EchoWolfSeal": {
+      "1": "Le passage d'Okuro est fermé depuis l'année deux. Il est fermé pour eux aussi. Ils n'ont que la route."
+    },
+    "y6EchoClam": {
+      "1": "Très loin sur le sable, Shinro souffle. Un peu de brume passe sur la grève. Les rangs ne savent plus où est le quai."
+    },
+    "y6EchoClamSeal": {
+      "1": "Pas de brume, cette nuit. Shinro est scellée, et l'air est clair. On les a vues venir de loin."
+    },
+    "y6EchoFish": {
+      "1": "La terre se soulève, à peine. Yurazu s'est retourné, là-dessous. Le premier rang tombe assis."
+    },
+    "y6EchoFishSeal": {
+      "1": "Ils poussent, et le mur ne tremble pas. La pierre que tu as posée sur Yurazu tient toute la colline."
+    },
+    "y6EchoParade": {
+      "1": "Des pas, des grelots. La parade de Miagero passe entre les rangs et le mur. Pendant une heure, personne ne peut avancer."
+    },
+    "y6EchoParadeSeal": {
+      "1": "Au pied du mur, le vieux trait d'ofuda se rallume. C'est celui qui a arrêté Miagero. Il tient encore une heure."
+    },
+    "y6BellFar": {
+      "1": "Une cloche. Très loin, au fond de la mer. Très douce."
+    },
+    "y6BellAll": {
+      "1": "Toutes les créatures liées lèvent la tête, en même temps. Celles de dehors. Celles de l'école aussi."
+    },
+    "y6BellWalks": {
+      "1": "Une seule se met en marche. Trois pas, vers les rangs. Puis elle s'arrête."
+    },
+    "y6BellOwn": {
+      "1": "C'est la tienne. La première que tu aies liée. Elle revient à côté de toi, à sa place. Ses couleurs ont changé. Elle attend ton prochain ordre.",
+      "2": "Elle ne refusera plus jamais."
+    },
+    "y6BellTheirs": {
+      "1": "C'est celle d'un élève. Elle revient à sa place, sans un bruit. Ses couleurs ont changé. En haut, quelqu'un l'appelle, et elle remonte tout de suite. Trop vite."
     }
   },
   "ceremony": {
@@ -4611,7 +4678,11 @@
       "bambooStays": "La mer ne bouge pas. Il reste là.",
       "soraSought": "On cherche Sora toute la journée. Personne ne l'a vue partir.",
       "nextBell": "Le lendemain, la cloche du matin ne sonne pas.",
-      "oneLeft": "Il n'en reste qu'un."
+      "oneLeft": "Il n'en reste qu'un.",
+      "secondNight": "Deuxième nuit. Ils ont commencé par le jardin.",
+      "farBell": "Tout le monde court vers la grève.",
+      "toGate": "On remonte. On ne court plus.",
+      "thirdNight": "Troisième nuit. Le quai, d'abord."
     }
   },
   "objective": {
@@ -4957,7 +5028,8 @@
     "how": {
       "shiki": "Ton shiki",
       "tame": "Apprivoisée",
-      "bind": "Liée"
+      "bind": "Liée",
+      "dark": "Liée, Ténèbres"
     }
   },
   "title": {

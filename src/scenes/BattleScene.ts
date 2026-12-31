@@ -52,12 +52,14 @@ import { matchupOf, type Matchup } from '../core/combat/damage';
 import { guardDabs, stillDabs, spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { rollGesture, type GestureTune } from '../core/combat/gestureRoll';
 import { GestureRun, type GestureResult } from '../core/combat/GestureRun';
-import { assailant, ASSAULTS } from '../../data/vigil';
+import { DARK_TINT, ownSpecies } from '../../data/combat/darkness';
+import { assailant, type NightDef } from '../../data/vigil';
+import { assaultAt, echoOf, type Watch } from '../story/vigilNow';
 import type { PostId } from '../core/vigil/vigil';
 import type {
   AttackDef,
   BattleSpell,
-  CaptureMethod,
+  SpeciesDef,
   CareSpell,
   Rank,
   StoryRules,
@@ -157,7 +159,7 @@ export type BattleStart =
   | {
       readonly kind: 'vigil';
       readonly post: PostId;
-      readonly watcher: { readonly species: SpeciesId; readonly method: CaptureMethod };
+      readonly watcher: Pick<Watch, 'species' | 'method' | 'dark'>;
     };
 
 /** A fight, and the zone it breaks out in: the place behind it. */
@@ -361,7 +363,7 @@ export class BattleScene extends Phaser.Scene {
           : data.kind === 'climax'
             ? [CLIMAXES[data.climax].species]
             : data.kind === 'vigil'
-              ? [ASSAULTS[data.post].kind]
+              ? [this.assault(data.post).kind]
               : fieldOf(data.duel, house, leaningOf(progress.morale.value));
     // Only the spells learned in class, in menu order; none before the first lesson, no capture in a duel.
     this.methods = METHODS.filter(
@@ -437,13 +439,17 @@ export class BattleScene extends Phaser.Scene {
         ? { id: CLIMAXES[start.climax].species, species: climaxFoe(start.climax, house) }
         : start.kind === 'vigil'
           ? {
-              id: ASSAULTS[start.post].kind,
-              species: assailant(start.post, this.teamIds.length, progressOf(this).vigil.lost),
+              id: this.assault(start.post).kind,
+              species: this.assailantAt(start.post),
             }
           : null;
+    const bonds = progressOf(this).teamBonds;
     this.battle = new Battle({
       team: [
-        ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((id) => SPECIES[id]),
+        // The shiki, then the bonds in the same order.
+        ...(ally === null ? this.teamIds : this.teamIds.slice(0, -1)).map((species, i) =>
+          ownSpecies(bonds[i - 1] ?? { species }),
+        ),
         ...(ally === null ? [] : [{ ...SPECIES[ally.species], ...ally.strength }]),
       ],
       // The shiki first, always loyal.
@@ -488,7 +494,7 @@ export class BattleScene extends Phaser.Scene {
       ...(start.kind === 'vigil'
         ? {
             watcher: {
-              species: SPECIES[start.watcher.species],
+              species: ownSpecies(start.watcher),
               method: start.watcher.method,
             },
           }
@@ -1961,7 +1967,23 @@ export class BattleScene extends Phaser.Scene {
     frameIndex: number,
   ): Phaser.GameObjects.Sprite {
     const { key, size } = fighterArt(fighter.species.sheet);
+    if (fighter.species.dark === true) sprite.setTint(DARK_TINT);
+    else sprite.clearTint();
     return sprite.setTexture(key, frameIndex).setOrigin(0.5, 1 - CREATURE_SIZE / 2 / size);
+  }
+
+  /** What comes at the post tonight. */
+  private assault(post: PostId): NightDef {
+    const assault = assaultAt(post, progressOf(this));
+    if (assault === null) throw new Error(`Nothing comes at the post "${post}"`);
+    return assault;
+  }
+
+  private assailantAt(post: PostId): SpeciesDef {
+    const progress = progressOf(this);
+    const assault = this.assault(post);
+    const helped = echoOf(assault, progress) !== null;
+    return assailant(assault, this.teamIds.length, progress.vigil.lost, helped);
   }
 
   /** An interface text, kept sharp on resize. */

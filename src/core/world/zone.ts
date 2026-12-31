@@ -77,6 +77,8 @@ export interface Npc<Sheet extends string = string, Dialogue extends string = st
   readonly sheet: Sheet;
   /** Id of the dialogue they say. */
   readonly dialogue: Dialogue;
+  /** A creature gone over to darkness: drawn darker. */
+  readonly dark?: true;
 }
 
 /** What an NPC may look like and say: the game's data, passed in. */

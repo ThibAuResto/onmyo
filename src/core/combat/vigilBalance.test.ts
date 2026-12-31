@@ -4,14 +4,14 @@ import { CAPTURE_RULES } from '../../../data/combat/capture';
 import { ATTACKS, COMBAT_RULES, SPECIES, type SpeciesId } from '../../../data/combat/creatures';
 import { TYPE_CHART } from '../../../data/combat/types';
 import { HOUSE_IDS, shikiOf, type HouseId } from '../../../data/houses';
-import { assailant, ASSAULTS, POSTS } from '../../../data/vigil';
+import { assailant, NIGHTS, POSTS, type NightDef } from '../../../data/vigil';
 import { seeded } from '../../testing/random';
-import { POST_IDS, type PostId } from '../vigil/vigil';
+import type { PostId } from '../vigil/vigil';
 import { Battle, type Watcher } from './Battle';
 
 /** Share of 200 fights won at a post, by share of landed gestures. */
 function held(
-  post: PostId,
+  assault: NightDef,
   house: HouseId,
   skill: number,
   mates: readonly SpeciesId[],
@@ -26,8 +26,8 @@ function held(
       team: [shikiOf(house), ...mates].map((id) => SPECIES[id]),
       opponent: {
         kind: 'boss',
-        species: assailant(post, mates.length + 1, lost),
-        id: ASSAULTS[post].kind,
+        species: assailant(assault, mates.length + 1, lost),
+        id: assault.kind,
         yieldsAt: YIELDS_AT,
       },
       watcher,
@@ -55,7 +55,13 @@ function held(
 
 const FULL = ['oboroga', 'okuro', 'hamatsu'] as const;
 
-describe.each(POST_IDS)('the fight at the post: %s', (post) => {
+const FIGHTS = NIGHTS.flatMap((night, i) =>
+  (Object.entries(night) as [PostId, NightDef][]).map(
+    ([post, assault]) => [i + 1, post, assault] as const,
+  ),
+);
+
+describe.each(FIGHTS)('the fight of night %i at the post: %s', (_, post, assault) => {
   const { holder } = POSTS[post];
   const school = { species: SPECIES[holder.species], method: 'tame' } as const;
 
@@ -63,11 +69,11 @@ describe.each(POST_IDS)('the fight at the post: %s', (post) => {
     // One gesture in two, with a team of the year: mostly held, and still at worst after two bad nights.
     for (const method of ['tame', 'bind'] as const) {
       const watcher = { species: SPECIES.madeka, method };
-      expect(held(post, house, 0.5, FULL, watcher)).toBeGreaterThan(0.75);
+      expect(held(assault, house, 0.5, FULL, watcher)).toBeGreaterThan(0.75);
     }
-    expect(held(post, house, 0.5, FULL, school, 6)).toBeGreaterThan(0.15);
+    expect(held(assault, house, 0.5, FULL, school, 6)).toBeGreaterThan(0.15);
     // Numbers alone do not hold it; the shiki alone may, in good hands, with someone of the school.
-    expect(held(post, house, 0, FULL, school)).toBeLessThan(0.3);
-    expect(held(post, house, 0.85, [], school)).toBeGreaterThan(0.85);
+    expect(held(assault, house, 0, FULL, school)).toBeLessThan(0.3);
+    expect(held(assault, house, 0.85, [], school)).toBeGreaterThan(0.85);
   });
 });

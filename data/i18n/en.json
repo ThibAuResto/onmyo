@@ -4046,6 +4046,73 @@
     },
     "y6RenFeeds": {
       "1": "I bring them one bowl for the two of them. They leave it."
+    },
+    "y6TomoPosts2": {
+      "1": "One more step. I counted three times, and it's always one more step. We do it again. Let the ones who gave last night sleep."
+    },
+    "y6TomoPosts3": {
+      "1": "I can't see the grass between them and us any more. One last night. After that, I don't know."
+    },
+    "y6WallReached2": {
+      "1": "They are right against the stones now. When one breathes, they all breathe."
+    },
+    "y6StrandReached2": {
+      "1": "They have left the jetty. They are on the shore, in ranks, on either side."
+    },
+    "y6GateReached2": {
+      "1": "The wood bends. Outside, nobody is pushing. They are only leaning, the way you lean when you are tired."
+    },
+    "y6StrandReached3": {
+      "1": "You can't see the sea any more. Only backs, ears and ofuda, all the way out."
+    },
+    "y6WallReached3": {
+      "1": "Nothing moves in the garden any more. The ones inside and the ones outside look at each other."
+    },
+    "y6EchoLost": {
+      "1": "A cry, very close. Kuromoya is there, the one you let go. It cried before the ranks moved. You have time to get ready."
+    },
+    "y6EchoLostSeal": {
+      "1": "Kuromoya's old seal still holds, on the shrine path. The ranks can't go that way. There are fewer of them here."
+    },
+    "y6EchoWolf": {
+      "1": "Okuro comes out of the dark without a sound. He brings back two little ones, eyes wide open. He leaves them here, and goes."
+    },
+    "y6EchoWolfSeal": {
+      "1": "Okuro's way through has been shut since year two. It is shut to them too. They only have the road."
+    },
+    "y6EchoClam": {
+      "1": "Far out on the sand, Shinro breathes. A little mist goes over the shore. The ranks no longer know where the quay is."
+    },
+    "y6EchoClamSeal": {
+      "1": "No mist tonight. Shinro is sealed, and the air is clear. You saw them coming from far away."
+    },
+    "y6EchoFish": {
+      "1": "The ground lifts, only just. Yurazu has turned over, down there. The front rank falls and sits."
+    },
+    "y6EchoFishSeal": {
+      "1": "They push, and the wall does not shake. The stone you laid on Yurazu holds the whole hill."
+    },
+    "y6EchoParade": {
+      "1": "Footsteps, little bells. Miagero's parade goes by between the ranks and the wall. For an hour, nobody can move forward."
+    },
+    "y6EchoParadeSeal": {
+      "1": "At the foot of the wall, the old line of ofuda lights up again. It is the one that stopped Miagero. It holds for one more hour."
+    },
+    "y6BellFar": {
+      "1": "A bell. Very far away, at the bottom of the sea. Very soft."
+    },
+    "y6BellAll": {
+      "1": "Every bound creature lifts its head, all at once. The ones outside. The ones of the school too."
+    },
+    "y6BellWalks": {
+      "1": "Only one starts to walk. Three steps, towards the ranks. Then it stops."
+    },
+    "y6BellOwn": {
+      "1": "It is yours. The first one you ever bound. It comes back beside you, to its place. Its colours have changed. It waits for your next order.",
+      "2": "It will never refuse again."
+    },
+    "y6BellTheirs": {
+      "1": "It is a student's. It goes back to its place without a sound. Its colours have changed. Up there, someone calls it, and it goes at once. Too fast."
     }
   },
   "ceremony": {
@@ -4611,7 +4678,11 @@
       "bambooStays": "The sea does not move. It stays there.",
       "soraSought": "They look for Sora all day. Nobody saw her leave.",
       "nextBell": "The next day, the morning bell does not ring.",
-      "oneLeft": "There is only one left."
+      "oneLeft": "There is only one left.",
+      "secondNight": "The second night. They started with the garden.",
+      "farBell": "Everyone runs to the shore.",
+      "toGate": "Back up the hill. Nobody runs any more.",
+      "thirdNight": "The third night. The quay first."
     }
   },
   "objective": {
@@ -4957,7 +5028,8 @@
     "how": {
       "shiki": "Your shiki",
       "tame": "Tamed",
-      "bind": "Bound"
+      "bind": "Bound",
+      "dark": "Bound, Darkness"
     }
   },
   "title": {

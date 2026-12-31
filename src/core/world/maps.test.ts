@@ -1,6 +1,6 @@
-import { ASSAULTS, POSTS } from '../../../data/vigil';
+import { ASSAULTS, NIGHTS, POSTS, type NightDef } from '../../../data/vigil';
 import { VIGIL_STEPS } from '../../../data/year6';
-import { POST_IDS } from '../vigil/vigil';
+import { POST_IDS, type PostId } from '../vigil/vigil';
 import { describe, expect, it } from 'vitest';
 import { isZoneKey, START, ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { NAMED_PARTS } from '../../../data/places';
@@ -467,8 +467,19 @@ describe('the story on the maps (data/story.ts)', () => {
     for (const id of POST_IDS) {
       const { zone, point } = POSTS[id];
       const { story, isBlocked } = load(zone);
-      const { area, lands, joins } = ASSAULTS[id];
-      expect(story.get(area), id).toBeDefined();
+      const { lands, joins } = ASSAULTS[id];
+      const nights: readonly Readonly<Partial<Record<PostId, NightDef>>>[] = NIGHTS;
+      for (const night of nights) {
+        const assault = night[id];
+        if (assault === undefined) continue;
+        const places = [assault.area, ...assault.ranks].map((name) => story.get(name));
+        expect(places, id).not.toContain(undefined);
+        // The ranks leave free the tiles where one lands, and where one comes to help.
+        for (const area of places) {
+          for (const tile of [lands, joins])
+            expect(area !== undefined && inArea(area, tile), id).toBe(false);
+        }
+      }
       for (const { x, y } of [lands, joins]) {
         expect(isBlocked(x, y), `${id} ${x},${y}`).toBe(false);
         // The player talks to whoever watches from a tile next to them: never on it.

@@ -1,15 +1,19 @@
 /** A night of vigil (docs/year-6.md, step 7): the posts are chosen, then each of them gives. */
 import Phaser from 'phaser';
+import { DARK_TINT } from '../../../data/combat/darkness';
 import { SPECIES } from '../../../data/combat/creatures';
 import { DIALOGUES, type DialogueId } from '../../../data/dialogues';
 import { CROWD_KINDS, type CrowdKind } from '../../../data/crowds';
-import { ASSAULTS, POSTS, VIGIL_ACT } from '../../../data/vigil';
+import { ASSAULTS, BELL, POSTS, VIGIL_ACT, type EchoDef } from '../../../data/vigil';
+import { ART_PALETTE as P } from '../../../data/palette';
 import { playSfx } from '../../audio/playSfx';
+import { hash } from '../../core/art/noise';
+import { hexNumber } from '../../core/art/pixels';
 import type { TilePoint } from '../../core/movement/Walker';
 import { TILE } from '../../core/scale';
 import { dawn, fallen, falls, spent, type Fall, type PostId } from '../../core/vigil/vigil';
 import { crowdFrame } from '../../core/world/crowd';
-import { watchAt } from '../../story/vigilNow';
+import { assaultAt, echoOf, endsNight, watchAt } from '../../story/vigilNow';
 import { shake } from './tremors';
 import { untied } from './silent';
 import type { Act, ActStage } from './stage';
@@ -129,6 +133,66 @@ async function fallsBack(stage: ActStage, one: Image, post: PostId, fall: Fall):
   await fades(stage, one);
 }
 
+/** A year past answers: whoever was let go comes, and what was tied holds. The two help as much. */
+async function answers(stage: ActStage, post: PostId, echo: EchoDef): Promise<void> {
+  const { scene } = stage;
+  const { inMs, sits, puffs, stepMs } = VIGIL_ACT.echo;
+  const holder = stage.standing(POSTS[post].npc);
+  const came = (echo.who ?? []).map(({ species, at, walks }) => {
+    const actor = stage.addActor(SPECIES[species].sheet, at);
+    actor.sprite.setAlpha(0);
+    scene.tweens.add({ targets: actor.sprite, alpha: 1, duration: inMs });
+    return { actor, walks };
+  });
+  playSfx(scene, echo.sound);
+  if (echo.seal === true && holder !== null) {
+    await stage.castAt(
+      { method: 'shield', landed: true, held: true },
+      holder.sprite,
+      holder.sprite,
+    );
+  }
+  if (echo.seats === true) {
+    shake(scene, VIGIL_ACT.pushes.shake);
+    scene.tweens.add({ targets: [...stage.crowd()], y: `+=${sits.px}`, duration: sits.ms });
+  }
+  const breath = echo.breath === true ? breathes(scene, ASSAULTS[post].lands, puffs) : null;
+  const gone = came.map(async ({ actor, walks }, i) => {
+    if (walks === undefined) return;
+    await stage.wait(stepMs * i);
+    await stage.walk(actor, walks, VIGIL_ACT.speed / 2);
+    await stage.gone(actor.sprite);
+  });
+  await stage.wait(inMs);
+  await stage.say({ id: echo.says });
+  await Promise.all(gone);
+  await Promise.all(
+    came.filter(({ walks }) => walks === undefined).map(({ actor }) => stage.gone(actor.sprite)),
+  );
+  breath?.destroy();
+}
+
+/** Mist, low over the ranks: flat puffs that go by. */
+function breathes(
+  scene: Phaser.Scene,
+  { x, y }: TilePoint,
+  { count, across, down, alpha, px, ms }: typeof VIGIL_ACT.echo.puffs,
+): Phaser.GameObjects.Graphics {
+  const mist = scene.add.graphics().setDepth(Number.MAX_SAFE_INTEGER).setAlpha(0);
+  mist.fillStyle(hexNumber(P.snow[2]), 1);
+  for (let i = 0; i < count; i++) {
+    const [a, b, c] = [hash(i, 1, 504), hash(i, 2, 504), hash(i, 3, 504)];
+    const w = Math.round(40 + c * 70);
+    const left = Math.round((x + (a - 0.5) * across) * TILE);
+    const top = Math.round((y + 1 + b * down) * TILE);
+    mist.fillRect(left, top, w, 6).fillRect(left + 10, top - 4, w - 24, 4);
+    mist.fillRect(left + 6, top + 6, w - 18, 3);
+  }
+  scene.tweens.add({ targets: mist, alpha, duration: ms / 4 });
+  scene.tweens.add({ targets: mist, x: px, duration: ms });
+  return mist;
+}
+
 /** Every line of the act is told from where the post stands. */
 const tells = (stage: ActStage, post: PostId, id: DialogueId) =>
   stage.say({ def: { ...DIALOGUES[id], speaker: POSTS[post].place } });
@@ -151,15 +215,19 @@ async function looks(stage: ActStage, { x, y }: TilePoint): Promise<() => Promis
 /** One gets through at the post, whoever stands there. False if it was left to be played again. */
 async function holds(stage: ActStage, post: PostId): Promise<boolean> {
   const { progress } = stage;
-  const { area, kind, lands, then, home } = ASSAULTS[post];
-  const one = stage.ofTheCrowd(area);
-  if (one === null) return true;
+  const { lands, home } = ASSAULTS[post];
+  const assault = assaultAt(post, progress);
+  const one = assault === null ? null : stage.ofTheCrowd(assault.area);
+  if (assault === null || one === null) return true;
+  const { kind, then } = assault;
   const back = await looks(stage, lands);
+  const echo = echoOf(assault, progress);
+  if (echo !== null) await answers(stage, post, echo);
   await pushed(stage);
   await leaps(stage, one, lands);
   await tells(stage, post, 'y6OneThrough');
-  const { bond, species, method } = watchAt(post, progress);
-  const end = await stage.vigil(post, { species, method });
+  const { bond, ...watcher } = watchAt(post, progress);
+  const end = await stage.vigil(post, watcher);
   if (end === null) {
     stage.notYet();
     await back();
@@ -184,9 +252,53 @@ async function holds(stage: ActStage, post: PostId): Promise<boolean> {
   return true;
 }
 
-export const gateHeld: Act = async (stage) => void (await holds(stage, 'gate'));
-export const wallHeld: Act = async (stage) => void (await holds(stage, 'wall'));
 /** The last post before dawn: whoever kept watch goes back to the team or the garden. */
-export const strandHeld: Act = async (stage) => {
-  if (await holds(stage, 'strand')) stage.progress.vigil = dawn(stage.progress.vigil);
+const postHeld =
+  (post: PostId): Act =>
+  async (stage) => {
+    const { progress } = stage;
+    if ((await holds(stage, post)) && endsNight(post, progress)) {
+      progress.vigil = dawn(progress.vigil);
+    }
+  };
+
+export const gateHeld: Act = postHeld('gate');
+export const wallHeld: Act = postHeld('wall');
+export const strandHeld: Act = postHeld('strand');
+
+/** The second night's bell: one of the bound walks to the ranks, comes back, and has changed (#57). */
+export const bellRings: Act = async (stage) => {
+  const { progress, scene } = stage;
+  const { strokes, everyMs, from, steps, atPost, speed, waitMs, theirs, says } = BELL;
+  stage.turn('down');
+  const back = await looks(stage, steps[1]);
+  for (let i = 0; i < strokes; i++) {
+    playSfx(scene, 'bellBelow');
+    await stage.wait(everyMs);
+  }
+  await stage.say({ id: says.all });
+  const turned = progress.turnDark();
+  const bond = turned === null ? undefined : progress.bonds[turned];
+  const post =
+    watchAt('strand', progress).bond === turned ? stage.standing(POSTS.strand.npc) : null;
+  const there = turned === null ? null : post;
+  const start = there?.tile ?? from;
+  const one =
+    there ?? stage.addActor(SPECIES[bond === undefined ? theirs : bond.species].sheet, from);
+  if (there === null) {
+    one.sprite.setAlpha(0);
+    scene.tweens.add({ targets: one.sprite, alpha: 1, duration: VIGIL_ACT.joinsMs });
+    await stage.wait(VIGIL_ACT.joinsMs);
+  }
+  const way: readonly TilePoint[] = there === null ? steps : atPost;
+  await stage.walk(one, way, speed);
+  await stage.wait(waitMs);
+  await stage.say({ id: says.walks });
+  one.sprite.setTint(DARK_TINT);
+  playSfx(scene, 'slow');
+  await stage.wait(waitMs);
+  await stage.walk(one, [...way.slice(0, -1).reverse(), start], speed);
+  await stage.say({ id: bond === undefined ? says.theirs : says.own });
+  if (there === null) await stage.gone(one.sprite);
+  await back();
 };
