@@ -3,7 +3,7 @@ import { ART_PALETTE as P } from '../../../../data/palette';
 import { Figure, limb, oval, poly } from '../figure';
 import { parseHex, type Bitmap } from '../pixels';
 import { ramp } from '../sculpt';
-import { PAPER, TIMBER, VERMILION } from './stones';
+import { PAPER, ROCK, TIMBER, VERMILION } from './stones';
 
 const INK = parseHex(P.ink);
 
@@ -75,6 +75,35 @@ export function chalkLine(): Bitmap {
   }
   // Where it broke, a crumb of it stayed.
   return f.dots(white, [4, 121], [5, 121], [5, 122], [12, 119]).image;
+}
+
+/** A tile of low dry-stone wall by the road; with a stroke of chalk down it, where the ranks stood that day. */
+export function roadWall(chalk: boolean): Bitmap {
+  const f = new Figure(32, 26, INK);
+  f.part(ROCK, [poly([0, 7], [32, 7], [32, 26], [0, 26])], { light: 0, shade: 3 });
+  const [joint, lit] = [parseHex(P.stone[0]), parseHex(P.stone[3])];
+  // Two courses of stones, the joints of one never over the other's.
+  for (let x = 0; x < 32; x++) f.dots(joint, [x, 16]);
+  for (const x of [9, 23]) for (let y = 8; y < 16; y++) f.dots(joint, [x, y]);
+  for (const x of [2, 16, 28]) for (let y = 17; y < 25; y++) f.dots(joint, [x, y]);
+  for (const [x, y] of [
+    [3, 9],
+    [13, 9],
+    [26, 9],
+    [6, 18],
+    [20, 18],
+  ] as const)
+    f.dots(lit, [x, y], [x + 1, y], [x + 2, y]);
+  f.part(ROCK, [poly([0, 1], [32, 1], [32, 8], [0, 8])], { light: 3, shade: 1 });
+  if (chalk) {
+    const [white, dust] = [parseHex(P.white), parseHex(P.washi[2])];
+    for (let y = 9; y < 24; y++) {
+      const x = 15 + (y > 17 ? 1 : 0);
+      f.dots(white, [x, y], [x + 1, y]);
+      if (y % 4 === 0) f.dots(dust, [x + 2, y]);
+    }
+  }
+  return f.image;
 }
 
 /** A bamboo rake, held upright, its teeth in the air. */

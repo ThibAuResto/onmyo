@@ -139,7 +139,7 @@ export const ZONES = {
   port: {
     map: portUrl,
     outdoors: true,
-    spawns: ['pier', 'quay'],
+    spawns: ['pier', 'quay', 'aground'],
     fixedHour: 19,
   },
   /** The school's shrine, where the ceremony takes place (docs/ceremony.md). */

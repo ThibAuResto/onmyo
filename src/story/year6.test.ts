@@ -7,6 +7,8 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6 } from '../../data/year6';
+import { YEAR_ENDS } from '../../data/exams';
+import { CROWDS, type StepId } from '../../data/story';
 import type { StoryEnding } from '../core/combat/model';
 import { NO_VIGIL, placed, POST_IDS, spent } from '../core/vigil/vigil';
 import { Progress } from '../progress/installProgress';
@@ -18,6 +20,7 @@ import {
   decorIn,
   endingNow,
   heldBack,
+  lagsNow,
   objectiveOf,
   sceneAsked,
   sceneIn,
@@ -57,6 +60,20 @@ function finished(years: number, ending: StoryEnding): Progress {
   return progress;
 }
 
+/** The days of the siege, in the order of the story. */
+const DAYS = [
+  'y6Ranks',
+  'y6Chalk',
+  'y6Lesson',
+  'y6Slip',
+  'y6Seabed',
+  'y6Catch',
+  'y6Wishes',
+  'y6Bed',
+  'y6Morning',
+  'y6Posts',
+] as const satisfies readonly StepId[];
+
 describe('year 6 (#497)', () => {
   it.each(['soothed', 'repelled'] as const)('goes on from a finished year 5, %s', (ending) => {
     const before = finished(5, ending);
@@ -80,6 +97,61 @@ describe('year 6 (#497)', () => {
     expect(back.year).toBe(year);
     expect(stepOf(back)).toBe(stepOf(progress));
     expect(objectiveOf(back)).not.toBeNull();
+  });
+});
+
+describe('the sea that does not move, and those who do (#498)', () => {
+  const start = (): Progress => {
+    const progress = finished(5, 'soothed');
+    progress.nextYear();
+    return progress;
+  };
+
+  it('starts on foot, before the quay, then goes up to the school', () => {
+    const progress = start();
+    expect(YEAR_ENDS.year5.arrival).toEqual({ zone: 'port', spawn: 'aground' });
+    expect(stepOf(progress)).toBe('y6Quay');
+    expect(sceneIn('port', progress, 'enter')?.beat).toBe('y6Landed');
+    progress.live('y6Landed');
+    // The headmaster counts as one steps on the quay, not before.
+    expect(sceneIn('port', progress, 'enter')).toBeNull();
+    expect(sceneIn('outdoor', progress, 'enter')?.beat).toBe('y6Back');
+  });
+
+  it('has the shiki drag behind, this year only', () => {
+    expect(lagsNow(finished(5, 'soothed'))).toBeNull();
+    expect(lagsNow(start())?.gap).toBeGreaterThan(0);
+  });
+
+  it('brings the ranks nearer each time the story moves on, and never says so', () => {
+    const fronts = YEAR_6.slice(1).flatMap(({ id }) => {
+      const ranks = CROWDS.filter(({ zone, steps }) => zone === 'outdoor' && steps.includes(id));
+      return ranks.flatMap(({ areas }) =>
+        areas.filter((area) => area.startsWith('ranks-')).map((area) => Number(area.slice(6))),
+      );
+    });
+    expect(new Set(fronts).size).toBeGreaterThan(5);
+    const days = [...DAYS].map((id) => {
+      const def = CROWDS.find(({ zone, steps }) => zone === 'outdoor' && steps.includes(id));
+      return Number(def?.areas[0]?.slice(6));
+    });
+    for (const [i, front] of days.entries()) {
+      if (i > 0) expect(front, DAYS[i]).toBeLessThanOrEqual(days[i - 1] ?? 0);
+    }
+  });
+
+  it('chalks the wall the morning after, one stroke more each day', () => {
+    const progress = start();
+    const strokes = (): number =>
+      decorIn('outdoor', progress).filter(([prop]) => prop === 'roadWallChalk').length;
+    progress.live('y6Back');
+    expect(stepOf(progress)).toBe('y6Ranks');
+    expect(strokes()).toBe(0);
+    progress.live('y6FirstRank');
+    expect(strokes()).toBe(1);
+    expect(sceneAsked('outdoor', 'mio', progress)?.beat).toBe('y6ChalkSeen');
+    progress.live('y6ChalkSeen');
+    expect(strokes()).toBeGreaterThan(1);
   });
 });
 
@@ -154,7 +226,7 @@ describe('a night of vigil (#495)', () => {
     const { loaded } = saves;
     if (loaded === null) throw new Error('No trial');
     const progress = Progress.restore(loaded);
-    expect(stepOf(progress)).toBe(YEAR_6[0].id);
+    expect(stepOf(progress)).toBe('y6Posts');
     expect(progress.bonds.map(({ method }) => method)).toEqual(
       expect.arrayContaining(['tame', 'bind']),
     );

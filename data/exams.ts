@@ -214,7 +214,8 @@ export const YEAR_ENDS = {
   year5: {
     year: 5,
     interlude: { before: ['exam.interlude.year5.end'], after: turnOf('year5') },
-    arrival: { zone: 'port', spawn: 'pier' },
+    // The boat does not reach the pier any more.
+    arrival: { zone: 'port', spawn: 'aground' },
     arrivalHour: 9,
   },
 } as const satisfies Record<string, YearEnd>;

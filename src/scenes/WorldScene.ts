@@ -16,6 +16,7 @@ import {
 } from '../../data/lighting';
 import { isZoneKey, START, ZONES, type ZoneDef, type ZoneKey } from '../../data/maps/zones';
 import { wornIn } from '../../data/seasons';
+import { TOMORROW } from '../../data/tomorrow';
 import { RAIN } from '../../data/rain';
 import { NAMED_PARTS, PLACE_NAMES } from '../../data/places';
 import { ATLAS, firesIn, layZone } from '../story/layZone';
@@ -120,6 +121,7 @@ import {
   type Walk,
   TYPES_TEACHING,
   isBeatId,
+  type YearDef,
 } from '../../data/story';
 import {
   heldAt,
@@ -138,6 +140,7 @@ import {
   sceneIn,
   sceneOn,
   hasTurned,
+  lagsNow,
   seasonNow,
   skyHour,
   type SceneCue,
@@ -271,6 +274,9 @@ export class WorldScene extends Phaser.Scene {
   private actions!: ActionReader;
   private mover!: GridMover;
   private follower!: Follower;
+  /** How the shiki drags behind this year, or null; and how long nobody has walked, in ms. */
+  private lags: NonNullable<YearDef['lags']> | null = null;
+  private stoodMs = 0;
   /** Eyes in the dark, drawn again each frame. */
   private eyes: Phaser.GameObjects.Graphics | null = null;
   /** Who an act of the story keeps on the map for the next one, by name. */
@@ -594,10 +600,13 @@ export class WorldScene extends Phaser.Scene {
         ? arrival(spawn, isBlocked)
         : { player: spawn.tile, shiki: spawns.get('shiki')?.tile ?? spawn.tile };
 
+    this.lags = lagsNow(progress);
+    this.stoodMs = 0;
     this.follower = new Follower({
       tileX: placed.shiki.x,
       tileY: placed.shiki.y,
       facing: spawn.facing,
+      gap: this.lags?.gap ?? 0,
       onStepStart: (from) => this.companion?.follower.follow(from),
     });
     this.mover = new GridMover({
@@ -799,8 +808,9 @@ export class WorldScene extends Phaser.Scene {
     if (this.hold === 'free' && !frets) this.tellMission(note?.key ?? null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
     prompts.where(this.hold === 'free' ? this.placeNow() : null);
+    this.stoodMs = this.mover.moving || this.follower.moving ? 0 : this.stoodMs + delta;
     if (this.shikiSheet !== null && !this.shikiRests)
-      this.show(this.shiki, this.shikiSheet, this.follower);
+      this.show(this.shiki, this.shikiPose(this.shikiSheet), this.follower);
     for (const { npc, sprite, follower, embers } of this.group()) {
       this.show(sprite, npc.sheet, follower, led ? 'walk' : this.pace);
       embers?.update(time, follower.facing);
@@ -2180,6 +2190,7 @@ export class WorldScene extends Phaser.Scene {
       shikiRests: () => {
         this.shikiRests = true;
         this.shiki.anims.stop();
+        if (this.shikiSheet !== null) this.shiki.setTexture(this.shikiSheet);
         this.idlers.delete(this.shiki);
         return { shiki: this.shiki, player: this.player };
       },
@@ -2883,6 +2894,13 @@ export class WorldScene extends Phaser.Scene {
     return best;
   }
 
+  /** The sheet the shiki wears: laid down, the year it is worn out, once nobody has walked for a while. */
+  private shikiPose(sheet: SheetKey): SheetKey {
+    const { house } = progressOf(this);
+    const tired = this.lags !== null && house !== null && this.stoodMs > this.lags.restMs;
+    return tired ? TOMORROW.lies[house] : sheet;
+  }
+
   /** Places a sprite on its walker and plays the matching walk or idle frame. */
   private show(
     sprite: Phaser.GameObjects.Sprite,
@@ -2909,6 +2927,7 @@ export class WorldScene extends Phaser.Scene {
       } else anims.play(key, true);
     } else {
       sprite.anims.stop();
+      if (sprite.texture.key !== sheet) sprite.setTexture(sheet);
       sprite.setFrame(SHEET_COLUMN[walker.facing]);
     }
   }

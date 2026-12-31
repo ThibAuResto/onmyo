@@ -3,11 +3,13 @@
  * made: `y6Soon` says how far. Texts are provisional.
  */
 import { ASSAULTS } from './vigil';
+import type { CrowdDef } from './crowds';
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
 import { HOUSE_IDS, shikiOf } from './houses';
 import type {
   CastDef,
+  DecorDef,
   LineDef,
   SceneDef,
   Sought,
@@ -22,6 +24,7 @@ import type {
 export const YEAR_6_BEATS = [
   /** The boat aground before the port, then the school on foot. */
   'y6Landed',
+  'y6Welcomed',
   'y6Back',
   /** The evening they stand at the end of the road; in the morning, one step nearer, and Mio's chalk. */
   'y6FirstRank',
@@ -91,6 +94,9 @@ const HIDDEN = [
 ] as const;
 
 export const YEAR_6 = [
+  { id: 'y6Quay', done: (s) => s.has('y6Back') },
+  { id: 'y6Ranks', done: (s) => s.has('y6FirstRank') },
+  { id: 'y6Chalk', done: (s) => s.has('y6ChalkSeen') },
   // The night to try, before the days that lead to it are made (#495): it goes back after `y6Unseen`.
   { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
@@ -98,9 +104,6 @@ export const YEAR_6 = [
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Quay', done: (s) => s.has('y6Back') },
-  { id: 'y6Ranks', done: (s) => s.has('y6FirstRank') },
-  { id: 'y6Chalk', done: (s) => s.has('y6ChalkSeen') },
   { id: 'y6Lesson', done: (s) => s.taught },
   { id: 'y6Slip', done: (s) => s.has('y6Slipped') },
   { id: 'y6Seabed', done: (s) => s.has('y6CrackSeen') },
@@ -140,7 +143,53 @@ const ALL: readonly StepId[] = YEAR_6.map((step) => step.id);
 const NIGHT = ['y6Gate', 'y6Wall', 'y6Strand'] as const satisfies readonly StepId[];
 /** The steps where the posts are held (data/vigil.ts). */
 export const VIGIL_STEPS: ReadonlySet<StepId> = new Set(NIGHT);
-const DAY = ALL.filter((id) => !NIGHT.some((night) => night === id));
+/** The evening of the first rank: everyone at the end of the road. */
+const FIRST = ['y6Ranks'] as const satisfies readonly StepId[];
+const OUT: readonly StepId[] = [...NIGHT, ...FIRST];
+const DAY = ALL.filter((id) => !OUT.includes(id) && id !== 'y6Quay' && id !== 'y6Chalk');
+
+/** Mio, as the spring of the second year left the sleeve. */
+const MIO = { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' } as const;
+
+/**
+ * The column of the road where the front rank stands, a tile nearer each time
+ * the story moves on. The game never says so: one sees it, against the chalk.
+ */
+const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = [
+  [34, ['y6Ranks']],
+  [33, ['y6Chalk']],
+  [32, ['y6Lesson']],
+  [31, ['y6Slip']],
+  [30, ['y6Seabed']],
+  [29, ['y6Catch']],
+  [28, ['y6Wishes', 'y6Bed']],
+  [27, ['y6Morning']],
+  [26, ['y6Posts']],
+];
+/** On the road to the valley, those who wait, and the wall along it with a stroke a day. */
+const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
+  zone: 'outdoor',
+  steps,
+  areas: [`ranks-${front}`],
+  facing: 'left',
+  mood: 'ranks',
+}));
+const WALL = { from: 26, to: 34, row: 12 } as const;
+const ofFront = (front: number): StepId | undefined =>
+  FRONTS.find(([column]) => column === front)?.[1][0];
+/** Low wall from one end to the other, chalked where a front has been. */
+const CHALKED: readonly DecorDef[] = Array.from(
+  { length: WALL.to - WALL.from + 1 },
+  (_, i) => WALL.from + i,
+).flatMap((x): DecorDef[] => {
+  const since = ofFront(x);
+  // Drawn the evening they stood there: seen from the morning after.
+  const seen = since === undefined ? ALL.length : ALL.indexOf(since) + 1;
+  return [
+    { zone: 'outdoor', steps: ALL.slice(0, seen), props: [['roadWall', x, WALL.row]] },
+    { zone: 'outdoor', steps: ALL.slice(seen), props: [['roadWallChalk', x, WALL.row]] },
+  ];
+});
 
 const USUAL: readonly LineDef[] = (
   [
@@ -163,6 +212,38 @@ const SPOTS: readonly SpotDef[] = [
 ];
 
 const SCENES: readonly SceneDef[] = [
+  { zone: 'port', steps: ['y6Quay'], beat: 'y6Landed', dialogue: 'y6Landed' },
+  {
+    zone: 'port',
+    steps: ['y6Quay'],
+    beat: 'y6Welcomed',
+    dialogue: 'y6Counts',
+    area: 'quay',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Quay'],
+    beat: 'y6Back',
+    dialogue: 'y6Back',
+    skip: 'y6FirstEvening',
+  },
+  {
+    zone: 'outdoor',
+    steps: FIRST,
+    beat: 'y6FirstRank',
+    dialogue: 'y6RankSeen',
+    area: 'ranks-look',
+    act: 'ranksSeen',
+    skip: 'y6FirstMorning',
+  },
+  {
+    zone: 'outdoor',
+    steps: ['y6Chalk'],
+    asked: 'mio',
+    beat: 'y6ChalkSeen',
+    dialogue: 'y6MioChalk',
+    skip: 'y6ClassBell',
+  },
   {
     zone: 'outdoor',
     steps: ['y6Posts'],
@@ -201,6 +282,17 @@ const SCENES: readonly SceneDef[] = [
 ];
 
 export const YEAR_6_SKIPS = {
+  y6FirstEvening: {
+    lines: ['story.skip.allLit'],
+    hour: 20.5,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
+  y6FirstMorning: { lines: ['story.skip.nobodySleeps'], hour: 8 },
+  y6ClassBell: {
+    lines: ['story.skip.classBell'],
+    hour: 10,
+    to: { zone: 'outdoor', spawn: 'gate-down' },
+  },
   y6NightFalls: {
     lines: ['story.skip.noMoon'],
     hour: 21.5,
@@ -218,16 +310,19 @@ export const year6: YearDef = {
   season: 'drought',
   steps: YEAR_6,
   sought: SOUGHT,
-  nights: NIGHT,
+  nights: OUT,
+  // It keeps its distance, this year, and lies down as soon as nobody walks.
+  lags: { gap: 1, restMs: 1400 },
   rains: [],
   snows: [],
   mists: [],
   // Those who touch the wall, still; one of them gets through where a post gives.
   crowds: [
+    ...ROAD,
     {
       zone: 'outdoor',
       steps: ['y6Gate'],
-      areas: ['vigil-gate-ranks'],
+      areas: ['vigil-gate-ranks', 'ranks-26'],
       facing: 'up',
       mood: 'ranks',
       apart: [{ area: 'vigil-gate-one', kind: ASSAULTS.gate.kind }],
@@ -250,6 +345,9 @@ export const year6: YearDef = {
     },
   ],
   evenings: {
+    // The port usually has its own hour, at dusk: this time, one sees how far the sea has gone.
+    y6Quay: { hour: 11, music: 'theme' },
+    y6Ranks: { hour: 21, music: 'night', deserted: true },
     y6Posts: { hour: 17, music: 'theme', deserted: true },
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
@@ -260,6 +358,7 @@ export const year6: YearDef = {
   lightHints: [],
   fieldsOpen: [],
   decor: [
+    ...CHALKED,
     { zone: 'outdoor', steps: NIGHT, props: [['barredGate', 20, 27]] },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
@@ -300,18 +399,70 @@ export const year6: YearDef = {
     ...(['pass', 'shrine', 'fields'] as const).map((to) => ({
       zone: 'outdoor' as const,
       to,
-      steps: NIGHT,
+      steps: OUT,
       dialogue: 'y6NobodyOut' as const,
     })),
     { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
   cast: [
     {
+      zone: 'port',
+      npc: 'director',
+      point: 'quay-director',
+      steps: ['y6Quay'],
+      sheet: 'director',
+      facing: 'down',
+      dialogue: 'y6DirectorQuay',
+    },
+    {
+      zone: 'port',
+      npc: 'kidRose',
+      point: 'quay-kidRose',
+      steps: ['y6Quay'],
+      sheet: 'kidRose',
+      facing: 'left',
+      dialogue: 'y6KidQuay',
+    },
+    {
+      zone: 'port',
+      npc: 'fisher',
+      point: 'quay-fisher',
+      steps: ['y6Quay'],
+      sheet: 'fisher',
+      facing: 'down',
+      dialogue: 'y6FisherQuay',
+    },
+    ...(
+      [
+        ['mio', MIO, 'y6MioLeaves'],
+        ['keeper', 'keeper', 'y6TomoKnows'],
+        ['nao', 'nao', 'y6NaoRank'],
+        ['kiku', 'kiku', 'y6KikuRank'],
+      ] as const
+    ).map(([npc, sheet, dialogue]): CastDef => ({
+      zone: 'outdoor',
+      npc,
+      point: `ranks-${npc}`,
+      steps: FIRST,
+      sheet,
+      facing: 'right',
+      dialogue,
+    })),
+    {
+      zone: 'outdoor',
+      npc: 'mio',
+      point: 'chalk-mio',
+      steps: ['y6Chalk'],
+      sheet: MIO,
+      facing: 'up',
+      dialogue: 'y6MioAtWall',
+    },
+    {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
       steps: DAY,
-      sheet: { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' },
+      sheet: MIO,
       facing: 'right',
       dialogue: 'y6Mio',
     },

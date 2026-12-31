@@ -136,6 +136,9 @@ export const PROPS = {
   rake: { foot: GROUND, open: true },
   // Across the great hall, from the sealed door to the way in.
   chalkLine: { foot: GROUND, flat: true },
+  // By the road to the valley, year 6: Mio's marks on it.
+  roadWall: { foot: ONE, open: true },
+  roadWallChalk: { foot: ONE, open: true },
   rice0: { foot: GROUND, wade: true },
   rice1: { foot: GROUND, wade: true },
   barrel: { foot: ONE },

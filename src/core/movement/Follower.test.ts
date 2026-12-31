@@ -101,6 +101,25 @@ describe('Follower', () => {
     expect(follower.facing).toBe('right');
   });
 
+  it('gets left behind by as many tiles as its gap, and never catches up', () => {
+    const leader = new GridMover({
+      tileX: 5,
+      tileY: 5,
+      isBlocked: () => false,
+      onStepStart: (from) => follower.follow(from),
+    });
+    const follower: Follower = new Follower({ tileX: 5, tileY: 6, gap: 1 });
+    leader.update(1, 'up');
+    follower.update(1);
+    expect(follower.tile).toEqual({ x: 5, y: 6 });
+    for (let i = 0; i < 3; i++) {
+      leader.update(1, 'up');
+      follower.update(1);
+    }
+    expect(leader.tile).toEqual({ x: 5, y: 1 });
+    expect(follower.tile).toEqual({ x: 5, y: 3 });
+  });
+
   it('keeps its facing once it stops', () => {
     const { follower, frame } = pair();
     frame(1, 'right');
