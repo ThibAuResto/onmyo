@@ -99,6 +99,8 @@ export type ActId =
   | 'choosePosts'
   /** The second night: far away, a bell, and one of the bound changes. */
   | 'bellRings'
+  /** The third: Sora at the open gate, and what Sensei Hoshi offers (data/offer.ts). */
+  | 'hoshiOffers'
   /** The guardian who did not wake up, and whose part the player's shiki took (data/morning.ts). */
   | 'takesTheirPart'
   | 'gateHeld'

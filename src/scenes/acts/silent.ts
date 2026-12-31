@@ -109,6 +109,27 @@ async function wakes(stage: ActStage, one: Image): Promise<void> {
   await stage.say({ id: gone });
 }
 
+/** Sensei Hoshi's rake, on his shoulder wherever he walks. */
+export function carriesRake(stage: ActStage, sensei: Phaser.GameObjects.Sprite): void {
+  const { scene } = stage;
+  const at = SILENT.hoshi.rake;
+  const rake = scene.add.image(0, 0, SCENERY, 'rake').setOrigin(0.5, 1);
+  stage.light(rake);
+  const carried = (): void => {
+    rake.setPosition(sensei.x + at.x, sensei.y + at.y).setDepth(sensei.y - 0.1);
+    rake.setAlpha(sensei.alpha);
+  };
+  const { POST_UPDATE, SHUTDOWN } = Phaser.Scenes.Events;
+  const off = (): void => void scene.events.off(POST_UPDATE, carried);
+  carried();
+  scene.events.on(POST_UPDATE, carried);
+  scene.events.once(SHUTDOWN, off);
+  sensei.once(Phaser.GameObjects.Events.DESTROY, () => {
+    off();
+    rake.destroy();
+  });
+}
+
 export const hoshiProposes: Act = async (stage) => {
   const { scene, progress } = stage;
   const { second, small, hoshi, ofuda, waitMs, remembers } = SILENT;
@@ -144,17 +165,7 @@ export const hoshiProposes: Act = async (stage) => {
   const [right, left] = hoshi.sides;
   const side = Math.floor((player?.x ?? 0) / TILE) === right ? left : right;
   const sensei = stage.addActor('sensei', { x: side, y: hoshi.from });
-  const rake = scene.add.image(0, 0, SCENERY, 'rake').setOrigin(0.5, 1);
-  stage.light(rake);
-  const carried = (): void => {
-    const { x, y } = sensei.sprite;
-    rake.setPosition(x + hoshi.rake.x, y + hoshi.rake.y).setDepth(y - 0.1);
-  };
-  carried();
-  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, carried);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, carried),
-  );
+  carriesRake(stage, sensei.sprite);
   await stage.walk(sensei, [{ x: side, y: hoshi.to }], hoshi.speed);
   sensei.sprite.setFrame(side === right ? SHEET_COLUMN.left : SHEET_COLUMN.right);
   for (const id of hoshi.comes) await stage.say({ id });

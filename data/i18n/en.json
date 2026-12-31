@@ -4113,6 +4113,60 @@
     },
     "y6BellTheirs": {
       "1": "It is a student's. It goes back to its place without a sound. Its colours have changed. Up there, someone calls it, and it goes at once. Too fast."
+    },
+    "y6GateOpen": {
+      "1": "The gate is open. Nobody forced it. On either side, the ranks have left a way through."
+    },
+    "y6SoraThere": {
+      "1": "It is Sora. She stands between two creatures, her hair neatly tied, an ofuda tucked in her sleeve. She is smiling."
+    },
+    "y6SoraCalm": {
+      "1": "It's quiet. You can't imagine how quiet it is."
+    },
+    "y6SoraCalled": {
+      "1": "You had never seen her rested."
+    },
+    "y6SoraGoodEvening": {
+      "1": "Good evening.",
+      "2": "You should get some sleep."
+    },
+    "y6SoraLooks": {
+      "1": "You say nothing. You see, it's better."
+    },
+    "y6SoraKnot": {
+      "1": "The knot does not slip. She wrote that ofuda herself. Hodoki does not untie what someone tied for themselves.",
+      "2": "She does not come."
+    },
+    "y6HoshiAshamed": {
+      "1": "Sensei Hoshi comes up behind her, his rake on his shoulder. He looks older. He looks ashamed."
+    },
+    "y6HoshiThreeTimes": {
+      "1": "I never wanted this for the students. She came on her own. She asked me. Three times."
+    },
+    "y6HoshiHand": {
+      "1": "He puts a hand on your shoulder. He looks at your shiki, who has sat down."
+    },
+    "y6HoshiOffers": {
+      "1": "He doesn't have very long, you know that.",
+      "2": "Leave me the door, and they all carry a little. Yours gets back up. I'm not lying to you: I never lied to you about what it does."
+    },
+    "y6HoshiNo": {
+      "1": "No. I know. It's what I would have said, in your place."
+    },
+    "y6HoshiNothing": {
+      "1": "You didn't say no."
+    },
+    "y6HoshiThink": {
+      "1": "Think about it. We're in no hurry."
+    },
+    "y6RanksBack": {
+      "1": "The ranks step back, all together. For the night. Out of courtesy."
+    },
+    "y6MioSora": {
+      "1": "She said good evening to me too. The way you do when you pass on the stairs."
+    },
+    "y6KikuSora": {
+      "1": "I left her on the list. I tried to cross out the line, and then I didn't."
     }
   },
   "ceremony": {
@@ -4682,7 +4736,9 @@
       "secondNight": "The second night. They started with the garden.",
       "farBell": "Everyone runs to the shore.",
       "toGate": "Back up the hill. Nobody runs any more.",
-      "thirdNight": "The third night. The quay first."
+      "thirdNight": "The third night. The quay first.",
+      "byCourtesy": "Morning comes. Nobody has slept.",
+      "noFourth": "They did not need a fourth night."
     }
   },
   "objective": {
@@ -5271,6 +5327,14 @@
     "y6RenKnows": {
       "1": "I didn't know.",
       "2": "Say nothing."
+    },
+    "y6SoraCalled": {
+      "1": "Sora. Come here.",
+      "2": "(Say nothing.)"
+    },
+    "y6HoshiOffers": {
+      "1": "No.",
+      "2": "(Say nothing.)"
     }
   },
   "fragments": {

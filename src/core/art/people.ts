@@ -668,6 +668,20 @@ function bundle(f: Figure, look: PersonLook, b: Body, view: View): void {
     f.dots(dot, [x + dx, y + dy], [x + dx + 1, y + dy]);
 }
 
+/** An ofuda tucked in the sleeve, half of it out. */
+function ofuda(f: Figure, look: PersonLook, b: Body, view: View, hand: number): void {
+  if (!hasExtra(look, 'ofuda')) return;
+  const [x, y] =
+    view === 'side' ? [b.cx - 3, b.hip - 3] : [b.cx + (view === 'up' ? -10 : 10), hand - 3];
+  const [left, top] = [Math.round(x) - 2, Math.round(y) - 5];
+  for (let row = 0; row < 9; row++)
+    for (let at = 0; at < 5; at++) {
+      const edge = row === 0 || at === 0 || at === 4;
+      const mark = at === 2 && row > 1 && row !== 4;
+      f.dots(c(edge ? P.ink : mark ? P.vermilion[1] : P.washi[0]), [left + at, top + row]);
+    }
+}
+
 /** A Hayute's head out of the sleeve: pale, two round ears, two eyes. */
 function sleeve(f: Figure, look: PersonLook, b: Body, view: View, hand: number): void {
   if (!hasExtra(look, 'sleeve') || view === 'up') return;
@@ -1012,6 +1026,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
 
   if (view === 'up') bundle(f, look, b, view);
   sleeve(f, look, b, view, armAt(b, 1, pose, view).hand);
+  ofuda(f, look, b, view, armAt(b, 1, pose, view).hand);
 
   // The head.
   const { cx: hx, head: y } = up;

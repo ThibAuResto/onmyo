@@ -4,6 +4,8 @@ import { TYPE_CHART } from '../../data/combat/types';
 import { HOUSE_IDS, HOUSE_TYPES, type HouseId } from '../../data/houses';
 import { UNSEEN } from '../../data/morning';
 import { rivalHouse, thirdHouse } from '../core/ceremony/ceremony';
+import { DIALOGUES } from '../../data/dialogues';
+import { OFFER } from '../../data/offer';
 import { ownSpecies } from '../../data/combat/darkness';
 import { assailant, NIGHTS, POSTS, type NightDef } from '../../data/vigil';
 import { YEAR_1_BEATS } from '../../data/year1';
@@ -458,6 +460,25 @@ describe('a night of vigil (#495)', () => {
     ]);
     expect(nights).toEqual([null, 1, 1, 1, null, 2, 2]);
     expect(progress.has('y6BellRang')).toBe(true);
+  });
+
+  it('ends at an open gate that nobody holds, with an offer nobody can accept (#505)', () => {
+    const progress = trialGame();
+    for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6GateOver3')))
+      progress.live(beat);
+    expect(stepOf(progress)).toBe('y6Gate3');
+    const names = watchIn('outdoor', PLACES, progress).map(({ name }) => name);
+    expect(names).toEqual(['watchWall']);
+    expect(decorIn('outdoor', progress).map(([prop]) => prop)).not.toContain('barredGate');
+    expect(heldBack('outdoor', 'port', progress)).toBe('y6NobodyOut');
+    const scene = SCENES.find(({ beat }) => beat === 'y6Offered');
+    expect(scene).toMatchObject({ zone: 'outdoor', area: 'open-gate', act: 'hoshiOffers' });
+    // One reply for each answer, and neither says yes.
+    expect(OFFER.hoshi.replies).toHaveLength(DIALOGUES[OFFER.hoshi.offers].choices.length);
+    expect(OFFER.sora.answers).toHaveLength(DIALOGUES[OFFER.sora.calls].choices.length);
+    progress.live('y6Offered');
+    expect(stepOf(progress)).toBe('y6Soon');
+    expect(watchIn('outdoor', PLACES, progress)).toEqual([]);
   });
 
   it('is answered once by every year whose climax ended, both ways, and by no other (#504)', () => {

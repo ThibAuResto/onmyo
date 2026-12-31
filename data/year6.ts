@@ -139,9 +139,9 @@ export const YEAR_6 = [
   { id: 'y6Posts3', done: (s) => s.has('y6Posted3') },
   { id: 'y6Strand3', done: (s) => s.has('y6StrandOver3') },
   { id: 'y6Wall3', done: (s) => s.has('y6WallOver3') },
+  { id: 'y6Gate3', done: (s) => s.has('y6Offered') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Gate3', done: (s) => s.has('y6Offered') },
   { id: 'y6Duel', done: (s) => s.has('y6RenDuelled') },
   { id: 'y6Hill', done: (s) => s.has('y6OverTheWall') },
   { id: 'y6Keeper', done: (s) => s.climaxOver },
@@ -167,8 +167,8 @@ const ALL: readonly StepId[] = YEAR_6.map((step) => step.id);
 export const VIGIL_NIGHTS = [
   { gate: 'y6Gate', wall: 'y6Wall', strand: 'y6Strand' },
   { wall: 'y6Wall2', strand: 'y6Strand2', gate: 'y6Gate2' },
-  // Its gate is still to be made.
-  { strand: 'y6Strand3', wall: 'y6Wall3', gate: 'y6Soon' },
+  // The gate is open: nobody holds it.
+  { strand: 'y6Strand3', wall: 'y6Wall3', gate: 'y6Gate3' },
 ] as const satisfies readonly Readonly<Record<PostId, StepId>>[];
 const NIGHT: readonly StepId[] = VIGIL_NIGHTS.flatMap((night) => Object.values(night));
 /** The steps where the posts are held. */
@@ -220,7 +220,7 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
   [27, ['y6Priest', 'y6Morning']],
   [26, ['y6Posts']],
   [25, ['y6Posts2']],
-  [24, ['y6Posts3']],
+  [24, ['y6Posts3', 'y6Soon']],
 ];
 /** On the road to the valley, those who wait, and the wall along it with a stroke a day. */
 const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
@@ -238,7 +238,7 @@ const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
 const RANKS: readonly CrowdDef[] = NIGHTS.flatMap((night, i) =>
   (Object.entries(night) as [PostId, NightDef][]).map(([post, { ranks, area, kind }]) => ({
     zone: POSTS[post].zone,
-    steps: [VIGIL_NIGHTS[i]?.[post] ?? 'y6Soon'],
+    steps: [VIGIL_NIGHTS[i]?.[post] ?? 'y6Gate3'],
     areas: ranks,
     facing: post === 'wall' ? ('right' as const) : ('up' as const),
     mood: 'ranks' as const,
@@ -268,6 +268,9 @@ const COURT = {
   sagemer: [11, 4],
   sylvegarde: [16, 4],
 } as const satisfies Record<HouseId, readonly [number, number]>;
+
+/** The days after the third night. */
+const AFTER_SORA = ['y6Soon', 'y6Duel'] as const satisfies readonly StepId[];
 
 const USUAL: readonly LineDef[] = (
   [
@@ -511,6 +514,15 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y6WallReached3',
     act: 'wallHeld',
   },
+  {
+    zone: 'outdoor',
+    steps: ['y6Gate3'],
+    beat: 'y6Offered',
+    dialogue: 'y6GateOpen',
+    area: 'open-gate',
+    act: 'hoshiOffers',
+    skip: 'y6ByCourtesy',
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -562,6 +574,7 @@ export const YEAR_6_SKIPS = {
     hour: 21.5,
     to: { zone: 'port', spawn: 'quay' },
   },
+  y6ByCourtesy: { lines: ['story.skip.byCourtesy', 'story.skip.noFourth'], hour: 9 },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -577,7 +590,18 @@ export const year6: YearDef = {
   rains: [],
   snows: [],
   mists: [],
-  crowds: [...ROAD, ...RANKS],
+  crowds: [
+    ...ROAD,
+    ...RANKS,
+    // Through the gate, on either side of a lane.
+    {
+      zone: 'outdoor',
+      steps: ['y6Gate3'],
+      areas: ['open-gate-west', 'open-gate-east', 'open-gate-left', 'open-gate-right', 'ranks-24'],
+      facing: 'up',
+      mood: 'ranks',
+    },
+  ],
   evenings: {
     // The port usually has its own hour, at dusk: this time, one sees how far the sea has gone.
     y6Quay: { hour: 11, music: 'theme' },
@@ -597,7 +621,11 @@ export const year6: YearDef = {
   fieldsOpen: [],
   decor: [
     ...CHALKED,
-    { zone: 'outdoor', steps: NIGHT, props: [['barredGate', 20, 27]] },
+    {
+      zone: 'outdoor',
+      steps: NIGHT.filter((id) => id !== 'y6Gate3'),
+      props: [['barredGate', 20, 27]],
+    },
     { zone: 'hall', steps: ALL, props: [['founderScreen', 13, 4]] },
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     // The one who does not know it any more, by its burrow.
@@ -675,6 +703,7 @@ export const year6: YearDef = {
       dialogue: 'y6NobodyOut' as const,
     })),
     { zone: 'port', to: 'seabed', steps: ASHORE, dialogue: 'y6SeaLater' },
+    { zone: 'outdoor', to: 'port', steps: ['y6Gate3'], dialogue: 'y6NobodyOut' },
     { zone: 'port', to: 'seabed', steps: NIGHT, dialogue: 'y6NobodyOut' },
     { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
@@ -775,10 +804,19 @@ export const year6: YearDef = {
       zone: 'outdoor',
       npc: 'mio',
       point: 'party-nao',
-      steps: DAY,
+      steps: DAY.filter((id) => !AFTER_SORA.some((step) => step === id)),
       sheet: MIO,
       facing: 'right',
       dialogue: 'y6Mio',
+    },
+    {
+      zone: 'outdoor',
+      npc: 'mio',
+      point: 'party-nao',
+      steps: AFTER_SORA,
+      sheet: MIO,
+      facing: 'right',
+      dialogue: 'y6MioSora',
     },
     {
       zone: 'outdoor',
@@ -877,6 +915,7 @@ export const year6: YearDef = {
   lines: [
     { zone: CEREMONY.zone, npc: 'priest', steps: ONE_LEFT, dialogue: 'y6PriestOne' },
     { zone: CEREMONY.zone, npc: 'rival', steps: ONE_LEFT, dialogue: 'y6RenFeeds' },
+    { zone: 'classroom', npc: 'kiku', steps: AFTER_SORA, dialogue: 'y6KikuSora' },
     {
       zone: 'house',
       npc: 'nao',

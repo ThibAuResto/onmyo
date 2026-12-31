@@ -14,6 +14,8 @@ export const SHEETS = {
   sora: 'assets/gen/people/sora.png',
   mio: 'assets/gen/people/mio.png',
   mioSleeve: 'assets/gen/people/mioSleeve.png',
+  /** Sora, the third night of the siege, with an ofuda she wrote herself. */
+  soraOfuda: 'assets/gen/people/soraOfuda.png',
   student: 'assets/gen/people/student.png',
   sensei: 'assets/gen/people/sensei.png',
   director: 'assets/gen/people/director.png',
@@ -84,6 +86,7 @@ export type SheetKey = keyof typeof SHEETS;
 const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   mio: 2,
   mioSleeve: 2,
+  soraOfuda: 6,
   tadoro: 2,
   teruga: 2,
   tsuzumo: 2,
