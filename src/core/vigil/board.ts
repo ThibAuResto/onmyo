@@ -21,7 +21,14 @@ export type Asks =
   | { readonly does: 'place'; readonly post: PostId; readonly bond: number | null }
   | { readonly does: 'night' }
   /** That creature rests today. */
-  | { readonly does: 'refuse'; readonly bond: number };
+  | { readonly does: 'refuse'; readonly bond: number }
+  /** Whoever of the school holds that post holds no other. */
+  | { readonly does: 'keeps'; readonly post: PostId };
+
+/** Who is dragged: a creature, from its post or the tray, or whoever of the school holds a post. */
+export type Held =
+  | { readonly who: 'bond'; readonly bond: number; readonly from: PostId | null }
+  | { readonly who: 'school'; readonly post: PostId };
 
 /** The board after a gesture, and what it asks for, if anything. */
 export interface Next {
@@ -57,6 +64,23 @@ export function back({ post, hand, cursor }: Board): Board | null {
   return hand === null ? null : { cursor, post, hand: null };
 }
 
+/** The post that bond stands at: its place on the tray shows who it stands in for (#537). */
+export const postOf = ({ posts }: Vigil, bond: number): PostId | null =>
+  POST_IDS.find((id) => posts[id] === bond) ?? null;
+
+/** Who is taken from there, if anyone. */
+export function heldAt(vigil: Vigil, spot: Spot): Held | null {
+  if (spot.on === 'night') return null;
+  const post = spot.on === 'post' ? spot.post : postOf(vigil, spot.bond);
+  if (spot.on === 'bond') {
+    return post === null ? { who: 'bond', bond: spot.bond, from: null } : { who: 'school', post };
+  }
+  const bond = vigil.posts[spot.post];
+  return bond === null
+    ? { who: 'school', post: spot.post }
+    : { who: 'bond', bond, from: spot.post };
+}
+
 /** The first creature free to watch, for a post held by the school. */
 function firstFree(vigil: Vigil, bonds: number): number {
   const away = watching(vigil);
@@ -64,14 +88,13 @@ function firstFree(vigil: Vigil, bonds: number): number {
   return 0;
 }
 
-/** A creature for a post, or off it when it is already there; then on to the next one. */
+/** A creature for a post, then on to the next one. */
 function put(vigil: Vigil, board: Board, post: PostId, bond: number): Next {
   if (!mayWatch(vigil, bond)) return { board, asks: { does: 'refuse', bond } };
-  const leaves = vigil.posts[post] === bond;
   const next = POST_IDS[POST_IDS.indexOf(post) + 1];
   return {
-    board: leaves ? onPost(post) : next === undefined ? NIGHT : onPost(next),
-    asks: { does: 'place', post, bond: leaves ? null : bond },
+    board: next === undefined ? NIGHT : onPost(next),
+    asks: { does: 'place', post, bond },
   };
 }
 
@@ -79,6 +102,11 @@ function put(vigil: Vigil, board: Board, post: PostId, bond: number): Next {
 export function chosen(vigil: Vigil, board: Board, spot: Spot, bonds: number): Next {
   if (spot.on === 'night') return { board: NIGHT, asks: { does: 'night' } };
   if (spot.on === 'bond') {
+    const back = postOf(vigil, spot.bond);
+    // There waits whoever it stands in for: they take their post back.
+    if (back !== null) {
+      return { board: onPost(back), asks: { does: 'place', post: back, bond: null } };
+    }
     const at = { ...board, cursor: spot };
     if (board.post !== null) return put(vigil, at, board.post, spot.bond);
     if (!mayWatch(vigil, spot.bond))
@@ -92,15 +120,23 @@ export function chosen(vigil: Vigil, board: Board, spot: Spot, bonds: number): N
   return { board: { cursor: { on: 'bond', bond }, post: spot.post, hand: null }, asks: null };
 }
 
-/** A creature let go over a post, or over nothing: one taken off its card then leaves it. */
-export function dropped(
-  vigil: Vigil,
-  bond: number,
-  from: PostId | null,
-  over: PostId | null,
-): Asks | null {
-  if (over === from) return null;
+/** Someone let go over a spot, or over nothing: a creature taken off its post then leaves it. */
+export function dropped(vigil: Vigil, held: Held, over: Spot | null): Asks | null {
+  /** Let go over a free creature of the tray, it changes places with them. */
+  const swapped = (post: PostId): Asks | null => {
+    if (over?.on !== 'bond' || postOf(vigil, over.bond) !== null) return null;
+    if (!mayWatch(vigil, over.bond)) return { does: 'refuse', bond: over.bond };
+    return { does: 'place', post, bond: over.bond };
+  };
+  if (held.who === 'school') {
+    const { post } = held;
+    if (over?.on === 'post' && over.post !== post) return { does: 'keeps', post };
+    if (vigil.posts[post] === null) return swapped(post);
+    return over?.on === 'post' ? { does: 'place', post, bond: null } : null;
+  }
+  const { bond, from } = held;
   if (!mayWatch(vigil, bond)) return { does: 'refuse', bond };
-  if (over !== null) return { does: 'place', post: over, bond };
-  return from === null ? null : { does: 'place', post: from, bond: null };
+  if (over?.on === 'post')
+    return over.post === from ? null : { does: 'place', post: over.post, bond };
+  return from === null ? null : (swapped(from) ?? { does: 'place', post: from, bond: null });
 }

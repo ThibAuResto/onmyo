@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { back, chosen, dropped, FIRST_BOARD, moved, type Board, type Spot } from './board';
+import { back, chosen, dropped, FIRST_BOARD, heldAt, moved, type Board, type Spot } from './board';
 import { NO_VIGIL, placed, spent } from './vigil';
 
 const BONDS = 4;
@@ -28,13 +28,17 @@ describe('the board of the posts (#533)', () => {
     expect(chosen(vigil, board, board.cursor, BONDS).asks).toEqual({ does: 'night' });
   });
 
-  it('takes a creature off its post when it is chosen there again', () => {
+  it('gives the post back to whoever waits in the place of its creature (#537)', () => {
     const vigil = placed(NO_VIGIL, 'gate', 2);
     const open = chosen(vigil, FIRST_BOARD, gate, BONDS).board;
     expect(open.cursor).toEqual(bond(2));
-    const { asks, board } = chosen(vigil, open, bond(2), BONDS);
-    expect(asks).toEqual({ does: 'place', post: 'gate', bond: null });
-    expect(board.cursor).toEqual(gate);
+    // Whichever post is being filled, or none.
+    for (const board of [open, chosen(vigil, FIRST_BOARD, wall, BONDS).board, FIRST_BOARD]) {
+      expect(chosen(vigil, board, bond(2), BONDS)).toEqual({
+        board: FIRST_BOARD,
+        asks: { does: 'place', post: 'gate', bond: null },
+      });
+    }
   });
 
   it('with clicks: a creature first, then its post', () => {
@@ -64,16 +68,40 @@ describe('the board of the posts (#533)', () => {
       asks: refuse,
       board: { post: 'gate' },
     });
-    expect(dropped(vigil, 0, null, 'wall')).toEqual(refuse);
+    expect(dropped(vigil, { who: 'bond', bond: 0, from: null }, wall)).toEqual(refuse);
   });
 
   it('dragged: onto a post, from one to another, or off it', () => {
     const vigil = placed(NO_VIGIL, 'gate', 1);
-    expect(dropped(vigil, 2, null, 'wall')).toEqual({ does: 'place', post: 'wall', bond: 2 });
-    expect(dropped(vigil, 1, 'gate', 'wall')).toEqual({ does: 'place', post: 'wall', bond: 1 });
-    expect(dropped(vigil, 1, 'gate', null)).toEqual({ does: 'place', post: 'gate', bond: null });
-    expect(dropped(vigil, 1, 'gate', 'gate')).toBeNull();
-    expect(dropped(vigil, 2, null, null)).toBeNull();
+    const free = heldAt(vigil, bond(2));
+    const posted = heldAt(vigil, gate);
+    if (free === null || posted === null) throw new Error('nobody there');
+    expect(dropped(vigil, free, wall)).toEqual({ does: 'place', post: 'wall', bond: 2 });
+    expect(dropped(vigil, free, null)).toBeNull();
+    expect(dropped(vigil, free, bond(3))).toBeNull();
+    expect(dropped(vigil, posted, wall)).toEqual({ does: 'place', post: 'wall', bond: 1 });
+    expect(dropped(vigil, posted, gate)).toBeNull();
+    // Off its post, or for another of the tray.
+    for (const over of [null, bond(1)]) {
+      expect(dropped(vigil, posted, over)).toEqual({ does: 'place', post: 'gate', bond: null });
+    }
+    expect(dropped(vigil, posted, bond(3))).toEqual({ does: 'place', post: 'gate', bond: 3 });
+  });
+
+  it('dragged: whoever of the school holds a post, there and nowhere else (#537)', () => {
+    const vigil = placed(NO_VIGIL, 'gate', 1);
+    const waits = heldAt(vigil, bond(1));
+    expect(waits).toEqual({ who: 'school', post: 'gate' });
+    const stands = heldAt(vigil, wall);
+    expect(stands).toEqual({ who: 'school', post: 'wall' });
+    if (waits === null || stands === null) throw new Error('nobody there');
+    expect(dropped(vigil, waits, gate)).toEqual({ does: 'place', post: 'gate', bond: null });
+    expect(dropped(vigil, waits, wall)).toEqual({ does: 'keeps', post: 'gate' });
+    expect(dropped(vigil, waits, null)).toBeNull();
+    expect(dropped(vigil, stands, bond(3))).toEqual({ does: 'place', post: 'wall', bond: 3 });
+    expect(dropped(vigil, stands, bond(1))).toBeNull();
+    expect(dropped(vigil, stands, null)).toBeNull();
+    expect(dropped(spent(vigil, 3), stands, bond(3))).toEqual({ does: 'refuse', bond: 3 });
   });
 
   it('moves along the cards, the tray and down to the button', () => {

@@ -25,10 +25,16 @@ export const watching = ({ posts }: Vigil): number[] => POST_IDS.flatMap((id) =>
 
 export const mayWatch = ({ tired }: Vigil, bond: number): boolean => !tired.includes(bond);
 
-/** Sends a bond to a post, from another one if it stood there; null leaves it to the school. */
+/**
+ * Sends a bond to a post; null leaves it to the school. From another post, the two
+ * change places (#537): whoever stood there goes to the one it leaves.
+ */
 export function placed(vigil: Vigil, post: PostId, bond: number | null): Vigil {
   if (bond !== null && !mayWatch(vigil, bond)) throw new Error(`Bond ${bond} rests`);
-  const kept = (id: PostId): number | null => (vigil.posts[id] === bond ? null : vigil.posts[id]);
+  const kept = (id: PostId): number | null => {
+    const own = vigil.posts[id];
+    return own !== null && own === bond ? vigil.posts[post] : own;
+  };
   const posts = { gate: kept('gate'), wall: kept('wall'), strand: kept('strand'), [post]: bond };
   return { ...vigil, posts };
 }

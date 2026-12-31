@@ -53,7 +53,7 @@ export const POSTS: Readonly<Record<PostId, PostDef>> = {
     npc: 'watchWall',
     point: 'vigil-wall',
     facing: 'left',
-    holder: { name: 'npc.keeper.name', sheet: 'keeper', species: 'iwabe', method: 'tame' },
+    holder: { name: 'vigil.keeper', sheet: 'keeper', species: 'iwabe', method: 'tame' },
   },
   strand: {
     name: 'vigil.post.strand',

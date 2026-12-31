@@ -13,6 +13,7 @@ import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
+import { dragHint } from '../core/ui/dragHint';
 import { postsLayout } from '../core/ui/postsPanel';
 import { boxAt, type Point } from '../core/ui/tap';
 import {
@@ -21,8 +22,11 @@ import {
   dropped,
   FIRST_BOARD,
   moved,
+  heldAt,
+  postOf,
   type Asks,
   type Board,
+  type Held,
   type Spot,
 } from '../core/vigil/board';
 import { dusk, mayWatch, placed, POST_IDS, watching, type PostId } from '../core/vigil/vigil';
@@ -54,11 +58,20 @@ interface Press {
   readonly at: Point;
   /** What a click there does; an arrow of the tray turns its page. */
   readonly spot: Spot | 'left' | 'right';
-  /** The creature under it, and the post it was at. */
-  readonly bond: number | null;
-  readonly from: PostId | null;
-  /** It has gone far enough to carry that creature along. */
+  /** Who is under it. */
+  readonly held: Held | null;
+  /** It has gone far enough to carry them along. */
   carries: boolean;
+}
+
+type Refusal = Extract<Asks, { does: 'refuse' | 'keeps' }>;
+
+/** Someone as drawn and named, and what they will do. */
+interface Look {
+  readonly sheet: SheetKey;
+  readonly name: string;
+  readonly how: string;
+  readonly dark: boolean;
 }
 
 interface Card {
@@ -72,7 +85,8 @@ interface Card {
  * The day before a vigil (docs/year-6.md, #533): a card for each post, and under
  * them every creature of the player's but the shiki, the garden's included. One is
  * dragged onto a post, or a post is chosen, then a creature, either way round.
- * A post left alone is held by someone of the school.
+ * A post left alone is held by someone of the school, who waits in the place of the
+ * creature standing in for them (#537).
  */
 export class PostsScene extends Phaser.Scene {
   private actions!: ActionReader;
@@ -86,7 +100,11 @@ export class PostsScene extends Phaser.Scene {
   /** What the mouse is over. */
   private over: Spot | null = null;
   /** What was just refused, until the next move. */
-  private refused: number | null = null;
+  private refused: Refusal | null = null;
+  /** The keys were used last: the note says what they do. */
+  private keyed = false;
+  /** For how long the gesture has been shown; null once the player has done anything. */
+  private hintMs: number | null = 0;
   private decided = false;
   private paper!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
@@ -95,6 +113,7 @@ export class PostsScene extends Phaser.Scene {
   private cards!: readonly Card[];
   private tray!: readonly Phaser.GameObjects.Image[];
   private held!: Phaser.GameObjects.Image;
+  private hand!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super(POSTS_SCENE);
@@ -111,6 +130,8 @@ export class PostsScene extends Phaser.Scene {
     this.press = null;
     this.over = null;
     this.refused = null;
+    this.keyed = false;
+    this.hintMs = 0;
     this.decided = false;
   }
 
@@ -137,6 +158,7 @@ export class PostsScene extends Phaser.Scene {
     }));
     this.tray = Array.from({ length: slots }, image);
     this.held = image().setOrigin(0.5).setVisible(false);
+    this.hand = drawHand(this.add.graphics(), this.accent).setVisible(false);
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
@@ -153,7 +175,7 @@ export class PostsScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.pointWith(''));
   }
 
-  override update(): void {
+  override update(_time: number, delta: number): void {
     if (crossed(this, this.screen, postsLayout(this.screen.ui).panel)) {
       playSfx(this, 'cancel');
       this.scene.stop();
@@ -163,6 +185,7 @@ export class PostsScene extends Phaser.Scene {
       this.pointed(kind, inUi(at, this.screen));
       if (this.decided) return;
     }
+    this.showHint(delta);
     if (this.press !== null) return;
     if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
       playSfx(this, 'cancel');
@@ -173,10 +196,15 @@ export class PostsScene extends Phaser.Scene {
     }
     const moves = gridMoves(this.actions);
     if (moves.length > 0) {
+      this.keyed = true;
+      this.endHint();
       playSfx(this, 'menuMove');
       this.goes(moves.reduce((board, move) => moved(board, move, this.bonds.length), this.board));
     }
-    if (this.actions.justPressed('confirm')) this.choose(this.board.cursor);
+    if (this.actions.justPressed('confirm')) {
+      this.endHint();
+      this.choose(this.board.cursor);
+    }
   }
 
   private get progress(): Progress {
@@ -206,9 +234,9 @@ export class PostsScene extends Phaser.Scene {
 
   private does(asks: Asks): void {
     const { progress } = this;
-    if (asks.does === 'refuse') {
+    if (asks.does === 'refuse' || asks.does === 'keeps') {
       playSfx(this, 'cancel');
-      this.refused = asks.bond;
+      this.refused = asks;
       this.draw();
       return;
     }
@@ -226,8 +254,11 @@ export class PostsScene extends Phaser.Scene {
   /** The mouse or a finger, in interface pixels. */
   private pointed(kind: 'down' | 'move' | 'up' | 'lost', at: Point): void {
     const { press } = this;
-    if (kind === 'down') this.press = this.pressAt(at);
-    else if (kind === 'move' && press === null) this.hovers(this.spotAt(at));
+    if (kind === 'down') {
+      this.endHint();
+      this.keyed = false;
+      this.press = this.pressAt(at);
+    } else if (kind === 'move' && press === null) this.hovers(this.spotAt(at));
     else if (kind === 'move') this.carries(at);
     else {
       this.press = null;
@@ -242,23 +273,16 @@ export class PostsScene extends Phaser.Scene {
   private pressAt(at: Point): Press | null {
     const spot = this.spotAt(at) ?? this.arrowAt(at);
     if (spot === null) return null;
-    const { vigil } = this.progress;
-    const from = typeof spot === 'object' && spot.on === 'post' ? spot.post : null;
-    const bond =
-      typeof spot === 'object' && spot.on === 'bond'
-        ? spot.bond
-        : from === null
-          ? null
-          : vigil.posts[from];
-    return { at, spot, bond, from, carries: false };
+    const held = typeof spot === 'object' ? heldAt(this.progress.vigil, spot) : null;
+    return { at, spot, held, carries: false };
   }
 
-  /** Carries the creature it went down on, once it has gone a little way. */
+  /** Carries who it went down on, once it has gone a little way. */
   private carries(at: Point): void {
     const { press } = this;
-    if (press === null || press.bond === null) return;
-    const own = this.bonds[press.bond];
-    if (own === undefined || !mayWatch(this.progress.vigil, press.bond)) return;
+    if (press === null || press.held === null) return;
+    const who = press.held;
+    if (who.who === 'bond' && !mayWatch(this.progress.vigil, who.bond)) return;
     const { held } = postsStyle(this.screen.ui);
     if (!press.carries) {
       if (Math.hypot(at.x - press.at.x, at.y - press.at.y) < held.from) return;
@@ -266,23 +290,53 @@ export class PostsScene extends Phaser.Scene {
       this.board = { cursor: this.board.cursor, post: null, hand: null };
       this.refused = null;
       playSfx(this, 'menuMove');
-      this.held.setTexture(SPECIES[own.species].sheet, 0).setDisplaySize(held.icon, held.icon);
-      if (own.dark === true) this.held.setTint(DARK_TINT);
-      else this.held.clearTint();
-      this.held.setVisible(true);
+      this.lift(this.looksOf(who));
       this.over = null;
       this.draw();
     }
     this.held.setPosition(Math.round(at.x), Math.round(at.y));
     const spot = this.spotAt(at);
-    this.hovers(spot?.on === 'post' ? spot : null);
+    this.hovers(spot?.on === 'night' ? null : spot);
   }
 
-  private letGo({ spot, bond, from, carries }: Press, at: Point): void {
-    if (carries && bond !== null) {
-      const over = this.spotAt(at);
-      const post = over?.on === 'post' ? over.post : null;
-      const asks = dropped(this.progress.vigil, bond, from, post);
+  /** What the mouse, the finger or the hint carries. */
+  private lift({ sheet, dark }: Look): void {
+    const { icon } = postsStyle(this.screen.ui).held;
+    this.held.setTexture(sheet, 0).setDisplaySize(icon, icon).setAlpha(1).setVisible(true);
+    if (dark) this.held.setTint(DARK_TINT);
+    else this.held.clearTint();
+  }
+
+  /** While nobody is at a post, a hand drags a creature to one, again and again (#537). */
+  private showHint(delta: number): void {
+    if (this.hintMs === null) return;
+    const { vigil } = this.progress;
+    const { cards, slots } = postsLayout(this.screen.ui);
+    const bond = this.bonds.findIndex((_, i) => mayWatch(vigil, i));
+    const [from, to] = [slots[bond]?.icon, cards[0]?.icon];
+    if (watching(vigil).length > 0 || from === undefined || to === undefined) {
+      this.endHint();
+      return;
+    }
+    if (this.hintMs === 0) this.lift(this.looksOf({ who: 'bond', bond, from: null }));
+    this.hintMs += delta;
+    const { way, alpha } = dragHint(this.hintMs);
+    const x = Math.round(Phaser.Math.Linear(from.x + from.width / 2, to.x + to.width / 2, way));
+    const y = Math.round(Phaser.Math.Linear(middleOf(from), middleOf(to), way));
+    this.held.setPosition(x, y).setAlpha(alpha * HINT_ALPHA);
+    this.hand.setPosition(x, y).setAlpha(alpha).setVisible(true);
+  }
+
+  private endHint(): void {
+    if (this.hintMs === null) return;
+    this.hintMs = null;
+    this.held.setVisible(false);
+    this.hand.setVisible(false);
+  }
+
+  private letGo({ spot, held, carries }: Press, at: Point): void {
+    if (carries && held !== null) {
+      const asks = dropped(this.progress.vigil, held, this.spotAt(at));
       if (asks !== null) this.does(asks);
       return;
     }
@@ -299,7 +353,7 @@ export class PostsScene extends Phaser.Scene {
   private hovers(spot: Spot | null): void {
     const carries = this.press?.carries === true;
     if (carries || spot !== null) {
-      this.pointWith(carries ? 'grabbing' : spot?.on === 'bond' ? 'grab' : 'pointer');
+      this.pointWith(carries ? 'grabbing' : spot?.on === 'night' ? 'pointer' : 'grab');
     }
     if (JSON.stringify(spot) === JSON.stringify(this.over)) return;
     this.over = spot;
@@ -352,12 +406,16 @@ export class PostsScene extends Phaser.Scene {
   }
 
   /** Whoever stands at a post tonight. */
-  private at(post: PostId): { sheet: SheetKey; name: string; how: string; dark: boolean } {
-    const { vigil } = this.progress;
-    const bond = vigil.posts[post];
-    const own = bond === null ? undefined : this.bonds[bond];
-    if (own === undefined) {
-      const { name, sheet } = POSTS[post].holder;
+  private at(post: PostId): Look {
+    return this.looksOf(
+      heldAt(this.progress.vigil, { on: 'post', post }) ?? { who: 'school', post },
+    );
+  }
+
+  private looksOf(held: Held): Look {
+    const own = held.who === 'bond' ? this.bonds[held.bond] : undefined;
+    if (held.who === 'school' || own === undefined) {
+      const { name, sheet } = POSTS[held.who === 'school' ? held.post : POST_IDS[0]].holder;
       return {
         sheet: keptNow(sheet, this.progress),
         name: this.texts.t(name),
@@ -378,26 +436,47 @@ export class PostsScene extends Phaser.Scene {
   private says(): string {
     const t: Translator['t'] = (key, params) => this.texts.t(key, params);
     const { board, over, press, refused } = this;
-    if (refused !== null) return t('vigil.tooTired', { name: this.nameOf(refused) });
-    if (press?.carries === true && press.bond !== null) {
-      const name = this.nameOf(press.bond);
-      if (over?.on !== 'post' || over.post === press.from) return t('vigil.carry', { name });
-      return t('vigil.drop', { name, who: this.at(over.post).name });
+    if (refused !== null) return this.refusal(refused);
+    const { vigil } = this.progress;
+    if (press?.carries === true && press.held !== null) {
+      const { held } = press;
+      const asks = dropped(vigil, held, over);
+      if (asks?.does === 'place') {
+        const { post, bond } = asks;
+        const comes: Held =
+          bond === null ? { who: 'school', post } : { who: 'bond', bond, from: null };
+        return t('vigil.drop', { name: this.looksOf(comes).name, who: this.at(post).name });
+      }
+      if (asks?.does === 'refuse' || asks?.does === 'keeps') return this.refusal(asks);
+      const { name } = this.looksOf(held);
+      if (held.who === 'bond') return t('vigil.carry', { name });
+      return vigil.posts[held.post] === null
+        ? t('vigil.swap', { name })
+        : this.refusal({ does: 'keeps', post: held.post });
     }
     const spot = over ?? board.cursor;
     if (spot.on === 'night') return t('vigil.nightHelp');
     if (spot.on === 'bond' && board.hand !== spot.bond) {
-      const { vigil } = this.progress;
       const name = this.nameOf(spot.bond);
       const method = this.bonds[spot.bond]?.method;
       if (!mayWatch(vigil, spot.bond)) return t('vigil.tooTired', { name });
-      if (board.post !== null && vigil.posts[board.post] === spot.bond) {
-        return t('vigil.remove', { name });
+      const post = postOf(vigil, spot.bond);
+      if (post !== null) {
+        return t('vigil.remove', { name: this.looksOf({ who: 'school', post }).name, who: name });
       }
       if (method !== undefined) return t(`vigil.does.${method}`, { name });
     }
     if (board.hand !== null) return t('vigil.put', { name: this.nameOf(board.hand) });
-    return t('vigil.help');
+    return t(this.keyed ? 'vigil.helpKeys' : 'vigil.help');
+  }
+
+  private refusal(refused: Refusal): string {
+    if (refused.does === 'refuse') {
+      return this.texts.t('vigil.tooTired', { name: this.nameOf(refused.bond) });
+    }
+    const { post } = refused;
+    const { name } = this.looksOf({ who: 'school', post });
+    return this.texts.t('vigil.holder', { name, post: this.texts.t(POSTS[post].name) });
   }
 
   /** Writes every text and draws the panel. Only on a change: never once a frame. */
@@ -440,16 +519,18 @@ export class PostsScene extends Phaser.Scene {
       else image.clearTint();
       return image.setTexture(sheet, 0).setPosition(x, y).setDisplaySize(width, height);
     };
-    const carried = press?.carries === true ? press.bond : null;
+    const carried = press?.carries === true ? press.held : null;
+    const lands = carried !== null && dropped(vigil, carried, over)?.does === 'place';
+    /** Its picture is in the hand: faint where it was taken. */
+    const lifted = (spot: Spot): boolean =>
+      carried !== null && JSON.stringify(heldAt(vigil, spot)) === JSON.stringify(carried);
     POST_IDS.forEach((post, i) => {
       const [rects, card] = [at.cards[i], this.cards[i]];
       if (rects === undefined || card === undefined) return;
       const spot = { on: 'post', post } as const;
-      const target = carried !== null && isAt(over, spot);
-      box(rects.rect, spot, board.post === post || target);
+      box(rects.rect, spot, board.post === post || (lands && isAt(over, spot)));
       const { sheet, name, how, dark } = this.at(post);
-      const away = carried !== null && vigil.posts[post] === carried;
-      picture(card.icon, rects.icon, sheet, dark).setAlpha(away ? style.awayAlpha : 1);
+      picture(card.icon, rects.icon, sheet, dark).setAlpha(lifted(spot) ? style.awayAlpha : 1);
       card.name.setFontSize(style.name.size);
       card.who.setFontSize(style.name.size);
       put(card.name, rects.name, this.texts.t(POSTS[post].name));
@@ -460,18 +541,20 @@ export class PostsScene extends Phaser.Scene {
     const { font, size } = style.note;
     showText(this.note, wrapText(this.says(), metricsOf(font), size, at.note.width).join('\n'));
     this.note.setPosition(at.note.x, centred(at.note.y, at.note.height, this.note));
-    const away = watching(vigil);
     this.tray.forEach((image, i) => {
       const rects = at.slots[i];
       const bond = this.page * at.slots.length + i;
       const own = this.bonds[bond];
       image.setVisible(rects !== undefined && own !== undefined);
       if (rects === undefined || own === undefined) return;
-      box(rects.rect, { on: 'bond', bond }, board.hand === bond);
-      const busy = away.includes(bond) || bond === carried || !mayWatch(vigil, bond);
-      picture(image, rects.icon, SPECIES[own.species].sheet, own.dark === true).setAlpha(
-        busy ? style.awayAlpha : 1,
+      const spot = { on: 'bond', bond } as const;
+      box(rects.rect, spot, board.hand === bond || (lands && isAt(over, spot)));
+      // At a post, whoever it stands in for waits in its place.
+      const { sheet, dark } = this.looksOf(
+        heldAt(vigil, spot) ?? { who: 'bond', bond, from: null },
       );
+      const busy = lifted(spot) || !mayWatch(vigil, bond);
+      picture(image, rects.icon, sheet, dark).setAlpha(busy ? style.awayAlpha : 1);
     });
     const trayY = middleOf(at.slots[0]?.rect ?? at.panel);
     for (const to of this.turns) drawPageArrow(g, at.panel, trayY, to, this.accent);
@@ -481,6 +564,43 @@ export class PostsScene extends Phaser.Scene {
     drawSealButton(g, this.night, at.button, style, this.accent, under || isAt(over, night));
     if (under) drawCursor(g, at.button.x, middleOf(at.button), style.cursor, this.accent);
   }
+}
+
+/** How strong the creature of the hint shows: it is not there. */
+const HINT_ALPHA = 0.75;
+
+/** The hand that shows how to drag, a pixel a sign: `#` its outline, `o` its inside. */
+const HAND = [
+  '...##........',
+  '..#oo#.......',
+  '..#oo#.......',
+  '..#oo#.......',
+  '..#oo###.....',
+  '..#oo#oo###..',
+  '###oo#oo#oo#.',
+  '#oo#ooooooo#.',
+  '#ooooooooooo#',
+  '.#oooooooooo#',
+  '..#ooooooooo#',
+  '..#oooooooo#.',
+  '...#ooooooo#.',
+  '...#########.',
+] as const;
+
+/** Its finger is on (0, 0). */
+function drawHand(g: Phaser.GameObjects.Graphics, accent: Accent): Phaser.GameObjects.Graphics {
+  for (const [sign, color] of [
+    ['#', WASHI_COLORS.ink],
+    ['o', accent.moon],
+  ] as const) {
+    g.fillStyle(color, 1);
+    HAND.forEach((row, y) => {
+      [...row].forEach((at, x) => {
+        if (at === sign) g.fillRect(x - 3, y, 1, 1);
+      });
+    });
+  }
+  return g;
 }
 
 const middleOf = ({ y, height }: UiRect): number => y + height / 2;

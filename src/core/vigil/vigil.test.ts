@@ -20,7 +20,10 @@ describe('the posts of a vigil (docs/year-6.md)', () => {
     const first = placed(NO_VIGIL, 'gate', 2);
     const moved = placed(first, 'strand', 2);
     expect(moved.posts).toEqual({ gate: null, wall: null, strand: 2 });
-    expect(watching(placed(moved, 'gate', 0))).toEqual([0, 2]);
+    const two = placed(moved, 'gate', 0);
+    expect(watching(two)).toEqual([0, 2]);
+    // From post to post, the two change places (#537).
+    expect(placed(two, 'gate', 2).posts).toEqual({ gate: 2, wall: null, strand: 0 });
     expect(watching(placed(moved, 'strand', null))).toEqual([]);
   });
 
