@@ -74,6 +74,8 @@ export interface YearDef {
   readonly turn?: { readonly beat: BeatId; readonly season: Season; readonly rains?: true };
   /** The shiki gets left that many tiles further behind, and lies down once the player has stood that long. */
   readonly lags?: { readonly gap: number; readonly restMs: number };
+  /** The shiki stays behind from this moment on: it is not on the map. */
+  readonly strays?: { readonly after: BeatId; readonly until: BeatId };
   /** What the player has to do, in order. */
   readonly steps: readonly StepDef<StepId, StoryState>[];
   readonly sought: Readonly<Partial<Record<StepId, Sought>>>;
@@ -134,6 +136,8 @@ export interface Sought {
 export interface GardenMood {
   /** The students' creatures: gone, or gathered for the departure (data/departure.ts). */
   readonly students?: 'away' | 'gathered';
+  /** Everyone has left, the player's own too, by a gate nobody shut. */
+  readonly left?: true;
   /** Gone only until this, and if the last climax ended so. */
   readonly until?: { readonly beat: BeatId; readonly ending: StoryEnding };
   /** They sleep badly and tremble; or nothing moves any more while something is told. */
@@ -155,8 +159,12 @@ export interface EveningDef {
   /** The season it is then, if not the year's. */
   readonly season?: Look;
   readonly snowing?: true;
+  /** Indoors, one sees by Akari alone, over what is left of the light. */
+  readonly byAkari?: true;
   /** No wild creature comes near the courtyard. */
   readonly deserted?: true;
+  /** Nor anywhere. */
+  readonly empty?: true;
   /** Fireworks over the courtyard. */
   readonly fireworks?: true;
 }
@@ -219,10 +227,12 @@ export interface Casting {
 /** Someone who walks behind the shiki during some steps, from zone to zone. */
 export interface CompanionDef {
   readonly npc: string;
-  readonly sheet: SheetKey;
+  readonly sheet: Kept<SheetKey>;
   readonly steps: readonly StepId[];
   /** Said when the player turns to them. */
   readonly dialogue: Told;
+  /** Only once this is past. */
+  readonly after?: BeatId;
   /** In file behind the first, in their order. */
   readonly behind?: true;
   /** What they hold before them, that shines (data/embers.ts). */
@@ -299,6 +309,8 @@ export interface SceneDef {
   readonly revealed?: string;
   /** Waits for Akari to go out on that area of the `story` layer. */
   readonly dark?: string;
+  /** Waits for Akari to burn on that area of the `story` layer. */
+  readonly lit?: string;
   /** Waits for the player to talk to them. */
   readonly asked?: string;
   /** What happens first, before a word (data/acts.ts). */

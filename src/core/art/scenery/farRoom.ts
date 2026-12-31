@@ -90,3 +90,37 @@ export function eveningTally(): Bitmap {
   }
   return f.image;
 }
+
+const COVERS = [
+  ramp(P.ink, P.vermilion[0], P.vermilion[1], P.vermilion[2]),
+  ramp(P.ink, P.indigo[1], P.indigo[2], P.indigo[3]),
+  ramp(P.ink, P.wood[0], P.wood[1], P.wood[2]),
+] as const;
+
+/** The library, in Yuki's wheelbarrow: as many books as it holds, and a few more. */
+export function bookBarrow(): Bitmap {
+  const f = new Figure(64, 46, INK);
+  // Two rows of books on their side, one leaning.
+  for (let row = 0; row < 3; row++)
+    for (let k = 0; k < 4 - row; k++) {
+      const cover = COVERS[(row * 2 + k) % COVERS.length] ?? COVERS[0];
+      const [x, y] = [14 + row * 5 + k * 10, 19 - row * 6];
+      f.part(cover, [box(x, y, 9, 6)], { light: 1, shade: 2 });
+      f.tint(c(P.washi[1]), box(x + 1, y + 4, 7, 1));
+    }
+  f.part(TIMBER, [poly([8, 24], [56, 24], [50, 37], [16, 37])], { light: 1, shade: 2 });
+  f.tint(c(P.wood[0]), limb([11, 30], 0.5, [53, 30], 0.5));
+  f.part(TIMBER, [limb([54, 26], 1.4, [63, 21], 1.2)], { light: 1, shade: 1 });
+  f.part(TIMBER, [limb([46, 36], 1.4, [49, 44], 1.4)], { light: 1, shade: 1 });
+  f.part(GREY, [both(oval(16, 38, 7, 7), not(oval(16, 38, 3, 3)))], { light: 1, shade: 1 });
+  f.tint(c(P.wood[1]), oval(16, 38, 1.5, 1.5));
+  return f.outline().image;
+}
+
+/** One book, on the floor: closed, and set straight. */
+export function leftBook(): Bitmap {
+  const f = new Figure(32, 18, INK);
+  f.part(COVERS[0], [poly([9, 5], [23, 5], [25, 14], [7, 14])], { light: 1, shade: 2 });
+  f.tint(c(P.washi[1]), box(13, 7, 5, 4));
+  return f.outline().image;
+}

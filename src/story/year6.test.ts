@@ -5,6 +5,8 @@ import { HOUSE_IDS, HOUSE_TYPES, type HouseId } from '../../data/houses';
 import { UNSEEN } from '../../data/morning';
 import { rivalHouse, thirdHouse } from '../core/ceremony/ceremony';
 import { leaningOf } from '../../data/duels';
+import { COUNTING, LITTLE_ONES } from '../../data/examNight';
+import { SLIP_WAYS } from '../../data/slip';
 import { FAR_ROOM } from '../../data/farRoom';
 import { TRACES } from '../../data/traces';
 import { DIALOGUES } from '../../data/dialogues';
@@ -45,6 +47,9 @@ import {
   sceneIn,
   spotsIn,
   stepOf,
+  sceneLit,
+  filedBehind,
+  hasStrayed,
 } from './storyNow';
 import { lanternsOut, layZone } from './layZone';
 import { assaultAt, echoOf, endsNight, nightNow, watchAt, watchIn } from './vigilNow';
@@ -542,8 +547,86 @@ describe('a night of vigil (#495)', () => {
     expect(FAR_ROOM.keeps[leaningOf(10)]).toBe('y6SomeoneStays');
     expect(FAR_ROOM.keeps[leaningOf(-10)]).toBe('y6JustComeBack');
     back.live('y6HouseRead');
-    expect(stepOf(back)).toBe('y6Soon');
+    // What she asks for one last time, then the exam.
+    expect(stepOf(back)).toBe('y6Species');
+    for (const species of ['sagibi', 'ikunagi', 'kiriami'] as const)
+      back.record({ species, ...BOND });
+    expect(stepOf(back)).toBe('y6Exam');
     expect(companionOf(back)).toBeNull();
+  });
+
+  /** The evening of the exam: everything before it lived. */
+  const exam = (): Progress => {
+    const progress = trialGame();
+    for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6ExamBegun')))
+      progress.live(beat);
+    progress.endClimax('year6', 'soothed');
+    for (const species of ['sagibi', 'ikunagi', 'kiriami'] as const)
+      progress.record({ species, ...BOND });
+    return progress;
+  };
+
+  it('has five little ones hide, whom Akari alone shows, in any order (#509)', () => {
+    const progress = exam();
+    expect(sceneAsked('outdoor', 'kiku', progress)?.beat).toBe('y6ExamBegun');
+    progress.live('y6ExamBegun');
+    expect(new Set(LITTLE_ONES.map(({ zone }) => zone)).size).toBe(5);
+    for (const [i, { zone, area, at, beat, npc }] of [...LITTLE_ONES].reverse().entries()) {
+      expect(stepOf(progress)).toBe('y6Hidden');
+      const places = new Map([[area, { x: at.x, y: at.y, width: 1, height: 1 }]]);
+      progress.lit = false;
+      expect(sceneLit(zone, places, at, progress)).toBeNull();
+      progress.lit = true;
+      expect(sceneLit(zone, places, at, progress)?.beat).toBe(beat);
+      expect(sceneLit(zone, places, { x: at.x + 1, y: at.y }, progress)).toBeNull();
+      progress.live(beat);
+      expect(sceneLit(zone, places, at, progress)).toBeNull();
+      // They walk behind from then on, and a save keeps them.
+      const file = filedBehind(reload(progress)).map((one) => one.npc);
+      expect(file).toContain(npc);
+      expect(file).toHaveLength(i + 1);
+    }
+    expect(stepOf(progress)).toBe('y6Crossing');
+  });
+
+  it('leads the file across, all but one, and counts to the end (#509)', () => {
+    const progress = exam();
+    progress.live('y6ExamBegun');
+    for (const { beat } of LITTLE_ONES) progress.live(beat);
+    expect(heldBack('port', 'seabed', progress)).toBeNull();
+    expect(heldBack('outdoor', 'woods', progress)).toBe('y6RoadTaken');
+    expect(hasStrayed(progress)).toBe(false);
+    expect(cast('port', progress).map(({ name }) => name)).toEqual(['keeper', 'yuki', 'kiku']);
+    progress.live('y6FileLeaves');
+    expect(cast('port', progress)).toEqual([]);
+    expect(filedBehind(progress).map(({ npc }) => npc)).toEqual([
+      ...LITTLE_ONES.map(({ npc }) => npc),
+      'keeper',
+      'yuki',
+      'kiku',
+    ]);
+    // Nobody says so: it is not behind them any more.
+    expect(hasStrayed(progress)).toBe(true);
+    expect(crowdIn('seabed', progress)?.mood).toBe('ranks');
+    expect(SLIP_WAYS.some(({ zone, step }) => zone === 'seabed' && step === 'y6Crossing')).toBe(
+      true,
+    );
+    progress.live('y6SandHeld');
+    progress.live('y6Crossed');
+    const there = reload(progress);
+    expect(stepOf(there)).toBe('y6Count');
+    expect(filedBehind(there)).toEqual([]);
+    expect(crowdIn('seabed', there)).toBeNull();
+    expect(sceneIn('village', there, 'enter')?.act).toBe('countAloud');
+    const names = cast('village', there).map(({ name }) => name);
+    for (const { npc } of COUNTING.turns) expect(names).toContain(npc);
+    expect(names).not.toContain('sora');
+    // Nobody is in two places.
+    for (const zone of ['house', 'hall', 'classroom', 'shrine', 'outdoor'] as const)
+      for (const { name } of cast(zone, there)) expect(names).not.toContain(name);
+    there.live('y6ExamPassed');
+    expect(stepOf(there)).toBe('y6Soon');
+    expect(hasStrayed(there)).toBe(true);
   });
 
   it('ends at an open gate that nobody holds, with an offer nobody can accept (#505)', () => {

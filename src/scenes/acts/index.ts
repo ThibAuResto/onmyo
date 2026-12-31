@@ -16,10 +16,26 @@ import { mistTurns, seaOpens, sealGiven } from './mist';
 import { firstStone } from './papers';
 import { moonVeils } from './moonVeils';
 import type { Act } from './stage';
-import { roadFirst, roofFirst, roofLast, roadSecond, roadThird, yearOneEcho } from './guardWalk';
+import {
+  roadFirst,
+  roofFirst,
+  roofLast,
+  sandOpens,
+  roadSecond,
+  roadThird,
+  yearOneEcho,
+} from './guardWalk';
 import { hundredEight } from './bells';
 import { ranksSeen } from './ranks';
 import { bellRings, choosePosts, gateHeld, strandHeld, wallHeld } from './vigil';
+import {
+  countAloud,
+  littleClass,
+  littleDorm,
+  littleGarden,
+  littleShrine,
+  littleWoods,
+} from './examNight';
 import { farWindow, waysPart } from './farRoom';
 import { lastMorning, overTheWall } from './keeper';
 import { duelsOnceMore } from './onceMore';
@@ -92,6 +108,13 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   duelsOnceMore,
   overTheWall,
   lastMorning,
+  littleGarden,
+  littleDorm,
+  littleClass,
+  littleShrine,
+  littleWoods,
+  countAloud,
+  sandOpens,
   farWindow,
   waysPart,
   gateHeld,

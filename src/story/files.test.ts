@@ -33,7 +33,9 @@ function shownIn(year: number): SheetKey[] {
   return [
     ...cast,
     ...hidden,
-    ...def.companions.map(({ sheet }) => sheet),
+    ...def.companions.flatMap(({ sheet }) =>
+      typeof sheet === 'string' ? [sheet] : [sheet.yes, sheet.no],
+    ),
     ...garden.map(({ species }) => SPECIES[species].sheet),
     ...acts,
   ];

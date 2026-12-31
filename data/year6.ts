@@ -12,6 +12,8 @@ import type { SheetKey } from './characters';
 import { FAREWELL } from './farewell';
 import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from './houses';
 import { KEEPER } from './keeper';
+import { LITTLE_ONES } from './examNight';
+import { ART_PALETTE as P } from './palette';
 import { UNSEEN } from './morning';
 import { rivalHouse } from '../src/core/ceremony/ceremony';
 import type {
@@ -92,6 +94,8 @@ export const YEAR_6_BEATS = [
   'y6FoundGarden',
   'y6FoundShrine',
   'y6FoundWoods',
+  'y6FileLeaves',
+  'y6SandHeld',
   'y6Crossed',
   'y6ExamPassed',
   /** Back alone, for the shiki; and the one answer. */
@@ -149,13 +153,13 @@ export const YEAR_6 = [
   { id: 'y6Shut', done: (s) => s.has('y6SchoolShut') },
   { id: 'y6Islet', done: (s) => s.has('y6HouseIn') },
   { id: 'y6House', done: (s) => s.has('y6HouseRead') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y6Soon', done: () => false },
   { id: 'y6Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
   { id: 'y6Exam', done: (s) => s.has('y6ExamBegun') },
   { id: 'y6Hidden', done: (s) => HIDDEN.every((beat) => s.has(beat)) },
   { id: 'y6Crossing', done: (s) => s.has('y6Crossed') },
   { id: 'y6Count', done: (s) => s.has('y6ExamPassed') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y6Soon', done: () => false },
   /** Back alone: it ends the year. */
   { id: 'y6Answer', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
@@ -185,7 +189,11 @@ const PARTY = ['y6Wishes', 'y6Write'] as const satisfies readonly StepId[];
 const OUT: readonly StepId[] = [...NIGHT, ...FIRST];
 const DAY = ALL.filter(
   (id) =>
-    !OUT.includes(id) && !PARTY.some((step) => step === id) && id !== 'y6Quay' && id !== 'y6Chalk',
+    !OUT.includes(id) &&
+    !PARTY.some((step) => step === id) &&
+    id !== 'y6Quay' &&
+    id !== 'y6Chalk' &&
+    ALL.indexOf(id) < ALL.indexOf('y6Hidden'),
 );
 
 /** Until the mast is laid over the crack, at the bottom of the sea. */
@@ -219,6 +227,20 @@ const AFTER_HIM = ALL.slice(ALL.indexOf('y6Keeper') + 1);
 
 /** To the house across the water and back, Ren along. */
 const ACROSS = ['y6Islet', 'y6House'] as const satisfies readonly StepId[];
+
+/** The exam's night: nobody is left in the school but five who hide. */
+const BY_NIGHT = ['y6Hidden', 'y6Crossing'] as const satisfies readonly StepId[];
+/** Safe in Asanagi, all but one. */
+const SAFE = ALL.slice(ALL.indexOf('y6Count'));
+const GONE: readonly StepId[] = [...BY_NIGHT, ...SAFE];
+/** The school is shut, and they pack. */
+const PACKING = AFTER_HIM.filter((id) => id !== 'y6Shut' && !GONE.includes(id));
+/** Those who wait on the quay, to walk with the file. */
+const LAST_ONES = [
+  ['keeper', 'keeper', 'lantern-sensei', 'y6TomoQuay'],
+  ['yuki', 'yuki', 'lantern-yuki', 'y6YukiQuay'],
+  ['kiku', 'kiku', 'lantern-kiku', 'y6KikuQuay'],
+] as const;
 
 const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = [
   [34, ['y6Ranks']],
@@ -596,6 +618,52 @@ const SCENES: readonly SceneDef[] = [
     act: 'waysPart',
     skip: 'y6SideBySide',
   },
+  // The exam: no examiner, and no written paper.
+  {
+    zone: 'outdoor',
+    steps: ['y6Exam'],
+    beat: 'y6ExamBegun',
+    dialogue: 'y6KikuList',
+    asked: 'kiku',
+    skip: 'y6LightsOut',
+  },
+  ...LITTLE_ONES.map(({ zone, beat, area, found, comes }): SceneDef => ({
+    zone,
+    steps: ['y6Hidden'],
+    beat,
+    dialogue: found,
+    lit: area,
+    before: comes,
+  })),
+  {
+    zone: 'port',
+    steps: ['y6Crossing'],
+    beat: 'y6FileLeaves',
+    dialogue: 'y6FileLeaves',
+  },
+  {
+    zone: 'seabed',
+    steps: ['y6Crossing'],
+    beat: 'y6SandHeld',
+    dialogue: 'y6SandLoud',
+    area: 'sand-opens',
+    act: 'sandOpens',
+  },
+  {
+    zone: 'seabed',
+    steps: ['y6Crossing'],
+    beat: 'y6Crossed',
+    dialogue: 'y6SeesFires',
+    area: 'to-asanagi',
+    skip: 'y6ToAsanagi',
+  },
+  {
+    zone: 'village',
+    steps: ['y6Count'],
+    beat: 'y6ExamPassed',
+    dialogue: 'y6CountStarts',
+    act: 'countAloud',
+  },
 ];
 
 export const YEAR_6_SKIPS = {
@@ -663,6 +731,16 @@ export const YEAR_6_SKIPS = {
     hour: 17,
     to: { zone: 'outdoor', spawn: 'gate-down' },
   },
+  y6LightsOut: {
+    lines: ['story.skip.lightsOut', 'story.skip.fiveMissing'],
+    hour: 22,
+    to: { zone: 'outdoor', spawn: 'hall-door' },
+  },
+  y6ToAsanagi: {
+    lines: ['story.skip.toAsanagi'],
+    hour: 23,
+    to: { zone: 'village', spawn: 'square' },
+  },
   y6Dawn: { lines: ['story.skip.vigilOver', 'story.skip.theyRest'], hour: 10 },
 } as const satisfies Record<string, TimeSkip>;
 
@@ -672,9 +750,11 @@ export const year6: YearDef = {
   turn: { beat: 'y6Unseen', season: 'drought' },
   steps: YEAR_6,
   sought: SOUGHT,
-  nights: OUT,
+  // By lantern too, the way across.
+  nights: [...OUT, 'y6Crossing'],
   // It keeps its distance, this year, and lies down as soon as nobody walks.
   lags: { gap: 1, restMs: 1400 },
+  strays: { after: 'y6FileLeaves', until: 'y6Tomorrow' },
   rains: [],
   snows: [],
   mists: [],
@@ -686,6 +766,14 @@ export const year6: YearDef = {
       steps: AFTER_HIM,
       ending: 'repelled',
       areas: ['over-stopped', 'ranks-24'],
+      facing: 'up',
+      mood: 'ranks',
+    },
+    // The last rank, across the bottom of the sea.
+    {
+      zone: 'seabed',
+      steps: ['y6Crossing'],
+      areas: ['last-rank-west', 'last-rank-east'],
       facing: 'up',
       mood: 'ranks',
     },
@@ -713,14 +801,28 @@ export const year6: YearDef = {
     y6Keeper: { hour: 22, music: 'lastGuardian', lanterns: 0.6, deserted: true },
     y6Shut: { hour: 6.2, music: 'theme' },
     ...Object.fromEntries(ACROSS.map((id) => [id, { hour: 18.3, music: 'coast' }])),
+    // Nobody has lit anything: one sees by Akari.
+    y6Hidden: {
+      hour: 22,
+      music: 'night',
+      lanterns: 0,
+      deserted: true,
+      empty: true,
+      dark: P.indigo[1],
+      byAkari: true,
+    },
+    y6Crossing: { hour: 22.5, music: 'coast', lanterns: 0.5, deserted: true, empty: true },
+    // All the fires at once.
+    ...Object.fromEntries(SAFE.map((id) => [id, { hour: 20.5, music: 'wishes', empty: true }])),
     ...Object.fromEntries(EVES.map((id) => [id, { hour: 17, music: 'theme', deserted: true }])),
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
     ),
   },
-  garden: {},
+  // Tomo has opened the gate, and will walk before them.
+  garden: Object.fromEntries(GONE.map((id) => [id, { left: true }])),
   revealHints: [],
-  lightHints: [],
+  lightHints: ['y6Hidden'],
   fieldsOpen: [],
   decor: [
     ...CHALKED,
@@ -748,10 +850,11 @@ export const year6: YearDef = {
       props: [['fallenWing', 11, 7]],
     },
     { zone: 'hall', steps: AFTER_HIM, ending: 'soothed', props: [['brokenFloor', 10, 5]] },
-    // Bound again, his knot pulls on every creature: the little ones' do not wake up.
+    // Bound again, his knot pulls on every creature: the little ones' do not wake up,
+    // and are carried away with the rest.
     {
       zone: 'hall',
-      steps: AFTER_HIM,
+      steps: ['y6Shut', ...PACKING],
       ending: 'repelled',
       props: [
         ['asleepHayute', 7, 9],
@@ -767,6 +870,34 @@ export const year6: YearDef = {
         props: [[UNSEEN.left[own].trace, ...COURT[own]]],
       },
     ]),
+    // One book too few, and a barrow of the others.
+    { zone: 'classroom', steps: GONE, props: [['leftBook', 6, 8]] },
+    { zone: 'outdoor', steps: PACKING, props: [['bookBarrow', 27, 8]] },
+    { zone: 'port', steps: BY_NIGHT, props: [['bookBarrow', 19, 11]], until: 'y6FileLeaves' },
+    {
+      zone: 'village',
+      steps: SAFE,
+      props: [
+        ['bookBarrow', 14, 15],
+        ['asleepHayute', 12, 18],
+        ['asleepTeruga', 14, 19],
+        ['asleepIwabe', 13, 20],
+        ['paperLantern', 17, 12],
+        ['paperLantern', 25, 18],
+      ],
+    },
+    // Toki has put lanterns out, to be seen from the bottom of the sea.
+    {
+      zone: 'seabed',
+      steps: ['y6Crossing'],
+      props: [
+        ['paperLantern', 30, 22],
+        ['paperLantern', 36, 26],
+        ['paperLantern', 41, 23],
+        ['paperLantern', 44, 26],
+        ['paperLantern', 46, 23],
+      ],
+    },
     { zone: 'hearth', steps: ALL, props: [['oldHearth', 13, 9]] },
     // The one who does not know it any more, by its burrow.
     { zone: 'outdoor', steps: ALL, props: [['burrow', 2, 19]] },
@@ -831,7 +962,27 @@ export const year6: YearDef = {
       of: 'year3',
     },
   ],
-  companions: [{ npc: 'rival', sheet: 'ren', steps: ACROSS, dialogue: 'y6RenOnTheWay' }],
+  companions: [
+    { npc: 'rival', sheet: 'ren', steps: ACROSS, dialogue: 'y6RenOnTheWay' },
+    // She counts them, and they hold on to each other's sleeve.
+    { npc: 'mio', sheet: MIO, steps: BY_NIGHT, dialogue: 'y6MioCounts' },
+    ...LITTLE_ONES.map(({ npc, sheet, beat }) => ({
+      npc,
+      sheet,
+      steps: BY_NIGHT,
+      after: beat,
+      dialogue: 'y6HoldsSleeve' as const,
+      behind: true as const,
+    })),
+    ...LAST_ONES.map(([npc, sheet, , dialogue]) => ({
+      npc,
+      sheet,
+      steps: ['y6Crossing'] as const,
+      after: 'y6FileLeaves' as const,
+      dialogue,
+      behind: true as const,
+    })),
+  ],
   heldWays: [
     { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
     { zone: 'outdoor', to: 'valley', steps: ALL, dialogue: 'y6ValleyShut' },
@@ -850,6 +1001,11 @@ export const year6: YearDef = {
       steps: DARKEST,
       dialogue: 'y6NobodyOut' as const,
     })),
+    // The five are not on the road: they are, and it is no way for the little ones.
+    { zone: 'woods', to: 'coast', steps: BY_NIGHT, dialogue: 'y6RoadTaken' },
+    { zone: 'outdoor', to: 'woods', steps: ['y6Crossing'], dialogue: 'y6RoadTaken' },
+    { zone: 'port', to: 'seabed', steps: ['y6Hidden'], dialogue: 'y6NotAllHere' },
+    { zone: 'village', to: 'coast', steps: SAFE, dialogue: 'y6StayByFires' },
     { zone: 'port', to: 'seabed', steps: NIGHT, dialogue: 'y6NobodyOut' },
     { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
@@ -1096,6 +1252,57 @@ export const year6: YearDef = {
       facing: 'down',
       dialogue: 'y6DirectorShuts',
     },
+    // The exam: Kiku in the courtyard with her list, then those who wait on the quay.
+    {
+      zone: 'outdoor',
+      npc: 'kiku',
+      point: 'exam-kiku-6',
+      steps: ['y6Exam'],
+      sheet: 'kiku',
+      facing: 'down',
+      dialogue: 'y6KikuList',
+    },
+    ...LAST_ONES.map(([npc, sheet, point, dialogue]): CastDef => ({
+      zone: 'port',
+      npc,
+      point,
+      steps: BY_NIGHT,
+      until: 'y6FileLeaves',
+      sheet,
+      facing: 'down',
+      dialogue,
+    })),
+    // Round Toki's fires.
+    ...(
+      [
+        ['kiku', 'kiku', 'left', 'y6KikuSafe'],
+        ['mio', MIO, 'right', 'y6MioSafe'],
+        ['yuki', 'yuki', 'right', 'y6YukiSafe'],
+        ['keeper', 'keeper', 'down', 'y6TomoSafe'],
+        ['nao', 'nao', 'up', 'y6NaoSafe'],
+        ['ren', 'ren', 'up', 'y6RenSafe'],
+        ['director', 'director', 'up', 'y6DirectorSafe'],
+        ['ume', 'ume', 'left', 'y6UmeSafe'],
+        ['priest', 'priest', 'up', 'y6PriestSafe'],
+      ] as const
+    ).map(([npc, sheet, facing, dialogue]): CastDef => ({
+      zone: 'village',
+      npc: npc === 'ren' ? 'rival' : npc,
+      point: `count-${npc}`,
+      steps: SAFE,
+      sheet,
+      facing,
+      dialogue,
+    })),
+    ...LITTLE_ONES.map(({ npc, sheet }): CastDef => ({
+      zone: 'village',
+      npc,
+      point: `count-${npc}`,
+      steps: SAFE,
+      sheet,
+      facing: 'down',
+      dialogue: 'y6LittleEats',
+    })),
     // By the empty place, still.
     ...HOUSE_IDS.flatMap((rivalOf): CastDef[] => [
       {
@@ -1103,7 +1310,7 @@ export const year6: YearDef = {
         npc: 'rival',
         point: `vigil-${rivalOf}`,
         steps: ALL.filter(
-          (id) => !([...PARTY, 'y6Duel', ...DARKEST, ...ACROSS] as StepId[]).includes(id),
+          (id) => !([...PARTY, 'y6Duel', ...DARKEST, ...ACROSS, ...GONE] as StepId[]).includes(id),
         ),
         rivalOf,
         sheet: 'ren',
@@ -1114,7 +1321,7 @@ export const year6: YearDef = {
         zone: CEREMONY.zone,
         npc: 'renShiki',
         point: `vigil-shiki-${rivalOf}`,
-        steps: ALL.filter((id) => !(['y6Duel', ...DARKEST] as StepId[]).includes(id)),
+        steps: ALL.filter((id) => !(['y6Duel', ...DARKEST, ...GONE] as StepId[]).includes(id)),
         rivalOf,
         sheet: shikiOf(rivalOf),
         facing: 'left',
@@ -1149,8 +1356,37 @@ export const year6: YearDef = {
     { zone: 'hall', npc: 'sora', steps: [...PARTY, ...THROWN] },
     { zone: 'shrine', npc: 'director', steps: ['y6Lesson', 'y6Slip', 'y6Shut'] },
     { zone: 'hall', npc: 'sora', steps: ['y6Shut'] },
+    ...(
+      [
+        ['house', 'nao'],
+        ['hall', 'ume'],
+        ['shrine', 'priest'],
+        ['shrine', 'director'],
+        ['outdoor', 'keeper'],
+        ['classroom', 'kiku'],
+        ['classroom', 'yuki'],
+      ] as const
+    ).map(([zone, npc]) => ({ zone, npc, steps: GONE })),
+    { zone: 'classroom', npc: 'kiku', steps: ['y6Exam'] },
   ],
   lines: [
+    // The school is shut: each packs what they can carry.
+    ...(
+      [
+        ['house', 'nao', 'y6NaoPacks'],
+        ['hall', 'ume', 'y6UmePacks'],
+        ['classroom', 'kiku', 'y6KikuPacks'],
+        ['classroom', 'yuki', 'y6YukiPacks'],
+        ['outdoor', 'keeper', 'y6TomoPacks'],
+        ['outdoor', 'mio', 'y6MioPacks'],
+        ['shrine', 'director', 'y6DirectorLast'],
+        [CEREMONY.zone, 'rival', 'y6RenPacks'],
+        [CEREMONY.zone, 'priest', { soothed: 'y6PriestNone', repelled: 'y6PriestHeld' }],
+      ] as const
+    ).map(([zone, npc, dialogue]) => ({ zone, npc, steps: PACKING, dialogue })),
+    { zone: 'village', npc: 'toki', steps: SAFE, dialogue: 'y6TokiSafe' },
+    { zone: 'village', npc: 'elder', steps: SAFE, dialogue: 'y6ElderSafe' },
+    { zone: 'village', npc: 'fisher', steps: SAFE, dialogue: 'y6FisherSafe' },
     { zone: CEREMONY.zone, npc: 'priest', steps: ONE_LEFT, dialogue: 'y6PriestOne' },
     { zone: CEREMONY.zone, npc: 'rival', steps: ONE_LEFT, dialogue: 'y6RenFeeds' },
     { zone: 'classroom', npc: 'kiku', steps: AFTER_SORA, dialogue: 'y6KikuSora' },

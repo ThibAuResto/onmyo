@@ -4361,6 +4361,173 @@
     },
     "y6BothKnow": {
       "1": "He looks relieved. You understand what he has just decided. He understands that you have."
+    },
+    "y6KikuList": {
+      "1": "No written paper this year. No examiner. There is my list.",
+      "2": "Last year, I stopped before the end. This time, we go all the way.",
+      "3": "Twenty-five names to lead across. Tonight, by the bottom of the sea."
+    },
+    "y6MioCounts": {
+      "1": "Some are missing, I'm counting. They go where they feel at home: the garden, the dormitory, the classroom, the shrine, the torii in the woods.",
+      "2": "Keep Akari lit. They're afraid of the dark, and they hide in it all the same."
+    },
+    "y6LittleGarden": {
+      "1": "I wanted to stay with the creatures. But they left without me."
+    },
+    "y6LittleDorm": {
+      "1": "I made my bed. That way, you can tell someone lives here."
+    },
+    "y6LittleClass": {
+      "1": "I haven't finished learning to read. If the school shuts, where do I stop?"
+    },
+    "y6LittleShrine": {
+      "1": "There was a guardian here. So I thought it was the safest place."
+    },
+    "y6LittleWoods": {
+      "1": "I thought: if I go home by the road, nobody will know.",
+      "2": "And then I saw them."
+    },
+    "y6HoldsSleeve": {
+      "1": "A small hand is holding the sleeve in front. It won't let go to answer."
+    },
+    "y6TomoQuay": {
+      "1": "I've opened the garden gate. I walk ahead of my creatures. They follow, if I don't look back."
+    },
+    "y6YukiQuay": {
+      "1": "All the books. I forgot one. On purpose. Someone will have to come back for it."
+    },
+    "y6KikuQuay": {
+      "1": "I'll bring up the rear. That way I can see every head."
+    },
+    "y6NotAllHere": {
+      "1": "Not yet. Some are missing."
+    },
+    "y6RoadTaken": {
+      "1": "Not that way. The road is theirs."
+    },
+    "y6FileLeaves": {
+      "1": "Twenty-five. Each holds someone's sleeve. No letting go, no running.",
+      "2": "Your shiki has gone right to the end, behind me. This year, it always follows from afar."
+    },
+    "y6SandLoud": {
+      "1": "The sand slides underfoot, then it opens. Everything that slept on it goes up at once."
+    },
+    "y6SandBack": {
+      "1": "Nobody's hurt! Hold on tight, we'll go again."
+    },
+    "y6SeesFires": {
+      "1": "Up there, look. She has lit every fire."
+    },
+    "y6CountStarts": {
+      "1": "Nobody sits down. We count first.",
+      "2": "One name after the other, out loud. Say them with me."
+    },
+    "y6CountUpTo": {
+      "1": "Nineteen. Twenty. Twenty-one. Twenty-two."
+    },
+    "y6Count23": {
+      "1": "\"Koji.\" Twenty-three."
+    },
+    "y6Count24": {
+      "1": "\"Mitsu.\" Twenty-four."
+    },
+    "y6Count25": {
+      "1": "\"Aki.\" Twenty-five."
+    },
+    "y6CountSora": {
+      "1": "\"Sora.\""
+    },
+    "y6CountPassed": {
+      "1": "Twenty-five. I have nothing else to write down.",
+      "2": "That was the exam. You've passed, all of you."
+    },
+    "y6TokiBowls": {
+      "1": "Twenty-five? I put out twenty-six bowls."
+    },
+    "y6TokiEats": {
+      "1": "Never mind. That one, we'll keep warm. Sit down, it's piping hot."
+    },
+    "y6NotInLine": {
+      "1": "Everyone blows on their bowl. It is warm here.",
+      "2": "You lower your hand, without looking, to where there is always a head.",
+      "3": "There is nothing. Your shiki was not in the file."
+    },
+    "y6KikuSafe": {
+      "1": "I've put the list away. Unfolded."
+    },
+    "y6MioSafe": {
+      "1": "I kept the place beside me. You never know."
+    },
+    "y6YukiSafe": {
+      "1": "Three hundred and twelve books. One is missing, all is well."
+    },
+    "y6TomoSafe": {
+      "1": "They've lain down in a heap. Just like in the garden."
+    },
+    "y6NaoSafe": {
+      "1": "I left the soup on the table. If anyone goes back, it'll be cold, but it'll be there."
+    },
+    "y6RenSafe": {
+      "1": "I carried mine on my back. It weighs less than my bag.",
+      "2": "Where's yours?"
+    },
+    "y6DirectorSafe": {
+      "1": "Forty years since I last ate outdoors."
+    },
+    "y6UmeSafe": {
+      "1": "Rice for everyone. My hand was right."
+    },
+    "y6PriestSafe": {
+      "1": "I'm asleep on my feet. It's a good sign: I've stopped listening."
+    },
+    "y6TokiSafe": {
+      "1": "Have some more. Nobody crosses the sea on an empty stomach."
+    },
+    "y6ElderSafe": {
+      "1": "A new house needs noise inside to stand. Thank you."
+    },
+    "y6FisherSafe": {
+      "1": "Coming by the bottom of the sea. On foot. Nobody will believe me."
+    },
+    "y6LittleEats": {
+      "1": "Did we really pass the exam? All I did was walk."
+    },
+    "y6StayByFires": {
+      "1": "Not by the road. Stay by the fire."
+    },
+    "y6NaoPacks": {
+      "1": "The rice, we take. The soup, I'll make all the same, on the last evening."
+    },
+    "y6UmePacks": {
+      "1": "We're cooking all that's left. My hand is right at last."
+    },
+    "y6KikuPacks": {
+      "1": "I'm only taking one sheet of paper. It's folded in four."
+    },
+    "y6YukiPacks": {
+      "1": "One by one, into the barrow. They don't like to be rushed."
+    },
+    "y6TomoPacks": {
+      "1": "They won't come out on their own. I'll have to walk ahead."
+    },
+    "y6MioPacks": {
+      "1": "My suitcase is ready. I packed it twice, and unpacked it twice."
+    },
+    "y6DirectorLast": {
+      "1": "I will leave last. It is the only thing I still know how to do."
+    },
+    "y6RenPacks": {
+      "1": "I packed its bag. It's silly, it has nothing. I put its bowl in."
+    },
+    "y6PriestNone": {
+      "1": "Not one breath left, at night. I still listen. Out of habit."
+    },
+    "y6PriestHeld": {
+      "1": "The last one is not asleep, he holds. Holding makes no sound."
+    },
+    "y6LastRankSeen": {
+      "1": "They've seen us. Everyone back, no shouting.",
+      "2": "Slow their heads with Yodomi, and we'll go through in one go."
     }
   },
   "ceremony": {
@@ -4824,7 +4991,8 @@
     "pull": "Pull, in order",
     "letGo": "Let go",
     "call": "Call your shiki",
-    "slow": "Yodomi: slow their heads"
+    "slow": "Yodomi: slow their heads",
+    "count": "Say the next name"
   },
   "story": {
     "place": {
@@ -4856,7 +5024,8 @@
       "valley": "Cherry Valley",
       "portGate": "The path to the port",
       "seabed": "The bottom of the sea",
-      "farRoom": "The far house"
+      "farRoom": "The far house",
+      "file": "The file"
     },
     "skip": {
       "night": "That night...",
@@ -4947,7 +5116,10 @@
       "noReason": "Evening falls early, for a summer.",
       "darkest": "That night, there is not one star left.",
       "hisBell": "In the morning, the headmaster rang the bell himself.",
-      "sideBySide": "You walk back side by side, and talk about the way for the little ones."
+      "sideBySide": "You walk back side by side, and talk about the way for the little ones.",
+      "lightsOut": "Night falls. Nobody lights anything.",
+      "fiveMissing": "On the quay, Kiku counts. Twenty.",
+      "toAsanagi": "You climb up the strand, one by one. It smells of soup."
     }
   },
   "objective": {
