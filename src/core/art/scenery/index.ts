@@ -8,6 +8,7 @@ import type { Drawn, Pane } from './buildings';
 import { shinroShut } from '../shinro';
 import { goneImage } from '../fighters';
 import { yurazuDeep } from '../yurazu';
+import * as asanagi from './asanagi';
 import * as coast from './coast';
 import * as farRoom from './farRoom';
 import * as fields from './fields';
@@ -154,6 +155,13 @@ const BARE = {
   loneTable: () => plain(farRoom.loneTable()),
   bookBarrow: () => plain(farRoom.bookBarrow()),
   leftBook: () => plain(farRoom.leftBook()),
+  footprints: () => plain(asanagi.footprints()),
+  bowlsFew: () => plain(asanagi.bowlTable(4)),
+  bowlsSome: () => plain(asanagi.bowlTable(9)),
+  bowlsMany: () => plain(asanagi.bowlTable(15)),
+  cleanStove: () => plain(asanagi.cleanStove()),
+  directorCrate: () => plain(asanagi.directorCrate(false)),
+  leftCoat: () => plain(asanagi.directorCrate(true)),
   eveningTally: () => plain(farRoom.eveningTally()),
   snowPole: () => plain(pass.snowPole()),
   icicleRock: () => plain(pass.icicleRock()),

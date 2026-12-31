@@ -9,10 +9,21 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6_BEATS } from '../../data/year6';
-import { YEAR_7 } from '../../data/year7';
+import { CAST } from '../../data/story';
+import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
-import { endingNow, objectiveOf, stepOf } from './storyNow';
+import {
+  castIn,
+  decorIn,
+  endingNow,
+  hasTurned,
+  objectiveOf,
+  sceneAsked,
+  stepOf,
+  trackNow,
+  type StoryNpc,
+} from './storyNow';
 
 const reload = (progress: Progress): Progress =>
   Progress.restore(
@@ -76,5 +87,62 @@ describe('year 7 (#547)', () => {
         expect(texts.objective, id).toHaveProperty(id);
         expect(texts.why, id).toHaveProperty(id);
       }
+  });
+});
+
+/** At the start of the seventh year, after these moments of it. */
+function seventh(...beats: readonly (typeof YEAR_7_BEATS)[number][]): Progress {
+  const progress = finished(6, 'soothed');
+  progress.nextYear();
+  for (const beat of beats) progress.live(beat);
+  return progress;
+}
+
+/** Who is there, by name, among those the story places and those who live there. */
+const inVillage = (progress: Progress): readonly string[] => {
+  const points = new Map(
+    CAST.map(({ point }) => [point, { x: 1, y: 1, width: 1, height: 1 }] as const),
+  );
+  const locals = ['toki', 'elder', 'fisher'].map((name) => ({ name }) as StoryNpc);
+  return castIn('village', locals, points, progress).map(({ name }) => name);
+};
+
+describe('those who go across (#548)', () => {
+  it('empties the village a little at each step, and never says so', () => {
+    const steps = [
+      seventh(),
+      seventh('y7TracksSeen'),
+      seventh('y7TracksSeen', 'y7NoteRead'),
+      seventh('y7TracksSeen', 'y7NoteRead', 'y7CoatFound'),
+    ];
+    expect(steps.map(stepOf)).toEqual(['y7Tracks', 'y7Bowls', 'y7Lamp', 'y7Soon']);
+    const [first, bowls, lamp, after] = steps.map(inVillage);
+    expect(first).toEqual(expect.arrayContaining(['fisher', 'ume', 'director', 'nao', 'toki']));
+    for (const gone of ['fisher', 'ume']) expect(bowls).not.toContain(gone);
+    expect(bowls).toContain('director');
+    for (const there of [lamp, after]) expect(there).not.toContain('director');
+    expect(after).toEqual(expect.arrayContaining(['nao', 'kiku', 'mio', 'rival', 'toki']));
+  });
+
+  it('leaves more full bowls each time, a clean stove, and a folded coat', () => {
+    const props = (progress: Progress): readonly string[] =>
+      decorIn('village', progress).map(([prop]) => prop);
+    expect(props(seventh())).toEqual(expect.arrayContaining(['bowlsFew', 'directorCrate']));
+    expect(props(seventh())).not.toContain('cleanStove');
+    expect(props(seventh('y7TracksSeen'))).toEqual(
+      expect.arrayContaining(['bowlsSome', 'cleanStove', 'directorCrate']),
+    );
+    const after = props(seventh('y7TracksSeen', 'y7NoteRead'));
+    expect(after).toEqual(expect.arrayContaining(['bowlsMany', 'leftCoat']));
+    expect(after).not.toContain('directorCrate');
+  });
+
+  it('is told by those who stay: Toki, then Nao', () => {
+    expect(sceneAsked('village', 'toki', seventh('y7TracksSeen'))?.then).toBe('y7UmeNote');
+    const lamp = seventh('y7TracksSeen', 'y7NoteRead');
+    expect(sceneAsked('village', 'nao', lamp)?.then).toBe('y7NobodyLaughs');
+    expect([hasTurned(lamp), trackNow('coast', lamp)]).toEqual([false, 'coastLast']);
+    lamp.live('y7CoatFound');
+    expect([hasTurned(lamp), trackNow('coast', lamp)]).toEqual([true, 'coastBare']);
   });
 });

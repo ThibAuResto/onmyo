@@ -4604,10 +4604,74 @@
       "1": "La lune ne revient pas. On finit par s'habituer. C'est ça qui m'ennuie."
     },
     "y7Fisher": {
-      "1": "La mer bouge un peu, depuis hier. Un tout petit peu."
+      "1": "Il y a des pas sur la plage, ce matin. Je connais ces bottes-là."
     },
     "y7Little": {
       "1": "On rentre quand, à la maison ?"
+    },
+    "y7TracksSeen": {
+      "1": "Des traces de pas, dans le sable humide. Plusieurs personnes. Elles marchaient sans se presser.",
+      "2": "Elles partent toutes vers l'école. Aucune ne revient."
+    },
+    "y7TracksRen": {
+      "1": "Personne n'est venu les chercher. J'ai veillé toute la nuit. Ils y sont allés tout seuls."
+    },
+    "y7TokiBowls": {
+      "1": "Vingt-six bols. Je les remplis tous. Le soir, il en reste, et je ne les range pas.",
+      "2": "Le fourneau d'Ume est froid. Propre, comme neuf. Il y avait ça dessus. Lis, toi. Moi, je n'ai pas mes yeux."
+    },
+    "y7UmeNote": {
+      "1": "« Je suis fatiguée, c'est tout. »"
+    },
+    "y7NaoCoat": {
+      "1": "Son manteau. Plié. Les clés de l'école. La liste des élèves, et il a rayé son nom à lui. Avec une règle.",
+      "2": "Il est allé éteindre."
+    },
+    "y7NobodyLaughs": {
+      "1": "Personne ne rit. Nao non plus.",
+      "2": "De l'autre côté de l'eau, la fenêtre du bureau est toujours allumée. Tu prends les clés. Personne d'autre n'a tendu la main."
+    },
+    "y7CoatAgain": {
+      "1": "Son manteau est encore plié. Personne n'ose s'asseoir sur la caisse."
+    },
+    "y7StoveAgain": {
+      "1": "Le fourneau d'Ume. « Je suis fatiguée, c'est tout. » Elle a laissé le couvercle dessus, pour que le mot ne s'envole pas. Il n'y a pas de vent."
+    },
+    "y7BowlsLeft": {
+      "1": "Des bols pleins. La soupe est froide. Toki les a comptés, et n'a rien dit."
+    },
+    "y7KikuLate": {
+      "1": "Ce matin, j'ai sorti une caisse de trop. Puis deux. Je les laisse dehors."
+    },
+    "y7MioLate": {
+      "1": "Le soir, je compte moins fort. Personne ne me l'a demandé."
+    },
+    "y7YukiLate": {
+      "1": "J'ai encore un livre à aller chercher. C'est une bonne raison de se lever. Tout le monde n'en a pas une."
+    },
+    "y7TomoLate": {
+      "1": "Elles dorment tournées vers la colline. Je leur parle par-derrière. Elles remuent une oreille. C'est déjà ça."
+    },
+    "y7NaoLate": {
+      "1": "Ume disait que je salais trop. J'ai trop salé, exprès. Elle n'est pas venue râler."
+    },
+    "y7RenLate": {
+      "1": "Ils ne sont pas lâches. Ils sont fatigués. Contre des lâches, je saurais quoi faire."
+    },
+    "y7DirectorLate": {
+      "1": "Ma lampe, encore. Trente ans que je répète d'éteindre en sortant."
+    },
+    "y7PriestLate": {
+      "1": "On me demande si c'est mal, d'y aller. J'ai cherché dans mes livres. Personne n'avait posé la question."
+    },
+    "y7TokiLate": {
+      "1": "Un bol vide, je le lave. Un bol plein, je le laisse."
+    },
+    "y7ElderLate": {
+      "1": "Ils partent la nuit, et ils ferment leur porte derrière eux. Des gens bien élevés."
+    },
+    "y7LittleLate": {
+      "1": "Ma maman est partie de l'autre côté. Elle a dit que c'était calme, là-bas."
     }
   },
   "ceremony": {
@@ -5206,7 +5270,10 @@
       "lightsOut": "La nuit tombe. Personne n'allume.",
       "fiveMissing": "Sur le quai, Kiku compte. Vingt.",
       "toAsanagi": "On remonte par la grève, un par un. Ça sent la soupe.",
-      "sameWay": "Le même chemin, dans l'autre sens. Sans personne derrière."
+      "sameWay": "Le même chemin, dans l'autre sens. Sans personne derrière.",
+      "eachNight": "Les nuits passent. Le matin, il y a d'autres traces.",
+      "lampSeen": "Le soir, le directeur regarde sa fenêtre éclairée, par-dessus l'eau.",
+      "notThere": "Un matin, il n'est pas là pour l'appel."
     }
   },
   "objective": {
