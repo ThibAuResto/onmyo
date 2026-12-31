@@ -4,13 +4,13 @@
  */
 import { ARENA_ART, type ArenaId } from '../../../data/combat/arenas';
 import { ART_PALETTE as P } from '../../../data/palette';
-import type { Season } from '../../../data/seasons';
+import { isDry, type Season } from '../../../data/seasons';
 import { TITLE_ART } from '../../../data/ui/titleArt';
 import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './pixels';
 import { classrooms, dormitory, greatHall, type Drawn } from './scenery/buildings';
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
-import { driedMud, grass, sand, seabed, stillWater, water } from './scenery/ground';
+import { COLD, driedMud, grass, sand, seabed, stillWater, water } from './scenery/ground';
 import { bentPine, driftwood, seaRock, turnedBoat } from './scenery/coast';
 import { anchor, kelp, ribs, wreck } from './scenery/seabed';
 import { ice, icicleRock, nailStone, snowPole } from './scenery/pass';
@@ -258,7 +258,7 @@ function forestFloor(x: number, d: number, season: Season): Rgb {
     if (fleck > 0.985) return c(P.earth[0]);
     return c(P.earth[grain > 0.6 ? 2 : grain > 0.38 || edge < 0.7 ? 1 : 0]);
   }
-  if (season === 'drought')
+  if (isDry(season))
     return c(
       fleck > 0.97 ? P.straw[2] : grain > 0.6 ? P.tea[1] : grain > 0.36 ? P.tea[0] : P.wood[0],
     );
@@ -308,7 +308,7 @@ function terraces(x: number, d: number, meadow: Rgb, season: Season): Rgb {
     if (ear > 0.45) return c(P.gold[1]);
     return c(ear > 0.2 ? P.straw[2] : P.straw[0]);
   }
-  if (season === 'drought') return driedMud(across + 900, deep * 2);
+  if (isDry(season)) return driedMud(across + 900, deep * 2);
   const sky = noise(across * 0.4 + 900, deep * 3, 30, 86);
   if (along < 0.22) return c(P.sea[0]);
   if (
@@ -482,6 +482,15 @@ const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, se
   coastDry: ['coast', false, 'drought'],
   coastDryNight: ['coast', true, 'drought'],
   shrineDry: ['shrine', true, 'drought'],
+  academyHeld: ['academy', false, 'heldAutumn'],
+  academyHeldNight: ['academy', true, 'heldAutumn'],
+  woodsHeld: ['woods', false, 'heldAutumn'],
+  woodsHeldNight: ['woods', true, 'heldAutumn'],
+  fieldsHeld: ['fields', false, 'heldAutumn'],
+  fieldsHeldNight: ['fields', true, 'heldAutumn'],
+  coastHeld: ['coast', false, 'heldAutumn'],
+  coastHeldNight: ['coast', true, 'heldAutumn'],
+  shrineHeld: ['shrine', true, 'heldAutumn'],
   seabed: ['seabed', false, 'drought'],
   seabedNight: ['seabed', true, 'drought'],
 };
@@ -501,14 +510,26 @@ function standing(place: Place, season: Season): Stands {
   const winter = season === 'winter';
   // In winter, a crust of snow on whatever stands there.
   const on = (image: Bitmap): Bitmap => (winter ? snowed({ image, panes: [] }).image : image);
-  const dry = season === 'drought';
-  const shrub = on(bush(winter ? 'snow' : autumn ? 'bronze' : dry ? 'dry' : 'plain'));
+  const dry = isDry(season);
+  const shrub = on(
+    bush(
+      winter
+        ? 'snow'
+        : autumn
+          ? 'bronze'
+          : season === 'heldAutumn'
+            ? 'held'
+            : dry
+              ? 'dry'
+              : 'plain',
+    ),
+  );
   const azalea = winter
     ? shrub
     : season === 'summer'
       ? hydrangea('blue')
-      : bush(autumn ? 'red' : dry ? 'dry' : 'azalea');
-  const tree = winter ? bareTree(80, 84, 8) : maple();
+      : bush(autumn ? 'red' : season === 'heldAutumn' ? 'held' : dry ? 'dry' : 'azalea');
+  const tree = winter ? bareTree(80, 84, 8) : maple(season === 'heldAutumn');
   if (place === 'shrine') {
     return [
       [320, torii(), 12],
@@ -629,7 +650,7 @@ export function arenaArt(kind: ArenaId): Bitmap {
   const autumn = season === 'autumn';
   const winter = season === 'winter';
   const rain = season === 'lateSpring';
-  const dry = season === 'drought';
+  const dry = isDry(season);
   const { width, height, horizon } = ARENA_ART;
   const image = createBitmap(width, height);
   fill(image, 0, horizon, (x, y) => {
@@ -744,24 +765,39 @@ export function arenaArt(kind: ArenaId): Bitmap {
       horizon + foot,
     );
   if (place === 'academy' || place === 'woods') growth(land, place, season);
+  if (season === 'heldAutumn') {
+    chill(land, 0.42);
+    // The sky of the day is as cold as the ground, and its clouds do not move.
+    if (!dark) chill(image, 0.55);
+  }
   if (dark) nightfall(land, 0, height, dry ? '#434a88' : undefined);
   stamp(image, land, 0, 0);
   if (dark) nightLights(image, place, season);
   return image;
 }
 
+/** The cold of year 7 lies on everything but the leaves, dark red; `share` of it. */
+function chill(image: Bitmap, share: number): void {
+  const { data } = image;
+  for (let i = 0; i < data.length; i += 4) {
+    const color: Rgb = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
+    const leaf = color[0] > color[1] * 1.9 && color[0] < 145;
+    if (data[i + 3] === 0 || leaf) continue;
+    COLD.forEach((to, k) => (data[i + k] = Math.round((color[k] ?? 0) * (1 - share) + to * share)));
+  }
+}
+
 /** Flowers and tufts scattered over the ground, off the path. */
 function growth(land: Bitmap, place: 'academy' | 'woods', season: Season): void {
   const { width, horizon } = ARENA_ART;
-  const autumn = season === 'autumn' || season === 'drought';
-  const kinds =
-    season === 'drought'
-      ? (['bronzeFern', 'bronzeFern', 'bronzeFern'] as const)
-      : autumn
-        ? (['bronzeFern', place === 'woods' ? 'bronzeFern' : 'mum', 'spiderlily'] as const)
-        : place === 'woods'
-          ? (['fern', 'fern', 'spiderlily'] as const)
-          : (['daisy', 'bellflower', 'fern'] as const);
+  const autumn = season === 'autumn' || isDry(season);
+  const kinds = isDry(season)
+    ? (['bronzeFern', 'bronzeFern', 'bronzeFern'] as const)
+    : autumn
+      ? (['bronzeFern', place === 'woods' ? 'bronzeFern' : 'mum', 'spiderlily'] as const)
+      : place === 'woods'
+        ? (['fern', 'fern', 'spiderlily'] as const)
+        : (['daisy', 'bellflower', 'fern'] as const);
   for (let i = 0; i < 34; i++) {
     const d = 44 + Math.floor(hash(i, 2, 76) * 200);
     const x = hash(i, 1, 76) * width;
@@ -800,7 +836,7 @@ function nightLights(image: Bitmap, place: Place, season: Season): void {
       light(image, Math.round(x - lw / 2), horizon + foot - lh, HARVEST_LANTERN_PANES);
     }
     // The same moon in every field, but under the ice, or where there is no water, and no moon.
-    if (winter || season === 'drought') return;
+    if (winter || isDry(season)) return;
     for (const [x, d, r] of [
       [548, 30, 7],
       [60, 16, 6],
@@ -820,7 +856,7 @@ function nightLights(image: Bitmap, place: Place, season: Season): void {
   if (
     winter ||
     season === 'lateSpring' ||
-    season === 'drought' ||
+    isDry(season) ||
     place === 'shrine' ||
     place === 'coast' ||
     place === 'strand' ||

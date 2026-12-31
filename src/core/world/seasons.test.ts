@@ -5,6 +5,7 @@ import { ZONES, type ZoneKey } from '../../../data/maps/zones';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import {
   DRY_ZONES,
+  isDry,
   groundOf,
   ONE_SEASON,
   SEASON_LOOKS,
@@ -17,6 +18,7 @@ import { Progress } from '../../progress/installProgress';
 import { HOUSE_IDS } from '../../../data/houses';
 import { lanternsOut, layZone } from '../../story/layZone';
 import { seasonNow, skyHour } from '../../story/storyNow';
+import { DRIFTS } from '../../../data/air';
 import { layOut } from './scenery';
 
 const OUTDOORS = (Object.keys(ZONES) as ZoneKey[]).filter((zone) => ZONES[zone].outdoors);
@@ -29,7 +31,7 @@ describe('the season of a school year (#292)', () => {
         while (progress.year < year) progress.nextYear();
         return seasonNow(progress);
       }),
-    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'drought', 'drought']);
+    ).toEqual(['spring', 'autumn', 'summer', 'winter', 'drought', 'heldAutumn']);
   });
 
   it('changes the ground of every zone under the sky, and only theirs', () => {
@@ -81,6 +83,16 @@ describe('the season of a school year (#292)', () => {
     expect(groundOf('house', 'drought')).toBe('ground-house');
   });
 
+  it('is colder still in year 7, where the rain has not come either (#546)', () => {
+    for (const zone of DRY_ZONES)
+      expect(groundOf(zone, 'heldAutumn')).toBe(`ground-${zone}-heldAutumn`);
+    expect(groundOf('seabed', 'heldAutumn')).toBe(groundOf('seabed', 'drought'));
+    expect(groundOf('pass', 'heldAutumn')).toBe('ground-pass-winter');
+    // Not one leaf comes down: nothing drifts.
+    expect(DRIFTS.heldAutumn).toBeUndefined();
+    expect(DRIFTS.autumn).toBeDefined();
+  });
+
   it('turns once the guardian has died: the season, the hours, the lanterns of a house (#448)', () => {
     const progress = new Progress();
     while (progress.year < 5) progress.nextYear();
@@ -116,6 +128,7 @@ describe('the season of a school year (#292)', () => {
     ...zonesIn('summer').map((zone) => [zone, 'summer'] as const),
     ...zonesIn('autumn').map((zone) => [zone, 'autumn'] as const),
     ...zonesIn('drought').map((zone) => [zone, 'drought'] as const),
+    ...zonesIn('heldAutumn').map((zone) => [zone, 'heldAutumn'] as const),
     ...zonesIn('winter').map((zone) => [zone, 'winter'] as const),
   ])('%s keeps its ways, its lights and its places to hide in %s', (zone, season) => {
     const [spring, autumn] = (['spring', season] as const).map((s) =>
@@ -129,7 +142,7 @@ describe('the season of a school year (#292)', () => {
     for (let y = 0; y < spring.height; y++)
       for (let x = 0; x < spring.width; x++) {
         // The drought bares the bed of the sea; nothing else opens, and nothing shuts.
-        const [bare, last] = (season === 'drought' ? PLANS[zone].dried : undefined) ?? [1, 0];
+        const [bare, last] = (isDry(season) ? PLANS[zone].dried : undefined) ?? [1, 0];
         const mud = spring.terrain(x, y) === 'sea' && y >= bare && y <= last;
         if (!mud) expect(autumn.blocks(x, y)).toBe(spring.blocks(x, y));
         // A wider tree would hide someone the spring shows.

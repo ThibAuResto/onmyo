@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_KEYFRAMES, MOONLESS_KEYFRAMES, WINTER_SUN } from '../../../data/lighting';
+import {
+  DAY_KEYFRAMES,
+  HELD_KEYFRAMES,
+  MOONLESS_KEYFRAMES,
+  WINTER_SUN,
+} from '../../../data/lighting';
 import { DayClock, isPlainDay, lightAt, sunHour, type DayKeyframe } from './dayCycle';
 
 const KEYS: readonly DayKeyframe[] = [
@@ -108,5 +113,16 @@ describe('a night without a moon (#496)', () => {
       expect(part).toBeGreaterThan(0x20);
     }
     expect(lightAt(12, MOONLESS_KEYFRAMES)).toEqual(lightAt(12, DAY_KEYFRAMES));
+  });
+
+  it('has cold days too in year 7: bluer than red, and one still reads by them (#546)', () => {
+    for (const hour of [7, 12, 19]) {
+      const { ambient } = lightAt(hour, HELD_KEYFRAMES);
+      const [red, green, blue] = [ambient >> 16, (ambient >> 8) & 255, ambient & 255];
+      expect(blue).toBeGreaterThanOrEqual(Math.min(red, 0xa0));
+      expect(red - blue).toBeLessThan(0x10);
+      expect(green).toBeGreaterThan(0x80);
+    }
+    expect(lightAt(0, HELD_KEYFRAMES)).toEqual(lightAt(0, MOONLESS_KEYFRAMES));
   });
 });

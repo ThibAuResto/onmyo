@@ -4,7 +4,7 @@
  * tests walk on it.
  */
 import { PROPS, type FireLook, type PropDef, type PropKey } from '../../../data/maps/props';
-import { SEASON_LOOKS, type Season } from '../../../data/seasons';
+import { isDry, SEASON_LOOKS, type Season } from '../../../data/seasons';
 import { hash } from '../art/noise';
 import type { Lantern, LanternLook } from '../lighting/lanterns';
 import { TILE } from '../scale';
@@ -172,7 +172,7 @@ export function layOut(
       });
     });
   }
-  const [bare, last] = (season === 'drought' ? plan.dried : undefined) ?? [height, -1];
+  const [bare, last] = (isDry(season) ? plan.dried : undefined) ?? [height, -1];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const kind = terrain(x, y);
