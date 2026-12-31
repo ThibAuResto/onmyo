@@ -84,6 +84,17 @@ export const TRACKS = {
   parade: fromScore('parade', 0.27),
   // The last note, behind the sealed door.
   door: fromScore('door', 0.29),
+  // Year 6 (docs/year-6.md): no moon, a sea that has stopped.
+  themeStill: fromScore('themeStill', 0.39),
+  themeBare: fromScore('themeBare', 0.36),
+  indoorsStill: fromScore('indoorsStill', 0.3),
+  nightStill: fromScore('nightStill', 0.31),
+  seabed: fromScore('seabed', 0.26),
+  wishes: fromScore('wishes', 0.34),
+  vigil: fromScore('vigil', 0.44),
+  battleStill: fromScore('battleStill', 0.26),
+  lastGuardian: fromScore('lastGuardian', 0.28),
+  tomorrow: fromScore('tomorrow', 0.15),
 } as const satisfies Record<string, MusicTrack>;
 
 export type TrackId = keyof typeof TRACKS;
@@ -108,6 +119,14 @@ const ERAS: Readonly<Partial<Record<number, Era>>> = {
   },
   // Some light comes back, for a while.
   5: { theme: 'themeSpring' },
+  // The woods and the fields are out of reach: the road is held.
+  6: {
+    theme: 'themeStill',
+    indoors: 'indoorsStill',
+    coast: 'seabed',
+    night: 'nightStill',
+    battle: 'battleStill',
+  },
 };
 
 /** What they become within a year, once it has turned (`YearDef.turn`, data/story.ts). */
@@ -124,6 +143,8 @@ const TURNS: Readonly<Partial<Record<number, Era>>> = {
     valley: 'valleyThin',
     valleyThin: 'valleyLast',
   },
+  // Once the third house's guardian has not woken up.
+  6: { theme: 'themeBare' },
 };
 
 /** The track as it sounds that school year, before or after the year has turned. */
@@ -159,4 +180,7 @@ export const FROM_THE_TOP: ReadonlySet<TrackId> = new Set<TrackId>([
   'paradeFar',
   'parade',
   'door',
+  'battleStill',
+  'lastGuardian',
+  'tomorrow',
 ]);

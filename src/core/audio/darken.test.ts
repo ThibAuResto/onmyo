@@ -63,10 +63,19 @@ describe('the music of each year (#385)', () => {
     expect(trackIn(5, 'battle')).toBe('battle');
     for (const id of ['theme', 'indoors', 'woods', 'fields', 'coast', 'night', 'battle'] as const) {
       expect(trackIn(5, id, true)).toBe(`${id}Rain`);
-      // The next year starts from there.
-      expect(trackIn(6, id)).toBe(`${id}Rain`);
       expect(trackIn(4, id, true)).toBe(trackIn(4, id));
     }
+  });
+
+  it('stops the sea and the school in year 6, and starts from year 5 elsewhere (#494)', () => {
+    expect(trackIn(6, 'theme')).toBe('themeStill');
+    expect(trackIn(6, 'theme', true)).toBe('themeBare');
+    expect(trackIn(6, 'coast')).toBe('seabed');
+    for (const id of ['indoors', 'night', 'battle'] as const) {
+      expect(trackIn(6, id)).toBe(`${id}Still`);
+      expect(trackIn(6, id, true)).toBe(`${id}Still`);
+    }
+    for (const id of ['woods', 'fields'] as const) expect(trackIn(6, id)).toBe(`${id}Rain`);
   });
 
   it('keeps the last note of the school for the door (#447)', () => {
@@ -86,7 +95,7 @@ describe('the music of each year (#385)', () => {
     });
   });
 
-  it('has some of the tune of year 4 in every piece of year 5 (#447)', () => {
+  it('has some of the tune of year 4 in every piece of years 5 and 6 (#447, #494)', () => {
     // A tune by its steps, whatever its key and speed: the notes of a part, one after the other.
     const tunes = (score: Score): string[] =>
       score.parts
@@ -109,6 +118,11 @@ describe('the music of each year (#385)', () => {
       'farewell',
       'paradeFar',
       'door',
+      'themeStill',
+      'themeBare',
+      'wishes',
+      'vigil',
+      'lastGuardian',
     ] as const)
       expect(
         tunes(SCORES[id]).some((tune) => AIR.test(tune)),
@@ -123,6 +137,10 @@ describe('the music of each year (#385)', () => {
       ['nightRain', 'nightWinter'],
       ['battleRain', 'battle'],
       ['parade', 'climax'],
+      ['indoorsStill', 'indoorsWinter'],
+      ['nightStill', 'nightWinter'],
+      ['seabed', 'coastWinter'],
+      ['battleStill', 'battle'],
     ] as const) {
       const whole = tunes(SCORES[before]);
       const phrases = tunes(SCORES[rain]).flatMap((tune) => {
@@ -132,6 +150,13 @@ describe('the music of each year (#385)', () => {
       const shared = phrases.filter((phrase) => whole.some((tune) => tune.includes(phrase)));
       expect(shared.length / phrases.length, rain).toBeGreaterThan(0.4);
     }
+  });
+
+  it('hums no more than the first three notes of the air after the answer (#494)', () => {
+    const score: Score = SCORES.tomorrow;
+    const flute = score.parts.find(({ instrument }) => instrument === 'flute');
+    const steps = notesOf(flute ?? score.parts[0]!, 4).map(({ frequency }) => frequency);
+    expect(steps.map((hz) => Math.round(12 * Math.log2(hz / (steps[0] ?? hz))))).toEqual([0, 1, 0]);
   });
 
   it('empties the valley without losing time: its three pieces last as long (#447)', () => {

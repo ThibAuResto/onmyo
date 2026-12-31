@@ -541,6 +541,11 @@ Ouvert le 2026-12-29 (#445). L'histoire : [`docs/year-5.md`](docs/year-5.md). Di
 - **Fps** : 0,3 à 1,4 ms de calcul par image dans l'année 5, Parade comprise (150 créatures à l'écran). La mesure sur GPU intégré manque toujours (#119).
 - **À faire à la main** : combattre Miagero au clavier, écouter les musiques en jouant, revérifier les noms d'attaques sur les wikis.
 
+### Jalon 6 — Année 6
+Ouvert le 2026-12-31 (#492). L'histoire : [`docs/year-6.md`](docs/year-6.md). Dix-huit issues, dans l'ordre : les musiques, une nuit de veillée à l'essai, la rentrée et le fond de la mer, les veillées, le dernier gardien, l'examen et la réponse (#494 à #511).
+- L'année 6 s'enchaîne après l'année 5, sur la même sauvegarde.
+- **Terminé quand** les six années se jouent d'une traite, avec les trois confréries et les deux voies.
+
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)
