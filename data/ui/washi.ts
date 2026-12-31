@@ -48,6 +48,8 @@ export const PANEL = {
   seal: { size: 20, plainSize: 11 },
   /** The crescent: a moon disc (`radius`, a share of its square), cut by another disc (shares of that radius). */
   moon: { radius: 0.4, cutX: 0.55, cutY: -0.3, cutRadius: 0.85 },
+  /** The cross that closes a panel with the mouse (#534): its side, and how thick. */
+  cross: { size: 9, stroke: 2 },
 } as const;
 
 /** The washi fonts (ADR 0009): one family per weight, loaded by `this.load.font`. */

@@ -35,7 +35,7 @@ import {
   washiText,
 } from './washi';
 import { stepAt } from '../core/ui/tap';
-import { tapAt, tapOn } from './taps';
+import { aimOn, closingSeal, crossed, tapAt } from './taps';
 
 export const SETTINGS_SCENE = 'Settings';
 
@@ -150,7 +150,11 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
+    if (
+      this.actions.justPressed('cancel') ||
+      this.actions.justPressed('menu') ||
+      crossed(this, this.screen, settingsLayout(this.screen.ui).panel)
+    ) {
       playSfx(this, 'cancel');
       this.scene.stop();
       return;
@@ -179,18 +183,24 @@ export class SettingsScene extends Phaser.Scene {
     }
   }
 
-  /** A finger on a row (#486): closes, or steps the value by its side. Null: on nothing. */
+  /**
+   * A finger or a click on a row (#486): closes, or steps the value by its side.
+   * The mouse over it puts the cursor there (#534). Null: nothing changes.
+   */
   private tapped(): 'takes' | 'moves' | null {
     const { rows } = settingsLayout(this.screen.ui);
-    const hit = tapOn(
+    const aim = aimOn(
       this,
       this.screen,
       rows.map(({ rect }) => rect),
     );
+    if (aim === null) return null;
+    const moved = aim.at !== this.cursor;
+    this.cursor = aim.at;
+    if (!aim.takes) return moved ? 'moves' : null;
     const point = tapAt(this, this.screen);
-    const box = hit === null ? undefined : rows[hit];
-    if (hit === null || box === undefined || point === null) return null;
-    this.cursor = hit;
+    const box = rows[aim.at];
+    if (box === undefined || point === null) return null;
     const setting = this.setting();
     if (setting === null) return 'takes';
     // The arrows stand on both sides of the value.
@@ -215,7 +225,7 @@ export class SettingsScene extends Phaser.Scene {
     const at = settingsLayout(this.screen.ui);
     const { header, row, cursor } = settingsStyle(this.screen.ui);
     const g = this.paper.clear();
-    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
     g.fillStyle(WASHI_COLORS.ink, header.lineAlpha);
     g.fillRect(at.headerLine.x, at.headerLine.y, at.headerLine.width, at.headerLine.height);
 

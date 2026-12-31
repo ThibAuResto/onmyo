@@ -37,7 +37,7 @@ import {
   preloadWashi,
   washiText,
 } from './washi';
-import { pageArrowBox, tapOn } from './taps';
+import { aimOn, closingSeal, crossed, pageArrowBox } from './taps';
 
 export const SAVE_MENU_SCENE = 'SaveMenu';
 
@@ -216,7 +216,11 @@ export class SaveMenuScene extends Phaser.Scene {
       this.undo(this.erased);
       return;
     }
-    if (this.actions.justPressed('cancel') || this.actions.justPressed('menu')) {
+    if (
+      this.actions.justPressed('cancel') ||
+      this.actions.justPressed('menu') ||
+      crossed(this, this.screen, saveMenuLayout(this.screen.ui).panel)
+    ) {
       playSfx(this, 'cancel');
       this.close();
       return;
@@ -244,6 +248,7 @@ export class SaveMenuScene extends Phaser.Scene {
   /**
    * Puts the cursor under a finger (#486): true if it takes the item. A slot is
    * taken by a second tap: a slip of the finger neither leaves a game nor deletes one.
+   * The mouse over an item puts the cursor there first (#534): one click takes it.
    */
   private tapped(): boolean {
     const at = saveMenuLayout(this.screen.ui);
@@ -252,21 +257,21 @@ export class SaveMenuScene extends Phaser.Scene {
     const cells = [at.slots, at.buttons].flatMap((boxes, column) =>
       shows(column) ? boxes.map(({ rect }, row) => ({ rect, column, row })) : [],
     );
-    const hit = tapOn(
+    const aim = aimOn(
       this,
       this.screen,
       cells.map(({ rect }) => rect),
     );
-    const cell = hit === null ? undefined : cells[hit];
+    const cell = aim === null ? undefined : cells[aim.at];
     if (cell !== undefined) {
       const again = sameCell(cell, this.cursor);
       this.cursor = { column: cell.column, row: cell.row };
-      return again || cell.column === 1;
+      return aim?.takes === true && (again || cell.column === 1);
     }
     if (!at.paged || this.choosing) return false;
     const to = this.cursor.column === 0 ? 'right' : 'left';
     const { y, height } = at.divider;
-    if (tapOn(this, this.screen, [pageArrowBox(at.panel, y + height / 2, to)]) !== null) {
+    if (aimOn(this, this.screen, [pageArrowBox(at.panel, y + height / 2, to)])?.takes === true) {
       this.cursor = moveInGrid(this.cursor, to, COLUMN_SIZES);
     }
     return false;
@@ -543,7 +548,7 @@ export class SaveMenuScene extends Phaser.Scene {
 
     const g = this.paper.clear();
     const { header, buttons, dash, cursor, footer } = saveStyle(this.screen.ui);
-    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
     drawScroll(g, at.scroll, WRITTEN, this.accent);
     for (const line of [at.headerLine, at.footerLine]) {
       g.fillStyle(WASHI_COLORS.ink, header.lineAlpha);

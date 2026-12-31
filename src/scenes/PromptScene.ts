@@ -14,9 +14,11 @@ import { Sign } from '../core/ui/Sign';
 import { textsOf } from '../i18n/installI18n';
 import { controlNameOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
+import { press } from '../input/installMouse';
 import { showText } from './pixelText';
 import { drawScroll } from './savedScrollArt';
 import { fitUiCamera, onScreenResize } from './screen';
+import { aimOn } from './taps';
 import { centred, drawPaper, pebble, preloadWashi, washiText } from './washi';
 
 export const PROMPT_SCENE = 'Prompt';
@@ -41,11 +43,13 @@ export interface Prompt {
   readonly items: readonly PromptItem[];
   /** In world pixels from the view's top-left corner. */
   readonly at: PromptAnchor;
+  /** A gesture: only the key's press is dated, so a click on it does nothing. */
+  readonly gesture?: boolean;
 }
 
-/** A spell of the map, in the corner (#335). */
+/** A spell of the map, in the corner (#335), or the menu while the mouse is used (#534). */
 export interface Spell {
-  readonly action: 'reveal' | 'light';
+  readonly action: 'reveal' | 'light' | 'menu';
   /** Text key: what it does, or that it found nothing. */
   readonly label: string;
   /** 0 to 1: at 1, it may be cast again. */
@@ -61,6 +65,8 @@ interface Corner {
   drawn: string;
   /** What is left of the shake of a press too early, in ms. */
   shakeMs: number;
+  /** Where its paper is, as last laid. */
+  at: UiRect | null;
 }
 
 interface Row {
@@ -86,6 +92,8 @@ export class PromptScene extends Phaser.Scene {
   private screen!: ScreenLayout;
   private paper!: Phaser.GameObjects.Graphics;
   private rows: Row[] = [];
+  /** What a click on the prompt presses, and where, as last laid. */
+  private keys: { readonly action: Action; readonly box: UiRect }[] = [];
   private prompt: Prompt | null = null;
   /** The spells in the corner, one paper under the other. */
   private corners: Corner[] = [];
@@ -220,12 +228,31 @@ export class PromptScene extends Phaser.Scene {
       this.drawn = wanted;
       this.draw(this.prompt);
     }
+    this.clicked();
     this.shown = this.prompt === null ? 0 : Math.min(1, this.shown + delta / KEY_PROMPT.fadeMs);
     this.paper.setAlpha(this.shown);
     for (const { key, label } of this.rows) {
       key.setAlpha(this.shown);
       label.setAlpha(this.shown);
     }
+  }
+
+  /** A click, or a finger, on what names a key presses it (#534). */
+  private clicked(): void {
+    const { gap } = KEY_PROMPT.spell;
+    const corners = this.corners.flatMap(({ spell, at }, i) =>
+      spell === null || at === null
+        ? []
+        : [{ action: spell.action, box: { ...at, y: at.y + i * (KEY_PROMPT.height + gap) } }],
+    );
+    const all = [...(this.prompt === null ? [] : this.keys), ...corners];
+    const aim = aimOn(
+      this,
+      this.screen,
+      all.map(({ box }) => box),
+    );
+    const key = aim === null ? undefined : all[aim.at];
+    if (aim?.takes === true && key !== undefined) press(this.game, key.action);
   }
 
   private updateSigns(delta: number): void {
@@ -289,7 +316,7 @@ export class PromptScene extends Phaser.Scene {
   private addCorner(): Corner {
     const paper = this.add.graphics();
     const box = this.add.container(0, 0, paper);
-    return { box, paper, rows: [], spell: null, drawn: '', shakeMs: 0 };
+    return { box, paper, rows: [], spell: null, drawn: '', shakeMs: 0, at: null };
   }
 
   private updateSpell(corner: Corner, place: number, delta: number): void {
@@ -310,18 +337,14 @@ export class PromptScene extends Phaser.Scene {
     this.drawSpell(corner, spell);
   }
 
-  private drawSpell({ box, paper, rows }: Corner, spell: Spell | null): void {
+  private drawSpell(corner: Corner, spell: Spell | null): void {
+    const { box, paper, rows } = corner;
     box.setVisible(spell !== null);
     if (spell === null) return;
     const { spell: look, colors, radius } = KEY_PROMPT;
     const waiting = spell.ready < 1;
-    const { x, y, width, height } = this.lay(
-      paper,
-      rows,
-      [spell],
-      'corner',
-      waiting ? look.dimmed : 1,
-    );
+    corner.at = this.lay(paper, rows, [spell], 'corner', waiting ? look.dimmed : 1);
+    const { x, y, width, height } = corner.at;
     for (const { key, label } of rows) box.add([key, label]);
     if (!waiting) return;
     const line = width - 2 * radius;
@@ -338,12 +361,20 @@ export class PromptScene extends Phaser.Scene {
     if (prompt === null) return;
     const { at } = prompt;
     const perWorld = this.screen.worldZoom / this.screen.uiZoom;
-    this.lay(
+    const { y, height } = this.lay(
       this.paper,
       this.rows,
       prompt.items,
       typeof at === 'string' ? at : { x: at.x * perWorld, y: at.y * perWorld },
     );
+    this.keys = prompt.items.flatMap(({ action }, i) => {
+      const row = this.rows[i];
+      // Walking and running are held, not pressed.
+      if (row === undefined || !row.key.visible || action === 'move' || action === 'run') return [];
+      if (prompt.gesture === true) return [];
+      const x = row.key.x - KEY_PROMPT.cap.padX;
+      return [{ action, box: { x, y, width: row.label.x + row.label.width - x, height } }];
+    });
   }
 
   /** Writes keys and what they do on a paper, and gives its place; `keys` is how strong the keys show. */

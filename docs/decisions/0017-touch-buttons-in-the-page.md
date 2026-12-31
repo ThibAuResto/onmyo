@@ -23,5 +23,6 @@ Le jeu se joue au clavier. Sur téléphone, il faut des boutons à l'écran (#48
 - Ils viennent d'emblée sur un appareil tactile, ou au premier toucher, et partent à la première touche du clavier. L'aide nomme les boutons ou les touches selon le cas (`controlNameOf`).
 - Sur un écran plus étroit que 16:9 (tablette), ils passent sur le bord du jeu : ils sont à demi transparents.
 - Un doigt sur le canvas est lu à part (`src/input/installTaps.ts`) : chaque écran demande quel cadre il vise (`src/scenes/taps.ts`), y met son curseur et confirme.
+- Un clic de souris passe par la même porte (#534) ; ce que la souris a en plus (survol, clic droit, molette) est lu dans `src/input/installMouse.ts`.
 - La page ne laisse passer aucun geste du navigateur : ni sélection, ni « copier, coller », ni zoom.
 - Toucher le décor reste à faire.

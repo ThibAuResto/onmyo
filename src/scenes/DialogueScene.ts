@@ -29,7 +29,7 @@ import { progressOf } from '../progress/installProgress';
 import { fitUiCamera, onScreenResize } from './screen';
 import { drawCursor, drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
 import { showText } from './pixelText';
-import { tapOn } from './taps';
+import { aimOn } from './taps';
 
 export const DIALOGUE_SCENE = 'Dialogue';
 /** Emitted on the dialogue's scene events as its last line is confirmed, with the answer picked or null. */
@@ -179,22 +179,27 @@ export class DialogueScene extends Phaser.Scene {
     this.showChoices(this.dialogue.choosing);
   }
 
-  /** A finger on an answer picks it, one on the band goes on (#486). */
+  /**
+   * A finger or a click on an answer picks it, one on the band goes on (#486).
+   * The mouse over an answer puts the cursor there (#534).
+   */
   private tapped(): boolean {
-    if (!this.dialogue.choosing) return tapOn(this, this.screen, [this.band.band]) !== null;
+    if (!this.dialogue.choosing) return aimOn(this, this.screen, [this.band.band])?.takes === true;
     const { panel } = this;
     if (panel === null) return false;
     const { rowHeight } = this.style.choices;
-    const answer = tapOn(
+    const aim = aimOn(
       this,
       this.screen,
       panel.rows.map(({ y }) => ({ ...panel.panel, y, height: rowHeight })),
     );
-    if (answer === null) return false;
-    while (this.dialogue.choice !== answer) {
-      this.dialogue.move(this.dialogue.choice < answer ? 'down' : 'up');
+    if (aim === null) return false;
+    const before = this.dialogue.choice;
+    while (this.dialogue.choice !== aim.at) {
+      this.dialogue.move(this.dialogue.choice < aim.at ? 'down' : 'up');
     }
-    return true;
+    if (this.dialogue.choice !== before) this.drawChoices();
+    return aim.takes;
   }
 
   /** `cancel` ends what is being said: the world says how. */

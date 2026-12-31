@@ -18,7 +18,7 @@ import { progressOf } from '../progress/installProgress';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { centred, cssColor, drawPageArrow, drawPaper, preloadWashi, washiText } from './washi';
-import { pageArrowBox, tapOn } from './taps';
+import { aimOn, closingSeal, crossed, pageArrowBox } from './taps';
 
 export const TYPES_SCENE = 'Types';
 
@@ -91,7 +91,8 @@ export class TypesScene extends Phaser.Scene {
 
   override update(): void {
     if (
-      (['confirm', 'cancel', 'menu'] as const).some((action) => this.actions.justPressed(action))
+      (['confirm', 'cancel', 'menu'] as const).some((action) => this.actions.justPressed(action)) ||
+      crossed(this, this.screen, typeLayout(this.screen.ui).panel)
     ) {
       playSfx(this, 'cancel');
       this.scene.stop();
@@ -108,7 +109,7 @@ export class TypesScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** A finger on a type shows it (#486), one on the arrow turns to the other circle. */
+  /** A finger on a type shows it (#486), or the mouse over it (#534); one on the arrow turns to the other circle. */
   private tapped(): boolean {
     const { ui } = this.screen;
     const { paged, nodes, panel, headerLine, footLine } = typeLayout(ui);
@@ -122,16 +123,16 @@ export class TypesScene extends Phaser.Scene {
       width: size,
       height: size,
     }));
-    const hit = tapOn(this, this.screen, [...seals, ...shown.map(({ name }) => name)]);
+    const aim = aimOn(this, this.screen, [...seals, ...shown.map(({ name }) => name)]);
     const to = TYPES[chosen].circle === 'nature' ? 'right' : 'left';
     const arrow = pageArrowBox(panel, (headerLine.y + footLine.y) / 2, to);
     const type =
-      hit !== null
-        ? shown[hit % shown.length]?.type
-        : paged && tapOn(this, this.screen, [arrow]) !== null
+      aim !== null
+        ? shown[aim.at % shown.length]?.type
+        : paged && aimOn(this, this.screen, [arrow])?.takes === true
           ? TYPE_ORDER.find((other) => TYPES[other].circle !== TYPES[chosen].circle)
           : undefined;
-    if (type === undefined) return false;
+    if (type === undefined || type === chosen) return false;
     this.cursor = TYPE_ORDER.indexOf(type);
     return true;
   }
@@ -143,7 +144,7 @@ export class TypesScene extends Phaser.Scene {
     const p = typePanelStyle(ui);
     const chosen = TYPE_ORDER[this.cursor] ?? 'fire';
     const g = this.paper.clear();
-    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    drawPaper(g, at.panel, this.accent, { seal: closingSeal(this) });
     g.fillStyle(WASHI_COLORS.ink, p.headerAlpha);
     for (const line of [at.headerLine, at.footLine]) {
       g.fillRect(line.x, line.y, line.width, line.height);

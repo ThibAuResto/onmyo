@@ -210,6 +210,7 @@ import { drawHandLantern, drawSpot } from './storyArt';
 import { SAVE_MENU_SCENE } from './SaveMenuScene';
 import { DARK_TINT } from '../../data/combat/darkness';
 import { watching } from '../core/vigil/vigil';
+import { mouseOf } from '../input/installMouse';
 import { watchIn } from '../story/vigilNow';
 import { POSTS_SCENE, type PostsScene } from './PostsScene';
 import { TEAM_SCENE } from './TeamScene';
@@ -830,7 +831,9 @@ export class WorldScene extends Phaser.Scene {
       this.recast();
     const prompts = this.scene.get<PromptScene>(PROMPT_SCENE);
     prompts.show(this.promptNow());
-    prompts.spells([this.arawaNow(), this.akariNow()].filter((spell) => spell !== null));
+    prompts.spells(
+      [this.arawaNow(), this.akariNow(), this.menuNow()].filter((spell) => spell !== null),
+    );
     const note =
       frets && led !== null ? { key: led.wait, params: {} } : objectiveOf(progressOf(this));
     prompts.note(this.hold === 'free' ? note : null);
@@ -1319,7 +1322,11 @@ export class WorldScene extends Phaser.Scene {
     if (this.scene.get<DialogueScene>(DIALOGUE_SCENE).skippable)
       return { items: [{ action: 'cancel', label: 'prompt.skip' }], at: 'corner' };
     if (this.gesture !== null)
-      return { items: [{ action: 'confirm', label: this.gesture.label }], at: 'bottom' };
+      return {
+        items: [{ action: 'confirm', label: this.gesture.label }],
+        at: 'bottom',
+        gesture: true,
+      };
     if (this.knot !== null)
       return {
         items: [
@@ -1375,6 +1382,12 @@ export class WorldScene extends Phaser.Scene {
       ],
       at: 'bottom',
     };
+  }
+
+  /** The menu in the corner, for the mouse (#534): the keys have theirs, and so has a finger. */
+  private menuNow(): Spell | null {
+    if (this.hold !== 'free' || !mouseOf(this).used) return null;
+    return { action: 'menu', label: 'prompt.menu', ready: 1 };
   }
 
   /** Arawa in the corner, once learned: how near it is to being ready, or that it found nothing (#335). */

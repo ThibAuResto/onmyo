@@ -48,10 +48,10 @@ export function washiText(
 /** What to draw on a paper panel besides the paper itself. */
 export interface PaperOptions {
   /**
-   * The accent seal in the top-right corner: with its moon, or small and
-   * plain on the battle's creature cards.
+   * The accent seal in the top-right corner: with its moon, or the cross that
+   * closes a panel (#534), or small and plain on the battle's creature cards.
    */
-  readonly seal?: 'moon' | 'plain';
+  readonly seal?: 'moon' | 'cross' | 'plain';
   /** The ink line just inside the border. */
   readonly innerLine?: boolean;
 }
@@ -81,13 +81,34 @@ export function drawPaper(
   }
   if (options.seal !== undefined) {
     // Over the corner, sharing the panel's border.
-    const size = options.seal === 'moon' ? seal.size : seal.plainSize;
-    const square = { x: x + width - size, y, width: size, height: size };
-    g.fillStyle(WASHI_COLORS.ink, 1);
-    g.fillRect(square.x, square.y, square.width, square.height);
-    g.fillStyle(accent.color, 1);
-    g.fillRect(square.x + border, square.y + border, size - 2 * border, size - 2 * border);
-    if (options.seal === 'moon') drawMoon(g, square, accent);
+    const size = options.seal === 'plain' ? seal.plainSize : seal.size;
+    drawSeal(g, { x: x + width - size, y, width: size, height: size }, accent, options.seal);
+  }
+}
+
+/** A square of the accent, and what is on it. */
+export function drawSeal(
+  g: Phaser.GameObjects.Graphics,
+  square: UiRect,
+  accent: Accent,
+  shows: 'moon' | 'cross' | 'plain',
+): void {
+  g.fillStyle(WASHI_COLORS.ink, 1).fillRect(square.x, square.y, square.width, square.height);
+  const inside = inset(square, PANEL.border);
+  g.fillStyle(accent.color, 1).fillRect(inside.x, inside.y, inside.width, inside.height);
+  if (shows === 'moon') drawMoon(g, square, accent);
+  if (shows === 'cross') drawCross(g, square, accent);
+}
+
+/** Two strokes, pixel by pixel, in the middle of a square. */
+function drawCross(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
+  const { size, stroke } = PANEL.cross;
+  const x = square.x + Math.round((square.width - size - stroke + 1) / 2);
+  const y = square.y + Math.round((square.height - size) / 2);
+  g.fillStyle(accent.moon, 1);
+  for (let i = 0; i < size; i++) {
+    g.fillRect(x + i, y + i, stroke, 1);
+    g.fillRect(x + size - 1 - i, y + i, stroke, 1);
   }
 }
 

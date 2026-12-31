@@ -50,12 +50,14 @@ import {
   drawChosen,
   drawCursor,
   drawPaper,
+  drawSeal,
   frame,
   preloadWashi,
   washiText,
 } from './washi';
 import { stepAt } from '../core/ui/tap';
-import { tapAt, tapOn } from './taps';
+import { mouseOf } from '../input/installMouse';
+import { aimOn, closingSeal, crossBox, crossed, tapAt } from './taps';
 
 /** `continue` only shows once there is a game (#271). */
 type Entry = 'continue' | 'begin' | 'settings';
@@ -210,7 +212,7 @@ export class TitleScene extends Phaser.Scene {
     const moves = gridMoves(this.actions);
     const tap = this.tapped();
     const confirm = this.actions.justPressed('confirm') || tap === 'takes';
-    const cancel = this.actions.justPressed('cancel');
+    const cancel = this.actions.justPressed('cancel') || this.goesBack();
     if (moves.length === 0 && !confirm && !cancel && tap === null) return;
     for (const move of moves) {
       if (this.phase === 'letters') this.board = moveOnBoard(this.board, move);
@@ -234,38 +236,60 @@ export class TitleScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** A finger on an item (#486): takes it, or steps a value by its side. Null: on nothing. */
+  /** Where the cross of the mouse is (#534): on the panel, or in the corner of the screen. */
+  private crossOn(): UiRect | null {
+    const { ui } = this.screen;
+    if (this.phase === 'slots') return { x: 0, y: 0, ...ui };
+    // Under the letters, « done » goes back.
+    return this.phase === 'avatar' ? avatarLayout(ui).panel : null;
+  }
+
+  private goesBack(): boolean {
+    const on = this.crossOn();
+    return on !== null && crossed(this, this.screen, on);
+  }
+
+  /**
+   * A finger or a click on an item (#486): takes it, or steps a value by its side.
+   * The mouse over it puts the cursor there (#534). Null: nothing changes.
+   */
   private tapped(): 'takes' | 'moves' | null {
     const { ui } = this.screen;
     if (this.phase === 'title' || this.phase === 'slots') {
       const choosing = this.phase === 'slots';
       const count = choosing ? this.slots.length : this.menu().length;
-      const entry = tapOn(this, this.screen, titleEntries(ui, count, choosing));
-      if (entry === null) return null;
-      this.entry = entry;
-      return 'takes';
+      const aim = aimOn(this, this.screen, titleEntries(ui, count, choosing));
+      if (aim === null) return null;
+      const moved = aim.at !== this.entry;
+      this.entry = aim.at;
+      return aim.takes ? 'takes' : moved ? 'moves' : null;
     }
     const at = avatarLayout(ui);
     if (this.phase === 'letters') {
       const cells = at.letters.flatMap((boxes, row) =>
         boxes.map((box, col) => ({ box, row, col })),
       );
-      const hit = tapOn(
+      const aim = aimOn(
         this,
         this.screen,
         cells.map(({ box }) => box),
       );
-      const cell = hit === null ? undefined : cells[hit];
-      if (cell === undefined) return null;
-      this.board = { row: cell.row, col: cell.col };
-      return 'takes';
+      const cell = aim === null ? undefined : cells[aim.at];
+      if (aim === null || cell === undefined) return null;
+      const { row, col } = cell;
+      const moved = row !== this.board.row || col !== this.board.col;
+      this.board = { row, col };
+      return aim.takes ? 'takes' : moved ? 'moves' : null;
     }
-    const row = tapOn(this, this.screen, at.rows);
-    const box = row === null ? undefined : at.rows[row];
+    const aim = aimOn(this, this.screen, at.rows);
+    if (aim === null) return null;
+    const moved = aim.at !== this.row;
+    this.row = aim.at;
+    if (!aim.takes) return moved ? 'moves' : null;
+    const box = at.rows[aim.at];
     const point = tapAt(this, this.screen);
-    if (row === null || box === undefined || point === null) return null;
-    this.row = row;
-    const key = AVATAR_ROWS[row];
+    if (box === undefined || point === null) return null;
+    const key = AVATAR_ROWS[aim.at];
     if (key === 'name' || key === 'begin') return 'takes';
     const { valueX } = avatarStyle(ui).row;
     const value = { ...box, x: box.x + valueX, width: box.width - valueX };
@@ -440,6 +464,9 @@ export class TitleScene extends Phaser.Scene {
       : this.menu().map((entry) => this.texts.t(`title.${entry}`));
     const boxes = titleEntries(ui, labels.length, choosing);
     const [first] = boxes;
+    if (choosing && mouseOf(this).used) {
+      drawSeal(g, crossBox({ x: 0, y: 0, ...ui }), this.accent, 'cross');
+    }
     const line = this.headline();
     if (line !== null && first !== undefined) {
       const { height, gap, padX, alpha } = TITLE.saved;
@@ -484,7 +511,8 @@ export class TitleScene extends Phaser.Scene {
     const at = avatarLayout(this.screen.ui);
     const { headerAlpha, rowAlpha, row, cursor, zoom, foot } = avatarStyle(this.screen.ui);
     const g = this.paper;
-    drawPaper(g, at.panel, this.accent, { seal: 'moon' });
+    const seal = this.phase === 'avatar' ? closingSeal(this) : 'moon';
+    drawPaper(g, at.panel, this.accent, { seal });
     g.fillStyle(WASHI_COLORS.ink, headerAlpha);
     for (const line of [at.headerLine, at.footLine]) {
       g.fillRect(line.x, line.y, line.width, line.height);

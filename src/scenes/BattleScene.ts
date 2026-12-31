@@ -128,12 +128,14 @@ import {
   drawOfudaColumn,
   drawPageArrow,
   drawPaper,
+  drawSeal,
   frame,
   INK,
   preloadWashi,
   washiText,
 } from './washi';
-import { pageArrowBox, tapOn } from './taps';
+import { mouseOf } from '../input/installMouse';
+import { aimOn, crossBox, crossed, pageArrowBox } from './taps';
 
 export const BATTLE_SCENE = 'Battle';
 
@@ -891,17 +893,19 @@ export class BattleScene extends Phaser.Scene {
 
   /**
    * A finger on an attack, a spell or one of the team takes it, on a message goes
-   * on (#486). Never a gesture: those are the button's, whose press is dated.
+   * on (#486); so does a click, and the mouse over one puts the cursor there (#534).
+   * Never a gesture: those are the button's, whose press is dated.
    */
   private tapped(stage: Stage): boolean {
     const { band, cells, paged, spells } = this.layout;
-    if (stage.kind === 'message') return tapOn(this, this.screen, [band]) !== null;
+    if (stage.kind === 'message') return aimOn(this, this.screen, [band])?.takes === true;
     if (stage.kind === 'team') {
       const mates = cells.slice(0, this.battle.team.length);
-      const mate = tapOn(this, this.screen, mates);
+      const mate = aimOn(this, this.screen, mates);
       if (mate === null) return false;
-      stage.cursor = mate;
-      return true;
+      if (mate.at !== stage.cursor && !mate.takes) playSfx(this, 'menuMove');
+      stage.cursor = mate.at;
+      return mate.takes;
     }
     if (stage.kind !== 'menu') return false;
     const onSide = this.entries[this.cursor]?.kind !== 'attack';
@@ -909,12 +913,13 @@ export class BattleScene extends Phaser.Scene {
       if (paged && (entry.kind !== 'attack') !== onSide) return undefined;
       return entry.kind === 'attack' ? cells[entry.index] : spells.rows[entry.cell.row];
     });
-    const entry = tapOn(this, this.screen, boxes);
+    const entry = aimOn(this, this.screen, boxes);
     if (entry !== null) {
-      this.cursor = entry;
-      return true;
+      if (entry.at !== this.cursor && !entry.takes) playSfx(this, 'menuMove');
+      this.cursor = entry.at;
+      return entry.takes;
     }
-    if (paged && tapOn(this, this.screen, [this.menuArrow(onSide).box]) !== null) {
+    if (paged && aimOn(this, this.screen, [this.menuArrow(onSide).box])?.takes === true) {
       const other = this.entries.findIndex((e) => (e.kind === 'attack') === onSide);
       if (other !== -1) {
         this.cursor = other;
@@ -1009,7 +1014,8 @@ export class BattleScene extends Phaser.Scene {
   /** The team grid: back to the menu, unless one is down; or the chosen one comes out. */
   private stepTeam(stage: Extract<Stage, { kind: 'team' }>, confirm: boolean): void {
     this.moveTeamCursor(stage);
-    if (!stage.forced && this.actions.justPressed('cancel')) {
+    const back = this.actions.justPressed('cancel') || crossed(this, this.screen, this.layout.band);
+    if (!stage.forced && back) {
       playSfx(this, 'cancel');
       this.toMenu();
       return;
@@ -1036,11 +1042,11 @@ export class BattleScene extends Phaser.Scene {
       this.sendIn(stage.cursor);
       return;
     }
-    const back = this.battle.player.species.name;
+    const from = this.battle.player.species.name;
     const out = this.showOut(this.battle.switchTo(stage.cursor));
     this.stage = {
       kind: 'message',
-      lines: [(t) => t.t('battle.team.switch', { back, name: out })],
+      lines: [(t) => t.t('battle.team.switch', { back: from, name: out })],
       // Calling another in costs the turn: the foe strikes the newcomer.
       next: () => {
         this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
@@ -1772,6 +1778,9 @@ export class BattleScene extends Phaser.Scene {
   private drawTeam(g: Phaser.GameObjects.Graphics, cursor: number): void {
     const t = this.texts;
     const B = this.band;
+    if (this.stage.kind === 'team' && !this.stage.forced && mouseOf(this).used) {
+      drawSeal(g, crossBox(this.layout.band), this.accent, 'cross');
+    }
     this.layout.cells.forEach((rect, i) => {
       const texts = this.cells[i];
       if (texts === undefined) return;

@@ -17,8 +17,9 @@ import { progressOf } from '../progress/installProgress';
 import { FRAGMENT_ART } from './fragmentArt';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
-import { centred, cssColor, drawPaper, frame, preloadWashi, washiText } from './washi';
-import { tapOn } from './taps';
+import { centred, cssColor, drawPaper, drawSeal, frame, preloadWashi, washiText } from './washi';
+import { mouseOf } from '../input/installMouse';
+import { aimOn, crossBox, crossed, tapOn } from './taps';
 
 export const FRAGMENTS_SCENE = 'Fragments';
 
@@ -139,21 +140,24 @@ export class FragmentsScene extends Phaser.Scene {
     }
     // A finger shows a fragment first (#486): on the one already up, it lays it.
     const { hand, cursor } = this.assembly;
-    const tap = tapOn(this, this.screen, fragmentsLayout(this.screen.ui).hand(hand.length));
-    if (tap !== null && tap !== cursor) {
-      this.assembly.move(tap - cursor);
+    // The mouse over it is enough to show it (#534).
+    const aim = aimOn(this, this.screen, fragmentsLayout(this.screen.ui).hand(hand.length));
+    if (aim !== null && aim.at !== cursor) {
+      this.assembly.move(aim.at - cursor);
       playSfx(this, 'menuMove');
       this.draw();
       return;
     }
     const under = hand[cursor] ?? null;
-    const laid = this.actions.justPressed('cancel')
-      ? 'later'
-      : this.actions.justPressed('confirm') || tap !== null
-        ? this.assembly.lay()
-          ? 'true'
-          : 'false'
-        : null;
+    const laid =
+      this.actions.justPressed('cancel') ||
+      crossed(this, this.screen, { x: 0, y: 0, ...this.screen.ui })
+        ? 'later'
+        : this.actions.justPressed('confirm') || aim?.takes === true
+          ? this.assembly.lay()
+            ? 'true'
+            : 'false'
+          : null;
     if (laid === null) return;
     this.laying = null;
     if (laid === 'true') this.proving = under;
@@ -205,6 +209,9 @@ export class FragmentsScene extends Phaser.Scene {
     );
 
     const choosing = this.laying !== null;
+    if (choosing && mouseOf(this).used) {
+      drawSeal(g, crossBox({ x: 0, y: 0, ...this.screen.ui }), this.accent, 'cross');
+    }
     at.hand(hand.length).forEach((place, i) => {
       const fragment = hand[i];
       if (fragment === undefined) return;
