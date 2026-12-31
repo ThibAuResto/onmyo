@@ -113,11 +113,19 @@ Elle suit [`year-5.md`](year-5.md).
 4. **Le climax sans lui** : il a quitté l'école. Mio prend sa place.
 5. **Le premier pas** : au vieux foyer, il lit les mots du fondateur qui a refusé, et en tire la leçon inverse de celle du joueur. Il rentre, mais dort au sanctuaire et ne plaisante plus.
 
-## Années 6 et 7 (pistes)
+## Année 6
+
+Elle suit [`year-6.md`](year-6.md).
+
+1. **La dette** : le shiki du joueur portait la part du sien depuis la mort de son gardien.
+2. **Le duel** : sans raison, comme tous les ans. Cinq créatures : trois liées, dont une passée Ténèbres, si le joueur penche vers la lumière ; toutes apprivoisées s'il penche vers les ténèbres. Il plaisante une dernière fois.
+3. **Le climax** : il est là, son shiki dans l'équipe du joueur.
+4. **Le choix** : dans la maison du fondateur, il décide de rester à la place des gardiens (joueur lumière) ou de revenir délier la légendaire (joueur ténèbres).
+
+## Année 7 (piste)
 
 | Année | Le rival |
 |---|---|
-| 6 | Il glisse vers la voie inverse du joueur. |
 | 7 | Avec le joueur, il bat le prof. Puis la porte s'ouvre, leurs voies se séparent : **duel contre le rival**, puis la légendaire. |
 
 Le duel de chaque année tombe le plus souvent avant l'examen.

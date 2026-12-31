@@ -76,6 +76,7 @@ Décidée le 2026-11-20 (#17). Détail, année 1 et pistes des années suivantes
 - **L'année 3** (validée le 2026-12-25, #348, détail : [`docs/year-3.md`](docs/year-3.md)) : en été, une brume coupe l'école du village de Ren et montre l'île d'autrefois. Une palourde géante la souffle. L'académie a été bâtie sur la porte, pour la cacher.
 - **L'année 4** (#383, détail : [`docs/year-4.md`](docs/year-4.md)) : en hiver, la terre tremble et Asanagi se réfugie à l'école. En rêve, on joue le shiki. Les fondateurs ont lié la légendaire parce qu'elle leur faisait confiance.
 - **L'année 5** (#445, détail : [`docs/year-5.md`](docs/year-5.md)) : au printemps, le gardien de Ren s'éteint. Tenir le sceau use les gardiens, et le conseil le savait. Le prof de capture veut répartir le sceau entre toutes les créatures. L'école se divise.
+- **L'année 6** (#492, détail : [`docs/year-6.md`](docs/year-6.md)) : en été, la lune ne se lève plus. Un siège qui avance d'un pas par nuit, le dernier gardien qui se lève, les deux moyens de lier ou de délier la légendaire, et l'école qui ferme.
 
 ### 3.6 Le rival
 Décidé le 2026-11-20 (#18). Détail et arc année par année : [`docs/rival.md`](docs/rival.md). Nom et apparence provisoires.
