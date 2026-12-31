@@ -5899,5 +5899,35 @@
       "mouse": "Clique",
       "touch": "Touche"
     }
+  },
+  "machiyoi": {
+    "laugh": {
+      "asks": "« Celui qui riait tout le temps, il est où ? »",
+      "truth": "« Il est mort. »",
+      "spare": "« Il arrive. »",
+      "toldTrue": "Machiyoi ne bouge plus. Puis elle bondit, beaucoup trop fort.",
+      "spared": "« Ah ! » Toute contente, elle te donne un petit coup de tête."
+    },
+    "little": {
+      "asks": "« Et mon petit, celui qui dormait contre moi ? »",
+      "untied": "« Il est mort, sans corde. »",
+      "tied": "« Il garde encore ta porte. »",
+      "unknown": "« Il a gardé ta porte. »",
+      "spare": "« Il se repose. »",
+      "toldTrue": "Elle baisse les oreilles. Le sol s'ouvre sous elle.",
+      "spared": "« Ah. » Elle ne demande pas où."
+    },
+    "tomorrow": {
+      "asks": "« C'est encore loin, demain ? »",
+      "truth": "« C'était il y a trois cents ans. »",
+      "spare": "« Presque. »",
+      "toldTrue": "Elle compte tout bas. Elle ne va pas jusqu'au bout.",
+      "spared": "Elle ne répond pas. Elle ne regarde plus la porte."
+    },
+    "tells": "« Ils sont morts, c'est ça ? Tu aurais pu me le dire. »",
+    "answer": "Que lui réponds-tu ?",
+    "appears": "« Vous êtes venus ! » Machiyoi bondit, et le sol se fend.",
+    "goal": "Attaque-la jusqu'au repère de sa barre de PV. Entre les coups, elle te posera des questions.",
+    "yields": "Machiyoi se couche dans l'herbe. Elle respire vite."
   }
 }

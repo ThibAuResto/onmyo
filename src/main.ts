@@ -16,7 +16,7 @@ import { installSfx } from './audio/playSfx';
 import { installPreferences } from './preferences/installPreferences';
 import { installProgress, Progress } from './progress/installProgress';
 import { installSave, openSaves } from './save/installSave';
-import { isTrial, trialSaves } from './save/trial';
+import { TRIAL_KEY, trialIn, trialSaves } from './save/trial';
 import { DEBUG_SCENE, DebugScene } from './scenes/DebugScene';
 
 /** The window in device pixels: the canvas draws every one of them (ADR 0005). */
@@ -25,10 +25,10 @@ const currentCanvas = (): Size =>
 const cssZoom = (): number => 1 / window.devicePixelRatio;
 
 // The saved game is read before the world starts, so it starts where the player left.
-// `?trial=vigil` never sees the player's games: it lives in this page only.
-const { saves, volatile } = isTrial(window.location.search)
-  ? { saves: await trialSaves(), volatile: true }
-  : await openSaves();
+// A trial (src/save/trial.ts) never sees the player's games: it lives in this page only.
+const trial = trialIn(window.location.search);
+const { saves, volatile } =
+  trial !== null ? { saves: await trialSaves(trial), volatile: true } : await openSaves();
 const progress = saves.loaded === null ? new Progress() : Progress.restore(saves.loaded);
 
 const game = new Phaser.Game(createGameConfig(currentCanvas(), cssZoom()));
@@ -51,6 +51,7 @@ game.events.once(Phaser.Core.Events.READY, () => installMouse(game));
 game.events.on(Phaser.Core.Events.PRE_STEP, (_time: number, delta: number) => {
   progress.wilds.update(delta / 1000);
 });
+if (trial !== null) game.registry.set(TRIAL_KEY, trial);
 installSave(game, saves, progress, { volatile });
 // Added last, so drawn over every other scene.
 if (isDebug(window.location.search)) game.scene.add(DEBUG_SCENE, DebugScene, true);

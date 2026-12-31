@@ -156,6 +156,7 @@ import {
   trackNow,
   eveningAt,
 } from '../story/storyNow';
+import { TRIAL_KEY } from '../save/trial';
 import type { StoryEnding } from '../core/combat/model';
 import { yearRecap } from '../story/yearRecap';
 import {
@@ -787,7 +788,8 @@ export class WorldScene extends Phaser.Scene {
     // hears it first, on the save menu, then the ceremony starts once it closes.
     const begin = (): void => {
       this.ceremony?.start();
-      void this.playScene();
+      if (this.registry.get(TRIAL_KEY) === 'machiyoi') void this.tryAsked();
+      else void this.playScene();
     };
     if (autoSaveOf(this).notice() !== null) this.openSaveMenu(begin);
     else begin();
@@ -2912,7 +2914,9 @@ export class WorldScene extends Phaser.Scene {
    */
   private battle(start: BattleStart, then: Hold = 'free'): Promise<BattleEnd | undefined> {
     this.hold = 'fighting';
-    wantMusic(this, trackNow(start.kind === 'climax' ? 'climax' : 'battle', progressOf(this)));
+    const piece =
+      start.kind === 'asked' ? 'machiyoi' : start.kind === 'climax' ? 'climax' : 'battle';
+    wantMusic(this, trackNow(piece, progressOf(this)));
     const camera = this.cameras.main;
     const over = new Promise<BattleEnd | undefined>((resolve) => {
       this.events.once(Phaser.Scenes.Events.RESUME, (_sys: unknown, end?: BattleEnd) => {
@@ -2931,6 +2935,15 @@ export class WorldScene extends Phaser.Scene {
     });
     camera.flash(FIGHT_FLASH_MS, 255, 255, 255, true);
     return over;
+  }
+
+  /** `?trial=machiyoi`: her fight again and again, until she gives in (#545). */
+  private async tryAsked(): Promise<void> {
+    this.registry.remove(TRIAL_KEY);
+    let end: BattleEnd | undefined;
+    do end = await this.battle({ kind: 'asked' }, 'talking');
+    while (end?.outcome === 'lost');
+    this.release('talking');
   }
 
   /** Someone holds the player back on the doorstep, with a word: they walk back out (#340, #413). */

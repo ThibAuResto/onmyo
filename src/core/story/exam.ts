@@ -53,7 +53,7 @@ export function examGaps<Lesson extends string, Species extends string, Climax e
  * Whether a capture in this kind of fight keeps the creature and moves the
  * morale. Not in an exam: it is an exercise, the examiner takes it back (docs/story.md).
  */
-export function keepsBond(fight: 'wild' | 'duel' | 'exam' | 'climax' | 'vigil'): boolean {
+export function keepsBond(fight: 'wild' | 'duel' | 'exam' | 'climax' | 'vigil' | 'asked'): boolean {
   return fight !== 'exam';
 }
 

@@ -238,6 +238,15 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   };
 }
 
+/** The two answers to a question: a row each across the grid, laid out without spells. */
+export function answerRows({ cells }: BattleLayout): readonly UiRect[] {
+  return [0, ATTACK_COLUMNS].flatMap((i) => {
+    const [first, last] = [cells[i], cells[i + ATTACK_COLUMNS - 1]];
+    if (first === undefined || last === undefined) return [];
+    return [{ ...first, width: last.x + last.width - first.x }];
+  });
+}
+
 /**
  * Width of a type badge whose name is `nameWidth` px wide: the kanji square
  * (as wide as the badge is high), the name with its white either side, and

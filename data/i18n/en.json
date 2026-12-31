@@ -5899,5 +5899,35 @@
       "mouse": "Click",
       "touch": "Tap"
     }
+  },
+  "machiyoi": {
+    "laugh": {
+      "asks": "\"The one who was always laughing, where is he?\"",
+      "truth": "\"He is dead.\"",
+      "spare": "\"He is on his way.\"",
+      "toldTrue": "Machiyoi stops moving. Then she leaps, far too hard.",
+      "spared": "\"Ah!\" So happy, she gives you a little bump with her head."
+    },
+    "little": {
+      "asks": "\"And my little one, who slept against me?\"",
+      "untied": "\"He died, with no rope on.\"",
+      "tied": "\"He still keeps your door.\"",
+      "unknown": "\"He kept your door.\"",
+      "spare": "\"He is resting.\"",
+      "toldTrue": "Her ears drop. The ground opens under her.",
+      "spared": "\"Oh.\" She does not ask where."
+    },
+    "tomorrow": {
+      "asks": "\"Is tomorrow still far away?\"",
+      "truth": "\"It was three hundred years ago.\"",
+      "spare": "\"Nearly there.\"",
+      "toldTrue": "She counts under her breath. She does not get to the end.",
+      "spared": "She does not answer. She no longer looks at the door."
+    },
+    "tells": "\"They are dead, aren't they? You could have told me.\"",
+    "answer": "What do you answer?",
+    "appears": "\"You came!\" Machiyoi leaps, and the ground splits.",
+    "goal": "Attack her down to the mark on her HP bar. Between the blows, she will ask you questions.",
+    "yields": "Machiyoi lies down in the grass. She is breathing fast."
   }
 }

@@ -2,6 +2,7 @@ import { bindHolds, bondOf, mayCapture, tameGain } from './capture';
 import { damage, effectiveness, matchupOf, type Matchup } from './damage';
 import type { GestureResult } from './GestureRun';
 import type {
+  AskRules,
   AttackDef,
   Bond,
   CaptureMethod,
@@ -41,6 +42,8 @@ type Opponent =
       readonly id: string;
       /** The share of its HP at which it gives in. */
       readonly yieldsAt: number;
+      /** She asks, between the blows (docs/year-7.md). */
+      readonly asks?: AskRules;
     }
   | {
       readonly kind: 'story';
@@ -111,12 +114,14 @@ export type Side = 'player' | 'foe';
  * straight to `defend`; a creature down with others standing leads to `down`,
  * and `sendIn` brings the chosen one out, back to `choose`. `lost` is the whole team down.
  * A story encounter ends only on a spell: `soothed` or `repelled`, or `lost`.
- * A boss gives in once weak enough: `yielded`, or `lost`.
+ * A boss gives in once weak enough: `yielded`, or `lost`. One that asks stops the
+ * fight to do so: `ask`, until `answer`.
  */
 export type Phase =
   | 'choose'
   | 'attack'
   | 'defend'
+  | 'ask'
   | 'next'
   | 'down'
   | 'won'
@@ -168,6 +173,11 @@ export class Battle {
   private still: { readonly by: number; readonly blows: number } | null = null;
   private captured: Bond | null = null;
   private watched = false;
+  /** What she was answered so far, in order: the truth, or not. */
+  private readonly answers: boolean[] = [];
+  private told = false;
+  /** How hard the blow that comes is, for one that asks. */
+  private grief = 1;
 
   constructor(private readonly setup: BattleSetup) {
     if (!Number.isInteger(setup.year) || setup.year < 1 || setup.year > 7) {
@@ -266,6 +276,58 @@ export class Battle {
     return share !== null && this.fighting.hp <= this.fighting.maxHp * share;
   }
 
+  private get asks(): AskRules | null {
+    const { opponent } = this.setup;
+    return opponent.kind === 'boss' ? (opponent.asks ?? null) : null;
+  }
+
+  private get hidden(): number {
+    return this.answers.filter((truth) => !truth).length;
+  }
+
+  /** The HP at which she stops the fight next, to ask or to say what was hidden; null if she will not. */
+  private get stopsAt(): number | null {
+    const { asks } = this;
+    if (asks === null) return null;
+    const next = asks.at[this.answers.length];
+    const share = next ?? (this.hidden > 0 && !this.told ? asks.tellsAt : undefined);
+    return share === undefined ? null : Math.ceil(this.fighting.maxHp * share);
+  }
+
+  /** The question asked, during `ask`: 0 for the first. */
+  get question(): number {
+    return this.answers.length;
+  }
+
+  /** True while the blow that comes is the one she strikes once she has said it all herself. */
+  get tells(): boolean {
+    return this.current === 'defend' && this.told && this.grief > 1;
+  }
+
+  /**
+   * The player's answer, then she strikes. The truth hurts: harder. Spared, she is
+   * calm: softer, but she says it herself in the end (`tells`).
+   */
+  answer(truth: boolean): void {
+    this.expect('ask');
+    const { asks } = this;
+    if (asks === null) throw new Error('Nobody asks');
+    this.answers.push(truth);
+    this.grief = truth ? asks.truth : asks.spared;
+    this.strikeBack();
+  }
+
+  /** She stops the fight: to ask, or to say what was hidden from her and strike. */
+  private stop(asks: AskRules): void {
+    if (this.answers.length < asks.at.length) {
+      this.current = 'ask';
+      return;
+    }
+    this.told = true;
+    this.grief = asks.told[this.hidden - 1] ?? asks.truth;
+    this.strikeBack();
+  }
+
   /** How many of the team are still to come, after the foe now fighting. */
   get foesLeft(): number {
     return this.waiting.length;
@@ -331,7 +393,9 @@ export class Battle {
     this.expect('attack');
     const hit = this.strike(this.playerAttack, gesture === 'success');
     this.chosen = null;
-    if (this.gaveIn) this.current = 'yielded';
+    const { asks, stopsAt } = this;
+    if (asks !== null && stopsAt !== null && this.fighting.hp <= stopsAt) this.stop(asks);
+    else if (this.gaveIn) this.current = 'yielded';
     else if (this.fighting.hp > 0) this.strikeBack();
     else if (this.waiting.length > 0) this.current = 'next';
     else this.current = this.isDuel ? 'won' : 'fled';
@@ -530,8 +594,11 @@ export class Battle {
   resolveDefense(parry: GestureResult): Hit {
     this.expect('defend');
     const { player } = this;
-    const hit = this.blow('foe', this.foeAttack, false, parry === 'success');
+    const { foeAttack } = this;
+    const harder = { ...foeAttack, power: foeAttack.power * this.grief };
+    const hit = { ...this.blow('foe', harder, false, parry === 'success'), attack: foeAttack };
     this.incoming = null;
+    this.grief = 1;
     if (this.still !== null) {
       const { by, blows } = this.still;
       this.still = blows > 1 ? { by, blows: blows - 1 } : null;
@@ -589,7 +656,8 @@ export class Battle {
   private strike(attack: AttackDef, amplified: boolean, by = this.player.species): Hit {
     const hit = this.blow('player', attack, amplified, false, by);
     // A story creature or a boss is weakened, never beaten down.
-    const floor = this.isStory || this.yieldsAt !== null ? 1 : 0;
+    // One that asks is not beaten past her question.
+    const floor = this.stopsAt ?? (this.isStory || this.yieldsAt !== null ? 1 : 0);
     this.fighting.hp = Math.max(floor, this.fighting.hp - hit.damage);
     return hit;
   }
