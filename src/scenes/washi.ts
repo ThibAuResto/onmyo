@@ -91,7 +91,7 @@ export function drawPaper(
 }
 
 /** A crescent moon in the accent's moon colour, centred on a square of the accent. */
-function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
+export function drawMoon(g: Phaser.GameObjects.Graphics, square: UiRect, accent: Accent): void {
   const { radius, ...cut } = PANEL.moon;
   const centre = { x: square.x + square.width / 2, y: square.y + square.height / 2 };
   const outline = crescent(centre, Math.min(square.width, square.height) * radius, cut);

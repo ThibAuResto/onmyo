@@ -5862,8 +5862,8 @@
       "strand": "The strand"
     },
     "help": "Confirm: choose who watches this post. Whoever keeps watch does not fight in your team.",
-    "night": "Let the night fall",
-    "nightHow": "Everyone is in place",
+    "night": "Begin the night",
+    "nightHelp": "Confirm: everyone is in place, and night falls.",
     "school": "From the school",
     "rests": "Resting today",
     "tooTired": "It gave its all last night: it rests until tomorrow.",

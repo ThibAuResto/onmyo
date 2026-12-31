@@ -20,8 +20,10 @@ import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import {
   centred,
+  cssColor,
   drawChosen,
   drawCursor,
+  drawMoon,
   drawPageArrow,
   drawPaper,
   frame,
@@ -35,7 +37,7 @@ export type Side = TeamCursor['side'];
 
 /** What a line of a list shows: someone, their name, and a word about them. */
 export interface Entry {
-  readonly sheet: SheetKey | null;
+  readonly sheet: SheetKey;
   readonly name: string;
   readonly how: string;
   /** A creature gone over to darkness: drawn darker. */
@@ -68,6 +70,7 @@ export abstract class ListsScene extends Phaser.Scene {
   private foot!: Phaser.GameObjects.Text;
   private empty!: Phaser.GameObjects.Text;
   private lines!: Record<Side, Line[]>;
+  private buttonText!: Phaser.GameObjects.Text;
 
   /** Said at the foot until something is done. */
   protected abstract readonly help: TextKey;
@@ -81,6 +84,14 @@ export abstract class ListsScene extends Phaser.Scene {
   /** The line of the first list that the second one is for, if any. */
   protected get marked(): number | null {
     return null;
+  }
+
+  /** What the panel's own button says, under the first list (#530): most have none. */
+  protected readonly button: TextKey | null = null;
+
+  /** The cursor is on the panel's button, one line past the first list. */
+  protected get onButton(): boolean {
+    return this.button !== null && this.cursor.side === 'team' && this.cursor.row >= this.places;
   }
 
   protected moved(
@@ -109,7 +120,7 @@ export abstract class ListsScene extends Phaser.Scene {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     this.accent = accentOf(progressOf(this.game).year);
-    const { title, head, name, how, foot, teamRows, gardenRows } = TEAM_PANEL;
+    const { title, head, name, how, foot, button, teamRows, gardenRows } = TEAM_PANEL;
     this.paper = this.add.graphics();
     this.title = washiText(this, title.font, title.size, 1);
     this.heads = {
@@ -118,6 +129,7 @@ export abstract class ListsScene extends Phaser.Scene {
     };
     this.foot = washiText(this, foot.font, foot.size, 1);
     this.empty = washiText(this, how.font, how.size, 1);
+    this.buttonText = washiText(this, button.text.font, button.text.size, 1);
     const line = (): Line => ({
       icon: this.add.image(0, 0, SPECIES.aobi.sheet, 0).setOrigin(0),
       name: washiText(this, name.font, name.size, 1),
@@ -131,7 +143,14 @@ export abstract class ListsScene extends Phaser.Scene {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
       const all = [...this.lines.team, ...this.lines.garden].flatMap((l) => [l.name, l.how]);
-      for (const text of [this.title, this.heads.team, this.heads.garden, this.foot, this.empty]) {
+      for (const text of [
+        this.title,
+        this.heads.team,
+        this.heads.garden,
+        this.foot,
+        this.empty,
+        this.buttonText,
+      ]) {
         text.setResolution(layout.uiZoom);
       }
       for (const text of all) text.setResolution(layout.uiZoom);
@@ -150,7 +169,8 @@ export abstract class ListsScene extends Phaser.Scene {
       return;
     }
     const sides = this.entries();
-    const counts = { team: sides.team.length, garden: sides.garden.length };
+    const buttons = this.button === null ? 0 : 1;
+    const counts = { team: sides.team.length + buttons, garden: sides.garden.length };
     const moves = gridMoves(this.actions);
     for (const move of moves) this.cursor = this.moved(move, counts);
     const tap = this.tapped();
@@ -176,8 +196,9 @@ export abstract class ListsScene extends Phaser.Scene {
   private tapped(): 'takes' | 'moves' | null {
     const at = teamLayout(this.screen.ui);
     const sides = this.entries();
+    const shownSide = (side: Side): boolean => !at.paged || this.cursor.side === side;
     const shown = (['team', 'garden'] as const)
-      .filter((side) => !at.paged || this.cursor.side === side)
+      .filter(shownSide)
       .flatMap((side) =>
         at.rows[side].map(({ rect }, i) => ({ side, row: this.top[side] + i, rect })),
       )
@@ -190,6 +211,12 @@ export abstract class ListsScene extends Phaser.Scene {
     const line = hit === null ? undefined : shown[hit];
     if (line !== undefined) {
       this.cursor = { side: line.side, row: line.row };
+      return 'takes';
+    }
+    // Compact, it sits by the title: there with the first list only.
+    const button = this.button !== null && shownSide('team') ? [at.button] : [];
+    if (tapOn(this, this.screen, button) !== null) {
+      this.cursor = { side: 'team', row: this.places };
       return 'takes';
     }
     const { y, height } = at.divider;
@@ -224,6 +251,7 @@ export abstract class ListsScene extends Phaser.Scene {
       const to = this.cursor.side === 'team' ? 'right' : 'left';
       drawPageArrow(g, at.panel, at.divider.y + at.divider.height / 2, to, this.accent);
     }
+    this.drawButton(g, at.button, shows('team'));
     const message = this.texts.t(this.message);
     put(
       this.foot,
@@ -245,7 +273,7 @@ export abstract class ListsScene extends Phaser.Scene {
       const count = side === 'team' ? this.places : sides.garden.length;
       this.top[side] = Math.max(0, Math.min(this.top[side], count - size));
       this.lines[side].forEach((line, i) => {
-        const seen = shows(side) && i < size;
+        const seen = shows(side) && i < Math.min(size, count);
         line.name.setVisible(seen);
         line.how.setVisible(seen);
         if (!seen) line.icon.setVisible(false);
@@ -255,7 +283,7 @@ export abstract class ListsScene extends Phaser.Scene {
         const index = this.top[side] + i;
         const member = sides[side][index];
         const line = this.lines[side][i];
-        if (line === undefined) return;
+        if (line === undefined || i >= count) return;
         const chosen = this.cursor.side === side && this.cursor.row === index;
         const marked = side === 'team' && this.cursor.side !== side && this.marked === index;
         if (chosen || marked) drawChosen(g, box.rect);
@@ -265,24 +293,64 @@ export abstract class ListsScene extends Phaser.Scene {
         if (chosen) {
           drawCursor(g, box.rect.x, box.rect.y + box.rect.height / 2, cursor, this.accent);
         }
-        line.icon.setVisible(member !== undefined && member.sheet !== null);
+        line.icon.setVisible(member !== undefined);
         if (member === undefined) {
           showText(line.name, '');
           showText(line.how, '');
           return;
         }
         // The big creatures have a bigger frame: every one of them is shown in the box's (#422).
-        if (member.sheet !== null) {
-          if (member.dark === true) line.icon.setTint(DARK_TINT);
-          else line.icon.clearTint();
-          line.icon
-            .setTexture(member.sheet, 0)
-            .setPosition(box.icon.x, box.icon.y)
-            .setDisplaySize(box.icon.size, box.icon.size);
-        }
+        if (member.dark === true) line.icon.setTint(DARK_TINT);
+        else line.icon.clearTint();
+        line.icon
+          .setTexture(member.sheet, 0)
+          .setPosition(box.icon.x, box.icon.y)
+          .setDisplaySize(box.icon.size, box.icon.size);
         put(line.name, box.name, member.name);
         put(line.how, box.how, member.how);
       });
     }
+  }
+
+  /** Filled with the accent, a moon and its words in the middle: no line of the lists looks so. */
+  private drawButton(g: Phaser.GameObjects.Graphics, box: UiRect, seen: boolean): void {
+    const says = this.button;
+    this.buttonText.setVisible(says !== null && seen);
+    if (says === null || !seen) return;
+    const { button, buttonLineAlpha, cursor } = teamStyle(this.screen.ui);
+    const { color, moon } = this.accent;
+    const inside = { x: box.x + 1, y: box.y + 1, width: box.width - 2, height: box.height - 2 };
+    const { line } = button;
+    g.fillStyle(WASHI_COLORS.ink, 1).fillRect(box.x, box.y, box.width, box.height);
+    g.fillStyle(color, 1).fillRect(inside.x, inside.y, inside.width, inside.height);
+    frame(
+      g,
+      {
+        x: box.x + line,
+        y: box.y + line,
+        width: box.width - 2 * line,
+        height: box.height - 2 * line,
+      },
+      moon,
+      this.onButton ? 1 : buttonLineAlpha,
+    );
+    showText(
+      this.buttonText.setFontSize(button.text.size).setColor(cssColor(moon)),
+      this.texts.t(says),
+    );
+    const wide = button.moon + button.gap + this.buttonText.width;
+    const left = box.x + Math.round((box.width - wide) / 2);
+    const middle = box.y + box.height / 2;
+    const half = button.moon / 2;
+    drawMoon(
+      g,
+      { x: left, y: middle - half, width: button.moon, height: button.moon },
+      this.accent,
+    );
+    this.buttonText.setPosition(
+      left + button.moon + button.gap,
+      centred(box.y, box.height, this.buttonText),
+    );
+    if (this.onButton) drawCursor(g, box.x, middle, cursor, this.accent);
   }
 }

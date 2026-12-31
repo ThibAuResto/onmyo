@@ -5862,8 +5862,8 @@
       "strand": "La grève"
     },
     "help": "Confirmer : choisir qui veille à ce poste. Celle qui veille ne combat pas dans ton équipe.",
-    "night": "La nuit peut tomber",
-    "nightHow": "Tout le monde est à sa place",
+    "night": "Commencer la nuit",
+    "nightHelp": "Confirmer : tout le monde est à sa place, la nuit tombe.",
     "school": "De l'école",
     "rests": "Se repose aujourd'hui",
     "tooTired": "Elle a donné cette nuit : elle se repose jusqu'à demain.",

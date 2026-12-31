@@ -11,11 +11,11 @@ export const POSTS_SCENE = 'Posts';
 /**
  * The day before a vigil (docs/year-6.md, #495): the posts on the left, and on the
  * right who may watch there: someone of the school, or any creature of the player's
- * but the shiki, the garden's included. The last line of the left lets the night fall.
+ * but the shiki, the garden's included. The button under the posts lets the night fall.
  */
 export class PostsScene extends ListsScene {
-  protected readonly help = 'vigil.help';
-  protected readonly places = POST_IDS.length + 1;
+  protected readonly places = POST_IDS.length;
+  protected override readonly button = 'vigil.night';
   private post = 0;
   private decided = false;
 
@@ -32,6 +32,11 @@ export class PostsScene extends ListsScene {
   /** True once the player let the night fall, false if they left it for later. */
   get nightFalls(): boolean {
     return this.decided;
+  }
+
+  /** On the button, the foot says what it does. */
+  protected get help(): 'vigil.nightHelp' | 'vigil.help' {
+    return this.onButton ? 'vigil.nightHelp' : 'vigil.help';
   }
 
   private get progress(): Progress {
@@ -77,7 +82,7 @@ export class PostsScene extends ListsScene {
       return { sheet, name, how, dark: dark === true };
     });
     return {
-      team: [...at, { sheet: null, name: t('vigil.night'), how: t('vigil.nightHow') }],
+      team: at,
       garden: [{ ...this.school(this.postId), how: t('vigil.school') }, ...mine],
     };
   }
@@ -87,13 +92,13 @@ export class PostsScene extends ListsScene {
     return { sheet: keptNow(sheet, this.progress), name: this.texts.t(name) };
   }
 
-  /** The list on the right is for the post left behind: none for the last line. */
+  /** The list on the right is for the post left behind: none for the button. */
   protected override moved(
     move: 'up' | 'down' | 'left' | 'right',
     counts: Readonly<Record<Side, number>>,
   ): TeamCursor {
     if (move === 'right' && this.cursor.side === 'team') {
-      return this.cursor.row < POST_IDS.length ? this.pick(this.cursor.row) : this.cursor;
+      return this.onButton ? this.cursor : this.pick(this.cursor.row);
     }
     if (move === 'left' && this.cursor.side === 'garden') return this.back();
     return super.moved(move, counts);
@@ -118,8 +123,10 @@ export class PostsScene extends ListsScene {
   protected take(): void {
     const { progress, cursor } = this;
     if (cursor.side === 'team') {
-      if (cursor.row < POST_IDS.length) this.cursor = this.pick(cursor.row);
-      else {
+      if (!this.onButton) {
+        this.message = this.help;
+        this.cursor = this.pick(cursor.row);
+      } else {
         progress.vigil = dusk(progress.vigil);
         this.decided = true;
         this.scene.stop();
