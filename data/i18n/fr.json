@@ -3992,6 +3992,60 @@
     },
     "y6WishesStay": {
       "1": "Le bambou est resté là où on l'a jeté. Les vœux sont toujours accrochés. La mer n'en a pris aucun."
+    },
+    "y6PriestSits": {
+      "1": "Il y en a un qui ne s'est pas réveillé.",
+      "2": "Je ne sais même pas à quelle heure. Je dormais."
+    },
+    "y6FoundFox": {
+      "1": "Ses feux sont éteints, tous les quatre. Il est encore assis, les yeux fermés, comme hier soir."
+    },
+    "y6FoundKappa": {
+      "1": "Sa coupe est vide. Il est encore assis, les yeux fermés, comme hier soir."
+    },
+    "y6FoundBamboo": {
+      "1": "Il a fleuri dans la nuit, d'un seul coup. Un bambou ne fleurit qu'une fois. Il est encore assis, les yeux fermés."
+    },
+    "y6NoName": {
+      "1": "Tu cherches son nom. Tu ne l'as jamais demandé. Personne, ici, ne l'a jamais demandé."
+    },
+    "y6PriestTells": {
+      "1": "Trois gardiens, trois parts de la porte. Quand l'un s'éteint, son petit prend la sienne.",
+      "2": "Au printemps, c'était au petit de Ren d'y aller. Le tien y est allé avant lui."
+    },
+    "y6RenKnows": {
+      "1": "Il a pris la part du mien. Depuis le printemps.",
+      "2": "Et toi, tu ne m'as rien dit."
+    },
+    "y6RenHeKnew": {
+      "1": "Non. Lui, il le savait."
+    },
+    "y6RenItShows": {
+      "1": "Tu ne le savais pas. Ça se voit. Lui, il le savait."
+    },
+    "y6TheyStay": {
+      "1": "Les deux petits dorment l'un contre l'autre. Personne n'ose les réveiller."
+    },
+    "y6PlaceFox": {
+      "1": "Quatre ronds noirs dans le gravier, froids. C'est tout ce qu'il a laissé."
+    },
+    "y6PlaceKappa": {
+      "1": "Une coupe renversée, à moitié enfoncée dans le gravier. C'est tout ce qu'il a laissé."
+    },
+    "y6PlaceBamboo": {
+      "1": "Des feuilles sèches, en rond. Le vent ne souffle plus, elles ne bougent pas. C'est tout ce qu'il a laissé."
+    },
+    "y6SleepsLong": {
+      "1": "Il dort. Entre deux souffles, tu as le temps de compter jusqu'à dix."
+    },
+    "y6OwnSleeps": {
+      "1": "Ton gardien dort. Il ouvre un œil quand ton shiki passe, et le referme."
+    },
+    "y6PriestOne": {
+      "1": "Un seul souffle, maintenant. Je ne dors plus."
+    },
+    "y6RenFeeds": {
+      "1": "Je leur apporte un bol pour deux. Ils le laissent."
     }
   },
   "ceremony": {
@@ -4554,7 +4608,10 @@
       "nobodySleeps": "On laisse tout allumé. Personne ne dort vraiment.",
       "classBell": "La cloche du cours sonne quand même.",
       "bambooThrown": "On porte le bambou au port, et on le jette, pour que la mer emporte les vœux.",
-      "bambooStays": "La mer ne bouge pas. Il reste là."
+      "bambooStays": "La mer ne bouge pas. Il reste là.",
+      "soraSought": "On cherche Sora toute la journée. Personne ne l'a vue partir.",
+      "nextBell": "Le lendemain, la cloche du matin ne sonne pas.",
+      "oneLeft": "Il n'en reste qu'un."
     }
   },
   "objective": {
@@ -4721,7 +4778,8 @@
     "y6Crossing": "Mène la file au fond de la mer, jusqu'à Asanagi.",
     "y6Count": "Compte les élèves, avec Kiku.",
     "y6Answer": "Retourne à l'école, chercher ton shiki.",
-    "y6Write": "Écris ton vœu. Nao te garde un papier."
+    "y6Write": "Écris ton vœu. Nao te garde un papier.",
+    "y6Priest": "Va voir le prêtre, au réfectoire."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -4862,7 +4920,7 @@
     "y6Catch": "Celles qui sont libres se sont réfugiées là.",
     "y6Wishes": "C'est le septième soir du septième mois.",
     "y6Bed": "Au petit matin, la porte de la cuisine est ouverte.",
-    "y6Morning": "Le prêtre est assis au réfectoire. Il n'a rien mangé.",
+    "y6Morning": "Il restait deux gardiens.",
     "y6Posts2": "Ils ont encore avancé d'un pas.",
     "y6Wall2": "Deuxième nuit. Ils ont commencé par le jardin.",
     "y6Strand2": "Très loin, une cloche a sonné.",
@@ -4883,7 +4941,8 @@
     "y6Crossing": "Tout le monde tient la manche de quelqu'un.",
     "y6Count": "L'an dernier, elle s'est arrêtée avant la fin.",
     "y6Answer": "Il n'était pas dans la file.",
-    "y6Write": "Il reste une bande de papier."
+    "y6Write": "Il reste une bande de papier.",
+    "y6Priest": "Il s'est assis à une table vide. Il n'a rien mangé."
   },
   "team": {
     "title": "Le jardin clos",
@@ -5136,6 +5195,10 @@
       "1": "Qu'il y ait du riz pour tout le monde.",
       "2": "Qu'on soit encore tous là l'an prochain.",
       "3": "Rien. Un papier blanc."
+    },
+    "y6RenKnows": {
+      "1": "Je ne le savais pas.",
+      "2": "Ne rien répondre."
     }
   },
   "fragments": {

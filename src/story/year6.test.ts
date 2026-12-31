@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../../data/combat/creatures';
+import { TYPE_CHART } from '../../data/combat/types';
+import { HOUSE_IDS, HOUSE_TYPES, type HouseId } from '../../data/houses';
+import { UNSEEN } from '../../data/morning';
+import { rivalHouse, thirdHouse } from '../core/ceremony/ceremony';
 import { POSTS } from '../../data/vigil';
 import { YEAR_1_BEATS } from '../../data/year1';
 import { YEAR_2_BEATS } from '../../data/year2';
@@ -24,12 +28,15 @@ import {
   heldBack,
   lagsNow,
   objectiveOf,
+  rainsSince,
+  seasonNow,
+  trackNow,
   sceneAsked,
   sceneIn,
   spotsIn,
   stepOf,
 } from './storyNow';
-import { layZone } from './layZone';
+import { lanternsOut, layZone } from './layZone';
 import { watchAt, watchIn } from './vigilNow';
 
 const reload = (progress: Progress): Progress =>
@@ -44,9 +51,9 @@ const reload = (progress: Progress): Progress =>
 const BOND = { method: 'bind', morale: -4, loyalty: 1, mayTurnDark: false } as const;
 
 /** The first years of a game, whole: every spell, a creature each, how each climax went. */
-function finished(years: number, ending: StoryEnding): Progress {
+function finished(years: number, ending: StoryEnding, house: HouseId = 'sagemer'): Progress {
   const progress = new Progress();
-  progress.join('sagemer');
+  progress.join(house);
   const lived = [
     [['tame', 'bind'], 'iwabe', YEAR_1_BEATS, 'year1'],
     [['heal', 'reveal'], 'tadoro', YEAR_2_BEATS, 'year2'],
@@ -75,6 +82,7 @@ const DAYS = [
   'y6Wishes',
   'y6Write',
   'y6Bed',
+  'y6Priest',
   'y6Morning',
   'y6Posts',
 ] as const satisfies readonly StepId[];
@@ -320,7 +328,59 @@ describe('the evening of the wishes (#502)', () => {
     } as const;
     expect(castIn('hall', [sora], new Map(), progress)).toEqual([]);
     progress.live('y6BedMade');
-    expect(stepOf(progress)).toBe('y6Posts');
+    expect(stepOf(progress)).toBe('y6Priest');
+  });
+});
+
+describe('the morning nobody saw him go (#503)', () => {
+  const morning = (house: HouseId): Progress => {
+    const progress = finished(5, 'soothed', house);
+    progress.nextYear();
+    progress.learn(['slow']);
+    progress.record({ species: 'kiriami', ...BOND });
+    for (const beat of YEAR_6_BEATS.slice(0, YEAR_6_BEATS.indexOf('y6Unseen'))) progress.live(beat);
+    return progress;
+  };
+  const third = (house: HouseId): HouseId => thirdHouse(house, HOUSE_TYPES, TYPE_CHART);
+  const shown = (progress: Progress): string[] => decorIn('shrine', progress).map(([prop]) => prop);
+
+  it.each(HOUSE_IDS)(
+    'is the guardian of the house that is neither theirs nor Ren’s, %s',
+    (house) => {
+      const dead = third(house);
+      expect(dead).not.toBe(house);
+      expect(dead).not.toBe(rivalHouse(house, HOUSE_TYPES, TYPE_CHART));
+      const progress = morning(house);
+      expect(stepOf(progress)).toBe('y6Priest');
+      expect(sceneAsked('hall', 'priest', progress)?.beat).toBe('y6Unseen');
+      expect(shown(progress)).toContain(UNSEEN.left[dead].still);
+      progress.live('y6Unseen');
+      expect(stepOf(progress)).toBe('y6Morning');
+      expect(sceneIn('shrine', progress, 'step')?.before).toBe('takesTheirPart');
+      progress.live('y6RenKnows');
+      expect(shown(progress)).toContain(UNSEEN.left[dead].trace);
+      expect(shown(progress)).not.toContain(UNSEEN.left[dead].still);
+      expect(reload(progress)).toEqual(progress);
+    },
+  );
+
+  it('tells three different mornings', () => {
+    const { left } = UNSEEN;
+    for (const what of ['still', 'trace', 'found', 'later'] as const)
+      expect(new Set(HOUSE_IDS.map((house) => left[house][what])).size).toBe(3);
+  });
+
+  it('brings the theme to its second level, puts more lanterns out, and no rain', () => {
+    const progress = morning('sagemer');
+    const out = lanternsOut('shrine', progress).size;
+    expect(out).toBeGreaterThan(0);
+    const before = trackNow('theme', progress);
+    progress.live('y6Unseen');
+    expect(before).not.toBe('themeBare');
+    expect(trackNow('theme', progress)).toBe('themeBare');
+    expect(lanternsOut('shrine', progress).size).toBeGreaterThan(out);
+    expect(rainsSince(progress)).toBe(false);
+    expect(seasonNow(progress)).toBe('drought');
   });
 });
 

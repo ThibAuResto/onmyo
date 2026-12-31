@@ -733,7 +733,7 @@ const SPOTS: readonly SpotDef[] = [
 
 export const year5: YearDef = {
   season: 'spring',
-  turn: { beat: 'y5GuardianGone', season: 'lateSpring' },
+  turn: { beat: 'y5GuardianGone', season: 'lateSpring', rains: true },
   steps: YEAR_5,
   sought: SOUGHT,
   nights: [...SHUT_IN],

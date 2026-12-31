@@ -100,6 +100,13 @@ export const PROPS = {
   driftwood: { foot: ['###'], open: true },
   seaRock: { foot: TWO },
   shells: { foot: GROUND, flat: true },
+  // The guardian of the third house, as he was found, then his place (src/core/art/scenery/traces.ts).
+  stillFox: { foot: ONE },
+  stillKappa: { foot: ONE },
+  stillBamboo: { foot: ONE },
+  traceFox: { foot: GROUND, flat: true },
+  traceKappa: { foot: GROUND, flat: true },
+  traceBamboo: { foot: GROUND, flat: true },
   // The evening of the wishes, year 6 (src/core/art/scenery/wishes.ts).
   wishBamboo: { foot: ['######'] },
   wishBambooDown: { foot: ['#####'] },

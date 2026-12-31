@@ -68,6 +68,16 @@ export function rivalHouse<House extends string>(
   return houses[0] as House;
 }
 
+/** The one that is neither the player's nor the rival's. */
+export function thirdHouse<House extends string>(
+  player: House,
+  typeOf: Readonly<Record<House, string>>,
+  chart: TypeChart,
+): House {
+  // Each beats the next, all the way round: the rival's own prey is the third.
+  return rivalHouse(rivalHouse(player, typeOf, chart), typeOf, chart);
+}
+
 /**
  * A duel's whole team, in fighting order (docs/rival.md): first the rival's
  * shiki, the young of his house (`rivalHouse`), then those `team` fields

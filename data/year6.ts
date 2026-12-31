@@ -6,7 +6,11 @@ import { ASSAULTS } from './vigil';
 import type { CrowdDef } from './crowds';
 import type { StepDef } from '../src/core/story/steps';
 import { CEREMONY } from './ceremony';
-import { HOUSE_IDS, shikiOf } from './houses';
+import { TYPE_CHART } from './combat/types';
+import { FAREWELL } from './farewell';
+import { HOUSE_IDS, HOUSE_TYPES, shikiOf, type HouseId } from './houses';
+import { UNSEEN } from './morning';
+import { rivalHouse } from '../src/core/ceremony/ceremony';
 import type {
   CastDef,
   DecorDef,
@@ -121,14 +125,14 @@ export const YEAR_6 = [
   { id: 'y6Wishes', done: (s) => READ.every((beat) => s.has(beat)) },
   { id: 'y6Write', done: (s) => s.has('y6Wished') },
   { id: 'y6Bed', done: (s) => s.has('y6BedMade') },
-  // The night to try, before the days that lead to it are made (#495): it goes back after `y6Unseen`.
+  { id: 'y6Priest', done: (s) => s.has('y6Unseen') },
+  { id: 'y6Morning', done: (s) => s.has('y6RenKnows') },
   { id: 'y6Posts', done: (s) => s.has('y6Posted1') },
   { id: 'y6Gate', done: (s) => s.has('y6GateOver1') },
   { id: 'y6Wall', done: (s) => s.has('y6WallOver1') },
   { id: 'y6Strand', done: (s) => s.has('y6StrandOver1') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y6Soon', done: () => false },
-  { id: 'y6Morning', done: (s) => s.has('y6RenKnows') },
   { id: 'y6Posts2', done: (s) => s.has('y6Posted2') },
   { id: 'y6Wall2', done: (s) => s.has('y6WallOver2') },
   { id: 'y6Strand2', done: (s) => s.has('y6StrandOver2') },
@@ -174,6 +178,16 @@ const DAY = ALL.filter(
 
 /** Until the mast is laid over the crack, at the bottom of the sea. */
 const UNCROSSED = ALL.slice(0, ALL.indexOf('y6Islet'));
+/** The guardian of the third house: asleep, then as he was found, then his place. */
+const ASLEEP = ALL.slice(0, ALL.indexOf('y6Priest'));
+const FOUND = ['y6Priest', 'y6Morning'] as const satisfies readonly StepId[];
+const ONE_LEFT = ALL.slice(ALL.indexOf('y6Morning') + 1);
+/** By Ren's house: the third, that Ren's own would beat, and the player's. */
+const OTHERS = HOUSE_IDS.map((rivalOf) => {
+  const third = rivalHouse(rivalOf, HOUSE_TYPES, TYPE_CHART);
+  return { rivalOf, third, own: rivalHouse(third, HOUSE_TYPES, TYPE_CHART) };
+});
+
 /** Once the bamboo is thrown to the sea, that does not take it. */
 const THROWN = ALL.slice(ALL.indexOf('y6Bed'));
 /** Before the way down to it is found. */
@@ -194,7 +208,7 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
   [30, ['y6Seabed']],
   [29, ['y6Catch']],
   [28, ['y6Wishes', 'y6Write', 'y6Bed']],
-  [27, ['y6Morning']],
+  [27, ['y6Priest', 'y6Morning']],
   [26, ['y6Posts']],
 ];
 /** On the road to the valley, those who wait, and the wall along it with a stroke a day. */
@@ -225,6 +239,13 @@ const CHALKED: readonly DecorDef[] = Array.from(
     { zone: 'outdoor', steps: ALL.slice(seen), props: [['roadWallChalk', x, WALL.row]] },
   ];
 });
+
+/** Where each guardian sits, before the hall. */
+const COURT = {
+  ardemont: [6, 4],
+  sagemer: [11, 4],
+  sylvegarde: [16, 4],
+} as const satisfies Record<HouseId, readonly [number, number]>;
 
 const USUAL: readonly LineDef[] = (
   [
@@ -257,6 +278,14 @@ const SPOTS: readonly SpotDef[] = [
       dialogue,
     },
   ]),
+  ...OTHERS.flatMap(({ rivalOf, third }): SpotDef[] => {
+    const { found, later } = UNSEEN.left[third];
+    const his = { zone: CEREMONY.zone, area: `court-${third}`, rivalOf } as const;
+    return [
+      { ...his, steps: FOUND, dialogue: found },
+      { ...his, steps: ONE_LEFT, dialogue: later },
+    ];
+  }),
   { zone: 'port', area: 'wishes', steps: THROWN, dialogue: 'y6WishesStay' },
   { zone: 'hall', area: 'sealed-door', steps: ALL, dialogue: 'y6Door' },
   { zone: 'seabed', area: 'crack-gap', steps: UNCROSSED, dialogue: 'y6CrackGap' },
@@ -337,6 +366,23 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y6BedMade',
     dialogue: 'y6SoraBed',
     area: 'sora-bed',
+    skip: 'y6SoraSought',
+  },
+  {
+    zone: 'hall',
+    steps: ['y6Priest'],
+    asked: 'priest',
+    beat: 'y6Unseen',
+    dialogue: 'y6PriestSits',
+  },
+  {
+    zone: CEREMONY.zone,
+    steps: ['y6Morning'],
+    beat: 'y6RenKnows',
+    before: 'takesTheirPart',
+    dialogue: UNSEEN.last,
+    area: 'court',
+    skip: 'y6OneLeft',
   },
   {
     zone: 'outdoor',
@@ -388,6 +434,12 @@ export const YEAR_6_SKIPS = {
     to: { zone: 'outdoor', spawn: 'gate-down' },
   },
   y6BambooThrown: { lines: ['story.skip.bambooThrown', 'story.skip.bambooStays'], hour: 5.4 },
+  y6SoraSought: { lines: ['story.skip.soraSought', 'story.skip.nextBell'], hour: 8 },
+  y6OneLeft: {
+    lines: ['story.skip.oneLeft'],
+    hour: 17,
+    to: { zone: 'outdoor', spawn: 'shrine-path' },
+  },
   y6NightFalls: {
     lines: ['story.skip.noMoon'],
     hour: 21.5,
@@ -403,6 +455,8 @@ export const YEAR_6_SKIPS = {
 
 export const year6: YearDef = {
   season: 'drought',
+  // The third house's lanterns go out, and the theme loses what it had left.
+  turn: { beat: 'y6Unseen', season: 'drought' },
   steps: YEAR_6,
   sought: SOUGHT,
   nights: OUT,
@@ -444,6 +498,9 @@ export const year6: YearDef = {
     y6Quay: { hour: 11, music: 'theme' },
     y6Ranks: { hour: 21, music: 'night', deserted: true },
     ...Object.fromEntries(PARTY.map((id) => [id, { hour: 19.8, music: 'wishes', deserted: true }])),
+    // The morning nobody saw him go: whatever the clock says, it is that morning.
+    y6Priest: { hour: 8, music: 'theme' },
+    y6Morning: { hour: 9, music: 'theme' },
     y6Posts: { hour: 17, music: 'theme', deserted: true },
     ...Object.fromEntries(
       NIGHT.map((id) => [id, { hour: 22, music: 'vigil', lanterns: 0.6, deserted: true }]),
@@ -470,6 +527,16 @@ export const year6: YearDef = {
       ],
     },
     { zone: 'port', steps: THROWN, props: [['wishBambooDown', 7, 13]] },
+    ...OTHERS.flatMap(({ rivalOf, third }): DecorDef[] => {
+      const { still, trace } = UNSEEN.left[third];
+      const his = { zone: CEREMONY.zone, rivalOf } as const;
+      const [x, y] = COURT[third];
+      return [
+        { ...his, steps: ALL, props: [['renCoat', COURT[rivalOf][0], COURT[rivalOf][1]]] },
+        { ...his, steps: FOUND, props: [[still, x, y]] },
+        { ...his, steps: ONE_LEFT, props: [[trace, x, y]] },
+      ];
+    }),
     // Nobody has slept in Sora's.
     {
       zone: 'house',
@@ -647,6 +714,41 @@ export const year6: YearDef = {
       facing: 'down',
       dialogue: 'y6Lost',
     },
+    ...OTHERS.flatMap(({ rivalOf, third, own }): CastDef[] =>
+      (
+        [
+          [third, ASLEEP, 'y6SleepsLong'],
+          [own, ALL, 'y6OwnSleeps'],
+        ] as const
+      ).map(([house, steps, dialogue]) => ({
+        zone: CEREMONY.zone,
+        npc: CEREMONY.guardians[house].npc,
+        point: `court-${house}`,
+        steps,
+        rivalOf,
+        sheet: FAREWELL.ways[house].sheet,
+        facing: 'down',
+        dialogue,
+      })),
+    ),
+    {
+      zone: 'hall',
+      npc: 'priest',
+      point: 'morning-priest',
+      steps: ['y6Priest'],
+      sheet: 'priest',
+      facing: 'left',
+      dialogue: 'y6PriestSits',
+    },
+    {
+      zone: CEREMONY.zone,
+      npc: 'priest',
+      point: 'vigil-priest',
+      steps: ['y6Morning'],
+      sheet: 'priest',
+      facing: 'up',
+      dialogue: 'y6PriestOne',
+    },
     // By the empty place, still.
     ...HOUSE_IDS.flatMap((rivalOf): CastDef[] => [
       {
@@ -687,7 +789,16 @@ export const year6: YearDef = {
     { zone: 'hall', npc: 'sora', steps: [...PARTY, ...THROWN] },
     { zone: 'shrine', npc: 'director', steps: ['y6Lesson', 'y6Slip'] },
   ],
-  lines: [{ zone: 'house', npc: 'nao', steps: ['y6Bed', 'y6Posts'], dialogue: 'y6NaoWaits' }],
+  lines: [
+    { zone: CEREMONY.zone, npc: 'priest', steps: ONE_LEFT, dialogue: 'y6PriestOne' },
+    { zone: CEREMONY.zone, npc: 'rival', steps: ONE_LEFT, dialogue: 'y6RenFeeds' },
+    {
+      zone: 'house',
+      npc: 'nao',
+      steps: ['y6Bed', 'y6Priest', 'y6Morning'],
+      dialogue: 'y6NaoWaits',
+    },
+  ],
   usual: USUAL,
   scenes: SCENES,
   spots: SPOTS,

@@ -97,6 +97,8 @@ export type ActId =
   | 'shikiLies'
   /** A vigil: who stands where, then each post as it gives (data/vigil.ts). */
   | 'choosePosts'
+  /** The guardian who did not wake up, and whose part the player's shiki took (data/morning.ts). */
+  | 'takesTheirPart'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

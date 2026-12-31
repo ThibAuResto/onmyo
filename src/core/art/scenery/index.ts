@@ -6,6 +6,7 @@ import { bellLog, newYearBell } from './bell';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
 import { shinroShut } from '../shinro';
+import { goneImage } from '../fighters';
 import { yurazuDeep } from '../yurazu';
 import * as coast from './coast';
 import * as fields from './fields';
@@ -17,6 +18,7 @@ import * as snow from './snow';
 import * as stones from './stones';
 import * as parade from './parade';
 import * as seabed from './seabed';
+import * as traces from './traces';
 import * as valley from './valley';
 import * as wishes from './wishes';
 
@@ -113,6 +115,12 @@ const BARE = {
   driftwood: () => plain(coast.driftwood()),
   seaRock: () => plain(coast.seaRock()),
   clamHollow: () => plain(coast.clamHollow()),
+  stillFox: () => plain(goneImage('aobi')),
+  stillKappa: () => plain(goneImage('kawaro')),
+  stillBamboo: () => plain(goneImage('takoro')),
+  traceFox: () => plain(traces.traceFox()),
+  traceKappa: () => plain(traces.traceKappa()),
+  traceBamboo: () => plain(traces.traceBamboo()),
   wishBamboo: () => plain(wishes.wishBamboo()),
   wishBambooDown: () => plain(wishes.wishBambooDown()),
   futonMade: () => plain(indoors.futonMade()),

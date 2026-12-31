@@ -1065,6 +1065,9 @@ function lastImage(id: GuardianId, last: number): Bitmap {
   return image;
 }
 
+/** Once he is gone, sitting where he slept. */
+export const goneImage = (id: GuardianId): Bitmap => lastImage(id, LAST_STAGES);
+
 /** A guardian's last evening (src/core/world/farewell.ts): asleep, then how he goes. */
 export function lastSheet(id: GuardianId): Bitmap {
   const sheet = createBitmap(4 * GUARDIAN_FRAME, 4 * GUARDIAN_FRAME);
