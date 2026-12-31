@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { CAST, LINES, SCENES, SKIPS, SOUGHT, SPOTS, STORY_DUELS, STORY } from '../../data/story';
+import {
+  CAST,
+  LINES,
+  SCENES,
+  SKIPS,
+  SOUGHT,
+  SPOTS,
+  STORY_DUELS,
+  STORY,
+  type BeatId,
+  type YearDef,
+} from '../../data/story';
 import { CLUES, PARTY, PARTY_BEATS, PARTY_FRIENDS, YEAR_1 } from '../../data/year1';
+import { CLIMAXES, type ClimaxDef } from '../../data/climax';
 import { DUELS } from '../../data/duels';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
+import { EXAMS, type ExamDef } from '../../data/exams';
 import { HOUSE_IDS } from '../../data/houses';
 import { TEXTS } from '../../data/i18n/texts';
+import { LESSONS, type LessonDef } from '../../data/lessons';
 import { OBJECTIVE_NOTE } from '../../data/ui/washi';
 import type { SpeciesId } from '../../data/combat/creatures';
 import type { StoryEnding } from '../core/combat/model';
@@ -265,6 +279,35 @@ describe('who is where, and what there is to see', () => {
   });
 });
 
+/** Whether only talking to someone gets the step done: a beat they keep, a lesson, a duel, a test. */
+function waitsForTalk({ id, done }: YearDef['steps'][number]): boolean {
+  const needs = (...beats: readonly (BeatId | undefined)[]): boolean =>
+    !done({
+      joined: true,
+      taught: true,
+      caught: [],
+      wanted: [],
+      climaxOver: true,
+      knows: () => true,
+      has: (beat) => !beats.includes(beat),
+    });
+  const asked = SCENES.some(
+    (scene) => scene.asked !== undefined && scene.steps.includes(id) && needs(scene.beat),
+  );
+  const told = LINES.some(({ steps, beat, chat = [] }) => {
+    const kept = [beat, ...chat.flatMap(({ replies }) => replies.map((reply) => reply.beat))];
+    return steps.includes(id) && kept.some((one) => one !== undefined) && needs(...kept);
+  });
+  return (
+    asked ||
+    told ||
+    STORY_DUELS.some(({ step }) => step === id) ||
+    Object.values<LessonDef>(LESSONS).some(({ step }) => step === id) ||
+    Object.values<ExamDef>(EXAMS).some(({ step }) => step === id) ||
+    Object.values<ClimaxDef>(CLIMAXES).some(({ step, reach }) => step === id && reach === undefined)
+  );
+}
+
 describe('the story’s texts', () => {
   const { font, size, maxWidth, maxLines, why } = OBJECTIVE_NOTE;
   for (const locale of LOCALES) {
@@ -284,6 +327,15 @@ describe('the story’s texts', () => {
         const lines = wrapText(text, metricsOf(font), size, maxWidth);
         expect(lines.length, id).toBeLessThanOrEqual(maxLines);
       }
+    });
+    it(`say to talk where the step waits for someone to be talked to, ${locale} (#532)`, () => {
+      const says = locale === 'fr' ? /\bparle/i : /\btalk/i;
+      const silent = Object.values(STORY)
+        .flatMap((year) => year?.steps ?? [])
+        .filter((step) => waitsForTalk(step))
+        .map(({ id }) => ({ id, text: texts.t(`objective.${id}`, { found: 0, total: 3 }) }))
+        .filter(({ text }) => !says.test(text));
+      expect(silent).toEqual([]);
     });
     it(`say why under every objective, ${locale} (#431)`, () => {
       for (const { id } of Object.values(STORY).flatMap((year) => year?.steps ?? [])) {
