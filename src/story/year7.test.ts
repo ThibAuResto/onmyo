@@ -309,11 +309,11 @@ describe('the exam: the first lesson, given by the player (#552)', () => {
       expect(answers).toHaveLength((DIALOGUES[ask] as DialogueDef).choices?.length ?? 0);
       for (const { beat } of answers) {
         const progress = seventh(...done);
-        const weighed = progress.morale.current;
+        const weighed = progress.morale.value;
         progress.live(beat);
         const kept = reload(progress);
         expect(kept.has(beat), beat).toBe(true);
-        expect(kept.morale.current, beat).toBe(weighed);
+        expect(kept.morale.value, beat).toBe(weighed);
       }
     }
   });
