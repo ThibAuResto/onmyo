@@ -67,10 +67,10 @@ export const YEAR_7 = [
   { id: 'y7Lamp', done: (s) => s.has('y7CoatFound') },
   { id: 'y7Home', done: (s) => s.has('y7SchoolIn') },
   { id: 'y7Wings', done: (s) => WINGS.every((beat) => s.has(beat)) },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y7Soon', done: () => false },
   { id: 'y7Register', done: (s) => s.has('y7RegisterRead') },
   { id: 'y7Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y7Soon', done: () => false },
   { id: 'y7Exam', done: (s) => s.has('y7ExamPassed') },
   { id: 'y7Rope', done: (s) => s.has('y7Knotted') },
   { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
@@ -97,8 +97,12 @@ const LATER = since('y7Bowls');
 const WITHOUT_HIM = since('y7Home');
 /** The school is Sensei Hoshi's, and those who went across stand there. */
 const TAKEN = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Walk'));
-/** By day, to the wings and back: Ren along. */
+/** To the wings and back: Ren along. */
 const OVER_THERE = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Exam'));
+/** They read until dark: the rest of that visit is by night. */
+const READ_TILL_DARK = ALL.slice(ALL.indexOf('y7Species'), ALL.indexOf('y7Exam'));
+/** From then on the shadow of year 5 is wherever nobody looks up: one meets it, very small, in the courtyard. */
+const TALL = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Species'));
 const NOT_YET = ALL.slice(0, ALL.indexOf('y7Home'));
 
 /** On the way, whoever the climaxes of five years were: loose, and turned to the hill; or the stone that holds them. */
@@ -111,6 +115,8 @@ const ECHOES: readonly {
   readonly held: DialogueId;
   /** The stone's tile. */
   readonly stone: readonly [number, number];
+  /** All year if left out. */
+  readonly steps?: readonly StepId[];
 }[] = [
   {
     of: 'year1',
@@ -151,10 +157,11 @@ const ECHOES: readonly {
   {
     of: 'year5',
     zone: 'outdoor',
-    sheet: 'miagero',
+    sheet: 'miageroTall',
     facing: 'left',
     loose: 'y7EchoMiagero',
     held: 'y7StoneMiagero',
+    steps: TALL,
     stone: [32, 10],
   },
 ];
@@ -221,6 +228,15 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y7LibrarySeen',
   },
   {
+    zone: 'library',
+    steps: ['y7Register'],
+    beat: 'y7RegisterRead',
+    dialogue: 'y7RegisterOpens',
+    revealed: 'register',
+    act: 'registerRead',
+    skip: 'y7ReadTillDark',
+  },
+  {
     zone: 'village',
     steps: FIRST,
     beat: 'y7TracksSeen',
@@ -249,6 +265,7 @@ const SCENES: readonly SceneDef[] = [
 ];
 
 export const YEAR_7_SKIPS = {
+  y7ReadTillDark: { lines: ['story.skip.readTillDark'], hour: 20 },
   y7OtherNights: {
     lines: ['story.skip.eachNight'],
     hour: 18.6,
@@ -290,10 +307,12 @@ export const year7: YearDef = {
   evenings: {
     y7Bowls: { hour: 18.6, music: 'coast' },
     // By day, for once: the port and the shrine too.
-    ...Object.fromEntries(OVER_THERE.map((id) => [id, { hour: 15 }])),
+    ...Object.fromEntries(
+      OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
+    ),
   },
   garden: {},
-  revealHints: [],
+  revealHints: ['y7Register'],
   lightHints: [],
   fieldsOpen: [],
   decor: [
@@ -333,13 +352,20 @@ export const year7: YearDef = {
         ],
       },
     ]),
-    ...ECHOES.map(({ of, zone, stone }): DecorDef => ({
+    ...ECHOES.map(({ of, zone, stone, steps = WITHOUT_HIM }): DecorDef => ({
       zone,
-      steps: WITHOUT_HIM,
+      steps,
       ending: 'repelled',
       of,
       props: [['ropedRock', ...stone]],
     })),
+    {
+      zone: 'outdoor',
+      steps: since('y7Species'),
+      ending: 'repelled',
+      of: 'year5',
+      props: [['splitStone', 32, 10]],
+    },
     // Every bed made, by whom one does not know.
     {
       zone: 'house',
@@ -400,11 +426,11 @@ export const year7: YearDef = {
     })),
   ],
   cast: [
-    ...ECHOES.map(({ of, zone, sheet, facing, loose }): CastDef => ({
+    ...ECHOES.map(({ of, zone, sheet, facing, loose, steps = WITHOUT_HIM }): CastDef => ({
       zone,
       npc: `echo-${of}`,
       point: `echo-${of}`,
-      steps: WITHOUT_HIM,
+      steps,
       ending: 'soothed',
       of,
       sheet,
@@ -539,17 +565,31 @@ export const year7: YearDef = {
   ],
   scenes: SCENES,
   spots: [
-    ...ECHOES.map(({ of, zone, held }): SpotDef => ({
+    ...ECHOES.map(({ of, zone, held, steps = WITHOUT_HIM }): SpotDef => ({
       zone,
       area: `echo-stone-${of.slice(-1)}`,
-      steps: WITHOUT_HIM,
+      steps,
       ending: 'repelled',
       of,
       dialogue: held,
     })),
     { zone: 'kitchen', area: 'cold-stove', steps: ALL, dialogue: 'y7ColdStove' },
     { zone: 'kitchen', area: 'kitchen-vase', steps: ALL, dialogue: 'y7Vase' },
-    { zone: 'library', area: 'old-book', steps: ALL, dialogue: 'y7OldBook' },
+    {
+      zone: 'library',
+      area: 'old-book',
+      steps: ALL,
+      dialogue: { beat: 'y7RegisterRead', yes: 'y7BookShut', no: 'y7OldBook' },
+    },
+    // The stone let go by itself.
+    {
+      zone: 'outdoor',
+      area: 'echo-stone-5',
+      steps: since('y7Species'),
+      ending: 'repelled',
+      of: 'year5',
+      dialogue: 'y7StoneOpen',
+    },
     { zone: 'village', area: 'y7-bowls', steps: LATER, dialogue: 'y7BowlsLeft' },
     { zone: 'village', area: 'y7-stove', steps: since('y7Lamp'), dialogue: 'y7StoveAgain' },
     { zone: 'village', area: 'y7-crate', steps: WITHOUT_HIM, dialogue: 'y7CoatAgain' },

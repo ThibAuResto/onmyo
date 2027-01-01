@@ -4770,6 +4770,42 @@
     },
     "libraryDoor": {
       "1": "La porte de la bibliothèque. Un mot est épinglé dessus : « On range. Revenez quand ce sera fini. » Le papier a jauni."
+    },
+    "y7RegisterOpens": {
+      "1": "Arawa remonte la couverture, et des mots en sortent, l'encre encore noire. « Registre d'appel. Premier. » Le livre s'ouvre tout seul."
+    },
+    "y7RegisterHands": {
+      "1": "Trois écritures d'adultes. Six élèves. Puis dix. Puis vingt.",
+      "2": "Il manque un nom. Sur la toute première ligne, avant tous les autres."
+    },
+    "y7RegisterFirst": {
+      "1": "Arawa insiste. L'encre remonte lentement. Un nom que l'école n'a jamais cité."
+    },
+    "y7RegisterAbsent": {
+      "1": "« Machiyoi. Absente. »",
+      "2": "« Machiyoi. Absente. »",
+      "3": "« Machiyoi. Absente. »"
+    },
+    "y7RegisterDoor": {
+      "1": "Tous les matins, pendant un an.",
+      "2": "Ils l'avaient enfermée. Et ils faisaient l'appel devant sa porte."
+    },
+    "y7RegisterStruck": {
+      "1": "Puis une ligne barrée, et l'on passe au nom suivant.",
+      "2": "La première élève n'a jamais été rayée de la liste. On a seulement cessé de lire son nom."
+    },
+    "y7RegisterName": {
+      "1": "Machiyoi, dans la langue de l'île : le soir où l'on attend quelqu'un."
+    },
+    "y7RegisterRen": {
+      "1": "Trois cents ans d'absences. Même moi, je n'ai jamais fait ça.",
+      "2": "... C'était une blague. Je crois."
+    },
+    "y7BookShut": {
+      "1": "Le premier registre. Ren l'a refermé, et vous le laissez là, à sa place. Il y a une page blanche, à la fin."
+    },
+    "y7StoneOpen": {
+      "1": "La corde a cédé toute seule. Dans la fente, une trace de pas, pas plus longue qu'un doigt."
     }
   },
   "ceremony": {
@@ -4880,7 +4916,11 @@
     "stillPassing": "Passage sans fin",
     "tailAtLast": "La queue, enfin",
     "cutKnot": "Nœud coupé",
-    "heavyNet": "Vieux filet"
+    "heavyNet": "Vieux filet",
+    "paperGaze": "Regard de papier",
+    "doorThatSlides": "Porte qui glisse",
+    "smokeThread": "Fil de fumée",
+    "ashStillWarm": "Cendre encore tiède"
   },
   "spell": {
     "tame": "Apprivoiser",
@@ -5373,7 +5413,8 @@
       "sameWay": "Le même chemin, dans l'autre sens. Sans personne derrière.",
       "eachNight": "Les nuits passent. Le matin, il y a d'autres traces.",
       "lampSeen": "Le soir, le directeur regarde sa fenêtre éclairée, par-dessus l'eau.",
-      "notThere": "Un matin, il n'est pas là pour l'appel."
+      "notThere": "Un matin, il n'est pas là pour l'appel.",
+      "readTillDark": "Vous avez lu jusqu'à la nuit. Dehors, rien n'a bougé."
     }
   },
   "objective": {

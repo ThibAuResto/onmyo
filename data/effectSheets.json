@@ -307,6 +307,34 @@
     "x": 70,
     "y": 68
   },
+  "paperGaze": {
+    "width": 127,
+    "height": 99,
+    "frames": 26,
+    "x": 59,
+    "y": 68
+  },
+  "doorThatSlides": {
+    "width": 177,
+    "height": 94,
+    "frames": 24,
+    "x": 70,
+    "y": 81
+  },
+  "smokeThread": {
+    "width": 87,
+    "height": 87,
+    "frames": 28,
+    "x": 40,
+    "y": 79
+  },
+  "ashStillWarm": {
+    "width": 135,
+    "height": 49,
+    "frames": 24,
+    "x": 69,
+    "y": 35
+  },
   "higherStill": {
     "width": 199,
     "height": 171,

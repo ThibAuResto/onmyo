@@ -312,6 +312,36 @@ export const ATTACKS = {
     gesture: HOLD,
     variance: STEADY,
   },
+  // Shojime, spirit: eyes in the paper, and the door they are in.
+  paperGaze: {
+    name: 'attack.paperGaze',
+    type: 'spirit',
+    power: 11,
+    gesture: HOLD,
+    variance: STEADY,
+  },
+  doorThatSlides: {
+    name: 'attack.doorThatSlides',
+    type: 'spirit',
+    power: 13,
+    gesture: QUICK_TAP,
+    variance: LIVELY,
+  },
+  // Usukemu, fire: what is left of one.
+  smokeThread: {
+    name: 'attack.smokeThread',
+    type: 'fire',
+    power: 11,
+    gesture: HOLD,
+    variance: LIVELY,
+  },
+  ashStillWarm: {
+    name: 'attack.ashStillWarm',
+    type: 'fire',
+    power: 13,
+    gesture: TAP,
+    variance: STEADY,
+  },
   // Miagero, darkness: a neck that goes on, then all of everyone's fear at once.
   higherStill: {
     name: 'attack.higherStill',
@@ -669,17 +699,48 @@ export const SPECIES = {
     tempo: 1.15,
   },
   /**
+   * Rank 7, in the empty school (docs/year-7.md, step 3). Spirit: the paper door full of eyes,
+   * after the mokumokuren. It frightens nobody on purpose: it looks whether someone is home.
+   */
+  shojime: {
+    name: 'Shojime',
+    type: 'spirit',
+    origin: { kind: 'wild', rank: 7 },
+    sheet: 'shojime',
+    hp: 54,
+    attack: 10,
+    defense: 7,
+    attacks: ['paperGaze', 'doorThatSlides'],
+  },
+  /**
+   * Fire, rank 7: the last smoke of a cold stove, after the enenra, that forgot to leave. Fire
+   * beats the forest and fears water: it strikes softer, and lasts longer.
+   */
+  usukemu: {
+    name: 'Usukemu',
+    type: 'fire',
+    origin: { kind: 'wild', rank: 7 },
+    sheet: 'usukemu',
+    hp: 67,
+    attack: 5,
+    defense: 3,
+    attacks: ['smokeThread', 'ashStillWarm'],
+    tempo: 0.85,
+    light: { radius: 90, color: 0xff9a5c, intensity: 0.9 },
+  },
+  /**
    * Darkness, rank 7: the shadow that grows as one looks up, after the mikoshi-nyudo.
-   * The climax of year 5: it walks ahead of the parade, and is never captured (docs/year-5.md).
+   * The climax of year 5, at the head of the parade: its strength that night is the climax's
+   * (data/climax.ts). Met again in year 7 by whoever does not look up, it is very small.
    */
   miagero: {
     name: 'Miagero',
     type: 'darkness',
     origin: { kind: 'wild', rank: 7 },
     sheet: 'miagero',
-    hp: 112,
-    attack: 21,
-    defense: 10,
+    hp: 54,
+    attack: 10,
+    defense: 7,
     attacks: ['higherStill', 'sizeOfFear'],
   },
 } as const satisfies Record<string, Species>;

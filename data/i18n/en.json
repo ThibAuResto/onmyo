@@ -4770,6 +4770,42 @@
     },
     "libraryDoor": {
       "1": "The library door. A note is pinned to it: \"Tidying up. Come back when it is done.\" The paper has yellowed."
+    },
+    "y7RegisterOpens": {
+      "1": "Arawa climbs the cover, and words come out of it, the ink still black. \"Roll book. The first.\" The book opens by itself."
+    },
+    "y7RegisterHands": {
+      "1": "Three grown-up hands. Six pupils. Then ten. Then twenty.",
+      "2": "One name is missing. On the very first line, before all the others."
+    },
+    "y7RegisterFirst": {
+      "1": "Arawa insists. The ink comes back slowly. A name the school has never spoken."
+    },
+    "y7RegisterAbsent": {
+      "1": "\"Machiyoi. Absent.\"",
+      "2": "\"Machiyoi. Absent.\"",
+      "3": "\"Machiyoi. Absent.\""
+    },
+    "y7RegisterDoor": {
+      "1": "Every morning, for a year.",
+      "2": "They had shut her in. And they called the roll outside her door."
+    },
+    "y7RegisterStruck": {
+      "1": "Then a line crossed out, and on to the next name.",
+      "2": "The first pupil was never taken off the list. They only stopped reading her name."
+    },
+    "y7RegisterName": {
+      "1": "Machiyoi, in the island's tongue: the evening one waits for someone."
+    },
+    "y7RegisterRen": {
+      "1": "Three hundred years of absences. Even I never managed that.",
+      "2": "... That was a joke. I think."
+    },
+    "y7BookShut": {
+      "1": "The first roll. Ren shut it, and you leave it there, where it belongs. There is a blank page at the end."
+    },
+    "y7StoneOpen": {
+      "1": "The rope gave way by itself. In the crack, a footprint, no longer than a finger."
     }
   },
   "ceremony": {
@@ -4880,7 +4916,11 @@
     "stillPassing": "Still going by",
     "tailAtLast": "The tail, at last",
     "cutKnot": "Cut knot",
-    "heavyNet": "Old net"
+    "heavyNet": "Old net",
+    "paperGaze": "Paper gaze",
+    "doorThatSlides": "Door that slides",
+    "smokeThread": "Smoke thread",
+    "ashStillWarm": "Ash still warm"
   },
   "spell": {
     "tame": "Tame",
@@ -5373,7 +5413,8 @@
       "sameWay": "The same way, the other way round. With nobody behind.",
       "eachNight": "The nights go by. In the morning, there are more footprints.",
       "lampSeen": "In the evening, the headmaster looks at his lit window, across the water.",
-      "notThere": "One morning, he is not there to call the roll."
+      "notThere": "One morning, he is not there to call the roll.",
+      "readTillDark": "You read until dark. Outside, nothing has moved."
     }
   },
   "objective": {

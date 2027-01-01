@@ -1061,7 +1061,7 @@ export const year5: YearDef = {
       npc: 'miagero',
       point: 'parade-head',
       steps: ['y5Parade'],
-      sheet: 'miagero',
+      sheet: 'miageroTall',
       facing: 'down',
       dialogue: 'y5MiageroMeet',
     },

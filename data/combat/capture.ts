@@ -130,6 +130,20 @@ export const MET_BEFORE: Readonly<
       },
     },
   },
+  // Sent home from the parade with a kind word, or tied to its stone: it looks down, and knows those feet.
+  miagero: {
+    year: 5,
+    rules: {
+      soothed: {
+        tame: { ...CAPTURE_RULES.tame, goal: 90 },
+        bind: { maxHpShare: 0.3, gestureHpShare: 0.4 },
+      },
+      repelled: {
+        tame: { ...CAPTURE_RULES.tame, goal: 200 },
+        bind: { maxHpShare: 0.5, gestureHpShare: 0.6 },
+      },
+    },
+  },
 };
 
 /** The hidden morale gauge runs from -MORALE_LIMIT (darkness) to +MORALE_LIMIT (light). */

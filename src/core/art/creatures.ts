@@ -18,6 +18,7 @@ import { hamatsu, isabi, tsuyuma } from './creaturesYear3';
 import { obiko, taruhi, yudaki } from './creaturesYear4';
 import { hanobu, madeka, oboroga } from './creaturesYear5';
 import { ikunagi, kiriami, sagibi } from './creaturesYear6';
+import { YEAR_7_CREATURES } from './creaturesYear7';
 
 export const FACINGS = ['down', 'up', 'left', 'right'] as const;
 
@@ -573,7 +574,8 @@ export const CREATURES = {
   ikunagi: { paint: ikunagi, size: 64 },
   kiriami: { paint: kiriami, size: 64 },
   yurazu: { paint: yurazu, size: 192 },
-  miagero: { paint: miagero, size: 192 },
+  miageroTall: { paint: miagero, size: 192 },
+  ...YEAR_7_CREATURES,
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type DrawnCreature = keyof typeof CREATURES;
 export const DRAWN = Object.keys(CREATURES) as DrawnCreature[];
