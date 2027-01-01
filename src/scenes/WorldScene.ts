@@ -79,6 +79,7 @@ import { SPELL_EFFECT } from '../../data/combat/spellEffects';
 import { ACCENTS } from '../../data/ui/washi';
 import { DEPARTURE } from '../../data/departure';
 import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
+import { wayNow } from '../story/wayNow';
 import { REVEAL, type Foot } from '../../data/traces';
 import { printShown, printsOf, reachedByInk, revealReady, type Print } from '../core/world/traces';
 import { musicFor } from '../core/audio/musicFor';
@@ -371,6 +372,7 @@ export class WorldScene extends Phaser.Scene {
    * one where it fled to (#115). A captured one leaves the map for good (#174).
    */
   private wilds: WildSpot[] = [];
+  private doors: readonly Door[] = [];
   /** Empty rows over each head, by sheet and frame. */
   private readonly headRooms = new Map<string, number>();
   /** The creatures that shine, each with its light. */
@@ -637,6 +639,7 @@ export class WorldScene extends Phaser.Scene {
     this.isCovered = scenery.hides;
 
     const doors = parseDoors(objectsOf(map, 'doors'), TILE);
+    this.doors = doors;
     const spawns = parseSpawns(objectsOf(map, 'spawns'), TILE);
     const spawn = spawns.get(spawnName);
     // Doors and saves only name spawns the map has: the tests and the save parser check it.
@@ -1576,15 +1579,43 @@ export class WorldScene extends Phaser.Scene {
             (place.x + place.width / 2) * TILE - from.x,
             (place.y + place.height / 2) * TILE - from.y,
           );
+    const close = (distance: number): boolean => distance < REVEAL.reach * TILE * 0.7;
+    // Nothing hidden here: the ink runs towards what the objective asks (#592).
+    if (!close(away) && !prints.some((p) => reachedByInk(p.distance)))
+      prints.push(...this.wayPrints(from));
     const found = [...prints.map((p) => p.distance), away].some(reachedByInk);
     this.ink = { art, ms: 0, from, prints, found };
-    const close = (distance: number): boolean => distance < REVEAL.reach * TILE * 0.7;
     const shown = prints.some((p) => p.name === scene?.revealed && close(p.distance));
     if (scene === null || !(shown || close(away))) return;
     this.hold = 'talking';
     await this.wait(REVEAL.runMs + 900);
     await this.playScene('reveal');
     this.release('talking');
+  }
+
+  /** The first steps of the way to what the objective asks, as the ink shows them. */
+  private wayPrints(from: Point): Shown[] {
+    const way = wayNow(
+      {
+        zone: this.entry.zone,
+        at: this.mover.tile,
+        places: this.storyPlaces,
+        npcs: this.npcs,
+        wilds: this.wilds,
+        doors: this.doors,
+        blocks: this.isBlocked,
+        hides: this.isCovered,
+      },
+      progressOf(this),
+    );
+    // From one middle of a tile to the next; the player stands on the first.
+    const path = (way ?? []).map(({ x, y }) => [x + 0.5, y + 0.5] as const);
+    return printsOf({ foot: 'way', path }).map((print) => ({
+      foot: 'way',
+      name: 'way',
+      print,
+      distance: Math.hypot(print.x - from.x, print.y - from.y),
+    }));
   }
 
   /** One frame of the ink: its edge running out, and the prints it has reached. */

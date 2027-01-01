@@ -61,7 +61,7 @@ import type { Progress } from '../progress/installProgress';
 
 export type StoryNpc = Npc<SheetKey, DialogueId>;
 
-function storyState(progress: Progress): StoryState {
+export function storyState(progress: Progress): StoryState {
   const { lessons, species } = examRequired(progress.year);
   return {
     joined: progress.house !== null,
@@ -163,7 +163,7 @@ export function isAway(species: string, progress: Progress): boolean {
 }
 
 /** Whether the last climax, or the one it names, ended the way this one needs, if it needs any. */
-const endedSo = (
+export const endedSo = (
   {
     ending,
     of,
@@ -180,14 +180,14 @@ const endedSo = (
   (unlessCaught === undefined || !hasCaught(unlessCaught, progress));
 
 /** Whether it is still, or already, time for it, by what was lived. */
-const inTime = (
+export const inTime = (
   { until, after }: { readonly until?: BeatId; readonly after?: BeatId },
   progress: Progress,
 ): boolean =>
   (until === undefined || !progress.has(until)) && (after === undefined || progress.has(after));
 
 /** Whether this is about the rival's house, if it asks for one. */
-const ofHis = ({ rivalOf }: { readonly rivalOf?: HouseId }, { house }: Progress): boolean =>
+export const ofHis = ({ rivalOf }: { readonly rivalOf?: HouseId }, { house }: Progress): boolean =>
   rivalOf === undefined ||
   (house !== null && rivalHouse(house, HOUSE_TYPES, TYPE_CHART) === rivalOf);
 
@@ -327,6 +327,17 @@ export function heldAt(
   return way?.dialogue ?? null;
 }
 
+/** The places of the zone the player is held back from now. */
+export const heldAreas = (
+  zone: ZoneKey,
+  places: ReadonlyMap<string, TileArea>,
+  progress: Progress,
+): readonly TileArea[] =>
+  heldNow(zone, progress).flatMap(({ to }) => {
+    const area = typeof to === 'object' ? places.get(to.area) : undefined;
+    return area === undefined ? [] : [area];
+  });
+
 /** What someone says during the step whatever else they do, or null. */
 export function lineOf(zone: ZoneKey, npc: string, progress: Progress): DialogueId | null {
   const telling = tellingOf(zone, npc, progress);
@@ -400,7 +411,7 @@ const cueOf = ({ revealed, dark, lit, asked, area }: SceneDef): SceneCue => {
 };
 
 /** The scenes that wait in the zone now, on that cue or any. */
-function scenesIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): readonly SceneDef[] {
+export function scenesIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): readonly SceneDef[] {
   const step = stepOf(progress);
   if (step === null) return [];
   return SCENES.filter(

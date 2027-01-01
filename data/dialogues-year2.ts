@@ -41,7 +41,7 @@ export const YEAR_2_DIALOGUES = {
     lines: lines('y2Lesson', 4),
     choices: answers('y2Lesson', 2),
   },
-  y2LessonAfter: { speaker: 'npc.kiku.name', lines: lines('y2LessonAfter', 3) },
+  y2LessonAfter: { speaker: 'npc.kiku.name', lines: lines('y2LessonAfter', 4) },
   y2LessonDone: { speaker: 'npc.kiku.name', lines: lines('y2LessonDone', 1) },
   y2SenseiLesson: { speaker: 'npc.sensei.name', lines: lines('y2SenseiLesson', 2) },
   y2Patient: { speaker: 'story.place.garden', lines: lines('y2Patient', 1) },

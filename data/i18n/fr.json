@@ -630,7 +630,8 @@
     "y2LessonAfter": {
       "1": "Là. Elle a cessé de trembler. Pour ce soir.",
       "2": "En combat, Itawari rend des forces à la tienne. Une seule fois : un soin qu'on répète n'écoute plus.",
-      "3": "Le second sort, c'est Arawa. L'encre court sur le sol, et montre ce qui est passé par là."
+      "3": "Le second sort, c'est Arawa. L'encre court sur le sol, et montre ce qui est passé par là.",
+      "4": "Et si tu ne sais plus où aller, lance-le. L'encre ira vers ce qui t'attend."
     },
     "y2LessonDone": {
       "1": "Quand tu doutes, trace Arawa et regarde le sol. Il se souvient mieux que nous."
@@ -5824,7 +5825,7 @@
       "tame": "Tu sais lancer Apprivoiser : Nagomi.",
       "bind": "Tu sais lancer Lier : Fuin.",
       "heal": "Tu sais lancer Soin, en combat : Itawari.",
-      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées.",
+      "reveal": "Tu sais lancer Révéler, sur la carte : Arawa montre les traces cachées, ou le chemin à suivre.",
       "light": "Tu sais lancer Lumière, sur la carte : Akari s'allume et s'éteint.",
       "shield": "Tu sais lancer Protection, en combat : Kabai.",
       "untie": "Tu sais lancer Dénouer, sur la carte : Hodoki, devant une corde à ofuda.",
@@ -6586,7 +6587,7 @@
       "confirm": "Parler, regarder, valider",
       "menu": "Ouvrir ce carnet",
       "cancel": "Revenir, passer une scène",
-      "reveal": "Arawa : révéler les traces",
+      "reveal": "Arawa : traces, ou chemin",
       "light": "Akari : allumer, éteindre"
     },
     "mouse": "La souris marche dans tous les menus.",

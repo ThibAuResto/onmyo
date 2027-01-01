@@ -110,6 +110,23 @@ export const FEET = {
     stride: 21,
     spread: 9,
   },
+  /** No one's: the ink itself, a stroke a tile, and its point says which way to go (#592). */
+  way: {
+    art: [
+      '.......##.......',
+      '......####......',
+      '.....######.....',
+      '....########....',
+      '...####..####...',
+      '..####....####..',
+      '.####......####.',
+      '####........####',
+      '###..........###',
+      '.#............#.',
+    ],
+    stride: 32,
+    spread: 0,
+  },
 } as const satisfies Record<
   string,
   { readonly art: readonly string[]; readonly stride: number; readonly spread: number }
