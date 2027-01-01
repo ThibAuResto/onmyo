@@ -53,7 +53,7 @@ export async function firstUrls(): Promise<string[]> {
     const { effectFile } = await load<typeof import('../data/effects')>('/data/effects.ts');
     return [
       ...Object.values(FONTS).map((font) => font.url),
-      ...titleFiles().map((file) => file.url),
+      ...titleFiles(new Progress()).map((file) => file.url),
       ...zoneFiles(START.zone, new Progress()).map((file) => file.url),
       effectFile('fire'),
       TRACKS.theme.url,

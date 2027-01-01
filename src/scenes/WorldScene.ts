@@ -1,3 +1,5 @@
+import { LAST_PAGES, THE_EVE, type GameEndId } from '../../data/gameEnd';
+import { reloadIntoTitle } from '../save/resume';
 import Phaser from 'phaser';
 import {
   TURNS_TO_NOBODY,
@@ -167,7 +169,7 @@ import {
 } from '../story/storyNow';
 import { TRIAL_KEY } from '../save/trial';
 import type { StoryEnding } from '../core/combat/model';
-import { yearRecap } from '../story/yearRecap';
+import { gameRecap, yearRecap } from '../story/yearRecap';
 import {
   INTERLUDE_END,
   INTERLUDE_SCENE,
@@ -2208,12 +2210,14 @@ export class WorldScene extends Phaser.Scene {
       if (scene.act !== undefined) await this.act(scene.act);
       if (!this.sceneOver) return;
       // A scene that ends on black keeps its beat there.
-      const { endsYear } = scene;
-      if (scene.skip === undefined && endsYear === undefined) this.live(scene.beat);
+      const { endsYear, endsGame } = scene;
+      if (scene.skip === undefined && endsYear === undefined && endsGame === undefined)
+        this.live(scene.beat);
       if (scene.leaves !== undefined) await this.walkOff(scene.leaves);
       if (scene.then !== undefined) await this.say({ id: scene.then });
       if (scene.skip !== undefined) await this.timeSkip(scene.skip, scene.beat);
       if (endsYear !== undefined) await this.endYear(endsYear, scene.beat);
+      if (endsGame !== undefined) await this.endGame(endsGame);
     } finally {
       this.release('talking');
     }
@@ -2944,6 +2948,26 @@ export class WorldScene extends Phaser.Scene {
     dayClockOf(this).set(arrivalHour);
     // Already black: the next zone fades in.
     this.goTo(arrival.zone, arrival.spawn, 0);
+  }
+
+  /** The story is over: the seven years on black, then the title, as that ending left it. */
+  private async endGame(end: GameEndId): Promise<void> {
+    const progress = progressOf(this);
+    const recap = gameRecap(progress, end);
+    await this.fadeOut(YEAR_END_FADE_MS);
+    // Saved at once: a tab closed on black comes back to the evening before.
+    progress.endStory(end);
+    const save = autoSaveOf(this);
+    save.place = { ...THE_EVE.arrival };
+    const kept = save.save();
+    await this.interlude([...LAST_PAGES.before, ...recap, ...LAST_PAGES.after]);
+    if ((await kept) === 'saved' && save.warning() === null) {
+      reloadIntoTitle();
+      return;
+    }
+    // Not kept, or only in this page: a reload would lose it, so the game goes on from here.
+    dayClockOf(this).set(THE_EVE.hour);
+    this.goTo(THE_EVE.arrival.zone, THE_EVE.arrival.spawn, 0);
   }
 
   /** Fades the world camera to black; resolves once it is. */

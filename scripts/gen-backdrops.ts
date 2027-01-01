@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ARENA_IDS, ARENA_FILES } from '../data/combat/arenas';
-import { TITLE_FILE } from '../data/ui/titleArt';
+import { TITLE_FILES, TITLE_LOOKS } from '../data/ui/titleArt';
 import { arenaArt, titleArt } from '../src/core/art/backdrops';
 import type { Bitmap } from '../src/core/art/pixels';
 import { encodePng } from './png';
@@ -14,7 +14,9 @@ import { encodePng } from './png';
 /** Every file this script writes, by path. */
 export function backdropFiles(): Record<string, Bitmap> {
   return {
-    [`public/${TITLE_FILE}`]: titleArt(),
+    ...Object.fromEntries(
+      TITLE_LOOKS.map((look) => [`public/${TITLE_FILES[look]}`, titleArt(look)]),
+    ),
     ...Object.fromEntries(ARENA_IDS.map((id) => [`public/${ARENA_FILES[id]}`, arenaArt(id)])),
   };
 }
