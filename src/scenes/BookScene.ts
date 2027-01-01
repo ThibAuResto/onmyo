@@ -149,6 +149,7 @@ export class BookScene extends Phaser.Scene {
       if (spread.scroll.top !== top) this.layout();
       return;
     }
+    if (page !== this.page) spread.scroll.drop();
     this.page = page;
     playSfx(this, 'menuMove');
     this.layout();
