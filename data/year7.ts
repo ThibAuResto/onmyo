@@ -53,6 +53,11 @@ export const YEAR_7_BEATS = [
   'y7Knotted',
   'y7EveOver',
   /** The last walk up the island, his lamp, then Sensei Hoshi. */
+  'y7WalkBegins',
+  'y7WalkedPort',
+  'y7WalkedWoods',
+  'y7WalkedFields',
+  'y7WalkedValley',
   'y7WalkedUp',
   'y7OfficeSeen',
   'y7HoshiOver',
@@ -79,10 +84,10 @@ export const YEAR_7 = [
   { id: 'y7Rope', done: (s) => s.has('y7LowTide') },
   { id: 'y7Knot', done: (s) => s.has('y7Knotted') },
   { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y7Soon', done: () => false },
   { id: 'y7Walk', done: (s) => s.has('y7WalkedUp') },
   { id: 'y7Office', done: (s) => s.has('y7OfficeSeen') },
+  /** What comes next is still to be made: this goes down the list as the year is. */
+  { id: 'y7Soon', done: () => false },
   { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
   { id: 'y7Duel', done: (s) => s.has('y7RenDuelled') },
   { id: 'y7Hill', done: (s) => s.has('y7Present') },
@@ -239,7 +244,48 @@ const ON_THE_EVE: Readonly<
   priest: { at: 'eve-priest', facing: 'left', says: 'y7EvePriest' },
 };
 
+/** The island, in the order of the seven years (docs/year-7.md, step 8): from one end of each place to the other. */
+const WALK = [
+  ['port', 'y7WalkedPort', 'y7WalkPortEnd', 'y7ByTheWoods'],
+  ['woods', 'y7WalkedWoods', 'y7WalkWoodsEnd', 'y7ByTheFields'],
+  ['fields', 'y7WalkedFields', 'y7WalkFieldsEnd', 'y7ByTheValley'],
+  ['valley', 'y7WalkedValley', 'y7WalkValleyEnd', 'y7ByTheCourt'],
+  ['outdoor', 'y7WalkedUp', 'y7WalkCourtEnd', 'y7ToTheLamp'],
+] as const;
+/** Where they stand, in each. */
+const WALK_AREAS = {
+  port: ['walk-1', 'walk-2', 'taken-strand-west', 'taken-strand-east'],
+  woods: ['walk-1'],
+  fields: ['walk-1', 'walk-2', 'walk-3'],
+  valley: ['walk-1'],
+  outdoor: ['walk-1', 'walk-2'],
+} as const;
+const WALKING = ['y7Walk'] as const satisfies readonly StepId[];
+
 const SCENES: readonly SceneDef[] = [
+  { zone: 'port', steps: WALKING, beat: 'y7WalkBegins', dialogue: 'y7WalkBegins' },
+  ...WALK.map(([zone, beat, dialogue, skip]) => ({
+    zone,
+    steps: WALKING,
+    beat,
+    dialogue,
+    skip,
+    area: 'walk-end',
+  })),
+  {
+    zone: 'office',
+    steps: ['y7Office'],
+    asked: 'director',
+    beat: 'y7OfficeSeen',
+    dialogue: 'y7DirectorStill',
+    chat: [
+      {
+        ask: 'y7KeysAsk',
+        replies: [{ say: 'y7KeysLaid' }, { say: 'y7KeysKept' }],
+      },
+    ],
+    then: 'y7RenLamp',
+  },
   {
     zone: 'village',
     steps: ['y7Eve'],
@@ -366,6 +412,31 @@ export const YEAR_7_SKIPS = {
     hour: 10,
     to: { zone: 'village', spawn: 'course' },
   },
+  y7ByTheWoods: {
+    lines: ['story.skip.byTheWoods'],
+    hour: 5.7,
+    to: { zone: 'woods', spawn: 'coast' },
+  },
+  y7ByTheFields: {
+    lines: ['story.skip.byTheFields'],
+    hour: 6,
+    to: { zone: 'fields', spawn: 'dyke' },
+  },
+  y7ByTheValley: {
+    lines: ['story.skip.byTheValley'],
+    hour: 6.3,
+    to: { zone: 'valley', spawn: 'glade' },
+  },
+  y7ByTheCourt: {
+    lines: ['story.skip.byTheCourt'],
+    hour: 6.6,
+    to: { zone: 'outdoor', spawn: 'valley-path' },
+  },
+  y7ToTheLamp: {
+    lines: ['story.skip.toTheLamp'],
+    hour: 6.8,
+    to: { zone: 'office', spawn: 'entrance' },
+  },
   y7BeforeDawn: {
     lines: ['story.skip.mioAwake', 'story.skip.beforeDawn'],
     hour: 5.4,
@@ -409,6 +480,15 @@ export const year7: YearDef = {
   mists: [],
   crowds: [
     ...STILL,
+    // Nobody bars the way: they step aside, and turn.
+    ...WALK.map(([zone]): CrowdDef => ({
+      zone,
+      steps: WALKING,
+      areas: WALK_AREAS[zone],
+      facing: 'up',
+      mood: 'parts',
+      folk: true,
+    })),
     // One walks between Ume and a Hayute.
     {
       zone: 'kitchen',
@@ -424,6 +504,8 @@ export const year7: YearDef = {
     y7Bowls: { hour: 18.6, music: 'coast' },
     y7Course: { hour: 10, music: 'lesson' },
     y7Eve: { hour: 20, music: 'eve' },
+    y7Walk: { hour: 5.6, music: 'sevenYears' },
+    y7Office: { hour: 6.8, music: 'sevenYears' },
     // By day, for once: the port and the shrine too.
     ...Object.fromEntries(
       OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
@@ -435,6 +517,9 @@ export const year7: YearDef = {
       AT_THE_FIRES.map((id) => [id, { at: 'village', students: 'away' } as const]),
     ),
     y7Knot: { at: 'village', left: true },
+    ...Object.fromEntries(
+      ALL.slice(ALL.indexOf('y7Walk')).map((id) => [id, { at: 'village', left: true } as const]),
+    ),
     y7Eve: { at: 'village', students: 'away', all: true },
   },
   revealHints: ['y7Register'],
@@ -545,9 +630,33 @@ export const year7: YearDef = {
       of: 'year3',
     },
   ],
-  companions: [{ npc: 'rival', sheet: 'ren', steps: OVER_THERE, dialogue: 'y7RenAlong' }],
+  companions: [
+    { npc: 'rival', sheet: 'ren', steps: OVER_THERE, dialogue: 'y7RenAlong' },
+    { npc: 'rival', sheet: 'ren', steps: ['y7Walk', 'y7Office'], dialogue: 'y7RenWalks' },
+  ],
   // The school is Sensei Hoshi's: nobody leaves the village for now.
   heldWays: [
+    // On the last morning, one goes up, and nowhere else.
+    ...(
+      [
+        ['port', 'seabed'],
+        ['woods', 'coast'],
+        ['fields', 'old-path'],
+        ['outdoor', 'shrine'],
+        ['outdoor', 'house'],
+        ['outdoor', 'classroom'],
+        ['outdoor', 'woods'],
+        ['outdoor', 'fields'],
+        ['outdoor', 'pass'],
+        ['outdoor', 'valley'],
+      ] as const
+    ).map(([zone, to]) => ({
+      zone,
+      to: to === 'old-path' ? ('oldPath' as const) : to,
+      steps: WALKING,
+      dialogue: 'y7NotBack' as const,
+    })),
+    { zone: 'office', to: 'hall', steps: ['y7Office'], dialogue: 'y7NotYetHim' },
     { zone: 'village', to: 'coast', steps: ALL, dialogue: 'y6RoadTaken' },
     { zone: 'village', to: 'seabed', steps: NOT_YET, dialogue: 'y7SeaNotYet' },
     { zone: 'outdoor', to: 'hall', steps: TAKEN, dialogue: 'y7HallNotYet' },
@@ -559,6 +668,33 @@ export const year7: YearDef = {
     })),
   ],
   cast: [
+    // Faces one knows, along the way.
+    ...(
+      [
+        ['port', 'fisher', 'fisherBound', 'right', 'y7WalkFisher'],
+        ['woods', 'student', 'studentBound', 'right', 'y7WalkStudent'],
+        ['fields', 'elder', 'elderBound', 'down', 'y7WalkElder'],
+        ['valley', 'mother', 'motherBound', 'down', 'y7WalkMother'],
+        ['outdoor', 'ume', 'umeBound', 'right', 'y7WalkUme'],
+      ] as const
+    ).map(([zone, npc, sheet, facing, dialogue]): CastDef => ({
+      zone,
+      npc,
+      point: 'walk-face',
+      steps: WALKING,
+      sheet,
+      facing,
+      dialogue,
+    })),
+    {
+      zone: 'office',
+      npc: 'director',
+      point: 'office-director',
+      steps: since('y7Office'),
+      sheet: 'directorBound',
+      facing: 'down',
+      dialogue: 'y7DirectorAgain',
+    },
     ...ECHOES.map(({ of, zone, sheet, facing, loose, steps = WITHOUT_HIM }): CastDef => ({
       zone,
       npc: `echo-${of}`,
@@ -753,6 +889,7 @@ export const year7: YearDef = {
       of,
       dialogue: held,
     })),
+    { zone: 'office', area: 'office-lamp', steps: ALL, dialogue: 'y7OfficeLamp' },
     { zone: 'kitchen', area: 'cold-stove', steps: ALL, dialogue: 'y7ColdStove' },
     { zone: 'kitchen', area: 'kitchen-vase', steps: ALL, dialogue: 'y7Vase' },
     {

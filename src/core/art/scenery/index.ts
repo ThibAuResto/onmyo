@@ -164,6 +164,7 @@ const BARE = {
   leafVase: () => plain(asanagi.leafVase()),
   oldBook: () => plain(asanagi.oldBook()),
   cleanStove: () => plain(asanagi.cleanStove()),
+  officeDesk: () => plain(asanagi.officeDesk()),
   moonOffering: () => plain(asanagi.moonOffering()),
   emptyCushion: () => plain(asanagi.emptyCushion()),
   directorCrate: () => plain(asanagi.directorCrate(false)),

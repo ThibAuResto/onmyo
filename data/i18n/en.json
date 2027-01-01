@@ -62,6 +62,12 @@
     },
     "kidRose": {
       "name": "Child with the bunches"
+    },
+    "student": {
+      "name": "Student who left in spring"
+    },
+    "mother": {
+      "name": "Woman with braids"
     }
   },
   "dialogue": {
@@ -4982,6 +4988,72 @@
     },
     "y7EveCushion": {
       "1": "A cushion facing the sea, nicely plumped. Nobody sits on it. Nobody has asked who it is for."
+    },
+    "y7WalkBegins": {
+      "1": "The harbour is full. Beasts, and people, all turned to the hill. Nobody bars the way.",
+      "2": "Ren takes a step. Those in front move aside, unhurried, the way one lets a funeral go by."
+    },
+    "y7WalkPortEnd": {
+      "1": "The first time you set foot here, you looked lost. So was I. I never told anyone."
+    },
+    "y7WalkWoodsEnd": {
+      "1": "I used to follow you in these woods, in year 1. To see how you did it. You did it better than me, and it annoyed me for two years."
+    },
+    "y7WalkFieldsEnd": {
+      "1": "The frogs used to sing here. We complained about the noise."
+    },
+    "y7WalkValleyEnd": {
+      "1": "My neighbour is over there. And his brother. I'm not stopping. If I stop, I'll stay."
+    },
+    "y7WalkCourtEnd": {
+      "1": "The door of the great hall is ajar. Just above, the lamp in the office is lit, as it has been every night for thirty years."
+    },
+    "y7WalkFisher": {
+      "1": "She moved aside too. Her gaze goes right through you, up to the hill. She is still wearing her boots."
+    },
+    "y7WalkStudent": {
+      "1": "In spring, that seat at the back of the class went empty. They said: the family came to take it back. Nobody had come."
+    },
+    "y7WalkElder": {
+      "1": "He shut his door behind him, the night he left. The key is still in his hand."
+    },
+    "y7WalkMother": {
+      "1": "The same braids as the little girl. The same way of tilting her head. You tell her a dumpling is waiting for her. It changes nothing. You tell her all the same."
+    },
+    "y7WalkUme": {
+      "1": "She has come out into the yard, her apron quite clean. Ren straightens her kerchief, without a word, and walks on."
+    },
+    "y7RenWalks": {
+      "1": "Gently. That one is the postman."
+    },
+    "y7NotBack": {
+      "1": "Not that way. If we turn round, we won't come back up."
+    },
+    "y7NotYetHim": {
+      "1": "We're not walking past him without saying good evening."
+    },
+    "y7DirectorStill": {
+      "1": "He is sitting quite straight, an ofuda on his chest, his hands flat on his lists. A sheet has slipped to the floor. He does not pick it up.",
+      "2": "He has a look you have never seen on him, in seven years. He is worried about nothing."
+    },
+    "y7KeysAsk": {
+      "1": "His keys are in your pocket. There is an empty spot on the table, just their size."
+    },
+    "y7KeysLaid": {
+      "1": "You lay the keys down without a sound. His fingers barely move, and close over them. Habit, no doubt. There is nothing else to do."
+    },
+    "y7KeysKept": {
+      "1": "You keep the keys. Someone will have to open up, tomorrow. You pick up his sheet and put it back on the pile, quite straight. There is nothing else to do."
+    },
+    "y7RenLamp": {
+      "1": "Aren't we putting it out?",
+      "2": "... No. He would have. We're leaving it on."
+    },
+    "y7DirectorAgain": {
+      "1": "He is sitting under his lamp. He is worried about nothing."
+    },
+    "y7OfficeLamp": {
+      "1": "The wick is new. Someone changes it every night. You know very well who."
     }
   },
   "ceremony": {
@@ -5494,7 +5566,8 @@
       "farRoom": "The far house",
       "file": "The file",
       "kitchen": "The kitchen",
-      "library": "The library"
+      "library": "The library",
+      "office": "Director's office"
     },
     "skip": {
       "night": "That night...",
@@ -5599,7 +5672,12 @@
       "lowTide": "The sea draws back. The sand is still warm.",
       "mioAwake": "Before dawn, two shadows rise without a sound. Mio pretends to be asleep.",
       "beforeDawn": "The fifteenth day of the eighth month.",
-      "fourteenth": "Fourteenth evening of the eighth month. Nao has made dumplings."
+      "fourteenth": "Fourteenth evening of the eighth month. Nao has made dumplings.",
+      "byTheWoods": "The harbour, then the woods.",
+      "byTheFields": "The woods, then the rice fields.",
+      "byTheValley": "The rice fields, then the valley.",
+      "byTheCourt": "The valley, then the yard.",
+      "toTheLamp": "You go up. The lamp first."
     }
   },
   "objective": {
@@ -6277,6 +6355,10 @@
     "y7EveToki": {
       "1": "Go to sleep.",
       "2": "Stay a little longer."
+    },
+    "y7KeysAsk": {
+      "1": "Lay down the keys.",
+      "2": "Keep them."
     }
   },
   "fragments": {

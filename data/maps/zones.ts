@@ -13,6 +13,7 @@ import shrineUrl from './shrine.tmj?url';
 import farRoomUrl from './farRoom.tmj?url';
 import kitchenUrl from './kitchen.tmj?url';
 import libraryUrl from './library.tmj?url';
+import officeUrl from './office.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
 import seabedUrl from './seabed.tmj?url';
 import strandUrl from './strand.tmj?url';
@@ -117,7 +118,7 @@ export const ZONES = {
     map: valleyUrl,
     outdoors: true,
     music: 'valley',
-    spawns: ['academy', 'rope'],
+    spawns: ['academy', 'rope', 'glade'],
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
   village: {
@@ -137,7 +138,7 @@ export const ZONES = {
     map: fieldsUrl,
     outdoors: true,
     music: 'fields',
-    spawns: ['academy', 'old-path'],
+    spawns: ['academy', 'old-path', 'dyke'],
   },
   /** The old path into the hills, past the fields: shut but for the nights of year 2 (docs/year-2.md). */
   oldPath: {
@@ -182,6 +183,12 @@ export const ZONES = {
   },
   library: {
     map: libraryUrl,
+    outdoors: false,
+    spawns: ['entrance'],
+  },
+  /** The director's office: only on the last morning of year 7. */
+  office: {
+    map: officeUrl,
     outdoors: false,
     spawns: ['entrance'],
   },

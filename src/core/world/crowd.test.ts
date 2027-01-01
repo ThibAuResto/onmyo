@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CROWD_KINDS, CROWD_SHEET, MARCH } from '../../../data/crowds';
+import { CROWD_KINDS, CROWD_SHEET, MARCH, PARTS } from '../../../data/crowds';
 import { crowdSheet } from '../art/crowd';
 import { TILE } from '../scale';
-import { crowdFrame, marchAt, ranksOn, rankTiles, type Standing } from './crowd';
+import { asideFor, crowdFrame, marchAt, ranksOn, rankTiles, type Standing } from './crowd';
 
 const ROAD = { x: 4, y: 2, width: 6, height: 20 };
 const march = (count: number, ms: number, facing: 'down' | 'left' = 'down'): Standing[] => {
@@ -59,5 +59,27 @@ describe('the crowds of year 5 (#449)', () => {
               if ((data[(y * width + x) * 4 + 3] ?? 0) > 0) filled++;
           expect(filled, `${CROWD_KINDS[kind] ?? ''} ${way} ${pose}`).toBeGreaterThan(120);
         }
+  });
+});
+
+describe('those who step aside (#555)', () => {
+  const by = { x: 320, y: 320 };
+
+  it('leaves the way clear, to the side each is already on', () => {
+    for (const facing of ['up', 'down'] as const) {
+      expect(asideFor({ x: 330, y: 310 }, by, facing).x).toBeGreaterThan(15);
+      expect(asideFor({ x: 310, y: 310 }, by, facing).x).toBeLessThan(-15);
+      expect(asideFor({ x: 310, y: 310 }, by, facing).y).toBe(0);
+    }
+    expect(asideFor({ x: 310, y: 330 }, by, 'left').y).toBeGreaterThan(15);
+  });
+
+  it('never leaves one in the middle, and moves nobody far off', () => {
+    expect(Math.abs(asideFor({ x: 320, y: 300 }, by, 'up').x)).toBeGreaterThan(15);
+    expect(asideFor({ x: 320, y: 320 - PARTS.reach }, by, 'up')).toEqual({ x: 0, y: 0 });
+    for (let d = 0; d < 80; d += 5) {
+      const { x } = asideFor({ x: 320 + d, y: 320 }, by, 'up');
+      expect(Math.abs(x)).toBeLessThanOrEqual(PARTS.aside);
+    }
   });
 });

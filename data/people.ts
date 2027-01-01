@@ -204,6 +204,18 @@ export const PEOPLE = {
     trousers: NIGHT,
     extras: ['beard'],
   },
+  /** The same, an ofuda on their chest (docs/year-7.md, step 8). */
+  directorBound: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'bun', colors: WHITE_HAIR },
+    coat: VERMILION,
+    inner: WHITE,
+    sash: GOLD,
+    trousers: NIGHT,
+    extras: ['beard', 'bound'],
+  },
   priest: {
     build: 'adult',
     skin: P.skinPale,
@@ -281,6 +293,18 @@ export const PEOPLE = {
     trousers: WOOD,
     extras: ['beard', 'strawHat'],
   },
+  /** The same, an ofuda on their chest (docs/year-7.md, step 8). */
+  elderBound: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.ink,
+    hair: { style: 'bald', colors: WHITE_HAIR },
+    coat: TEA,
+    inner: PAPER,
+    sash: STONE,
+    trousers: WOOD,
+    extras: ['beard', 'strawHat', 'bound'],
+  },
   /** Two children of Asanagi, at the school since the village emptied (docs/year-4.md). */
   kidBlue: {
     build: 'child',
@@ -302,6 +326,30 @@ export const PEOPLE = {
     inner: PAPER,
     sash: GOLD,
     trousers: NIGHT,
+  },
+  /** The mother of one of the little ones: the same braids (docs/year-7.md, step 8). */
+  motherBound: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'braids', colors: BROWN_HAIR },
+    coat: ROSE,
+    inner: PAPER,
+    sash: GOLD,
+    trousers: NIGHT,
+    extras: ['bound'],
+  },
+  /** A student who went home in the spring, and never got there. */
+  studentBound: {
+    build: 'student',
+    skin: P.skinPale,
+    eyes: P.ink,
+    hair: { style: 'curly', colors: AUBURN_HAIR },
+    coat: INDIGO,
+    inner: PAPER,
+    sash: VERMILION,
+    trousers: NIGHT,
+    extras: ['bound'],
   },
 } as const satisfies Record<string, PersonLook>;
 

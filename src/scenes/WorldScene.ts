@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
-import { cyclesOf, restOf, isSheetKey, sheetsOf, type SheetKey } from '../../data/characters';
+import {
+  TURNS_TO_NOBODY,
+  cyclesOf,
+  restOf,
+  isSheetKey,
+  sheetsOf,
+  type SheetKey,
+} from '../../data/characters';
 import { CREATURE_REST, CREATURE_RISE, IDLE, PACES, SPEED, type Pace } from '../../data/gait';
 import { CEREMONY } from '../../data/ceremony';
 import { isSpeciesId, lightOf, SPECIES, type SpeciesId } from '../../data/combat/creatures';
@@ -218,6 +225,7 @@ import { watchIn } from '../story/vigilNow';
 import { POSTS_SCENE, type PostsScene } from './PostsScene';
 import { TEAM_SCENE } from './TeamScene';
 import { TYPES_SCENE } from './TypesScene';
+import { PARTS } from '../../data/crowds';
 import { GARDEN } from '../../data/garden';
 import { roam } from '../core/garden/roam';
 import { fitWorldCamera, onScreenResize, snapToArt, TILE } from './screen';
@@ -452,6 +460,8 @@ export class WorldScene extends Phaser.Scene {
   /** The mist of year 3; null where none lies. */
   private mist: MistSky | null = null;
   private crowd: CrowdSight | null = null;
+  /** Walking between people who step aside. */
+  private amongThem = false;
   /** The tiles its ranks stand on. */
   private crowded: ReadonlySet<string> = new Set();
   private steam: SteamSky | null = null;
@@ -523,6 +533,7 @@ export class WorldScene extends Phaser.Scene {
     this.weather = null;
     this.mist = null;
     this.crowd = null;
+    this.amongThem = false;
     this.crowded = new Set();
     this.air = null;
     this.steam = null;
@@ -804,7 +815,9 @@ export class WorldScene extends Phaser.Scene {
     this.playGesture();
     this.playKnot(delta);
     this.pace = this.hold === 'free' && this.actions.isDown('run') ? 'run' : 'walk';
-    const tiles = frameTiles(delta, SPEED[this.pace]);
+    // Among those who step aside, one goes slowly.
+    if (this.amongThem) this.pace = 'walk';
+    const tiles = frameTiles(delta, SPEED[this.pace]) * (this.amongThem ? PARTS.pace : 1);
     // Player first: its new step feeds the shiki's trail this same frame.
     this.mover.update(tiles, this.hold === 'free' && !this.casting ? this.heldDirection() : null);
     this.follower.update(tiles);
@@ -865,6 +878,12 @@ export class WorldScene extends Phaser.Scene {
     this.hanabi?.update(delta, eveningAt(this.step)?.fireworks === true);
     this.mist?.update(delta);
     this.crowd?.update(delta);
+    this.amongThem =
+      this.crowd?.part(
+        [this.player, ...this.group().map(({ sprite }) => sprite)],
+        this.mover.facing,
+        delta,
+      ) ?? false;
     this.passBetween(delta);
     this.weather?.update(delta, this.fallsNow() === this.weather.kind);
     this.steam?.update(delta);
@@ -1708,7 +1727,8 @@ export class WorldScene extends Phaser.Scene {
       void this.say({ id: toldNow(told, progressOf(this)) }).then(() => this.release('talking'));
       return;
     }
-    this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
+    if (!TURNS_TO_NOBODY.has(npc.sheet))
+      this.npcSprites.get(npc)?.setFrame(SHEET_COLUMN[opposite(facing)]);
     if (this.ceremony?.talk(npc) === true) return;
     const { zone } = this.entry;
     const progress = progressOf(this);

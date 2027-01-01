@@ -62,6 +62,12 @@
     },
     "kidRose": {
       "name": "Enfant aux couettes"
+    },
+    "student": {
+      "name": "Élève parti au printemps"
+    },
+    "mother": {
+      "name": "Femme aux nattes"
     }
   },
   "dialogue": {
@@ -4982,6 +4988,72 @@
     },
     "y7EveCushion": {
       "1": "Un coussin face à la mer, bien gonflé. Personne ne s'y assied. Personne n'a demandé pour qui c'était."
+    },
+    "y7WalkBegins": {
+      "1": "Le port est plein. Des bêtes, et des gens, tous tournés vers la colline. Personne ne barre la route.",
+      "2": "Ren fait un pas. Ceux de devant s'écartent, sans hâte, comme on laisse passer un enterrement."
+    },
+    "y7WalkPortEnd": {
+      "1": "La première fois que tu as mis le pied ici, tu avais l'air perdu. Moi aussi, je l'étais. Je ne l'ai dit à personne."
+    },
+    "y7WalkWoodsEnd": {
+      "1": "Je te suivais, dans cette forêt, l'année 1. Pour voir comment tu faisais. Tu faisais mieux que moi, et ça m'a énervé pendant deux ans."
+    },
+    "y7WalkFieldsEnd": {
+      "1": "Les grenouilles chantaient, ici. On se plaignait du bruit."
+    },
+    "y7WalkValleyEnd": {
+      "1": "Il y a mon voisin, là-bas. Et son frère. Je ne m'arrête pas. Si je m'arrête, je reste."
+    },
+    "y7WalkCourtEnd": {
+      "1": "La porte de la grande salle est entrouverte. Juste au-dessus, la lampe du bureau est allumée, comme toutes les nuits depuis trente ans."
+    },
+    "y7WalkFisher": {
+      "1": "Elle s'est écartée, elle aussi. Son regard te passe au travers et va jusqu'à la colline. Elle a toujours ses bottes."
+    },
+    "y7WalkStudent": {
+      "1": "Au printemps, cette place au fond de la classe s'est vidée. On avait dit : sa famille est venue la reprendre. Personne n'était venu."
+    },
+    "y7WalkElder": {
+      "1": "Il a refermé sa porte derrière lui, la nuit où il est parti. Il a encore la clé dans la main."
+    },
+    "y7WalkMother": {
+      "1": "Les mêmes nattes que la petite. La même façon de pencher la tête. Tu lui dis qu'une boulette l'attend. Ça ne change rien. Tu le lui dis quand même."
+    },
+    "y7WalkUme": {
+      "1": "Elle est sortie dans la cour, son tablier bien propre. Ren lui remet son foulard droit, sans rien dire, et il avance."
+    },
+    "y7RenWalks": {
+      "1": "Doucement. Celui-là, c'est le facteur."
+    },
+    "y7NotBack": {
+      "1": "Pas par là. Si on fait demi-tour, on ne remontera pas."
+    },
+    "y7NotYetHim": {
+      "1": "On ne va pas passer devant lui sans lui dire bonsoir."
+    },
+    "y7DirectorStill": {
+      "1": "Il est assis bien droit, un ofuda sur la poitrine, les mains à plat sur ses listes. Une feuille a glissé par terre. Il ne la ramasse pas.",
+      "2": "Il a une expression que tu ne lui as jamais vue, en sept ans. Il n'est inquiet de rien."
+    },
+    "y7KeysAsk": {
+      "1": "Ses clés sont dans ta poche. Il y a une place vide sur la table, juste à leur taille."
+    },
+    "y7KeysLaid": {
+      "1": "Tu poses les clés, sans faire de bruit. Ses doigts bougent à peine, et se referment dessus. L'habitude, sans doute. Il n'y a rien d'autre à faire."
+    },
+    "y7KeysKept": {
+      "1": "Tu gardes les clés. Quelqu'un devra bien ouvrir, demain. Tu ramasses sa feuille, et tu la remets sur la pile, bien droite. Il n'y a rien d'autre à faire."
+    },
+    "y7RenLamp": {
+      "1": "On n'éteint pas ?",
+      "2": "... Non. Lui, il aurait éteint. Nous, on laisse."
+    },
+    "y7DirectorAgain": {
+      "1": "Il est assis sous sa lampe. Il n'est inquiet de rien."
+    },
+    "y7OfficeLamp": {
+      "1": "La mèche est neuve. Quelqu'un la change, toutes les nuits. Tu sais très bien qui."
     }
   },
   "ceremony": {
@@ -5494,7 +5566,8 @@
       "farRoom": "La maison d'en face",
       "file": "La file",
       "kitchen": "La cuisine",
-      "library": "La bibliothèque"
+      "library": "La bibliothèque",
+      "office": "Bureau du directeur"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -5599,7 +5672,12 @@
       "lowTide": "La mer se retire. Le sable est encore tiède.",
       "mioAwake": "Avant l'aube, deux ombres se lèvent sans bruit. Mio fait semblant de dormir.",
       "beforeDawn": "Quinzième jour du huitième mois.",
-      "fourteenth": "Quatorzième soir du huitième mois. Nao a fait des boulettes."
+      "fourteenth": "Quatorzième soir du huitième mois. Nao a fait des boulettes.",
+      "byTheWoods": "Le port, puis la forêt.",
+      "byTheFields": "La forêt, puis les rizières.",
+      "byTheValley": "Les rizières, puis le val.",
+      "byTheCourt": "Le val, puis la cour.",
+      "toTheLamp": "Vous montez. La lampe d'abord."
     }
   },
   "objective": {
@@ -6277,6 +6355,10 @@
     "y7EveToki": {
       "1": "Aller dormir.",
       "2": "Rester encore un peu."
+    },
+    "y7KeysAsk": {
+      "1": "Poser les clés.",
+      "2": "Les garder."
     }
   },
   "fragments": {

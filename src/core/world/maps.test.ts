@@ -553,7 +553,8 @@ describe('the story on the maps (data/story.ts)', () => {
       const during = ({ steps }: { readonly steps: readonly string[] }) => steps.includes(step);
       const shut = new Set(HELD_WAYS.filter(during).map(({ zone, to }) => `${zone}>${String(to)}`));
       for (const zone of zones) {
-        const crowds = CROWDS.filter((c) => c.zone === zone && during(c));
+        // Those who step aside bar nothing (#555).
+        const crowds = CROWDS.filter((c) => c.zone === zone && during(c) && c.mood !== 'parts');
         if (crowds.length === 0) continue;
         // Whatever became of each climax: the stones and the creatures are both in the way here.
         const more = DECOR.filter((d) => d.zone === zone && during(d)).flatMap((d) => d.props);
