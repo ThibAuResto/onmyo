@@ -63,3 +63,18 @@ export function controlNameOf(
   if (mapping === undefined) throw new Error('Input layer missing: call installInput(game) first');
   return texts.t(controlNameKey(mapping, action, isTouched(owner)));
 }
+
+const READING = 'reading';
+
+/**
+ * A page to read covers the screen (#586), until `scene` closes: the touch
+ * controls nothing on it needs (the four ways, the spells) stay off its text.
+ */
+export function readsOn(scene: Phaser.Scene): void {
+  const { events } = scene.game;
+  events.emit(READING, true);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => events.emit(READING, false));
+}
+
+export const onReading = (game: Phaser.Game, tell: (reading: boolean) => void): void =>
+  void game.events.on(READING, tell);

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { ATTACKS, SPECIES, TEAM_SIZE } from '../../../data/combat/creatures';
 import { TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
-import { NAME_MAX } from '../../../data/player';
 import { TITLE_ART } from '../../../data/ui/titleArt';
 import { teamPageStyle, type WashiFont } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
@@ -11,6 +10,7 @@ import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { measureText } from '../text/textLayout';
 import { badgeWidth } from './battleLayout';
+import { bookLayout } from './book';
 import type { UiRect } from './dialogueBand';
 import { MOST_ATTACKS, teamPageLayout } from './teamPage';
 
@@ -29,34 +29,28 @@ it('has a line for each attack a creature has', () => {
 
 describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
   const at = teamPageLayout(ui);
+  const { left: first, right: second } = bookLayout(ui);
   const style = teamPageStyle(ui);
   const width = (text: string, { font, size }: { font: WashiFont; size: number }): number =>
     measureText(text, metricsOf(font), size);
 
-  it('holds in the book, each page on its side of the fold', () => {
-    expect(inside(at.panel, { x: 0, y: 0, ...ui })).toBe(true);
-    const right = [at.title, at.line, ...at.rows.map(({ rect }) => rect)];
+  it('holds on the pages, everything on whole pixels', () => {
+    for (const { rect } of at.rows) expect(inside(rect, second.body)).toBe(true);
     const { left } = at;
-    const shown = left ? [left.title, left.picture, left.name, left.how, left.can] : [];
-    for (const box of [...right, ...shown, ...at.attacks]) {
-      expect(inside(box, at.panel)).toBe(true);
+    const shown = left ? [left.picture, left.name, left.how, left.can] : [];
+    for (const box of [...shown, ...at.attacks]) {
+      expect(inside(box, (first ?? second).body)).toBe(true);
       expect([box.x, box.y, box.width, box.height].every(Number.isInteger)).toBe(true);
     }
     expect(at.rows).toHaveLength(TEAM_SIZE);
     for (const { rect, icon, name, under } of at.rows) {
-      const box = { x: icon.x, y: icon.y, width: icon.size, height: icon.size };
       for (const part of [name, under]) expect(inside(part, rect)).toBe(true);
-      expect(box.x + box.width).toBeLessThanOrEqual(name.x);
+      expect(icon.x + icon.size).toBeLessThanOrEqual(name.x);
       expect(under.height).toBeGreaterThanOrEqual(style.badge.height);
     }
-    if (left === null) {
-      const last = at.rows.at(-1)?.rect;
-      expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThan(at.attacks[0]?.y ?? 0);
-      return;
-    }
-    const fold = at.panel.x + at.panel.width / 2;
-    for (const box of [...shown, ...at.attacks]) expect(box.x + box.width).toBeLessThan(fold);
-    for (const box of right) expect(box.x).toBeGreaterThan(fold);
+    if (left !== null) return;
+    const last = at.rows.at(-1)?.rect;
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThan(at.attacks[0]?.y ?? 0);
   });
 
   it('cuts its picture inside the title', () => {
@@ -104,12 +98,8 @@ describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
       }
     });
 
-    it(`${locale}: whose team it is, and that nobody came yet`, () => {
-      expect(width(t.t('team.team'), style.title)).toBeLessThanOrEqual(at.title.width - 24);
-      expect(width(t.t('menu.noTeam'), style.row.how)).toBeLessThanOrEqual(at.title.width - 20);
-      if (at.left === null) return;
-      const words = t.t('title.saved', { name: 'n'.repeat(NAME_MAX), year: 7 });
-      expect(width(words, style.title)).toBeLessThanOrEqual(at.left.title.width);
+    it(`${locale}: that nobody came yet`, () => {
+      expect(width(t.t('menu.noTeam'), style.row.how)).toBeLessThanOrEqual(second.body.width - 20);
     });
   }
 });

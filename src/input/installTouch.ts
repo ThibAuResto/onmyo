@@ -6,7 +6,7 @@ import type { PadWay } from '../core/input/touchPad';
 import { textsOf } from '../i18n/installI18n';
 import { progressOf } from '../progress/installProgress';
 import { WORLD_SCENE } from '../scenes/keys';
-import { actionSinkOf, setTouched } from './installInput';
+import { actionSinkOf, onReading, setTouched } from './installInput';
 import { isTouchFirst } from './touchFirst';
 import { TouchSource } from './TouchSource';
 
@@ -22,6 +22,7 @@ const STYLE = `
   font-family: '${FONTS.strong.key}', sans-serif; color: ${INK};
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .touch.on { display: block; }
+.touch.reading .left, .touch.reading .row { display: none; }
 .touch div { box-sizing: border-box; }
 .touch .side { position: absolute; bottom: ${inset('bottom')}; }
 .touch .left { left: ${inset('left')}; bottom: calc(${TOUCH.raised * 100}vh + env(safe-area-inset-bottom, 0px)); }
@@ -134,6 +135,8 @@ export function installTouch(game: Phaser.Game): void {
   };
   write();
   texts.onChange(write);
+
+  onReading(game, (reading) => void root.classList.toggle('reading', reading));
 
   let on = false;
   const use = (touched: boolean): void => {

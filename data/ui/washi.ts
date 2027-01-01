@@ -560,6 +560,8 @@ export const SIDE_MENU = {
   /** Each entry has a tab of its own colour, as the page it opens. */
   row: {
     height: 22,
+    /** As high, with more entries than usual. */
+    least: 20,
     gap: 4,
     tab: 7,
     padX: 9,
@@ -575,20 +577,60 @@ export const TAB_COLORS = {
   export: 0x4a4a52,
   take: 0x4a4a52,
   team: 0x8c1c13,
+  story: 0x24607e,
+  keys: 0x2f5a3a,
   settings: 0x6b4226,
   home: 0x3d4a8a,
 } as const;
 
-/** The team's page of the open notebook (#584): everyone before the school on the left, each of them on the right. */
-export const TEAM_PAGE = {
+/** The open notebook (#584, #586): a tab for each of its pages on its right edge; compact, across its top. */
+export const BOOK = {
   /** Over the map, behind the book. */
   veil: 0.5,
-  /** From the page's edge, and from the fold. */
-  pad: { side: 14, top: 9, fold: 20, bottom: 8 },
+  /** From the page's edge, and from the fold; `body`, from the title's line to what the page says. */
+  pad: { side: 14, top: 9, fold: 20, bottom: 8, body: 8 },
   title: { font: 'title', size: 16, height: 26 },
   lineAlpha: 0.3,
+  tab: { width: 58, top: 36, height: 30, gap: 6, label: { font: 'strong', size: 10.5 } },
+} as const;
+
+/** The story's page (#586): what is asked now and the years on the left, the one chosen told on the right. */
+export const STORY_PAGE = {
+  objective: { font: 'strong', size: 11, height: 15 },
+  why: { font: 'text', size: 10.5, height: 14, gap: 4 },
+  years: {
+    height: 20,
+    padX: 7,
+    numberWidth: 14,
+    label: { font: 'text', size: 10.5 },
+    head: { font: 'strong', size: 11, height: 20 },
+  },
+  detail: { font: 'text', size: 10.5, height: 20 },
+  /** One sentence after the other; no gap, they make one paragraph. */
+  told: { font: 'text', size: 11, height: 15, gap: 7 },
+  cursor: 7,
+} as const;
+
+/** The keys' page (#586): on the island on the left, in a fight on the right; compact, one at a time. */
+export const KEYS_PAGE = {
+  row: { height: 24, label: { font: 'text', size: 10.5 } },
+  cap: { font: 'strong', size: 9, height: 16, padX: 6, gap: 4 },
+  /** The caps stand in a column this wide. */
+  capWidth: 82,
+  note: { font: 'text', size: 10.5, height: 16 },
+  /** `beside`: the text starts that far right of its name; 0, under it. */
+  fight: {
+    name: { font: 'strong', size: 11, height: 15 },
+    text: { font: 'text', size: 10.5, height: 14 },
+    gap: 9,
+    beside: 0,
+  },
+} as const;
+
+/** The team's page (#584): everyone before the school on the left, each of them on the right. */
+export const TEAM_PAGE = {
   /** The picture, in its own px: a part of the title's, as high as `height`; they stand on `floor`. */
-  picture: { top: 8, height: 140, cut: { x: 320, y: 222 }, floor: 10, pitch: 44 },
+  picture: { height: 140, cut: { x: 320, y: 222 }, floor: 10, pitch: 44 },
   /** Under it, the one chosen: who, how they came, what they can do. */
   name: { font: 'title', size: 14, height: 24 },
   how: { font: 'text', size: 10.5, height: 16 },
@@ -838,7 +880,7 @@ const SIDE_MENU_SMALL: SideMenuStyle = {
   },
   wordsGap: 5,
   why: { ...SIDE_MENU.why, gap: 2, height: 13 },
-  row: { ...SIDE_MENU.row, height: 20, gap: 2 },
+  row: { ...SIDE_MENU.row, height: 20, least: 18, gap: 2 },
   bottom: 8,
 };
 const SIDE_MENU_COMPACT: SideMenuStyle = {
@@ -856,18 +898,92 @@ const SIDE_MENU_COMPACT: SideMenuStyle = {
   wordsGap: 2,
   objective: { ...SIDE_MENU.objective, size: 10.5, height: 13 },
   why: { ...SIDE_MENU.why, size: 10, gap: 1, height: 13 },
-  row: { ...SIDE_MENU.row, height: 16, gap: 1, label: { ...SIDE_MENU.row.label, size: 10.5 } },
+  row: {
+    ...SIDE_MENU.row,
+    height: 16,
+    least: 13,
+    gap: 1,
+    label: { ...SIDE_MENU.row.label, size: 10.5 },
+  },
   bottom: 3,
 };
 export const sideMenuStyle = (ui: InterfaceWidth): SideMenuStyle =>
   isCompact(ui) ? SIDE_MENU_COMPACT : ui.width < SMALL_BELOW ? SIDE_MENU_SMALL : SIDE_MENU;
 
+export type BookStyle = Style<typeof BOOK>;
+const BOOK_SMALL: BookStyle = {
+  ...BOOK,
+  pad: { side: 9, top: 5, fold: 12, bottom: 4, body: 5 },
+  title: { ...BOOK.title, size: 15, height: 22 },
+  tab: { ...BOOK.tab, width: 54, top: 28, height: 26, gap: 4 },
+};
+/** One sheet of paper, no book: its tabs stand where the title was. */
+const BOOK_COMPACT: BookStyle = {
+  ...BOOK,
+  pad: { side: 11, top: 1, fold: 11, bottom: 2, body: 3 },
+  title: { ...BOOK.title, size: 14, height: 21 },
+  tab: { ...BOOK.tab, width: 72, top: 3, height: 18, gap: 4 },
+};
+export const bookStyle = (ui: InterfaceWidth): BookStyle =>
+  isCompact(ui) ? BOOK_COMPACT : ui.width < SMALL_BELOW ? BOOK_SMALL : BOOK;
+
+export type StoryPageStyle = Style<typeof STORY_PAGE>;
+const STORY_PAGE_SMALL: StoryPageStyle = {
+  ...STORY_PAGE,
+  objective: { ...STORY_PAGE.objective, size: 10.5, height: 14 },
+  why: { ...STORY_PAGE.why, size: 10, height: 13, gap: 1 },
+  years: {
+    ...STORY_PAGE.years,
+    height: 15,
+    padX: 5,
+    label: { ...STORY_PAGE.years.label, size: 10 },
+    head: { ...STORY_PAGE.years.head, height: 15 },
+  },
+  detail: { ...STORY_PAGE.detail, height: 15 },
+  told: { ...STORY_PAGE.told, size: 10, height: 13, gap: 0 },
+};
+/** Only the year told: the menu beside the map says what is asked. */
+const STORY_PAGE_COMPACT: StoryPageStyle = {
+  ...STORY_PAGE_SMALL,
+  detail: { ...STORY_PAGE.detail, size: 12, height: 18 },
+  told: { ...STORY_PAGE.told, size: 10.5, height: 13, gap: 0 },
+};
+export const storyPageStyle = (ui: InterfaceWidth): StoryPageStyle =>
+  isCompact(ui) ? STORY_PAGE_COMPACT : ui.width < SMALL_BELOW ? STORY_PAGE_SMALL : STORY_PAGE;
+
+export type KeysPageStyle = Style<typeof KEYS_PAGE>;
+const KEYS_PAGE_SMALL: KeysPageStyle = {
+  ...KEYS_PAGE,
+  row: { ...KEYS_PAGE.row, height: 20, label: { ...KEYS_PAGE.row.label, size: 10 } },
+  cap: { ...KEYS_PAGE.cap, size: 8.5, height: 14, padX: 4, gap: 2 },
+  capWidth: 64,
+  note: { ...KEYS_PAGE.note, size: 10 },
+  fight: {
+    name: { ...KEYS_PAGE.fight.name, size: 10.5, height: 13 },
+    text: { ...KEYS_PAGE.fight.text, size: 10, height: 12 },
+    gap: 4,
+    beside: 0,
+  },
+};
+const KEYS_PAGE_COMPACT: KeysPageStyle = {
+  ...KEYS_PAGE_SMALL,
+  row: { ...KEYS_PAGE.row, height: 17 },
+  capWidth: 76,
+  fight: {
+    ...KEYS_PAGE.fight,
+    name: { ...KEYS_PAGE.fight.name, height: 13 },
+    text: { ...KEYS_PAGE.fight.text, height: 13 },
+    gap: 4,
+    beside: 84,
+  },
+};
+export const keysPageStyle = (ui: InterfaceWidth): KeysPageStyle =>
+  isCompact(ui) ? KEYS_PAGE_COMPACT : ui.width < SMALL_BELOW ? KEYS_PAGE_SMALL : KEYS_PAGE;
+
 export type TeamPageStyle = Style<typeof TEAM_PAGE>;
 const TEAM_PAGE_SMALL: TeamPageStyle = {
   ...TEAM_PAGE,
-  pad: { side: 9, top: 5, fold: 12, bottom: 4 },
-  title: { ...TEAM_PAGE.title, size: 15, height: 22 },
-  picture: { ...TEAM_PAGE.picture, top: 5, height: 84, pitch: 36, floor: 6 },
+  picture: { ...TEAM_PAGE.picture, height: 84, pitch: 36, floor: 6 },
   name: { ...TEAM_PAGE.name, height: 20 },
   attack: { ...TEAM_PAGE.attack, height: 20, gap: 2, padX: 6 },
   row: {
@@ -883,8 +999,6 @@ const TEAM_PAGE_SMALL: TeamPageStyle = {
 /** One sheet of paper, no book: the list, then what the one chosen can do. */
 const TEAM_PAGE_COMPACT: TeamPageStyle = {
   ...TEAM_PAGE,
-  pad: { side: 11, top: 1, fold: 11, bottom: 2 },
-  title: { ...TEAM_PAGE.title, size: 14, height: 22 },
   attack: { height: 17, gap: 3, padX: 3, label: { font: 'strong', size: 10 } },
   row: {
     ...TEAM_PAGE.row,

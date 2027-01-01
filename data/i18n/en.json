@@ -6556,7 +6556,102 @@
     "settings": "Settings",
     "home": "Title screen",
     "attacks": "Its attacks",
+    "story": "Story",
+    "keys": "Keys",
+    "now": "Now",
+    "years": "Your seven years",
+    "soFar": "so far",
+    "yearOf": "Year {{year}}",
+    "yearTitle": "Year {{year}}: {{title}}",
+    "onIsland": "On the island",
+    "inFight": "In a fight",
+    "do": {
+      "move": "Walk",
+      "run": "Run",
+      "confirm": "Talk, look, confirm",
+      "menu": "Open this notebook",
+      "cancel": "Go back, skip a scene",
+      "reveal": "Arawa: reveal the tracks",
+      "light": "Akari: light up, put out"
+    },
+    "mouse": "The mouse works in every menu.",
+    "fight": {
+      "tap": "Press {{key}} when the cursor is in the zone.",
+      "hold": "Hold {{key}}, and let go in the zone.",
+      "parry": "Parry",
+      "parryHow": "The same, when it attacks.",
+      "tame": "Several times, without hurting it.",
+      "bind": "Once it is under half its HP.",
+      "ko": "Knocked out",
+      "koHow": "A wild creature runs away."
+    },
+    "noObjective": "Nothing is pressing.",
     "noTeam": "Nobody for now."
+  },
+  "recap": {
+    "1": {
+      "title": "The beast of the full moon",
+      "1": "On Tsukikage, an island with a school, you learn to live with creatures.",
+      "2": "A guardian gave you its young: it is your shiki.",
+      "3": "On the night of the full moon, every creature in the forest cried out.",
+      "4": "The tracks of an unknown beast led to the shrine. Ren was already there.",
+      "5": "At the next full moon, you stood up to the beast, and it grew quiet again.",
+      "6": "On the night of the party, something called your shiki, behind the sealed door."
+    },
+    "2": {
+      "title": "The tracks in the garden",
+      "1": "Autumn. The school's creatures are sleeping badly.",
+      "2": "On the night of the moon festival, they got up, and they left.",
+      "3": "With Ren, you followed their tracks: nobody had stolen them.",
+      "4": "A wolf was watching over their sleep, in an empty hamlet.",
+      "5": "Up there, a stone says the founders were three. The school names only one.",
+      "6": "With the first snow, a mist settled on the forest."
+    },
+    "3": {
+      "title": "The summer mist",
+      "1": "Summer. The mist cuts the school off from Asanagi, Ren's village.",
+      "2": "With Akari, you all crossed the forest. The mist showed the island of long ago.",
+      "3": "Toki, Ren's grandmother, kept a fire burning for the boats.",
+      "4": "At the great tide, you found the giant shell that breathed the mist.",
+      "5": "Yuki's drawings showed it: the school was built on the door, to hide it.",
+      "6": "On the last evening, you set a lantern on the sea."
+    },
+    "4": {
+      "title": "The shaking earth",
+      "1": "Winter. The earth has been shaking since autumn.",
+      "2": "At night, you dreamed through your shiki's eyes, on a hill with no school.",
+      "3": "Asanagi was no longer safe: the whole village took shelter at the school.",
+      "4": "Under the frozen lake, you found who was shaking the island: Yurazu.",
+      "5": "The founders locked a friend up under the school. She trusted them.",
+      "6": "At New Year, the school rang the bell one hundred and eight times."
+    },
+    "5": {
+      "title": "The chalk line",
+      "1": "Spring. The cherry trees have all bloomed at once.",
+      "2": "On a night of celebration, Ren's guardian faded away.",
+      "3": "The five fragments said it all: holding the seal wears the guardians out, and the council knew.",
+      "4": "Sensei Hoshi wanted to share the seal among all the creatures. The school split in two.",
+      "5": "One night, bound creatures marched on the school. Sensei Hoshi has been gone since.",
+      "6": "Under the sealed door, there was a line of moonlight. Outside, there was none left."
+    },
+    "6": {
+      "title": "The moonless summer",
+      "1": "Summer. The sea no longer moves, and the moon no longer rises.",
+      "2": "Every night, motionless creatures took one step closer to the school.",
+      "3": "For three nights, you all kept watch on the walls.",
+      "4": "The last guardian got up, and it had to be stopped.",
+      "5": "On an islet, the founder who had said no left two ways: to bind, or to unbind.",
+      "6": "The school closed. Behind the door, someone asked: \"Tomorrow?\" And you answered."
+    },
+    "7": {
+      "title": "The eve",
+      "1": "Autumn. The leaves are red, and none of them falls.",
+      "2": "The headmaster went to put out his lamp, and he did not come back.",
+      "3": "The school's first register has a name at the top: Machiyoi. Absent, every morning.",
+      "4": "You learned the great spell of the seal: a single word, to tie or to untie.",
+      "5": "With Ren, you beat Sensei Hoshi, in the great hall.",
+      "6": "Behind the door, Machiyoi was waiting. She got her answer."
+    }
   },
   "notebooks": {
     "title": "My notebooks",

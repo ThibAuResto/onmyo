@@ -9,7 +9,7 @@ import { InterludeScene } from './scenes/InterludeScene';
 import { MusicScene } from './scenes/MusicScene';
 import { PromptScene } from './scenes/PromptScene';
 import { SideMenuScene } from './scenes/SideMenuScene';
-import { TeamPageScene } from './scenes/TeamPageScene';
+import { BookScene } from './scenes/BookScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { PostsScene } from './scenes/PostsScene';
 import { TeamScene } from './scenes/TeamScene';
@@ -57,7 +57,7 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
       DialogueScene,
       BattleScene,
       SideMenuScene,
-      TeamPageScene,
+      BookScene,
       SettingsScene,
       TeamScene,
       PostsScene,
