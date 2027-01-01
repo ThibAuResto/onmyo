@@ -9,6 +9,8 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6_BEATS } from '../../data/year6';
+import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
+import { FIRST_COURSE } from '../../data/firstCourse';
 import { CAST, SCENES } from '../../data/story';
 import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
@@ -22,6 +24,7 @@ import {
   heldBack,
   objectiveOf,
   sceneAsked,
+  sceneIn,
   stepOf,
   tracesIn,
   trackNow,
@@ -267,6 +270,51 @@ describe('the book Yuki left, then the creatures of the empty school (#550, #551
       expect(stones(), ending).toEqual(before);
       progress.live('y7RegisterRead');
       expect(stones(), ending).toEqual(after);
+    }
+  });
+});
+
+describe('the exam: the first lesson, given by the player (#552)', () => {
+  const done = [
+    'y7TracksSeen',
+    'y7NoteRead',
+    'y7CoatFound',
+    'y7SchoolIn',
+    'y7DormSeen',
+    'y7KitchenSeen',
+    'y7LibrarySeen',
+    'y7RegisterRead',
+  ] as const;
+
+  it('takes them home, then waits for the seventh rank to be given', () => {
+    const progress = seventh(...done);
+    for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+    expect(stepOf(progress)).toBe('y7Back');
+    expect(sceneIn('shrine', progress)?.skip).toBe('y7ToTheFires');
+    progress.live('y7WentBack');
+    expect(stepOf(progress)).toBe('y7Exam');
+    expect(sceneAsked('village', 'kiku', progress)?.beat).toBe('y7CourseOpens');
+    progress.live('y7CourseOpens');
+    expect(stepOf(progress)).toBe('y7Course');
+    const lesson = sceneIn('village', progress);
+    expect(lesson).toMatchObject({ beat: 'y7ExamPassed', act: 'firstCourse' });
+    // Nothing of what follows opens before.
+    expect(stepOf(reload(progress))).toBe('y7Course');
+    progress.live('y7ExamPassed');
+    expect(stepOf(progress)).not.toBe('y7Course');
+  });
+
+  it('keeps what the player answered, whatever it is, and weighs none of it', () => {
+    for (const { ask, answers } of FIRST_COURSE.asks) {
+      expect(answers).toHaveLength((DIALOGUES[ask] as DialogueDef).choices?.length ?? 0);
+      for (const { beat } of answers) {
+        const progress = seventh(...done);
+        const weighed = progress.morale.value;
+        progress.live(beat);
+        const kept = reload(progress);
+        expect(kept.has(beat), beat).toBe(true);
+        expect(kept.morale.value, beat).toBe(weighed);
+      }
     }
   });
 });

@@ -1,4 +1,4 @@
-import { lines, type DialogueDef } from './dialogueLines';
+import { answers, lines, type DialogueDef } from './dialogueLines';
 
 /** Year 7 (its story is still to be made): what everyone says as it opens. Texts are provisional. */
 export const YEAR_7_DIALOGUES = {
@@ -75,4 +75,32 @@ export const YEAR_7_DIALOGUES = {
   y7RegisterRen: { speaker: 'npc.rival.name', lines: lines('y7RegisterRen', 2) },
   y7BookShut: { speaker: 'story.place.library', lines: lines('y7BookShut', 1) },
   y7StoneOpen: { speaker: 'story.place.school', lines: lines('y7StoneOpen', 1) },
+  y7WentBack: { speaker: 'npc.rival.name', lines: lines('y7WentBack', 2) },
+  y7TokiElder: { speaker: 'npc.toki.name', lines: lines('y7TokiElder', 1) },
+  y7KikuExam: { speaker: 'npc.kiku.name', lines: lines('y7KikuExam', 3) },
+  y7LittleHand: { speaker: 'npc.kidBlue.name', lines: lines('y7LittleHand', 1) },
+  y7CourseHush: { speaker: 'story.place.village', lines: lines('y7CourseHush', 1) },
+  y7CourseShiki: { speaker: 'story.place.village', lines: lines('y7CourseShiki', 1) },
+  y7TameMissed: { speaker: 'story.place.village', lines: lines('y7TameMissed', 1) },
+  y7TameShown: { speaker: 'story.place.village', lines: lines('y7TameShown', 1) },
+  y7BindMissed: { speaker: 'story.place.village', lines: lines('y7BindMissed', 1) },
+  y7BindShown: { speaker: 'story.place.village', lines: lines('y7BindShown', 2) },
+  y7WhyTwo: {
+    speaker: 'npc.kidBlue.name',
+    lines: lines('y7WhyTwo', 1),
+    choices: answers('y7WhyTwo', 3),
+  },
+  y7WhySafe: { speaker: 'story.place.village', lines: lines('y7WhySafe', 1) },
+  y7WhyTrust: { speaker: 'npc.kidBlue.name', lines: lines('y7WhyTrust', 1) },
+  y7WhyBoth: { speaker: 'story.place.village', lines: lines('y7WhyBoth', 1) },
+  y7IfNot: {
+    speaker: 'npc.kidRose.name',
+    lines: lines('y7IfNot', 1),
+    choices: answers('y7IfNot', 3),
+  },
+  y7IfWait: { speaker: 'npc.kidRose.name', lines: lines('y7IfWait', 1) },
+  y7IfLeave: { speaker: 'npc.kidRose.name', lines: lines('y7IfLeave', 1) },
+  y7IfAsk: { speaker: 'npc.kidRose.name', lines: lines('y7IfAsk', 1) },
+  y7KikuPass: { speaker: 'npc.kiku.name', lines: lines('y7KikuPass', 2) },
+  y7RenDiploma: { speaker: 'npc.rival.name', lines: lines('y7RenDiploma', 1) },
 } as const satisfies Record<string, DialogueDef>;

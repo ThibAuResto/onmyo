@@ -124,7 +124,7 @@ export const ZONES = {
     map: villageUrl,
     outdoors: true,
     music: 'coast',
-    spawns: ['coast', 'square', 'toki-door', 'fire', 'shore'],
+    spawns: ['coast', 'square', 'toki-door', 'fire', 'course', 'shore'],
   },
   /** Toki's house. */
   tokiHouse: {

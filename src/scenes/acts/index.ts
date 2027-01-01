@@ -7,6 +7,7 @@ import {
   hoshiPoints,
   onlyAnswer,
 } from './tomorrow';
+import { firstCourse } from './firstCourse';
 import { registerRead } from './register';
 import { renReads } from './refusal';
 import { gateGives, paradeGoes } from './parade';
@@ -133,4 +134,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   wallHeld,
   strandHeld,
   registerRead,
+  firstCourse,
 };

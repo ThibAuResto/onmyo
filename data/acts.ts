@@ -124,6 +124,8 @@ export type ActId =
   | 'takesTheirPart'
   /** The first roll of the school, and its first name (data/register.ts). */
   | 'registerRead'
+  /** The exam of year 7: the first lesson, given by the player (data/firstCourse.ts). */
+  | 'firstCourse'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

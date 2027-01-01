@@ -316,7 +316,7 @@ export class WorldScene extends Phaser.Scene {
   private gesture: {
     readonly run: GestureRun;
     readonly label: string;
-    readonly draw: (ms: number) => void;
+    readonly draw: (ms: number, heldMs: number) => void;
     readonly done: (result: GestureResult) => void;
   } | null = null;
   /** How far everyone still is from their tile as they step back, in tiles. */
@@ -2236,7 +2236,7 @@ export class WorldScene extends Phaser.Scene {
     if (gesture === null) return;
     const { run, draw, done } = gesture;
     const result = run.update(this.now, this.actions.edges('confirm'));
-    draw(run.elapsedMs);
+    draw(run.elapsedMs, run.holdMs);
     if (result === null) return;
     this.gesture = null;
     done(result);

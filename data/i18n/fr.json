@@ -4806,6 +4806,71 @@
     },
     "y7StoneOpen": {
       "1": "La corde a cédé toute seule. Dans la fente, une trace de pas, pas plus longue qu'un doigt."
+    },
+    "y7WentBack": {
+      "1": "On rentre. Si je reste une heure de plus, je vais me mettre à ranger.",
+      "2": "Toki nous a gardé un bol. Elle nous garde toujours un bol."
+    },
+    "y7TokiElder": {
+      "1": "Son lit était fait. Elle avait même balayé devant ma porte. À son âge."
+    },
+    "y7KikuExam": {
+      "1": "Pour passer la porte, le règlement demande le rang sept. Il n'y a plus de jury, plus de salle, presque plus d'école. Je fais passer l'examen quand même.",
+      "2": "On ne sait vraiment quelque chose que quand on peut l'apprendre à quelqu'un. Première année, premier cours. Apprivoiser, et lier.",
+      "3": "Assieds-toi. Non, pas là : là, c'est leur place. La tienne, c'est devant."
+    },
+    "y7LittleHand": {
+      "1": "C'est toi, le professeur ?"
+    },
+    "y7CourseHush": {
+      "1": "Ils se taisent, tous en même temps, et ils te regardent. C'est donc ça, ce que voyait Sensei Hoshi."
+    },
+    "y7CourseShiki": {
+      "1": "Il faut une créature qui veuille bien. Ton shiki s'avance avant que tu n'aies rien demandé."
+    },
+    "y7TameMissed": {
+      "1": "Trop tôt, ou trop tard. Les petits rient. Ton shiki aussi, à sa façon. Tu recommences, plus lentement."
+    },
+    "y7TameShown": {
+      "1": "Nagomi. Ton shiki ferme les yeux. Au premier rang, quelqu'un ferme les siens aussi."
+    },
+    "y7BindMissed": {
+      "1": "Le papier part de travers et se colle sur le cahier de Kiku. Elle le note. Tu recommences."
+    },
+    "y7BindShown": {
+      "1": "Fuin. Le papier claque, et tient. Ton shiki ne bouge plus. Plus personne ne rit.",
+      "2": "Tu le décolles doucement. Il se secoue, et il revient s'asseoir au même endroit."
+    },
+    "y7WhyTwo": {
+      "1": "Pourquoi il y en a deux ? Un seul, ça suffit pas ?"
+    },
+    "y7WhySafe": {
+      "1": "La phrase sort toute seule. On te l'avait dite au même endroit du cours, avec le même silence après. Ren regarde ailleurs."
+    },
+    "y7WhyTrust": {
+      "1": "Plus long comment ? ... Ah. Long comme ça."
+    },
+    "y7WhyBoth": {
+      "1": "Personne n'écrit. Ils ont l'air d'avoir compris quand même. Kiku, elle, a écrit quelque chose."
+    },
+    "y7IfNot": {
+      "1": "Et si elle ne veut pas ?"
+    },
+    "y7IfWait": {
+      "1": "Longtemps ? ... D'accord. Moi, je sais faire. J'attends ma maman."
+    },
+    "y7IfLeave": {
+      "1": "Et si elle revient pas ? ... Alors c'est qu'elle est arrivée quelque part."
+    },
+    "y7IfAsk": {
+      "1": "Et elle répond ? ... Faut écouter drôlement bien, alors."
+    },
+    "y7KikuPass": {
+      "1": "Il n'y avait pas de mauvaise réponse. Je ne l'ai pas dit avant, tu aurais triché.",
+      "2": "Rang sept. Le seul diplôme de l'année, au dos d'un sac de riz. Ne le mouille pas."
+    },
+    "y7RenDiploma": {
+      "1": "J'ai passé le mien ce matin. Ils m'ont demandé si j'étais méchant. J'ai dit : ça dépend des jours."
     }
   },
   "ceremony": {
@@ -5280,7 +5345,9 @@
     "letGo": "Lâcher",
     "call": "Appeler ton shiki",
     "slow": "Yodomi : ralentir les têtes",
-    "count": "Dire le nom suivant"
+    "count": "Dire le nom suivant",
+    "holdOpen": "Garde appuyé, lâche quand le rouge touche le jaune",
+    "pressClosed": "Quand le rouge touche le jaune"
   },
   "story": {
     "place": {
@@ -5414,7 +5481,9 @@
       "eachNight": "Les nuits passent. Le matin, il y a d'autres traces.",
       "lampSeen": "Le soir, le directeur regarde sa fenêtre éclairée, par-dessus l'eau.",
       "notThere": "Un matin, il n'est pas là pour l'appel.",
-      "readTillDark": "Vous avez lu jusqu'à la nuit. Dehors, rien n'a bougé."
+      "readTillDark": "Vous avez lu jusqu'à la nuit. Dehors, rien n'a bougé.",
+      "toTheFires": "Le retour se fait sans un mot. Ce n'est pas un mauvais silence.",
+      "crates": "Cinq caisses, cinq petits. L'un d'eux lève déjà la main."
     }
   },
   "objective": {
@@ -5599,7 +5668,9 @@
     "y7Hoshi": "Va dans la grande salle, et parle à Sensei Hoshi.",
     "y7Duel": "Descends l'escalier, et parle à Ren.",
     "y7Hill": "Va au bout de la colline.",
-    "y7Rest": "Lance Musubi sur la corde."
+    "y7Rest": "Lance Musubi sur la corde.",
+    "y7Back": "Rentre à Asanagi avec Ren : passe par le sanctuaire.",
+    "y7Course": "Donne le premier cours aux petits."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -5779,7 +5850,9 @@
     "y7Hoshi": "La table est mise.",
     "y7Duel": "La porte est grande ouverte.",
     "y7Hill": "Il y a un ciel, derrière la porte.",
-    "y7Rest": "Prends le temps qu'il faut."
+    "y7Rest": "Prends le temps qu'il faut.",
+    "y7Back": "Il fait nuit, et tout le monde compte les absents.",
+    "y7Course": "On ne sait vraiment que ce qu'on peut apprendre à quelqu'un."
   },
   "team": {
     "title": "Le jardin clos",
@@ -6072,6 +6145,16 @@
     },
     "y6HeLooks": {
       "1": "« Demain. »"
+    },
+    "y7WhyTwo": {
+      "1": "Lier, c'est l'outil sûr.",
+      "2": "Apprivoiser, c'est plus long, et ça tient mieux.",
+      "3": "On choisit. Et on s'en souvient."
+    },
+    "y7IfNot": {
+      "1": "On attend.",
+      "2": "On la laisse partir.",
+      "3": "On lui demande pourquoi."
     }
   },
   "fragments": {

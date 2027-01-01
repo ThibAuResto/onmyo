@@ -4806,6 +4806,71 @@
     },
     "y7StoneOpen": {
       "1": "The rope gave way by itself. In the crack, a footprint, no longer than a finger."
+    },
+    "y7WentBack": {
+      "1": "Let's go home. One more hour here and I'll start tidying up.",
+      "2": "Toki saved us a bowl. She always saves us a bowl."
+    },
+    "y7TokiElder": {
+      "1": "Her bed was made. She had even swept in front of my door. At her age."
+    },
+    "y7KikuExam": {
+      "1": "To go through the door, the rules ask for the seventh rank. There is no jury left, no hall, hardly any school. I am holding the exam anyway.",
+      "2": "You only truly know a thing once you can teach it to someone. First year, first lesson. Taming, and binding.",
+      "3": "Sit down. No, not there: those are their seats. Yours is at the front."
+    },
+    "y7LittleHand": {
+      "1": "Are you the teacher?"
+    },
+    "y7CourseHush": {
+      "1": "They fall silent, all at once, and look at you. So this is what Sensei Hoshi used to see."
+    },
+    "y7CourseShiki": {
+      "1": "You need a creature that is willing. Your shiki steps forward before you have asked anything."
+    },
+    "y7TameMissed": {
+      "1": "Too soon, or too late. The little ones laugh. So does your shiki, in its own way. You do it again, more slowly."
+    },
+    "y7TameShown": {
+      "1": "Nagomi. Your shiki closes its eyes. In the front row, someone closes theirs too."
+    },
+    "y7BindMissed": {
+      "1": "The paper flies crooked and sticks to Kiku's notebook. She writes that down. You do it again."
+    },
+    "y7BindShown": {
+      "1": "Fuin. The paper snaps, and holds. Your shiki no longer moves. Nobody is laughing now.",
+      "2": "You peel it off gently. It shakes itself, and comes back to sit in the same spot."
+    },
+    "y7WhyTwo": {
+      "1": "Why are there two? Isn't one enough?"
+    },
+    "y7WhySafe": {
+      "1": "The sentence comes out by itself. You were told it at the same point of the lesson, with the same silence after. Ren looks away."
+    },
+    "y7WhyTrust": {
+      "1": "How much longer? ... Oh. That much longer."
+    },
+    "y7WhyBoth": {
+      "1": "Nobody writes. They seem to have understood all the same. Kiku did write something."
+    },
+    "y7IfNot": {
+      "1": "And what if it doesn't want to?"
+    },
+    "y7IfWait": {
+      "1": "A long time? ... All right. I know how to do that. I'm waiting for my mum."
+    },
+    "y7IfLeave": {
+      "1": "And if it doesn't come back? ... Then it must have got somewhere."
+    },
+    "y7IfAsk": {
+      "1": "And does it answer? ... You'd have to listen awfully hard, then."
+    },
+    "y7KikuPass": {
+      "1": "There was no wrong answer. I did not say so before: you would have cheated.",
+      "2": "Seventh rank. The only diploma of the year, on the back of a rice sack. Don't get it wet."
+    },
+    "y7RenDiploma": {
+      "1": "I took mine this morning. They asked me if I was mean. I said: depends on the day."
     }
   },
   "ceremony": {
@@ -5280,7 +5345,9 @@
     "letGo": "Let go",
     "call": "Call your shiki",
     "slow": "Yodomi: slow their heads",
-    "count": "Say the next name"
+    "count": "Say the next name",
+    "holdOpen": "Hold, let go when the red touches the yellow",
+    "pressClosed": "When the red touches the yellow"
   },
   "story": {
     "place": {
@@ -5414,7 +5481,9 @@
       "eachNight": "The nights go by. In the morning, there are more footprints.",
       "lampSeen": "In the evening, the headmaster looks at his lit window, across the water.",
       "notThere": "One morning, he is not there to call the roll.",
-      "readTillDark": "You read until dark. Outside, nothing has moved."
+      "readTillDark": "You read until dark. Outside, nothing has moved.",
+      "toTheFires": "You walk home without a word. It is not a bad silence.",
+      "crates": "Five crates, five little ones. One of them already has a hand up."
     }
   },
   "objective": {
@@ -5599,7 +5668,9 @@
     "y7Hoshi": "Go to the great hall, and talk to Sensei Hoshi.",
     "y7Duel": "Go down the stairs, and talk to Ren.",
     "y7Hill": "Go to the end of the hill.",
-    "y7Rest": "Cast Musubi on the rope."
+    "y7Rest": "Cast Musubi on the rope.",
+    "y7Back": "Go back to Asanagi with Ren: take the way by the shrine.",
+    "y7Course": "Give the little ones their first lesson."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -5779,7 +5850,9 @@
     "y7Hoshi": "The table is laid.",
     "y7Duel": "The door is wide open.",
     "y7Hill": "There is a sky behind the door.",
-    "y7Rest": "Take all the time you need."
+    "y7Rest": "Take all the time you need.",
+    "y7Back": "It is dark, and everyone is counting who is missing.",
+    "y7Course": "You only truly know what you can teach."
   },
   "team": {
     "title": "The walled garden",
@@ -6072,6 +6145,16 @@
     },
     "y6HeLooks": {
       "1": "\"Tomorrow.\""
+    },
+    "y7WhyTwo": {
+      "1": "Binding is the safe tool.",
+      "2": "Taming takes longer, and holds better.",
+      "3": "You choose. And you remember it."
+    },
+    "y7IfNot": {
+      "1": "You wait.",
+      "2": "You let it go.",
+      "3": "You ask it why."
     }
   },
   "fragments": {
