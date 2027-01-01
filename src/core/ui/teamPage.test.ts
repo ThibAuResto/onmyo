@@ -12,7 +12,8 @@ import { measureText } from '../text/textLayout';
 import { badgeWidth } from './battleLayout';
 import { bookLayout } from './book';
 import type { UiRect } from './dialogueBand';
-import { MOST_ATTACKS, teamPageLayout } from './teamPage';
+import { everySize } from './everySize';
+import { HALF_BODY, MOST_ATTACKS, pitchIn, teamPageLayout } from './teamPage';
 
 const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x >= outer.x &&
@@ -20,14 +21,15 @@ const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x + box.width <= outer.x + outer.width &&
   box.y + box.height <= outer.y + outer.height;
 
-const INTERFACES = [UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI];
+/** Where the whole team shows at once. */
+const WHOLE = [UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI].map(({ width }) => width);
 
 it('has a line for each attack a creature has', () => {
   const most = Object.values(SPECIES).map(({ attacks }) => attacks.length);
   expect(Math.max(...most)).toBe(MOST_ATTACKS);
 });
 
-describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
+describe.each(everySize())("the team's page on $width×$height", (ui) => {
   const at = teamPageLayout(ui);
   const { left: first, right: second } = bookLayout(ui);
   const style = teamPageStyle(ui);
@@ -35,7 +37,9 @@ describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
     measureText(text, metricsOf(font), size);
 
   it('holds on the pages, everything on whole pixels', () => {
-    for (const { rect } of at.rows) expect(inside(rect, second.body)).toBe(true);
+    // Elsewhere, it scrolls.
+    const list = WHOLE.includes(ui.width) ? second.body : { ...at.list, height: at.long };
+    for (const { rect } of at.rows) expect(inside(rect, list)).toBe(true);
     const { left } = at;
     const shown = left ? [left.picture, left.name, left.how, left.can] : [];
     for (const box of [...shown, ...at.attacks]) {
@@ -43,8 +47,8 @@ describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
       expect([box.x, box.y, box.width, box.height].every(Number.isInteger)).toBe(true);
     }
     expect(at.rows).toHaveLength(TEAM_SIZE);
-    for (const { rect, icon, name, under } of at.rows) {
-      for (const part of [name, under]) expect(inside(part, rect)).toBe(true);
+    for (const { rect, icon, name, under, how } of at.rows) {
+      for (const part of [name, under, how ?? under]) expect(inside(part, rect)).toBe(true);
       expect(icon.x + icon.size).toBeLessThanOrEqual(name.x);
       expect(under.height).toBeGreaterThanOrEqual(style.badge.height);
     }
@@ -62,7 +66,8 @@ describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
       true,
     );
     // Everyone in it, side by side.
-    expect((TEAM_SIZE + 1) * style.picture.pitch).toBeLessThanOrEqual(w + 8);
+    const pitch = pitchIn(w, TEAM_SIZE + 1, style.picture.pitch);
+    expect(TEAM_SIZE * pitch + 2 * HALF_BODY).toBeLessThanOrEqual(w);
   });
 
   for (const locale of LOCALES) {
@@ -84,7 +89,8 @@ describe.each(INTERFACES)("the team's page on $width×$height", (ui) => {
       for (const { name, type } of Object.values(SPECIES)) {
         expect(width(name, style.row.name), name).toBeLessThanOrEqual(row.name.width);
         for (const how of hows) {
-          const all = badge(type) + style.badge.padX + width(how, style.row.how);
+          const came = width(how, style.row.how);
+          const all = row.how ? Math.max(badge(type), came) : badge(type) + style.badge.padX + came;
           expect(all, `${name}, ${how}`).toBeLessThanOrEqual(row.under.width);
         }
         if (at.left === null) continue;

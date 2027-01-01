@@ -7,7 +7,7 @@ import { playerSheet } from '../../../data/player';
 import { TEAM_PAGE, teamPageStyle, WASHI_COLORS, type TeamPageStyle } from '../../../data/ui/washi';
 import type { ScreenLayout } from '../../core/scale';
 import { badgeWidth } from '../../core/ui/battleLayout';
-import { MOST_ATTACKS, teamPageLayout, type TeamPageLayout } from '../../core/ui/teamPage';
+import { MOST_ATTACKS, pitchIn, teamPageLayout, type TeamPageLayout } from '../../core/ui/teamPage';
 import { progressOf } from '../../progress/installProgress';
 import { howOf, membersOf, type Member } from '../../progress/members';
 import { titleKey, titleLook } from '../../story/files';
@@ -54,9 +54,9 @@ export class TeamSpread extends BookSpread {
     const progress = progressOf(scene.game);
     this.team = membersOf(progress).team;
     const P = TEAM_PAGE;
-    const badge = (): BadgeTexts => ({
-      kanji: this.text('title', P.badge.kanjiSize),
-      name: this.text('strong', P.badge.nameSize),
+    const badge = (into = this.box): BadgeTexts => ({
+      kanji: this.text('title', P.badge.kanjiSize, into),
+      name: this.text('strong', P.badge.nameSize, into),
     });
     const sheet = (key: string, dark = false): Phaser.GameObjects.Image => {
       const image = scene.add.image(0, 0, key, 0);
@@ -72,19 +72,19 @@ export class TeamSpread extends BookSpread {
     this.how = this.text(P.how.font, P.how.size).setColor(STONE);
     this.can = this.text(P.can.font, P.can.size);
     this.badge = badge();
-    this.empty = this.text(P.how.font, P.how.size).setColor(STONE);
+    this.empty = this.text(P.how.font, P.how.size, this.rolled).setColor(STONE);
     this.attacks = Array.from({ length: MOST_ATTACKS }, () => ({
       name: this.text(P.attack.label.font, P.attack.label.size),
       badge: badge(),
     }));
     this.lines = this.team.map(({ species, dark }) => {
       const icon = sheet(SPECIES[species].sheet, dark).setOrigin(0);
-      this.box.add(icon);
+      this.rolled.add(icon);
       return {
         icon,
-        name: this.text(P.row.name.font, P.row.name.size),
-        how: this.text(P.row.how.font, P.row.how.size).setColor(STONE),
-        badge: badge(),
+        name: this.text(P.row.name.font, P.row.name.size, this.rolled),
+        how: this.text(P.row.how.font, P.row.how.size, this.rolled).setColor(STONE),
+        badge: badge(this.rolled),
       };
     });
   }
@@ -95,19 +95,25 @@ export class TeamSpread extends BookSpread {
     return [texts.t('title.saved', { name: avatar.name, year }), texts.t('team.team')];
   }
 
-  move(by: 1 | -1): boolean {
+  line({ ui }: ScreenLayout): number {
+    return Math.round(teamPageStyle(ui).row.height / 3);
+  }
+
+  move(by: 1 | -1, { ui }: ScreenLayout): boolean {
     const count = this.team.length;
     if (count < 2) return false;
     this.chosen = (this.chosen + by + count) % count;
+    const row = teamPageLayout(ui).rows[this.chosen];
+    if (row !== undefined) this.scroll.reveal(row.rect);
     return true;
   }
 
   point(screen: ScreenLayout): boolean {
-    const rows = teamPageLayout(screen.ui).rows.slice(0, this.team.length);
+    const { rows } = teamPageLayout(screen.ui);
     const aim = aimOn(
       this.context.scene,
       screen,
-      rows.map(({ rect }) => rect),
+      rows.slice(0, this.team.length).map(({ rect }) => this.scroll.shown(rect)),
     );
     if (aim === null || aim.at === this.chosen) return false;
     this.chosen = aim.at;
@@ -127,6 +133,8 @@ export class TeamSpread extends BookSpread {
 
     const member = this.team[this.chosen];
     const first = at.rows[0];
+    const r = this.rolledPaper.clear();
+    this.scroll.fit(at.list, at.long);
     this.empty.setVisible(member === undefined);
     if (first !== undefined) {
       this.put(this.empty, { ...first.rect, x: first.icon.x + 6 }, t.t('menu.noTeam'));
@@ -135,10 +143,10 @@ export class TeamSpread extends BookSpread {
       const line = this.lines[i];
       const shown = this.team[i];
       const on = i === this.chosen && shown !== undefined;
-      if (on) drawChosen(g, row.rect);
-      else frame(g, row.rect, WASHI_COLORS.ink, style.rowAlpha / (shown === undefined ? 2 : 1));
+      if (on) drawChosen(r, row.rect);
+      else frame(r, row.rect, WASHI_COLORS.ink, style.rowAlpha / (shown === undefined ? 2 : 1));
       if (on) {
-        drawCursor(g, row.rect.x, row.rect.y + row.rect.height / 2, style.cursor, accent);
+        drawCursor(r, row.rect.x, row.rect.y + row.rect.height / 2, style.cursor, accent);
       }
       if (line === undefined || shown === undefined) return;
       const { size } = row.icon;
@@ -147,8 +155,9 @@ export class TeamSpread extends BookSpread {
       this.put(line.name, row.name, SPECIES[shown.species].name);
       const { type } = SPECIES[shown.species];
       const y = row.under.y + Math.round((row.under.height - style.badge.height) / 2);
-      const end = drawBadge(g, line.badge, style.badge, type, t, row.under.x, y);
-      this.put(line.how, { ...row.under, x: end + style.badge.padX }, t.t(howOf(shown)));
+      const end = drawBadge(r, line.badge, style.badge, type, t, row.under.x, y);
+      const how = row.how ?? { ...row.under, x: end + style.badge.padX };
+      this.put(line.how, how, t.t(howOf(shown)));
     });
 
     at.attacks.forEach((box, i) => {
@@ -189,8 +198,9 @@ export class TeamSpread extends BookSpread {
     // The player in the middle of them, as on the title.
     const [first, ...others] = this.standing;
     const row = [...others.slice(0, 1), this.player, ...(first ? [first] : []), ...others.slice(1)];
+    const pitch = pitchIn(width, row.length, P.pitch);
     row.forEach((image, i) => {
-      const middle = x + width / 2 + (i - (row.length - 1) / 2) * P.pitch;
+      const middle = x + width / 2 + (i - (row.length - 1) / 2) * pitch;
       image.setPosition(Math.round(middle), y + height - P.floor);
     });
 

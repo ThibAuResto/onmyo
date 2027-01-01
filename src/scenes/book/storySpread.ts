@@ -44,7 +44,7 @@ export class StorySpread extends BookSpread {
     const label = () => this.text(P.years.label.font, P.years.label.size);
     this.numbers = many(SCHOOL_YEARS, label);
     this.names = many(SCHOOL_YEARS, label);
-    this.told = many(MOST_PARTS, () => this.text(P.told.font, P.told.size));
+    this.told = many(MOST_PARTS, () => this.text(P.told.font, P.told.size, this.rolled));
   }
 
   titles(): readonly [string, string] {
@@ -52,11 +52,21 @@ export class StorySpread extends BookSpread {
     return [texts.t('menu.now'), texts.t(`recap.${this.chosen}.title`)];
   }
 
-  /** Among the years lived: those to come say nothing. */
-  move(by: 1 | -1): boolean {
+  line({ ui }: ScreenLayout): number {
+    return storyPageStyle(ui).told.height;
+  }
+
+  /** The rest of this year first, then among the years lived: those to come say nothing. */
+  move(by: 1 | -1, screen: ScreenLayout): boolean {
+    if (this.scroll.turn(by, this.line(screen))) return true;
     if (this.year === 1) return false;
-    this.chosen = ((this.chosen - 1 + by + this.year) % this.year) + 1;
+    this.tell(((this.chosen - 1 + by + this.year) % this.year) + 1);
     return true;
+  }
+
+  private tell(year: number): void {
+    this.chosen = year;
+    this.scroll.top = 0;
   }
 
   point(screen: ScreenLayout): boolean {
@@ -65,11 +75,13 @@ export class StorySpread extends BookSpread {
     if (arrows !== null) {
       if (this.year === 1) return false;
       const aim = aimOn(scene, screen, [arrows.before, arrows.after]);
-      return aim?.takes === true && this.move(aim.at === 0 ? -1 : 1);
+      if (aim?.takes !== true) return false;
+      this.tell(((this.chosen - 1 + (aim.at === 0 ? -1 : 1) + this.year) % this.year) + 1);
+      return true;
     }
     const aim = aimOn(scene, screen, left?.years.slice(0, this.year) ?? []);
     if (aim === null || aim.at + 1 === this.chosen) return false;
-    this.chosen = aim.at + 1;
+    this.tell(aim.at + 1);
     return true;
   }
 
@@ -134,7 +146,8 @@ export class StorySpread extends BookSpread {
     }
 
     const parts = recapOf(progressOf(this.context.scene.game), this.chosen).map((key) => t.t(key));
-    const { blocks } = stacked(parts, at.told.width, style.told);
+    const { blocks, height } = stacked(parts, at.told.width, style.told);
+    this.scroll.fit(at.told, height);
     this.told.forEach((text, i) => {
       const block = blocks[i];
       text.setVisible(block !== undefined);

@@ -21,6 +21,7 @@ import { metricsOf } from '../text/fontMetrics';
 import { measureText } from '../text/textLayout';
 import { bookLayout, PAGE_IDS, turned } from './book';
 import type { UiRect } from './dialogueBand';
+import { everySize } from './everySize';
 import { fightLines, keysOf, keysPageLayout } from './keysPage';
 import { sideWords } from './sideMenu';
 import { SCHOOL_YEARS, stacked, storyPageLayout } from './storyPage';
@@ -31,7 +32,8 @@ const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x + box.width <= outer.x + outer.width &&
   box.y + box.height <= outer.y + outer.height;
 
-const INTERFACES = [UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI];
+/** Where no page is longer than its place. */
+const WHOLE = [UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI].map(({ width }) => width);
 const MAPPING = parseMapping(keyboardMapping);
 
 it('turns its pages round and round', () => {
@@ -39,7 +41,7 @@ it('turns its pages round and round', () => {
   expect(PAGE_IDS.map((id) => turned(id, -1))).toEqual(['keys', 'team', 'story']);
 });
 
-describe.each(INTERFACES)('the open notebook on $width×$height', (ui) => {
+describe.each(everySize())('the open notebook on $width×$height', (ui) => {
   const screen = { x: 0, y: 0, ...ui };
   const at = bookLayout(ui);
   const style = bookStyle(ui);
@@ -96,7 +98,10 @@ describe.each(INTERFACES)('the open notebook on $width×$height', (ui) => {
         for (const [year, parts] of Object.entries(RECAP)) {
           const texts = parts.map(({ text }) => t.t(text));
           const { height } = stacked(texts, page.told.width, S.told);
-          expect(height, year).toBeLessThanOrEqual(page.told.height);
+          // Elsewhere, it scrolls.
+          if (WHOLE.includes(ui.width)) {
+            expect(height, year).toBeLessThanOrEqual(page.told.height);
+          }
           const title = t.t(`recap.${year}.title`);
           if (isCompact(ui)) {
             const words = t.t('menu.yearTitle', { year, title });

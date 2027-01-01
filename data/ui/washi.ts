@@ -591,6 +591,8 @@ export const BOOK = {
   pad: { side: 14, top: 9, fold: 20, bottom: 8, body: 8 },
   title: { font: 'title', size: 16, height: 26 },
   lineAlpha: 0.3,
+  /** Beside a page longer than its place (#594), in its margin. */
+  bar: { gap: 3, width: 3, alpha: 0.18, slack: 4 },
   tab: { width: 58, top: 36, height: 30, gap: 6, label: { font: 'strong', size: 10.5 } },
 } as const;
 
@@ -616,13 +618,13 @@ export const KEYS_PAGE = {
   row: { height: 24, label: { font: 'text', size: 10.5 } },
   cap: { font: 'strong', size: 9, height: 16, padX: 6, gap: 4 },
   /** The caps stand in a column this wide. */
-  capWidth: 82,
+  capWidth: 80,
   note: { font: 'text', size: 10.5, height: 16 },
   /** `beside`: the text starts that far right of its name; 0, under it. */
   fight: {
     name: { font: 'strong', size: 11, height: 15 },
     text: { font: 'text', size: 10.5, height: 14 },
-    gap: 9,
+    gap: 8,
     beside: 0,
   },
 } as const;
@@ -646,6 +648,8 @@ export const TEAM_PAGE = {
     textX: 76,
     name: { font: 'title', size: 13, height: 22 },
     how: { font: 'text', size: 10.5, height: 16 },
+    /** How they came stands under the type, not beside it. */
+    howBelow: false as boolean,
   },
   rowAlpha: REST_ALPHA,
   cursor: 7,
@@ -981,6 +985,12 @@ export const keysPageStyle = (ui: InterfaceWidth): KeysPageStyle =>
   isCompact(ui) ? KEYS_PAGE_COMPACT : ui.width < SMALL_BELOW ? KEYS_PAGE_SMALL : KEYS_PAGE;
 
 export type TeamPageStyle = Style<typeof TEAM_PAGE>;
+/** A page too narrow for a type and how they came on one line (#594). */
+const TEAM_PAGE_NARROW_BELOW = 620;
+const TEAM_PAGE_NARROW: TeamPageStyle = {
+  ...TEAM_PAGE,
+  row: { ...TEAM_PAGE.row, name: { ...TEAM_PAGE.row.name, height: 20 }, howBelow: true },
+};
 const TEAM_PAGE_SMALL: TeamPageStyle = {
   ...TEAM_PAGE,
   picture: { ...TEAM_PAGE.picture, height: 84, pitch: 36, floor: 6 },
@@ -1011,8 +1021,11 @@ const TEAM_PAGE_COMPACT: TeamPageStyle = {
     how: { ...TEAM_PAGE.row.how, height: 14 },
   },
 };
-export const teamPageStyle = (ui: InterfaceWidth): TeamPageStyle =>
-  isCompact(ui) ? TEAM_PAGE_COMPACT : ui.width < SMALL_BELOW ? TEAM_PAGE_SMALL : TEAM_PAGE;
+export const teamPageStyle = (ui: InterfaceWidth): TeamPageStyle => {
+  if (isCompact(ui)) return TEAM_PAGE_COMPACT;
+  if (ui.width < SMALL_BELOW) return TEAM_PAGE_SMALL;
+  return ui.width < TEAM_PAGE_NARROW_BELOW ? TEAM_PAGE_NARROW : TEAM_PAGE;
+};
 
 export const notebooksStyle = (ui: InterfaceWidth): NotebooksStyle =>
   isCompact(ui) ? NOTEBOOKS_COMPACT : ui.width < SMALL_BELOW ? NOTEBOOKS_SMALL : NOTEBOOKS;
