@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { fighterArt } from '../../data/characters';
+import { fighterArt, SHEETS, sheetSize, type SheetKey } from '../../data/characters';
+import { SMALL_FACE, TEAM_FACES } from '../../data/ui/teamFaces';
 import { CAPTURE_RULES, MET_BEFORE, SPELLS } from '../../data/combat/capture';
 import {
   allyOf,
@@ -107,6 +108,7 @@ import {
 } from '../core/ui/battleMenu';
 import {
   battleLayout,
+  faceOf,
   slideBand,
   type BattleLayout,
   type CardLayout,
@@ -133,6 +135,7 @@ import { wantsStill } from './motion';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
+import { SHEET_COLUMN } from './sheets';
 import { drawActionIcon, paintDabs } from './spellArt';
 import {
   centred,
@@ -285,6 +288,8 @@ const ATTACK_IDS = new Map<AttackDef, AttackId>(
 /** From the cast to the moment its star is whole, in ms. */
 const SPELL_PEAK_MS = SPELL_EFFECT.tame.traceMs;
 const FOE_FADE_MS = 600;
+/** A creature of the team that cannot come out. */
+const FACE_GREYED = 0.45;
 /** Until a creature that a spell takes is gone. */
 const FOE_LEAVES_MS = SPELL_PEAK_MS + FOE_FADE_MS;
 
@@ -377,6 +382,12 @@ export class BattleScene extends Phaser.Scene {
   /** Names of the families, then names and gestures of what the open one holds. */
   private familyNames: Phaser.GameObjects.Text[] = [];
   private itemTexts: { name: Phaser.GameObjects.Text; tag: Phaser.GameObjects.Text }[] = [];
+  /** The team's creatures, one a cell (#606). */
+  private faces: Phaser.GameObjects.Image[] = [];
+  /** On the team's family: who could come out. */
+  private nextFace: Phaser.GameObjects.Image | null = null;
+  /** The cursor, over the edge of a face. */
+  private overFaces!: Phaser.GameObjects.Graphics;
   /** Every interface text, made sharp again on each resize. */
   private uiTexts: Phaser.GameObjects.Text[] = [];
   /** Which way the player leans, as the fight begins: who the challenger brings hangs on it. */
@@ -457,6 +468,7 @@ export class BattleScene extends Phaser.Scene {
     this.cells = [];
     this.familyNames = [];
     this.itemTexts = [];
+    this.faces = [];
     this.uiTexts = [];
     this.wrapped = { text: '', width: 0 };
   }
@@ -480,6 +492,12 @@ export class BattleScene extends Phaser.Scene {
       if (!this.textures.exists(key)) {
         this.load.spritesheet(key, url, { frameWidth: size, frameHeight: size });
       }
+    }
+    // As they walk on the map: the team's own cells show them.
+    for (const { sheet } of this.teamIds.map((id) => SPECIES[id])) {
+      if (this.textures.exists(sheet) || TEAM_FACES[sheet]?.shrunk !== undefined) continue;
+      const size = sheetSize(sheet);
+      this.load.spritesheet(sheet, SHEETS[sheet], { frameWidth: size, frameHeight: size });
     }
     const attacks = fighting.flatMap((id): readonly AttackId[] => SPECIES[id].attacks);
     const hers = start.kind === 'asked' ? MACHIYOI.attacks : [];
@@ -627,6 +645,9 @@ export class BattleScene extends Phaser.Scene {
       name: this.text(spells.font, spells.size),
       tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
+    this.faces = this.battle.team.map(() => this.add.image(0, 0, '__DEFAULT').setOrigin(0));
+    this.nextFace = this.add.image(0, 0, '__DEFAULT').setOrigin(0);
+    this.overFaces = this.add.graphics();
     this.rows = Array.from({ length: this.band.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
     );
@@ -1779,6 +1800,7 @@ export class BattleScene extends Phaser.Scene {
     if (looks !== '' && drawn.looks === looks && drawn.layout === this.layout) return;
     this.drawn = { looks, layout: this.layout };
     const g = this.paper.clear();
+    this.overFaces.clear();
     const t = this.texts;
     const { battle, layout } = this;
     this.drawCard(g, layout.wildCard, this.foeCard, battle.foe, this.shownHp.foe, false);
@@ -1799,6 +1821,8 @@ export class BattleScene extends Phaser.Scene {
       name.setVisible(false);
       tag.setVisible(false);
     }
+    for (const face of this.faces) face.setVisible(settled && stage.kind === 'team');
+    this.nextFace?.setVisible(false);
     for (const row of this.rows) row.setVisible(settled);
     if (!settled) return;
     switch (stage.kind) {
@@ -1966,17 +1990,17 @@ export class BattleScene extends Phaser.Scene {
     return item.kind === 'switch' || !this.battle.watcherSpent;
   }
 
-  /** A cell and its drawing, greyed when it does nothing now. */
+  /** A cell and its drawing, greyed when it does nothing now; none where a creature shows. */
   private drawPicture(
     g: Phaser.GameObjects.Graphics,
     { rect, tile, beside }: PictureCell,
-    action: Parameters<typeof drawActionIcon>[1],
+    action: Parameters<typeof drawActionIcon>[1] | null,
     chosen: boolean,
     ready: boolean,
   ): void {
     if (chosen) drawChosen(g, rect);
     g.fillStyle(WASHI_COLORS.rail, 1).fillRect(tile.x, tile.y, tile.width, tile.height);
-    drawActionIcon(g, action, tile, ready ? 1 : this.band.spells.greyed);
+    if (action !== null) drawActionIcon(g, action, tile, ready ? 1 : this.band.spells.greyed);
     g.fillStyle(WASHI_COLORS.ink, 1);
     if (beside) g.fillRect(tile.x + tile.width, rect.y, 1, rect.height);
     else g.fillRect(rect.x, tile.y + tile.height, rect.width, 1);
@@ -1997,7 +2021,11 @@ export class BattleScene extends Phaser.Scene {
       const { rect, text } = cell;
       const ready = group.items.some((item) => this.readyNow(item));
       const open = stage.open === i;
-      this.drawPicture(g, cell, familyIcon(group), at === i, ready);
+      // Whoever could come out stands for the team (#606).
+      const mate = group.family === 'team' ? this.nextOut() : null;
+      this.drawPicture(g, cell, mate === null ? familyIcon(group) : null, at === i, ready);
+      if (mate !== null && this.nextFace !== null)
+        this.showFace(this.nextFace.setVisible(true), cell.tile, mate, ready);
       showText(name, this.texts.t(familyName(group)));
       inkOf(name, open ? cssColor(this.accent.moon) : ready ? INK : STONE);
       if (open) {
@@ -2009,8 +2037,17 @@ export class BattleScene extends Phaser.Scene {
         text.x + Math.round((text.width - name.width) / 2),
         centred(text.y, text.height, name),
       );
-      if (at === i) drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
+      if (at === i)
+        drawCursor(this.overFaces, rect.x, rect.y + rect.height / 2, cursor, this.accent);
     });
+  }
+
+  /** The first of the team that could come out, else the first beside the one fighting; null alone. */
+  private nextOut(): number | null {
+    const { team, player } = this.battle;
+    const ready = team.findIndex((_, i) => this.battle.maySwitchTo(i));
+    const next = ready >= 0 ? ready : team.findIndex((mate) => mate !== player);
+    return next < 0 ? null : next;
   }
 
   /** What the open family holds: each its drawing, its name, and its gesture where there is room. */
@@ -2103,7 +2140,9 @@ export class BattleScene extends Phaser.Scene {
       const ready = this.battle.maySwitchTo(i);
       if (chosen) drawChosen(g, rect);
       else frame(g, rect, ready ? WASHI_COLORS.ink : WASHI_COLORS.stone, 1);
-      const inner = this.innerOf(rect);
+      const face = this.drawFace(g, rect, i, ready);
+      const text = { ...rect, x: face.x + face.width, width: rect.width - face.width - 1 };
+      const inner = this.innerOf(text);
       showText(texts.name, mate.species.name);
       inkOf(texts.name, ready ? INK : STONE);
       texts.name.setPosition(inner.x, centred(inner.top, B.attack.lineHeight, texts.name));
@@ -2116,6 +2155,7 @@ export class BattleScene extends Phaser.Scene {
         this.texts,
         inner.x,
         badgeY,
+        B.face.named,
       );
       // The one out may be down: it is K.O. first, whoever it is.
       const state =
@@ -2129,8 +2169,57 @@ export class BattleScene extends Phaser.Scene {
         badgeEnd + B.gestureTag.gap,
         centred(badgeY, B.badge.height, texts.tag),
       );
-      if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
+      if (chosen)
+        drawCursor(this.overFaces, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
     });
+  }
+
+  /** The creature of a cell of the team, on its tile: greyed when it cannot come out. */
+  private drawFace(
+    g: Phaser.GameObjects.Graphics,
+    cell: UiRect,
+    index: number,
+    ready: boolean,
+  ): UiRect {
+    const tile = faceOf(cell, this.band);
+    const line = ready ? WASHI_COLORS.ink : WASHI_COLORS.stone;
+    g.fillStyle(WASHI_COLORS.rail, 1).fillRect(tile.x, tile.y, tile.width, tile.height);
+    g.fillStyle(line, 1).fillRect(tile.x + tile.width, tile.y, 1, tile.height);
+    const image = this.faces[index];
+    if (image !== undefined) this.showFace(image, tile, index, ready);
+    return tile;
+  }
+
+  /** As much of a creature of the team as `tile` holds. */
+  private showFace(
+    image: Phaser.GameObjects.Image,
+    tile: UiRect,
+    index: number,
+    ready: boolean,
+  ): void {
+    const mate = this.battle.team[index];
+    if (mate === undefined) return;
+    const sheet = mate.species.sheet as SheetKey;
+    const { x, y, shrunk = 1 } = TEAM_FACES[sheet] ?? SMALL_FACE;
+    if (shrunk === 1) image.setTexture(sheet, SHEET_COLUMN.down);
+    else image.setTexture(fighterArt(sheet).key, FRAME_FRONT);
+    const size = shrunk === 1 ? sheetSize(sheet) : fighterArt(sheet).size;
+    // What the tile holds of the frame: a tile may be wider than a small one.
+    const width = tile.width * shrunk;
+    const height = tile.height * shrunk;
+    const from = { x: x - Math.floor(width / 2), y: y - Math.floor(height / 2) };
+    const left = Math.max(0, from.x);
+    const top = Math.max(0, from.y);
+    image
+      .setScale(1 / shrunk)
+      .setCrop(
+        left,
+        top,
+        Math.min(size, from.x + width) - left,
+        Math.min(size, from.y + height) - top,
+      )
+      .setPosition(tile.x - from.x / shrunk, tile.y - from.y / shrunk)
+      .setAlpha(ready ? 1 : FACE_GREYED);
   }
 
   /** The effectiveness icon at the right of a cell's name: nothing when neutral. */

@@ -298,6 +298,14 @@ const BESIDE_FROM = 100;
 /** What `BATTLE_BAND.families.width` is measured on. */
 const BASE_WIDTH = 640;
 
+/** The tile of a team cell that shows its creature, inside its border (#606). */
+export const faceOf = (cell: UiRect, { face }: BattleBandStyle): UiRect => ({
+  x: cell.x + 1,
+  y: cell.y + 1,
+  width: face.width,
+  height: cell.height - 2,
+});
+
 /** A cell, its drawing `size` px wide on the left, or as high on top, a line of ink between the two. */
 function pictured(rect: UiRect, size: number, beside: boolean): PictureCell {
   const { x, y, width, height } = rect;
