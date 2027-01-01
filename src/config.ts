@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { DARK } from '../data/ui/washi';
 import { FPS_LIMITS } from '../data/performance';
 import { MAX_LIGHTS } from './core/lighting/lanterns';
 import type { Size } from './core/scale';
@@ -27,7 +28,7 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
   return {
     type: Phaser.AUTO,
     parent: 'game',
-    backgroundColor: '#1a1423',
+    backgroundColor: `rgb(${DARK.join(', ')})`,
     render: {
       // Nearest-neighbour sampling, no antialias, rounded pixels.
       pixelArt: true,

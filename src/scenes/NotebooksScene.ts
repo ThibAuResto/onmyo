@@ -28,6 +28,7 @@ import { downloadText, pickTextFile } from '../save/fileTransfer';
 import { gameSaveFromFile, type GameSave } from '../save/gameSave';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { DESK_ART, notebookKey } from '../story/files';
+import { reloadInTheDark } from './home';
 import { showText, tint } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { frameAt, SHEET_COLUMN } from './sheets';
@@ -337,9 +338,8 @@ export class NotebooksScene extends Phaser.Scene {
     this.layout();
     if (text === null) return;
     await this.auto.bring(this.slot, gameSaveFromFile(text));
-    window.location.reload();
     // Input stays off until the page is gone.
-    await new Promise(() => undefined);
+    await reloadInTheDark(this);
   }
 
   /** Empties the notebook at once, with no question: the bar then undoes it for a while. */

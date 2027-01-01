@@ -21,8 +21,7 @@ import { drawScroll } from './savedScrollArt';
 import { fitUiCamera, onScreenResize } from './screen';
 import { aimOn } from './taps';
 import { centred, drawPaper, pebble, preloadWashi, washiText } from './washi';
-
-export const PROMPT_SCENE = 'Prompt';
+import { PROMPT_SCENE } from './keys';
 
 /** One key and what it does. */
 interface PromptItem {

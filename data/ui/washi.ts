@@ -3,6 +3,9 @@
  * « Interface : les écrans »). Sizes are in interface pixels (640×360 frame).
  */
 
+/** Behind everything, and between two screens (#595): red, green, blue. `index.html` has it too, for while the page loads. */
+export const DARK = [0x1a, 0x14, 0x23] as const;
+
 /** Colours that never change with the years. */
 export const WASHI_COLORS = {
   paper: 0xf4ead5,

@@ -22,6 +22,7 @@ import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { reloadIntoGame } from '../save/resume';
 import { BOOK_SCENE, type BookCall } from './BookScene';
 import type { Asked } from './book/page';
+import { goDark, openTitle, reloadInTheDark } from './home';
 import { showText, spread } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { SETTINGS_SCENE } from './SettingsScene';
@@ -227,7 +228,7 @@ export class SideMenuScene extends Phaser.Scene {
         if (this.ask('take')) this.run(() => this.take());
         return;
       case 'home':
-        if (this.asked === 'home') this.leave(() => window.location.reload());
+        if (this.asked === 'home') this.run(() => reloadInTheDark(this));
         else this.run(() => this.quit());
     }
   }
@@ -265,17 +266,12 @@ export class SideMenuScene extends Phaser.Scene {
     });
   }
 
-  /** Input stays off until the page is gone. */
-  private leave(reload: () => void): void {
-    this.busy = true;
-    reload();
-  }
-
-  /** Saves the game, then opens the title: the page starts again on it. Not saved, it asks first. */
+  /** Saves the game, then opens the title. Not saved, it asks first. */
   private async quit(): Promise<void> {
     await this.auto.save();
     if (this.auto.warning() === null) {
-      this.leave(() => window.location.reload());
+      await goDark(this);
+      openTitle(this);
       return;
     }
     this.busy = false;
@@ -286,7 +282,7 @@ export class SideMenuScene extends Phaser.Scene {
   private async take(): Promise<void> {
     const { saves } = this.auto;
     await saves.choose(saves.slot);
-    this.leave(reloadIntoGame);
+    await reloadInTheDark(this, reloadIntoGame);
   }
 
   /** The game as played: what is not kept can at least be carried away. */

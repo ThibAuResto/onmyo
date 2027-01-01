@@ -16,13 +16,14 @@ import { PLACE_NAMES } from '../../data/places';
 import {
   AVATAR_PANEL,
   avatarStyle,
+  DARK,
   isCompact,
   TITLE,
   titleStyle,
   WASHI_COLORS,
   type WashiFont,
 } from '../../data/ui/washi';
-import { wantMusic } from '../audio/music';
+import { hushMusic, wantMusic } from '../audio/music';
 import { playSfx } from '../audio/playSfx';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
@@ -58,6 +59,7 @@ import { Progress, progressOf } from '../progress/installProgress';
 import type { GameSave } from '../save/gameSave';
 import { autoSaveOf } from '../save/installSave';
 import { reloadIntoGame, takeResume } from '../save/resume';
+import { goDark, reloadInTheDark } from './home';
 import { MISSION_HEARD, TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
 import {
@@ -154,6 +156,7 @@ export class TitleScene extends Phaser.Scene {
     this.actions = actionsOf(this);
     this.texts = textsOf(this);
     wantMusic(this, 'theme');
+    hushMusic(this, 1);
     const progress = progressOf(this.game);
     this.accent = accentOf(progress.year);
     this.avatar = DEFAULT_AVATAR;
@@ -164,9 +167,11 @@ export class TitleScene extends Phaser.Scene {
     this.team = [];
     // The player already chose, just before the page reloaded.
     if (takeResume() && autoSaveOf(this).saves.loaded !== null) {
-      this.enter();
+      this.play();
       return;
     }
+    // Nothing shows until it is known whose game it is: no other picture first (#595).
+    this.cameras.main.setVisible(false);
     const { row, foot, letter, written, title } = AVATAR_PANEL;
     this.sky = this.add.image(0, 0, titleKey('arrival')).setOrigin(0);
     this.shadows = this.add.graphics();
@@ -238,6 +243,8 @@ export class TitleScene extends Phaser.Scene {
     this.busy = false;
     this.entry = Math.min(this.entry, this.menu().length - 1);
     this.layout();
+    const camera = this.cameras.main;
+    if (!camera.visible) camera.setVisible(true).fadeIn(TITLE.fadeMs, ...DARK);
   }
 
   /** The picture of the game « Continue » takes up, and who stands in it. */
@@ -428,7 +435,8 @@ export class TitleScene extends Phaser.Scene {
 
   private begin(): void {
     const auto = autoSaveOf(this);
-    if (this.target === auto.saves.slot && auto.saves.loaded === null && auto.writes) {
+    const blank = auto.saves.loaded === null && !auto.played;
+    if (blank && this.target === auto.saves.slot && auto.writes) {
       // This page is on that empty slot, with nothing played yet.
       progressOf(this.game).avatar = this.avatar;
       // Kept from the first step on, not only from the first door.
@@ -440,13 +448,16 @@ export class TitleScene extends Phaser.Scene {
   /** Writes what the next page plays, then loads it; back to the title if that fails. */
   private leaveFor(write: () => Promise<void>): void {
     this.busy = true;
-    write().then(reloadIntoGame, (error: unknown) => {
-      console.error('Game not started:', error);
-      this.failed = true;
-      this.phase = 'title';
-      this.entry = 0;
-      void this.readSlots();
-    });
+    write().then(
+      () => void reloadInTheDark(this, reloadIntoGame),
+      (error: unknown) => {
+        console.error('Game not started:', error);
+        this.failed = true;
+        this.phase = 'title';
+        this.entry = 0;
+        void this.readSlots();
+      },
+    );
   }
 
   /** Back one step: a letter less, then the panel, then the title. */
@@ -493,12 +504,13 @@ export class TitleScene extends Phaser.Scene {
 
   private enter(): void {
     this.phase = 'leaving';
+    void goDark(this).then(() => this.play());
+  }
+
+  private play(): void {
+    autoSaveOf(this).played = true;
     this.texts.setPlayer(progressOf(this.game).avatar.name);
-    const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(WORLD_SCENE);
-    });
-    camera.fadeOut(TITLE.fadeMs);
+    this.scene.start(WORLD_SCENE);
   }
 
   private allTexts(): Phaser.GameObjects.Text[] {
