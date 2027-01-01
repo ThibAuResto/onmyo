@@ -52,23 +52,59 @@ function unitsOf(text: string, metrics: FontMetrics): number {
 }
 
 /** French puts a space before these, but they never start a line. */
-const CLOSING = /^[:;!?»]/;
+const CLOSING = ':;!?»';
 /** …and a space after this one, which never ends a line. */
-const OPENING = /«$/;
+const OPENING = '«';
 
 /** The words of a paragraph, each French punctuation mark glued to its word by its space. */
 function wordsOf(paragraph: string): string[] {
   const words: string[] = [];
-  for (const token of paragraph.split(' ').filter((w) => w !== '')) {
+  for (const token of paragraph.split(' ')) {
+    if (token === '') continue;
     const last = words.length - 1;
     const previous = words[last];
-    if (previous !== undefined && (CLOSING.test(token) || OPENING.test(previous))) {
+    if (
+      previous !== undefined &&
+      (CLOSING.includes(token.charAt(0)) || previous.endsWith(OPENING))
+    ) {
       words[last] = `${previous} ${token}`;
     } else {
       words.push(token);
     }
   }
   return words;
+}
+
+/** A line of a laid out text, and its width in font units. */
+interface Line {
+  readonly text: string;
+  readonly units: number;
+}
+
+function linesOf(text: string, metrics: FontMetrics, size: number, width: number): Line[] {
+  const lines: Line[] = [];
+  const space = unitsOf(' ', metrics);
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    let units = 0;
+    for (const word of wordsOf(paragraph)) {
+      const added = unitsOf(word, metrics);
+      const longer = units + space + added;
+      if (line === '') {
+        line = word;
+        units = added;
+      } else if ((longer * size) / metrics.unitsPerEm > width) {
+        lines.push({ text: line, units });
+        line = word;
+        units = added;
+      } else {
+        line = `${line} ${word}`;
+        units = longer;
+      }
+    }
+    lines.push({ text: line, units });
+  }
+  return lines;
 }
 
 /**
@@ -82,34 +118,14 @@ export function wrapText(
   size: number,
   width: number,
 ): string[] {
-  const lines: string[] = [];
-  const space = unitsOf(' ', metrics);
-  for (const paragraph of text.split('\n')) {
-    let line = '';
-    let units = 0;
-    for (const word of wordsOf(paragraph)) {
-      const added = unitsOf(word, metrics);
-      const longer = units + space + added;
-      if (line === '') {
-        line = word;
-        units = added;
-      } else if ((longer * size) / metrics.unitsPerEm > width) {
-        lines.push(line);
-        line = word;
-        units = added;
-      } else {
-        line = `${line} ${word}`;
-        units = longer;
-      }
-    }
-    lines.push(line);
-  }
-  return lines;
+  return linesOf(text, metrics, size, width).map((line) => line.text);
 }
 
 /** Lays a text out in a box and says whether it fits. */
 export function fitText(text: string, metrics: FontMetrics, size: number, box: TextBox): TextFit {
-  const lines = wrapText(text, metrics, size, box.width);
-  const width = Math.max(0, ...lines.map((line) => measureText(line, metrics, size)));
-  return { fits: lines.length <= box.maxLines && width <= box.width, lines, width };
+  const laid = linesOf(text, metrics, size, box.width);
+  const units = laid.reduce((widest, line) => Math.max(widest, line.units), 0);
+  const width = (units * size) / metrics.unitsPerEm;
+  const fits = laid.length <= box.maxLines && width <= box.width;
+  return { fits, lines: laid.map((line) => line.text), width };
 }
