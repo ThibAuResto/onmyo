@@ -883,7 +883,7 @@ const TEAM_PAGE_SMALL: TeamPageStyle = {
 /** One sheet of paper, no book: the list, then what the one chosen can do. */
 const TEAM_PAGE_COMPACT: TeamPageStyle = {
   ...TEAM_PAGE,
-  pad: { side: 12, top: 1, fold: 12, bottom: 2 },
+  pad: { side: 11, top: 1, fold: 11, bottom: 2 },
   title: { ...TEAM_PAGE.title, size: 14, height: 22 },
   attack: { height: 17, gap: 3, padX: 3, label: { font: 'strong', size: 10 } },
   row: {

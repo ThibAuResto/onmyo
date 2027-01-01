@@ -203,7 +203,7 @@ export class SideMenuScene extends Phaser.Scene {
       case 'team': {
         const call: TeamPageCall = {
           done: (all) => {
-            this.scene.wake();
+            this.back();
             if (all) this.scene.stop();
           },
         };
@@ -215,7 +215,7 @@ export class SideMenuScene extends Phaser.Scene {
         // Asleep, not stopped: the world waits for this menu's end, and it comes back as it was.
         this.scene
           .get(SETTINGS_SCENE)
-          .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.wake());
+          .events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.back());
         this.scene.launch(SETTINGS_SCENE);
         this.scene.sleep();
         return;
@@ -229,6 +229,12 @@ export class SideMenuScene extends Phaser.Scene {
         if (this.asked === 'home') this.leave(() => window.location.reload());
         else this.run(() => this.quit());
     }
+  }
+
+  /** Awake again, as things are now: a write may have failed meanwhile. */
+  private back(): void {
+    this.scene.wake();
+    this.layout();
   }
 
   /** True on the second confirm: it may act. On the first, asks. */
