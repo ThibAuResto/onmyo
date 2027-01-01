@@ -141,15 +141,15 @@ export interface BadgeStyle {
 /**
  * The battle screen, from the #130 mockup (« Menus washi d'onmyo », drawn at
  * ×2: values are half of it). The bottom band follows layout A (#134): the
- * message on one line at the top, the attack grid and the spells under it,
- * across the band, so that a 480 px interface still holds 2 × 2 attacks.
+ * message on one line at the top, the two attacks under it, then the spells in
+ * a row, by family (#602).
  */
 export const BATTLE_BAND = {
   /** From the sides and from the bottom of the screen. */
   side: 20,
   bottom: 12,
   /** In the menu; and for a message or a gesture, as high as the dialogue's band. */
-  height: 124,
+  height: 108,
   messageHeight: 84,
   /** The band slides from one height to the other in this long, instead of jumping. */
   slideMs: 120,
@@ -164,7 +164,11 @@ export const BATTLE_BAND = {
   gestureLines: 2,
   /** Between the menu's line and the grid. */
   promptGap: 6,
-  grid: { columnGap: 6, rowGap: 5, cellHeight: 38, padX: 5, padY: 5 },
+  /**
+   * Under that line: `height` for all of it, whatever it shows. The attacks side by side,
+   * `cellHeight` high, over the spells; or two rows of the same height (the team, two answers).
+   */
+  grid: { columnGap: 6, rowGap: 5, height: 65, cellHeight: 38, padX: 5, padY: 5 },
   /** An attack's name, its effectiveness icon on the right. */
   attack: { font: 'strong', size: 10.5, lineHeight: 13 },
   /** Its badge and gesture under it. */
@@ -173,19 +177,13 @@ export const BATTLE_BAND = {
   /** The effectiveness icon: a square with a triangle, up (strong) or down (weak). */
   icon: { size: 11, gap: 4, triangle: { width: 6, height: 5 } },
   /**
-   * The capture spells, buttons right of the grid past a dotted line (#539):
-   * `rows` high at most, in two columns past that.
+   * The spells, then the team: a button each (#539), in a row under the attacks. Between two
+   * families, a dotted line in `familyGap`. Compact, they have a page of their own: a row a family.
    */
-  spells: {
-    width: 139,
-    gap: 5,
-    padLeft: 5,
-    rows: 3,
-    row: { font: 'strong', size: 10.5, gap: 3, columnGap: 4, padX: 5 },
-  },
+  spells: { font: 'strong', size: 10.5, gap: 4, familyGap: 11, rowGap: 3, padX: 5 },
   /** The cursor's diamond, centred on the left edge of the chosen item. */
   cursor: 7,
-  /** Dashes of the dotted lines: the empty cells, the spells' separator. */
+  /** Dashes of the dotted lines: the team's empty places, between two families. */
   dash: { length: 3, gap: 2, alpha: 0.35 },
   /** The timing bar, under the instruction: rail, accent zone, ink cursor. */
   gestureBar: { gap: 12, height: 17, cursorWidth: 3, cursorOver: 4, burst: 3, burstAlpha: 0.55 },
@@ -734,13 +732,8 @@ const BATTLE_BAND_COMPACT: BattleBandStyle = {
   messageLines: 4,
   gestureLines: 3,
   promptGap: 2,
-  grid: { ...BATTLE_BAND.grid, columnGap: 6, rowGap: 4, cellHeight: 32, padX: 5, padY: 3 },
-  spells: {
-    ...BATTLE_BAND.spells,
-    gap: 0,
-    padLeft: 0,
-    row: { ...BATTLE_BAND.spells.row, columnGap: 6, padX: 8 },
-  },
+  grid: { ...BATTLE_BAND.grid, rowGap: 4, height: 68, padY: 3 },
+  spells: { ...BATTLE_BAND.spells, gap: 6, padX: 8 },
   gestureBar: { ...BATTLE_BAND.gestureBar, gap: 4 },
 };
 export const battleBandStyle = (ui: InterfaceWidth): BattleBandStyle =>

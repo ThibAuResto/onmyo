@@ -22,7 +22,7 @@ import {
   matchupLine,
   type Line,
 } from '../combat/battleMessages';
-import type { AttackDef, CaptureMethod } from '../combat/model';
+import type { AttackDef, BattleSpell, CaptureMethod } from '../combat/model';
 import { TIPS } from '../help/tips';
 import { LOCALES } from '../i18n/locale';
 import { Translator, type TextParams } from '../i18n/Translator';
@@ -32,7 +32,8 @@ import { fitText, measureText } from '../text/textLayout';
 import keyboard from '../../../data/input/keyboard.json';
 import { controlNameKey } from '../input/controls';
 import { parseMapping } from '../input/mapping';
-import { answerRows, badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
+import { badgeWidth, battleLayout, trustBoxesWidth, type SideButton } from './battleLayout';
+import { ATTACK_SLOTS, byFamily, familyOf, type SideItem } from './battleMenu';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
 // languages, with every creature and attack, on the narrowest interface, and
@@ -140,13 +141,15 @@ const holds = (ui: Size): void => {
   const layout = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 6,
+    attacks: ATTACK_SLOTS,
+    side: [],
   });
   /** Messages and gestures show in the shorter band. */
   const short = battleLayout(ui, {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
-    spells: 6,
+    attacks: ATTACK_SLOTS,
+    side: [],
     bandHeight: B.messageHeight,
   });
   for (const locale of LOCALES) {
@@ -299,16 +302,15 @@ const holds = (ui: Size): void => {
         fits(t.t(key), short.message);
       }
       fits(t.t('machiyoi.answer'), layout.prompt);
-      const rows = answerRows(battleLayout(ui, { trust: false, creatureSize: 96, spells: 0 }));
-      expect(rows).toHaveLength(2);
-      const room = defined(rows[0]).width - 2 * B.grid.padX;
+      expect(layout.answers).toHaveLength(2);
+      const room = defined(layout.answers[0]).width - 2 * B.grid.padX;
       for (const { truth, spare } of QUESTIONS)
         for (const key of [spare, ...(typeof truth === 'string' ? [truth] : Object.values(truth))])
           expect(width(t.t(key), B.attack.font, B.attack.size), key).toBeLessThanOrEqual(room);
     });
 
-    it(`${locale}: each attack fits any cell, its icon, badge and gesture included`, () => {
-      const room = defined(layout.cells[0]).width - 2 * B.grid.padX;
+    it(`${locale}: each attack fits beside another, its icon, badge and gesture included`, () => {
+      const room = defined(layout.mates[0]).width - 2 * B.grid.padX;
       for (const attack of attacks) {
         const name = width(t.t(attack.name), B.attack.font, B.attack.size);
         expect(name + B.icon.gap + B.icon.size, attack.name).toBeLessThanOrEqual(room);
@@ -323,15 +325,42 @@ const holds = (ui: Size): void => {
       }
     });
 
-    it(`${locale}: the spells fit their buttons`, () => {
-      const row = defined(layout.spells.rows[0]);
-      for (const spell of Object.values(SPELLS)) {
-        const w = width(t.t(spell.name), B.spells.row.font, B.spells.row.size);
-        expect(w + 2 * B.spells.row.padX, spell.name).toBeLessThanOrEqual(row.width);
-      }
-      for (const key of ['battle.vigil.order', 'battle.team.switchTo']) {
-        const wide = width(t.t(key), B.spells.row.font, B.spells.row.size);
-        expect(wide + 2 * B.spells.row.padX, key).toBeLessThanOrEqual(row.width);
+    it(`${locale}: the names of the buttons fit them, whichever are offered (#602)`, () => {
+      const spells = (Object.keys(SPELLS) as BattleSpell[]).map((method): SideItem => ({
+        kind: 'spell',
+        method,
+      }));
+      const team: SideItem[] = [{ kind: 'order' }, { kind: 'switch' }];
+      const nameOf = (item: SideItem): string =>
+        item.kind === 'spell'
+          ? SPELLS[item.method].name
+          : item.kind === 'order'
+            ? 'battle.vigil.order'
+            : 'battle.team.switchTo';
+      // All but the order, that only a vigil has: there, nobody is captured.
+      const menus = [
+        [...spells, { kind: 'switch' } as const],
+        [...spells.filter((spell) => familyOf(spell) !== 'capture'), ...team],
+        spells,
+        ...[...spells, ...team].map((item) => [item]),
+      ];
+      for (const menu of menus) {
+        const items = byFamily(menu);
+        const side: SideButton[] = items.map((item) => ({
+          family: familyOf(item),
+          name: width(t.t(nameOf(item)), B.spells.font, B.spells.size),
+        }));
+        const { buttons } = battleLayout(ui, {
+          trust: false,
+          creatureSize: 96,
+          attacks: ATTACK_SLOTS,
+          side,
+        }).side;
+        expect(buttons).toHaveLength(menu.length);
+        buttons.forEach((button, i) => {
+          const { name } = defined(side[i]);
+          expect(name + 2 * B.spells.padX, JSON.stringify(menu)).toBeLessThanOrEqual(button.width);
+        });
       }
     });
 
