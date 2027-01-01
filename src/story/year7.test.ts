@@ -10,10 +10,11 @@ import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6_BEATS } from '../../data/year6';
 import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
+import { firstExamWay } from '../../data/exams';
 import { FIRST_COURSE } from '../../data/firstCourse';
 import { ROPE } from '../../data/rings';
 import { TWO_KNOTS } from '../../data/twoKnots';
-import { CAST, SCENES, SKIPS, type TimeSkip } from '../../data/story';
+import { CAST, SCENES, SKIPS, type BeatId, type TimeSkip } from '../../data/story';
 import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -397,5 +398,43 @@ describe('the last way up (#555)', () => {
     expect(ways).toEqual(['woods', 'fields', 'valley', 'outdoor', 'office']);
     expect(stepOf(progress)).toBe('y7Office');
     expect(sceneAsked('office', 'director', progress)?.beat).toBe('y7OfficeSeen');
+  });
+});
+
+describe('Sensei Hoshi (#556)', () => {
+  const hall = () => {
+    const before = YEAR_7_BEATS.slice(0, YEAR_7_BEATS.indexOf('y7OfficeSeen') + 1);
+    const progress = seventh(...before);
+    for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+    return progress;
+  };
+
+  it('shows the door first, then waits for the player to say they want to go down', () => {
+    const progress = hall();
+    expect(stepOf(progress)).toBe('y7Hoshi');
+    expect(sceneAsked('hall', 'sensei', progress)?.act).toBe('hoshiShowsDoor');
+    progress.live('y7HoshiMet');
+    expect(stepOf(progress)).toBe('y7Hoshi');
+    expect(sceneAsked('hall', 'sensei', progress)?.act).toBe('hoshiCallsFifth');
+  });
+
+  it('leaves him sitting by his oldest, untying, the whole school still there', () => {
+    const progress = hall();
+    const who = () => castIn('hall', progress).find(({ npc }) => npc === 'sensei');
+    expect(who()?.sheet).toBe('senseiBroom');
+    for (const beat of ['y7HoshiMet', 'y7HoshiOver'] as const) progress.live(beat);
+    expect(who()?.sheet).toBe('senseiSeated');
+    expect(crowdIn('hall', progress)?.mood).toBe('ranks');
+    expect(sceneAsked('hall', 'sensei', progress)).toBeNull();
+  });
+
+  it('knows how the creature of the first exam was taken, or says nothing of it', () => {
+    const way = (...beats: BeatId[]) => firstExamWay((beat) => beats.includes(beat));
+    expect(way('examPassed')).toBeNull();
+    expect(way('examPassed', 'examTamed')).toBe('tame');
+    expect(way('examPassed', 'examBound')).toBe('bind');
+    const progress = hall();
+    progress.live('examTamed');
+    expect(reload(progress).has('examTamed')).toBe(true);
   });
 });

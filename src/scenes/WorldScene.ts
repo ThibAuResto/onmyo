@@ -2882,6 +2882,7 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       // Kept at once, so a tab closed now does not ask for the exam again.
+      if (exam.ways !== undefined && end.method !== undefined) this.live(exam.ways[end.method]);
       this.live(exam.beat);
       await this.say({ id: exam.passed });
       await this.timeSkip(exam.skip, exam.beat);

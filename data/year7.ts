@@ -6,6 +6,8 @@ import type { StepDef } from '../src/core/story/steps';
 import type { ClimaxId } from './climax';
 import type { SheetKey } from './characters';
 import type { CrowdDef } from './crowds';
+import { DUELS } from './duels';
+import { HOSHI } from './hoshi';
 import { LITTLE_ONES } from './examNight';
 import type { DialogueId } from './dialogues';
 import type { Direction } from '../src/core/movement/Walker';
@@ -60,6 +62,7 @@ export const YEAR_7_BEATS = [
   'y7WalkedValley',
   'y7WalkedUp',
   'y7OfficeSeen',
+  'y7HoshiMet',
   'y7HoshiOver',
   /** Ren, on the steps; the first name of the register; what the player did of the rope. */
   'y7RenDuelled',
@@ -86,9 +89,9 @@ export const YEAR_7 = [
   { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
   { id: 'y7Walk', done: (s) => s.has('y7WalkedUp') },
   { id: 'y7Office', done: (s) => s.has('y7OfficeSeen') },
+  { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
   { id: 'y7Duel', done: (s) => s.has('y7RenDuelled') },
   { id: 'y7Hill', done: (s) => s.has('y7Present') },
   /** The rope in their hands: it ends the game. */
@@ -186,6 +189,10 @@ const ECHOES: readonly {
     stone: [32, 10],
   },
 ];
+
+/** From Sensei Hoshi's last ofuda on. */
+const AFTER_HOSHI = since('y7Hoshi').slice(1);
+const HALL_RANKS = ['hall-front', 'hall-front-left', 'taken-hall-left', 'taken-hall-right'];
 
 /** Creatures and people side by side, by the areas they stand on. */
 const STILL: readonly CrowdDef[] = (
@@ -285,6 +292,23 @@ const SCENES: readonly SceneDef[] = [
       },
     ],
     then: 'y7RenLamp',
+  },
+  {
+    zone: 'hall',
+    steps: ['y7Hoshi'],
+    asked: 'sensei',
+    beat: 'y7HoshiMet',
+    dialogue: 'y7HoshiHello',
+    act: 'hoshiShowsDoor',
+  },
+  // From then on he lets them eat, or change their team, until they say so.
+  {
+    zone: 'hall',
+    steps: ['y7Hoshi'],
+    asked: 'sensei',
+    beat: 'y7HoshiOver',
+    dialogue: 'y7HoshiReady',
+    act: 'hoshiCallsFifth',
   },
   {
     zone: 'village',
@@ -499,6 +523,23 @@ export const year7: YearDef = {
       folk: true,
       apart: [{ area: 'still-hayute', kind: 'hayute' }],
     },
+    {
+      zone: 'hall',
+      steps: ['y7Office', 'y7Hoshi'],
+      areas: HALL_RANKS,
+      facing: 'down',
+      mood: 'ranks',
+      folk: true,
+      apart: [{ area: HOSHI.nearest, kind: 'hayute' }],
+    },
+    {
+      zone: 'hall',
+      steps: AFTER_HOSHI,
+      areas: HALL_RANKS,
+      facing: 'down',
+      mood: 'ranks',
+      folk: true,
+    },
   ],
   evenings: {
     y7Bowls: { hour: 18.6, music: 'coast' },
@@ -506,6 +547,8 @@ export const year7: YearDef = {
     y7Eve: { hour: 20, music: 'eve' },
     y7Walk: { hour: 5.6, music: 'sevenYears' },
     y7Office: { hour: 6.8, music: 'sevenYears' },
+    y7Hoshi: { hour: 7.2, music: 'lullaby' },
+    y7Soon: { hour: 7.2, music: 'sevenYears' },
     // By day, for once: the port and the shrine too.
     ...Object.fromEntries(
       OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
@@ -596,6 +639,18 @@ export const year7: YearDef = {
         ['leafVase', 6, 9],
       ],
     },
+    // The door is open, and his oldest stands by him.
+    {
+      zone: 'hall',
+      steps: ALL,
+      without: 'sealedDoor',
+      props: [
+        ['openDoor', 8, 4],
+        ['oldIwabe', 11, 5],
+      ],
+    },
+    // The first he untied sleeps where it stood.
+    { zone: 'hall', steps: AFTER_HOSHI, props: [['asleepHayute', 10, 7]] },
     { zone: 'village', steps: ALL, props: [['bookBarrow', 14, 15]] },
     { zone: 'village', steps: since('y7Tracks'), props: [['footprints', 29, 21]] },
     // The next nights', beside them.
@@ -633,6 +688,8 @@ export const year7: YearDef = {
   companions: [
     { npc: 'rival', sheet: 'ren', steps: OVER_THERE, dialogue: 'y7RenAlong' },
     { npc: 'rival', sheet: 'ren', steps: ['y7Walk', 'y7Office'], dialogue: 'y7RenWalks' },
+    { npc: 'rival', sheet: 'ren', steps: ['y7Hoshi'], dialogue: 'y7RenHall' },
+    { npc: 'rival', sheet: 'ren', steps: ['y7Soon'], dialogue: 'y7RenHallAfter' },
   ],
   // The school is Sensei Hoshi's: nobody leaves the village for now.
   heldWays: [
@@ -694,6 +751,33 @@ export const year7: YearDef = {
       sheet: 'directorBound',
       facing: 'down',
       dialogue: 'y7DirectorAgain',
+    },
+    {
+      zone: 'hall',
+      npc: 'sensei',
+      point: 'hoshi-sweeps',
+      steps: ['y7Office', 'y7Hoshi'],
+      sheet: 'senseiBroom',
+      facing: 'down',
+      dialogue: DUELS.senseiYear7.challenge,
+    },
+    {
+      zone: 'hall',
+      npc: 'sensei',
+      point: 'hoshi-sits',
+      steps: AFTER_HOSHI,
+      sheet: 'senseiSeated',
+      facing: 'down',
+      dialogue: 'y7HoshiUnties',
+    },
+    {
+      zone: 'hall',
+      npc: 'sora',
+      point: 'hall-soraSeat',
+      steps: since('y7Office'),
+      sheet: 'soraBound',
+      facing: 'right',
+      dialogue: { beat: 'y7HoshiOver', yes: 'y7SoraAfter', no: 'y7SoraSoup' },
     },
     ...ECHOES.map(({ of, zone, sheet, facing, loose, steps = WITHOUT_HIM }): CastDef => ({
       zone,
@@ -889,6 +973,13 @@ export const year7: YearDef = {
       of,
       dialogue: held,
     })),
+    { zone: 'hall', area: 'sealed-door', steps: since('y7Office'), dialogue: 'y7DoorOpen' },
+    {
+      zone: 'hall',
+      area: 'old-iwabe',
+      steps: since('y7Office'),
+      dialogue: { beat: 'y7HoshiOver', yes: 'y7OldIwabeAfter', no: 'y7OldIwabe' },
+    },
     { zone: 'office', area: 'office-lamp', steps: ALL, dialogue: 'y7OfficeLamp' },
     { zone: 'kitchen', area: 'cold-stove', steps: ALL, dialogue: 'y7ColdStove' },
     { zone: 'kitchen', area: 'kitchen-vase', steps: ALL, dialogue: 'y7Vase' },

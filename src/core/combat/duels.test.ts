@@ -11,6 +11,7 @@ import { DIALOGUES } from '../../../data/dialogues';
 import {
   DUEL_IDS,
   DUELS,
+  duelAlly,
   duelists,
   duelOf,
   fieldOf,
@@ -26,7 +27,7 @@ import { Translator } from '../i18n/Translator';
 import { CAPTURE_RULES } from '../../../data/combat/capture';
 import { Battle } from './Battle';
 import { damage, effectiveness } from './damage';
-import type { SpeciesDef } from './model';
+import type { CaptureMethod, SpeciesDef } from './model';
 
 /** The duel's team against the player's house, as the battle puts it together. */
 const teamOf = fieldOf;
@@ -64,10 +65,13 @@ describe('the duels', () => {
     for (const id of DUEL_IDS) {
       for (const house of HOUSE_IDS) {
         const player = SPECIES[shikiOf(house)].type;
-        for (const foe of (['light', 'dark'] as const).flatMap((way) => teamOf(id, house, way))) {
-          expect(TYPE_CHART[SPECIES[foe].type] ?? [], `${id}: ${foe} vs ${house}`).not.toContain(
-            player,
-          );
+        // As it fights: one gone over to darkness has lost its own type.
+        for (const way of ['light', 'dark'] as const) {
+          for (const foe of duelists(DUELS[id], teamOf(id, house, way), way)) {
+            expect(TYPE_CHART[foe.type] ?? [], `${id}: ${foe.name} vs ${house}`).not.toContain(
+              player,
+            );
+          }
         }
       }
     }
@@ -115,16 +119,24 @@ describe('the duels', () => {
     team: readonly SpeciesId[],
     skill: number,
     leaning: Leaning = 'light',
+    taken: CaptureMethod | null = null,
   ) => {
     const random = seeded(7);
+    const ally = duelAlly(id);
+    const [young] = ally === null ? [] : teamOf(ally.duel, house);
     const gesture = () => (random() < skill ? 'success' : 'miss');
     let [won, down] = [0, 0];
     for (let n = 0; n < 200; n++) {
       const battle = new Battle({
-        team: [shikiOf(house), ...team].map((mate) => SPECIES[mate]),
+        team: [
+          ...[shikiOf(house), ...team].map((mate) => SPECIES[mate]),
+          ...(ally === null || young === undefined
+            ? []
+            : [{ ...SPECIES[young], ...ally.strength }]),
+        ],
         opponent: {
           kind: 'duel',
-          team: duelists(DUELS[id], teamOf(id, house, leaning), leaning),
+          team: duelists(DUELS[id], teamOf(id, house, leaning), leaning, taken),
         },
         attacks: ATTACKS,
         chart: TYPE_CHART,
@@ -139,8 +151,10 @@ describe('the duels', () => {
           const powers = battle.playerAttacks.map((attack) => attack.power);
           battle.choose(powers.indexOf(Math.max(...powers)));
           battle.resolveAttack(gesture());
-        } else if (phase() === 'defend') battle.resolveDefense(gesture());
-        else if (phase() === 'next') battle.nextFoe();
+        } else if (phase() === 'defend') {
+          if (battle.knows !== null) battle.recognise();
+          if (phase() === 'defend') battle.resolveDefense(gesture());
+        } else if (phase() === 'next') battle.nextFoe();
         else battle.sendIn(battle.team.findIndex((_, i) => battle.maySwitchTo(i)));
       }
       if (phase() === 'won') won++;
@@ -249,6 +263,57 @@ describe('the duels', () => {
       }
     },
   );
+
+  it('of Sensei Hoshi, four bound, Ren’s shiki beside the player’s (#556)', () => {
+    const mates = ['tadoro', 'teruga'] as const;
+    for (const house of HOUSE_IDS) {
+      const field = teamOf('senseiYear7', house);
+      // No shiki of his own; the last is the one of the first exam, gone over to darkness.
+      expect(field).toHaveLength(4);
+      expect(field[3]).toBe('hayute');
+      const team = duelists(DUELS.senseiYear7, field);
+      expect(team.every(({ bound }) => bound)).toBe(true);
+      expect(team.map(({ dark }) => dark === true)).toEqual([false, false, false, true]);
+      const met = play('senseiYear7', house, mates, 0.5);
+      expect(met.won, house).toBeGreaterThan(0.7);
+      expect(met.down, house).toBeGreaterThan(1);
+      expect(play('senseiYear7', house, mates, 0).won, house).toBeLessThan(0.2);
+      expect(play('senseiYear7', house, mates.slice(0, 1), 0.85).won, house).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('has the one of the first exam hold its first blow back, if it was tamed then (#556)', () => {
+    const first = (taken: CaptureMethod | null) => {
+      const team = duelists(DUELS.senseiYear7, teamOf('senseiYear7', 'ardemont'), 'light', taken);
+      const battle = new Battle({
+        team: [{ ...SPECIES.aobi, attack: 1 }],
+        opponent: { kind: 'duel', team: team.slice(3) },
+        attacks: ATTACKS,
+        chart: TYPE_CHART,
+        rules: COMBAT_RULES,
+        capture: CAPTURE_RULES,
+        year: 7,
+        random: () => 0.5,
+      });
+      battle.choose(0);
+      battle.resolveAttack('miss');
+      return battle;
+    };
+    const tamed = first('tame');
+    expect(tamed.knows).toBe('tame');
+    tamed.recognise();
+    expect(tamed.phase).toBe('choose');
+    // Once only.
+    tamed.choose(0);
+    tamed.resolveAttack('miss');
+    expect([tamed.phase, tamed.knows]).toEqual(['defend', null]);
+
+    const held = first('bind');
+    held.recognise();
+    expect([held.phase, held.knows]).toEqual(['defend', null]);
+    // A save that never kept it: nobody says a word of it.
+    expect(first(null).knows).toBeNull();
+  });
 
   it('take a morale that leans nowhere for a light one (#459)', () => {
     expect([-3, 0, 4].map(leaningOf)).toEqual(['dark', 'light', 'light']);

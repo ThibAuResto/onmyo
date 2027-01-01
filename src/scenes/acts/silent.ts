@@ -14,7 +14,7 @@ import type { Act, ActStage } from './stage';
 
 type Image = Phaser.GameObjects.Image;
 
-const free = (kind: CrowdKind, facing: 'down' | 'left', pose = 0): number =>
+export const free = (kind: CrowdKind, facing: 'down' | 'left', pose = 0): number =>
   crowdFrame(CROWD_KINDS.indexOf(kind), facing, pose);
 
 /** The ofuda of one of them, off it. */
@@ -27,20 +27,11 @@ export function layPaper(stage: ActStage, one: Image): Phaser.GameObjects.Graphi
   return paper;
 }
 
-/** Unties one of them: its ofuda on the ground, or null if the player lets go. */
-export async function untied(
-  stage: ActStage,
-  one: Image,
-  kind: CrowdKind,
-  startles?: () => void,
-  faces: Direction = 'up',
-) {
+/** The ofuda comes off whoever wears it, and rocks down to the ground. */
+export async function fallen(stage: ActStage, one: Image): Promise<Phaser.GameObjects.Graphics> {
   const { scene } = stage;
-  const { knot, ofuda, waitMs } = SILENT;
-  stage.turn(faces);
-  if (!(await stage.untie({ x: one.x, y: one.y + knot.y }, startles))) return null;
+  const { ofuda } = SILENT;
   const paper = layPaper(stage, one);
-  one.setFrame(free(kind, 'down'));
   playSfx(scene, 'page', 0.5);
   await new Promise<void>((done) => {
     scene.tweens.addCounter({
@@ -63,6 +54,22 @@ export async function untied(
     });
   });
   paper.setDepth(-0.3);
+  return paper;
+}
+
+/** Unties one of them: its ofuda on the ground, or null if the player lets go. */
+export async function untied(
+  stage: ActStage,
+  one: Image,
+  kind: CrowdKind,
+  startles?: () => void,
+  faces: Direction = 'up',
+) {
+  const { knot, waitMs } = SILENT;
+  stage.turn(faces);
+  if (!(await stage.untie({ x: one.x, y: one.y + knot.y }, startles))) return null;
+  one.setFrame(free(kind, 'down'));
+  const paper = await fallen(stage, one);
   await stage.wait(waitMs);
   return paper;
 }

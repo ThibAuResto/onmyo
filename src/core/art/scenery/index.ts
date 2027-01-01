@@ -5,6 +5,7 @@ import type { Bitmap } from '../pixels';
 import { bellLog, newYearBell } from './bell';
 import * as buildings from './buildings';
 import type { Drawn, Pane } from './buildings';
+import { oldest } from '../crowd';
 import { shinroShut } from '../shinro';
 import { goneImage } from '../fighters';
 import { yurazuDeep } from '../yurazu';
@@ -225,6 +226,8 @@ const BARE = {
   waveBanner: () => plain(indoors.banner('wave')),
   leafBanner: () => plain(indoors.banner('leaf')),
   sealedDoor: () => plain(indoors.sealedDoor(false)),
+  openDoor: () => plain(indoors.openDoor()),
+  oldIwabe: () => plain(oldest('iwabe')),
   sealedDoorMore: () => plain(indoors.sealedDoor(true)),
   founderScreen: () => plain(indoors.founderScreen()),
   stove: () => plain(indoors.stove()),

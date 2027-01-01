@@ -64,6 +64,16 @@ function bound(image: Bitmap, large: boolean, lean: number): void {
     }
 }
 
+/** One of them alone, that has stood there longest, and is brushed each morning: nothing on its back. */
+export function oldest(kind: 'iwabe'): Bitmap {
+  const { size } = CREATURES[kind];
+  const one = createBitmap(size, size);
+  const x = FACINGS.indexOf('down') * size;
+  blit(one, creatureSheet(kind, 1), 0, 0, { x, y: 0, width: size, height: size });
+  bound(one, false, 0);
+  return one;
+}
+
 /** Every creature of a crowd, in one image: all of them are then drawn at once (ADR 0016). */
 export function crowdSheet(): Bitmap {
   const { size, ways, walk, bound: marks } = CROWD_SHEET;

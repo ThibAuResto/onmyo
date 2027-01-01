@@ -56,6 +56,7 @@ export const ARENA_IDS = [
   'shrineHeld',
   'seabed',
   'seabedNight',
+  'hall',
 ] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
 
@@ -114,6 +115,7 @@ export const ARENA_FILES: Readonly<Record<ArenaId, string>> = {
   shrineHeld: 'assets/gen/backdrops/shrine-held.png',
   seabed: 'assets/gen/backdrops/seabed.png',
   seabedNight: 'assets/gen/backdrops/seabed-night.png',
+  hall: 'assets/gen/backdrops/hall.png',
 };
 
 /** Their size in world px, and where the ground starts: the fight's layout puts that line in place. */
@@ -146,6 +148,8 @@ export function arenaOf(
 ): ArenaId {
   // The hill behind the door is drawn with her (#558): till then, the moon of the shrine.
   if (kind === 'asked') return 'shrine';
+  // Inside: no weather, no hour but the last morning's (docs/year-7.md).
+  if (zone === 'hall') return 'hall';
   const gate = kind === 'duel' && storyNight && zone === 'outdoor';
   const dry = season === 'drought' ? 'Dry' : season === 'heldAutumn' ? 'Held' : null;
   if (zone === 'shrine' || gate) return dry === null ? 'shrine' : `shrine${dry}`;
