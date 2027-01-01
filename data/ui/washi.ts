@@ -37,14 +37,6 @@ export const ACCENTS = {
   darkness: 0x1b1f3b,
 } as const;
 
-/** The tiles behind « Actions », by family (#604): `lit` under the cursor, `spent` when it cannot be used now. */
-export const ACTION_TILES = {
-  capture: { rest: 0x5e2f5c, lit: 0x8a4a80 },
-  support: { rest: 0x2f5a3a, lit: 0x4f8a4b },
-  team: { rest: 0x2a3160, lit: 0x3d4a8a },
-  spent: { tile: 0xa8a8b0, iconAlpha: 0.45 },
-} as const;
-
 /** The paper panel shared by every screen. */
 export const PANEL = {
   /** Ink border width. */
@@ -149,8 +141,8 @@ export interface BadgeStyle {
 /**
  * The battle screen, from the #130 mockup (« Menus washi d'onmyo », drawn at
  * ×2: values are half of it). The bottom band follows layout A (#134): the
- * message on one line at the top; under it the attacks and « Actions », that opens
- * the spells and the team in their place, by family (#604).
+ * message on one line at the top; under it the attacks, then the families of
+ * the spells and the team, that open in the attacks' place (#604).
  */
 export const BATTLE_BAND = {
   /** From the sides and from the bottom of the screen. */
@@ -186,21 +178,13 @@ export const BATTLE_BAND = {
   /** The effectiveness icon: a square with a triangle, up (strong) or down (weak). */
   icon: { size: 11, gap: 4, triangle: { width: 6, height: 5 } },
   /**
-   * What « Actions » opens: the spells, then the team, a card each (#604): its drawing on a tile
-   * of its family's colour, its name under it. In a row, a dotted line in `familyGap` between two
-   * families; compact, a row a family, the tile left of the name.
+   * Right of the attacks, the families of the spells and the team (#604), each its drawing over its
+   * name; `width` at least, a dotted line in `divide` before them. Compact, one over the other. An
+   * open one is marked: its name on the accent, and a tip this wide on the dotted line.
    */
-  spells: {
-    font: 'strong',
-    size: 10.5,
-    gap: 4,
-    familyGap: 11,
-    rowGap: 3,
-    padX: 5,
-    tile: { at: 'top' as 'top' | 'left', size: 24 },
-  },
-  /** The button itself, right of the attacks; a triangle after its name says that it opens. */
-  actions: { width: 74, gap: 5, triangle: { width: 4, height: 7 } },
+  families: { width: 56, padX: 3, gap: 3, rowGap: 3, divide: 9, tile: 24, tip: 5 },
+  /** What they open, in the attacks' place: the drawing beside the name where there is room. */
+  spells: { font: 'strong', size: 10.5, padX: 5, tile: 32, greyed: 0.45 },
   /** The cursor's diamond, centred on the left edge of the chosen item. */
   cursor: 7,
   /** Dashes of the dotted lines: the team's empty places, between two families. */
@@ -754,7 +738,8 @@ const BATTLE_BAND_COMPACT: BattleBandStyle = {
   gestureLines: 3,
   promptGap: 2,
   grid: { ...BATTLE_BAND.grid, rowGap: 4, height: 68, padY: 3 },
-  spells: { ...BATTLE_BAND.spells, gap: 6, tile: { at: 'left', size: 20 } },
+  families: { ...BATTLE_BAND.families, tile: 20 },
+  spells: { ...BATTLE_BAND.spells, tile: 20 },
   gestureBar: { ...BATTLE_BAND.gestureBar, gap: 4 },
 };
 export const battleBandStyle = (ui: InterfaceWidth): BattleBandStyle =>

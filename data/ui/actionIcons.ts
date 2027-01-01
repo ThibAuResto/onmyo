@@ -16,7 +16,7 @@ export const ICON_INKS = {
 } as const;
 
 /**
- * The drawing of each thing « Actions » opens (#604), ICON_SIZE each way: a heart to tame, a paper
+ * The drawing of each spell, and of what the team does (#604), ICON_SIZE each way: a heart to tame, a paper
  * seal to bind, a cross to heal, a shield, an hourglass to slow, claws for the order, two arrows
  * to switch.
  */

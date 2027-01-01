@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HUGE_UI, UI_REFERENCE, type Size } from '../scale';
 import { battleLayout } from './battleLayout';
 import type { UiRect } from './dialogueBand';
-import { byFamily, familyOf, stepInMenu, trustBoxes, type SideItem } from './battleMenu';
+import { byFamily, stepInMenu, trustBoxes, type SideItem } from './battleMenu';
 
 const SPELLS = (...methods: ('tame' | 'bind' | 'heal' | 'shield' | 'slow')[]): SideItem[] =>
   methods.map((method) => ({ kind: 'spell', method }));
@@ -22,53 +22,59 @@ const layoutOf = (attacks: number, side: readonly SideItem[], ui: Size) =>
     trust: false,
     creatureSize: 96,
     attacks,
-    side: side.map((item) => ({ family: familyOf(item), name: 40 })),
+    families: byFamily(side).map(({ items }) => ({ name: 40, holds: items.length })),
   });
-/** The way around a menu as the game lays it out: the attacks then « Actions », or what it opens. */
+/** The way around a menu as the game lays it out: the attacks, or what a family holds; then the families. */
 const wayIn =
   (boxes: readonly UiRect[]) =>
   (at: number, ...moves: Move[]): number =>
     moves.reduce((from, move) => stepInMenu(from, move, boxes), at);
 const menuOf = (attacks: number, side: readonly SideItem[], ui: Size = UI_REFERENCE): UiRect[] => {
   const layout = layoutOf(attacks, side, ui);
-  return layout.actions === null ? [...layout.attacks] : [...layout.attacks, layout.actions];
+  return [...layout.attacks, ...layout.families.map(({ rect }) => rect)];
 };
-const openOf = (side: readonly SideItem[], ui: Size = UI_REFERENCE): readonly UiRect[] =>
-  layoutOf(2, side, ui).side.buttons;
+const openOf = (family: number, side: readonly SideItem[], ui: Size = UI_REFERENCE): UiRect[] => {
+  const { pages, families } = layoutOf(2, side, ui);
+  return [...(pages[family] ?? []), ...families].map(({ rect }) => rect);
+};
 
-describe('the buttons of the battle menu (#604)', () => {
-  it('go by family: what captures, what helps, then the team', () => {
-    expect(byFamily(ALL).map((item) => (item.kind === 'spell' ? item.method : item.kind))).toEqual([
-      'tame',
-      'bind',
-      'heal',
-      'shield',
-      'slow',
-      'order',
-      'switch',
+describe('the families of the battle menu (#604)', () => {
+  const keys = (items: readonly SideItem[]) =>
+    items.map((item) => (item.kind === 'spell' ? item.method : item.kind));
+
+  it('are what captures, what helps, then the team', () => {
+    expect(byFamily(ALL).map(({ family, items }) => [family, keys(items)])).toEqual([
+      ['capture', ['tame', 'bind']],
+      ['support', ['heal', 'shield', 'slow']],
+      ['team', ['order', 'switch']],
     ]);
+  });
+
+  it('are only those that hold something', () => {
+    expect(byFamily([])).toEqual([]);
+    expect(byFamily(SPELLS('heal')).map(({ family }) => family)).toEqual(['support']);
   });
 });
 
 describe('the way around the battle menu (#604)', () => {
-  it('goes along the attacks to what opens the rest, and wraps', () => {
+  it('goes along the attacks to the families, and wraps', () => {
     const go = wayIn(menuOf(2, SIDE));
-    expect(go(0, 'right')).toBe(1);
-    expect(go(1, 'right')).toBe(2);
-    expect(go(2, 'right')).toBe(0);
-    expect(go(0, 'left')).toBe(2);
-    // A single row: up and down lead nowhere.
-    for (const at of [0, 1, 2]) expect(go(at, 'down')).toBe(at);
+    for (const at of [0, 1, 2, 3, 4]) {
+      expect(go(at, 'right')).toBe((at + 1) % 5);
+      // A single row: up and down lead nowhere.
+      expect(go(at, 'down')).toBe(at);
+    }
+    expect(go(0, 'left')).toBe(4);
   });
 
-  it('goes along what it opens, and wraps', () => {
-    const go = wayIn(openOf(SIDE));
-    expect(go(0, 'right')).toBe(1);
-    expect(go(5, 'right')).toBe(0);
+  it('goes along what a family holds, then to the others', () => {
+    const go = wayIn(openOf(1, SIDE));
+    expect(go(0, 'right', 'right', 'right')).toBe(3);
     expect(go(0, 'left')).toBe(5);
+    expect(go(5, 'right')).toBe(0);
   });
 
-  it('wraps a duel menu, with nothing to open, from an attack to the other (#107)', () => {
+  it('wraps a duel menu, with no family, from an attack to the other (#107)', () => {
     const go = wayIn(menuOf(2, []));
     expect(go(1, 'right')).toBe(0);
     expect(go(0, 'left')).toBe(1);
@@ -79,26 +85,31 @@ describe('the way around the battle menu (#604)', () => {
       for (const move of MOVES) expect(wayIn(menuOf(1, [], ui))(0, move)).toBe(0);
   });
 
-  it('on a narrow screen, reaches what opens the rest from either attack', () => {
+  it('on a narrow screen, goes down the attacks, and down the families', () => {
     const go = wayIn(menuOf(2, SIDE, HUGE_UI));
     expect(go(0, 'down')).toBe(1);
     expect(go(1, 'down')).toBe(0);
     expect(go(0, 'right')).toBe(2);
-    expect(go(1, 'right')).toBe(2);
+    expect(go(2, 'down')).toBe(3);
+    expect(go(3, 'down')).toBe(4);
+    expect(go(4, 'down')).toBe(2);
+    expect(go(2, 'left')).toBe(0);
+    expect(go(4, 'left')).toBe(1);
   });
 
-  it('on a narrow screen, goes from a family to the next', () => {
-    const go = wayIn(openOf(SIDE, HUGE_UI));
-    expect(go(0, 'right')).toBe(1);
-    expect(go(1, 'right')).toBe(0);
-    expect(go(0, 'down')).toBe(2);
-    expect(go(2, 'down')).toBe(5);
-    expect(go(5, 'down')).toBe(0);
+  it('on a narrow screen, goes down what a family holds', () => {
+    const go = wayIn(openOf(1, SIDE, HUGE_UI));
+    expect(go(0, 'down')).toBe(1);
+    expect(go(2, 'down')).toBe(0);
+    expect(go(1, 'right')).toBe(4);
+    expect(go(4, 'left')).toBe(1);
   });
 
   it.each(SCREENS)('reaches every entry on $width×$height, and never nothing (#62)', (ui) => {
-    const menus = [1, 2].flatMap((attacks) => [menuOf(attacks, SIDE, ui), menuOf(attacks, [], ui)]);
-    const opened = SIDE.map((_, i) => openOf(SIDE.slice(0, i + 1), ui));
+    const menus = [1, 2].flatMap((attacks) =>
+      [[], SPELLS('heal'), SIDE, ALL].map((side) => menuOf(attacks, side, ui)),
+    );
+    const opened = [0, 1, 2].map((family) => openOf(family, ALL, ui));
     for (const boxes of [...menus, ...opened]) {
       const go = wayIn(boxes);
       const seen = new Set([0]);

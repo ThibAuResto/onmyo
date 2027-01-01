@@ -5631,11 +5631,7 @@
     "calmLabel": "Calm"
   },
   "battle": {
-    "actions": {
-      "name": "Actions",
-      "both": "Your spells and your team.",
-      "spells": "Your spells."
-    },
+    "family": { "capture": "Capture", "support": "Support", "team": "Team" },
     "appears": "A wild {{name}} appears!",
     "choose": "What will {{name}} do?",
     "hp": "HP {{hp}}/{{max}}",
@@ -5645,7 +5641,7 @@
     },
     "parry": "{{name}} attacks! Parry with {{key}} when the cursor is in the zone!",
     "tip": {
-      "wild": "At 0 HP, a wild creature runs away. To keep it, open Actions: cast Tame, or weaken it down to the mark on its HP, then cast Bind.",
+      "wild": "At 0 HP, a wild creature runs away. To keep it, open Capture: cast Tame, or weaken it down to the mark on its HP, then cast Bind.",
       "menu": "Your move. {{move}}: pick an attack. {{key}}: use it.",
       "tap": "A cursor crosses the bar. Press {{key}} while it is in the zone for a stronger gesture. Miss, and it still goes off.",
       "hold": "This gesture is held. Keep {{key}} down, then let go while the cursor is in the zone.",
@@ -5682,6 +5678,7 @@
       "hold": "Hold"
     },
     "team": {
+      "line": "Switch creatures. It takes the turn.",
       "switchTo": "Switch",
       "choose": "Who takes {{name}}'s place?",
       "chooseDown": "Who do you send in?",

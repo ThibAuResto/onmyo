@@ -9,7 +9,7 @@ import {
   type BattleCardStyle,
 } from '../../../data/ui/washi';
 import type { Size } from '../scale';
-import { TEAM_SLOTS, type Family } from './battleMenu';
+import { TEAM_SLOTS } from './battleMenu';
 import type { UiRect } from './dialogueBand';
 
 /** A text area: its top-left corner, width, and room in lines. */
@@ -48,15 +48,11 @@ export interface BattleLayout {
   readonly menuLine: TextArea;
   /** One per attack, in menu order. */
   readonly attacks: readonly UiRect[];
-  /** What opens `side`, right of them; null with nothing to open. */
-  readonly actions: UiRect | null;
-  /** In their place once opened. */
-  readonly side: {
-    /** The dotted lines between two families. */
-    readonly dividers: readonly UiRect[];
-    /** One per button, in menu order. */
-    readonly buttons: readonly UiRect[];
-  };
+  /** Right of them, what opens the spells and the team, a cell a family; a dotted line before. */
+  readonly families: readonly PictureCell[];
+  readonly divider: UiRect | null;
+  /** What each family opens, in the attacks' place. */
+  readonly pages: readonly (readonly PictureCell[])[];
   /** The line over the team or the answers, in the taller band. */
   readonly prompt: TextArea;
   /** The team, 2 × 2; or two answers, one over the other. */
@@ -74,10 +70,19 @@ export interface BattleLayout {
   readonly groundTop: number;
 }
 
-/** A button behind « Actions »: its family, and how wide its name is. */
-export interface SideButton {
-  readonly family: Family;
+/** A cell that shows a drawing, then a name: beside it, or under it. */
+export interface PictureCell {
+  readonly rect: UiRect;
+  /** Inside the border. */
+  readonly tile: UiRect;
+  readonly text: UiRect;
+  readonly beside: boolean;
+}
+
+/** A family of the menu: how wide its name is, and how many spells or orders it holds. */
+export interface FamilyCell {
   readonly name: number;
+  readonly holds: number;
 }
 
 export interface BattleLayoutOptions {
@@ -87,8 +92,7 @@ export interface BattleLayoutOptions {
   readonly creatureSize: number;
   /** How many attacks the creature out has. */
   readonly attacks: number;
-  /** What « Actions » opens, a family after the other. */
-  readonly side: readonly SideButton[];
+  readonly families: readonly FamilyCell[];
   /**
    * The band's height right now, between its message and menu heights while
    * it slides; the menu's height by default. Only the band moves with it:
@@ -170,19 +174,48 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     width,
     height: B.menuHeight - B.pad.top - under - B.pad.bottom,
   };
-  const opens = options.side.length > 0;
-  const beside = opens ? B.actions.width + grid.columnGap : 0;
+  const F = B.families;
+  const widths = options.families.map(({ name }) =>
+    Math.max(Math.round((F.width * ui.width) / BASE_WIDTH), Math.ceil(name) + 2 * F.padX),
+  );
+  const count = widths.length;
+  // One over the other, they are as wide as the widest, its drawing beside its name.
+  const column = Math.max(0, ...widths) + F.tile + 2;
+  const taken = compact ? column : widths.reduce((sum, each) => sum + each, (count - 1) * F.gap);
+  const beside = count === 0 ? 0 : taken + F.divide;
+  const third = Math.floor((menu.height - 2 * F.rowGap) / 3);
+  const inThirds = (place: UiRect, rowsIn: number): UiRect[] =>
+    Array.from({ length: rowsIn }, (_, i) => ({
+      ...place,
+      y: place.y + i * (third + F.rowGap),
+      height: third,
+    }));
+  const atRight = { ...menu, x: left + width - taken, width: taken };
+  const families = (
+    compact
+      ? inThirds(atRight, count)
+      : widths.map((each, i) => ({
+          ...atRight,
+          x: atRight.x + widths.slice(0, i).reduce((sum, one) => sum + one + F.gap, 0),
+          width: each,
+        }))
+  ).map((rect) => pictured(rect, F.tile, compact));
+  const divider =
+    count === 0 ? null : { ...menu, x: atRight.x - Math.ceil(F.divide / 2), width: 1 };
   const room = { ...menu, width: width - beside };
+  const pages = options.families.map(({ holds }) => {
+    const cells = compact ? inThirds(room, holds) : columns(room, holds);
+    return cells.map((rect) => {
+      const wide = compact || rect.width >= BESIDE_FROM;
+      return pictured(rect, wide ? B.spells.tile : F.tile, wide);
+    });
+  });
   const [upper] = rows(room);
   const attacks = !compact
     ? columns(room, options.attacks)
     : options.attacks === 1 && upper !== undefined
       ? [{ ...upper, y: room.y + Math.floor((room.height - upper.height) / 2) }]
       : rows(room).slice(0, options.attacks);
-  const actions = opens
-    ? { ...menu, x: left + width - B.actions.width, width: B.actions.width }
-    : null;
-  const side = compact ? familyRows(menu, options.side, B) : familyLine(menu, options.side, B);
 
   const gestureText = text(top, B.gestureLines);
   const bar = B.gestureBar;
@@ -210,8 +243,9 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     message: text(top, B.messageLines),
     menuLine: text(menuLineTop, 1),
     attacks,
-    actions,
-    side,
+    families,
+    divider,
+    pages,
     prompt: text(promptTop, 1),
     mates: answers.flatMap((row) => columns(row, TEAM_SLOTS / 2)),
     answers,
@@ -259,56 +293,27 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   };
 }
 
-/** The buttons side by side, as wide as each other if their names let them, a line between families. */
-function familyLine(
-  place: UiRect,
-  side: readonly SideButton[],
-  { spells }: BattleBandStyle,
-): BattleLayout['side'] {
-  const starts = (i: number): boolean => i > 0 && side[i]?.family !== side[i - 1]?.family;
-  const before = side.map((_, i) => (i === 0 ? 0 : starts(i) ? spells.familyGap : spells.gap));
-  const room = place.width - before.reduce((sum, gap) => sum + gap, 0);
-  const beside = spells.tile.at === 'left' ? spells.tile.size : 0;
-  const needs = side.map(({ name }) => Math.ceil(name) + 2 * spells.padX + beside);
-  const even = room / side.length;
-  const spare = (room - needs.reduce((sum, need) => sum + need, 0)) / side.length;
-  const widths = needs.every((need) => need <= even)
-    ? needs.map(() => even)
-    : needs.map((need) => need + spare);
-  let x = place.x;
-  const buttons = widths.map((width, i) => {
-    x += before[i] ?? 0;
-    // Rounded at its edges: the row ends with the line above, to the pixel.
-    const from = Math.round(x);
-    const button = { ...place, x: from, width: Math.round(x + width) - from };
-    x += width;
-    return button;
-  });
-  const dividers = buttons.flatMap((button, i) =>
-    starts(i) ? [{ ...place, x: button.x - Math.ceil(spells.familyGap / 2), width: 1 }] : [],
-  );
-  return { dividers, buttons };
-}
+/** From this wide, a cell has its drawing beside its name, and its gesture under it. */
+const BESIDE_FROM = 100;
+/** What `BATTLE_BAND.families.width` is measured on. */
+const BASE_WIDTH = 640;
 
-/** As many as there are families. */
-const ROWS = 3;
-
-/** The same on a narrow screen: a row for each family. */
-function familyRows(
-  place: UiRect,
-  side: readonly SideButton[],
-  style: BattleBandStyle,
-): BattleLayout['side'] {
-  const { spells } = style;
-  const rows = [...new Set(side.map(({ family }) => family))].map((family) =>
-    side.filter((button) => button.family === family),
-  );
-  const height = Math.floor((place.height - (ROWS - 1) * spells.rowGap) / ROWS);
-  const buttons = rows.flatMap((row, i) => {
-    const y = place.y + i * (height + spells.rowGap);
-    return familyLine({ ...place, y, height }, row, style).buttons;
-  });
-  return { dividers: [], buttons };
+/** A cell, its drawing `size` px wide on the left, or as high on top, a line of ink between the two. */
+function pictured(rect: UiRect, size: number, beside: boolean): PictureCell {
+  const { x, y, width, height } = rect;
+  return beside
+    ? {
+        rect,
+        tile: { x: x + 1, y: y + 1, width: size, height: height - 2 },
+        text: { x: x + size + 2, y, width: width - size - 2, height },
+        beside,
+      }
+    : {
+        rect,
+        tile: { x: x + 1, y: y + 1, width: width - 2, height: size - 1 },
+        text: { x, y: y + size, width, height: height - size },
+        beside,
+      };
 }
 
 /**
