@@ -225,6 +225,9 @@ export const PROPS = {
   oldBook: { foot: TWO },
   directorCrate: { foot: TWO },
   leftCoat: { foot: TWO },
+  /** The eve, without a moon: dumplings in a pile and tall grass, and the cushion kept for it. */
+  moonOffering: { foot: TWO },
+  emptyCushion: { foot: ['.'], flat: true },
 } as const satisfies Record<string, PropDef>;
 
 export type PropKey = keyof typeof PROPS;

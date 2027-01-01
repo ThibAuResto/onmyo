@@ -4871,6 +4871,117 @@
     },
     "y7RenDiploma": {
       "1": "I took mine this morning. They asked me if I was mean. I said: depends on the day."
+    },
+    "y7PriestSand": {
+      "1": "On the first night, you were asked for a house. Tonight, I will teach you what was behind it.",
+      "2": "The shrine is no longer ours. The sand is. At low tide, come with Ren."
+    },
+    "y7PriestStick": {
+      "1": "Step back a little. I need the room, and my back does not like starting over."
+    },
+    "y7CircleDrawn": {
+      "1": "The circle closes. There is no guardian, no lantern. In two hours, the sea will have taken it back."
+    },
+    "y7MusubiWord": {
+      "1": "The great seal. The founders cast it only once. A single word: Musubi. And two gestures: to tie, and to untie.",
+      "2": "It is the same word. It is the same rope. I am teaching you both, and I ask you nothing."
+    },
+    "y7NaoRice": {
+      "1": "Musubi is also a rice ball."
+    },
+    "y7RiceLaugh": {
+      "1": "It's true. Someone snorts, and then everyone laughs, even Kiku. It hurts, it has been so long."
+    },
+    "y7UntieLearnt": {
+      "1": "Untying, first. One loop after another, never pulling harder than the rope. You do not undo a knot: you let it go."
+    },
+    "y7UntieAgain": {
+      "1": "Take your time. This rope has never been in a hurry."
+    },
+    "y7Untied": {
+      "1": "The rope falls on the sand, quite slack. It looks asleep."
+    },
+    "y7TieLearnt": {
+      "1": "Tying, now. This is the opposite: you do not let go. Not before it is done. After that it holds by itself, and you with it."
+    },
+    "y7Tied": {
+      "1": "The knot shuts with a snap. It holds. It holds very well indeed. For a while nobody says anything."
+    },
+    "y7BestUntie": {
+      "1": "Untying came to you without a thought. Tying, your hands did grudgingly. Ren is watching your hands."
+    },
+    "y7BestTie": {
+      "1": "Tying came to you without a thought. Untying, your hands did grudgingly. Ren is watching your hands."
+    },
+    "y7RenTies": {
+      "1": "Musubi. ... There. Mine isn't going anywhere. No need to look at me like that."
+    },
+    "y7RenUnties": {
+      "1": "Musubi. ... There. Mine went all by itself. No need to look at me like that."
+    },
+    "y7PriestAsksNothing": {
+      "1": "That is all I know. There is one for each way of ending this. I am glad I do not have to choose, and a little ashamed of it."
+    },
+    "y7BothSaw": {
+      "1": "You saw the gesture Ren does best. Ren saw yours. You walk back up side by side, and neither of you says a word about it."
+    },
+    "y7EveKiku": {
+      "1": "For seven years I made you recite the rules. I do not like them. I never have.",
+      "2": "There was a line missing at the start, and I never wrote it, because it was not done. I was proud of you. There. It is said. Do not write it down."
+    },
+    "y7EveMio": {
+      "1": "I haven't counted tonight. I don't even know how many we are.",
+      "2": "Come back. That's all. I don't have a second sentence."
+    },
+    "y7EveYuki": {
+      "1": "How does it end? It's so I can write it. I've cut my pen, I've got the page ready...",
+      "2": "... No. Don't say. I'll leave it blank. It's the first time I haven't wanted to know how a book ends."
+    },
+    "y7EveTomo": {
+      "1": "No more wall, no more gate. I let them all loose tonight, just to see. Look where they are.",
+      "2": "I always said: don't get attached, they're only beasts. I was saying it to myself. It never worked."
+    },
+    "y7EveRen": {
+      "1": "Here. No, the other half. The bigger one. I kept you a seat in spring, I can keep you a dumpling.",
+      "2": "Remember the shrine, the first evening? My lantern went out, and I said it was the wind.",
+      "3": "There was no wind. I had blown on it. I wanted you to wait for me.",
+      "4": "Seven years I've kept that one. Don't laugh. ... All right, laugh."
+    },
+    "y7EvePriest": {
+      "1": "I have celebrated forty autumn moons. I never dared say that I was a little bored.",
+      "2": "Tonight there is none, and I am not bored at all."
+    },
+    "y7EveNao": {
+      "1": "Ume's rice recipe? I came up with it. She knew. She told everyone it was hers, so nobody would make fun of it.",
+      "2": "I never thanked her. I'm going to keep a plate warm for her."
+    },
+    "y7EveToki": {
+      "1": "Have some more, there's plenty. Or go to sleep: your mat is by the fire. I'll stay up, I'm used to it."
+    },
+    "y7EveTokiMat": {
+      "1": "I won't wish you good luck. I wished my husband good luck.",
+      "2": "To you I say: there will be a bowl."
+    },
+    "y7EveLittle1": {
+      "1": "I put a dumpling aside for Mum. It's a bit squashed, but it's still a dumpling."
+    },
+    "y7EveLittle2": {
+      "1": "At night, I was the one holding Mio's hand. She thinks it was her."
+    },
+    "y7EveLittle3": {
+      "1": "I can't read yet. I've been pretending all year."
+    },
+    "y7EveLittle4": {
+      "1": "When I grow up, I'll be you. But with better hair."
+    },
+    "y7EveLittle5": {
+      "1": "I'm not scared of the dark. I'm scared when you all stop talking."
+    },
+    "y7EveOffering": {
+      "1": "Ten dumplings in a pile, tall grass in a vase. They are feasting the moon all the same. There is a dent in the pile, and flour on Nao's sleeve."
+    },
+    "y7EveCushion": {
+      "1": "A cushion facing the sea, nicely plumped. Nobody sits on it. Nobody has asked who it is for."
     }
   },
   "ceremony": {
@@ -5347,7 +5458,8 @@
     "slow": "Yodomi: slow their heads",
     "count": "Say the next name",
     "holdOpen": "Hold, let go when the red touches the yellow",
-    "pressClosed": "When the red touches the yellow"
+    "pressClosed": "When the red touches the yellow",
+    "tie": "Keep holding, let go once the knot is tied"
   },
   "story": {
     "place": {
@@ -5483,7 +5595,11 @@
       "notThere": "One morning, he is not there to call the roll.",
       "readTillDark": "You read until dark. Outside, nothing has moved.",
       "toTheFires": "You walk home without a word. It is not a bad silence.",
-      "crates": "Five crates, five little ones. One of them already has a hand up."
+      "crates": "Five crates, five little ones. One of them already has a hand up.",
+      "lowTide": "The sea draws back. The sand is still warm.",
+      "mioAwake": "Before dawn, two shadows rise without a sound. Mio pretends to be asleep.",
+      "beforeDawn": "The fifteenth day of the eighth month.",
+      "fourteenth": "Fourteenth evening of the eighth month. Nao has made dumplings."
     }
   },
   "objective": {
@@ -5661,7 +5777,7 @@
     "y7Register": "Cast Arawa on the forgotten book, in the library.",
     "y7Species": "Before the exam, capture these too: {{names}}.",
     "y7Exam": "Take the exam: talk to Kiku, in Asanagi.",
-    "y7Rope": "Talk to the priest, on the sand, at low tide.",
+    "y7Rope": "Talk to the priest, in Asanagi.",
     "y7Eve": "Go and see everyone, then talk to Toki when you want to sleep.",
     "y7Walk": "Go back up to the school with Ren, by the port.",
     "y7Office": "Go to the headmaster's office, and talk to him.",
@@ -5670,7 +5786,8 @@
     "y7Hill": "Go to the end of the hill.",
     "y7Rest": "Cast Musubi on the rope.",
     "y7Back": "Go back to Asanagi with Ren: take the way by the shrine.",
-    "y7Course": "Give the little ones their first lesson."
+    "y7Course": "Give the little ones their first lesson.",
+    "y7Knot": "Learn the great seal."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -5843,7 +5960,7 @@
     "y7Register": "Yuki left just the one, to have a reason to come back.",
     "y7Species": "They have settled where nobody makes a sound any more.",
     "y7Exam": "There is no jury left, and no room. Kiku holds the exam all the same.",
-    "y7Rope": "He has drawn the circle of the first evening.",
+    "y7Rope": "He knows the spell the founders cast only once.",
     "y7Eve": "Tomorrow would be the full moon of autumn.",
     "y7Walk": "Nobody bars the way.",
     "y7Office": "His lamp is still lit.",
@@ -5852,7 +5969,8 @@
     "y7Hill": "There is a sky behind the door.",
     "y7Rest": "Take all the time you need.",
     "y7Back": "It is dark, and everyone is counting who is missing.",
-    "y7Course": "You only truly know what you can teach."
+    "y7Course": "You only truly know what you can teach.",
+    "y7Knot": "One word, two gestures: to tie, and to untie."
   },
   "team": {
     "title": "The walled garden",
@@ -6155,6 +6273,10 @@
       "1": "You wait.",
       "2": "You let it go.",
       "3": "You ask it why."
+    },
+    "y7EveToki": {
+      "1": "Go to sleep.",
+      "2": "Stay a little longer."
     }
   },
   "fragments": {

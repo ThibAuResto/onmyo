@@ -144,3 +144,48 @@ export function oldBook(): Bitmap {
   f.tint(c(P.vermilion[1]), limb([32, 9], 0.7, [32, 28], 0.7), limb([19, 17], 0.6, [46, 17], 0.6));
   return f.outline().image;
 }
+
+/** What one sets out for the full moon: ten dumplings in a pile on a white wood stand, and tall grass in a vase. */
+export function moonOffering(): Bitmap {
+  const f = new Figure(64, 66, INK);
+  // The stand: a tray on a foot with its hole.
+  f.part(TIMBER, [poly([8, 48], [32, 48], [34, 63], [6, 63])], { light: 2, shade: 1 });
+  f.tint(c(P.wood[0]), oval(20, 56, 3, 3));
+  f.part(TIMBER, [box(3, 42, 34, 6)], { light: 2, shade: 1 });
+  // Seen from a little above: rows of four, three, two, one.
+  for (const [row, count] of [4, 3, 2, 1].entries())
+    for (let i = 0; i < count; i++)
+      f.part(PAPER, [oval(20 + (i - (count - 1) / 2) * 7.4, 38 - row * 6.6, 4.3, 4.1)], {
+        light: 1,
+        shade: 1,
+      });
+  const glaze = ramp(P.lines.water, P.water[0], P.water[1], P.water[2]);
+  // The grass leans all the same way, as if there were wind.
+  const stalks = [
+    [45, 14, -1],
+    [50, 5, 0],
+    [55, 11, 1],
+    [59, 18, 2],
+  ] as const;
+  for (const [x, y, lean] of stalks) {
+    f.part(ramp(P.ink, P.straw[1], P.straw[2], P.straw[3]), [
+      limb([50 + lean * 0.6, 44], 1, [x - 1, y + 9], 0.9),
+    ]);
+    f.part(ramp(P.ink, P.straw[2], P.straw[3], P.washi[0]), [
+      limb([x - 1, y + 11], 1.4, [x, y + 2], 2.1),
+      limb([x, y + 3], 1.9, [x + 3, y], 1),
+    ]);
+  }
+  f.part(glaze, [oval(50, 55, 7, 8), box(47, 42, 7, 7)], { light: 1, shade: 3 });
+  return f.outline().image;
+}
+
+/** A cushion on the sand, plumped, that nobody sits on. */
+export function emptyCushion(): Bitmap {
+  const f = new Figure(32, 26, INK);
+  const cloth = ramp(P.ink, P.vermilion[0], P.vermilion[1], P.vermilion[2]);
+  f.part(cloth, [poly([5, 7], [27, 7], [30, 21], [2, 21])], { light: 2, shade: 2 });
+  f.tint(c(P.vermilion[0]), limb([4, 20], 0.6, [28, 20], 0.6));
+  f.dots(c(P.gold[1]), [16, 14], [3, 21], [29, 21], [6, 7], [26, 7]);
+  return f.outline().image;
+}

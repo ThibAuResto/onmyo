@@ -102,7 +102,8 @@ Un sort, enseigné par la professeure Kiku ([`year-5.md`](year-5.md), étape 2).
 | **Le grand sort du sceau** / The great seal | à part | *Musubi* | 結び, le nœud, le lien | Un sort, deux gestes, un par fin. **Dénouer** (lumière) : six boucles, et la légendaire est libre. **Nouer** (ténèbres) : le joueur passe la corde à son propre poignet |
 
 - Appris en cérémonie, sur le sable. On apprend les deux gestes ; la **jauge de morale** dit lequel servira (GAME_DESIGN.md §6), et le joueur le fait lui-même.
-- Il ne sert qu'une fois, jamais en combat. Incantation à revérifier avant de coder.
+- Il ne sert qu'une fois, jamais en combat. **Revérifié avant de coder** (#553, 2027-01-01) : aucun sort, aucune technique ni attaque trouvés à ce nom, Pokémon compris. C'est aussi un personnage de *Sekirei* et, bien sûr, une boulette de riz : un mot courant. Les wikis eux-mêmes n'ont pas été fouillés.
+- **Dénouer** : les boucles de *Hodoki*. **Nouer** : garder appuyé jusqu'à ce que le nœud soit fait (`data/rings.ts`). Ni l'un ni l'autre ne presse, et rien ne s'y perd.
 
 ## Ce qu'on évite (§2)
 

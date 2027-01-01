@@ -1,10 +1,11 @@
 /** A gesture on the map: a red ring that goes to the yellow one. */
 import type Phaser from 'phaser';
 import { GUARD_WALK } from '../../../data/guardWalk';
-import { RINGS } from '../../../data/rings';
+import { RINGS, ROPE } from '../../../data/rings';
 import type { GestureResult } from '../../core/combat/GestureRun';
 import type { GestureDef } from '../../core/combat/model';
 import { toneOf } from './mirage';
+import { playSfx } from '../../audio/playSfx';
 import type { ActStage } from './stage';
 
 export interface Circle {
@@ -73,4 +74,28 @@ export async function ringGesture(
   });
   drawn.destroy();
   return result;
+}
+
+/** The other gesture of Musubi: a rope one draws in, held as long as it takes. Let go too soon, it slackens. */
+export async function tieRope(
+  stage: ActStage,
+  on: { readonly x: number; readonly y: number },
+): Promise<void> {
+  const { scene } = stage;
+  const { def, prompt, from, rx, ry, tone, strands } = ROPE;
+  const drawn = scene.add.graphics().setDepth(Number.MAX_SAFE_INTEGER);
+  for (;;) {
+    const result = await stage.gesture(def, prompt, (_, heldMs) => {
+      const share = Math.min(1, heldMs / def.minMs);
+      const tight = from - (from - 1) * share;
+      drawn.clear();
+      for (let i = 0; i < strands; i++)
+        beads(drawn, { x: on.x, y: on.y + i * 4, rx, ry }, tight, tone, 1, share === 1 ? 2 : 0);
+    });
+    if (result === 'success') break;
+    playSfx(scene, 'bindFails');
+  }
+  playSfx(scene, 'taut');
+  await stage.wait(ROPE.tiedMs);
+  drawn.destroy();
 }

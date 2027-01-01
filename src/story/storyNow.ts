@@ -11,6 +11,7 @@ import { HOUSE_TYPES, type HouseId } from '../../data/houses';
 import { rivalHouse } from '../core/ceremony/ceremony';
 import type { CrowdDef } from '../../data/crowds';
 import type { MistDef } from '../../data/mist';
+import { GARDEN } from '../../data/garden';
 import type { ZoneKey } from '../../data/maps/zones';
 import {
   ABSENT,
@@ -259,6 +260,9 @@ export function gardenNow(progress: Progress): GardenMood {
   const holds = !progress.has(until.beat) && endingNow(progress) === until.ending;
   return holds && students !== undefined ? { ...rest, students } : rest;
 }
+
+/** Where the creatures out of the team are, with their keeper. */
+export const gardenZone = (progress: Progress): ZoneKey => gardenNow(progress).at ?? GARDEN.zone;
 
 /** Who walks with the player during the step, or null. */
 export function companionOf(progress: Progress): CompanionDef | null {
