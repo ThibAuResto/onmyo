@@ -2961,10 +2961,7 @@ export class WorldScene extends Phaser.Scene {
     save.place = { ...THE_EVE.arrival };
     const kept = save.save();
     await this.interlude([...LAST_PAGES.before, ...recap, ...LAST_PAGES.after]);
-    if ((await kept) === 'saved' && save.warning() === null) {
-      reloadIntoTitle();
-      return;
-    }
+    if ((await kept) === 'saved' && save.warning() === null) await reloadIntoTitle();
     // Not kept, or only in this page: a reload would lose it, so the game goes on from here.
     dayClockOf(this).set(THE_EVE.hour);
     this.goTo(THE_EVE.arrival.zone, THE_EVE.arrival.spawn, 0);

@@ -562,6 +562,14 @@ Ouvert le 2026-12-31 (#542). L'histoire : [`docs/year-7.md`](docs/year-7.md). Di
 - L'année 7 s'enchaîne après l'année 6, sur la même sauvegarde.
 - **Terminé quand** les sept années se jouent d'une traite, jusqu'aux deux fins, avec les trois confréries.
 
+#### Bilan du Jalon 7 (2027-01-01)
+- **Terminé** : un robot a joué les sept années au clavier, avec les trois confréries et les deux fins, sans erreur console (#562). Des parties enregistrées pendant les années 1 et 2, et à la fin des années 3 et 6, vont jusqu'à une fin.
+- **Après la fin** : le bilan des sept ans, un écran-titre qui change selon la fin, puis la partie reprend la veille, à Asanagi. Rien n'est effacé. L'autre fin demande de faire pencher la jauge de morale de l'autre côté.
+- **Poids** : premier chargement de **4,94 Mo** sur 10.
+- **Fps** : 0,1 à 0,8 ms de calcul par image dans les lieux de l'année 7. La mesure sur GPU intégré manque toujours (#119).
+- **À faire à la main** : juger la difficulté de Sensei Hoshi, de Ren et de Machiyoi, écouter les musiques en jouant, essayer sur un vrai téléphone (#486).
+- **L'histoire des sept ans est complète.** La suite reste à décider.
+
 ---
 
 ## 12. Questions ouvertes (reportées volontairement)
