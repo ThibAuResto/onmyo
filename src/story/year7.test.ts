@@ -420,7 +420,9 @@ describe('Sensei Hoshi (#556)', () => {
 
   it('leaves him sitting by his oldest, untying, the whole school still there', () => {
     const progress = hall();
-    const who = () => castIn('hall', progress).find(({ npc }) => npc === 'sensei');
+    const at = { x: 1, y: 1, width: 1, height: 1 };
+    const points = new Map(CAST.map(({ point }) => [point, at]));
+    const who = () => castIn('hall', [], points, progress).find(({ name }) => name === 'sensei');
     expect(who()?.sheet).toBe('senseiBroom');
     for (const beat of ['y7HoshiMet', 'y7HoshiOver'] as const) progress.live(beat);
     expect(who()?.sheet).toBe('senseiSeated');
