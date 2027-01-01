@@ -555,7 +555,7 @@ export class TitleScene extends Phaser.Scene {
       this.write(text, this.texts.t(`title.${menu[i] ?? 'begin'}`), inner, 'left');
     });
 
-    const [who, where] = this.standing();
+    const [who, where, short] = this.standing();
     // At sea, the entries take its place: what went wrong is said over them.
     const whereY =
       this.games.resume === null
@@ -563,12 +563,18 @@ export class TitleScene extends Phaser.Scene {
         : ui.height - saved.bottom - saved.where.height;
     const under = { x: entry.x, width: ui.width / 2, y: whereY };
     this.write(this.where, where, { ...under, height: saved.where.height }, 'left');
+    // Nothing is written over the team: the place alone, where the whole line would be.
+    const [first] = standings(ui, this.team.length);
+    const room = first === undefined ? ui.width : first.x - TITLE.team.half * artZoom(ui) - entry.x;
+    if (this.where.width > room && short !== undefined) {
+      this.write(this.where, short, { ...under, height: saved.where.height }, 'left');
+    }
     const { height } = saved.who;
     this.write(this.who, who, { ...under, y: whereY - height, height }, 'left');
   }
 
   /** What went wrong; else whose game « Continue » takes up, then their brotherhood and where they are. */
-  private standing(): readonly [who: string, where: string] {
+  private standing(): readonly [who: string, where: string, short?: string] {
     if (this.failed) return [this.texts.t('title.failed'), ''];
     const save = this.games.resume?.save ?? null;
     const whose =
@@ -585,6 +591,7 @@ export class TitleScene extends Phaser.Scene {
       save.house === null
         ? place
         : this.texts.t('title.where', { house: HOUSES[save.house].name, place }),
+      place,
     ];
   }
 

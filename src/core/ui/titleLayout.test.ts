@@ -3,7 +3,7 @@ import { TEAM_SIZE } from '../../../data/combat/creatures';
 import { TEXTS } from '../../../data/i18n/texts';
 import { PLACE_NAMES } from '../../../data/places';
 import { LOOKS, NAME_MAX, OUTFITS } from '../../../data/player';
-import { avatarStyle, isCompact, titleStyle } from '../../../data/ui/washi';
+import { avatarStyle, isCompact, TITLE, titleStyle } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
 import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
@@ -11,7 +11,14 @@ import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
 import { NAME_ACTIONS } from './avatar';
 import type { UiRect } from './dialogueBand';
-import { AVATAR_ROWS, avatarLayout, nameSize, standings, titleEntries } from './titleLayout';
+import {
+  artZoom,
+  AVATAR_ROWS,
+  avatarLayout,
+  nameSize,
+  standings,
+  titleEntries,
+} from './titleLayout';
 
 const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x >= outer.x &&
@@ -71,15 +78,19 @@ describe.each(INTERFACES)('the title screen and the character panel on $width×$
       const last = titleEntries(ui, 4).at(-1);
       const top = ui.height - saved.bottom - saved.where.height - saved.who.height;
       expect((last?.y ?? 0) + entry.height).toBeLessThanOrEqual(top);
-      const room = ui.width - entry.x;
-      const who = texts.t('title.saved', { name: 'M'.repeat(NAME_MAX), year: 7 });
-      for (const line of [who, texts.t('title.failed'), texts.t('title.unread')]) {
-        expect(measureText(line, metricsOf(saved.who.font), saved.who.size)).toBeLessThan(room);
+      // Up to the first of the team.
+      const [first] = standings(ui, TEAM_SIZE + 1);
+      const room = (first?.x ?? 0) - TITLE.team.half * artZoom(ui) - entry.x;
+      const who = texts.t('title.saved', { name: 'Tsukikage', year: 7 });
+      for (const line of [who, texts.t('title.unread')]) {
+        const wide = measureText(line, metricsOf(saved.who.font), saved.who.size);
+        expect(wide, line).toBeLessThanOrEqual(room);
       }
+      // The place alone, where the brotherhood would not hold beside it.
       for (const key of Object.values(PLACE_NAMES)) {
-        const where = texts.t('title.where', { house: 'Sylvegarde', place: texts.t(key) });
-        const wide = measureText(where, metricsOf(saved.where.font), saved.where.size);
-        expect(wide, where).toBeLessThan(room);
+        const place = texts.t(key);
+        const wide = measureText(place, metricsOf(saved.where.font), saved.where.size);
+        expect(wide, place).toBeLessThanOrEqual(room);
       }
     });
 

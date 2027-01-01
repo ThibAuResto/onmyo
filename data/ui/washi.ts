@@ -541,7 +541,16 @@ export const TITLE = {
   /** Under the texts, darker towards the edge of the screen: shares of its width, and how dark. */
   shade: { width: 0.44, alpha: 0.62, step: 4 },
   /** Where they stand in the picture, in art px: a step back for every other one. */
-  team: { x: 446, y: 345, pitch: 66, back: 9, zoom: 2, shadow: { height: 7, alpha: 0.32 } },
+  team: {
+    x: 446,
+    y: 345,
+    pitch: 66,
+    /** Half of what each takes. */
+    half: 32,
+    back: 9,
+    zoom: 2,
+    shadow: { height: 7, alpha: 0.32 },
+  },
   cursor: 7,
   fadeMs: 350,
 } as const;

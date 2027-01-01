@@ -6564,7 +6564,7 @@
     "settings": "Réglages",
     "books": "Mes carnets",
     "failed": "Échec : rien n'a pu être écrit.",
-    "unread": "Ton dernier carnet est illisible.",
+    "unread": "Dernier carnet illisible.",
     "where": "{{house}} · {{place}}",
     "saved": "{{name}}, année {{year}}"
   },

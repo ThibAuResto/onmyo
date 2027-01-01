@@ -6564,7 +6564,7 @@
     "settings": "Settings",
     "books": "My notebooks",
     "failed": "Failed: nothing could be written.",
-    "unread": "Your last notebook cannot be read.",
+    "unread": "Last notebook unreadable.",
     "where": "{{house}} · {{place}}",
     "saved": "{{name}}, year {{year}}"
   },
