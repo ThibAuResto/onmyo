@@ -31,3 +31,15 @@ export function showText(object: Phaser.GameObjects.Text, text: string): void {
 export function tint(object: Phaser.GameObjects.Text, color: string): void {
   if (object.style.color !== color) object.setColor(color);
 }
+
+/** Writes lines one under the other, each as high as its style says. */
+export function spread(
+  text: Phaser.GameObjects.Text,
+  lines: readonly string[],
+  { size, height }: { readonly size: number; readonly height: number },
+): void {
+  text.setFontSize(size).setLineSpacing(0);
+  showText(text, lines.join('\n'));
+  const gaps = lines.length - 1;
+  if (gaps > 0) text.setLineSpacing(Math.floor((lines.length * height - text.height) / gaps));
+}

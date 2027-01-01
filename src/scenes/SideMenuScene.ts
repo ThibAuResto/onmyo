@@ -20,11 +20,12 @@ import { progressOf } from '../progress/installProgress';
 import { downloadText } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { reloadIntoGame } from '../save/resume';
-import { showText } from './pixelText';
+import { BOOK_SCENE, type BookCall } from './BookScene';
+import type { Asked } from './book/page';
+import { showText, spread } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import { SETTINGS_SCENE } from './SettingsScene';
 import { aimOn, closingSeal, crossBox, crossed } from './taps';
-import { TEAM_PAGE_SCENE, type TeamPageCall } from './TeamPageScene';
 import {
   centred,
   cssColor,
@@ -44,13 +45,9 @@ const DAMAGED = cssColor(WASHI_COLORS.damaged);
 /** With everything in it. */
 const MOST_ENTRIES = sideEntries(false, true).length;
 
-/** What the story asks now: text keys, and the values of the first. */
+/** What the story asks now: the world knows. */
 export interface SideMenuCall {
-  readonly objective: {
-    readonly key: string;
-    readonly why?: string;
-    readonly params: Readonly<Record<string, string | number>>;
-  } | null;
+  readonly objective: Asked | null;
 }
 
 /** The entries that ask first: a first confirm asks, a second one acts. */
@@ -200,14 +197,18 @@ export class SideMenuScene extends Phaser.Scene {
     }
     playSfx(this, 'confirm');
     switch (entry) {
-      case 'team': {
-        const call: TeamPageCall = {
+      case 'team':
+      case 'story':
+      case 'keys': {
+        const call: BookCall = {
+          page: entry,
+          asked: this.call.objective,
           done: (all) => {
             this.back();
             if (all) this.scene.stop();
           },
         };
-        this.scene.launch(TEAM_PAGE_SCENE, call);
+        this.scene.launch(BOOK_SCENE, call);
         this.scene.sleep();
         return;
       }
@@ -367,8 +368,8 @@ export class SideMenuScene extends Phaser.Scene {
     const warning = this.auto.warning();
     const said = this.status ?? warning;
     const { first, then } = sideWords(
-      ui,
       room,
+      { objective: strong, why },
       said === null ? null : this.texts.t(said),
       asked === null ? null : this.texts.t(asked.key, asked.params),
       asked?.why === undefined ? null : this.texts.t(asked.why),
@@ -379,16 +380,4 @@ export class SideMenuScene extends Phaser.Scene {
     this.objective.setPosition(room.x, room.y);
     this.why.setPosition(room.x, room.y + first.length * strong.height + why.gap);
   }
-}
-
-/** Writes lines one under the other, each as high as its style says. */
-function spread(
-  text: Phaser.GameObjects.Text,
-  lines: readonly string[],
-  { size, height }: { readonly size: number; readonly height: number },
-): void {
-  text.setFontSize(size).setLineSpacing(0);
-  showText(text, lines.join('\n'));
-  const gaps = lines.length - 1;
-  if (gaps > 0) text.setLineSpacing(Math.floor((lines.length * height - text.height) / gaps));
 }

@@ -6556,7 +6556,102 @@
     "settings": "Réglages",
     "home": "Écran d'accueil",
     "attacks": "Ses attaques",
+    "story": "Histoire",
+    "keys": "Touches",
+    "now": "Maintenant",
+    "years": "Tes sept années",
+    "soFar": "jusqu'ici",
+    "yearOf": "Année {{year}}",
+    "yearTitle": "Année {{year}} : {{title}}",
+    "onIsland": "Sur l'île",
+    "inFight": "En combat",
+    "do": {
+      "move": "Marcher",
+      "run": "Courir",
+      "confirm": "Parler, regarder, valider",
+      "menu": "Ouvrir ce carnet",
+      "cancel": "Revenir, passer une scène",
+      "reveal": "Arawa : révéler les traces",
+      "light": "Akari : allumer, éteindre"
+    },
+    "mouse": "La souris marche dans tous les menus.",
+    "fight": {
+      "tap": "Appuie sur {{key}} quand le curseur est dans la zone.",
+      "hold": "Garde {{key}}, et lâche dans la zone.",
+      "parry": "Parer",
+      "parryHow": "Même geste quand elle attaque.",
+      "tame": "Plusieurs fois, sans la blesser.",
+      "bind": "Une fois sous la moitié de ses PV.",
+      "ko": "À terre",
+      "koHow": "Une créature sauvage s'enfuit."
+    },
+    "noObjective": "Rien ne presse.",
     "noTeam": "Personne pour l'instant."
+  },
+  "recap": {
+    "1": {
+      "title": "La bête de la pleine lune",
+      "1": "À Tsukikage, une île et une école, on apprend à vivre avec les créatures.",
+      "2": "Un gardien t'a confié son petit : c'est ton shiki.",
+      "3": "À la pleine lune, toutes les créatures de la forêt ont crié.",
+      "4": "Les traces d'une bête inconnue menaient au sanctuaire. Ren y était déjà.",
+      "5": "À la pleine lune suivante, tu as tenu tête à la bête, et le calme est revenu.",
+      "6": "Le soir de la fête, quelque chose a appelé ton shiki, derrière la porte scellée."
+    },
+    "2": {
+      "title": "Les empreintes du jardin",
+      "1": "L'automne. Les créatures de l'école dorment mal.",
+      "2": "La nuit de la fête de la lune, elles se sont levées, et elles sont parties.",
+      "3": "Avec Ren, tu as suivi leurs traces : personne ne les avait volées.",
+      "4": "Un loup veillait sur leur sommeil, dans un hameau abandonné.",
+      "5": "Là-haut, une pierre dit que les fondateurs étaient trois. L'école n'en cite qu'un.",
+      "6": "Aux premiers flocons, une brume s'est posée sur la forêt."
+    },
+    "3": {
+      "title": "La brume d'été",
+      "1": "L'été. La brume coupe l'école d'Asanagi, le village de Ren.",
+      "2": "Avec Akari, vous avez traversé la forêt. La brume montrait l'île d'autrefois.",
+      "3": "Toki, la grand-mère de Ren, gardait un feu allumé pour les barques.",
+      "4": "À la grande marée, tu as trouvé la coquille géante qui soufflait la brume.",
+      "5": "Les dessins de Yuki l'ont montré : l'école est bâtie sur la porte, pour la cacher.",
+      "6": "Le dernier soir, tu as posé une lanterne sur la mer."
+    },
+    "4": {
+      "title": "La terre qui tremble",
+      "1": "L'hiver. La terre tremble depuis l'automne.",
+      "2": "La nuit, tu rêvais par les yeux de ton shiki, sur une colline sans école.",
+      "3": "Asanagi n'était plus sûr : tout le village s'est réfugié à l'école.",
+      "4": "Sous le lac gelé, tu as trouvé qui faisait trembler l'île : Yurazu.",
+      "5": "Les fondateurs ont enfermé une amie sous l'école. Elle leur faisait confiance.",
+      "6": "Au Nouvel An, l'école a sonné cent huit coups de cloche."
+    },
+    "5": {
+      "title": "Le trait de craie",
+      "1": "Le printemps. Les cerisiers ont fleuri d'un coup.",
+      "2": "Un soir de fête, le gardien de Ren s'est éteint.",
+      "3": "Les cinq fragments disaient tout : tenir le sceau use les gardiens, et le conseil le savait.",
+      "4": "Sensei Hoshi voulait partager le sceau entre toutes les créatures. L'école s'est coupée en deux.",
+      "5": "Une nuit, des créatures liées ont marché sur l'école. Depuis, Sensei Hoshi n'est plus là.",
+      "6": "Sous la porte scellée, il y avait un trait de lune. Dehors, il n'y en avait plus."
+    },
+    "6": {
+      "title": "L'été sans lune",
+      "1": "L'été. La mer ne bouge plus, et la lune ne se lève plus.",
+      "2": "Chaque nuit, des créatures immobiles avançaient d'un pas vers l'école.",
+      "3": "Pendant trois nuits, vous avez veillé sur les murs.",
+      "4": "Le dernier gardien s'est levé, et il a fallu l'arrêter.",
+      "5": "Sur un îlot, celui des fondateurs qui avait dit non a laissé deux moyens : lier, ou délier.",
+      "6": "L'école a fermé. Derrière la porte, on a demandé : « Demain ? » Et tu as répondu."
+    },
+    "7": {
+      "title": "La veille",
+      "1": "L'automne. Les feuilles sont rouges, et aucune ne tombe.",
+      "2": "Le directeur est allé éteindre sa lampe, et il n'est pas revenu.",
+      "3": "Le premier registre de l'école porte un nom en tête : Machiyoi. Absente, tous les matins.",
+      "4": "Tu as appris le grand sort du sceau : un seul mot, pour nouer ou dénouer.",
+      "5": "Avec Ren, tu as battu Sensei Hoshi, dans la grande salle.",
+      "6": "Derrière la porte, Machiyoi attendait. Elle a eu sa réponse."
+    }
   },
   "notebooks": {
     "title": "Mes carnets",

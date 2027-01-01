@@ -1,12 +1,13 @@
 import { NOTEBOOK_EDGE } from '../../../data/ui/notebookArt';
-import { PANEL, sideMenuStyle, type WashiFont } from '../../../data/ui/washi';
+import { PANEL, sideMenuStyle, type SideMenuStyle, type WashiFont } from '../../../data/ui/washi';
 import type { Size } from '../scale';
 import { metricsOf } from '../text/fontMetrics';
 import { wrapText } from '../text/textLayout';
+import { PAGE_IDS, type PageId } from './book';
 import type { UiRect } from './dialogueBand';
 
 /** What the menu of the map leads to (#584); each one's label is the text `menu.<key>`. */
-export type SideEntry = 'resume' | 'take' | 'export' | 'team' | 'settings' | 'home';
+export type SideEntry = 'resume' | 'take' | 'export' | PageId | 'settings' | 'home';
 
 /**
  * The entries, top to bottom. A game that is not being kept can be written to a
@@ -16,10 +17,13 @@ export const sideEntries = (kept: boolean, taken: boolean): readonly SideEntry[]
   'resume',
   ...(taken ? (['take'] as const) : []),
   ...(kept ? [] : (['export'] as const)),
-  'team',
+  ...PAGE_IDS,
   'settings',
   'home',
 ];
+
+/** How many there are when all is well. */
+const USUAL = sideEntries(true, false).length;
 
 interface SideRow {
   readonly rect: UiRect;
@@ -68,9 +72,10 @@ export function sideMenuLayout(ui: Size, count: number): SideMenuLayout {
           height: head.detail.height,
         };
   const line = { x, y: head.top + head.height, width: inner, height: 1 };
-  const rowsTop = ui.height - bottom - count * row.height - (count - 1) * row.gap;
+  const height = count > USUAL ? row.least : row.height;
+  const rowsTop = ui.height - bottom - count * height - (count - 1) * row.gap;
   const rows = Array.from({ length: count }, (_, i): SideRow => {
-    const rect = { x, y: rowsTop + i * (row.height + row.gap), width: inner, height: row.height };
+    const rect = { x, y: rowsTop + i * (height + row.gap), width: inner, height };
     const { border } = PANEL;
     const labelX = rect.x + border + row.tab + row.padX;
     return {
@@ -105,18 +110,17 @@ export interface SideWords {
 }
 
 /**
- * What the menu tells in `room`: the objective, then why, if there is room for
+ * What the menu and the story's page tell in `room`: the objective, then why, if there is room for
  * both. What is `said` (an answer, a game that is not being kept) comes first:
  * the objective follows it.
  */
 export function sideWords(
-  ui: Size,
   room: UiRect,
+  { objective: strong, why }: Pick<SideMenuStyle, 'objective' | 'why'>,
   said: string | null,
   objective: string | null,
   reasons: string | null,
 ): SideWords {
-  const { objective: strong, why } = sideMenuStyle(ui);
   const wrap = (text: string | null, { font, size }: { font: WashiFont; size: number }) =>
     text === null ? [] : wrapText(text, metricsOf(font), size, room.width);
   const first = wrap(said ?? objective, strong);

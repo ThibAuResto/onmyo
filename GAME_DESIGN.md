@@ -352,12 +352,15 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 
 **Menu en jeu** (#584, remplace le menu de sauvegarde)
 - Tab ou Échap tire le **carnet** de la partie par la droite, du haut en bas de l'écran : sa tranche aux couleurs de la maison, puis une page. L'île reste visible à gauche. Un second appui, la croix ou un clic sur l'île le referme.
-- En haut, le personnage, son nom, l'année et la maison. Dessous, l'objectif en cours, puis pourquoi. En bas, Reprendre, Équipe, Réglages et Écran d'accueil, chacun avec un onglet de sa couleur.
-- **Équipe** ouvre le carnet en grand : à gauche, tout le monde devant l'école, puis la créature choisie et ses attaques ; à droite, chaque créature avec son type et sa façon d'être venue (ton shiki, apprivoisée, liée). Ni PV ni niveau. On ne change rien ici : c'est au jardin clos.
+- En haut, le personnage, son nom, l'année et la maison. Dessous, l'objectif en cours, puis pourquoi. En bas, Reprendre, Équipe, Histoire, Touches, Réglages et Écran d'accueil, chacun avec un onglet de sa couleur.
+- **Le carnet ouvert en grand** (#586) a trois pages : Équipe, Histoire et Touches. Leurs onglets dépassent à droite, gauche et droite tournent les pages, haut et bas choisissent dessus.
+- **Équipe** : à gauche, tout le monde devant l'école, puis la créature choisie et ses attaques ; à droite, chaque créature avec son type et sa façon d'être venue (ton shiki, apprivoisée, liée). Ni PV ni niveau. On ne change rien ici : c'est au jardin clos.
+- **Histoire** : à gauche, l'objectif en cours et pourquoi, puis les sept années, celles à venir en « ... » ; à droite, l'année choisie racontée jusqu'où la partie en est, jamais plus loin (`data/recap.ts`).
+- **Touches** : à gauche ce que fait chaque touche sur l'île, avec son vrai nom (ou le bouton à l'écran, au doigt) ; à droite les gestes du combat, apprivoiser, lier, et qu'une créature sauvage mise à terre s'enfuit. Un sort n'y est qu'une fois appris.
 - **Une partie qui n'est pas sauvegardée** se lit à la place de l'objectif, en rouge sombre `#8c1c13`, et deux choix s'ajoutent : « Exporter la partie », et « Jouer ici » si un autre onglet l'a prise (valider deux fois).
 - **Écran d'accueil** (#341) sauvegarde d'abord, puis revient à l'écran titre. Si la partie n'est pas sauvegardée, le menu demande avant de la quitter.
 - Les parties elles-mêmes se rangent dans « Mes carnets », sur l'écran d'accueil.
-- En mise en page compacte, le portrait disparaît, et la page de l'équipe devient une simple feuille : la liste, puis les attaques de la créature choisie.
+- En mise en page compacte, le portrait disparaît, et le carnet ouvert devient une simple feuille, ses onglets en haut : la liste de l'équipe puis les attaques de la créature choisie, une seule année à la fois, l'île puis le combat.
 
 **Écran d'accueil** (#582)
 - L'image suit l'histoire : le bateau qui arrive tant qu'il n'y a aucune partie, puis la cour de l'école, la nuit ; sans lune quand l'histoire l'a prise, et une image pour chaque fin. Le personnage et son équipe y attendent, et respirent.

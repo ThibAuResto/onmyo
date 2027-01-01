@@ -30,12 +30,12 @@ const objectives = (locale: (typeof LOCALES)[number]): string[] =>
 
 describe('what the menu leads to', () => {
   it('starts on the way back to the game, and ends with the title', () => {
-    expect(FEWEST).toEqual(['resume', 'team', 'settings', 'home']);
+    expect(FEWEST).toEqual(['resume', 'team', 'story', 'keys', 'settings', 'home']);
   });
 
   it('carries away a game that is not kept (#172), and takes back one another tab took (#162)', () => {
-    expect(sideEntries(false, false)).toEqual(['resume', 'export', 'team', 'settings', 'home']);
-    expect(MOST).toEqual(['resume', 'take', 'export', 'team', 'settings', 'home']);
+    expect(sideEntries(false, false)).toEqual(['resume', 'export', ...FEWEST.slice(1)]);
+    expect(MOST).toEqual(['resume', 'take', 'export', ...FEWEST.slice(1)]);
   });
 });
 
@@ -90,7 +90,7 @@ describe.each(INTERFACES)('the menu on $width×$height', (ui) => {
       const all = objectives(locale);
       expect(all.length).toBeGreaterThan(100);
       for (const text of all) {
-        const { first } = sideWords(ui, words, null, text, null);
+        const { first } = sideWords(words, style, null, text, null);
         expect(first.length * style.objective.height, text).toBeLessThanOrEqual(words.height);
       }
     });
@@ -101,7 +101,7 @@ describe.each(INTERFACES)('the menu on $width×$height', (ui) => {
         .concat(['leaveConfirm', 'takeConfirm', 'exported', 'failed'])
         .map((key) => t.t(`save.${key}`));
       for (const text of said) {
-        const { first } = sideWords(ui, words, text, null, null);
+        const { first } = sideWords(words, style, text, null, null);
         expect(first.length * style.objective.height, text).toBeLessThanOrEqual(words.height);
       }
     });
@@ -111,7 +111,7 @@ describe.each(INTERFACES)('the menu on $width×$height', (ui) => {
 describe('what the menu tells', () => {
   const room = sideMenuLayout(UI_REFERENCE, FEWEST.length).words;
   const tell = (...[said, objective, why]: readonly (string | null)[]) =>
-    sideWords(UI_REFERENCE, room, said ?? null, objective ?? null, why ?? null);
+    sideWords(room, sideMenuStyle(UI_REFERENCE), said ?? null, objective ?? null, why ?? null);
 
   it('says what to do, then why', () => {
     expect(tell(null, 'Go.', 'They wait.')).toEqual({ first: ['Go.'], then: ['They wait.'] });
@@ -126,7 +126,7 @@ describe('what the menu tells', () => {
 
   it('drops the reasons that do not hold', () => {
     const low = { ...room, height: sideMenuStyle(UI_REFERENCE).objective.height };
-    expect(sideWords(UI_REFERENCE, low, null, 'Go.', 'They wait.').then).toEqual([]);
+    expect(sideWords(low, sideMenuStyle(UI_REFERENCE), null, 'Go.', 'They wait.').then).toEqual([]);
   });
 
   it('says nothing when nothing is asked', () => {
