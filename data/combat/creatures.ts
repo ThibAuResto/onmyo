@@ -357,6 +357,28 @@ export const ATTACKS = {
     gesture: TAP,
     variance: STEADY,
   },
+  // Machiyoi, light: she counts, she leaps, and her ears come after. She is only playing.
+  oneTwoThree: {
+    name: 'attack.oneTwoThree',
+    type: 'light',
+    power: 12,
+    gesture: TAP,
+    variance: STEADY,
+  },
+  leapTooHigh: {
+    name: 'attack.leapTooHigh',
+    type: 'light',
+    power: 13,
+    gesture: HOLD,
+    variance: LIVELY,
+  },
+  trailingSleeve: {
+    name: 'attack.trailingSleeve',
+    type: 'light',
+    power: 13,
+    gesture: HOLD,
+    variance: LIVELY,
+  },
 } as const satisfies Record<string, Attack>;
 
 export type AttackId = keyof typeof ATTACKS;

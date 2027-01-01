@@ -1,3 +1,4 @@
+import { QUESTIONS, truthOf } from '../../data/machiyoi';
 import { describe, expect, it } from 'vitest';
 import en from '../../data/i18n/en.json';
 import fr from '../../data/i18n/fr.json';
@@ -460,5 +461,35 @@ describe('the last duel (#557)', () => {
     expect(stepOf(progress)).not.toBe('y7Duel');
     expect(sceneAsked('threshold', 'rival', progress)).toBeNull();
     expect(ren()?.dialogue).toBe('y7RenStays');
+  });
+});
+
+describe('behind the door (#558)', () => {
+  const upTo = (beat: BeatId) => {
+    const progress = seventh(...YEAR_7_BEATS.slice(0, YEAR_7_BEATS.indexOf(beat as never) + 1));
+    for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+    return progress;
+  };
+
+  it('has her sitting until somebody reads her name, then lying down', () => {
+    const progress = upTo('y7RenDuelled');
+    const points = new Map(
+      CAST.map(({ point }) => [point, { x: 1, y: 1, width: 1, height: 1 }] as const),
+    );
+    const her = () => castIn('whiteHill', [], points, progress)[0];
+    expect(stepOf(progress)).toBe('y7Hill');
+    expect(sceneIn('whiteHill', progress, 'step')?.act).toBe('machiyoiPlays');
+    expect(her()).toMatchObject({ sheet: 'machiyoi', facing: 'down' });
+    progress.live('y7Present');
+    expect(stepOf(progress)).not.toBe('y7Hill');
+    expect(her()).toMatchObject({ sheet: 'machiyoi', facing: 'left' });
+  });
+
+  it('asks about what the player lived: the guardian untied, tied tighter, or not known', () => {
+    const little = QUESTIONS.find(({ truth }) => typeof truth !== 'string');
+    if (little === undefined) throw new Error('no question about the guardian');
+    expect(truthOf(little, 'soothed')).toBe('machiyoi.little.untied');
+    expect(truthOf(little, 'repelled')).toBe('machiyoi.little.tied');
+    expect(truthOf(little, null)).toBe('machiyoi.little.unknown');
   });
 });

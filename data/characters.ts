@@ -84,6 +84,8 @@ export const SHEETS = {
   shojime: 'assets/gen/creatures/shojime.png',
   usukemu: 'assets/gen/creatures/usukemu.png',
   miagero: 'assets/gen/creatures/miagero.png',
+  /** The one behind the door: a pose a column, never a way she faces (src/core/art/machiyoi.ts). */
+  machiyoi: 'assets/gen/machiyoi.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
   guardianKawaro: 'assets/gen/guardians/kawaro.png',
@@ -108,6 +110,7 @@ export type SheetKey = keyof typeof SHEETS;
 
 /** Sheets first seen after year 1: a game loads them from that year on, never before (GAME_DESIGN.md §10.3). */
 const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
+  machiyoi: 7,
   umeBound: 7,
   fisherBound: 7,
   elderBound: 7,
@@ -194,7 +197,8 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
 
 /** Side of one frame of a sheet, in pixels. */
 export function sheetSize(key: SheetKey): 32 | 64 | 192 {
-  if (key === 'shinro' || key === 'yurazu' || key === 'miageroTall') return 192;
+  if (key === 'machiyoi' || key === 'shinro' || key === 'yurazu' || key === 'miageroTall')
+    return 192;
   return SMALL_SHEETS.has(key) ? 32 : 64;
 }
 
@@ -250,6 +254,7 @@ const FIGHTER_SIZES = {
   shojime: 96,
   usukemu: 96,
   miagero: 96,
+  machiyoi: 128,
   guardianAobiRoused: 112,
   guardianKawaroRoused: 112,
   guardianTakoroRoused: 112,
@@ -329,6 +334,7 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.sora.name': { texture: 'portrait-sora' },
   'npc.mio.name': { texture: 'portrait-mio' },
   'npc.mioHayute.name': null,
+  'npc.machiyoi.name': null,
   // Two faces in the ranks, of a line each.
   'npc.student.name': null,
   'npc.mother.name': null,
@@ -351,6 +357,7 @@ export function isSheetKey(value: string): value is SheetKey {
 
 /** Those who went across, an ofuda on their chest: spoken to, they do not turn (docs/year-7.md, step 3). */
 export const TURNS_TO_NOBODY: ReadonlySet<SheetKey> = new Set<SheetKey>([
+  'machiyoi',
   'umeBound',
   'fisherBound',
   'elderBound',

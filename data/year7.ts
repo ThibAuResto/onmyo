@@ -92,9 +92,9 @@ export const YEAR_7 = [
   { id: 'y7Office', done: (s) => s.has('y7OfficeSeen') },
   { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
   { id: 'y7Duel', done: (s) => s.has('y7RenDuelled') },
+  { id: 'y7Hill', done: (s) => s.has('y7Present') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  { id: 'y7Hill', done: (s) => s.has('y7Present') },
   /** The rope in their hands: it ends the game. */
   { id: 'y7Rest', done: (s) => s.has('y7Released') || s.has('y7Stayed') },
 ] as const satisfies readonly StepDef<string, StoryState>[];
@@ -325,6 +325,14 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y7RenDuelled',
     dialogue: 'y7RenThere',
     act: 'lastDuel',
+  },
+  {
+    zone: 'whiteHill',
+    steps: ['y7Hill'],
+    area: 'hill-top',
+    beat: 'y7Present',
+    dialogue: 'y7MachiyoiGlad',
+    act: 'machiyoiPlays',
   },
   {
     zone: 'village',
@@ -565,7 +573,8 @@ export const year7: YearDef = {
     y7Office: { hour: 6.8, music: 'sevenYears' },
     y7Hoshi: { hour: 7.2, music: 'lullaby' },
     y7Duel: { hour: 7.2, music: 'sevenYears' },
-    y7Soon: { hour: 7.2, music: 'sevenYears' },
+    y7Hill: { hour: 7.2, music: 'dream' },
+    y7Soon: { hour: 7.2, music: 'dream' },
     // By day, for once: the port and the shrine too.
     ...Object.fromEntries(
       OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
@@ -732,6 +741,7 @@ export const year7: YearDef = {
     })),
     { zone: 'office', to: 'hall', steps: ['y7Office'], dialogue: 'y7NotYetHim' },
     { zone: 'hall', to: 'threshold', steps: ['y7Office', 'y7Hoshi'], dialogue: 'y7NotDownYet' },
+    { zone: 'threshold', to: 'whiteHill', steps: ['y7Duel'], dialogue: 'y7RenStands' },
     { zone: 'village', to: 'coast', steps: ALL, dialogue: 'y6RoadTaken' },
     { zone: 'village', to: 'seabed', steps: NOT_YET, dialogue: 'y7SeaNotYet' },
     { zone: 'outdoor', to: 'hall', steps: TAKEN, dialogue: 'y7HallNotYet' },
@@ -796,6 +806,26 @@ export const year7: YearDef = {
       sheet: DUELS.rivalYear7.sheet,
       facing: 'up',
       dialogue: DUELS.rivalYear7.challenge,
+    },
+    {
+      zone: 'whiteHill',
+      npc: 'machiyoi',
+      point: 'hill-her',
+      steps: ALL,
+      until: 'y7Present',
+      sheet: 'machiyoi',
+      facing: 'down',
+      dialogue: 'y7MachiyoiFar',
+    },
+    {
+      zone: 'whiteHill',
+      npc: 'machiyoi',
+      point: 'hill-her',
+      steps: ALL,
+      after: 'y7Present',
+      sheet: 'machiyoi',
+      facing: 'left',
+      dialogue: 'y7MachiyoiWaits',
     },
     // He holds the lantern, and waits.
     {
@@ -1010,7 +1040,6 @@ export const year7: YearDef = {
       of,
       dialogue: held,
     })),
-    { zone: 'threshold', area: 'moon-gate', steps: ALL, dialogue: 'y7MoonGate' },
     { zone: 'hall', area: 'sealed-door', steps: since('y7Office'), dialogue: 'y7DoorOpen' },
     {
       zone: 'hall',

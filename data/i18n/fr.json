@@ -68,6 +68,9 @@
     },
     "mother": {
       "name": "Femme aux nattes"
+    },
+    "machiyoi": {
+      "name": "Machiyoi"
     }
   },
   "dialogue": {
@@ -5185,8 +5188,39 @@
     "y7NotDownYet": {
       "1": "Pas si vite. Vous n'avez rien mangé."
     },
-    "y7MoonGate": {
-      "1": "L'herbe blanche commence là, sans une trace de pas. On entend quelqu'un fredonner."
+    "y7MachiyoiGlad": {
+      "1": "Vous êtes venus ! Vous êtes en retard. Ce n'est rien, ce n'est rien.",
+      "2": "Où sont les autres ?"
+    },
+    "y7MachiyoiPlays": {
+      "1": "Elle est contente. Elle ne sait plus sa force. Là-haut, des tuiles tombent."
+    },
+    "y7MachiyoiAgain": {
+      "1": "Déjà ? Bon. Je compte jusqu'à cent, et on recommence."
+    },
+    "y7MachiyoiLies": {
+      "1": "Elle regarde ton shiki, longtemps. Puis toi. Pour la première fois, elle te voit, toi, et pas les autres."
+    },
+    "y7MachiyoiWho": {
+      "1": "Alors tu es qui, toi ?"
+    },
+    "y7ShikiBetween": {
+      "1": "Ton shiki va se coucher entre vous deux. Tu ouvres le registre, à la première ligne."
+    },
+    "y7FirstName": {
+      "1": "Il n'y a qu'un nom à lire."
+    },
+    "y7MachiyoiHere": {
+      "1": "... Présente."
+    },
+    "y7MachiyoiWaits": {
+      "1": "On fait quoi, maintenant ? D'habitude, c'est moi qui choisis le jeu."
+    },
+    "y7MachiyoiFar": {
+      "1": "Approche ! Approche !"
+    },
+    "y7RenStands": {
+      "1": "Par là, il faut me passer dessus."
     }
   },
   "ceremony": {
@@ -5301,7 +5335,10 @@
     "paperGaze": "Regard de papier",
     "doorThatSlides": "Porte qui glisse",
     "smokeThread": "Fil de fumée",
-    "ashStillWarm": "Cendre tiède"
+    "ashStillWarm": "Cendre tiède",
+    "oneTwoThree": "Un, deux, trois",
+    "leapTooHigh": "Bond trop haut",
+    "trailingSleeve": "Coup de manche"
   },
   "spell": {
     "tame": "Apprivoiser",
@@ -5721,7 +5758,8 @@
       "kitchen": "La cuisine",
       "library": "La bibliothèque",
       "office": "Bureau du directeur",
-      "threshold": "Le seuil"
+      "threshold": "Le seuil",
+      "whiteHill": "Derrière la porte"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -6521,6 +6559,9 @@
     "y7RenLast": {
       "1": "On commence.",
       "2": "Pas encore."
+    },
+    "y7FirstName": {
+      "1": "« Machiyoi. »"
     }
   },
   "fragments": {
