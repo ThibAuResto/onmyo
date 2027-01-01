@@ -68,6 +68,8 @@ export const ZONES = {
       'gate-down',
       'parade',
       'keeper-after',
+      'port-path',
+      'port-road',
     ],
   },
   /** The woods south of the academy: year 1's wild creatures live there, all of rank 1 (#113). */
@@ -185,6 +187,7 @@ export const ZONES = {
   shrine: {
     map: shrineUrl,
     outdoors: true,
+    // The port's path came out there once: saves from then still do.
     spawns: ['player', 'port-path'],
     // The night of the arrival, under a rising moon.
     fixedHour: 21.5,

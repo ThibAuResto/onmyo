@@ -3894,7 +3894,7 @@
     "y6YodomiAfter": {
       "1": "In a fight, your gestures will have more time, for two turns. Once only.",
       "2": "Outside, watch their heads. They turn to what moves. Yodomi holds them back a little.",
-      "3": "Some creatures have taken the way to the shrine. Pass between them, and see whether the port still leads anywhere."
+      "3": "Some creatures have taken the way to the port. Pass between them, and see whether it still leads anywhere."
     },
     "y6DirectorClass": {
       "1": "When they look, stop. When they look away, go on. It is all I have ever done."
@@ -3911,7 +3911,7 @@
       "2": "At the end of the pier, where the sea used to be, a path goes down."
     },
     "portGate": {
-      "1": "Bamboo tied together bars the path to the port. It only opens when a boat comes in."
+      "1": "A wooden gate shuts the path to the port. It only opens when a boat comes in."
     },
     "y6SeabedIn": {
       "1": "The mud has dried into plates. It holds.",
@@ -6037,6 +6037,7 @@
       "within": "Under the door"
     },
     "skip": {
+      "firstCrossing": "The courtyard is already asleep. You cross it without a sound, from lantern to lantern, up to the first torii.",
       "night": "That night...",
       "firstMoon": "The first full moon",
       "dawn": "In the morning",
@@ -6342,7 +6343,7 @@
     "y7Duel": "Go down the stairs, and talk to Ren.",
     "y7Hill": "Go to the end of the hill.",
     "y7Rest": "Talk to Machiyoi.",
-    "y7Back": "Go back to Asanagi with Ren: take the way by the shrine.",
+    "y7Back": "Go back to Asanagi with Ren: go back down to the port.",
     "y7Course": "Give the little ones their first lesson.",
     "y7Knot": "Learn the great seal.",
     "y7Call": "Answer the roll call, on the beach.",

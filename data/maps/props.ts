@@ -69,6 +69,9 @@ export const PROPS = {
   fieldHut: { foot: ['###', '###'] },
   /** Shuts the way to the fields: bamboo across the path, seen from its end. */
   fieldGate: { foot: ['#', '#', '#'], open: true },
+  /** The way down to the port: shut until a boat comes in, and a sign over it. */
+  portGate: { foot: TWO, open: true },
+  portGateOpen: { foot: ['..'], open: true },
   /** Shuts the walled garden, between the ends of its wall. */
   gardenGate: { foot: TWO },
   /** Dumplings and susuki, for the harvest moon. */

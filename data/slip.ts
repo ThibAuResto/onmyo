@@ -40,7 +40,7 @@ export const SLIP_WAYS: readonly SlipWay[] = [
     step: 'y6Slip',
     lanes: ['slip-lane-west', 'slip-lane-north'],
     near: 'slip-near',
-    back: ['classroom-door', 'shrine-path'],
+    back: ['port-road', 'port-path'],
     says: 'y6SlipSeen',
   },
   // The last rank, at the bottom of the sea, with the whole school behind (step 12).

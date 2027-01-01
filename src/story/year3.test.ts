@@ -302,7 +302,7 @@ describe('year 3 (#350)', () => {
     expect(stepOf(progress)).toBe('y3Lanterns');
     // The port has no way in: a game taken up at the school is led back to it.
     expect(sceneIn('outdoor', progress)?.skip).toBe('y3ToPort');
-    expect(heldBack('port', 'shrine', progress)).toBe('y3StayLanterns');
+    expect(heldBack('port', 'outdoor', progress)).toBe('y3StayLanterns');
     expect(sceneIn('port', progress)?.beat).toBe('y3Lanterns');
     progress.live('y3Lanterns');
     const last = sceneIn('port', progress, 'step');

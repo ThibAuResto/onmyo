@@ -263,11 +263,8 @@ const FRONTS: readonly (readonly [front: number, steps: readonly StepId[]])[] = 
 const ROAD: readonly CrowdDef[] = FRONTS.map(([front, steps]) => ({
   zone: 'outdoor',
   steps,
-  // The day of the lesson over, some stand across the way to the shrine.
-  areas: [
-    `ranks-${front}`,
-    ...(steps.includes('y6Slip') ? ['slip-1', 'slip-2', 'slip-3', 'slip-4', 'slip-5'] : []),
-  ],
+  // The day of the lesson over, some stand across the way to the port.
+  areas: [`ranks-${front}`, ...(steps.includes('y6Slip') ? ['slip-1', 'slip-2', 'slip-3'] : [])],
   facing: 'left',
   mood: 'ranks',
 }));
@@ -807,7 +804,14 @@ export const year6: YearDef = {
     {
       zone: 'outdoor',
       steps: BACK,
-      areas: ['taken-south', 'taken-west', 'taken-path-west', 'taken-path-east', 'ranks-24'],
+      areas: [
+        'taken-south',
+        'taken-south-east',
+        'taken-west',
+        'taken-path-west',
+        'taken-path-east',
+        'ranks-24',
+      ],
       facing: 'up',
       mood: 'ranks',
     },
@@ -1084,14 +1088,13 @@ export const year6: YearDef = {
     { zone: 'strand', to: 'strand', steps: ALL, dialogue: 'y3OnlySea' },
     { zone: 'outdoor', to: 'valley', steps: ALL, dialogue: 'y6ValleyShut' },
     // Nobody leaves their post.
-    ...(['pass', 'shrine', 'fields'] as const).map((to) => ({
+    ...(['pass', 'shrine', 'fields', 'port'] as const).map((to) => ({
       zone: 'outdoor' as const,
       to,
       steps: OUT,
       dialogue: 'y6NobodyOut' as const,
     })),
     { zone: 'port', to: 'seabed', steps: ASHORE, dialogue: 'y6SeaLater' },
-    { zone: 'outdoor', to: 'port', steps: ['y6Gate3'], dialogue: 'y6NobodyOut' },
     ...(['pass', 'shrine', 'fields', 'port'] as const).map((to) => ({
       zone: 'outdoor' as const,
       to,
@@ -1113,7 +1116,7 @@ export const year6: YearDef = {
       dialogue: 'y6NotThatDoor' as const,
     })),
     { zone: 'port', to: 'seabed', steps: NIGHT, dialogue: 'y6NobodyOut' },
-    { zone: 'port', to: 'shrine', steps: NIGHT, dialogue: 'y6NobodyOut' },
+    { zone: 'port', to: 'outdoor', steps: NIGHT, dialogue: 'y6NobodyOut' },
   ],
   cast: [
     {

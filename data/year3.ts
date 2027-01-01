@@ -485,7 +485,7 @@ const HELD_WAYS: readonly HeldWayDef[] = [
   // The port has no way back: nobody leaves it before the year is over.
   {
     zone: 'port',
-    to: 'shrine',
+    to: 'outdoor',
     steps: LAST_EVENING,
     until: 'y3Asleep',
     dialogue: 'y3StayLanterns',

@@ -385,7 +385,7 @@ describe('year 5 (#450)', () => {
     progress.endClimax('year5', 'soothed');
     expect(stepOf(progress)).toBe('y5Hearth');
     // The way there is open, and the words do not show before the rope is untied.
-    expect(barriersIn('outdoor', progress)).toEqual([]);
+    expect(barriersIn('outdoor', progress).map(([prop]) => prop)).toEqual(['portGate']);
     expect(tracesIn('hearth', progress)).toEqual([]);
     const moss = () =>
       decorIn('hearth', progress).filter(([prop]) => prop.startsWith('mossRope')).length;

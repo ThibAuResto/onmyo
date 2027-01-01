@@ -22,9 +22,11 @@ import { YEAR_7 } from '../../../data/year7';
 import {
   BED,
   CAST,
-  DETOURS,
+  FIRST_CROSSING,
   isBeatId,
+  PORT_GATE,
   SCENES,
+  SKIPS,
   SPOTS,
   STORY,
   STORY_DUELS,
@@ -449,7 +451,7 @@ describe('the story on the maps (data/story.ts)', () => {
 
   // What the step waits for plays as the player walks over it: there is no way round.
   it.each([
-    ['port', 'pier', 'quay', 'shrine'],
+    ['port', 'pier', 'quay', 'outdoor'],
     ['woods', 'academy', 'clearing', 'coast'],
   ] as const)('%s: nobody goes from %s round the %s to the %s', (zone, from, area, to) => {
     const { story, spawns, doors, isBlocked } = load(zone);
@@ -758,18 +760,31 @@ describe('the exams on the maps', () => {
     }
   });
 
-  it('lead the next year off the boat, and every detour to a real spawn, off any door', () => {
+  it('lead the next year off the boat, and the first night from it to the shrine, off any door', () => {
     for (const id of EXAM_IDS) expect(EXAMS[id].arrival).toEqual(START);
-    for (const { from, to, then } of DETOURS) {
-      expect(
-        load(from).doors.map((door) => door.to),
-        from,
-      ).toContain(to);
-      const { spawns, doors } = load(then.zone);
-      const spawn = spawns.get(then.spawn);
-      expect(spawn, then.spawn).toBeDefined();
-      if (spawn !== undefined) expect(doorAt(doors, spawn.tile)).toBeNull();
-    }
+    const { from, to, skip } = FIRST_CROSSING;
+    expect(load(from).doors.map((door) => door.to)).toContain(to);
+    const then = SKIPS[skip].to;
+    expect(then.zone).toBe(CEREMONY.zone);
+    const { spawns, doors } = load(then.zone);
+    const spawn = spawns.get(then.spawn);
+    if (spawn === undefined) throw new Error(then.spawn);
+    expect(doorAt(doors, spawn.tile)).toBeNull();
+  });
+
+  it('give the shrine no way but its own, and the port one from the courtyard', () => {
+    expect(load('shrine').doors.map((door) => door.to)).toEqual(['outdoor']);
+    expect(load('port').doors.map((door) => door.to)).toContain('outdoor');
+    const { doors, spawns, story, isBlocked } = load('outdoor');
+    expect(doors.map((door) => door.to)).toContain('port');
+    // The gate closes it from one tree to the other: nobody goes round.
+    const gate = story.get(PORT_GATE.area);
+    const at = spawns.get('port-path')?.tile;
+    if (gate === undefined || at === undefined) throw new Error('no gate');
+    for (let x = at.x - 3; x <= at.x + 4; x++)
+      expect(isBlocked(x, gate.y) || inArea(gate, { x, y: gate.y }), `column ${x}`).toBe(true);
+    for (const [prop, x, y] of PORT_GATE.props)
+      expect([prop, x, y]).toEqual([prop, gate.x, gate.y]);
   });
 });
 
