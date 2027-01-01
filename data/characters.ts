@@ -31,6 +31,10 @@ export const SHEETS = {
   studentBound: 'assets/gen/people/studentBound.png',
   senseiBroom: 'assets/gen/people/senseiBroom.png',
   senseiSeated: 'assets/gen/people/senseiSeated.png',
+  /** The morning after (docs/year-7.md, step 13). */
+  soraSits: 'assets/gen/people/soraSits.png',
+  directorSits: 'assets/gen/people/directorSits.png',
+  renBag: 'assets/gen/people/renBag.png',
   soraBound: 'assets/gen/people/soraBound.png',
   kiku: 'assets/gen/people/kiku.png',
   keeper: 'assets/gen/people/keeper.png',
@@ -120,6 +124,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   senseiBroom: 7,
   senseiSeated: 7,
   soraBound: 7,
+  soraSits: 7,
+  directorSits: 7,
+  renBag: 7,
   mio: 2,
   mioSleeve: 2,
   soraOfuda: 6,
@@ -365,4 +372,7 @@ export const TURNS_TO_NOBODY: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'motherBound',
   'studentBound',
   'soraBound',
+  'soraSits',
+  'directorSits',
+  'renBag',
 ]);

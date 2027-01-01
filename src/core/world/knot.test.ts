@@ -34,6 +34,16 @@ describe('Hodoki (#452)', () => {
     expect(knot.open).toBe(true);
   });
 
+  it('keeps what it has let go, for the last one of the game (#559)', () => {
+    const knot = new Knot(6, cycle(0.3, 0.7, 0.1, 0.99, 0.5), true);
+    const [first, second] = knot.sides;
+    knot.pull(first ?? 'up');
+    expect(knot.pull(other(second))).toBe('tightens');
+    expect(knot.done).toBe(1);
+    expect(knot.sides).toHaveLength(6);
+    while (!knot.open) expect(knot.pull(knot.sides[knot.done] ?? 'up')).not.toBe('tightens');
+  });
+
   it('never asks for the same side twice in a row, whatever the draw', () => {
     for (const draw of [0, 0.25, 0.5, 0.75, 1]) {
       const { sides } = new Knot(6, () => draw);

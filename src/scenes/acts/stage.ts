@@ -86,6 +86,12 @@ export interface ActStage {
     /** Pulled the wrong way, the knot is let go at once: whoever wears it was startled. */
     startles?: () => void,
   ): Promise<boolean>;
+  /** The same on a knot of so many loops, until the last: each, let go, is told by its number, and none comes back. */
+  letGo(
+    at: { readonly x: number; readonly y: number },
+    loops: number,
+    told: (loop: number) => Promise<void>,
+  ): Promise<void>;
   /** The music of the scene, until the player leaves the zone. */
   plays(track: TrackId): void;
   /** One of the crowd that stands by itself, the act's to move from now on (data/crowds.ts). */

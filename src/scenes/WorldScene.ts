@@ -320,6 +320,9 @@ export class WorldScene extends Phaser.Scene {
     /** Whoever wears it is startled: pulled the wrong way, it is let go at once. */
     readonly startles: (() => void) | undefined;
     startled?: boolean;
+    /** What each loop says as it is let go: nothing is read meanwhile. */
+    readonly told?: (loop: number) => Promise<void>;
+    telling?: boolean;
   } | null = null;
   /** The gesture an act waits for (data/guardWalk.ts). */
   private gesture: {
@@ -1359,7 +1362,9 @@ export class WorldScene extends Phaser.Scene {
       return {
         items: [
           { action: 'move', label: 'prompt.pull' },
-          { action: 'cancel', label: 'prompt.letGo' },
+          ...(this.knot.told === undefined
+            ? [{ action: 'cancel' as const, label: 'prompt.letGo' }]
+            : []),
         ],
         at: 'bottom',
       };
@@ -2230,14 +2235,27 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** The last knot of the game: no way out of it but the last loop, and a word at each. */
+  private letGo(
+    at: { readonly x: number; readonly y: number },
+    loops: number,
+    told: (loop: number) => Promise<void>,
+  ): Promise<void> {
+    return new Promise((resolve) => {
+      const knot = new Knot(loops, Math.random, true);
+      const view = new KnotView(this, knot, at);
+      this.knot = { knot, view, waitMs: 0, done: () => resolve(), startles: undefined, told };
+    });
+  }
+
   /** One frame of the knot being untied. */
   private playKnot(delta: number): void {
     const { knot: now } = this;
-    if (now === null) return;
+    if (now === null || now.telling === true) return;
     now.view.update(delta);
     now.waitMs = Math.max(0, now.waitMs - delta);
     if (now.waitMs > 0) return;
-    const letGo = this.actions.justPressed('cancel');
+    const letGo = now.told === undefined && this.actions.justPressed('cancel');
     if (letGo || now.knot.open || now.startled === true) {
       this.knot = null;
       now.view.destroy();
@@ -2257,6 +2275,11 @@ export class WorldScene extends Phaser.Scene {
     }
     if (pull === 'opens') now.waitMs = KNOT.openMs;
     now.view.draw();
+    if (now.told === undefined) return;
+    now.telling = true;
+    void now.told(now.knot.done - 1).finally(() => {
+      now.telling = false;
+    });
   }
 
   /** One frame of the gesture an act asked for. */
@@ -2347,6 +2370,7 @@ export class WorldScene extends Phaser.Scene {
         return { won: end.outcome === 'yielded', watched: end.watched === true };
       },
       untie: (at, startles) => this.untie(at, startles),
+      letGo: (at, loops, told) => this.letGo(at, loops, told),
       ofTheCrowd: (area) => this.crowd?.lead(area) ?? null,
       crowd: () => this.crowd?.images ?? [],
       fallBack: (tiles, ms) => this.fallBack(tiles, ms),

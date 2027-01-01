@@ -8,7 +8,8 @@ export type Pull = 'loosens' | 'tightens' | 'opens';
 /**
  * A knot to untie (docs/spells.md, Hodoki): its loops come loose one by one,
  * each on its own side. Pulled the wrong way, it tightens again, in another
- * order: nothing else is lost. `random` gives numbers from 0 to 1.
+ * order: nothing else is lost. `random` gives numbers from 0 to 1. One that `keeps`
+ * never takes back a loop it has let go.
  */
 export class Knot {
   private order: readonly Direction[];
@@ -17,6 +18,7 @@ export class Knot {
   constructor(
     private readonly loops: number,
     private readonly random: () => number,
+    private readonly keeps = false,
   ) {
     this.order = this.tied();
   }
@@ -38,8 +40,8 @@ export class Knot {
   pull(side: Direction): Pull {
     if (this.open) return 'opens';
     if (side !== this.order[this.loose]) {
-      this.loose = 0;
-      this.order = this.tied();
+      if (!this.keeps) this.loose = 0;
+      this.order = [...this.order.slice(0, this.loose), ...this.tied().slice(this.loose)];
       return 'tightens';
     }
     this.loose += 1;

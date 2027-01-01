@@ -157,6 +157,18 @@ export const PEOPLE = {
     trousers: NIGHT,
     extras: ['scarf'],
   },
+  /** With a bag, on the quay (docs/year-7.md, step 13). */
+  renBag: {
+    build: 'student',
+    skin: P.skinPale,
+    eyes: P.vermilion[0],
+    hair: { style: 'spiky', colors: INK_HAIR },
+    coat: INDIGO,
+    inner: WHITE,
+    sash: VERMILION,
+    trousers: NIGHT,
+    extras: ['scarf', 'bundle'],
+  },
   yuki: {
     build: 'student',
     skin: P.skinPale,
@@ -182,6 +194,8 @@ export const PEOPLE = {
   /** The same, the third night of the siege (docs/year-6.md): she wrote it herself. */
   soraOfuda: { ...SORA, extras: ['ofuda'] },
   /** At the table of the great hall, very straight (docs/year-7.md, step 9). */
+  /** On the beach at last, and in no hurry (docs/year-7.md, step 13). */
+  soraSits: { ...SORA, extras: ['seated'] },
   soraBound: { ...SORA, extras: ['bound', 'seated'] },
   /** Mio, new in year 2 (docs/year-2.md): braids, and a bundle too big for her. */
   mio: MIO,
@@ -226,6 +240,18 @@ export const PEOPLE = {
     sash: GOLD,
     trousers: NIGHT,
     extras: ['beard', 'bound'],
+  },
+  /** He breathes, and looks at the sea (docs/year-7.md, step 13). */
+  directorSits: {
+    build: 'adult',
+    skin: P.skinTan,
+    eyes: P.wood[0],
+    hair: { style: 'bun', colors: WHITE_HAIR },
+    coat: VERMILION,
+    inner: WHITE,
+    sash: GOLD,
+    trousers: NIGHT,
+    extras: ['beard', 'seated'],
   },
   priest: {
     build: 'adult',

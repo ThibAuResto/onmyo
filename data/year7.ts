@@ -70,6 +70,9 @@ export const YEAR_7_BEATS = [
   'y7Present',
   'y7Released',
   'y7Stayed',
+  /** The morning after, on the beach: the roll, then the boat. */
+  'y7Rolled',
+  'y7Called',
 ] as const;
 
 const WINGS = ['y7DormSeen', 'y7KitchenSeen', 'y7LibrarySeen'] as const;
@@ -93,17 +96,23 @@ export const YEAR_7 = [
   { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
   { id: 'y7Duel', done: (s) => s.has('y7RenDuelled') },
   { id: 'y7Hill', done: (s) => s.has('y7Present') },
+  /** The rope in their hands. */
+  { id: 'y7Rest', done: (s) => s.has('y7Released') || s.has('y7Stayed') },
+  { id: 'y7Call', done: (s) => s.has('y7Rolled') || s.has('y7Stayed') },
+  { id: 'y7Quay', done: (s) => s.has('y7Called') || s.has('y7Stayed') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  /** The rope in their hands: it ends the game. */
-  { id: 'y7Rest', done: (s) => s.has('y7Released') || s.has('y7Stayed') },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y7Wings: { beats: WINGS, done: 'y7WingsSeen' },
 };
 
-const ALL: readonly StepId[] = YEAR_7.map((step) => step.id);
+/** Once it is over: nothing is where it was. */
+const AFTERWARDS: readonly StepId[] = ['y7Call', 'y7Quay', 'y7Soon'];
+const ALL: readonly StepId[] = YEAR_7.map((step) => step.id).filter(
+  (id) => !AFTERWARDS.includes(id),
+);
 
 /** From this step on. */
 const since = (id: StepId): readonly StepId[] => ALL.slice(ALL.indexOf(id));
@@ -227,6 +236,23 @@ const ROUND_THE_FIRES = [
   ['priest', 'priest', 'up', 'y7Priest', 'y7PriestLate'],
 ] as const;
 
+/** The morning after, in the order of no ranks. */
+const ON_THE_BEACH = [
+  ['kiku', 'count-kiku', 'kiku', 'down', 'y7AfterKiku'],
+  ['mio', 'count-mio', { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' }, 'right', 'y7AfterMio'],
+  ['yuki', 'count-yuki', 'yuki', 'right', 'y7AfterYuki'],
+  ['keeper', 'count-keeper', 'keeper', 'up', 'y7AfterTomo'],
+  ['priest', 'count-priest', 'priest', 'up', 'y7AfterPriest'],
+  ['ume', 'count-ume', 'ume', 'left', 'y7AfterUme'],
+  ['nao', 'count-nao', 'nao', 'up', 'y7AfterNao'],
+  ['sora', 'call-sora', 'soraSits', 'up', 'y7AfterSora'],
+  ['director', 'y7-director', 'directorSits', 'down', 'y7AfterDirector'],
+  ['sensei', 'call-hoshi', 'senseiSeated', 'right', 'y7AfterHoshi'],
+  ...LITTLE_ONES.map(
+    ({ npc, sheet }) => [npc, `count-${npc}`, sheet, 'right', 'y7AfterLittle'] as const,
+  ),
+] as const;
+
 /** Where they look, from where they stand on the sand. */
 const ROUND_THE_CIRCLE = {
   kiku: 'down',
@@ -333,6 +359,31 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y7Present',
     dialogue: 'y7MachiyoiGlad',
     act: 'machiyoiPlays',
+  },
+  {
+    zone: 'whiteHill',
+    steps: ['y7Rest'],
+    asked: 'machiyoi',
+    leaning: 'light',
+    beat: 'y7Released',
+    dialogue: 'y7RopeLight',
+    act: 'machiyoiFreed',
+    skip: 'y7Freed',
+  },
+  {
+    zone: 'village',
+    steps: ['y7Call'],
+    beat: 'y7Rolled',
+    dialogue: 'y7Morning',
+    act: 'lastRoll',
+  },
+  {
+    zone: 'village',
+    steps: ['y7Quay'],
+    asked: 'rival',
+    beat: 'y7Called',
+    dialogue: 'y7RenGoes',
+    act: 'renLeaves',
   },
   {
     zone: 'village',
@@ -450,6 +501,19 @@ const SCENES: readonly SceneDef[] = [
 ];
 
 export const YEAR_7_SKIPS = {
+  y7Freed: {
+    lines: [
+      'story.skip.seaAgain',
+      'story.skip.leavesFall',
+      'story.skip.ofudaWhite',
+      'story.skip.theyStay',
+      'story.skip.schoolDown',
+      'story.skip.someWake',
+      'story.skip.morningBeach',
+    ],
+    hour: 9,
+    to: { zone: 'village', spawn: 'fire' },
+  },
   y7ToTheFires: {
     lines: ['story.skip.toTheFires'],
     hour: 9,
@@ -574,7 +638,11 @@ export const year7: YearDef = {
     y7Hoshi: { hour: 7.2, music: 'lullaby' },
     y7Duel: { hour: 7.2, music: 'sevenYears' },
     y7Hill: { hour: 7.2, music: 'dream' },
-    y7Soon: { hour: 7.2, music: 'dream' },
+    y7Rest: { hour: 7.2, music: 'dream' },
+    // The leaves are down, the sea is back, and so is the moon.
+    ...Object.fromEntries(
+      AFTERWARDS.map((id) => [id, { hour: 9, music: 'released', season: 'autumn' } as const]),
+    ),
     // By day, for once: the port and the shrine too.
     ...Object.fromEntries(
       OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
@@ -590,6 +658,9 @@ export const year7: YearDef = {
       ALL.slice(ALL.indexOf('y7Walk')).map((id) => [id, { at: 'village', left: true } as const]),
     ),
     y7Eve: { at: 'village', students: 'away', all: true },
+    ...Object.fromEntries(
+      AFTERWARDS.map((id) => [id, { at: 'village', students: 'away', all: true } as const]),
+    ),
   },
   revealHints: ['y7Register'],
   lightHints: [],
@@ -703,6 +774,16 @@ export const year7: YearDef = {
         ['emptyCushion', 24, 21],
       ],
     },
+    {
+      zone: 'village',
+      steps: AFTERWARDS,
+      props: [
+        ['boat', 36, 21],
+        ['asleepHayute', 9, 17],
+        ['bowlsFew', 25, 19],
+        ['coastFire', 27, 14],
+      ],
+    },
     { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed', of: 'year3' },
     {
       zone: 'village',
@@ -743,6 +824,8 @@ export const year7: YearDef = {
     { zone: 'hall', to: 'threshold', steps: ['y7Office', 'y7Hoshi'], dialogue: 'y7NotDownYet' },
     { zone: 'threshold', to: 'whiteHill', steps: ['y7Duel'], dialogue: 'y7RenStands' },
     { zone: 'village', to: 'coast', steps: ALL, dialogue: 'y6RoadTaken' },
+    { zone: 'village', to: 'coast', steps: AFTERWARDS, dialogue: 'y7NothingHolds' },
+    { zone: 'village', to: 'seabed', steps: AFTERWARDS, dialogue: 'y7SeaIsBack' },
     { zone: 'village', to: 'seabed', steps: NOT_YET, dialogue: 'y7SeaNotYet' },
     { zone: 'outdoor', to: 'hall', steps: TAKEN, dialogue: 'y7HallNotYet' },
     ...(['woods', 'fields', 'pass', 'valley'] as const).map((to) => ({
@@ -826,6 +909,25 @@ export const year7: YearDef = {
       sheet: 'machiyoi',
       facing: 'left',
       dialogue: 'y7MachiyoiWaits',
+    },
+    ...ON_THE_BEACH.map(([npc, point, sheet, facing, dialogue]): CastDef => ({
+      zone: 'village',
+      npc,
+      point,
+      steps: AFTERWARDS,
+      sheet,
+      facing,
+      dialogue,
+    })),
+    {
+      zone: 'village',
+      npc: 'rival',
+      point: 'call-ren',
+      steps: AFTERWARDS,
+      until: 'y7Called',
+      sheet: 'renBag',
+      facing: 'right',
+      dialogue: 'y7RenGoes',
     },
     // He holds the lantern, and waits.
     {
@@ -1002,6 +1104,8 @@ export const year7: YearDef = {
     },
   ],
   absent: [
+    // He went with the ranks, and sleeps still.
+    { zone: 'village', npc: 'elder', steps: AFTERWARDS },
     { zone: 'village', npc: 'fisher', steps: LATER },
     { zone: 'village', npc: 'elder', steps: since('y7Species') },
     ...(
@@ -1021,6 +1125,8 @@ export const year7: YearDef = {
     ).map(([zone, npc]) => ({ zone, npc, steps: ALL })),
   ],
   lines: [
+    { zone: 'village', npc: 'toki', steps: AFTERWARDS, dialogue: 'y7AfterToki' },
+    { zone: 'village', npc: 'fisher', steps: AFTERWARDS, dialogue: 'y7AfterFisher' },
     { zone: 'village', npc: 'toki', steps: since('y7Back'), dialogue: 'y7TokiElder' },
     { zone: 'village', npc: 'toki', steps: LATER, dialogue: 'y7TokiLate' },
     { zone: 'village', npc: 'elder', steps: LATER, dialogue: 'y7ElderLate' },

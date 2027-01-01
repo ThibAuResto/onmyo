@@ -135,6 +135,11 @@ export type ActId =
   | 'lastDuel'
   /** The one behind the door plays too hard, then answers the roll call (data/lastCall.ts). */
   | 'machiyoiPlays'
+  /** The rope let go of, and what is asked then (data/endings.ts). */
+  | 'machiyoiFreed'
+  /** The morning after: a last roll call, and a boat (data/afterwards.ts). */
+  | 'lastRoll'
+  | 'renLeaves'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';
