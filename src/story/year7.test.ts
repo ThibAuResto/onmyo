@@ -289,7 +289,10 @@ describe('the book Yuki left, then the creatures of the empty school (#550, #551
     expect(tracesIn('library', progress).map(({ name }) => name)).toEqual(['register']);
     progress.live('y7RegisterRead');
     expect(stepOf(progress)).toBe('y7Species');
-    expect(objectiveOf(progress)?.params).toMatchObject({ names: 'Shojime, Usukemu' });
+    expect(objectiveOf(progress)?.wanted).toEqual([
+      { name: 'Shojime', place: 'story.place.library' },
+      { name: 'Usukemu', place: 'story.place.kitchen' },
+    ]);
     progress.record({ species: 'usukemu', ...BOND });
     expect(stepOf(progress)).toBe('y7Species');
     progress.record({ species: 'shojime', ...BOND });

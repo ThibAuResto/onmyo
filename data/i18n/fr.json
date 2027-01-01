@@ -5844,17 +5844,17 @@
         "untieYear5": "suivre le cours de Kiku, dans la cour."
       },
       "species": {
-        "hayute": "capturer un Hayute.",
-        "iwabe": "capturer un Iwabe.",
-        "tadoro": "capturer un Tadoro.",
-        "teruga": "capturer un Teruga.",
-        "tsuzumo": "capturer un Tsuzumo.",
-        "isabi": "capturer un Isabi.",
-        "tsuyuma": "capturer un Tsuyuma.",
-        "hamatsu": "capturer un Hamatsu.",
-        "taruhi": "capturer un Taruhi.",
-        "obiko": "capturer un Obiko.",
-        "yudaki": "capturer un Yudaki."
+        "hayute": "capturer un Hayute ({{hayute}}).",
+        "iwabe": "capturer un Iwabe ({{iwabe}}).",
+        "tadoro": "capturer un Tadoro ({{tadoro}}).",
+        "teruga": "capturer un Teruga ({{teruga}}).",
+        "tsuzumo": "capturer un Tsuzumo ({{tsuzumo}}).",
+        "isabi": "capturer un Isabi ({{isabi}}).",
+        "tsuyuma": "capturer un Tsuyuma ({{tsuyuma}}).",
+        "hamatsu": "capturer un Hamatsu ({{hamatsu}}).",
+        "taruhi": "capturer un Taruhi ({{taruhi}}).",
+        "obiko": "capturer un Obiko ({{obiko}}).",
+        "yudaki": "capturer un Yudaki ({{yudaki}})."
       },
       "climax": {
         "year1": "régler ce qui rôde encore au sanctuaire, la nuit.",

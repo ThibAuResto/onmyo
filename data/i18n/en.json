@@ -5844,17 +5844,17 @@
         "untieYear5": "taking Kiku's lesson, in the courtyard."
       },
       "species": {
-        "hayute": "catch a Hayute.",
-        "iwabe": "catch an Iwabe.",
-        "tadoro": "catch a Tadoro.",
-        "teruga": "catch a Teruga.",
-        "tsuzumo": "catch a Tsuzumo.",
-        "isabi": "catch an Isabi.",
-        "tsuyuma": "catch a Tsuyuma.",
-        "hamatsu": "catch a Hamatsu.",
-        "taruhi": "to catch a Taruhi.",
-        "obiko": "to catch an Obiko.",
-        "yudaki": "to catch a Yudaki."
+        "hayute": "catch a Hayute ({{hayute}}).",
+        "iwabe": "catch an Iwabe ({{iwabe}}).",
+        "tadoro": "catch a Tadoro ({{tadoro}}).",
+        "teruga": "catch a Teruga ({{teruga}}).",
+        "tsuzumo": "catch a Tsuzumo ({{tsuzumo}}).",
+        "isabi": "catch an Isabi ({{isabi}}).",
+        "tsuyuma": "catch a Tsuyuma ({{tsuyuma}}).",
+        "hamatsu": "catch a Hamatsu ({{hamatsu}}).",
+        "taruhi": "to catch a Taruhi ({{taruhi}}).",
+        "obiko": "to catch an Obiko ({{obiko}}).",
+        "yudaki": "to catch a Yudaki ({{yudaki}})."
       },
       "climax": {
         "year1": "deal with what still prowls the shrine at night.",

@@ -5,7 +5,7 @@
  * with one more for each season that changes it (data/seasons.ts).
  * Usage: bun run scenery:gen
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { LANTERN_DEFAULTS, WINDOW_GLOW, WINDOW_HALO } from '../data/lighting';
 import { PLANS } from '../data/maps/plans';
@@ -17,6 +17,9 @@ import { PAINTERS, WALL_MASKS } from '../src/core/art/scenery/index';
 import { gardenWall } from '../src/core/art/scenery/stones';
 import type { Drawn } from '../src/core/art/scenery/buildings';
 import { layOut, litFrame, type AtlasFrame } from '../src/core/world/scenery';
+import { TILE } from '../src/core/scale';
+import { parseWilds } from '../src/core/world/zone';
+import type { WildHome } from '../src/story/whereabouts';
 import { encodePng, within256 } from './png';
 
 const GEN = 'public/assets/gen';
@@ -91,6 +94,29 @@ const SEASONS = [
   'heldAutumn',
 ] as const satisfies readonly Season[];
 
+interface TiledLayer {
+  readonly name: string;
+  readonly objects?: readonly unknown[];
+}
+
+/** What of the maps the game must know without loading them: where its wild creatures live. */
+function whereabouts(): { readonly wilds: readonly WildHome[] } {
+  return {
+    wilds: (Object.keys(PLANS) as ZoneKey[]).flatMap((zone) => {
+      const map = JSON.parse(readFileSync(`data/maps/${zone}.tmj`, 'utf8')) as {
+        readonly layers: readonly TiledLayer[];
+      };
+      const objects = map.layers.find(({ name }) => name === 'wilds')?.objects ?? [];
+      return parseWilds(objects, TILE).map(({ name, species, since }) => ({
+        zone,
+        name,
+        species,
+        since,
+      }));
+    }),
+  };
+}
+
 /** Every file this script writes, by path. */
 export function sceneryFiles(): ReadonlyMap<string, Buffer> {
   const drawings = Object.entries(PAINTERS).flatMap(([key, paint]): [string, Bitmap][] => {
@@ -108,6 +134,7 @@ export function sceneryFiles(): ReadonlyMap<string, Buffer> {
   const { image, frames } = pack([...drawings, ...walls]);
   const files = new Map<string, Buffer>([
     [`${GEN}/scenery.png`, encodePng(image)],
+    ['data/maps/whereabouts.json', Buffer.from(`${JSON.stringify(whereabouts())}\n`)],
     ['data/maps/scenery.json', Buffer.from(`${JSON.stringify(frames)}\n`)],
   ]);
   for (const zone of Object.keys(PLANS) as ZoneKey[]) {

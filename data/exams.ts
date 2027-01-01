@@ -285,11 +285,20 @@ export function gapKey(gap: ExamGap<LessonId, SpeciesId, ClimaxId>): string {
   }
 }
 
-/** What the examiner says when the player is not ready: one line per thing missing. */
+/** What the examiner says when the player is not ready: one line per thing missing, with where to capture it. */
 export function notReadyDialogue(
   exam: ExamId,
   gaps: readonly ExamGap<LessonId, SpeciesId, ClimaxId>[],
+  placeOf: (species: SpeciesId) => string | null,
 ): DialogueDef {
   const def = EXAMS[exam];
-  return { speaker: def.examiner, lines: [def.notReady, ...gaps.map(gapKey)] };
+  const words = gaps.flatMap((gap) => {
+    const place = gap.kind === 'species' ? placeOf(gap.species) : null;
+    return gap.kind === 'species' && place !== null ? [[gap.species, place] as const] : [];
+  });
+  return {
+    words: Object.fromEntries(words),
+    speaker: def.examiner,
+    lines: [def.notReady, ...gaps.map(gapKey)],
+  };
 }

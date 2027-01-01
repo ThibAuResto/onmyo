@@ -3,6 +3,7 @@ import { NAME_MAX } from '../../../data/player';
 import { FIGHT_HELP, ISLAND_HELP } from '../../../data/keysHelp';
 import keyboardMapping from '../../../data/input/keyboard.json';
 import { RECAP } from '../../../data/recap';
+import { wantedTexts } from './wantedTexts';
 import { TEXTS } from '../../../data/i18n/texts';
 import {
   bookStyle,
@@ -119,7 +120,8 @@ describe.each(everySize())('the open notebook on $width×$height', (ui) => {
         for (const box of [now, head, ...years]) {
           expect(inside(box, at.left?.body ?? screen)).toBe(true);
         }
-        for (const text of Object.values(TEXTS[locale].objective ?? {}).map(String)) {
+        const all = Object.values(TEXTS[locale].objective ?? {}).map(String);
+        for (const text of [...all, ...wantedTexts(t)]) {
           const { first } = sideWords(now, S, null, text.replace(/\{\{\w+\}\}/g, '99'), null);
           expect(first.length * S.objective.height, text).toBeLessThanOrEqual(now.height);
         }

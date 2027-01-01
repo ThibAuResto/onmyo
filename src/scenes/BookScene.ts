@@ -17,7 +17,8 @@ import { pointerOf } from '../input/installPointer';
 import { progressOf } from '../progress/installProgress';
 import { titleFile, titleLook } from '../story/files';
 import { KeysSpread } from './book/keysSpread';
-import type { Asked, BookSpread } from './book/page';
+import type { Objective } from '../core/ui/objectiveText';
+import type { BookSpread } from './book/page';
 import { StorySpread } from './book/storySpread';
 import { TeamSpread } from './book/teamSpread';
 import { loadFiles } from './loadFiles';
@@ -33,7 +34,7 @@ const PAPER = cssColor(WASHI_COLORS.paper);
 export interface BookCall {
   readonly page: PageId;
   /** What the story asks now. */
-  readonly asked: Asked | null;
+  readonly asked: Objective | null;
   /** Once closed; `all`, the menu it came from closes too. */
   readonly done: (all: boolean) => void;
 }

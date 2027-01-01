@@ -4,6 +4,7 @@ import { PAGE_ARROW, STORY_PAGE, storyPageStyle, WASHI_COLORS } from '../../../d
 import type { ScreenLayout } from '../../core/scale';
 import type { UiRect } from '../../core/ui/dialogueBand';
 import { SCHOOL_YEARS, stacked, storyPageLayout } from '../../core/ui/storyPage';
+import { objectiveText } from '../../core/ui/objectiveText';
 import { sideWords } from '../../core/ui/sideMenu';
 import { shrunkSize } from '../../core/ui/titleLayout';
 import { progressOf } from '../../progress/installProgress';
@@ -100,7 +101,7 @@ export class StorySpread extends BookSpread {
         now,
         style,
         null,
-        asked === null ? t.t('menu.noObjective') : t.t(asked.key, asked.params),
+        asked === null ? t.t('menu.noObjective') : objectiveText(t, asked),
         asked?.why === undefined ? null : t.t(asked.why),
       );
       spread(this.objective, first, style.objective);

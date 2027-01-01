@@ -10,6 +10,7 @@ import {
   notReadyDialogue,
   type ExamDef,
 } from '../../../data/exams';
+import { wordsOf } from '../../../data/dialogueLines';
 import { TEXTS } from '../../../data/i18n/texts';
 import { PARTY } from '../../../data/year1';
 import { hasSpawn, ZONES } from '../../../data/maps/zones';
@@ -105,7 +106,7 @@ describe('the exams', () => {
         ...species.map((s) => ({ kind: 'species' as const, species: s })),
         ...climaxes.map((climax) => ({ kind: 'climax' as const, climax })),
       ];
-      const def = notReadyDialogue(id, gaps);
+      const def = notReadyDialogue(id, gaps, () => 'story.place.woods');
       expect(def.lines).toHaveLength(gaps.length + 1);
       expect(new Set(gaps.map(gapKey)).size).toBe(gaps.length);
       for (const key of [
@@ -114,7 +115,11 @@ describe('the exams', () => {
         ...exam.interlude.before,
         ...exam.interlude.after,
       ]) {
-        expect(t.t(key), key).not.toBe(key);
+        const said = t.t(key, wordsOf(t, def));
+        expect(said, key).not.toBe(key);
+        // Each creature with where it lives (#599).
+        if (key.includes('.species.')) expect(said).toContain(t.t('story.place.woods'));
+        expect(said, key).not.toContain('{{');
       }
     }
   });

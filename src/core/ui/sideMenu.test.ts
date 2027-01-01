@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOUSES } from '../../../data/houses';
 import { NAME_MAX } from '../../../data/player';
+import { wantedTexts } from './wantedTexts';
 import { TEXTS } from '../../../data/i18n/texts';
 import { isCompact, PANEL, sideMenuStyle } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
@@ -24,9 +25,9 @@ const MOST = sideEntries(false, true);
 
 /** Every objective of the game and its reasons, by text key; `{{…}}` are numbers, at most two digits. */
 const objectives = (locale: (typeof LOCALES)[number]): string[] =>
-  Object.values(TEXTS[locale].objective ?? {}).map((text) =>
-    String(text).replace(/\{\{\w+\}\}/g, '99'),
-  );
+  Object.values(TEXTS[locale].objective ?? {})
+    .map((text) => String(text).replace(/\{\{\w+\}\}/g, '99'))
+    .concat(wantedTexts(new Translator(TEXTS, locale)));
 
 describe('what the menu leads to', () => {
   it('starts on the way back to the game, and ends with the title', () => {
