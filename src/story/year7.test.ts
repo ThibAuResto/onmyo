@@ -33,6 +33,7 @@ import {
   eveningAt,
   endingNow,
   hasTurned,
+  isAway,
   heldBack,
   objectiveOf,
   sceneAsked,
@@ -241,6 +242,31 @@ describe('the empty school (#549)', () => {
     for (let at = 1; at < 7; at++) none.nextYear();
     for (const beat of home) none.live(beat);
     expect([echoes(none), stones(none)]).toEqual([0, 0]);
+    // There is one of each: caught, it is nowhere else; still loose, it left where it used to stand.
+    for (const ending of ['soothed', 'repelled'] as const) {
+      const progress = finished(6, ending);
+      progress.nextYear();
+      expect(isAway('okuro', progress)).toBe(false);
+      for (const beat of home) progress.live(beat);
+      for (const species of ['okuro', 'shinro', 'yurazu'] as const) {
+        expect(isAway(species, progress), species).toBe(true);
+        progress.record({ species, ...BOND });
+      }
+      expect(isAway('hayute', progress)).toBe(false);
+      expect(echoes(progress) + stones(progress), ending).toBe(2);
+    }
+  });
+
+  it('finds the caretaker at the foot of the beds, then by the sea, the water hot', () => {
+    const progress = seventh(...home, 'y7SchoolIn');
+    const still = CAST.filter(({ npc, steps }) => {
+      const step = stepOf(progress);
+      return npc === 'caretaker' && step !== null && steps.includes(step);
+    });
+    expect(still).toMatchObject([{ zone: 'house', sheet: 'caretakerBound' }]);
+    expect(CAST.filter(({ dialogue }) => dialogue === 'y7AfterCaretaker')).toMatchObject([
+      { zone: 'village', sheet: 'caretaker' },
+    ]);
   });
 });
 

@@ -5,7 +5,7 @@ import type { DuelId } from '../../data/duels';
 import { examRequired } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import type { SheetKey } from '../../data/characters';
-import { SPECIES } from '../../data/combat/creatures';
+import { SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { TYPE_CHART } from '../../data/combat/types';
 import { HOUSE_TYPES, type HouseId } from '../../data/houses';
 import { rivalHouse } from '../core/ceremony/ceremony';
@@ -150,13 +150,32 @@ export function keptNow<T extends string>(kept: Kept<T>, progress: Progress): T 
 const holds = (entry: { readonly steps: readonly StepId[] }, step: StepId | null): boolean =>
   step !== null && entry.steps.includes(step);
 
+/** Whether the player has one of these. */
+export const hasCaught = (species: SpeciesId, progress: Progress): boolean =>
+  progress.bonds.some((bond) => bond.species === species);
+
+/** The one of its kind is elsewhere during the step, not at its usual place. */
+export function isAway(species: string, progress: Progress): boolean {
+  const step = stepOf(progress);
+  return (STORY[progress.year]?.away ?? []).some((a) => a.species === species && holds(a, step));
+}
+
 /** Whether the last climax, or the one it names, ended the way this one needs, if it needs any. */
 const endedSo = (
-  { ending, of }: { readonly ending?: StoryEnding; readonly of?: ClimaxId },
+  {
+    ending,
+    of,
+    unlessCaught,
+  }: {
+    readonly ending?: StoryEnding;
+    readonly of?: ClimaxId;
+    readonly unlessCaught?: SpeciesId | undefined;
+  },
   progress: Progress,
 ): boolean =>
-  ending === undefined ||
-  (of === undefined ? endingNow(progress) : progress.endingOf(of)) === ending;
+  (ending === undefined ||
+    (of === undefined ? endingNow(progress) : progress.endingOf(of)) === ending) &&
+  (unlessCaught === undefined || !hasCaught(unlessCaught, progress));
 
 /** Whether it is still, or already, time for it, by what was lived. */
 const inTime = (

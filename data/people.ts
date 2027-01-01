@@ -20,6 +20,7 @@ type HairStyle =
   | 'swept'
   | 'crown'
   | 'braids'
+  | 'bunches'
   | 'bald';
 
 export type Extra =
@@ -117,6 +118,18 @@ const MIO: PersonLook = {
   sash: MOSS,
   trousers: TEA,
   extras: ['bundle'],
+};
+
+const CARETAKER: PersonLook = {
+  build: 'adult',
+  skin: P.skinPale,
+  eyes: P.ink,
+  hair: { style: 'bun', colors: GREY_HAIR },
+  coat: STONE,
+  inner: WHITE,
+  sash: WOOD,
+  trousers: STONE,
+  extras: ['apron', 'keys'],
 };
 
 const UME: PersonLook = {
@@ -264,17 +277,9 @@ export const PEOPLE = {
     trousers: PLUM,
     extras: ['priestHat', 'beard'],
   },
-  caretaker: {
-    build: 'adult',
-    skin: P.skinPale,
-    eyes: P.ink,
-    hair: { style: 'bun', colors: GREY_HAIR },
-    coat: STONE,
-    inner: WHITE,
-    sash: WOOD,
-    trousers: STONE,
-    extras: ['apron', 'keys'],
-  },
+  caretaker: CARETAKER,
+  /** The same, at the foot of the beds (docs/year-7.md, step 3). */
+  caretakerBound: { ...CARETAKER, extras: ['apron', 'keys', 'bound'] },
   /** Ume, in the kitchens. */
   ume: UME,
   /** The same, across the water (docs/year-7.md, step 3). */
@@ -358,18 +363,18 @@ export const PEOPLE = {
     build: 'child',
     skin: P.skinTan,
     eyes: P.wood[0],
-    hair: { style: 'braids', colors: BROWN_HAIR },
+    hair: { style: 'bunches', colors: CHESTNUT_HAIR },
     coat: ROSE,
     inner: PAPER,
     sash: GOLD,
     trousers: NIGHT,
   },
-  /** The mother of one of the little ones: the same braids (docs/year-7.md, step 8). */
+  /** The mother of one of the little ones: the same red hair (docs/year-7.md, step 8). */
   motherBound: {
     build: 'adult',
     skin: P.skinTan,
     eyes: P.wood[0],
-    hair: { style: 'braids', colors: BROWN_HAIR },
+    hair: { style: 'braids', colors: CHESTNUT_HAIR },
     coat: ROSE,
     inner: PAPER,
     sash: GOLD,

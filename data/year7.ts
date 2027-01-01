@@ -4,6 +4,7 @@
  */
 import type { StepDef } from '../src/core/story/steps';
 import type { ClimaxId } from './climax';
+import type { SpeciesId } from './combat/creatures';
 import type { SheetKey } from './characters';
 import type { CrowdDef } from './crowds';
 import { DUELS } from './duels';
@@ -97,6 +98,8 @@ const NOT_YET = ALL.slice(0, ALL.indexOf('y7Home'));
 /** On the way, whoever the climaxes of five years were: loose, and turned to the hill; or the stone that holds them. */
 const ECHOES: readonly {
   readonly of: ClimaxId;
+  /** There is only one: gone from its usual place, and not there at all once caught. */
+  readonly species?: SpeciesId;
   readonly zone: ZoneKey;
   readonly sheet: SheetKey;
   readonly facing: 'up' | 'left' | 'right';
@@ -118,6 +121,7 @@ const ECHOES: readonly {
   },
   {
     of: 'year2',
+    species: 'okuro',
     zone: 'port',
     sheet: 'okuroSit',
     facing: 'up',
@@ -127,6 +131,7 @@ const ECHOES: readonly {
   },
   {
     of: 'year3',
+    species: 'shinro',
     zone: 'seabed',
     sheet: 'shinro',
     facing: 'up',
@@ -136,6 +141,7 @@ const ECHOES: readonly {
   },
   {
     of: 'year4',
+    species: 'yurazu',
     zone: 'port',
     sheet: 'yurazu',
     facing: 'up',
@@ -194,6 +200,7 @@ const ROUND_THE_FIRES = [
 /** The morning after, in the order of no ranks. */
 const ON_THE_BEACH = [
   ['kiku', 'count-kiku', 'kiku', 'down', 'y7AfterKiku'],
+  ['caretaker', 'after-caretaker', 'caretaker', 'right', 'y7AfterCaretaker'],
   ['mio', 'count-mio', { beat: 'y2MioTame', yes: 'mioSleeve', no: 'mio' }, 'right', 'y7AfterMio'],
   ['yuki', 'count-yuki', 'yuki', 'right', 'y7AfterYuki'],
   ['keeper', 'count-keeper', 'keeper', 'up', 'y7AfterTomo'],
@@ -562,6 +569,9 @@ export const year7: YearDef = {
   // Without him, a last instrument is gone (`TURNS`, data/music/tracks.ts).
   turn: { beat: 'y7CoatFound', season: 'heldAutumn' },
   steps: YEAR_7,
+  away: ECHOES.flatMap(({ species, steps = WITHOUT_HIM }) =>
+    species === undefined ? [] : [{ species, steps }],
+  ),
   // It keeps its distance still.
   lags: { gap: 1, restMs: 1400 },
   sought: SOUGHT,
@@ -682,11 +692,12 @@ export const year7: YearDef = {
         ],
       },
     ]),
-    ...ECHOES.map(({ of, zone, stone, steps = WITHOUT_HIM }): DecorDef => ({
+    ...ECHOES.map(({ of, species, zone, stone, steps = WITHOUT_HIM }): DecorDef => ({
       zone,
       steps,
       ending: 'repelled',
       of,
+      unlessCaught: species,
       props: [['ropedRock', ...stone]],
     })),
     {
@@ -937,13 +948,14 @@ export const year7: YearDef = {
       facing: 'right',
       dialogue: { beat: 'y7HoshiOver', yes: 'y7SoraAfter', no: 'y7SoraSoup' },
     },
-    ...ECHOES.map(({ of, zone, sheet, facing, loose, steps = WITHOUT_HIM }): CastDef => ({
+    ...ECHOES.map(({ of, species, zone, sheet, facing, loose, steps = WITHOUT_HIM }): CastDef => ({
       zone,
       npc: `echo-${of}`,
       point: `echo-${of}`,
       steps,
       ending: 'soothed',
       of,
+      unlessCaught: species,
       sheet,
       facing,
       dialogue: loose,
@@ -969,6 +981,16 @@ export const year7: YearDef = {
       sheet: 'fisherBound',
       facing: 'right',
       dialogue: 'y7FisherStill',
+    },
+    // He went with Sensei Hoshi in year 5: he still sees to the beds.
+    {
+      zone: 'house',
+      npc: 'caretaker',
+      point: 'still-caretaker',
+      steps: TAKEN,
+      sheet: 'caretakerBound',
+      facing: 'down',
+      dialogue: 'y7CaretakerStill',
     },
     {
       zone: 'kitchen',
@@ -1127,12 +1149,13 @@ export const year7: YearDef = {
   ],
   scenes: SCENES,
   spots: [
-    ...ECHOES.map(({ of, zone, held, steps = WITHOUT_HIM }): SpotDef => ({
+    ...ECHOES.map(({ of, species, zone, held, steps = WITHOUT_HIM }): SpotDef => ({
       zone,
       area: `echo-stone-${of.slice(-1)}`,
       steps,
       ending: 'repelled',
       of,
+      unlessCaught: species,
       dialogue: held,
     })),
     { zone: 'hall', area: 'sealed-door', steps: since('y7Office'), dialogue: 'y7DoorOpen' },

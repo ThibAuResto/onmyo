@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBitmap } from '../src/core/art/pixels';
-import { decodePng, encodePng, trimPngHeight } from './png';
+import { decodePng, encodePng, trimPngHeight, within256 } from './png';
 
 /** A PNG whose pixel (x, y) is red x, green y: rows stay tellable apart. */
 function gradient(width: number, height: number): Buffer {
@@ -26,6 +26,27 @@ describe('encodePng', () => {
       expect(png[25]).toBe(type);
       expect(decodePng(png)).toEqual(image);
     }
+  });
+});
+
+describe('within256', () => {
+  it('sends the rarest colours to the nearest that stays', () => {
+    const image = createBitmap(300, 3);
+    for (let p = 0; p < 900; p++) {
+      // 256 colours seen twice or more, then 44 seen once, each a shade away from one of them.
+      const i = p < 600 ? p % 256 : p - 600 < 44 ? p - 600 : 0;
+      const rare = p >= 600 && p - 600 < 44;
+      image.data.set([i, 0, rare ? 1 : 0, 255], p * 4);
+    }
+    const out = within256(image);
+    expect(encodePng(out)[25]).toBe(3);
+    expect([...out.data.subarray(643 * 4, 644 * 4)]).toEqual([43, 0, 0, 255]);
+    expect(out.data.subarray(0, 600 * 4)).toEqual(image.data.subarray(0, 600 * 4));
+  });
+
+  it('leaves an image that fits as it is', () => {
+    const image = createBitmap(16, 16);
+    expect(within256(image)).toBe(image);
   });
 });
 

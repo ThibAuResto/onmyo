@@ -61,13 +61,13 @@ Le directeur regarde sa fenêtre éclairée, chaque soir, par-dessus l'eau. Un m
 Le joueur a la clé. Il est en septième année. Il est désormais, sur cette île, **ce qui ressemble le plus à un grand**.
 
 ### 3. L'école vide
-La zone de l'année, c'est **chez soi**. On y va de jour, par le fond de la mer, avec Ren, et on n'entre d'abord que dans les ailes : le dortoir, la cuisine, la bibliothèque.
+La zone de l'année, c'est **chez soi**. On y va de jour, par le fond de la mer, avec Ren, et on n'entre d'abord que dans les ailes : le dortoir, la cuisine, la bibliothèque. Au pied des lits, le concierge, parti avec Hoshi en année 5, une main levée comme pour compter : il en était à trente-deux. Il est sur la plage à la fin, et l'eau du thé est chaude.
 
 Tout est rangé. Les lits sont faits. Quelqu'un change l'eau des vases. Dans les couloirs, des gens et des bêtes debout, côte à côte, un ofuda sur chacun. On passe entre Ume et un Hayute. Elle a les yeux ouverts, et de la farine sur les mains.
 
 Dans une maison où plus personne ne fait de bruit, d'autres choses ont fini par s'installer. Ce sont les deux créatures de l'année : **Shojime** derrière le papier des portes, **Usukemu** au-dessus du fourneau éteint.
 
-Et sur le chemin, tous ceux qu'on a croisés en sept ans regardent la colline. Selon les choix du joueur : Kuromoya, Okuro, Shinro, Yurazu et Miagero, assis, dispersés, libres ; ou les pierres et les cordes qui les tiennent, et qui vibrent toutes à la même note.
+Et sur le chemin, tous ceux qu'on a croisés en sept ans regardent la colline. Selon les choix du joueur : Kuromoya, Okuro, Shinro, Yurazu et Miagero, assis, dispersés, libres ; ou les pierres et les cordes qui les tiennent, et qui vibrent toutes à la même note. Okuro, Shinro et Yurazu sont uniques : capturés, ils ne sont pas sur le chemin ; libres, ils ont quitté l'endroit où on les trouvait.
 
 ### 4. Le livre oublié : le fragment
 Yuki a laissé un seul livre à l'école, pour qu'il y ait une raison de revenir. Le plus vieux, celui dont on ne lit plus la couverture. Impossible de l'ouvrir sans *Arawa*, et Yuki voulait que ce soit le joueur qui le lance.

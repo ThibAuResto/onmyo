@@ -115,6 +115,38 @@ export function encodePng(image: Bitmap): Buffer {
   ]);
 }
 
+/**
+ * The same image in 256 colours at most: the rarest ones go to the nearest that
+ * stays. For the large drawings whose mixed tints overflow a palette by a few
+ * hundred pixels, and weigh four times more for it.
+ */
+export function within256(image: Bitmap): Bitmap {
+  const words = new DataView(image.data.buffer, image.data.byteOffset, image.data.byteLength);
+  const counts = new Map<number, number>();
+  for (let at = 0; at < image.data.length; at += 4) {
+    const color = words.getUint32(at);
+    counts.set(color, (counts.get(color) ?? 0) + 1);
+  }
+  if (counts.size <= 256) return image;
+  const sorted = [...counts].sort(([a, m], [b, n]) => n - m || a - b).map(([color]) => color);
+  const kept = sorted.slice(0, 256);
+  const channel = (color: number, k: number): number => (color >>> (24 - k * 8)) & 255;
+  const apart = (a: number, b: number): number =>
+    [0, 1, 2, 3].reduce((sum, k) => sum + (channel(a, k) - channel(b, k)) ** 2, 0);
+  const nearest = new Map(
+    sorted
+      .slice(256)
+      .map((color) => [color, kept.reduce((a, b) => (apart(color, b) < apart(color, a) ? b : a))]),
+  );
+  const out = createBitmap(image.width, image.height);
+  const outWords = new DataView(out.data.buffer, out.data.byteOffset, out.data.byteLength);
+  for (let at = 0; at < image.data.length; at += 4) {
+    const color = words.getUint32(at);
+    outWords.setUint32(at, nearest.get(color) ?? color);
+  }
+  return out;
+}
+
 /** The image as one byte a pixel into a palette, a quarter lighter; null past 256 colours. */
 function indexColors(
   image: Bitmap,

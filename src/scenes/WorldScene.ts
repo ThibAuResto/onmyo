@@ -153,6 +153,7 @@ import {
   sceneIn,
   sceneLit,
   sceneOn,
+  isAway,
   rainsSince,
   lagsNow,
   seasonNow,
@@ -611,6 +612,7 @@ export class WorldScene extends Phaser.Scene {
       if (roster.isCaptured(zone, wild.name)) return [];
       // Those the story brings are not here yet.
       if (wild.since !== null && isBeatId(wild.since) && !progress.has(wild.since)) return [];
+      if (isAway(wild.species, progress)) return [];
       const hideout = roster.of(zone, wild.name)?.hideout;
       const at = this.hideouts.find((h) => h.wild === wild.name && h.name === hideout);
       return [at === undefined ? wild : { ...wild, tile: at.tile }];

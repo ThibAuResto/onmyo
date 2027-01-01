@@ -225,7 +225,7 @@
       "1": "The shadow does not move. It will wait under the moon."
     },
     "climaxLost": {
-      "1": "Your shiki falls back, worn out. Kuromoya stays there, under the moon. Come back when you are ready."
+      "1": "Your shiki falls back, worn out. Kuromoya stays there, under the moon. Come back whenever you want."
     },
     "climaxSoothed": {
       "1": "Kuromoya's cry dies away. It looks at you for a long time, then walks off into the night.",
@@ -294,7 +294,7 @@
       "2": "Too late. The moon is setting, and the tracks are fading. It will be back at the next full moon."
     },
     "rivalNightLost": {
-      "1": "See? You're not ready yet. But you didn't back down.",
+      "1": "See? It was too soon. But you didn't back down.",
       "2": "Anyway, the moon is setting. The tracks are fading. It will be back at the next full moon."
     },
     "rivalShrine": {
@@ -1434,7 +1434,7 @@
       "1": "The sealed door. The ofuda rise a little, then fall back. Rise, then fall back."
     },
     "y3Lantern": {
-      "1": "I saw you come back out of the mist. Twice. You walked straight, and you came back all the same.",
+      "1": "Twice, the mist turned you around. You were walking straight, though. And you will go back.",
       "2": "When I light the lanterns in the evening, people thank me for chasing the night away.",
       "3": "A lantern does not chase the night away. It tells you where you are. That is already a lot.",
       "4": "One stroke of the brush, in the air. Only one, and don't correct it. And the word: Akari."
@@ -2229,7 +2229,7 @@
     "y4TokiLights": {
       "1": "I'm staying. I don't even have a fire to keep any more, but I'm staying.",
       "2": "No. Hush, Ren. Hand me the pot.",
-      "3": "I put it out in the spring. Look at my hands: they haven't forgotten. There. It's caught.",
+      "3": "I put it out this summer. Look at my hands: they haven't forgotten. There. It's caught.",
       "4": "You can move a fire. It's people who make a fuss."
     },
     "y4ElderWaits": {
@@ -2368,7 +2368,7 @@
       "2": "Look at them. That's why we did it."
     },
     "y4RenGuardian": {
-      "1": "My guardian? No, he didn't come to watch. He sleeps a lot in winter it's normal in winter.",
+      "1": "My guardian? No, he didn't come to watch. He sleeps a lot, in winter. That's normal, in winter.",
       "2": "Right. Shall we go in? Their lips are blue."
     },
     "y4RenShowDone": {
@@ -4087,19 +4087,28 @@
       "1": "Okuro comes out of the dark without a sound. He brings back two little ones, eyes wide open. He leaves them here, and goes."
     },
     "y6EchoWolfSeal": {
-      "1": "Okuro's way through has been shut since year two. It is shut to them too. They only have the road."
+      "1": "Your ofuda from year two still bar Okuro's trails. The ranks cannot use them either. They only have the road."
+    },
+    "y6EchoWolfYours": {
+      "1": "Okuro did not wait for your call. He comes out of the dark with two little ones, eyes wide open. He leaves them here, and goes back."
     },
     "y6EchoClam": {
       "1": "Far out on the sand, Shinro breathes. A little mist goes over the shore. The ranks no longer know where the quay is."
     },
     "y6EchoClamSeal": {
-      "1": "No mist tonight. Shinro is sealed, and the air is clear. You saw them coming from far away."
+      "1": "No mist tonight. Shinro is silent, and the air is clear. You saw them coming from far away."
+    },
+    "y6EchoClamYours": {
+      "1": "Your Shinro opens her shell a little. Some mist goes over the shore. The ranks no longer know where the quay is."
     },
     "y6EchoFish": {
       "1": "The ground lifts, only just. Yurazu has turned over, down there. The front rank falls and sits."
     },
     "y6EchoFishSeal": {
-      "1": "They push, and the wall does not shake. The stone you laid on Yurazu holds the whole hill."
+      "1": "They push, and the wall does not shake. The stone you laid, the winter of Yurazu, holds the whole hill."
+    },
+    "y6EchoFishYours": {
+      "1": "The ground lifts, only just. It is your Yurazu, turning over. The front rank falls and sits."
     },
     "y6EchoParade": {
       "1": "Footsteps, little bells. Miagero's parade goes by between the ranks and the wall. For an hour, nobody can move forward."
@@ -4726,6 +4735,9 @@
     "y7FisherStill": {
       "1": "She does not answer. She is breathing, slowly, in time with the others. Her boots are still wet."
     },
+    "y7CaretakerStill": {
+      "1": "The caretaker, at the foot of the beds, one hand raised as if to count. He had got to thirty-two."
+    },
     "y7UmeStill": {
       "1": "You say her name. Nothing moves in her eyes. She does not look sad. She does not look like anything."
     },
@@ -4763,7 +4775,7 @@
       "1": "The stone you drove it back to. Someone brought it down here. The rope is humming, very low."
     },
     "y7StoneOkuro": {
-      "1": "A wolf is held under there. The rope is humming. It is the same note as before."
+      "1": "A wolf is held under there. Its seal had come open on its own, long ago. Someone tied the knot again, good and tight. The rope hums."
     },
     "y7StoneShinro": {
       "1": "The rope goes three times round the stone. It is humming, with no wind, on a single note."
@@ -5009,7 +5021,7 @@
       "1": "My neighbour is over there. And his brother. I'm not stopping. If I stop, I'll stay."
     },
     "y7WalkCourtEnd": {
-      "1": "The door of the great hall is ajar. Just above, the lamp in the office is lit, as it has been every night for thirty years."
+      "1": "The door of the great hall is ajar. Just above, the lamp in the office is lit, as it has been every night since summer."
     },
     "y7WalkFisher": {
       "1": "She moved aside too. Her gaze goes right through you, up to the hill. She is still wearing her boots."
@@ -5021,7 +5033,7 @@
       "1": "He shut his door behind him, the night he left. The key is still in his hand."
     },
     "y7WalkMother": {
-      "1": "The same braids as the little girl. The same way of tilting her head. You tell her a dumpling is waiting for her. It changes nothing. You tell her all the same."
+      "1": "The same red hair as the little girl. The same way of tilting her head. You tell her a dumpling is waiting for her. It changes nothing. You tell her all the same."
     },
     "y7WalkUme": {
       "1": "She has come out into the yard, her apron quite clean. Ren straightens her kerchief, without a word, and walks on."
@@ -5347,6 +5359,9 @@
     },
     "y7AfterKiku": {
       "1": "Where do we start? With the doors. We need plenty of them, and not one lock."
+    },
+    "y7AfterCaretaker": {
+      "1": "It's Tuesday. The water is hot. Kiku, not a word."
     },
     "y7AfterMio": {
       "1": "Last night I forgot to count. I slept."
@@ -5825,7 +5840,7 @@
     }
   },
   "exam": {
-    "accept": "I'm ready.",
+    "accept": "Let's go.",
     "decline": "Not now.",
     "notReady": "Not so fast. Before the exam, you still have to:",
     "missing": {
@@ -6344,7 +6359,7 @@
     "firstMoon": "The creatures have been restless for days. Tonight the moon is full.",
     "investigate": "All the creatures are crying out. Something came through here.",
     "rival": "An unknown beast is prowling. Ren wants to deal with it alone.",
-    "secondMoon": "The beast only comes back at the full moon. Be ready.",
+    "secondMoon": "The beast only comes back at the full moon. Get some rest before then.",
     "climax": "The beast awaits you there. Weaken it, then its fate is yours to decide.",
     "fragment": "It left something behind, on the flagstones.",
     "species": "Sensei Hoshi wants you to know every creature of the year.",
@@ -6501,7 +6516,7 @@
     "y7Tracks": "Seventh year. The leaves have turned red. Not one of them falls.",
     "y7Bowls": "There are full bowls left on the table.",
     "y7Lamp": "The headmaster did not come to call the roll.",
-    "y7Home": "You have the keys. You are the eldest now.",
+    "y7Home": "You have the keys. It is yours to open, now.",
     "y7Wings": "Everything is tidy. Someone changes the water in the vases.",
     "y7Register": "Yuki left just the one, to have a reason to come back.",
     "y7Species": "They have settled where nobody makes a sound any more.",

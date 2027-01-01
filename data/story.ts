@@ -6,6 +6,7 @@ import type { DuelId } from './duels';
 import type { YearEndId } from './exams';
 import type { DialogueId } from './dialogues';
 import type { ClimaxId } from './climax';
+import type { SpeciesId } from './combat/creatures';
 import type { TrackId } from './music/tracks';
 import type { ActId } from './acts';
 import type { Plan } from '../src/core/world/scenery';
@@ -86,6 +87,8 @@ export interface YearDef {
   readonly lags?: { readonly gap: number; readonly restMs: number };
   /** The shiki stays behind from this moment on: it is not on the map. */
   readonly strays?: { readonly after: BeatId; readonly until: BeatId };
+  /** The one of its kind left its usual place for these steps: it is not met there. */
+  readonly away?: readonly { readonly species: SpeciesId; readonly steps: readonly StepId[] }[];
   /** What the player has to do, in order. */
   readonly steps: readonly StepDef<StepId, StoryState>[];
   readonly sought: Readonly<Partial<Record<StepId, Sought>>>;
@@ -197,6 +200,8 @@ export interface DecorDef {
   readonly ending?: StoryEnding;
   /** That climax, whichever came after it. */
   readonly of?: ClimaxId;
+  /** Not once the player caught one: there is only one of them. */
+  readonly unlessCaught?: SpeciesId | undefined;
   /** Only until, or only once, this is past. */
   readonly until?: BeatId;
   readonly after?: BeatId;
@@ -279,6 +284,8 @@ export interface CastDef {
   readonly ending?: StoryEnding;
   /** That climax, whichever came after it. */
   readonly of?: ClimaxId;
+  /** Not once the player caught one: there is only one of them. */
+  readonly unlessCaught?: SpeciesId | undefined;
   /** Only if this is the rival's house: his guardian and his shiki are its own. */
   readonly rivalOf?: HouseId;
   /** Past `until`, they are back at their usual place, not gone. */
@@ -388,6 +395,8 @@ export interface SpotDef {
   /** Only if that climax ended so. */
   readonly ending?: StoryEnding;
   readonly of?: ClimaxId;
+  /** Not once the player caught one: there is only one of them. */
+  readonly unlessCaught?: SpeciesId | undefined;
   readonly dialogue: Told;
   /** Text key of what confirm does here. */
   readonly prompt?: string;

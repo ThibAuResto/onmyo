@@ -192,7 +192,7 @@
     },
     "examReady": {
       "1": "Tu as suivi les cours, capturé les créatures de l'île, et le calme est revenu au sanctuaire. C'est l'heure de l'examen de fin d'année.",
-      "2": "Je lâche une créature, et tu l'apprivoises ou tu la lies. Une fois l'examen réussi, l'année sera finie. Prêt ?"
+      "2": "Je lâche une créature, et tu l'apprivoises ou tu la lies. Une fois l'examen réussi, l'année sera finie. On y va ?"
     },
     "examDeclined": {
       "1": "Prends ton temps. Je reste ici."
@@ -225,7 +225,7 @@
       "1": "L'ombre ne bouge pas. Elle attendra sous la lune."
     },
     "climaxLost": {
-      "1": "Ton shiki recule, épuisé. Kuromoya reste là, sous la lune. Reviens quand tu seras prêt."
+      "1": "Ton shiki recule, épuisé. Kuromoya reste là, sous la lune. Reviens quand tu veux."
     },
     "climaxSoothed": {
       "1": "Le cri de Kuromoya s'éteint. Il te regarde longtemps, puis s'éloigne dans la nuit.",
@@ -294,7 +294,7 @@
       "2": "Trop tard. La lune se couche, et les traces s'effacent. Il reviendra à la prochaine pleine lune."
     },
     "rivalNightLost": {
-      "1": "Tu vois ? Tu n'es pas encore prêt. Mais tu n'as pas reculé.",
+      "1": "Tu vois ? C'était trop tôt. Mais tu n'as pas reculé.",
       "2": "De toute façon, la lune se couche. Les traces s'effacent. Il reviendra à la prochaine pleine lune."
     },
     "rivalShrine": {
@@ -318,7 +318,7 @@
     },
     "naoBetween": {
       "1": "Ren ne parle plus que de la prochaine pleine lune.",
-      "2": "Repose-toi quand tu seras prêt. Je te réveillerai s'il se passe quelque chose."
+      "2": "Repose-toi quand tu veux. Je te réveillerai s'il se passe quelque chose."
     },
     "naoWakesAgain": {
       "1": "Debout ! La lune est pleine, et on n'entend plus rien. Rien du tout.",
@@ -1314,7 +1314,7 @@
       "1": "Je balaie les marches. Elle retombe. Je balaie. C'est une bonne journée."
     },
     "y3Mist": {
-      "1": "Du blanc, et rien derrière. Tu avances, et tu te retrouves dos à la brume, comme si elle t'avait retourné."
+      "1": "Du blanc, et rien derrière. Tu avances, et tu te retrouves dos à la brume, comme si elle t'avait fait tourner."
     },
     "y2RenDown": {
       "1": "Il m'a regardé. Ne le raconte à personne. Enfin, pas tout de suite."
@@ -1434,7 +1434,7 @@
       "1": "La porte scellée. Les ofuda se soulèvent un peu, puis retombent. Se soulèvent, puis retombent."
     },
     "y3Lantern": {
-      "1": "Je t'ai vu revenir de la brume. Deux fois. Tu marchais droit, et tu es revenu quand même.",
+      "1": "Deux fois, la brume t'a fait faire demi-tour. Tu marchais droit, pourtant. Et tu vas y retourner.",
       "2": "Quand j'allume les lanternes, le soir, on me remercie de chasser la nuit.",
       "3": "Une lanterne ne chasse pas la nuit. Elle dit où tu es. C'est déjà beaucoup.",
       "4": "Un trait de pinceau, en l'air. Un seul, sans le corriger. Et le mot : Akari."
@@ -1825,7 +1825,7 @@
       "1": "Je ne sais pas quoi faire de mes mains. Tu n'aurais pas quelque chose à recoudre ?"
     },
     "y3RenSoothed": {
-      "1": "Je t'ai vu tout du long. Un point, tout petit. Et puis plus rien.",
+      "1": "Je te voyais tout du long. Un point, tout petit. Et puis plus rien.",
       "2": "Je n'ai pas bougé. C'est ça, le plus dur, en fait. Elle dort ? Bon."
     },
     "y3RenRepelled": {
@@ -1900,7 +1900,7 @@
       "1": "Lettre trois : il pleut. Lettre quatre : il pleut encore. La sept est mieux, il y a une grenouille."
     },
     "y3RenAfter": {
-      "1": "Du toit du dortoir, on voit la côte. J'y suis monté hier. Ne le dis pas à la concierge."
+      "1": "Du toit du dortoir, on voit la côte. J'y suis monté hier. Ne le dis pas au concierge."
     },
     "y3TomoAfter": {
       "1": "Elles ont toutes levé le nez le même matin. Depuis, elles courent. Qui prends-tu, et qui reste ?"
@@ -2229,7 +2229,7 @@
     "y4TokiLights": {
       "1": "Je reste. Je n'ai même plus de feu à garder, mais je reste.",
       "2": "Non. Tais-toi, Ren. Passe-moi la marmite.",
-      "3": "Je l'avais éteint au printemps. Regarde mes mains : elles n'ont pas oublié. Là. Il a pris.",
+      "3": "Je l'avais éteint cet été. Regarde mes mains : elles n'ont pas oublié. Là. Il a pris.",
       "4": "Un feu, ça se déménage. C'est les gens qui font des histoires."
     },
     "y4ElderWaits": {
@@ -2281,7 +2281,7 @@
     },
     "y4EchoUnder": {
       "1": "La neige est tombée à un pas de sa main tendue. Rien n'a prévenu.",
-      "2": "Puis, sous la terre, très loin, quelque chose cogne. Une fois. Tu connais cette voix. C'est vous qui l'avez mise là."
+      "2": "Puis, sous la terre, très loin, quelque chose cogne. Une fois. Tu connais cette voix. C'est toi qui l'as mise là."
     },
     "y4Sheltered": {
       "1": "Un, deux… six. Et deux marmites. Entrez, entrez, il y a de la soupe.",
@@ -2368,7 +2368,7 @@
       "2": "Regarde-les. C'est pour ça qu'on l'a fait."
     },
     "y4RenGuardian": {
-      "1": "Mon gardien ? Non, il n'est pas venu voir. Il dort beaucoup l'hiver c'est normal l'hiver.",
+      "1": "Mon gardien ? Non, il n'est pas venu voir. Il dort beaucoup, l'hiver. C'est normal, l'hiver.",
       "2": "Bon. On rentre ? Ils ont les lèvres bleues."
     },
     "y4RenShowDone": {
@@ -4078,7 +4078,7 @@
       "1": "Dans le jardin, plus rien ne bouge. Celles de dedans et celles de dehors se regardent."
     },
     "y6EchoLost": {
-      "1": "Un cri, tout près. Kuromoya est là, celui que tu as laissé partir. Il a crié avant que les rangs bougent. Tu es prêt à temps."
+      "1": "Un cri, tout près. Kuromoya est là, celui que tu as laissé partir. Il a crié avant que les rangs bougent. Tu as le temps de te préparer."
     },
     "y6EchoLostSeal": {
       "1": "Le vieux sceau de Kuromoya tient toujours, sur le chemin du sanctuaire. Les rangs n'y passent pas. Il y en a moins, ici."
@@ -4087,19 +4087,28 @@
       "1": "Okuro sort du noir, sans un bruit. Il ramène deux petites, les yeux bien ouverts. Il les pose là, et il repart."
     },
     "y6EchoWolfSeal": {
-      "1": "Le passage d'Okuro est fermé depuis l'année deux. Il est fermé pour eux aussi. Ils n'ont que la route."
+      "1": "Tes ofuda de l'année deux barrent toujours les sentiers d'Okuro. Les rangs n'y passent pas non plus. Ils n'ont que la route."
+    },
+    "y6EchoWolfYours": {
+      "1": "Okuro n'a pas attendu que tu l'appelles. Il sort du noir et ramène deux petites, les yeux bien ouverts. Il les pose là, et il repart."
     },
     "y6EchoClam": {
       "1": "Très loin sur le sable, Shinro souffle. Un peu de brume passe sur la grève. Les rangs ne savent plus où est le quai."
     },
     "y6EchoClamSeal": {
-      "1": "Pas de brume, cette nuit. Shinro est scellée, et l'air est clair. On les a vues venir de loin."
+      "1": "Pas de brume, cette nuit. Shinro se tait, et l'air est clair. On les a vues venir de loin."
+    },
+    "y6EchoClamYours": {
+      "1": "Ta Shinro entrouvre sa coquille. Un peu de brume passe sur la grève. Les rangs ne savent plus où est le quai."
     },
     "y6EchoFish": {
       "1": "La terre se soulève, à peine. Yurazu s'est retourné, là-dessous. Le premier rang tombe assis."
     },
     "y6EchoFishSeal": {
-      "1": "Ils poussent, et le mur ne tremble pas. La pierre que tu as posée sur Yurazu tient toute la colline."
+      "1": "Ils poussent, et le mur ne tremble pas. La pierre que tu as posée, l'hiver de Yurazu, tient toute la colline."
+    },
+    "y6EchoFishYours": {
+      "1": "La terre se soulève, à peine. C'est ton Yurazu qui se retourne. Le premier rang tombe assis."
     },
     "y6EchoParade": {
       "1": "Des pas, des grelots. La parade de Miagero passe entre les rangs et le mur. Pendant une heure, personne ne peut avancer."
@@ -4726,6 +4735,9 @@
     "y7FisherStill": {
       "1": "Elle ne répond pas. Elle respire, lentement, au même rythme que les autres. Ses bottes sont encore mouillées."
     },
+    "y7CaretakerStill": {
+      "1": "Le concierge, au pied des lits, une main levée comme pour compter. Il en était à trente-deux."
+    },
     "y7UmeStill": {
       "1": "Tu dis son nom. Rien ne bouge dans ses yeux. Elle n'a pas l'air triste. Elle n'a l'air de rien."
     },
@@ -4763,7 +4775,7 @@
       "1": "La pierre où tu l'as repoussé. Quelqu'un l'a descendue jusqu'ici. La corde vibre, tout bas."
     },
     "y7StoneOkuro": {
-      "1": "Un loup tient là-dessous. La corde vibre. C'est la même note que tout à l'heure."
+      "1": "Un loup tient là-dessous. Son sceau s'était ouvert tout seul, il y a longtemps. Quelqu'un a refait le nœud, bien serré. La corde vibre."
     },
     "y7StoneShinro": {
       "1": "La corde fait trois fois le tour de la pierre. Elle vibre, sans vent, sur une seule note."
@@ -5009,7 +5021,7 @@
       "1": "Il y a mon voisin, là-bas. Et son frère. Je ne m'arrête pas. Si je m'arrête, je reste."
     },
     "y7WalkCourtEnd": {
-      "1": "La porte de la grande salle est entrouverte. Juste au-dessus, la lampe du bureau est allumée, comme toutes les nuits depuis trente ans."
+      "1": "La porte de la grande salle est entrouverte. Juste au-dessus, la lampe du bureau est allumée, comme toutes les nuits depuis l'été."
     },
     "y7WalkFisher": {
       "1": "Elle s'est écartée, elle aussi. Son regard te passe au travers et va jusqu'à la colline. Elle a toujours ses bottes."
@@ -5021,7 +5033,7 @@
       "1": "Il a refermé sa porte derrière lui, la nuit où il est parti. Il a encore la clé dans la main."
     },
     "y7WalkMother": {
-      "1": "Les mêmes nattes que la petite. La même façon de pencher la tête. Tu lui dis qu'une boulette l'attend. Ça ne change rien. Tu le lui dis quand même."
+      "1": "Les mêmes cheveux roux que la petite. La même façon de pencher la tête. Tu lui dis qu'une boulette l'attend. Ça ne change rien. Tu le lui dis quand même."
     },
     "y7WalkUme": {
       "1": "Elle est sortie dans la cour, son tablier bien propre. Ren lui remet son foulard droit, sans rien dire, et il avance."
@@ -5347,6 +5359,9 @@
     },
     "y7AfterKiku": {
       "1": "On commence par quoi ? Par les portes. Il en faut beaucoup, et aucune serrure."
+    },
+    "y7AfterCaretaker": {
+      "1": "On est mardi. L'eau est chaude. Kiku, ne dis rien."
     },
     "y7AfterMio": {
       "1": "Cette nuit, j'ai oublié de compter. J'ai dormi."
@@ -5825,7 +5840,7 @@
     }
   },
   "exam": {
-    "accept": "Je suis prêt.",
+    "accept": "On y va.",
     "decline": "Pas maintenant.",
     "notReady": "Pas si vite. Avant l'examen, il te reste encore à faire :",
     "missing": {
@@ -6344,7 +6359,7 @@
     "firstMoon": "Les créatures sont nerveuses depuis des jours. Ce soir, la lune est pleine.",
     "investigate": "Toutes les créatures crient. Quelque chose est passé par là.",
     "rival": "Une bête inconnue rôde. Ren veut régler ça seul.",
-    "secondMoon": "La bête ne revient qu'à la pleine lune. Sois prêt.",
+    "secondMoon": "La bête ne revient qu'à la pleine lune. Repose-toi bien avant.",
     "climax": "La bête t'y attend. Affaiblis-la, puis tu décideras de son sort.",
     "fragment": "Il a laissé quelque chose derrière lui, sur les dalles.",
     "species": "Sensei Hoshi veut que tu connaisses toutes les créatures de l'année.",
@@ -6501,7 +6516,7 @@
     "y7Tracks": "Septième année. Les feuilles ont rougi. Aucune ne tombe.",
     "y7Bowls": "Il reste des bols pleins sur la table.",
     "y7Lamp": "Le directeur n'est pas venu faire l'appel.",
-    "y7Home": "Tu as les clés. C'est toi le plus grand, maintenant.",
+    "y7Home": "Tu as les clés. C'est à toi d'ouvrir, maintenant.",
     "y7Wings": "Tout est rangé. Quelqu'un change l'eau des vases.",
     "y7Register": "Yuki en a laissé un seul, pour avoir une raison de revenir.",
     "y7Species": "Elles se sont installées là où plus personne ne fait de bruit.",

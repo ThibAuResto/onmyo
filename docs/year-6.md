@@ -133,10 +133,12 @@ Ren l'apprend en même temps. Il regarde les deux bêtes endormies l'une contre 
 | | Laissé libre | Refermé |
 |---|---|---|
 | **Kuromoya** (1) | Il crie avant que les rangs bougent | Son sceau barre toujours le sanctuaire : ils n'y passent pas |
-| **Okuro** (2) | Il ramène au portail les petites qu'on a réveillées | Son ancien passage est fermé, à eux aussi |
+| **Okuro** (2) | Il ramène au portail les petites qu'on a réveillées | Les ofuda de l'année 2 barrent toujours ses sentiers, à eux aussi |
 | **Shinro** (3) | Elle souffle un peu de brume sur la grève | Pas de brume : on les voit venir de loin |
 | **Yurazu** (4) | Il se tourne, et le premier rang tombe assis | La pierre tient, le mur ne tremble pas |
 | **Miagero** (5) | Sa parade s'allonge entre les rangs et l'école, une heure | Le vieux trait d'ofuda luit encore, une heure |
+
+Ceux dont il n'existe qu'un seul (Okuro, Shinro, Yurazu) répondent comme les siens à qui les a capturés.
 
 **La deuxième nuit, une cloche.** Très loin, très douce. Toutes les créatures **liées** lèvent la tête en même temps, celles du joueur aussi. Une seule fait trois pas vers le mur, puis s'arrête et revient. Elle a changé (voir « Lier ou apprivoiser »).
 
