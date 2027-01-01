@@ -177,10 +177,13 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   guardianTakoroSealed: 6,
 };
 
+/** The first school year a game may show that sheet. */
+export const sheetSince = (key: SheetKey): number => SHEET_YEARS[key] ?? 1;
+
 /** Every sheet a game may show on its maps in that school year. */
 export const sheetsOf = (year: number): SheetKey[] =>
   (Object.keys(SHEETS) as SheetKey[]).filter(
-    (key) => !BATTLE_ONLY_SHEETS.has(key) && (SHEET_YEARS[key] ?? 1) <= year,
+    (key) => !BATTLE_ONLY_SHEETS.has(key) && sheetSince(key) <= year,
   );
 
 /** Creatures one tile wide and high. Every other one and every person take a frame of 64 (GAME_DESIGN.md §9.1), Shinro, Yurazu and Miagero one of 192. */

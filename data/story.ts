@@ -33,18 +33,18 @@ import { YEAR_7_BEATS, YEAR_7_SKIPS, year7, type YEAR_7 } from './year7';
  * nothing else keeps are saved.
  */
 
-/** What the names of the years are taken from: a year left out of these cannot use its own. */
-const BEATS = [
-  ...YEAR_1_BEATS,
-  ...YEAR_2_BEATS,
-  ...YEAR_3_BEATS,
-  ...YEAR_4_BEATS,
-  ...YEAR_5_BEATS,
-  ...YEAR_6_BEATS,
-  ...YEAR_7_BEATS,
-  /** The scroll of a saved game has said what it is (#481). */
-  'scrollTold',
+/** The beats of each year, the first one first. */
+const YEAR_BEATS = [
+  YEAR_1_BEATS,
+  YEAR_2_BEATS,
+  YEAR_3_BEATS,
+  YEAR_4_BEATS,
+  YEAR_5_BEATS,
+  YEAR_6_BEATS,
+  YEAR_7_BEATS,
 ] as const;
+/** Of any year: the scroll of a saved game has said what it is (#481). */
+const ANY_YEAR_BEATS = ['scrollTold'] as const;
 type Step = (
   | typeof YEAR_1
   | typeof YEAR_2
@@ -65,13 +65,21 @@ export const SKIPS = {
 } as const satisfies Record<string, TimeSkip>;
 
 /** A moment of the story no other part of the save tells. */
-export type BeatId = (typeof BEATS)[number];
+export type BeatId = (typeof YEAR_BEATS)[number][number] | (typeof ANY_YEAR_BEATS)[number];
+/** The year of each beat. */
+const BEAT_YEARS: ReadonlyMap<string, number> = new Map([
+  ...ANY_YEAR_BEATS.map((beat) => [beat, 1] as const),
+  ...YEAR_BEATS.flatMap((beats, i) => beats.map((beat) => [beat, i + 1] as const)),
+]);
 /** A step of any year: no two years share a name, so what follows needs no year. */
 export type StepId = Step['id'];
 
 export function isBeatId(value: string): value is BeatId {
-  return BEATS.some((beat) => beat === value);
+  return BEAT_YEARS.has(value);
 }
+
+/** The first school year that beat may be lived. */
+export const beatSince = (beat: BeatId): number => BEAT_YEARS.get(beat) ?? 1;
 
 /** A school year of the story, whole. */
 export interface YearDef {

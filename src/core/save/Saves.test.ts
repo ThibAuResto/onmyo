@@ -21,6 +21,9 @@ const CATALOG: SaveCatalog<Zone, 'fox'> = {
   isAvatar: (value) => value.look === 'short',
   teamBonds: 3,
   isBeat: (value): value is string => value === 'moonlit',
+  zoneSince: () => 1,
+  speciesSince: () => 1,
+  beatSince: () => 1,
   migrations: {},
 };
 const parse = (raw: unknown) => parseSave(raw, CATALOG);

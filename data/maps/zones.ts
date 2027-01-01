@@ -28,6 +28,8 @@ import type { TrackId } from '../music/tracks';
 
 /** A zone of the world: what happens where is in its Tiled map; what it looks like, in plans.ts. */
 export interface ZoneDef {
+  /** The first school year one may stand there, if not the first: a save of an earlier year cannot (#590). */
+  readonly since?: number;
   /** URL of the Tiled map; the file is `data/maps/<zone key>.tmj`. */
   readonly map: string;
   /** Outdoors, the day cycle lights the zone and lanterns burn at night; indoors stays lit. */
@@ -77,6 +79,7 @@ export const ZONES = {
   },
   /** The coast of Asanagi, past the woods: wild creatures of rank 3 (docs/year-3.md). */
   coast: {
+    since: 3,
     map: coastUrl,
     outdoors: true,
     music: 'coast',
@@ -84,6 +87,7 @@ export const ZONES = {
   },
   /** What the great tide leaves bare off the coast: one night a year, and never by day. */
   strand: {
+    since: 3,
     map: strandUrl,
     outdoors: true,
     music: 'night',
@@ -92,6 +96,7 @@ export const ZONES = {
   },
   /** The bottom of the sea, south of the port: wild creatures of rank 6, and an islet past the crack (docs/year-6.md). */
   seabed: {
+    since: 6,
     map: seabedUrl,
     outdoors: true,
     music: 'coast',
@@ -99,12 +104,14 @@ export const ZONES = {
   },
   /** The house on the islet, where the one who said no lived to the end (docs/year-6.md, step 11). */
   farRoom: {
+    since: 6,
     map: farRoomUrl,
     outdoors: false,
     spawns: ['entrance'],
   },
   /** The hill of the academy as the shiki dreams it, before the school (docs/year-4.md). */
   dream: {
+    since: 4,
     map: dreamUrl,
     outdoors: true,
     asShiki: true,
@@ -114,6 +121,7 @@ export const ZONES = {
   },
   /** The pass, north of the school, and its frozen lake: wild creatures of rank 4 (docs/year-4.md). */
   pass: {
+    since: 4,
     map: passUrl,
     outdoors: true,
     music: 'pass',
@@ -121,6 +129,7 @@ export const ZONES = {
   },
   /** The cherry valley, east of the school: wild creatures of rank 5 (docs/year-5.md). What is heard there: data/valley.ts. */
   valley: {
+    since: 5,
     map: valleyUrl,
     outdoors: true,
     music: 'valley',
@@ -128,6 +137,7 @@ export const ZONES = {
   },
   /** The village of Asanagi, where Ren is from, round the fire his grandmother keeps. */
   village: {
+    since: 3,
     map: villageUrl,
     outdoors: true,
     music: 'coast',
@@ -135,12 +145,14 @@ export const ZONES = {
   },
   /** Toki's house. */
   tokiHouse: {
+    since: 3,
     map: tokiHouseUrl,
     outdoors: false,
     spawns: ['entrance', 'bed'],
   },
   /** The rice fields west of the academy, from year 2 on: wild creatures of rank 2 (docs/year-2.md). */
   fields: {
+    since: 2,
     map: fieldsUrl,
     outdoors: true,
     music: 'fields',
@@ -148,6 +160,7 @@ export const ZONES = {
   },
   /** The old path into the hills, past the fields: shut but for the nights of year 2 (docs/year-2.md). */
   oldPath: {
+    since: 2,
     map: oldPathUrl,
     outdoors: true,
     music: 'woods',
@@ -155,6 +168,7 @@ export const ZONES = {
   },
   /** The old hearth, at the top of it: a hamlet in ruins. */
   hearth: {
+    since: 2,
     map: hearthUrl,
     outdoors: true,
     music: 'woods',
@@ -183,23 +197,27 @@ export const ZONES = {
   },
   /** The kitchen, past the dormitory, and the library, past the classroom: only in year 7 (docs/year-7.md). */
   kitchen: {
+    since: 7,
     map: kitchenUrl,
     outdoors: false,
     spawns: ['entrance'],
   },
   library: {
+    since: 7,
     map: libraryUrl,
     outdoors: false,
     spawns: ['entrance'],
   },
   /** The director's office: only on the last morning of year 7. */
   office: {
+    since: 7,
     map: officeUrl,
     outdoors: false,
     spawns: ['entrance'],
   },
   /** The foot of the stairs, behind the door of the great hall: the moon comes in from the hill. */
   threshold: {
+    since: 7,
     map: thresholdUrl,
     outdoors: false,
     spawns: ['stairs', 'hill'],
@@ -207,12 +225,14 @@ export const ZONES = {
   },
   /** Behind the door: the hill she and the three dreamt up, and the moon shut in with her. */
   whiteHill: {
+    since: 7,
     map: whiteHillUrl,
     outdoors: false,
     spawns: ['gate'],
   },
   /** The same, once the door is shut again and somebody has stayed. */
   within: {
+    since: 7,
     map: withinUrl,
     outdoors: false,
     spawns: ['beside'],
@@ -237,6 +257,12 @@ export function hasSpawn(zone: ZoneKey, spawn: string): boolean {
 }
 
 export type ZoneKey = keyof typeof ZONES;
+
+/** The first school year one may stand in that zone. */
+export function zoneSince(zone: ZoneKey): number {
+  const { since = 1 }: ZoneDef = ZONES[zone];
+  return since;
+}
 
 export function isZoneKey(value: string): value is ZoneKey {
   return Object.hasOwn(ZONES, value);

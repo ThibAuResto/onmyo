@@ -52,7 +52,7 @@ const reload = (progress: Progress): Progress =>
   Progress.restore(
     parseGameSave(
       JSON.parse(
-        JSON.stringify(snapshotGame(progress, { zone: 'village', spawn: 'square' }, new Date(0))),
+        JSON.stringify(snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, new Date(0))),
       ) as unknown,
     ),
   );
