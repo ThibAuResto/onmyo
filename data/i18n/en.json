@@ -630,7 +630,8 @@
     "y2LessonAfter": {
       "1": "There. She has stopped trembling. For tonight.",
       "2": "In a fight, Itawari gives yours some strength back. Only once: care on repeat no longer listens.",
-      "3": "The second spell is Arawa. The ink runs over the ground, and shows what has gone by."
+      "3": "The second spell is Arawa. The ink runs over the ground, and shows what has gone by.",
+      "4": "And if you no longer know where to go, cast it. The ink will run to what awaits you."
     },
     "y2LessonDone": {
       "1": "When in doubt, trace Arawa and look at the ground. It remembers better than we do."
@@ -5824,7 +5825,7 @@
       "tame": "You can cast Tame: Nagomi.",
       "bind": "You can cast Bind: Fuin.",
       "heal": "You can cast Heal, in a fight: Itawari.",
-      "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks.",
+      "reveal": "You can cast Reveal, on the map: Arawa shows hidden tracks, or the way to go.",
       "light": "You can now cast Light, on the map: Akari goes on and off.",
       "shield": "You can cast Shield, in a fight: Kabai.",
       "untie": "You can cast Untie, on the map: Hodoki, in front of a rope with ofuda.",
@@ -6586,7 +6587,7 @@
       "confirm": "Talk, look, confirm",
       "menu": "Open this notebook",
       "cancel": "Go back, skip a scene",
-      "reveal": "Arawa: reveal the tracks",
+      "reveal": "Arawa: tracks, or the way",
       "light": "Akari: light up, put out"
     },
     "mouse": "The mouse works in every menu.",

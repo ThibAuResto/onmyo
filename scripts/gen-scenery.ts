@@ -18,7 +18,8 @@ import { gardenWall } from '../src/core/art/scenery/stones';
 import type { Drawn } from '../src/core/art/scenery/buildings';
 import { layOut, litFrame, type AtlasFrame } from '../src/core/world/scenery';
 import { TILE } from '../src/core/scale';
-import { parseWilds } from '../src/core/world/zone';
+import type { Way } from '../src/core/world/route';
+import { parseDoors, parseWilds } from '../src/core/world/zone';
 import type { WildHome } from '../src/story/whereabouts';
 import { encodePng, within256 } from './png';
 
@@ -99,21 +100,24 @@ interface TiledLayer {
   readonly objects?: readonly unknown[];
 }
 
-/** What of the maps the game must know without loading them: where its wild creatures live. */
-function whereabouts(): { readonly wilds: readonly WildHome[] } {
+/** What of the maps the game must know without loading them: where its wild creatures live, and its doors. */
+function whereabouts(): { readonly wilds: readonly WildHome[]; readonly ways: readonly Way[] } {
+  const maps = (Object.keys(PLANS) as ZoneKey[]).map((zone) => {
+    const { layers } = JSON.parse(readFileSync(`data/maps/${zone}.tmj`, 'utf8')) as {
+      readonly layers: readonly TiledLayer[];
+    };
+    const of = (layer: string) => layers.find(({ name }) => name === layer)?.objects ?? [];
+    return { zone, wilds: parseWilds(of('wilds'), TILE), doors: parseDoors(of('doors'), TILE) };
+  });
   return {
-    wilds: (Object.keys(PLANS) as ZoneKey[]).flatMap((zone) => {
-      const map = JSON.parse(readFileSync(`data/maps/${zone}.tmj`, 'utf8')) as {
-        readonly layers: readonly TiledLayer[];
-      };
-      const objects = map.layers.find(({ name }) => name === 'wilds')?.objects ?? [];
-      return parseWilds(objects, TILE).map(({ name, species, since }) => ({
-        zone,
-        name,
-        species,
-        since,
-      }));
-    }),
+    wilds: maps.flatMap(({ zone, wilds }) =>
+      wilds.map(({ name, species, since }) => ({ zone, name, species, since })),
+    ),
+    ways: maps.flatMap(({ zone, doors }) =>
+      [...new Set(doors.map(({ to }) => to))]
+        .filter((to) => to !== zone)
+        .map((to) => ({ zone, to })),
+    ),
   };
 }
 
