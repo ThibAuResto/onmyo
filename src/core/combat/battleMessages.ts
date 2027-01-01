@@ -1,7 +1,7 @@
 import type { Translator } from '../i18n/Translator';
-import type { Cast, Hit, NoHeal } from './Battle';
+import type { Battle, Cast, Fighter, Hit, NoHeal } from './Battle';
 import type { Matchup } from './damage';
-import type { Rank } from './model';
+import type { BattleSpell, Rank } from './model';
 
 /**
  * A line of the battle's message, looked up in the current language each
@@ -101,6 +101,38 @@ export function forbiddenLine(wildName: string, rank: Rank, year: number): Line 
 export function matchupLine(attackName: string, matchup: Matchup, wildName: string): Line | null {
   if (matchup === 'neutral') return null;
   return (t) => t.t(`battle.matchup.${matchup}`, { attack: t.t(attackName), name: wildName });
+}
+
+/** What the line of a spell depends on, in a `Battle`. */
+type SpellState = Pick<
+  Battle,
+  'mayCast' | 'foeRank' | 'bindAt' | 'noHeal' | 'mayShield' | 'maySlow'
+> & {
+  readonly foe: Pick<Fighter, 'hp' | 'maxHp'>;
+  readonly player: { readonly species: { readonly name: string } };
+};
+
+/** The menu's line for the spell under the cursor (#588): what it does, or why not now. */
+export function spellLine(method: BattleSpell, battle: SpellState): Line {
+  const { foe, foeRank: rank, bindAt } = battle;
+  const { name } = battle.player.species;
+  const said = (key: string): Line => {
+    return (t) => t.t(`battle.spell.${key}`, { name, rank: rank ?? 0 });
+  };
+  switch (method) {
+    case 'tame':
+    case 'bind':
+      if (!battle.mayCast) return said('rank');
+      if (method === 'tame') return said('tame');
+      return said(bindAt !== null && foe.hp <= foe.maxHp * bindAt ? 'bindNow' : 'bind');
+    case 'heal':
+      if (battle.noHeal === 'full') return noHealLine('full', name);
+      return said(battle.noHeal === null ? 'heal' : 'spent');
+    case 'shield':
+      return said(battle.mayShield ? 'shield' : 'spent');
+    case 'slow':
+      return said(battle.maySlow ? 'slow' : 'spent');
+  }
 }
 
 /** A message's lines, joined into one text. */

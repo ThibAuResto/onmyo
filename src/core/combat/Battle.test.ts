@@ -262,9 +262,19 @@ describe('Battle capture', () => {
     expect(new Battle({ ...setup(() => 0, undefined, 3), year: 3 }).mayCapture).toBe(true);
   });
 
+  it('marks the HP a binding holds at, the creature met before with its own (#588)', () => {
+    const made = setup();
+    expect(new Battle(made).bindAt).toBe(made.capture.bind.gestureHpShare);
+    const rules = { ...made.capture, bind: { maxHpShare: 0.3, gestureHpShare: 0.45 } };
+    const { opponent } = made;
+    if (opponent.kind !== 'wild') throw new Error('Not a wild creature');
+    expect(new Battle({ ...made, opponent: { ...opponent, rules } }).bindAt).toBe(0.45);
+  });
+
   it('forbids capture of a creature ranked above the school year (GAME_DESIGN.md §3.2)', () => {
     const battle = new Battle(setup(() => 0, 1, 5));
     expect(battle.mayCapture).toBe(false);
+    expect(battle.bindAt).toBeNull();
     expect(() => battle.cast('tame', 'miss')).toThrow(/rank 5/);
     expect(() => battle.cast('bind', 'miss')).toThrow(/rank 5/);
     // Nothing happened: no trust, no bond, the player still chooses.

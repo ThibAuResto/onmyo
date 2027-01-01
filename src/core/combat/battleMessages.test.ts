@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { TextParams, Translator } from '../i18n/Translator';
 import type { Cast, Hit } from './Battle';
-import { castLines, forbiddenLine, hitLines, joinLines, matchupLine } from './battleMessages';
+import {
+  castLines,
+  forbiddenLine,
+  hitLines,
+  joinLines,
+  matchupLine,
+  spellLine,
+} from './battleMessages';
 import type { AttackDef } from './model';
 
 /** Writes each line as its key, values after it: the test reads what would be looked up. */
@@ -118,6 +125,42 @@ describe('matchupLine', () => {
     expect(matchupLine('attack.splash', 'weak', 'Takoro')?.(keys)).toBe(
       'battle.matchup.weak(attack.splash,Takoro)',
     );
+  });
+});
+
+describe('spellLine (#588)', () => {
+  const battle = {
+    mayCast: true,
+    foeRank: 1,
+    bindAt: 0.5,
+    noHeal: null,
+    mayShield: true,
+    maySlow: true,
+    foe: { hp: 30, maxHp: 30 },
+    player: { species: { name: 'Aobi' } },
+  } as const;
+  const said = (method: Parameters<typeof spellLine>[0], over: object = {}): string =>
+    spellLine(method, { ...battle, ...over })(keys).replace(/\(.*/, '');
+
+  it('says what each spell does', () => {
+    for (const method of ['tame', 'bind', 'heal', 'shield', 'slow'] as const) {
+      expect(said(method)).toBe(`battle.spell.${method}`);
+    }
+  });
+
+  it('says when the creature is weak enough to be bound, at the mark and under it', () => {
+    expect(said('bind', { foe: { hp: 16, maxHp: 30 } })).toBe('battle.spell.bind');
+    expect(said('bind', { foe: { hp: 15, maxHp: 30 } })).toBe('battle.spell.bindNow');
+    expect(said('bind', { foe: { hp: 1, maxHp: 30 } })).toBe('battle.spell.bindNow');
+  });
+
+  it('says why a spell cannot be cast', () => {
+    expect(said('tame', { mayCast: false })).toBe('battle.spell.rank');
+    expect(said('bind', { mayCast: false, bindAt: null })).toBe('battle.spell.rank');
+    expect(said('heal', { noHeal: 'spent' })).toBe('battle.spell.spent');
+    expect(said('heal', { noHeal: 'full' })).toBe('battle.heal.full');
+    expect(said('shield', { mayShield: false })).toBe('battle.spell.spent');
+    expect(said('slow', { maySlow: false })).toBe('battle.spell.spent');
   });
 });
 

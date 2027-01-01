@@ -5639,6 +5639,7 @@
     },
     "parry": "{{name}} attacks! Parry with {{key}} when the cursor is in the zone!",
     "tip": {
+      "wild": "At 0 HP, a wild creature runs away. To keep it, cast Tame, or weaken it down to the mark on its HP, then cast Bind.",
       "menu": "Your move. {{move}}: pick an attack. {{key}}: use it.",
       "tap": "A cursor crosses the bar. Press {{key}} while it is in the zone for a stronger gesture. Miss, and it still goes off.",
       "hold": "This gesture is held. Keep {{key}} down, then let go while the cursor is in the zone.",
@@ -5655,6 +5656,17 @@
     "damage": "{{name}} loses {{damage}} HP.",
     "fled": "{{name}} flees into the brush!",
     "lost": "{{name}} is down. You retreat...",
+    "spell": {
+      "tame": "Wins its trust bit by bit: do not hurt it.",
+      "bind": "Binds it at once, below the mark on its HP.",
+      "bindNow": "Its HP are low enough. Aim for the zone!",
+      "heal": "Gives {{name}} HP back. Once a fight.",
+      "shield": "Softens the next blow. Once a fight.",
+      "slow": "Slows the gestures. Once a fight.",
+      "calm": "Soothes {{name}}. Cast it several times.",
+      "spent": "Already cast in this fight.",
+      "rank": "Rank {{rank}}: forbidden before year {{rank}}."
+    },
     "matchup": {
       "strong": "{{attack}}: strong against {{name}}.",
       "weak": "{{attack}}: weak against {{name}}."
@@ -6581,7 +6593,7 @@
       "parry": "Parry",
       "parryHow": "The same, when it attacks.",
       "tame": "Several times, without hurting it.",
-      "bind": "Once it is under half its HP.",
+      "bind": "Once its HP are below the mark.",
       "ko": "Knocked out",
       "koHow": "A wild creature runs away."
     },
