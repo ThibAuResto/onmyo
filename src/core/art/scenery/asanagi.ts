@@ -189,3 +189,22 @@ export function emptyCushion(): Bitmap {
   f.dots(c(P.gold[1]), [16, 14], [3, 21], [29, 21], [6, 7], [26, 7]);
   return f.outline().image;
 }
+
+/** The director's desk: thirty years of lists, squared up, and a cup of tea gone cold. */
+export function officeDesk(): Bitmap {
+  const f = new Figure(96, 48, INK);
+  f.part(TIMBER, [box(5, 20, 86, 26)], { light: 1, shade: 2 });
+  f.tint(c(P.wood[0]), limb([34, 21], 0.5, [34, 45], 0.5), limb([62, 21], 0.5, [62, 45], 0.5));
+  f.dots(c(P.gold[1]), [20, 32], [21, 32], [48, 32], [49, 32], [76, 32], [77, 32]);
+  f.part(TIMBER, [box(1, 6, 94, 15)], { light: 2, shade: 1 });
+  f.part(PAPER, [poly([10, 9], [26, 9], [27, 18], [9, 18])], { light: 1, shade: 1 });
+  for (const y of [11, 13, 15]) f.tint(c(P.stone[1]), limb([12, y], 0.4, [23, y], 0.4));
+  f.part(PAPER, [box(68, 4, 15, 9)], { light: 1, shade: 2 });
+  f.tint(c(P.stone[1]), limb([68, 7], 0.4, [82, 7], 0.4), limb([68, 10], 0.4, [82, 10], 0.4));
+  f.part(ramp(P.ink, P.water[0], P.water[1], P.water[2]), [box(56, 9, 6, 6)], {
+    light: 1,
+    shade: 1,
+  });
+  f.tint(c(P.wood[0]), oval(59, 9.5, 2.4, 0.9));
+  return f.outline().image;
+}

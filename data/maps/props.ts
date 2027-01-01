@@ -226,6 +226,7 @@ export const PROPS = {
   directorCrate: { foot: TWO },
   leftCoat: { foot: TWO },
   /** The eve, without a moon: dumplings in a pile and tall grass, and the cushion kept for it. */
+  officeDesk: { foot: ['###'] },
   moonOffering: { foot: TWO },
   emptyCushion: { foot: ['.'], flat: true },
 } as const satisfies Record<string, PropDef>;

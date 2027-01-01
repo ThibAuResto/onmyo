@@ -24,6 +24,7 @@ export const PLACE_NAMES: Readonly<Record<ZoneKey, string>> = {
   classroom: 'story.place.classroom',
   kitchen: 'story.place.kitchen',
   library: 'story.place.library',
+  office: 'story.place.office',
 };
 
 /** A part of a map with a name of its own: an area of its `story` layer. */

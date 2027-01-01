@@ -1035,6 +1035,34 @@ const kitchen: Plan = {
   ],
 };
 
+/** The director's office (docs/year-7.md, step 8): the window one sees lit from everywhere, and his lamp. */
+const office: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '      SPPPPPPS      ', // 1
+    '      SPPPPPPS      ', // 2
+    '      wwwwwwww      ', // 3
+    '      wwwwwwww      ', // 4
+    '      wwwwwwww      ', // 5
+    '      wwwccwww      ', // 6
+    '      wwwccwww      ', // 7
+    '      wwwccwww      ', // 8
+    '         =          ', // 9
+    '                    ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['officeDesk', 8, 5],
+    ['andon', 11, 5],
+    ['bareShelf', 6, 3],
+    ['tansu', 12, 3],
+    ['mountainScroll', 9, 2],
+    ['crates', 6, 7],
+  ],
+};
+
 /** The library, past the classroom: Yuki took every book of it away but one. */
 const library: Plan = {
   // prettier-ignore
@@ -1339,6 +1367,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   farRoom,
   kitchen,
   library,
+  office,
   fields,
   oldPath,
   hearth,

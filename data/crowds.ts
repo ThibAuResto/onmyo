@@ -51,9 +51,10 @@ export interface CrowdDef {
   readonly facing: Direction;
   /**
    * `ranks`: one on every free tile, bound, still, and in the way.
+   * `parts`: the same, but they step aside for whoever walks among them, and turn to them.
    * `march`: that many, at a slow step, over and over from one end of the area to the other.
    */
-  readonly mood: 'ranks' | { readonly march: number };
+  readonly mood: 'ranks' | 'parts' | { readonly march: number };
   /** People too, about one in two. */
   readonly folk?: true;
   /** Those who stand by themselves, on a tile named in the `story` layer: a scene can untie them. */
@@ -69,4 +70,15 @@ export const MARCH = {
   /** Px between a rank and the next, and between two shoulders. */
   rank: 24,
   lane: 22,
+} as const;
+
+/** How they step aside (docs/year-7.md, step 8): one goes slowly, brushing past their shoulders. */
+export const PARTS = {
+  /** From how near, and how far aside at most, in px. */
+  reach: 62,
+  aside: 30,
+  /** How fast they get there, and back: a share of the way each second. */
+  ease: 5,
+  /** Whoever walks among them goes at this share of their pace, and never runs. */
+  pace: 0.72,
 } as const;

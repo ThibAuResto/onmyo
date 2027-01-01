@@ -25,6 +25,10 @@ export const SHEETS = {
   /** Those who went back to the school, an ofuda on their chest (docs/year-7.md). */
   umeBound: 'assets/gen/people/umeBound.png',
   fisherBound: 'assets/gen/people/fisherBound.png',
+  elderBound: 'assets/gen/people/elderBound.png',
+  directorBound: 'assets/gen/people/directorBound.png',
+  motherBound: 'assets/gen/people/motherBound.png',
+  studentBound: 'assets/gen/people/studentBound.png',
   kiku: 'assets/gen/people/kiku.png',
   keeper: 'assets/gen/people/keeper.png',
   /** The village of Asanagi (docs/year-3.md). */
@@ -103,6 +107,10 @@ export type SheetKey = keyof typeof SHEETS;
 const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   umeBound: 7,
   fisherBound: 7,
+  elderBound: 7,
+  directorBound: 7,
+  motherBound: 7,
+  studentBound: 7,
   mio: 2,
   mioSleeve: 2,
   soraOfuda: 6,
@@ -315,6 +323,9 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.sora.name': { texture: 'portrait-sora' },
   'npc.mio.name': { texture: 'portrait-mio' },
   'npc.mioHayute.name': null,
+  // Two faces in the ranks, of a line each.
+  'npc.student.name': null,
+  'npc.mother.name': null,
   'npc.hidden.name': null,
   'npc.mioHayute.wild': null,
   'npc.nao.name': { texture: 'portrait-nao' },
@@ -331,3 +342,13 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
 export function isSheetKey(value: string): value is SheetKey {
   return Object.hasOwn(SHEETS, value);
 }
+
+/** Those who went across, an ofuda on their chest: spoken to, they do not turn (docs/year-7.md, step 3). */
+export const TURNS_TO_NOBODY: ReadonlySet<SheetKey> = new Set<SheetKey>([
+  'umeBound',
+  'fisherBound',
+  'elderBound',
+  'directorBound',
+  'motherBound',
+  'studentBound',
+]);

@@ -13,7 +13,7 @@ import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { FIRST_COURSE } from '../../data/firstCourse';
 import { ROPE } from '../../data/rings';
 import { TWO_KNOTS } from '../../data/twoKnots';
-import { CAST, SCENES } from '../../data/story';
+import { CAST, SCENES, SKIPS, type TimeSkip } from '../../data/story';
 import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -374,5 +374,28 @@ describe('the eve (#554)', () => {
       expect(gardenZone(progress), beat).toBe('village');
     }
     expect(gardenNow(eve()).all).toBe(true);
+  });
+});
+
+describe('the last way up (#555)', () => {
+  it('goes through the seven years in order, and ends under his lamp', () => {
+    const before = YEAR_7_BEATS.slice(0, YEAR_7_BEATS.indexOf('y7EveOver') + 1);
+    const progress = seventh(...before);
+    for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+    const ways: string[] = [];
+    for (const zone of ['port', 'woods', 'fields', 'valley', 'outdoor'] as const) {
+      expect(stepOf(progress)).toBe('y7Walk');
+      expect(crowdIn(zone, progress)?.mood, zone).toBe('parts');
+      const end = SCENES.find(
+        (s) => s.zone === zone && s.steps.some((id) => id === 'y7Walk') && s.area,
+      );
+      if (end?.skip === undefined) throw new Error(zone);
+      const skip: TimeSkip = SKIPS[end.skip];
+      ways.push(skip.to?.zone ?? '');
+      progress.live(end.beat);
+    }
+    expect(ways).toEqual(['woods', 'fields', 'valley', 'outdoor', 'office']);
+    expect(stepOf(progress)).toBe('y7Office');
+    expect(sceneAsked('office', 'director', progress)?.beat).toBe('y7OfficeSeen');
   });
 });

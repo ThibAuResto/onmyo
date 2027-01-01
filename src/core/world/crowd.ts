@@ -1,4 +1,11 @@
-import { CROWD_FOLK, CROWD_KINDS, CROWD_SHEET, MARCH, type CrowdKind } from '../../../data/crowds';
+import {
+  CROWD_FOLK,
+  CROWD_KINDS,
+  CROWD_SHEET,
+  MARCH,
+  PARTS,
+  type CrowdKind,
+} from '../../../data/crowds';
 import { hash } from '../art/noise';
 import type { Direction, TilePoint } from '../movement/Walker';
 import { TILE } from '../scale';
@@ -89,4 +96,24 @@ export function marchAt(
     one.y = upright ? far : across;
     one.frame = crowdFrame(kindOf(i, 7), facing, pose);
   }
+}
+
+/**
+ * How far aside one of them stands for whoever comes by, in px: across the way
+ * they walk, to the side it is already on, and as far as they are near.
+ */
+export function asideFor(
+  one: { readonly x: number; readonly y: number },
+  by: { readonly x: number; readonly y: number },
+  facing: Direction,
+): { readonly x: number; readonly y: number } {
+  const [dx, dy] = [one.x - by.x, one.y - by.y];
+  const near = Math.max(0, 1 - Math.hypot(dx, dy) / PARTS.reach);
+  if (near === 0) return { x: 0, y: 0 };
+  const upright = facing === 'up' || facing === 'down';
+  const off = upright ? dx : dy;
+  // Right in the way: always to the same side.
+  const side = Math.abs(off) > 2 ? Math.sign(off) : hash(one.x, one.y, 217) < 0.5 ? -1 : 1;
+  const far = side * Math.min(1, near * 1.8) * PARTS.aside;
+  return upright ? { x: far, y: 0 } : { x: 0, y: far };
 }
