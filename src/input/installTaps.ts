@@ -4,7 +4,10 @@ import type { Point } from '../core/ui/tap';
 const REGISTRY_KEY = 'tap';
 
 /** Where an event of the page falls, in the canvas's pixels. */
-export function canvasPoint({ canvas }: Phaser.Game, event: MouseEvent): Point {
+export function canvasPoint(
+  { canvas }: Phaser.Game,
+  event: Pick<MouseEvent, 'clientX' | 'clientY'>,
+): Point {
   const { x, y, width, height } = canvas.getBoundingClientRect();
   return {
     x: ((event.clientX - x) * canvas.width) / width,

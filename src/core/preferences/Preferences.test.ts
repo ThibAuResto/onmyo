@@ -37,6 +37,17 @@ describe('the text size a device starts with (#486)', () => {
   });
 });
 
+describe('the keyboard of a touch screen (#615)', () => {
+  it('is kept until a finger takes over', () => {
+    const storage = memoryStorage();
+    expect(new Preferences(storage).values.keyboard).toBe(false);
+    new Preferences(storage).set({ keyboard: true });
+    expect(new Preferences(storage).values.keyboard).toBe(true);
+    new Preferences(storage).set({ keyboard: false });
+    expect(new Preferences(storage).values.keyboard).toBe(false);
+  });
+});
+
 describe('the tips read', () => {
   it('keep the names they know', () => {
     expect(parsePreferences('{"tipsRead":["tap","sword",3]}').tipsRead).toEqual(['tap']);
@@ -55,6 +66,7 @@ describe('a broken preference', () => {
       musicVolume: 100,
       textSize: 'normal',
       frameRate: 120,
+      keyboard: false,
     });
     expect(parsePreferences('{"locale":7,"musicVolume":0,"textSize":"large"}')).toEqual({
       locale: null,
@@ -62,6 +74,7 @@ describe('a broken preference', () => {
       musicVolume: 0,
       textSize: 'large',
       frameRate: 120,
+      keyboard: false,
     });
   });
 });
@@ -77,6 +90,7 @@ describe('Preferences', () => {
       musicVolume: 30,
       textSize: 'normal',
       frameRate: 120,
+      keyboard: false,
     });
   });
 

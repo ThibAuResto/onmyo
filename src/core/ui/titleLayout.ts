@@ -40,6 +40,16 @@ export function nameSize(ui: Size, fullWidth: number): number {
   return shrunkSize(size, fullWidth, ui.width - 2 * margin);
 }
 
+/** From where a line starts, pushed past what the touch controls cover of it (#615). */
+export function clearOf(
+  x: number,
+  { y, height }: Omit<UiRect, 'x' | 'width'>,
+  pad: UiRect | null,
+): number {
+  if (pad === null || pad.y >= y + height || pad.y + pad.height <= y) return x;
+  return Math.max(x, Math.ceil(pad.x + pad.width) + TITLE.saved.padGap);
+}
+
 /** The size at which a text `width` wide at `size` holds in `room`. */
 export const shrunkSize = (size: number, width: number, room: number): number =>
   width <= room ? size : Math.floor((size * room) / width);

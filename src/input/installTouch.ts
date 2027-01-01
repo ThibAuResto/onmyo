@@ -6,7 +6,9 @@ import type { PadWay } from '../core/input/touchPad';
 import { textsOf } from '../i18n/installI18n';
 import { progressOf } from '../progress/installProgress';
 import { WORLD_SCENE } from '../scenes/keys';
-import { actionSinkOf, onReading, setTouched } from './installInput';
+import { preferencesOf } from '../preferences/installPreferences';
+import { actionSinkOf, onReading, setPad, setTouched } from './installInput';
+import { canvasPoint } from './installTaps';
 import { isTouchFirst } from './touchFirst';
 import { TouchSource } from './TouchSource';
 
@@ -53,7 +55,8 @@ const WAYS = { up: 0, right: 90, down: 180, left: 270 } as const;
 /**
  * The buttons of a touch screen (#486, ADR 0017), in the page over the canvas:
  * they come at the first touch, or at once on a phone, and leave at the first
- * key. Call after installProgress.
+ * key. A phone or a tablet last played with a keyboard starts without (#615).
+ * Call after installPreferences and installProgress.
  */
 export function installTouch(game: Phaser.Game): void {
   // A tap beside the buttons selects nothing and opens no « copy, paste » (Safari does on a double tap).
@@ -136,6 +139,14 @@ export function installTouch(game: Phaser.Game): void {
   write();
   texts.onChange(write);
 
+  setPad(game, () => {
+    const { left, top, right, bottom, width } = cross.getBoundingClientRect();
+    if (width === 0) return null;
+    const from = canvasPoint(game, { clientX: left, clientY: top });
+    const to = canvasPoint(game, { clientX: right, clientY: bottom });
+    return { ...from, width: to.x - from.x, height: to.y - from.y };
+  });
+
   onReading(game, (reading) => void root.classList.toggle('reading', reading));
 
   let on = false;
@@ -148,11 +159,19 @@ export function installTouch(game: Phaser.Game): void {
     // The key help names the other device's controls: every screen draws again.
     if (game.isRunning) game.scale.refresh();
   };
-  use(isTouchFirst());
-  window.addEventListener('pointerdown', (event) => event.pointerType === 'touch' && use(true), {
+  const preferences = preferencesOf(game);
+  const touchFirst = isTouchFirst();
+  use(touchFirst && !preferences.values.keyboard);
+  /** What the player has just used: a phone or a tablet starts with it the next time. */
+  const turnTo = (touched: boolean): void => {
+    use(touched);
+    if (touchFirst && preferences.values.keyboard === touched)
+      preferences.set({ keyboard: !touched });
+  };
+  window.addEventListener('pointerdown', (event) => event.pointerType === 'touch' && turnTo(true), {
     capture: true,
   });
-  window.addEventListener('keydown', () => use(false), { capture: true });
+  window.addEventListener('keydown', () => turnTo(false), { capture: true });
   // A long press opens no menu of the browser over the game.
   window.addEventListener('contextmenu', (event) => on && event.preventDefault());
 

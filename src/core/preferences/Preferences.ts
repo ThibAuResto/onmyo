@@ -16,6 +16,8 @@ export interface PreferenceValues {
   readonly textSize: TextSize;
   /** The frame rate limit, or `auto` (#89). */
   readonly frameRate: FrameRate;
+  /** A keyboard was the last thing used on this touch screen (#615): no buttons over the game at start. */
+  readonly keyboard: boolean;
 }
 
 /** The part of the browser's `localStorage` the preferences use. */
@@ -29,6 +31,7 @@ const DEFAULTS: PreferenceValues = {
   musicVolume: 100,
   textSize: 'normal',
   frameRate: FRAME_RATES[0] ?? 'auto',
+  keyboard: false,
 };
 
 /** Reads stored preferences, field by field: a missing or broken one takes its default. */
@@ -44,6 +47,7 @@ export function parsePreferences(
     musicVolume: isVolume(raw['musicVolume']) ? raw['musicVolume'] : DEFAULTS.musicVolume,
     textSize: isTextSize(raw['textSize']) ? raw['textSize'] : textSize,
     frameRate: isFrameRate(raw['frameRate']) ? raw['frameRate'] : DEFAULTS.frameRate,
+    keyboard: raw['keyboard'] === true,
   };
 }
 

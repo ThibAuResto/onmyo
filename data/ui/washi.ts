@@ -110,18 +110,19 @@ export const DIALOGUE_BAND = {
   more: { width: 11, height: 8, right: 15, bottom: 11, periodSeconds: 1.2, faint: 0.55, sink: 2 },
   /**
    * The answers, on a paper panel at the band's right, above the name tab
-   * (#110): a button each (#539), the cursor on the one picked.
+   * (#110): one per row, with no frame (#615), the cursor left of the one picked.
    */
   choices: {
     font: 'text',
     size: 12,
     rowHeight: 22,
     rowGap: 3,
-    /** From a button's side to its text, then from the paper's edge to the buttons. */
+    /** From a row's side to its text, then from the paper's edge to the rows. */
     padX: 12,
     pad: 7,
-    borderAlpha: REST_ALPHA,
     cursor: 7,
+    /** From the middle of the cursor to the text. */
+    cursorGap: 8,
     /** Space between the panel and the name tab under it. */
     gap: 6,
   },
@@ -489,6 +490,8 @@ export const TITLE = {
     who: { font: 'strong', size: 11, height: 15 },
     where: { font: 'text', size: 9.5, height: 14 },
     bottom: 22,
+    /** Beside the touch controls, where they come over it (#615). */
+    padGap: 8,
   },
   /** With no game yet, the entries lie on the sea, under the island: a share of the screen's height. */
   atSea: 0.57,
