@@ -73,7 +73,15 @@ describe('battleLayout', () => {
   for (const ui of INTERFACES) {
     describe(`on a ${ui.width}×${ui.height} interface`, () => {
       const layout = layoutAt(ui);
-      const { band, attacks, side, mates, answers, prompt } = layout;
+      const { band, attacks, side, mates, answers, prompt, menuLine } = layout;
+      const actions = defined(layout.actions);
+      const low = battleLayout(ui, {
+        trust: true,
+        creatureSize: creatureSize(ui),
+        attacks: 2,
+        side: SIDE,
+        bandHeight: BATTLE_BAND.menuHeight,
+      }).band;
       const screen = { x: 0, y: 0, ...ui };
       const lines = (area: TextArea): UiRect => ({
         x: area.x,
@@ -82,10 +90,12 @@ describe('battleLayout', () => {
         height: area.maxLines * area.lineHeight,
       });
 
-      it('keeps the menu line, the attacks, the buttons and the team in the menu band', () => {
-        expect(inside(lines(prompt), band)).toBe(true);
-        for (const r of [...attacks, ...side.buttons, ...side.dividers, ...mates, ...answers]) {
+      it('keeps the menu in its band, the team and the answers in the taller one', () => {
+        for (const r of [lines(menuLine), ...attacks, actions, ...side.buttons, ...side.dividers])
+          expect(inside(r, low)).toBe(true);
+        for (const r of [lines(prompt), ...mates, ...answers]) {
           expect(inside(r, band)).toBe(true);
+          if (r.y !== prompt.y) expect(r.y).toBeGreaterThanOrEqual(bottom(lines(prompt)));
         }
         expect(inside(band, screen)).toBe(true);
       });
@@ -110,24 +120,29 @@ describe('battleLayout', () => {
         expect(short.player).toEqual(layout.player);
       });
 
-      it('puts the menu under its line, the buttons under the attacks, all apart (#602)', () => {
+      it('puts the attacks, then what opens the rest, under the line of the menu (#604)', () => {
         expect(attacks).toHaveLength(2);
         expect(side.buttons).toHaveLength(SIDE.length);
-        for (const attack of attacks) {
-          expect(attack.y).toBeGreaterThanOrEqual(bottom(lines(prompt)));
-          for (const button of side.buttons) expect(button.y).toBeGreaterThan(bottom(attack));
-        }
-        for (const boxes of [[...attacks, ...side.buttons, ...side.dividers], mates, answers])
+        for (const r of [...attacks, actions, ...side.buttons])
+          expect(r.y).toBeGreaterThanOrEqual(bottom(lines(menuLine)));
+        for (const attack of attacks) expect(actions.x).toBeGreaterThan(right(attack));
+        for (const boxes of [
+          [...attacks, actions],
+          [...side.buttons, ...side.dividers],
+          mates,
+          answers,
+        ])
           boxes.forEach((a, i) =>
             boxes.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)),
           );
-        // Both lines end where the other does: no hole on either side.
-        const ends = (row: readonly UiRect[]) => [row[0]?.x, right(defined(row.at(-1)))];
-        expect(ends(side.buttons)[0]).toBe(ends(attacks)[0]);
-        expect(Math.abs(Number(ends(side.buttons)[1]) - Number(ends(attacks)[1]))).toBeLessThan(2);
+        // Both pages go from one end of the line to the other.
+        for (const last of [actions, defined(side.buttons.at(-1))])
+          expect(right(last)).toBe(menuLine.x + menuLine.width);
+        for (const first of [defined(attacks[0]), defined(side.buttons[0])])
+          expect(first.x).toBe(menuLine.x);
       });
 
-      it('draws a line between two families, and only there (#602)', () => {
+      it('draws a line between two families, and only there (#604)', () => {
         expect(side.dividers).toHaveLength(2);
         const [first, second] = side.dividers;
         const { buttons } = side;
@@ -137,15 +152,15 @@ describe('battleLayout', () => {
         expect(defined(second).x).toBeLessThan(defined(buttons[5]).x);
       });
 
-      it('gives a single attack the whole width, and no empty place (#602)', () => {
-        const one = battleLayout(ui, {
-          trust: false,
-          creatureSize: creatureSize(ui),
-          attacks: 1,
-          side: SIDE,
-        });
+      it('leaves no empty place, with a single attack or nothing to open (#602)', () => {
+        const withOnly = (attacks: number, side: readonly SideButton[]) =>
+          battleLayout(ui, { trust: false, creatureSize: creatureSize(ui), attacks, side });
+        const one = withOnly(1, SIDE);
         expect(one.attacks).toHaveLength(1);
-        expect(defined(one.attacks[0]).width).toBe(prompt.width);
+        expect(defined(one.attacks[0]).width).toBeGreaterThan(defined(attacks[0]).width * 2);
+        const duel = withOnly(1, []);
+        expect(duel.actions).toBeNull();
+        expect(duel.attacks).toEqual([{ ...defined(one.attacks[0]), width: menuLine.width }]);
       });
 
       it('keeps the gesture under its line', () => {
@@ -240,7 +255,7 @@ describe('battleLayout', () => {
   describe('compact, at the largest text size (#137)', () => {
     const ui = HUGE_UI;
     const layout = layoutAt(ui);
-    const { band, attacks, side, mates, answers, prompt, wildCard, playerCard } = layout;
+    const { band, attacks, side, mates, answers, prompt, menuLine, wildCard, playerCard } = layout;
     const screen = { x: 0, y: 0, ...ui };
     const { messageHeight, promptGap } = battleBandStyle(ui);
     const short = battleLayout(ui, {
@@ -252,15 +267,21 @@ describe('battleLayout', () => {
     });
 
     it('keeps the attacks, or the buttons, in the band, under the line', () => {
-      expect(layout.paged).toBe(true);
+      expect(menuLine).toEqual(prompt);
       expect(inside(band, screen)).toBe(true);
-      for (const r of [...attacks, ...side.buttons, ...mates, ...answers]) {
+      for (const r of [
+        ...attacks,
+        defined(layout.actions),
+        ...side.buttons,
+        ...mates,
+        ...answers,
+      ]) {
         expect(inside(r, band)).toBe(true);
         expect(r.y).toBeGreaterThanOrEqual(prompt.y + prompt.lineHeight + promptGap);
       }
     });
 
-    it('gives each family its row (#602)', () => {
+    it('gives each family its row (#604)', () => {
       expect([...new Set(side.buttons.map(({ y }) => y))]).toHaveLength(3);
       expect(side.dividers).toEqual([]);
     });

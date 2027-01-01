@@ -8,7 +8,7 @@ import { HOUSE_IDS } from '../../../data/houses';
 import { DUELS, type DuelDef } from '../../../data/duels';
 import { QUESTIONS, TELLS } from '../../../data/machiyoi';
 import { TEXTS } from '../../../data/i18n/texts';
-import { battleBandStyle, battleCardStyle } from '../../../data/ui/washi';
+import { battleBandStyle, battleCardStyle, PANEL } from '../../../data/ui/washi';
 import type { Cast, Hit } from '../combat/Battle';
 import {
   castLines,
@@ -134,6 +134,9 @@ class OnceTranslator extends Translator {
   }
 }
 
+/** Something to open, so that the attacks leave it room. */
+const BOTH: readonly SideButton[] = [{ family: 'capture', name: 55 }];
+
 const holds = (ui: Size): void => {
   const B = battleBandStyle(ui);
   const C = battleCardStyle(ui);
@@ -142,7 +145,7 @@ const holds = (ui: Size): void => {
     trust: true,
     creatureSize: (96 * ui.width) / BASE.width,
     attacks: ATTACK_SLOTS,
-    side: [],
+    side: BOTH,
   });
   /** Messages and gestures show in the shorter band. */
   const short = battleLayout(ui, {
@@ -252,22 +255,27 @@ const holds = (ui: Size): void => {
         for (const line of lines) {
           const said = t.t(`battle.spell.${line}`, { name, rank: 7 });
           expect(said).not.toMatch(/^battle\.|\{\{/);
-          fits(said, layout.prompt);
+          fits(said, layout.menuLine);
+          // Clear of the cross in the corner of the band (#604).
+          const clear = layout.menuLine.width - (PANEL.seal.size - B.pad.right);
+          expect(width(said, B.text.font, B.text.size), said).toBeLessThanOrEqual(clear);
         }
-        fits(noHealLine('full', name)(t), layout.prompt);
+        fits(noHealLine('full', name)(t), layout.menuLine);
       }
       // In the exams of care, what has to be done first.
       for (const { care } of Object.values<ExamDef>(EXAMS)) {
-        if (care?.notYet !== undefined) fits(t.t(care.notYet), layout.prompt);
+        if (care?.notYet !== undefined) fits(t.t(care.notYet), layout.menuLine);
       }
     });
 
     it(`${locale}: the menu's line holds the question and every effectiveness`, () => {
       for (const name of names) {
-        fits(t.t('battle.choose', { name }), layout.prompt);
+        fits(t.t('battle.choose', { name }), layout.menuLine);
+        for (const key of ['battle.team.choose', 'battle.team.chooseDown'])
+          fits(t.t(key, { name }), layout.prompt);
         for (const attack of attacks) {
           for (const matchup of ['strong', 'weak'] as const) {
-            fits(defined(matchupLine(attack.name, matchup, name))(t), layout.prompt);
+            fits(defined(matchupLine(attack.name, matchup, name))(t), layout.menuLine);
           }
         }
       }
@@ -309,8 +317,19 @@ const holds = (ui: Size): void => {
           expect(width(t.t(key), B.attack.font, B.attack.size), key).toBeLessThanOrEqual(room);
     });
 
-    it(`${locale}: each attack fits beside another, its icon, badge and gesture included`, () => {
-      const room = defined(layout.mates[0]).width - 2 * B.grid.padX;
+    it(`${locale}: what opens the spells and the team fits its button (#604)`, () => {
+      const { actions } = B;
+      const name = width(t.t('battle.actions.name'), B.spells.font, B.spells.size);
+      const room = actions.width - 2 * B.spells.padX;
+      expect(name + actions.gap + actions.triangle.width).toBeLessThanOrEqual(room);
+      for (const key of ['battle.actions.both', 'battle.actions.spells']) {
+        expect(t.t(key), key).not.toBe(key);
+        fits(t.t(key), layout.menuLine);
+      }
+    });
+
+    it(`${locale}: each attack fits beside another and what opens the rest, its icon, badge and gesture included`, () => {
+      const room = defined(layout.attacks[0]).width - 2 * B.grid.padX;
       for (const attack of attacks) {
         const name = width(t.t(attack.name), B.attack.font, B.attack.size);
         expect(name + B.icon.gap + B.icon.size, attack.name).toBeLessThanOrEqual(room);
@@ -325,7 +344,7 @@ const holds = (ui: Size): void => {
       }
     });
 
-    it(`${locale}: the names of the buttons fit them, whichever are offered (#602)`, () => {
+    it(`${locale}: the names of the buttons fit them, whichever are offered (#604)`, () => {
       const spells = (Object.keys(SPELLS) as BattleSpell[]).map((method): SideItem => ({
         kind: 'spell',
         method,
@@ -359,7 +378,9 @@ const holds = (ui: Size): void => {
         expect(buttons).toHaveLength(menu.length);
         buttons.forEach((button, i) => {
           const { name } = defined(side[i]);
-          expect(name + 2 * B.spells.padX, JSON.stringify(menu)).toBeLessThanOrEqual(button.width);
+          const { at, size } = B.spells.tile;
+          const room = button.width - (at === 'left' ? size : 0) - 2 * B.spells.padX;
+          expect(name, JSON.stringify(menu)).toBeLessThanOrEqual(room);
         });
       }
     });
