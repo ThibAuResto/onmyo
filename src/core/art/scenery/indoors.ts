@@ -383,20 +383,66 @@ export function banner(crest: 'flame' | 'wave' | 'leaf'): Bitmap {
 
 /** The door nobody opens: two iron-bound leaves, a rope, paper seals, a circle that still glows. */
 export function sealedDoor(more: boolean): Bitmap {
+  return door(more ? 'more' : 'shut');
+}
+
+/** The same since the summer (docs/year-7.md): its leaves folded back, stairs, and the moon at the foot of them. */
+export function openDoor(): Bitmap {
+  return door('open');
+}
+
+function door(how: 'shut' | 'more' | 'open'): Bitmap {
+  const more = how === 'more';
   const f = new Figure(116, 160, INK);
   f.part(ROCK, [box(2, 146, 112, 13)], { light: 1, shade: 1 });
   f.part(ROCK, [box(8, 136, 100, 12)], { light: 1, shade: 1 });
   f.part(VERMILION, [box(8, 22, 12, 116), box(96, 22, 12, 116)], { light: 2, shade: 4 });
   f.part(IRON, [box(6, 124, 16, 14), box(94, 124, 16, 14)], { light: 1, shade: 2 });
   f.part(TIMBER, [box(20, 32, 76, 106)], { light: 0, shade: 0 });
-  for (const x of [22, 59]) {
-    f.part(BOARD.slice(0, 3).concat([c(P.wood[2])]), [box(x, 34, 35, 103)], { light: 1, shade: 2 });
-    for (let l = x + 8; l < x + 33; l += 9) f.tint(c(P.wood[0]), box(l, 35, 1, 101));
-    for (const y of [46, 88, 124]) f.part(IRON, [box(x, y, 35, 5)], { light: 1, shade: 1 });
-    for (const y of [48, 90, 126])
-      for (let d = x + 4; d < x + 34; d += 9) f.dots(c(P.gold[0]), [d, y], [d + 1, y]);
-  }
-  seal(f);
+  if (how === 'open') {
+    f.part(ramp(P.ink, P.ink, P.indigo[0], P.indigo[0]), [box(22, 34, 72, 103)], {
+      light: 0,
+      shade: 0,
+    });
+    // Down they go: each step lower, narrower, and paler.
+    const steps = [P.indigo[0], P.stone[0], P.stone[1], P.stone[2], P.stone[3], P.hairSilver[2]];
+    for (const [i, color] of steps.entries()) {
+      const [half, y] = [34 - i * 4.2, 132 - i * 10];
+      f.tint(
+        c(color),
+        poly([58 - half, y], [58 + half, y], [58 + half - 3, y - 5], [58 - half + 3, y - 5]),
+      );
+    }
+    f.tint(c(P.hairSilver[2]), oval(58, 66, 11, 13)).tint(
+      c(P.hairSilver[3]),
+      oval(58, 65, 7.6, 9.4),
+    );
+    f.tint(c(P.white), oval(58, 64, 4.2, 5.4));
+    for (const [near, far] of [
+      [20, 31],
+      [96, 85],
+    ] as const) {
+      f.part(
+        BOARD.slice(0, 3).concat([c(P.wood[2])]),
+        [poly([near, 34], [far, 40], [far, 130], [near, 137])],
+        { light: 1, shade: 1 },
+      );
+      const [left, right] = [Math.min(near, far), Math.max(near, far)];
+      for (const y of [48, 88, 122])
+        f.part(IRON, [box(left, y, right - left, 4)], { light: 1, shade: 1 });
+    }
+  } else
+    for (const x of [22, 59]) {
+      f.part(BOARD.slice(0, 3).concat([c(P.wood[2])]), [box(x, 34, 35, 103)], {
+        light: 1,
+        shade: 2,
+      });
+      for (let l = x + 8; l < x + 33; l += 9) f.tint(c(P.wood[0]), box(l, 35, 1, 101));
+      for (const y of [46, 88, 124]) f.part(IRON, [box(x, y, 35, 5)], { light: 1, shade: 1 });
+      for (const y of [48, 90, 126])
+        for (let d = x + 4; d < x + 34; d += 9) f.dots(c(P.gold[0]), [d, y], [d + 1, y]);
+    }
+  if (how !== 'open') seal(f);
   f.part(
     ramp(P.ink, P.indigo[0], P.indigo[1], P.indigo[2]),
     [poly([0, 16], [14, 4], [102, 4], [116, 16], [112, 24], [4, 24])],
@@ -405,6 +451,7 @@ export function sealedDoor(more: boolean): Bitmap {
   f.part(VERMILION, [box(8, 24, 100, 8)], { light: 1, shade: 2 });
   f.part(GOLD, [oval(58, 14, 6.4, 6.4)], { light: 1, shade: 1 });
   f.tint(c(P.indigo[0]), both(oval(58, 14, 6.4, 6.4), oval(60.4, 13, 5, 5.2)));
+  if (how === 'open') return f.outline().image;
   const straw = ramp(P.lines.gold, P.gold[2], P.wood[3], P.gold[0]);
   f.part(straw, [limb([14, 36], 3, [58, 46], 5), limb([58, 46], 5, [102, 36], 3)], {
     light: 1,

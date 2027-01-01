@@ -20,6 +20,7 @@ import {
 } from '../../data/machiyoi';
 import {
   DUELS,
+  duelAlly,
   duelists,
   fieldOf,
   leaningOf,
@@ -27,7 +28,7 @@ import {
   type DuelId,
   type Leaning,
 } from '../../data/duels';
-import { EXAMS, type ExamCare, type ExamDef, type ExamId } from '../../data/exams';
+import { EXAMS, firstExamWay, type ExamCare, type ExamDef, type ExamId } from '../../data/exams';
 import { keepsBond } from '../core/story/exam';
 import {
   type AttackId,
@@ -76,6 +77,7 @@ import { assailant, type NightDef } from '../../data/vigil';
 import { assaultAt, echoOf, type Watch } from '../story/vigilNow';
 import type { PostId } from '../core/vigil/vigil';
 import type {
+  CaptureMethod,
   AttackDef,
   BattleSpell,
   SpeciesDef,
@@ -196,6 +198,8 @@ export type BattleLaunch = BattleStart & { readonly zone: ZoneKey };
  */
 export interface BattleEnd {
   readonly outcome: 'won' | 'lost' | 'fled' | 'captured' | 'soothed' | 'yielded';
+  /** How the creature was taken, if it was. */
+  readonly method?: CaptureMethod;
   /** Whoever watches over the post has acted. */
   readonly watched?: boolean;
 }
@@ -381,7 +385,12 @@ export class BattleScene extends Phaser.Scene {
       throw new Error('A fight needs a shiki: no house joined yet');
     }
     this.start = data;
-    const lent = data.kind === 'climax' ? allyOf(data.climax) : null;
+    const lent =
+      data.kind === 'climax'
+        ? allyOf(data.climax)
+        : data.kind === 'duel'
+          ? duelAlly(data.duel)
+          : null;
     const [young] = lent === null ? [] : fieldOf(lent.duel, house);
     this.ally = lent === null || young === undefined ? null : { ...lent, species: young };
     this.teamIds =
@@ -537,7 +546,12 @@ export class BattleScene extends Phaser.Scene {
                   kind: 'duel',
                   team:
                     start.kind === 'duel'
-                      ? duelists(DUELS[start.duel], this.foes, this.leaning)
+                      ? duelists(
+                          DUELS[start.duel],
+                          this.foes,
+                          this.leaning,
+                          firstExamWay((beat) => progressOf(this.game).has(beat)),
+                        )
                       : [],
                 },
       ...(start.kind === 'vigil'
@@ -858,7 +872,7 @@ export class BattleScene extends Phaser.Scene {
             kind: 'message',
             lines: [(t) => t.t('battle.disobeys', { name })],
             next: () => {
-              this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+              this.foeStrikes();
             },
           };
           return;
@@ -1091,7 +1105,7 @@ export class BattleScene extends Phaser.Scene {
       lines: [(t) => t.t('battle.team.switch', { back: from, name: out })],
       // Calling another in costs the turn: the foe strikes the newcomer.
       next: () => {
-        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+        this.foeStrikes();
       },
     };
   }
@@ -1146,7 +1160,7 @@ export class BattleScene extends Phaser.Scene {
       kind: 'message',
       lines: [line],
       next: () => {
-        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+        this.foeStrikes();
       },
     };
   }
@@ -1254,7 +1268,7 @@ export class BattleScene extends Phaser.Scene {
       ],
       next: () => {
         if (over) this.finish('soothed');
-        else this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+        else this.foeStrikes();
       },
     };
   }
@@ -1303,7 +1317,7 @@ export class BattleScene extends Phaser.Scene {
       kind: 'message',
       lines,
       next: () => {
-        this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+        this.foeStrikes();
       },
     };
   }
@@ -1369,11 +1383,7 @@ export class BattleScene extends Phaser.Scene {
       kind: 'message',
       lines,
       next: () => {
-        this.stage = {
-          kind: 'parry',
-          run: this.parryRun(),
-          lingerMs: 0,
-        };
+        this.foeStrikes();
       },
     };
   }
@@ -1385,6 +1395,22 @@ export class BattleScene extends Phaser.Scene {
       playEffect(this.overSprite, how, { at: this.feet('foe') });
       this.tweens.add({ targets: this.foeSprite, alpha: 0, duration: FOE_FADE_MS });
     });
+  }
+
+  /** The foe's blow comes, and the player parries: unless it knows them, and looks first. */
+  private foeStrikes(): void {
+    const how = this.battle.knows;
+    if (how === null) {
+      this.stage = { kind: 'parry', run: this.parryRun(), lingerMs: 0 };
+      return;
+    }
+    const { name } = this.battle.foe.species;
+    this.battle.recognise();
+    this.stage = {
+      kind: 'message',
+      lines: [(t) => t.t(`battle.knows.${how}`, { name })],
+      next: () => (how === 'tame' ? this.toMenu() : this.foeStrikes()),
+    };
   }
 
   /** The parry against the foe's attack: it varies with that attack and the foe (#116). */
@@ -1551,11 +1577,7 @@ export class BattleScene extends Phaser.Scene {
     } else if (this.battle.tells) {
       this.strikesAfter((t) => t.t(TELLS));
     } else if (phase === 'defend') {
-      this.stage = {
-        kind: 'parry',
-        run: this.parryRun(),
-        lingerMs: 0,
-      };
+      this.foeStrikes();
     } else {
       this.toMenu();
     }
@@ -1595,7 +1617,8 @@ export class BattleScene extends Phaser.Scene {
   /** « Ren's shiki fights beside yours », for this fight only. */
   private lentLine({ duel, species }: { duel: DuelId; species: SpeciesId }): Line {
     const { name } = SPECIES[species];
-    return (t) => t.t('battle.climax.ally', { friend: t.t(DUELS[duel].name), name });
+    const key = this.start.kind === 'duel' ? 'battle.duel.ally' : 'battle.climax.ally';
+    return (t) => t.t(key, { friend: t.t(DUELS[duel].name), name });
   }
 
   /** « The rival sends out his creature »: the duel's challenger in the current language. */
@@ -1622,7 +1645,12 @@ export class BattleScene extends Phaser.Scene {
     this.keepWild(outcome);
     this.fading = true;
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      const end: BattleEnd = { outcome, watched: this.battle.watcherSpent };
+      const method = this.battle.bond?.method;
+      const end: BattleEnd = {
+        outcome,
+        watched: this.battle.watcherSpent,
+        ...(method === undefined ? {} : { method }),
+      };
       this.scene.resume(WORLD_SCENE, end);
       emitBattleEnd(this.game, end);
       this.scene.stop();

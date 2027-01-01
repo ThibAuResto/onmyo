@@ -42,6 +42,9 @@ export const YEAR_1_BEATS = [
   /** Ren came to talk about it, the morning after. */
   'renAfter',
   'examPassed',
+  /** How its creature was taken: it will remember (docs/year-7.md, step 9). */
+  'examTamed',
+  'examBound',
   'partyOpened',
   'partyRen',
   'partyYuki',

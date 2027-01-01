@@ -5054,6 +5054,97 @@
     },
     "y7OfficeLamp": {
       "1": "The wick is new. Someone changes it every night. You know very well who."
+    },
+    "y7HoshiHello": {
+      "1": "There you are. Sit down. Have you eaten?"
+    },
+    "y7HoshiDoor": {
+      "1": "It has been open since summer. She could come out. She does not.",
+      "2": "I never understood why. So I wait too, and I keep them quiet in the meantime."
+    },
+    "y7YouSaidTomorrow": {
+      "1": "You know why. You told her \"tomorrow\"."
+    },
+    "y7HoshiNoHurry": {
+      "1": "I am not keeping you. Finish the soup. When you want to go down, tell me."
+    },
+    "y7HoshiReady": {
+      "1": "You want to go down."
+    },
+    "y7HoshiAsks": {
+      "1": "I do not feel like fighting. But they stand before the door as soon as someone comes near. I no longer even have to ask."
+    },
+    "y7HoshiSweeps": {
+      "1": "Take your time. I will finish under the tables."
+    },
+    "y7HoshiGentle": {
+      "1": "Catch your breath. There is soup left."
+    },
+    "y7LastOneDown": {
+      "1": "The last one takes a step back, and lies down. He thanks it, as he always does."
+    },
+    "y7CallsFifth": {
+      "1": "Your turn, old girl."
+    },
+    "y7FifthStill": {
+      "1": "It is the oldest. An Iwabe, in the first rank, right beside him. The first he ever bound, as a child.",
+      "2": "It does not come."
+    },
+    "y7CallsAgain": {
+      "1": "... Old girl?"
+    },
+    "y7FifthCold": {
+      "1": "He lays his hand on it. It is cold.",
+      "2": "It died standing, in the rank, and nobody knew."
+    },
+    "y7HisHands": {
+      "1": "He looks at his hands. Then at the brush, lying beside it."
+    },
+    "y7Brushed": {
+      "1": "I brushed it this morning."
+    },
+    "y7HisSleeve": {
+      "1": "He rolls up his sleeve. Under the cloth, on the skin, there is an ofuda, so old that nothing can be read. The very first.",
+      "2": "He had put it on himself."
+    },
+    "y7NeverLied": {
+      "1": "I never lied to you about what it does."
+    },
+    "y7TakesItOff": {
+      "1": "Hodoki can do nothing for it: he wrote it himself. He takes it off on his own."
+    },
+    "y7FortyYears": {
+      "1": "It all comes back at once, forty years at a time. He does not cry out.",
+      "2": "He sits down on the floor, against it. He is very old."
+    },
+    "y7FirstKnot": {
+      "1": "After a while, he takes the nearest creature, and begins to untie. One. Then the next.",
+      "2": "There are thousands. He will not be done before he dies, and he knows it."
+    },
+    "y7HoshiUnties": {
+      "1": "This one was... Wait. Do not tell me. It will come back to me."
+    },
+    "y7SoraSoup": {
+      "1": "Sit down. The soup is good. I think."
+    },
+    "y7SoraAfter": {
+      "1": "Sora has not moved. But her spoon trembles, and makes the tiniest sound against the bowl."
+    },
+    "y7RenHall": {
+      "1": "He laid three bowls. He knew there would be two of us."
+    },
+    "y7RenHallAfter": {
+      "1": "I had a line ready, for when we won.",
+      "2": "... No. Never mind. Shall we go down?"
+    },
+    "y7DoorOpen": {
+      "1": "The stairs go down. At the very bottom, there is the moon. Nothing stops her from coming out."
+    },
+    "y7OldIwabe": {
+      "1": "An old Iwabe, in the first rank. It is well brushed. It does not blink."
+    },
+    "y7OldIwabeAfter": {
+      "1": "He left the brush beside it."
     }
   },
   "ceremony": {
@@ -5238,7 +5329,8 @@
       "sends": "{{rival}} sends {{name}} forward.",
       "down": "{{name}} is down.",
       "won": "{{name}} is down. You beat {{rival}}!",
-      "says": "{{rival}}: {{words}}"
+      "says": "{{rival}}: {{words}}",
+      "ally": "{{name}}, {{friend}}'s shiki, fights beside you!"
     },
     "exam": {
       "sends": "{{examiner}} sets a {{name}} loose. Tame it or bind it!",
@@ -5293,6 +5385,16 @@
       "seasick": "You were always seasick, so they took the sea away. How thoughtful!",
       "still": "She doesn't tremble any more. Did you notice?",
       "trembled": "She was trembling, last year. Look at her now!"
+    },
+    "hoshi": {
+      "calm": "Thirty years here. It has never been afraid again.",
+      "cried": "It used to cry a great deal.",
+      "brushed": "Look how well it stands.",
+      "exam": "You know this one. It is the one from your first exam."
+    },
+    "knows": {
+      "tame": "{{name}} looks at you. It raises a paw, and hesitates. It does not strike.",
+      "bind": "{{name}} looks at you. It does not hesitate. You taught it that."
     }
   },
   "save": {
@@ -6359,6 +6461,10 @@
     "y7KeysAsk": {
       "1": "Lay down the keys.",
       "2": "Keep them."
+    },
+    "y7HoshiAsks": {
+      "1": "We are going down anyway.",
+      "2": "Not yet."
     }
   },
   "fragments": {

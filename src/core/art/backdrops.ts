@@ -8,6 +8,7 @@ import { isDry, type Season } from '../../../data/seasons';
 import { TITLE_ART } from '../../../data/ui/titleArt';
 import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './pixels';
+import { andon, banner, openDoor } from './scenery/indoors';
 import { classrooms, dormitory, greatHall, type Drawn } from './scenery/buildings';
 import { fieldHut, HARVEST_LANTERN_PANES, harvestLantern, scarecrow } from './scenery/fields';
 import { COLD, driedMud, grass, sand, seabed, stillWater, water } from './scenery/ground';
@@ -439,7 +440,9 @@ type Place =
   | 'lake'
   | 'valley'
   | 'seabed';
-const PLACES: Readonly<Record<ArenaId, readonly [place: Place, dark: boolean, season: Season]>> = {
+const PLACES: Readonly<
+  Record<Exclude<ArenaId, 'hall'>, readonly [place: Place, dark: boolean, season: Season]>
+> = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
   academySummer: ['academy', false, 'summer'],
@@ -645,7 +648,62 @@ function schoolFront(land: Bitmap, horizon: number, winter: boolean): void {
 /** How much sea shows over the line the ground starts at. */
 const SEA_RISE = 30;
 
+/** The great hall, the door open at the end of it: boards that run away from the eye, and the red carpet. */
+function hallArt(): Bitmap {
+  const { width, height, horizon } = ARENA_ART;
+  const image = createBitmap(width, height);
+  const mid = width / 2;
+  const DADO = 44;
+  fill(image, 0, horizon, (x, y) => {
+    const up = horizon - y;
+    const beam = (x - mid + 4000) % 128;
+    if (up < 7) return c(P.wood[0]);
+    if (beam < 9) return c(beam < 2 || beam > 7 ? P.wood[0] : P.wood[1]);
+    if (up < DADO)
+      return c((x + 3) % 16 === 0 ? P.wood[0] : hash(x >> 4, 3, 7) > 0.5 ? P.wood[1] : P.wood[2]);
+    if (up < DADO + 7 || (up > 168 && up < 180)) return c(up % 7 === 1 ? P.wood[0] : P.wood[1]);
+    if (up >= 180) return c(hash(x >> 2, y >> 2, 9) > 0.92 ? P.wood[0] : P.lines.wood);
+    // Plaster, and the paper of the windows between two posts.
+    const pane = beam > 30 && beam < 108 && up > 74 && up < 152;
+    if (!pane) return c(hash(x >> 2, y >> 1, 5) > 0.9 ? P.washi[2] : P.washi[1]);
+    const grid = (beam - 31) % 19 === 0 || (up - 75) % 19 === 0;
+    return c(grid ? P.wood[1] : P.washi[0]);
+  });
+  fill(image, horizon, height, (x, y) => {
+    const d = y - horizon;
+    const near = 0.35 + (d / 200) * 0.9;
+    const across = (x - mid) / near;
+    const row = Math.log(1 + d / 30) * 7;
+    const side = Math.abs(across);
+    if (side < 104) {
+      if (side > 94) return c(P.gold[side > 101 ? 2 : 1]);
+      const at = [Math.floor((across + 1000) / 40), Math.floor(row * 0.8)] as const;
+      const [u, v] = [((across + 1000) / 40) % 1, (row * 0.8) % 1];
+      if (Math.abs(u - 0.5) + Math.abs(v - 0.5) < 0.13) return c(P.gold[0]);
+      return c(hash(x >> 1, y >> 1, at[0] + at[1]) > 0.8 ? P.vermilion[0] : P.vermilion[1]);
+    }
+    const plank = Math.floor(row * 1.6);
+    const joint = (across / 120 + hash(plank, 1, 4) + 100) % 1;
+    if ((row * 1.6) % 1 < 0.08 || joint < 0.012) return c(P.wood[0]);
+    return c(
+      P.wood[hash(plank, Math.floor(across / 120 + hash(plank, 1, 4) + 100), 6) > 0.5 ? 2 : 1],
+    );
+  });
+  for (const [x, art, up] of [
+    [mid - 128 - 64, banner('flame'), 78],
+    [mid + 128 + 64, banner('leaf'), 78],
+    [mid - 256, banner('wave'), 78],
+  ] as const)
+    stand(image, art, x, horizon - up);
+  stand(image, openDoor(), mid, horizon + 12);
+  for (const x of [mid - 92, mid + 92]) stand(image, andon(), x, horizon + 14);
+  chill(image, 0.2);
+  for (const x of [mid - 92, mid + 92]) glow(image, x, horizon, 70, 0.3);
+  return image;
+}
+
 export function arenaArt(kind: ArenaId): Bitmap {
+  if (kind === 'hall') return hallArt();
   const [place, dark, season] = PLACES[kind];
   const autumn = season === 'autumn';
   const winter = season === 'winter';

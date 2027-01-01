@@ -21,6 +21,10 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('exam', 'outdoor', false, 12)).toBe('academy');
   });
 
+  it('has the great hall, whatever the season (#556)', () => {
+    expect(arenaOf('duel', 'hall', false, 7.2, 'heldAutumn')).toBe('hall');
+  });
+
   it('has its own autumn', () => {
     expect(arenaOf('wild', 'woods', false, 12, 'autumn')).toBe('woodsAutumn');
     expect(arenaOf('wild', 'outdoor', false, 22, 'autumn')).toBe('academyAutumnNight');

@@ -42,6 +42,46 @@ const BODIES: Readonly<Record<PersonLook['build'], Body>> = {
   child: CHILD,
 };
 
+/** How far down someone sitting is, and how wide their knees spread, in px. */
+const SEATED = { down: 11, knees: 14.5 };
+
+function bodyOf(look: PersonLook): Body {
+  const body = BODIES[look.build];
+  if (!hasExtra(look, 'seated')) return body;
+  const { down } = SEATED;
+  return {
+    ...body,
+    head: body.head + down,
+    shoulder: body.shoulder + down,
+    hip: Math.min(body.hip + down, body.foot - 5),
+  };
+}
+
+/** The knees of someone sitting, under the robe or the trousers. */
+function lap(f: Figure, look: PersonLook, b: Body, view: View): void {
+  if (!hasExtra(look, 'seated')) return;
+  const cloth = ramp(look.build === 'adult' ? look.coat : look.trousers);
+  const { knees } = SEATED;
+  const wide =
+    view === 'side' ? oval(b.cx - 3, b.foot - 4, 10.5, 4.4) : oval(b.cx, b.foot - 4, knees, 4.4);
+  f.part(cloth, [wide], { light: 1, shade: 2 });
+  if (view === 'down')
+    f.tint(tone(cloth, 1), limb([b.cx, b.foot - 7], 0.6, [b.cx, b.foot - 2], 0.6));
+}
+
+/** A broom held upright: a long handle, its straw on the ground. */
+function broom(f: Figure, look: PersonLook, b: Body, view: View, hand: number): void {
+  if (!hasExtra(look, 'broom')) return;
+  const x = view === 'side' ? b.cx - 10 : b.cx + (view === 'up' ? -13 : 13);
+  const wood = ramp([P.lines.wood, P.wood[1], P.wood[2], P.wood[3]]);
+  f.part(wood, [limb([x, hand - 20], 1, [x, b.foot - 9], 1)], { light: 0, shade: 1 });
+  f.part(
+    ramp([P.lines.gold, P.straw[1], P.straw[2], P.straw[3]]),
+    [poly([x - 2, b.foot - 11], [x + 2, b.foot - 11], [x + 4.5, b.foot], [x - 4.5, b.foot])],
+    { light: 1, shade: 1 },
+  );
+}
+
 /** Someone at one moment. A leg is 1 or -1: the near one from the side, the one on the right else. */
 interface Pose {
   /** Leaning ahead, arms bent, in long strides. */
@@ -775,7 +815,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   const { robe, legs } = STRIDE[run ? 'run' : 'walk'];
   /** How far apart the legs are, and the arms, which rise with it. */
   const parted = Math.abs(swing);
-  const base = BODIES[look.build];
+  const base = bodyOf(look);
   /** The middle of the feet, whichever way the body leans. */
   const ground = base.cx;
   const b: Body = {
@@ -1044,6 +1084,8 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   if (view === 'up') bundle(f, look, b, view);
   sleeve(f, look, b, view, armAt(b, 1, pose, view).hand);
   ofuda(f, look, b, view, armAt(b, 1, pose, view).hand);
+  broom(f, look, b, view, armAt(b, 1, pose, view).hand);
+  lap(f, look, b, view);
   boundBy(f, look, b, view);
 
   // The head.
@@ -1164,7 +1206,7 @@ const CLOSE = 1.6;
 
 /** The bust of someone, for the dialogues: the same shapes, closer, with a finer face. */
 export function personPortrait(look: PersonLook): Bitmap {
-  const b = BODIES[look.build];
+  const b = bodyOf(look);
   const tall = hasExtra(look, 'priestHat') ? 1.5 : hasExtra(look, 'strawHat') ? 2 : 0;
   const size = PORTRAIT_PX;
   const left = b.cx - size / 2 / CLOSE;

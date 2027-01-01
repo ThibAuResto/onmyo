@@ -128,6 +128,9 @@ export type ActId =
   | 'firstCourse'
   /** Musubi, learnt on the sand (data/twoKnots.ts). */
   | 'twoKnots'
+  /** Sensei Hoshi and the open door, then the fifth he calls (data/hoshi.ts). */
+  | 'hoshiShowsDoor'
+  | 'hoshiCallsFifth'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

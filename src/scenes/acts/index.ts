@@ -1,3 +1,4 @@
+import { hoshiCallsFifth, hoshiShowsDoor } from './hoshi';
 import {
   kikuCounts,
   lostUntied,
@@ -137,4 +138,6 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   registerRead,
   firstCourse,
   twoKnots,
+  hoshiShowsDoor,
+  hoshiCallsFifth,
 };

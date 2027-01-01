@@ -64,6 +64,11 @@ export interface SpeciesDef {
   readonly dark?: true;
   /** Someone else bound it: it fights with an ofuda on. */
   readonly bound?: true;
+  /**
+   * How the player took it, once, before it was someone else's: as its first
+   * blow comes, it knows them, and holds it back if it was tamed.
+   */
+  readonly knows?: CaptureMethod;
 }
 
 /** Danger rank (GAME_DESIGN.md §3.2): in year N, the player may approach rank N or less. */

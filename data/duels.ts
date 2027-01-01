@@ -1,5 +1,5 @@
 import { RIVAL, type SheetKey } from './characters';
-import type { SpeciesDef } from '../src/core/combat/model';
+import type { CaptureMethod, SpeciesDef } from '../src/core/combat/model';
 import { SPECIES, type SpeciesId } from './combat/creatures';
 import { ownSpecies } from './combat/darkness';
 import { TYPE_CHART } from './combat/types';
@@ -47,6 +47,10 @@ export interface DuelDef {
   readonly swayed?: Readonly<Record<Leaning, { readonly species: SpeciesId } & Strength>>;
   /** A year's exam (data/exams.ts): the examiner fights with the team alone, no shiki first, and only when they examine. */
   readonly exam?: true;
+  /** No shiki opens it: the team alone. */
+  readonly noShiki?: true;
+  /** The one the player set free or bound at the exam of year 1, by its place: it may remember. */
+  readonly met?: number;
   /** Which of the field he bound, by their place in it: an ofuda on each. */
   readonly bound?: Readonly<Record<Leaning, readonly number[]>>;
   /** The one of those that went over to darkness (data/combat/darkness.ts). */
@@ -218,6 +222,47 @@ export const DUELS = {
     },
     byAct: true,
   },
+  // The great hall, two against one (docs/year-7.md, step 9): four of those he keeps quiet.
+  senseiYear7: {
+    year: 7,
+    zone: 'hall',
+    npc: 'sensei',
+    name: 'npc.sensei.name',
+    sheet: 'senseiBroom',
+    challenge: 'y7HoshiAsks',
+    accept: 0,
+    declined: 'y7HoshiSweeps',
+    won: 'y7LastOneDown',
+    lost: 'y7HoshiGentle',
+    done: 'y7LastOneDown',
+    // The last is the one of the first exam: bound for six years, it went over to darkness.
+    team: {
+      ardemont: ['taruhi', 'obiko', 'isabi', 'hayute'],
+      sagemer: ['taruhi', 'obiko', 'tsuyuma', 'hayute'],
+      sylvegarde: ['taruhi', 'obiko', 'hamatsu', 'hayute'],
+    },
+    noShiki: true,
+    grown: { hp: 46, attack: 12, defense: 8 },
+    trained: { hp: 46, attack: 12, defense: 8 },
+    bound: { light: [0, 1, 2, 3], dark: [0, 1, 2, 3] },
+    turned: { light: 3, dark: 3 },
+    met: 3,
+    banter: {
+      light: [
+        'battle.hoshi.calm',
+        'battle.hoshi.cried',
+        'battle.hoshi.brushed',
+        'battle.hoshi.exam',
+      ],
+      dark: [
+        'battle.hoshi.calm',
+        'battle.hoshi.cried',
+        'battle.hoshi.brushed',
+        'battle.hoshi.exam',
+      ],
+    },
+    byAct: true,
+  },
   // The exam of year 3 (docs/year-3.md, step 10): Sensei Hoshi, with creatures of the three years.
   senseiYear3: {
     year: 3,
@@ -252,6 +297,16 @@ export function isDuelId(value: string): value is DuelId {
   return Object.hasOwn(DUELS, value);
 }
 
+/** Whose shiki fights beside the player's in a duel, and how strong: it takes the team's last place. */
+const ALLIES: Readonly<
+  Partial<Record<DuelId, { readonly duel: DuelId; readonly strength: Strength }>>
+> = {
+  senseiYear7: { duel: 'rivalYear6', strength: { hp: 45, attack: 11, defense: 10 } },
+};
+
+export const duelAlly = (id: DuelId): NonNullable<(typeof ALLIES)[DuelId]> | null =>
+  ALLIES[id] ?? null;
+
 /** The year's duel whose challenger stands in `zone` under that name, if any; an exam's is asked for by the exam. */
 export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null {
   return (
@@ -270,17 +325,19 @@ export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null 
 
 /** Whom the challenger fields against a player of `house`, whose morale leans that way, in order. */
 export function fieldOf(duel: DuelId, house: HouseId, leaning: Leaning = 'light'): SpeciesId[] {
-  const { team, exam, swayed }: DuelDef = DUELS[duel];
-  if (exam === true) return [...team[house]];
+  const { team, exam, noShiki, swayed }: DuelDef = DUELS[duel];
+  if (exam === true || noShiki === true) return [...team[house]];
   const field = duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
   return swayed === undefined ? field : [...field, swayed[leaning].species];
 }
 
 /** The duel's team as it fights: the first, the others, then the one that sways, as strong as they have become. */
 export function duelists(
-  { grown, trained, swayed, bound, turned }: DuelDef,
+  { grown, trained, swayed, bound, turned, met }: DuelDef,
   team: readonly SpeciesId[],
   leaning: Leaning = 'light',
+  /** How the player took the exam's creature, years ago; null if nobody remembers. */
+  taken: CaptureMethod | null = null,
 ): SpeciesDef[] {
   return team.map((id, i) => {
     const own = i === team.length - 1 ? swayed?.[leaning] : undefined;
@@ -291,6 +348,7 @@ export function duelists(
       attack,
       defense,
       ...(bound?.[leaning].includes(i) === true ? { bound: true as const } : {}),
+      ...(met === i && taken !== null ? { knows: taken } : {}),
     };
   });
 }

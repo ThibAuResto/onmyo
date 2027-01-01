@@ -29,6 +29,9 @@ export const SHEETS = {
   directorBound: 'assets/gen/people/directorBound.png',
   motherBound: 'assets/gen/people/motherBound.png',
   studentBound: 'assets/gen/people/studentBound.png',
+  senseiBroom: 'assets/gen/people/senseiBroom.png',
+  senseiSeated: 'assets/gen/people/senseiSeated.png',
+  soraBound: 'assets/gen/people/soraBound.png',
   kiku: 'assets/gen/people/kiku.png',
   keeper: 'assets/gen/people/keeper.png',
   /** The village of Asanagi (docs/year-3.md). */
@@ -111,6 +114,9 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   directorBound: 7,
   motherBound: 7,
   studentBound: 7,
+  senseiBroom: 7,
+  senseiSeated: 7,
+  soraBound: 7,
   mio: 2,
   mioSleeve: 2,
   soraOfuda: 6,
@@ -351,4 +357,5 @@ export const TURNS_TO_NOBODY: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'directorBound',
   'motherBound',
   'studentBound',
+  'soraBound',
 ]);

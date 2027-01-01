@@ -178,6 +178,8 @@ export class Battle {
   private told = false;
   /** How hard the blow that comes is, for one that asks. */
   private grief = 1;
+  /** The foe that knows the player has looked at them. */
+  private recognised = false;
 
   constructor(private readonly setup: BattleSetup) {
     if (!Number.isInteger(setup.year) || setup.year < 1 || setup.year > 7) {
@@ -302,6 +304,23 @@ export class Battle {
   /** True while the blow that comes is the one she strikes once she has said it all herself. */
   get tells(): boolean {
     return this.current === 'defend' && this.told && this.grief > 1;
+  }
+
+  /** How the foe knows the player, as its first blow comes (`recognise`), or null. */
+  get knows(): CaptureMethod | null {
+    if (this.current !== 'defend' || this.recognised) return null;
+    return this.fighting.species.knows ?? null;
+  }
+
+  /** It looks at the player, once: tamed, it does not strike this time; bound, it does. */
+  recognise(): void {
+    const how = this.knows;
+    if (how === null) throw new Error('It knows nobody');
+    this.recognised = true;
+    if (how !== 'tame') return;
+    this.incoming = null;
+    this.grief = 1;
+    this.current = 'choose';
   }
 
   /**

@@ -41,7 +41,11 @@ export type Extra =
   /** An ofuda tucked in the sleeve. */
   | 'ofuda'
   /** One on the chest: Sensei Hoshi's silence (docs/year-7.md). */
-  | 'bound';
+  | 'bound'
+  /** Someone sweeping: the broom upright in the hand. */
+  | 'broom'
+  /** Sitting on the ground, the robe or the knees spread before them. */
+  | 'seated';
 
 export interface PersonLook {
   /** Adults are a head taller, in a long robe; students wear a coat over wide trousers, and so do children, a head shorter. */
@@ -79,6 +83,18 @@ const PLUM: Hexes = P.plum;
 const ROSE: Hexes = P.rose;
 const TEA: Hexes = P.tea;
 const PERSIMMON: Hexes = [P.autumn[0], P.autumn[1], P.autumn[2], P.autumn[3]];
+
+const SENSEI = {
+  build: 'adult',
+  skin: P.skinTan,
+  eyes: P.ink,
+  hair: { style: 'crown', colors: GREY_HAIR },
+  coat: NIGHT,
+  inner: PAPER,
+  sash: GOLD,
+  trousers: STONE,
+  extras: ['glasses', 'moustache', 'brush'],
+} as const satisfies PersonLook;
 
 const SORA = {
   build: 'student',
@@ -165,6 +181,8 @@ export const PEOPLE = {
   sora: SORA,
   /** The same, the third night of the siege (docs/year-6.md): she wrote it herself. */
   soraOfuda: { ...SORA, extras: ['ofuda'] },
+  /** At the table of the great hall, very straight (docs/year-7.md, step 9). */
+  soraBound: { ...SORA, extras: ['bound', 'seated'] },
   /** Mio, new in year 2 (docs/year-2.md): braids, and a bundle too big for her. */
   mio: MIO,
   /** The same once her Hayute is tamed: it lives in her sleeve (#297). */
@@ -181,17 +199,10 @@ export const PEOPLE = {
     trousers: MOSS,
   },
   /** Sensei Hoshi teaches capture: brush in the sash, never a wand (docs/spells.md). */
-  sensei: {
-    build: 'adult',
-    skin: P.skinTan,
-    eyes: P.ink,
-    hair: { style: 'crown', colors: GREY_HAIR },
-    coat: NIGHT,
-    inner: PAPER,
-    sash: GOLD,
-    trousers: STONE,
-    extras: ['glasses', 'moustache', 'brush'],
-  },
+  sensei: SENSEI,
+  /** The same on his last morning (docs/year-7.md, step 9): he sweeps, then he sits down by his oldest. */
+  senseiBroom: { ...SENSEI, extras: ['glasses', 'moustache', 'broom'] },
+  senseiSeated: { ...SENSEI, extras: ['glasses', 'moustache', 'seated'] },
   /** Who runs the academy and speaks to the new students (#336): a vermilion robe, white hair in a knot. */
   director: {
     build: 'adult',

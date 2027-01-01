@@ -5054,6 +5054,97 @@
     },
     "y7OfficeLamp": {
       "1": "La mèche est neuve. Quelqu'un la change, toutes les nuits. Tu sais très bien qui."
+    },
+    "y7HoshiHello": {
+      "1": "Vous voilà. Asseyez-vous. Vous avez mangé ?"
+    },
+    "y7HoshiDoor": {
+      "1": "Elle est ouverte depuis l'été. Elle pourrait sortir. Elle ne sort pas.",
+      "2": "Je n'ai jamais compris pourquoi. Alors j'attends, moi aussi, et je les garde tranquilles en attendant."
+    },
+    "y7YouSaidTomorrow": {
+      "1": "Toi, tu sais pourquoi. Tu lui as dit « demain »."
+    },
+    "y7HoshiNoHurry": {
+      "1": "Je ne vous retiens pas. Finissez la soupe. Quand vous voudrez descendre, dites-le-moi."
+    },
+    "y7HoshiReady": {
+      "1": "Vous voulez descendre."
+    },
+    "y7HoshiAsks": {
+      "1": "Je n'ai pas envie de me battre. Mais elles se mettent devant la porte dès que quelqu'un s'approche. Je n'ai même plus besoin de le demander."
+    },
+    "y7HoshiSweeps": {
+      "1": "Prenez votre temps. Je finis sous les tables."
+    },
+    "y7HoshiGentle": {
+      "1": "Reprenez votre souffle. Il reste de la soupe."
+    },
+    "y7LastOneDown": {
+      "1": "La dernière recule d'un pas, et se couche. Il la remercie, comme il le fait toujours."
+    },
+    "y7CallsFifth": {
+      "1": "À toi, ma grande."
+    },
+    "y7FifthStill": {
+      "1": "C'est la plus vieille. Une Iwabe, au premier rang, tout contre lui. La première qu'il ait liée, enfant.",
+      "2": "Elle ne vient pas."
+    },
+    "y7CallsAgain": {
+      "1": "... Ma grande ?"
+    },
+    "y7FifthCold": {
+      "1": "Il pose la main dessus. Elle est froide.",
+      "2": "Elle est morte debout, dans le rang, et personne ne l'a su."
+    },
+    "y7HisHands": {
+      "1": "Il regarde ses mains. Puis la brosse, posée à côté."
+    },
+    "y7Brushed": {
+      "1": "Je l'ai brossée ce matin."
+    },
+    "y7HisSleeve": {
+      "1": "Il remonte sa manche. Sous le tissu, à même la peau, il y a un ofuda, si vieux qu'on ne lit plus rien. Le tout premier.",
+      "2": "Il l'avait posé sur lui-même."
+    },
+    "y7NeverLied": {
+      "1": "Je ne t'ai jamais menti sur ce que ça fait."
+    },
+    "y7TakesItOff": {
+      "1": "Hodoki n'y peut rien : c'est lui qui l'a écrit. Il l'enlève tout seul."
+    },
+    "y7FortyYears": {
+      "1": "Tout lui revient d'un coup, quarante ans à la fois. Il ne crie pas.",
+      "2": "Il s'assoit par terre, contre elle. Il est très vieux."
+    },
+    "y7FirstKnot": {
+      "1": "Au bout d'un moment, il prend la créature la plus proche, et il commence à dénouer. Une. Puis la suivante.",
+      "2": "Il y en a des milliers. Il n'aura pas fini avant de mourir, et il le sait."
+    },
+    "y7HoshiUnties": {
+      "1": "Celle-ci, c'était... Attends. Ne me dis rien. Ça va me revenir."
+    },
+    "y7SoraSoup": {
+      "1": "Assieds-toi. La soupe est bonne. Je crois."
+    },
+    "y7SoraAfter": {
+      "1": "Sora n'a pas bougé. Mais sa cuillère tremble, et fait un tout petit bruit contre le bol."
+    },
+    "y7RenHall": {
+      "1": "Il a mis trois bols. Il savait qu'on viendrait à deux."
+    },
+    "y7RenHallAfter": {
+      "1": "J'avais préparé une phrase, pour quand on gagnerait.",
+      "2": "... Non. Rien. On descend ?"
+    },
+    "y7DoorOpen": {
+      "1": "L'escalier descend. Tout en bas, il y a la lune. Rien ne l'empêche de sortir."
+    },
+    "y7OldIwabe": {
+      "1": "Une vieille Iwabe, au premier rang. Elle est bien brossée. Elle ne cligne pas des yeux."
+    },
+    "y7OldIwabeAfter": {
+      "1": "Il a laissé la brosse à côté d'elle."
     }
   },
   "ceremony": {
@@ -5238,7 +5329,8 @@
       "sends": "{{rival}} fait avancer {{name}}.",
       "down": "{{name}} est K.O.",
       "won": "{{name}} est K.O. Tu as battu {{rival}} !",
-      "says": "{{rival}} : {{words}}"
+      "says": "{{rival}} : {{words}}",
+      "ally": "{{name}}, le shiki de {{friend}}, combat avec toi !"
     },
     "exam": {
       "sends": "{{examiner}} lâche un {{name}}. Apprivoise-le ou lie-le !",
@@ -5293,6 +5385,16 @@
       "seasick": "Toi qui avais le mal de mer, ils ont enlevé la mer. Quelle attention !",
       "still": "Elle ne tremble plus. Tu as remarqué ?",
       "trembled": "Elle tremblait, l'an dernier. Regarde-la, maintenant !"
+    },
+    "hoshi": {
+      "calm": "Trente ans qu'elle est là. Elle n'a plus jamais eu peur.",
+      "cried": "Il pleurait beaucoup, avant.",
+      "brushed": "Regarde comme elle se tient bien.",
+      "exam": "Tu la connais. C'est celle de ton premier examen."
+    },
+    "knows": {
+      "tame": "{{name}} te regarde. Elle lève la patte, et elle hésite. Elle ne frappe pas.",
+      "bind": "{{name}} te regarde. Elle n'hésite pas. C'est toi qui lui as appris."
     }
   },
   "save": {
@@ -6359,6 +6461,10 @@
     "y7KeysAsk": {
       "1": "Poser les clés.",
       "2": "Les garder."
+    },
+    "y7HoshiAsks": {
+      "1": "On descendra quand même.",
+      "2": "Pas encore."
     }
   },
   "fragments": {

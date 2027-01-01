@@ -6,7 +6,7 @@ import type { DuelId } from './duels';
 import { LESSON_IDS, LESSONS, type LessonId } from './lessons';
 import type { ZoneKey } from './maps/zones';
 import type { BeatId, SKIPS, StepId } from './story';
-import type { BattleSpell, StoryRules } from '../src/core/combat/model';
+import type { BattleSpell, CaptureMethod, StoryRules } from '../src/core/combat/model';
 import { wildOfRank, type ExamGap, type ExamRequired } from '../src/core/story/exam';
 
 /** How a year ends, and where the next one begins. */
@@ -54,7 +54,15 @@ export interface ExamDef extends YearEnd {
   readonly passed: DialogueId;
   /** Kept once passed, then the time that goes by (data/story.ts). */
   readonly beat: BeatId;
+  /** Kept too: how its creature was taken, which someone may remember. */
+  readonly ways?: Readonly<Record<CaptureMethod, BeatId>>;
   readonly skip: keyof typeof SKIPS;
+}
+
+/** How the creature of the first exam was taken; null for a save that never kept it. */
+export function firstExamWay(lived: (beat: BeatId) => boolean): CaptureMethod | null {
+  const { ways } = EXAMS.year1;
+  return lived(ways.tame) ? 'tame' : lived(ways.bind) ? 'bind' : null;
 }
 
 /** On black once a year is over: what it taught, the time that goes by, then where things stand as the next one starts. */
@@ -105,6 +113,7 @@ export const EXAMS = {
     knockedOut: 'examKnockedOut',
     passed: 'examPassed',
     beat: 'examPassed',
+    ways: { tame: 'examTamed', bind: 'examBound' },
     skip: 'afterExam',
     interlude: { before: ['exam.interlude.year1.end'], after: turnOf('year1') },
     // Off the same boat, a year older (docs/year-2.md).
