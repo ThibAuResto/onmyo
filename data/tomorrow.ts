@@ -63,13 +63,19 @@ export const TOMORROW = {
   press: { kind: 'tap', targetMs: 300_000, toleranceMs: 300_000, durationMs: 600_000 },
   calls: ['y5CallOnce', 'y5CallTwice'],
   sees: 'y5LikeGuardians',
-  /** The moon under the door: its width at the sill and at its end, how far it runs, how slowly. */
+  /**
+   * The moon under the door, in px of the map: from the foot of its leaves (`sealedDoor`,
+   * src/core/art/scenery/indoors.ts) over the two steps, then along the floor. Its width at the
+   * sill and at its end, how far it runs, how slowly. A step catches it on its edge, little on
+   * its face.
+   */
   moon: {
-    x: 9.5,
-    y: 5,
-    sill: 60,
-    end: 104,
-    long: 74,
+    x: 304,
+    y: 138,
+    sill: 70,
+    end: 112,
+    long: 96,
+    steps: { from: [138, 146], to: 160, edge: 2, onEdge: 1.3, onFace: 0.6 },
     tone: P.snow[1],
     alpha: 0.36,
     ms: 5200,
@@ -98,7 +104,7 @@ export const RANKS_PART = {
 export const ANSWER = {
   npc: 'ownShiki',
   /** Wide as a hand, this time. */
-  moon: { ...TOMORROW.moon, sill: 84, end: 150, long: 96, alpha: 0.5, ms: 2600 },
+  moon: { ...TOMORROW.moon, sill: 76, end: 150, long: 118, alpha: 0.5, ms: 2600 },
   waitMs: 1500,
   /** It gets up with difficulty, and comes: tiles per second. */
   speed: 1.1,
