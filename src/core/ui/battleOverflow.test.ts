@@ -243,6 +243,22 @@ const holds = (ui: Size): void => {
       }
     });
 
+    it(`${locale}: the menu's line says what each spell does`, () => {
+      const lines = ['tame', 'bind', 'bindNow', 'heal', 'shield', 'slow', 'calm', 'spent', 'rank'];
+      for (const name of names) {
+        for (const line of lines) {
+          const said = t.t(`battle.spell.${line}`, { name, rank: 7 });
+          expect(said).not.toMatch(/^battle\.|\{\{/);
+          fits(said, layout.prompt);
+        }
+        fits(noHealLine('full', name)(t), layout.prompt);
+      }
+      // In the exams of care, what has to be done first.
+      for (const { care } of Object.values<ExamDef>(EXAMS)) {
+        if (care?.notYet !== undefined) fits(t.t(care.notYet), layout.prompt);
+      }
+    });
+
     it(`${locale}: the menu's line holds the question and every effectiveness`, () => {
       for (const name of names) {
         fits(t.t('battle.choose', { name }), layout.prompt);

@@ -11,8 +11,14 @@ describe('tipBefore', () => {
     expect(tipBefore({ kind: 'parry' }, ['tap'])).toBe('parry');
   });
 
+  it('warns of a wild creature once it may be kept, after how to play', () => {
+    expect(tipBefore({ kind: 'menu', wild: true }, [])).toBe('menu');
+    expect(tipBefore({ kind: 'menu', wild: true }, ['menu'])).toBe('wild');
+    expect(tipBefore({ kind: 'menu', wild: false }, ['menu'])).toBeNull();
+  });
+
   it('says nothing twice', () => {
-    expect(tipBefore({ kind: 'menu' }, TIPS)).toBeNull();
+    expect(tipBefore({ kind: 'menu', wild: true }, TIPS)).toBeNull();
     expect(tipBefore({ kind: 'gesture', gesture: 'tap' }, ['tap'])).toBeNull();
   });
 

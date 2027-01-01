@@ -5639,6 +5639,7 @@
     },
     "parry": "{{name}} attaque ! Pare avec {{key}} quand le curseur est dans la zone !",
     "tip": {
+      "wild": "À 0 PV, une créature sauvage s'enfuit. Pour la garder, lance Apprivoiser, ou affaiblis-la jusqu'au repère de ses PV, puis lance Lier.",
       "menu": "À toi de jouer. {{move}} : choisir une attaque. {{key}} : la lancer.",
       "tap": "Un curseur traverse la barre. Appuie sur {{key}} quand il est dans la zone : ton geste est plus fort. Raté, il part quand même.",
       "hold": "Ce geste se tient. Garde {{key}} enfoncée, puis relâche quand le curseur est dans la zone.",
@@ -5655,6 +5656,17 @@
     "damage": "{{name}} perd {{damage}} PV.",
     "fled": "{{name}} s'enfuit dans les fourrés !",
     "lost": "{{name}} est K.O. Tu bats en retraite...",
+    "spell": {
+      "tame": "Gagne sa confiance peu à peu, sans la blesser.",
+      "bind": "La lie d'un coup, sous le repère de ses PV.",
+      "bindNow": "Ses PV sont assez bas. Vise bien la zone !",
+      "heal": "Rend des PV à {{name}}. Une fois par combat.",
+      "shield": "Amortit le prochain coup. Une fois par combat.",
+      "slow": "Ralentit les gestes. Une fois par combat.",
+      "calm": "Apaise {{name}}. À lancer plusieurs fois.",
+      "spent": "Déjà lancé dans ce combat.",
+      "rank": "Rang {{rank}} : interdit avant l'année {{rank}}."
+    },
     "matchup": {
       "strong": "{{attack}} : efficace contre {{name}}.",
       "weak": "{{attack}} : peu efficace contre {{name}}."
@@ -6581,7 +6593,7 @@
       "parry": "Parer",
       "parryHow": "Même geste quand elle attaque.",
       "tame": "Plusieurs fois, sans la blesser.",
-      "bind": "Une fois sous la moitié de ses PV.",
+      "bind": "Une fois ses PV sous le repère.",
       "ko": "À terre",
       "koHow": "Une créature sauvage s'enfuit."
     },

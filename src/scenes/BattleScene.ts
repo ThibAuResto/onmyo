@@ -64,6 +64,7 @@ import {
   hitLines,
   joinLines,
   matchupLine,
+  spellLine,
   type Line,
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
@@ -744,7 +745,9 @@ export class BattleScene extends Phaser.Scene {
     const moment: TipMoment =
       stage.kind === 'attack' || stage.kind === 'cast'
         ? { kind: 'gesture', gesture: stage.run.def.kind }
-        : { kind: stage.kind };
+        : stage.kind === 'menu'
+          ? { kind: 'menu', wild: this.start.kind === 'wild' && this.bindMark() !== null }
+          : { kind: stage.kind };
     const preferences = preferencesOf(this);
     const { tipsRead } = preferences.values;
     const tip = tipBefore(moment, tipsRead);
@@ -1791,7 +1794,7 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** The menu's line: the effectiveness of the attack under the cursor, or the question. */
+  /** The menu's line: the effectiveness of the attack under the cursor, what the spell does, or the question. */
   private menuLine(): string {
     const t = this.texts;
     const entry = this.entries[this.cursor];
@@ -1800,7 +1803,21 @@ export class BattleScene extends Phaser.Scene {
       const line = matchupLine(entry.def.name, this.matchup(entry.def), foe.name);
       if (line !== null) return line(t);
     }
+    if (entry?.kind === 'spell') {
+      const { care } = this;
+      if (care?.notYet !== undefined && this.waitsFirst(care, entry.method)) {
+        return t.t(care.notYet);
+      }
+      // In an exam of care, it is the creature faced that it soothes.
+      if (care?.calms === entry.method) return t.t('battle.spell.calm', { name: foe.name });
+      return spellLine(entry.method, this.battle)(t);
+    }
     return t.t('battle.choose', { name: this.battle.player.species.name });
+  }
+
+  /** Where the wild creature's HP let it be bound, once the player knows how (#588). */
+  private bindMark(): number | null {
+    return this.methods.includes('bind') ? this.battle.bindAt : null;
   }
 
   private matchup(attack: AttackDef): Matchup {
@@ -2064,11 +2081,12 @@ export class BattleScene extends Phaser.Scene {
     };
     fill(shownHp / fighter.maxHp, WASHI_COLORS.hpTrail);
     fill(fighter.hp / fighter.maxHp, WASHI_COLORS.hp);
-    // Where a climax's creature gives in.
-    const { yieldsAt } = this.battle;
-    if (!player && yieldsAt !== null) {
-      g.fillStyle(WASHI_COLORS.gold, 1);
-      g.fillRect(bar.x + 1 + Math.round(inner * yieldsAt), bar.y - 2, 2, bar.height + 4);
+    // Where a climax's creature gives in, or a wild one can be bound.
+    const mark = this.battle.yieldsAt ?? this.bindMark();
+    if (!player && mark !== null) {
+      const x = bar.x + 1 + Math.round(inner * mark);
+      g.fillStyle(WASHI_COLORS.ink, 1).fillRect(x - 1, bar.y - 3, 4, bar.height + 6);
+      g.fillStyle(WASHI_COLORS.gold, 1).fillRect(x, bar.y - 2, 2, bar.height + 4);
     }
 
     texts.label.setVisible(trustRow !== null);

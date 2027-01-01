@@ -464,6 +464,14 @@ export class Battle {
     return this.isStory || this.mayCapture;
   }
 
+  /**
+   * The share of its HP under which the wild creature can be bound, its gesture
+   * landed (#588): the mark on its bar. Null where nothing may be captured.
+   */
+  get bindAt(): number | null {
+    return this.mayCapture ? this.spellRules.bind.gestureHpShare : null;
+  }
+
   /** The school year the fight was set in: the one `mayCapture` checks. */
   get year(): number {
     return this.setup.year;
