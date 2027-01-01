@@ -1,9 +1,10 @@
 import { SHEETS, sheetSize, sheetsOf, type SheetKey } from '../../data/characters';
 import { CROWD_SHEET } from '../../data/crowds';
 import { ZONES, type ZoneKey } from '../../data/maps/zones';
-import { PLAYER_SHEETS } from '../../data/player';
+import { PLAYER_SHEETS, playerSheet } from '../../data/player';
 import { groundOf, isDry } from '../../data/seasons';
 import { STORY } from '../../data/story';
+import { COVERS, DESK_FILE, NOTEBOOK_FILES, type Cover } from '../../data/ui/notebookArt';
 import { TITLE_FILES, type TitleLook } from '../../data/ui/titleArt';
 import type { Progress } from '../progress/installProgress';
 import { seasonNow } from './storyNow';
@@ -18,7 +19,7 @@ export type GameFile =
 export const SCENERY = 'scenery';
 /** The creatures of the crowds, all in one image (`bun run creatures:gen`). */
 export const CROWD = 'crowd';
-export const TITLE_ART = 'title-art';
+export const titleKey = (look: TitleLook): string => `title-${look}`;
 
 export const mapKey = (zone: ZoneKey): string => `zone-${zone}`;
 
@@ -33,10 +34,49 @@ const sheetFile = (key: SheetKey): GameFile => ({
 export const titleLook = (progress: Progress): TitleLook =>
   progress.lastEnd ?? (isDry(seasonNow(progress)) ? 'moonless' : 'first');
 
-export const titleFiles = (progress: Progress): GameFile[] => [
-  { kind: 'image', key: TITLE_ART, url: TITLE_FILES[titleLook(progress)] },
+/** The notebooks of « My notebooks », and the table they lie on (`bun run backdrops:gen`). */
+export const notebookKey = (cover: Cover): string => `notebook-${cover}`;
+export const DESK_ART = 'notebook-desk';
+
+/** What the title shows whatever the games are: the boat, the notebooks, and everyone the player may be. */
+export const titleFiles = (): GameFile[] => [
+  titleFile('arrival'),
+  { kind: 'image', key: DESK_ART, url: DESK_FILE },
+  ...COVERS.map((cover): GameFile => ({
+    kind: 'image',
+    key: notebookKey(cover),
+    url: NOTEBOOK_FILES[cover],
+  })),
   ...(Object.keys(PLAYER_SHEETS) as SheetKey[]).map(sheetFile),
 ];
+
+/** What it shows of one game: where they stand, and with whom. */
+export const titleGameFiles = (progress: Progress): GameFile[] => [
+  titleFile(titleLook(progress)),
+  ...titleTeam(progress).map(sheetFile),
+];
+
+const titleFile = (look: TitleLook): GameFile => ({
+  kind: 'image',
+  key: titleKey(look),
+  url: TITLE_FILES[look],
+});
+
+/**
+ * Who stands before the school: the player between their shiki and the first of
+ * their creatures, then the others. Behind the door for good, they are not there:
+ * the others wait (docs/year-7.md, step 13).
+ */
+export function titleTeam(progress: Progress): SheetKey[] {
+  const [first, ...others] = progress.teamBonds.map(({ species }): SheetKey => species);
+  const player = progress.lastEnd === 'stayed' ? [] : [playerSheet(progress.avatar)];
+  return [
+    ...(first === undefined ? [] : [first]),
+    ...player,
+    ...(progress.shiki === null ? [] : [progress.shiki]),
+    ...others,
+  ];
+}
 
 /** The ground of the zone, as this moment of the story has it. */
 export const groundKey = (zone: ZoneKey, progress: Progress): string =>

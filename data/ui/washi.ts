@@ -512,15 +512,53 @@ export const INTERLUDE = {
   hold: { startMs: 1400, letterMs: 65, leastMs: 2600 },
 } as const;
 
-/** The title screen (#220): the game's name in the sky, its entries under the gate. */
+/**
+ * The title screen (#220, #582): the game's name and its entries on the left,
+ * the player and their team on the right, before the school. What is drawn in
+ * art px keeps the zoom of the picture behind it.
+ */
 export const TITLE = {
-  /** Its top is a share of the screen's height too. Smaller where it would not leave its margins. */
-  name: { font: 'title', size: 52, top: 0.05, height: 64, margin: 16 },
-  /** The line over the entries, on a dark strip: the scenery behind it may be lit. */
-  saved: { font: 'strong', size: 10.5, height: 20, gap: 4, padX: 10, alpha: 0.7 },
-  entry: { font: 'strong', size: 12, width: 190, wide: 240, height: 30, gap: 10, bottom: 34 },
+  /** Smaller where it would not leave its margins. */
+  name: { font: 'title', size: 32, top: 14, height: 44, margin: 30 },
+  entry: {
+    font: 'title',
+    size: 17,
+    x: 30,
+    padX: 16,
+    width: 170,
+    height: 29,
+    top: 104,
+    alpha: 0.82,
+  },
+  /** Whose game « Continue » takes up, and where they stand; or what went wrong. */
+  saved: {
+    who: { font: 'strong', size: 11, height: 15 },
+    where: { font: 'text', size: 9.5, height: 14 },
+    bottom: 22,
+  },
+  /** With no game yet, the entries lie on the sea, under the island: a share of the screen's height. */
+  atSea: 0.57,
+  /** Under the texts, darker towards the edge of the screen: shares of its width, and how dark. */
+  shade: { width: 0.44, alpha: 0.62, step: 4 },
+  /** Where they stand in the picture, in art px: a step back for every other one. */
+  team: { x: 446, y: 345, pitch: 66, back: 9, zoom: 2, shadow: { height: 7, alpha: 0.32 } },
   cursor: 7,
   fadeMs: 350,
+} as const;
+
+/** « My notebooks » (#582): one per game, on a table, and what can be done with the one chosen. */
+export const NOTEBOOKS = {
+  title: { font: 'title', size: 20, x: 50, top: 8, height: 30 },
+  /** In art px, as the picture of the table: where the books lie, and how far up the chosen one comes. */
+  book: { x: 50, y: 50, pitch: 182, lift: 5, dimmed: 0xc6c0cc },
+  /** What is on a book's slip of paper, one under the other. */
+  name: { font: 'title', size: 13, least: 7, height: 15 },
+  line: { font: 'strong', size: 9.5, height: 12 },
+  house: { font: 'text', size: 9.5, height: 12 },
+  message: { font: 'text', size: 11.5, height: 20, padX: 10, alpha: 0.72 },
+  bar: { x: 50, bottom: 22, height: 38, pad: 7, gap: 6, label: { font: 'strong', size: 10.5 } },
+  /** The chosen book's diamond, over it. */
+  cursor: 8,
 } as const;
 
 /** The panel where the player names and dresses their character (GAME_DESIGN.md §4). */
@@ -730,10 +768,38 @@ export const typePanelStyle = (ui: InterfaceWidth): TypePanelStyle =>
 export type TitleStyle = Style<typeof TITLE>;
 const TITLE_COMPACT: TitleStyle = {
   ...TITLE,
-  entry: { ...TITLE.entry, height: 24, gap: 5, bottom: 8 },
+  name: { ...TITLE.name, size: 17, top: 4, height: 26, margin: 10 },
+  entry: { ...TITLE.entry, size: 14, x: 10, width: 128, height: 21, top: 42 },
+  saved: { ...TITLE.saved, bottom: 8 },
 };
+/** Between the two, the picture is smaller and the texts are not: the list moves up. */
+const TITLE_SMALL: TitleStyle = {
+  ...TITLE,
+  name: { ...TITLE.name, size: 25, top: 8, height: 36, margin: 20 },
+  entry: { ...TITLE.entry, x: 20, height: 26, top: 72 },
+  saved: { ...TITLE.saved, bottom: 14 },
+};
+/** Under this width, the interface is smaller than the one the screens are drawn for. */
+const SMALL_BELOW = 560;
 export const titleStyle = (ui: InterfaceWidth): TitleStyle =>
-  isCompact(ui) ? TITLE_COMPACT : TITLE;
+  isCompact(ui) ? TITLE_COMPACT : ui.width < SMALL_BELOW ? TITLE_SMALL : TITLE;
+
+export type NotebooksStyle = Style<typeof NOTEBOOKS>;
+const NOTEBOOKS_COMPACT: NotebooksStyle = {
+  ...NOTEBOOKS,
+  name: { ...NOTEBOOKS.name, size: 11, least: 5, height: 14 },
+  title: { ...NOTEBOOKS.title, size: 15, x: 10, top: 0, height: 22 },
+  message: { ...NOTEBOOKS.message, size: 10.5, height: 16 },
+  bar: { ...NOTEBOOKS.bar, x: 4, bottom: 3, height: 26, pad: 4, gap: 4 },
+};
+const NOTEBOOKS_SMALL: NotebooksStyle = {
+  ...NOTEBOOKS,
+  title: { ...NOTEBOOKS.title, size: 17, x: 38, top: 5, height: 26 },
+  name: { ...NOTEBOOKS.name, size: 11, height: 14 },
+  bar: { ...NOTEBOOKS.bar, x: 38, bottom: 11, height: 34, pad: 6 },
+};
+export const notebooksStyle = (ui: InterfaceWidth): NotebooksStyle =>
+  isCompact(ui) ? NOTEBOOKS_COMPACT : ui.width < SMALL_BELOW ? NOTEBOOKS_SMALL : NOTEBOOKS;
 
 export type AvatarPanelStyle = Style<typeof AVATAR_PANEL>;
 /** The letters take the character's place too. */

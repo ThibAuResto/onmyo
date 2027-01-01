@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { TEAM_SIZE } from '../../../data/combat/creatures';
 import { TEXTS } from '../../../data/i18n/texts';
+import { PLACE_NAMES } from '../../../data/places';
 import { LOOKS, NAME_MAX, OUTFITS } from '../../../data/player';
-import { avatarStyle, isCompact, TITLE } from '../../../data/ui/washi';
+import { avatarStyle, isCompact, titleStyle } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';
 import { BASE, HUGE_UI, narrowestUi, UI_REFERENCE } from '../scale';
@@ -9,7 +11,7 @@ import { metricsOf } from '../text/fontMetrics';
 import { fitText, measureText } from '../text/textLayout';
 import { NAME_ACTIONS } from './avatar';
 import type { UiRect } from './dialogueBand';
-import { AVATAR_ROWS, avatarLayout, nameSize, titleEntries } from './titleLayout';
+import { AVATAR_ROWS, avatarLayout, nameSize, standings, titleEntries } from './titleLayout';
 
 const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x >= outer.x &&
@@ -17,14 +19,14 @@ const inside = (box: UiRect, outer: UiRect): boolean =>
   box.x + box.width <= outer.x + outer.width &&
   box.y + box.height <= outer.y + outer.height;
 
-const INTERFACES = [narrowestUi(BASE, UI_REFERENCE), HUGE_UI];
+const INTERFACES = [UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI];
 
 describe.each(INTERFACES)('the title screen and the character panel on $width×$height', (ui) => {
   const screen = { x: 0, y: 0, ...ui };
   const at = avatarLayout(ui);
 
   it('holds in the smallest interface, everything on whole pixels', () => {
-    for (const box of [at.panel, ...titleEntries(ui, 3), ...titleEntries(ui, 3, true)]) {
+    for (const box of [at.panel, ...titleEntries(ui, 4), ...titleEntries(ui, 3, true)]) {
       expect(inside(box, screen)).toBe(true);
     }
     const parts = [at.figure, ...at.rows, at.written, ...at.letters.flat()];
@@ -35,34 +37,56 @@ describe.each(INTERFACES)('the title screen and the character panel on $width×$
     }
   });
 
+  it('stands the whole team right of the entries, on the picture', () => {
+    const { x, width } = titleStyle(ui).entry;
+    for (const count of [1, TEAM_SIZE + 1]) {
+      const all = standings(ui, count);
+      expect(all).toHaveLength(count);
+      for (const spot of all) {
+        expect(spot.x).toBeGreaterThan(x + width);
+        expect(spot.x).toBeLessThan(ui.width - 16);
+        expect(spot.y).toBeLessThan(ui.height);
+      }
+    }
+  });
+
   for (const locale of LOCALES) {
     it(`the game's name keeps its margins, ${locale}`, () => {
-      const { font, size, margin } = TITLE.name;
+      const { font, size, margin } = titleStyle(ui).name;
       const name = new Translator(TEXTS, locale).t('title.name');
       const at = (px: number) => measureText(name, metricsOf(font), px);
       const small = nameSize(ui, at(size));
       expect(at(small)).toBeLessThanOrEqual(ui.width - 2 * margin);
       expect(small).toBeGreaterThanOrEqual(16);
-      expect(nameSize(UI_REFERENCE, at(size))).toBe(size);
+      expect(nameSize(ui, at(size))).toBe(size);
+    });
+
+    it(`the entries and the game they take up hold beside the school, ${locale}`, () => {
+      const texts = new Translator(TEXTS, locale);
+      const { entry, saved } = titleStyle(ui);
+      for (const key of ['continue', 'begin', 'books', 'settings']) {
+        const wide = measureText(texts.t(`title.${key}`), metricsOf(entry.font), entry.size);
+        expect(wide, key).toBeLessThanOrEqual(entry.width - entry.padX);
+      }
+      const last = titleEntries(ui, 4).at(-1);
+      const top = ui.height - saved.bottom - saved.where.height - saved.who.height;
+      expect((last?.y ?? 0) + entry.height).toBeLessThanOrEqual(top);
+      const room = ui.width - entry.x;
+      const who = texts.t('title.saved', { name: 'M'.repeat(NAME_MAX), year: 7 });
+      for (const line of [who, texts.t('title.failed'), texts.t('title.unread')]) {
+        expect(measureText(line, metricsOf(saved.who.font), saved.who.size)).toBeLessThan(room);
+      }
+      for (const key of Object.values(PLACE_NAMES)) {
+        const where = texts.t('title.where', { house: 'Sylvegarde', place: texts.t(key) });
+        const wide = measureText(where, metricsOf(saved.where.font), saved.where.size);
+        expect(wide, where).toBeLessThan(room);
+      }
     });
 
     it(`every text fits, ${locale}`, () => {
       const texts = new Translator(TEXTS, locale);
       const width = (key: string, { font, size }: { font: 'text' | 'strong'; size: number }) =>
         measureText(texts.t(key), metricsOf(font), size);
-      for (const key of ['continue', 'begin', 'settings']) {
-        expect(width(`title.${key}`, TITLE.entry)).toBeLessThan(TITLE.entry.width - 20);
-      }
-      const measure = (text: string): number =>
-        measureText(text, metricsOf(TITLE.entry.font), TITLE.entry.size);
-      const longest = texts.t('title.saved', { name: 'M'.repeat(NAME_MAX), year: 7 });
-      for (const game of [longest, texts.t('save.newer'), texts.t('save.damaged')]) {
-        const label = texts.t('title.slot', { n: 3, game });
-        expect(measure(label), label).toBeLessThan(TITLE.entry.wide - 20);
-      }
-      for (const key of ['overwrite', 'failed']) {
-        expect(width(`title.${key}`, TITLE.saved)).toBeLessThan(ui.width - 20);
-      }
       const { row, foot, letter } = avatarStyle(ui);
       const label = Math.max(
         ...AVATAR_ROWS.slice(0, -1).map((key) => width(`avatar.${key}`, row.label)),

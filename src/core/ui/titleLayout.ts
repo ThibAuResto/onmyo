@@ -1,4 +1,5 @@
-import { avatarStyle, isCompact, PANEL, titleStyle } from '../../../data/ui/washi';
+import { TITLE_ART } from '../../../data/ui/titleArt';
+import { avatarStyle, isCompact, PANEL, TITLE, titleStyle } from '../../../data/ui/washi';
 import { NAME_LETTERS } from '../../../data/player';
 import type { Size } from '../scale';
 import { NAME_ACTIONS } from './avatar';
@@ -7,25 +8,41 @@ import type { UiRect } from './dialogueBand';
 /** The lines of the character panel, from the top down. */
 export const AVATAR_ROWS = ['name', 'look', 'outfit', 'begin'] as const;
 
-/** The entries of the title screen, one above the other, in interface pixels; `wide` ones hold a slot's game. */
-export function titleEntries(ui: Size, count: number, wide = false): UiRect[] {
-  const { height, gap, bottom, ...entry } = titleStyle(ui).entry;
-  const width = wide ? entry.wide : entry.width;
-  const top = ui.height - bottom - count * height - (count - 1) * gap;
+/** The entries of the title screen, one above the other on the left, in interface pixels; `atSea`, before any game. */
+export function titleEntries(ui: Size, count: number, atSea = false): UiRect[] {
+  const { x, width, height, ...entry } = titleStyle(ui).entry;
+  const top = atSea ? Math.round(ui.height * TITLE.atSea) : entry.top;
+  return Array.from({ length: count }, (_, i) => ({ x, y: top + i * height, width, height }));
+}
+
+/** How many interface pixels a pixel of the pictures takes: they fill the screen. */
+export const artZoom = (ui: Size): number => ui.width / TITLE_ART.width;
+
+/** Where someone stands before the school, in interface pixels: the middle of their feet. */
+export interface Standing {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A row of `count`, every other one a step back. */
+export function standings(ui: Size, count: number): Standing[] {
+  const { x, y, pitch, back } = TITLE.team;
+  const k = artZoom(ui);
   return Array.from({ length: count }, (_, i) => ({
-    x: Math.round((ui.width - width) / 2),
-    y: top + i * (height + gap),
-    width,
-    height,
+    x: Math.round((x + (i - (count - 1) / 2) * pitch) * k),
+    y: Math.round((y - (i % 2 === 0 ? back : 0)) * k),
   }));
 }
 
 /** The size at which the game's name keeps its margins, given its width at full size. */
 export function nameSize(ui: Size, fullWidth: number): number {
   const { size, margin } = titleStyle(ui).name;
-  const room = ui.width - 2 * margin;
-  return fullWidth <= room ? size : Math.floor((size * room) / fullWidth);
+  return shrunkSize(size, fullWidth, ui.width - 2 * margin);
 }
+
+/** The size at which a text `width` wide at `size` holds in `room`. */
+export const shrunkSize = (size: number, width: number, room: number): number =>
+  width <= room ? size : Math.floor((size * room) / width);
 
 /** Every part of the character panel, in interface pixels. */
 export interface AvatarLayout {

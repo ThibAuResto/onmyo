@@ -359,6 +359,16 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
 - **Supprimer** (#246, revu au #267) : valider le bouton demande « Quel emplacement supprimer ? » et le curseur passe sur les emplacements ; valider l'un d'eux le vide tout de suite, sans autre question, et Échap renonce. Le curseur revient alors sur le bouton. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
 
+**Écran d'accueil** (#582)
+- L'image suit l'histoire : le bateau qui arrive tant qu'il n'y a aucune partie, puis la cour de l'école, la nuit ; sans lune quand l'histoire l'a prise, et une image pour chaque fin. Le personnage et son équipe y attendent, et respirent.
+- Le titre en haut à gauche, les choix dessous en Shippori Mincho, sans cadre, un losange à l'accent devant celui du curseur. En bas à gauche, la partie que « Continuer » reprend : nom, année, maison, lieu. Si la dernière partie jouée est illisible, c'est dit là.
+
+**Mes carnets** (#582)
+- Un **carnet relié** par emplacement, posé sur une table, dessiné en code : couverture aux couleurs et au motif de la maison, portrait du personnage dans un cadre doré, étiquette avec le nom, l'année et la maison. Un emplacement vide est un carnet neuf, fermé par un cordon ; un carnet illisible est gris.
+- Le carnet choisi se soulève, les autres s'assombrissent. Gauche et droite changent de carnet, valider l'ouvre ; bas mène à la barre du dessous : Continuer, Exporter, Supprimer, Importer, Retour. À la souris et au doigt, un clic choisit, un second ouvre.
+- **Supprimer** agit tout de suite ; pendant **10 secondes**, la barre commence par « Annuler (10) », et Échap annule aussi. Passé ce délai, ou l'écran quitté, c'est définitif. Importer par-dessus une partie demande de valider encore.
+- En mise en page compacte, l'étiquette ne porte que le nom ; la ligne de message dit le reste.
+
 **Les deux cercles** (#149)
 - Le tableau noir de la salle de classe montre la table des types : le **pentagramme** de la nature et la **ronde** de l'âme ([`docs/types.md`](docs/types.md)). La professeure Kiku l'ouvre à la fin de son cours ; on peut aussi regarder le tableau.
 - Les flèches choisissent un type, celui du shiki d'abord. Ce qu'il bat part en flèches à l'accent, ce qui le bat arrive en flèches d'encre, et une phrase le dit en bas. En mise en page compacte, un cercle à la fois.
@@ -424,6 +434,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 
 ### 10.2 Input
 - **Couche d'input abstraite dès le départ.** Le code ne lit que des **actions** (`confirm`, `cancel`, `up`, `down`, `left`, `right`, `menu`, etc.).
+- **Échap ouvre le menu** sur la carte (#582), comme Tab, et le referme ; pendant une scène, il passe toujours la scène. Le bouton B tactile, tenu pour courir, ne l'ouvre pas.
 - **Clavier** pour le Jalon 0. **Manette** ensuite, sans toucher à la logique.
 - **Tactile** (#486, ADR 0017) : quatre boutons fléchés à gauche, un peu au-dessus du bord, entre lesquels le pouce glisse (on avance de case en case : pas de joystick). À droite A (confirmer), B (retour, et **courir** tant qu'on le tient en marchant), Menu, et les deux sorts de la carte une fois appris. Ces boutons ne viennent que sur un écran tactile et partent dès qu'on touche un clavier ; l'aide nomme alors les boutons au lieu des touches. On peut aussi toucher un choix dans un menu, une réponse, ou la bande de texte pour continuer ; jamais un geste de combat, qui reste au bouton A. Un emplacement de sauvegarde ou un fragment se choisit au premier toucher et se confirme au second. Le jeu se joue en paysage. Sur téléphone, le texte est en « grand » par défaut.
 - **Souris** (#534) : tous les menus se jouent aussi à la souris. Le curseur du menu suit la souris quand elle bouge, un clic choisit, le clic droit annule, la molette fait défiler le jardin clos. Tant qu'on tient la souris, ou qu'on joue au doigt (#539), la lune au coin des panneaux devient une croix qui ferme, et l'aide dit « clique » ou « touche » au lieu des touches. À la souris, un bouton « Menu » s'ajoute dans le coin de la carte, sauf si l'aide du bas le propose déjà ; la première touche du clavier les remplace. Un clic sur l'aide des touches (Parler, Révéler, Passer…) vaut la touche. Jamais un geste de combat ou de rituel, ni la marche.
@@ -452,9 +463,10 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.5 Sauvegarde
 - **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Une fois l'écriture réussie, un **petit rouleau** en bas à droite s'écrit, reçoit son tampon, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341, #481). La première fois d'une partie, « Partie sauvegardée » s'affiche à côté ; ensuite, il vient seul. Le menu de sauvegarde montre le même rouleau. Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
 - **3 emplacements**, stockés dans **IndexedDB**.
-- **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Réglages ».
+- **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Mes carnets », « Réglages » (#582).
   - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.
-  - Nouvelle partie prend un emplacement vide. Si les trois sont pris, le jeu demande quelle partie écraser. Rien n'est écrasé avant « Partir pour l'île ».
+  - Nouvelle partie prend un emplacement vide. Si les trois sont pris, le jeu ouvre les carnets et demande d'en supprimer un (#582). Rien n'est écrit avant « Partir pour l'île ».
+  - **Mes carnets** (#582) : les trois parties, pour en reprendre une, l'exporter, la supprimer, en importer une ou en commencer une.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil). Sur un emplacement illisible, l'export donne son contenu brut, à garder pour une version plus récente du jeu (#179).
 - **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.
 - **Une sauvegarde qui échoue se dit** (#172) : le menu de sauvegarde s'ouvre de lui-même, une fois par problème, dès que le joueur est libre.

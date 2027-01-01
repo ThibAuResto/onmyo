@@ -7,7 +7,8 @@ import { GARDEN } from '../../data/garden';
 import { MARCH } from '../../data/march';
 import { STORY } from '../../data/story';
 import { Progress } from '../progress/installProgress';
-import { zoneFiles } from './files';
+import { TITLE_LOOKS } from '../../data/ui/titleArt';
+import { titleFiles, titleGameFiles, titleTeam, zoneFiles } from './files';
 
 const progressIn = (year: number): Progress => {
   const progress = new Progress();
@@ -65,5 +66,32 @@ describe('what a zone loads (#349)', () => {
     expect(files.filter((file) => file.url.includes('ground-')).map((file) => file.key)).toEqual([
       'ground-fields-autumn',
     ]);
+  });
+});
+
+describe('who stands on the title (#582)', () => {
+  const played = (): Progress => {
+    const progress = progressIn(7);
+    progress.join('ardemont');
+    return progress;
+  };
+
+  it('puts the player beside their shiki, and only loads what the picture shows', () => {
+    const team = titleTeam(played());
+    expect(team).toContain('aobi');
+    expect(team.filter((sheet) => sheet.startsWith('player-'))).toHaveLength(1);
+    const keys = titleGameFiles(played()).map(({ key }) => key);
+    for (const sheet of team) expect(keys).toContain(sheet);
+    // One picture, not one for each way the story may go.
+    expect(keys.length).toBe(team.length + 1);
+    expect(titleFiles().filter(({ key }) => key.startsWith('title'))).toHaveLength(1);
+    expect(TITLE_LOOKS.length).toBeGreaterThan(1);
+  });
+
+  it('leaves the player out once they stayed behind the door', () => {
+    const progress = played();
+    progress.live('y7SeenStayed');
+    expect(progress.lastEnd).toBe('stayed');
+    expect(titleTeam(progress)).toEqual(['aobi']);
   });
 });
