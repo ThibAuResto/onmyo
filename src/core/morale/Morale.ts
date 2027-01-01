@@ -16,6 +16,11 @@ export class Morale {
     return this.current;
   }
 
+  /** Which of the two endings it leads to: light, unless it went below. */
+  get side(): 'light' | 'dark' {
+    return this.current < 0 ? 'dark' : 'light';
+  }
+
   shift(delta: number): void {
     this.current = this.clamp(this.current + delta);
   }

@@ -4871,6 +4871,59 @@
     },
     "y7RenDiploma": {
       "1": "J'ai passé le mien ce matin. Ils m'ont demandé si j'étais méchant. J'ai dit : ça dépend des jours."
+    },
+    "y7PriestSand": {
+      "1": "La première nuit, on vous a demandé une maison. Ce soir, je vous apprends ce qu'il y avait derrière.",
+      "2": "Le sanctuaire n'est plus à nous. Le sable, si. À marée basse, viens avec Ren."
+    },
+    "y7PriestStick": {
+      "1": "Reculez un peu. Il me faut de la place, et mon dos n'aime pas recommencer."
+    },
+    "y7CircleDrawn": {
+      "1": "Le cercle se ferme. Il n'y a pas de gardien, pas de lanterne. Dans deux heures, la mer l'aura repris."
+    },
+    "y7MusubiWord": {
+      "1": "Le grand sort du sceau. Les fondateurs ne l'ont lancé qu'une fois. Un seul mot : Musubi. Et deux gestes : nouer, dénouer.",
+      "2": "C'est le même mot. C'est la même corde. Je vous apprends les deux, et je ne vous demande rien."
+    },
+    "y7NaoRice": {
+      "1": "Musubi, c'est aussi une boulette de riz."
+    },
+    "y7RiceLaugh": {
+      "1": "C'est vrai. Quelqu'un pouffe, et puis tout le monde rit, même Kiku. Ça fait mal, tellement ça fait longtemps."
+    },
+    "y7UntieLearnt": {
+      "1": "Dénouer, d'abord. Une boucle après l'autre, sans tirer plus fort que la corde. On ne défait pas un nœud : on le laisse partir."
+    },
+    "y7UntieAgain": {
+      "1": "Prends ton temps. Cette corde-là n'a jamais été pressée."
+    },
+    "y7Untied": {
+      "1": "La corde tombe sur le sable, toute molle. On dirait qu'elle dort."
+    },
+    "y7TieLearnt": {
+      "1": "Nouer, maintenant. Là, c'est le contraire : on ne lâche pas. Pas avant que ce soit fait. Après, ça tient tout seul, et toi avec."
+    },
+    "y7Tied": {
+      "1": "Le nœud se ferme d'un coup sec. Ça tient. Ça tient même très bien. Personne ne dit rien pendant un moment."
+    },
+    "y7BestUntie": {
+      "1": "Dénouer t'est venu sans y penser. Nouer, tes mains l'ont fait à contrecœur. Ren regarde tes mains."
+    },
+    "y7BestTie": {
+      "1": "Nouer t'est venu sans y penser. Dénouer, tes mains l'ont fait à contrecœur. Ren regarde tes mains."
+    },
+    "y7RenTies": {
+      "1": "Musubi. ... Voilà. Le mien, il ne bougera plus. Pas besoin de me regarder comme ça."
+    },
+    "y7RenUnties": {
+      "1": "Musubi. ... Voilà. Le mien, il est parti tout seul. Pas besoin de me regarder comme ça."
+    },
+    "y7PriestAsksNothing": {
+      "1": "C'est tout ce que je sais. Il y en a un pour chaque façon de finir. Je suis content de ne pas avoir à choisir, et j'en ai un peu honte."
+    },
+    "y7BothSaw": {
+      "1": "Tu as vu le geste que Ren fait le mieux. Ren a vu le tien. Vous remontez côte à côte, et aucun des deux n'en parle."
     }
   },
   "ceremony": {
@@ -5347,7 +5400,8 @@
     "slow": "Yodomi : ralentir les têtes",
     "count": "Dire le nom suivant",
     "holdOpen": "Garde appuyé, lâche quand le rouge touche le jaune",
-    "pressClosed": "Quand le rouge touche le jaune"
+    "pressClosed": "Quand le rouge touche le jaune",
+    "tie": "Garde appuyé, puis lâche une fois le nœud fait"
   },
   "story": {
     "place": {
@@ -5483,7 +5537,8 @@
       "notThere": "Un matin, il n'est pas là pour l'appel.",
       "readTillDark": "Vous avez lu jusqu'à la nuit. Dehors, rien n'a bougé.",
       "toTheFires": "Le retour se fait sans un mot. Ce n'est pas un mauvais silence.",
-      "crates": "Cinq caisses, cinq petits. L'un d'eux lève déjà la main."
+      "crates": "Cinq caisses, cinq petits. L'un d'eux lève déjà la main.",
+      "lowTide": "La mer se retire. Le sable est encore tiède."
     }
   },
   "objective": {
@@ -5661,7 +5716,7 @@
     "y7Register": "Lance Arawa sur le livre oublié, dans la bibliothèque.",
     "y7Species": "Avant l'examen, capture encore : {{names}}.",
     "y7Exam": "Passe l'examen : parle à Kiku, à Asanagi.",
-    "y7Rope": "Parle au prêtre, sur le sable, à marée basse.",
+    "y7Rope": "Va voir le prêtre, à Asanagi.",
     "y7Eve": "Va voir chacun, puis parle à Toki quand tu veux dormir.",
     "y7Walk": "Remonte jusqu'à l'école avec Ren, par le port.",
     "y7Office": "Va dans le bureau du directeur, et parle-lui.",
@@ -5670,7 +5725,8 @@
     "y7Hill": "Va au bout de la colline.",
     "y7Rest": "Lance Musubi sur la corde.",
     "y7Back": "Rentre à Asanagi avec Ren : passe par le sanctuaire.",
-    "y7Course": "Donne le premier cours aux petits."
+    "y7Course": "Donne le premier cours aux petits.",
+    "y7Knot": "Apprends le grand sort du sceau."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -5843,7 +5899,7 @@
     "y7Register": "Yuki en a laissé un seul, pour avoir une raison de revenir.",
     "y7Species": "Elles se sont installées là où plus personne ne fait de bruit.",
     "y7Exam": "Il n'y a plus de jury, ni de salle. Kiku fait passer l'examen quand même.",
-    "y7Rope": "Il a tracé le cercle du premier soir.",
+    "y7Rope": "Il connaît le sort que les fondateurs n'ont lancé qu'une fois.",
     "y7Eve": "Demain, ce serait la pleine lune d'automne.",
     "y7Walk": "Personne ne barre la route.",
     "y7Office": "Sa lampe est toujours allumée.",
@@ -5852,7 +5908,8 @@
     "y7Hill": "Il y a un ciel, derrière la porte.",
     "y7Rest": "Prends le temps qu'il faut.",
     "y7Back": "Il fait nuit, et tout le monde compte les absents.",
-    "y7Course": "On ne sait vraiment que ce qu'on peut apprendre à quelqu'un."
+    "y7Course": "On ne sait vraiment que ce qu'on peut apprendre à quelqu'un.",
+    "y7Knot": "Un seul mot, deux gestes : nouer, dénouer."
   },
   "team": {
     "title": "Le jardin clos",

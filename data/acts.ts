@@ -126,6 +126,8 @@ export type ActId =
   | 'registerRead'
   /** The exam of year 7: the first lesson, given by the player (data/firstCourse.ts). */
   | 'firstCourse'
+  /** Musubi, learnt on the sand (data/twoKnots.ts). */
+  | 'twoKnots'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

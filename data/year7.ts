@@ -48,6 +48,7 @@ export const YEAR_7_BEATS = [
   'y7SaidAsk',
   'y7ExamPassed',
   /** Musubi, and its two gestures; then the evening before. */
+  'y7LowTide',
   'y7Knotted',
   'y7EveOver',
   /** The last walk up the island, his lamp, then Sensei Hoshi. */
@@ -74,9 +75,10 @@ export const YEAR_7 = [
   { id: 'y7Back', done: (s) => s.has('y7WentBack') },
   { id: 'y7Exam', done: (s) => s.has('y7CourseOpens') },
   { id: 'y7Course', done: (s) => s.has('y7ExamPassed') },
+  { id: 'y7Rope', done: (s) => s.has('y7LowTide') },
+  { id: 'y7Knot', done: (s) => s.has('y7Knotted') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  { id: 'y7Rope', done: (s) => s.has('y7Knotted') },
   { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
   { id: 'y7Walk', done: (s) => s.has('y7WalkedUp') },
   { id: 'y7Office', done: (s) => s.has('y7OfficeSeen') },
@@ -202,6 +204,16 @@ const ROUND_THE_FIRES = [
   ['priest', 'priest', 'up', 'y7Priest', 'y7PriestLate'],
 ] as const;
 
+/** Where they look, from where they stand on the sand. */
+const ROUND_THE_CIRCLE = {
+  kiku: 'down',
+  mio: 'right',
+  yuki: 'right',
+  keeper: 'left',
+  ren: 'left',
+  priest: 'down',
+} as const;
+
 const SCENES: readonly SceneDef[] = [
   { zone: 'village', steps: ['y7Home'], beat: 'y7RenComes', dialogue: 'y7RenComes' },
   {
@@ -266,6 +278,22 @@ const SCENES: readonly SceneDef[] = [
   },
   {
     zone: 'village',
+    steps: ['y7Rope'],
+    asked: 'priest',
+    beat: 'y7LowTide',
+    dialogue: 'y7PriestSand',
+    skip: 'y7AtLowTide',
+  },
+  {
+    zone: 'village',
+    steps: ['y7Knot'],
+    beat: 'y7Knotted',
+    dialogue: 'y7PriestStick',
+    act: 'twoKnots',
+    then: 'y7BothSaw',
+  },
+  {
+    zone: 'village',
     steps: FIRST,
     beat: 'y7TracksSeen',
     dialogue: 'y7TracksSeen',
@@ -302,6 +330,11 @@ export const YEAR_7_SKIPS = {
     lines: ['story.skip.crates'],
     hour: 10,
     to: { zone: 'village', spawn: 'course' },
+  },
+  y7AtLowTide: {
+    lines: ['story.skip.lowTide'],
+    hour: 17.5,
+    to: { zone: 'village', spawn: 'circle' },
   },
   y7ReadTillDark: { lines: ['story.skip.readTillDark'], hour: 20 },
   y7OtherNights: {
@@ -518,7 +551,17 @@ export const year7: YearDef = {
         { ...them, steps: FIRST, dialogue: first },
         {
           ...them,
-          steps: npc === 'ren' ? LATER.filter((id) => !OVER_THERE.includes(id)) : LATER,
+          steps: LATER.filter(
+            (id) => id !== 'y7Knot' && !(npc === 'ren' && OVER_THERE.includes(id)),
+          ),
+          dialogue: later,
+        },
+        // On the sand, round the circle.
+        {
+          ...them,
+          point: `rope-${npc}`,
+          steps: ['y7Knot'],
+          facing: ROUND_THE_CIRCLE[npc],
           dialogue: later,
         },
       ];
@@ -568,9 +611,18 @@ export const year7: YearDef = {
       zone: 'village',
       npc: 'nao',
       point: 'y7-nao',
-      steps: since('y7Lamp'),
+      steps: since('y7Lamp').filter((id) => id !== 'y7Knot'),
       sheet: 'nao',
       facing: 'up',
+      dialogue: 'y7NaoLate',
+    },
+    {
+      zone: 'village',
+      npc: 'nao',
+      point: 'rope-nao',
+      steps: ['y7Knot'],
+      sheet: 'nao',
+      facing: 'left',
       dialogue: 'y7NaoLate',
     },
   ],

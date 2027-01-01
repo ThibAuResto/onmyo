@@ -11,6 +11,8 @@ import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6_BEATS } from '../../data/year6';
 import { DIALOGUES, type DialogueDef } from '../../data/dialogues';
 import { FIRST_COURSE } from '../../data/firstCourse';
+import { ROPE } from '../../data/rings';
+import { TWO_KNOTS } from '../../data/twoKnots';
 import { CAST, SCENES } from '../../data/story';
 import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
@@ -316,5 +318,23 @@ describe('the exam: the first lesson, given by the player (#552)', () => {
         expect(kept.morale.value, beat).toBe(weighed);
       }
     }
+  });
+});
+
+describe('the ceremony on the sand (#553)', () => {
+  it('teaches both gestures, and shows Ren at the other one, by the gauge', () => {
+    const progress = seventh('y7ExamPassed');
+    expect(TWO_KNOTS.best[progress.morale.side].ren).toBe('y7RenTies');
+    progress.morale.shift(-200);
+    expect(TWO_KNOTS.best[progress.morale.side].ren).toBe('y7RenUnties');
+    // Never captured anything, nor chosen: neither side is pushed on them.
+    progress.morale.shift(100);
+    expect(progress.morale.value).toBe(0);
+    expect(progress.morale.side).toBe('light');
+  });
+
+  it('never rushes the rope', () => {
+    expect(ROPE.def.maxMs).toBeGreaterThanOrEqual(600_000);
+    expect(ROPE.def.timeoutMs).toBeGreaterThanOrEqual(600_000);
   });
 });

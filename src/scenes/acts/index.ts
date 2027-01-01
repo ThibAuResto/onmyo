@@ -8,6 +8,7 @@ import {
   onlyAnswer,
 } from './tomorrow';
 import { firstCourse } from './firstCourse';
+import { twoKnots } from './twoKnots';
 import { registerRead } from './register';
 import { renReads } from './refusal';
 import { gateGives, paradeGoes } from './parade';
@@ -135,4 +136,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   strandHeld,
   registerRead,
   firstCourse,
+  twoKnots,
 };
