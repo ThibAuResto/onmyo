@@ -147,6 +147,17 @@ describe('the sea that does not move, and those who do (#498)', () => {
     expect(sceneIn('outdoor', progress, 'enter')?.beat).toBe('y6Back');
   });
 
+  it('leaves the boat aground, with the last of the sea behind it until one reaches the school', () => {
+    const progress = start();
+    const water = (): boolean => layZone('port', progress).blocks(14, 28);
+    expect(layZone('port', progress).blocks(15, 25)).toBe(false);
+    expect(water()).toBe(true);
+    progress.live('y6Landed');
+    progress.live('y6Back');
+    // By then one walks out that way, to the bottom of the sea.
+    expect(water()).toBe(false);
+  });
+
   it('has the shiki drag behind, this year only', () => {
     expect(lagsNow(finished(5, 'soothed'))).toBeNull();
     expect(lagsNow(start())?.gap).toBeGreaterThan(0);

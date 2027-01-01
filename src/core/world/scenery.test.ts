@@ -31,6 +31,15 @@ describe('layOut', () => {
     expect(rowsOpen('drought')).toEqual([false, true, true, false]);
   });
 
+  it('leaves the boat where the bottom stopped it, once the sea has dried', () => {
+    const rows = ['ssssss', 'ssssss', 'ssssss'];
+    const plan: Plan = { rows, props: [['boat', 0, 0]], dried: [0, 2], aground: ['boat', 2, 2] };
+    const foot = (season: 'summer' | 'drought'): number[] =>
+      layOut(plan, atlas, LOOK, season).placed.map((p) => (p.y + p.height) / TILE);
+    expect(foot('summer')).toEqual([1]);
+    expect(foot('drought')).toEqual([3]);
+  });
+
   it('puts a drawing on its foot, behind whoever stands on that row', () => {
     const { placed } = lay(['::::', '::::', '::::'], [['rock', 1, 2]]);
     const [rock] = placed;

@@ -252,6 +252,24 @@ function seaFloor(x: number, y: number): Rgb {
   return salt > 0.68 ? mixed(mud, c(P.washi[0]), 0.6) : mud;
 }
 
+/** The last of the sea, off the port (docs/year-6.md): its edge dries, then a line of salt, then flat water. */
+export function lastSea(): Bitmap {
+  const [width, height] = [30 * TILE, 4 * TILE];
+  const sea = createBitmap(width, height);
+  for (let x = 0; x < width; x++) {
+    const edge = Math.round(
+      8 + noise(x, 0, 70, 626) * 20 + noise(x, 0, 17, 627) * 7 - noise(x, 0, 5, 628) * 2,
+    );
+    for (let y = edge; y < height; y++) {
+      const out = y - edge;
+      const wet = out < 7 ? at(DRIED, hash(x >> 1, y, 170) > 0.8 ? 1 : 0) : null;
+      const salt = out < 9 && hash(x >> 2, y >> 1, 171) > 0.3 ? c(P.washi[1]) : null;
+      sea.data.set([...(wet ?? salt ?? stillWater(x, y)), 255], (y * width + x) * 4);
+    }
+  }
+  return sea;
+}
+
 /** What is left of the water: flat, with the sky in it. */
 const saltPool = (x: number, y: number): Rgb =>
   noise(x * 0.3, y * 2.2, 26, 624) > 0.6 ? c(P.water[1]) : stillWater(x, y);

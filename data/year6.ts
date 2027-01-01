@@ -1011,6 +1011,8 @@ export const year6: YearDef = {
         ['paperLantern', 14, 13],
       ],
     },
+    // Behind the boat, what was left of the sea: gone the next time one comes down.
+    { zone: 'port', steps: ['y6Quay'], props: [['lastSea', 0, 29]] },
     { zone: 'port', steps: THROWN, props: [['wishBambooDown', 7, 13]] },
     ...OTHERS.flatMap(({ rivalOf, third }): DecorDef[] => {
       const { still, trace } = UNSEEN.left[third];
