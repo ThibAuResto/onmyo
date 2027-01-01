@@ -290,6 +290,7 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Texte** : Zen Maru Gothic 500 en 12 px pour les phrases, en 700 pour les choix et les chiffres (largeur fixe). Titres et noms en Shippori Mincho 700, de 11 à 16 px. Encre `#121018` ; texte secondaire en gris pierre `#4a4a52`.
 - **Lisibilité** (Xbox Accessibility Guidelines 101) : aucun texte sous **8 px d'interface** (24 px en 1080p, au-dessus du minimum de 18 px pour PC), interligne d'au moins 1,5 pour tout texte de plus d'une ligne.
 - **Rien ne déborde** : aucun texte ne sort de sa case ni n'est coupé. Chaque zone de texte a une largeur et un nombre de lignes maximum, vérifiés par un test avec la plus longue chaîne FR et EN qu'elle peut recevoir (noms d'attaque, de créature, messages). Si un texte ne tient pas, on change la mise en page ou le texte, jamais la taille de police.
+- **Une idée par ligne** (#616) : dans la case des dialogues et des combats, chaque phrase a sa ligne tant que la case a la place ; une phrase trop longue se coupe de préférence à une virgule ou à un deux-points.
 - **Ce qui change avec les années** : l'accent seulement (sceau, colonne de l'ofuda, curseur, zone de geste). Le papier, l'encre et les teintes de type ne bougent pas.
 
 **Dialogue : bande d'ofuda**

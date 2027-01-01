@@ -94,7 +94,7 @@ import { gridMoves } from '../core/menu/gridMoves';
 import type { ScreenLayout } from '../core/scale';
 import type { Locale } from '../core/i18n/locale';
 import { metricsOf } from '../core/text/fontMetrics';
-import { measureText, wrapText } from '../core/text/textLayout';
+import { measureText, spreadText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import {
   byFamily,
@@ -1909,7 +1909,7 @@ export class BattleScene extends Phaser.Scene {
   private showMessage(text: string, area: TextArea): void {
     const { font, size } = BATTLE_BAND.text;
     if (this.wrapped.text !== text || this.wrapped.width !== area.width) {
-      const lines = wrapText(text, metricsOf(font), size, area.width);
+      const lines = spreadText(text, metricsOf(font), size, area);
       if (lines.length > area.maxLines) {
         // The overflow test guards the data; a text it does not know is shown whole, not cut.
         console.warn(`Battle message needs ${lines.length} lines, its area holds ${area.maxLines}`);

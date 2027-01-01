@@ -15,7 +15,7 @@ import { gridMoves } from '../core/menu/gridMoves';
 import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
-import { measureText, wrapText } from '../core/text/textLayout';
+import { measureText, spreadText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import {
   breath,
@@ -244,11 +244,11 @@ export class DialogueScene extends Phaser.Scene {
     );
     showText(this.speaker, speaker);
     // Wrapping the whole line first keeps each word on its line while it types.
-    const lines = wrapText(
+    const lines = spreadText(
       this.texts.t(key, wordsOf(this.texts, this.def)),
       metricsOf(text.font),
       text.size,
-      this.band.text.width,
+      this.band.text,
     );
     // The data's lines hold in the band; at the largest text size, they turn into pages (#137).
     this.dialogue.setPages(Math.ceil(lines.length / text.maxLines));
