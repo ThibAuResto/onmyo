@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PERSON_CYCLES } from '../../data/gait';
+import { idleRow, PERSON_CYCLES } from '../../data/gait';
 import {
   DEFAULT_AVATAR,
   LOOKS,
@@ -9,7 +9,8 @@ import {
   playerSheet,
   type Avatar,
 } from '../../data/player';
-import { isPerson, restOf, type SheetKey } from '../../data/characters';
+import { fighterArt, isPerson } from '../../data/characters';
+import { DARK_TINT } from '../../data/combat/darkness';
 import { HOUSES } from '../../data/houses';
 import { PLACE_NAMES } from '../../data/places';
 import {
@@ -59,7 +60,14 @@ import { autoSaveOf } from '../save/installSave';
 import { reloadIntoGame, takeResume } from '../save/resume';
 import { MISSION_HEARD, TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
-import { titleFiles, titleGameFiles, titleKey, titleLook, titleTeam } from '../story/files';
+import {
+  titleFiles,
+  titleGameFiles,
+  titleKey,
+  titleLook,
+  titleTeam,
+  type Stander,
+} from '../story/files';
 import { loadFiles } from './loadFiles';
 import { frameAt, SHEET_COLUMN } from './sheets';
 import { NOTEBOOKS_SCENE, type NotebooksCall } from './NotebooksScene';
@@ -85,13 +93,10 @@ const ENTRIES = ['continue', 'begin', 'books', 'settings'] as const;
 type Entry = (typeof ENTRIES)[number];
 /** The steps of a walk on the spot, by row of the sheet, facing us. */
 const STEPS = PERSON_CYCLES.walk.rows;
-/** They do not all breathe at once. */
-const TEAM_STAGGER_MS = 530;
 
-/** Someone before the school, and how they breathe. */
-interface Stander {
+/** Someone before the school, as they are drawn. */
+interface Shown extends Stander {
   readonly image: Phaser.GameObjects.Image;
-  readonly sheet: SheetKey;
 }
 
 /**
@@ -121,7 +126,7 @@ export class TitleScene extends Phaser.Scene {
 
   private sky!: Phaser.GameObjects.Image;
   private shadows!: Phaser.GameObjects.Graphics;
-  private team: Stander[] = [];
+  private team: Shown[] = [];
   private paper!: Phaser.GameObjects.Graphics;
   private name!: Phaser.GameObjects.Text;
   private who!: Phaser.GameObjects.Text;
@@ -253,14 +258,17 @@ export class TitleScene extends Phaser.Scene {
     }
     this.sky.setTexture(titleKey(progress === null ? 'arrival' : titleLook(progress)));
     if (progress === null) return;
-    // Those a step back first: the others stand over them.
-    this.team = titleTeam(progress).map((sheet, i) => ({
-      sheet,
-      image: this.add
-        .image(0, 0, sheet, 0)
+    this.team = titleTeam(progress).map((stander, i) => {
+      const { sheet, dark } = stander;
+      const person = isPerson(sheet);
+      const image = this.add
+        .image(0, 0, person ? sheet : fighterArt(sheet).key, 0)
         .setOrigin(0.5, 1)
-        .setDepth(i % 2 === 0 ? 0 : 1),
-    }));
+        // Those a step back first, and the player over everyone.
+        .setDepth(person ? 1.5 : i % 2);
+      if (dark) image.setTint(DARK_TINT);
+      return { ...stander, image };
+    });
     for (const over of [this.paper, ...this.allTexts(), this.figure]) over.setDepth(2);
   }
 
@@ -269,10 +277,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   override update(time: number): void {
-    this.team.forEach(({ image, sheet }, i) => {
-      const row = restOf(sheet)?.(time + i * TEAM_STAGGER_MS) ?? 0;
-      image.setFrame(frameAt(SHEET_COLUMN.down, row));
-    });
+    this.breathe(time);
     // What lies over the title has the keys, the one that closes it too.
     const under = [SETTINGS_SCENE, NOTEBOOKS_SCENE].some((over) => this.scene.isActive(over));
     if (this.phase === 'leaving' || this.busy || under) return;
@@ -599,29 +604,36 @@ export class TitleScene extends Phaser.Scene {
     ];
   }
 
+  /** The player as on the map; the creatures rise by a pixel, and come down. */
+  private breathe(time: number): void {
+    const { breathMs, staggerMs } = TITLE.team;
+    this.team.forEach(({ image, sheet }, i) => {
+      const at = time + i * staggerMs;
+      if (isPerson(sheet)) image.setFrame(frameAt(SHEET_COLUMN.down, idleRow(at)));
+      else image.setOrigin(0.5, 1 + (at % breathMs < breathMs / 2 ? 0 : 1 / image.frame.height));
+    });
+  }
+
   /** The player and their team, on the picture's own pixels, their shadow under each. */
   private layoutTeam(): void {
     const { ui } = this.screen;
-    const { zoom, shadow } = TITLE.team;
-    const k = artZoom(ui) * zoom;
+    const { zoom, feet, shadow } = TITLE.team;
+    const k = artZoom(ui);
     standings(ui, this.team.length).forEach(({ x, y }, i) => {
       const { image, sheet } = this.team[i] ?? {};
       if (image === undefined || sheet === undefined) return;
-      const wide = (isPerson(sheet) ? 24 : image.frame.width * 0.78) * k;
-      const high = shadow.height * (k / zoom);
+      const person = isPerson(sheet);
+      const scale = person ? k * zoom : k;
+      const share = person ? shadow.width.player : shadow.width.creature;
+      const width = Math.round(image.frame.width * scale * share);
+      const height = Math.round(shadow.height * k);
       this.shadows.fillStyle(WASHI_COLORS.ink, shadow.alpha);
       pebble(
         this.shadows,
-        {
-          x: Math.round(x - wide / 2),
-          y: Math.round(y - high * 0.7),
-          width: Math.round(wide),
-          height: Math.round(high),
-        },
-        Math.round(high / 2),
+        { x: Math.round(x - width / 2), y: Math.round(y - height * 0.6), width, height },
+        Math.round(height / 2),
       );
-      // A frame of 64 keeps 2 px under the feet, a small one 1.
-      image.setPosition(x, y + (image.frame.width / 32) * k).setScale(k);
+      image.setPosition(x, y + feet * k).setScale(scale);
     });
   }
 

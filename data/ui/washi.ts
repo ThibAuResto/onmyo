@@ -542,14 +542,21 @@ export const TITLE = {
   shade: { width: 0.44, alpha: 0.62, step: 4 },
   /** Where they stand in the picture, in art px: a step back for every other one. */
   team: {
-    x: 446,
-    y: 345,
-    pitch: 66,
+    x: 440,
+    y: 346,
+    pitch: 74,
     /** Half of what each takes. */
-    half: 32,
-    back: 9,
+    half: 44,
+    back: 10,
+    /** Of the player's sheet: the creatures, as they stand in battle, are drawn at the picture's own. */
     zoom: 2,
-    shadow: { height: 7, alpha: 0.32 },
+    /** From the bottom of their frame up to their feet, in the picture's px. */
+    feet: 4,
+    /** `width`, a share of their frame. */
+    shadow: { width: { player: 0.38, creature: 0.68 }, height: 9, alpha: 0.32 },
+    /** They rise by a pixel as they breathe, not all at once. */
+    breathMs: 1400,
+    staggerMs: 530,
   },
   cursor: 7,
   fadeMs: 350,

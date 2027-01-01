@@ -1,4 +1,12 @@
-import { SHEETS, sheetSize, sheetsOf, type SheetKey } from '../../data/characters';
+import {
+  fighterArt,
+  isPerson,
+  SHEETS,
+  sheetSize,
+  sheetsOf,
+  type SheetKey,
+} from '../../data/characters';
+import { SPECIES, type SpeciesId } from '../../data/combat/creatures';
 import { CROWD_SHEET } from '../../data/crowds';
 import { ZONES, type ZoneKey } from '../../data/maps/zones';
 import { PLAYER_SHEETS, playerSheet } from '../../data/player';
@@ -53,8 +61,10 @@ export const titleFiles = (): GameFile[] => [
 /** What it shows of one game: where they stand, and with whom. */
 export const titleGameFiles = (progress: Progress): GameFile[] => [
   titleFile(titleLook(progress)),
-  ...titleTeam(progress).map(sheetFile),
+  ...titleTeam(progress).map(({ sheet }) => (isPerson(sheet) ? sheetFile(sheet) : fighter(sheet))),
 ];
+
+const fighter = (sheet: SheetKey): GameFile => ({ kind: 'sheet', ...fighterArt(sheet) });
 
 const titleFile = (look: TitleLook): GameFile => ({
   kind: 'image',
@@ -67,15 +77,24 @@ const titleFile = (look: TitleLook): GameFile => ({
  * their creatures, then the others. Behind the door for good, they are not there:
  * the others wait (docs/year-7.md, step 13).
  */
-export function titleTeam(progress: Progress): SheetKey[] {
-  const [first, ...others] = progress.teamBonds.map(({ species }): SheetKey => species);
-  const player = progress.lastEnd === 'stayed' ? [] : [playerSheet(progress.avatar)];
+export function titleTeam(progress: Progress): readonly Stander[] {
+  const creature = (id: SpeciesId, dark = false): Stander => ({ sheet: SPECIES[id].sheet, dark });
+  const [first, ...others] = progress.teamBonds.map(({ species, dark }) => creature(species, dark));
   return [
     ...(first === undefined ? [] : [first]),
-    ...player,
-    ...(progress.shiki === null ? [] : [progress.shiki]),
+    ...(progress.lastEnd === 'stayed'
+      ? []
+      : [{ sheet: playerSheet(progress.avatar), dark: false }]),
+    ...(progress.shiki === null ? [] : [creature(progress.shiki)]),
     ...others,
   ];
+}
+
+/** Someone before the school: the player's sheet, or a creature's, drawn as it stands in battle. */
+export interface Stander {
+  readonly sheet: SheetKey;
+  /** Gone over to darkness (#57). */
+  readonly dark: boolean;
 }
 
 /** The ground of the zone, as this moment of the story has it. */
