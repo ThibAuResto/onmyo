@@ -133,6 +133,7 @@ import {
   barriersIn,
   castIn,
   gardenNow,
+  gardenZone,
   companionOf,
   hasStrayed,
   crowdIn,
@@ -760,7 +761,7 @@ export class WorldScene extends Phaser.Scene {
     this.layMist();
     this.gatherCrowd();
     if (zone === DREAM) new DreamMoon(this);
-    if (zone === GARDEN.zone) {
+    if (zone === gardenZone(progressOf(this))) {
       this.fillGarden();
       this.time.addEvent({ delay: GARDEN.restMs, loop: true, callback: () => this.stirGarden() });
     }
@@ -1796,7 +1797,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** The keeper of the garden shows the team, whatever they said; else the story may go on. */
   private afterTalk(npc: ZoneNpc): void {
-    if (this.entry.zone === GARDEN.zone && npc.name === GARDEN.keeper) {
+    if (this.entry.zone === gardenZone(progressOf(this)) && npc.name === GARDEN.keeper) {
       this.openTeam();
       return;
     }
@@ -1857,12 +1858,12 @@ export class WorldScene extends Phaser.Scene {
     if (area === undefined) return;
     const { bonds, team, vigil } = progressOf(this);
     const away = [...team, ...watching(vigil)];
-    const { students: where, left } = gardenNow(progressOf(this));
+    const { students: where, left, all } = gardenNow(progressOf(this));
     if (left === true) return;
     const leaving = where === 'gathered';
     const out = bonds
-      .filter((_, i) => !away.includes(i))
-      .slice(-(leaving ? DEPARTURE.own : GARDEN.shown))
+      .filter((_, i) => all === true || !away.includes(i))
+      .slice(-(leaving ? DEPARTURE.own : all === true ? bonds.length : GARDEN.shown))
       .map(({ species, method, dark }) => ({ species, method, dark: dark === true, own: true }));
     const tiles = Array.from({ length: area.width * area.height }, (_, i) => ({
       x: area.x + (i % area.width),
@@ -1872,10 +1873,14 @@ export class WorldScene extends Phaser.Scene {
     const usual = progressOf(this).year > 1 && (home || where !== 'away') ? GARDEN.school : [];
     const students = leaving ? DEPARTURE.file : usual;
     const school = students.map((s) => ({ ...s, dark: false, own: false }));
-    const shown = leaving ? out.length + school.length : GARDEN.shown;
+    const shown = leaving || all === true ? out.length + school.length : GARDEN.shown;
+    const keeper = this.npcs.find((npc) => npc.name === GARDEN.keeper)?.tile;
+    // By him, the nearest first.
+    if (all === true && keeper !== undefined)
+      tiles.sort((a, b) => tilesApart(keeper, a) - tilesApart(keeper, b));
     for (const { species, method, dark, own } of [...out, ...school].slice(0, shown)) {
       const free = tiles.filter(this.gardenFree);
-      const tile = free[Math.floor(Math.random() * free.length)];
+      const tile = free[all === true ? 0 : Math.floor(Math.random() * free.length)];
       if (tile === undefined) return;
       const x = tile.x * TILE + TILE / 2;
       const y = tile.y * TILE + TILE / 2;
@@ -1890,7 +1895,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** Each creature of the garden takes a step: towards the player, or away (GAME_DESIGN.md §5.4). */
   private stirGarden(): void {
-    const { mood } = gardenNow(progressOf(this));
+    const { mood, all } = gardenNow(progressOf(this));
+    if (all === true) return;
     // Nothing moves any more: they are about to leave.
     if (this.hold === 'talking' && mood === 'frozen') return;
     const area = this.storyPlaces.get(GARDEN.area);
@@ -2166,6 +2172,7 @@ export class WorldScene extends Phaser.Scene {
     this.hold = 'talking';
     try {
       if (how === 'enter') await this.wait(FADE_MS);
+      if (scene.sure !== undefined && (await this.say({ id: scene.sure })) !== 0) return;
       if (scene.enters !== undefined) await this.walkIn(scene.enters);
       if (scene.before !== undefined) await this.act(scene.before);
       await this.converse(scene);

@@ -27,6 +27,9 @@ import {
   objectiveOf,
   sceneAsked,
   sceneIn,
+  gardenNow,
+  gardenZone,
+  toldNow,
   stepOf,
   tracesIn,
   trackNow,
@@ -336,5 +339,40 @@ describe('the ceremony on the sand (#553)', () => {
   it('never rushes the rope', () => {
     expect(ROPE.def.maxMs).toBeGreaterThanOrEqual(600_000);
     expect(ROPE.def.timeoutMs).toBeGreaterThanOrEqual(600_000);
+  });
+});
+
+describe('the eve (#554)', () => {
+  /** Everything before the eve lived, and both creatures of the year caught. */
+  const eve = () => {
+    const before = YEAR_7_BEATS.slice(0, YEAR_7_BEATS.indexOf('y7Knotted') + 1);
+    const progress = seventh(...before);
+    for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+    return progress;
+  };
+
+  it('lasts until the player asks Toki to sleep, and everyone has something to say', () => {
+    const progress = eve();
+    expect(stepOf(progress)).toBe('y7Eve');
+    const sleep = sceneAsked('village', 'toki', progress);
+    expect(sleep).toMatchObject({ sure: 'y7EveToki', beat: 'y7EveOver', skip: 'y7BeforeDawn' });
+    expect((DIALOGUES.y7EveToki as DialogueDef).choices).toHaveLength(2);
+    const said = CAST.filter(
+      ({ zone, steps }) => zone === 'village' && steps.includes('y7Eve'),
+    ).map(({ npc, dialogue }) => [npc, toldNow(dialogue, progress)]);
+    expect(said.length).toBeGreaterThanOrEqual(12);
+    for (const [npc, dialogue] of said) expect(dialogue, npc).toMatch(/^y7Eve/);
+    progress.live('y7EveOver');
+    expect(stepOf(progress)).not.toBe('y7Eve');
+  });
+
+  it('has all of them round their keeper, and his team to choose from until then', () => {
+    const progress = seventh();
+    expect(gardenZone(progress)).toBe('village');
+    for (const beat of ['y7TracksSeen', 'y7NoteRead', 'y7CoatFound'] as const) {
+      progress.live(beat);
+      expect(gardenZone(progress), beat).toBe('village');
+    }
+    expect(gardenNow(eve()).all).toBe(true);
   });
 });

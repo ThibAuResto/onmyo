@@ -4924,6 +4924,64 @@
     },
     "y7BothSaw": {
       "1": "Tu as vu le geste que Ren fait le mieux. Ren a vu le tien. Vous remontez côte à côte, et aucun des deux n'en parle."
+    },
+    "y7EveKiku": {
+      "1": "Je vous ai fait réciter le règlement pendant sept ans. Je ne l'aime pas. Je ne l'ai jamais aimé.",
+      "2": "Il y avait une ligne à écrire au début, et je ne l'ai pas écrite, parce que ça ne se faisait pas. J'étais fière de vous. Voilà. C'est dit, ne le note pas."
+    },
+    "y7EveMio": {
+      "1": "Je n'ai pas compté, ce soir. Je ne sais même pas combien on est.",
+      "2": "Reviens. C'est tout. Je n'ai pas de deuxième phrase."
+    },
+    "y7EveYuki": {
+      "1": "Comment ça finit ? C'est pour l'écrire. J'ai taillé ma plume, j'ai préparé la page...",
+      "2": "... Non. Ne dis rien. Je la laisse blanche. C'est la première fois que je n'ai pas envie de connaître la fin d'un livre."
+    },
+    "y7EveTomo": {
+      "1": "Il n'y a plus de mur, plus de grille. Je les ai toutes laissées libres, ce soir, pour voir. Regarde où elles sont.",
+      "2": "Je disais toujours : ne t'attache pas, c'est des bêtes. Je le disais pour moi. Ça n'a jamais marché."
+    },
+    "y7EveRen": {
+      "1": "Tiens. Non, l'autre moitié. La plus grosse. Je t'avais gardé une place au printemps, je peux bien te garder une boulette.",
+      "2": "Tu te souviens du sanctuaire, le premier soir ? Ma lanterne s'est éteinte, et j'ai dit que c'était le vent.",
+      "3": "Il n'y avait pas de vent. J'avais soufflé dessus. Je voulais que tu m'attendes.",
+      "4": "Sept ans que je le garde, celui-là. Ne ris pas. ... Si, ris."
+    },
+    "y7EvePriest": {
+      "1": "J'ai célébré quarante lunes d'automne. Je n'ai jamais osé dire que je m'ennuyais un peu.",
+      "2": "Ce soir il n'y en a pas, et je ne m'ennuie pas du tout."
+    },
+    "y7EveNao": {
+      "1": "La recette du riz d'Ume, c'est moi qui l'ai trouvée. Elle le savait. Elle a dit à tout le monde que c'était la sienne, pour que personne ne se moque.",
+      "2": "Je ne l'ai jamais remerciée. Je vais lui garder une assiette chaude."
+    },
+    "y7EveToki": {
+      "1": "Mange encore, il en reste. Ou va dormir : ta natte est près du feu. Moi, je reste debout, j'ai l'habitude."
+    },
+    "y7EveTokiMat": {
+      "1": "Je ne te dis pas bonne chance. À mon mari, j'avais dit bonne chance.",
+      "2": "À toi, je dis : il y aura un bol."
+    },
+    "y7EveLittle1": {
+      "1": "J'ai mis une boulette de côté pour maman. Elle est un peu écrasée, mais c'est encore une boulette."
+    },
+    "y7EveLittle2": {
+      "1": "La nuit, c'est moi qui tenais la main de Mio. Elle croit que c'est elle."
+    },
+    "y7EveLittle3": {
+      "1": "Je sais pas encore lire. J'ai fait semblant toute l'année."
+    },
+    "y7EveLittle4": {
+      "1": "Quand je serai grande, je serai toi. Mais avec des cheveux mieux."
+    },
+    "y7EveLittle5": {
+      "1": "J'ai pas peur du noir. J'ai peur quand vous arrêtez de parler."
+    },
+    "y7EveOffering": {
+      "1": "Dix boulettes en pile, des herbes hautes dans un vase. On fête la lune quand même. Il y a un creux dans la pile, et de la farine sur la manche de Nao."
+    },
+    "y7EveCushion": {
+      "1": "Un coussin face à la mer, bien gonflé. Personne ne s'y assied. Personne n'a demandé pour qui c'était."
     }
   },
   "ceremony": {
@@ -5538,7 +5596,10 @@
       "readTillDark": "Vous avez lu jusqu'à la nuit. Dehors, rien n'a bougé.",
       "toTheFires": "Le retour se fait sans un mot. Ce n'est pas un mauvais silence.",
       "crates": "Cinq caisses, cinq petits. L'un d'eux lève déjà la main.",
-      "lowTide": "La mer se retire. Le sable est encore tiède."
+      "lowTide": "La mer se retire. Le sable est encore tiède.",
+      "mioAwake": "Avant l'aube, deux ombres se lèvent sans bruit. Mio fait semblant de dormir.",
+      "beforeDawn": "Quinzième jour du huitième mois.",
+      "fourteenth": "Quatorzième soir du huitième mois. Nao a fait des boulettes."
     }
   },
   "objective": {
@@ -5716,7 +5777,7 @@
     "y7Register": "Lance Arawa sur le livre oublié, dans la bibliothèque.",
     "y7Species": "Avant l'examen, capture encore : {{names}}.",
     "y7Exam": "Passe l'examen : parle à Kiku, à Asanagi.",
-    "y7Rope": "Va voir le prêtre, à Asanagi.",
+    "y7Rope": "Parle au prêtre, à Asanagi.",
     "y7Eve": "Va voir chacun, puis parle à Toki quand tu veux dormir.",
     "y7Walk": "Remonte jusqu'à l'école avec Ren, par le port.",
     "y7Office": "Va dans le bureau du directeur, et parle-lui.",
@@ -6212,6 +6273,10 @@
       "1": "On attend.",
       "2": "On la laisse partir.",
       "3": "On lui demande pourquoi."
+    },
+    "y7EveToki": {
+      "1": "Aller dormir.",
+      "2": "Rester encore un peu."
     }
   },
   "fragments": {

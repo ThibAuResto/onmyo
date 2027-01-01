@@ -143,6 +143,10 @@ export interface Sought {
 
 /** The walled garden during a step (data/garden.ts). */
 export interface GardenMood {
+  /** They left with their keeper: they are round him there, and he shows the team there. */
+  readonly at?: ZoneKey;
+  /** All of the player's, the team too, sit by him and stay. */
+  readonly all?: true;
   /** The students' creatures: gone, or gathered for the departure (data/departure.ts). */
   readonly students?: 'away' | 'gathered';
   /** Everyone has left, the player's own too, by a gate nobody shut. */
@@ -325,6 +329,8 @@ export interface SceneDef {
   readonly lit?: string;
   /** Waits for the player to talk to them. */
   readonly asked?: string;
+  /** Asked first: on any answer but the first, they stay where they are. */
+  readonly sure?: DialogueId;
   /** What happens first, before a word (data/acts.ts). */
   readonly before?: ActId;
   /** Who walks in first, from the first of these points to the last, where the cast has them. */

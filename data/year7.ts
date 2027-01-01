@@ -8,6 +8,7 @@ import type { SheetKey } from './characters';
 import type { CrowdDef } from './crowds';
 import { LITTLE_ONES } from './examNight';
 import type { DialogueId } from './dialogues';
+import type { Direction } from '../src/core/movement/Walker';
 import type { ZoneKey } from './maps/zones';
 import { UNSEEN } from './morning';
 import { CEREMONY } from './ceremony';
@@ -77,9 +78,9 @@ export const YEAR_7 = [
   { id: 'y7Course', done: (s) => s.has('y7ExamPassed') },
   { id: 'y7Rope', done: (s) => s.has('y7LowTide') },
   { id: 'y7Knot', done: (s) => s.has('y7Knotted') },
+  { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
   { id: 'y7Walk', done: (s) => s.has('y7WalkedUp') },
   { id: 'y7Office', done: (s) => s.has('y7OfficeSeen') },
   { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
@@ -100,6 +101,14 @@ const since = (id: StepId): readonly StepId[] => ALL.slice(ALL.indexOf(id));
 const FIRST = ['y7Tracks'] as const satisfies readonly StepId[];
 /** The village empties, a few of them at each step: the game never says how many (docs/year-7.md, step 1). */
 const LATER = since('y7Bowls');
+/** What each of the little ones says on the eve. */
+const LITTLE_EVE = {
+  little1: 'y7EveLittle1',
+  little2: 'y7EveLittle2',
+  little3: 'y7EveLittle3',
+  little4: 'y7EveLittle4',
+  little5: 'y7EveLittle5',
+} as const satisfies Readonly<Record<string, DialogueId>>;
 const WITHOUT_HIM = since('y7Home');
 /** The school is Sensei Hoshi's, and those who went across stand there. */
 const TAKEN = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Walk'));
@@ -109,6 +118,7 @@ const OVER_THERE = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Exam'));
 const READ_TILL_DARK = ALL.slice(ALL.indexOf('y7Species'), ALL.indexOf('y7Exam'));
 /** From then on the shadow of year 5 is wherever nobody looks up: one meets it, very small, in the courtyard. */
 const TALL = ALL.slice(ALL.indexOf('y7Home'), ALL.indexOf('y7Species'));
+const AT_THE_FIRES = ALL.slice(0, ALL.indexOf('y7Walk'));
 const NOT_YET = ALL.slice(0, ALL.indexOf('y7Home'));
 
 /** On the way, whoever the climaxes of five years were: loose, and turned to the hill; or the stone that holds them. */
@@ -214,7 +224,31 @@ const ROUND_THE_CIRCLE = {
   priest: 'down',
 } as const;
 
+/** The feast of a moon that is not there (docs/year-7.md, step 7). */
+const ON_THE_EVE: Readonly<
+  Record<
+    keyof typeof ROUND_THE_CIRCLE,
+    { readonly at?: string; readonly facing: Direction; readonly says: DialogueId }
+  >
+> = {
+  kiku: { facing: 'left', says: 'y7EveKiku' },
+  mio: { facing: 'right', says: 'y7EveMio' },
+  yuki: { facing: 'right', says: 'y7EveYuki' },
+  keeper: { at: 'eve-keeper', facing: 'down', says: 'y7EveTomo' },
+  ren: { at: 'eve-ren', facing: 'down', says: 'y7EveRen' },
+  priest: { at: 'eve-priest', facing: 'left', says: 'y7EvePriest' },
+};
+
 const SCENES: readonly SceneDef[] = [
+  {
+    zone: 'village',
+    steps: ['y7Eve'],
+    asked: 'toki',
+    sure: 'y7EveToki',
+    beat: 'y7EveOver',
+    dialogue: 'y7EveTokiMat',
+    skip: 'y7BeforeDawn',
+  },
   { zone: 'village', steps: ['y7Home'], beat: 'y7RenComes', dialogue: 'y7RenComes' },
   {
     zone: 'outdoor',
@@ -291,6 +325,7 @@ const SCENES: readonly SceneDef[] = [
     dialogue: 'y7PriestStick',
     act: 'twoKnots',
     then: 'y7BothSaw',
+    skip: 'y7TheEve',
   },
   {
     zone: 'village',
@@ -330,6 +365,16 @@ export const YEAR_7_SKIPS = {
     lines: ['story.skip.crates'],
     hour: 10,
     to: { zone: 'village', spawn: 'course' },
+  },
+  y7BeforeDawn: {
+    lines: ['story.skip.mioAwake', 'story.skip.beforeDawn'],
+    hour: 5.4,
+    to: { zone: 'port', spawn: 'pier' },
+  },
+  y7TheEve: {
+    lines: ['story.skip.fourteenth'],
+    hour: 20,
+    to: { zone: 'village', spawn: 'fire' },
   },
   y7AtLowTide: {
     lines: ['story.skip.lowTide'],
@@ -377,12 +422,21 @@ export const year7: YearDef = {
   ],
   evenings: {
     y7Bowls: { hour: 18.6, music: 'coast' },
+    y7Course: { hour: 10, music: 'lesson' },
+    y7Eve: { hour: 20, music: 'eve' },
     // By day, for once: the port and the shrine too.
     ...Object.fromEntries(
       OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
     ),
   },
-  garden: {},
+  // Nobody is left to see to them at the school: they came down with him.
+  garden: {
+    ...Object.fromEntries(
+      AT_THE_FIRES.map((id) => [id, { at: 'village', students: 'away' } as const]),
+    ),
+    y7Knot: { at: 'village', left: true },
+    y7Eve: { at: 'village', students: 'away', all: true },
+  },
   revealHints: ['y7Register'],
   lightHints: [],
   fieldsOpen: [],
@@ -474,6 +528,14 @@ export const year7: YearDef = {
     { zone: 'village', steps: LATER, props: [['cleanStove', 26, 17]] },
     { zone: 'village', steps: ['y7Tracks', 'y7Bowls'], props: [['directorCrate', 21, 18]] },
     { zone: 'village', steps: since('y7Lamp'), props: [['leftCoat', 21, 18]] },
+    {
+      zone: 'village',
+      steps: ['y7Eve'],
+      props: [
+        ['moonOffering', 22, 21],
+        ['emptyCushion', 24, 21],
+      ],
+    },
     { zone: 'village', steps: ALL, props: [['coastFire', 27, 14]], ending: 'soothed', of: 'year3' },
     {
       zone: 'village',
@@ -552,9 +614,18 @@ export const year7: YearDef = {
         {
           ...them,
           steps: LATER.filter(
-            (id) => id !== 'y7Knot' && !(npc === 'ren' && OVER_THERE.includes(id)),
+            (id) =>
+              id !== 'y7Knot' && id !== 'y7Eve' && !(npc === 'ren' && OVER_THERE.includes(id)),
           ),
           dialogue: later,
+        },
+        // The last evening: each says what they never did.
+        {
+          ...them,
+          ...(ON_THE_EVE[npc].at === undefined ? {} : { point: ON_THE_EVE[npc].at }),
+          steps: ['y7Eve'],
+          facing: ON_THE_EVE[npc].facing,
+          dialogue: ON_THE_EVE[npc].says,
         },
         // On the sand, round the circle.
         {
@@ -577,7 +648,15 @@ export const year7: YearDef = {
       return [
         { ...them, steps: FIRST, dialogue: 'y7Little' },
         // His mother, or hers: one of them only.
-        { ...them, steps: LATER, dialogue: npc === 'little1' ? 'y7LittleLate' : 'y7Little' },
+        {
+          ...them,
+          steps: LATER,
+          dialogue: {
+            beat: 'y7Knotted',
+            yes: LITTLE_EVE[npc],
+            no: npc === 'little1' ? 'y7LittleLate' : 'y7Little',
+          },
+        },
       ];
     }),
     {
@@ -611,10 +690,19 @@ export const year7: YearDef = {
       zone: 'village',
       npc: 'nao',
       point: 'y7-nao',
-      steps: since('y7Lamp').filter((id) => id !== 'y7Knot'),
+      steps: since('y7Lamp').filter((id) => id !== 'y7Knot' && id !== 'y7Eve'),
       sheet: 'nao',
       facing: 'up',
       dialogue: 'y7NaoLate',
+    },
+    {
+      zone: 'village',
+      npc: 'nao',
+      point: 'y7-nao',
+      steps: ['y7Eve'],
+      sheet: 'nao',
+      facing: 'up',
+      dialogue: 'y7EveNao',
     },
     {
       zone: 'village',
@@ -682,6 +770,8 @@ export const year7: YearDef = {
       of: 'year5',
       dialogue: 'y7StoneOpen',
     },
+    { zone: 'village', area: 'eve-offering', steps: ['y7Eve'], dialogue: 'y7EveOffering' },
+    { zone: 'village', area: 'eve-cushion', steps: ['y7Eve'], dialogue: 'y7EveCushion' },
     { zone: 'village', area: 'y7-bowls', steps: LATER, dialogue: 'y7BowlsLeft' },
     { zone: 'village', area: 'y7-stove', steps: since('y7Lamp'), dialogue: 'y7StoveAgain' },
     { zone: 'village', area: 'y7-crate', steps: WITHOUT_HIM, dialogue: 'y7CoatAgain' },

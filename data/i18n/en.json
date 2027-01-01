@@ -4924,6 +4924,64 @@
     },
     "y7BothSaw": {
       "1": "You saw the gesture Ren does best. Ren saw yours. You walk back up side by side, and neither of you says a word about it."
+    },
+    "y7EveKiku": {
+      "1": "For seven years I made you recite the rules. I do not like them. I never have.",
+      "2": "There was a line missing at the start, and I never wrote it, because it was not done. I was proud of you. There. It is said. Do not write it down."
+    },
+    "y7EveMio": {
+      "1": "I haven't counted tonight. I don't even know how many we are.",
+      "2": "Come back. That's all. I don't have a second sentence."
+    },
+    "y7EveYuki": {
+      "1": "How does it end? It's so I can write it. I've cut my pen, I've got the page ready...",
+      "2": "... No. Don't say. I'll leave it blank. It's the first time I haven't wanted to know how a book ends."
+    },
+    "y7EveTomo": {
+      "1": "No more wall, no more gate. I let them all loose tonight, just to see. Look where they are.",
+      "2": "I always said: don't get attached, they're only beasts. I was saying it to myself. It never worked."
+    },
+    "y7EveRen": {
+      "1": "Here. No, the other half. The bigger one. I kept you a seat in spring, I can keep you a dumpling.",
+      "2": "Remember the shrine, the first evening? My lantern went out, and I said it was the wind.",
+      "3": "There was no wind. I had blown on it. I wanted you to wait for me.",
+      "4": "Seven years I've kept that one. Don't laugh. ... All right, laugh."
+    },
+    "y7EvePriest": {
+      "1": "I have celebrated forty autumn moons. I never dared say that I was a little bored.",
+      "2": "Tonight there is none, and I am not bored at all."
+    },
+    "y7EveNao": {
+      "1": "Ume's rice recipe? I came up with it. She knew. She told everyone it was hers, so nobody would make fun of it.",
+      "2": "I never thanked her. I'm going to keep a plate warm for her."
+    },
+    "y7EveToki": {
+      "1": "Have some more, there's plenty. Or go to sleep: your mat is by the fire. I'll stay up, I'm used to it."
+    },
+    "y7EveTokiMat": {
+      "1": "I won't wish you good luck. I wished my husband good luck.",
+      "2": "To you I say: there will be a bowl."
+    },
+    "y7EveLittle1": {
+      "1": "I put a dumpling aside for Mum. It's a bit squashed, but it's still a dumpling."
+    },
+    "y7EveLittle2": {
+      "1": "At night, I was the one holding Mio's hand. She thinks it was her."
+    },
+    "y7EveLittle3": {
+      "1": "I can't read yet. I've been pretending all year."
+    },
+    "y7EveLittle4": {
+      "1": "When I grow up, I'll be you. But with better hair."
+    },
+    "y7EveLittle5": {
+      "1": "I'm not scared of the dark. I'm scared when you all stop talking."
+    },
+    "y7EveOffering": {
+      "1": "Ten dumplings in a pile, tall grass in a vase. They are feasting the moon all the same. There is a dent in the pile, and flour on Nao's sleeve."
+    },
+    "y7EveCushion": {
+      "1": "A cushion facing the sea, nicely plumped. Nobody sits on it. Nobody has asked who it is for."
     }
   },
   "ceremony": {
@@ -5538,7 +5596,10 @@
       "readTillDark": "You read until dark. Outside, nothing has moved.",
       "toTheFires": "You walk home without a word. It is not a bad silence.",
       "crates": "Five crates, five little ones. One of them already has a hand up.",
-      "lowTide": "The sea draws back. The sand is still warm."
+      "lowTide": "The sea draws back. The sand is still warm.",
+      "mioAwake": "Before dawn, two shadows rise without a sound. Mio pretends to be asleep.",
+      "beforeDawn": "The fifteenth day of the eighth month.",
+      "fourteenth": "Fourteenth evening of the eighth month. Nao has made dumplings."
     }
   },
   "objective": {
@@ -5716,7 +5777,7 @@
     "y7Register": "Cast Arawa on the forgotten book, in the library.",
     "y7Species": "Before the exam, capture these too: {{names}}.",
     "y7Exam": "Take the exam: talk to Kiku, in Asanagi.",
-    "y7Rope": "Go and see the priest, in Asanagi.",
+    "y7Rope": "Talk to the priest, in Asanagi.",
     "y7Eve": "Go and see everyone, then talk to Toki when you want to sleep.",
     "y7Walk": "Go back up to the school with Ren, by the port.",
     "y7Office": "Go to the headmaster's office, and talk to him.",
@@ -6212,6 +6273,10 @@
       "1": "You wait.",
       "2": "You let it go.",
       "3": "You ask it why."
+    },
+    "y7EveToki": {
+      "1": "Go to sleep.",
+      "2": "Stay a little longer."
     }
   },
   "fragments": {
