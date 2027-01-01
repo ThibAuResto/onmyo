@@ -350,14 +350,14 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - La largeur suit le nom, dans la langue affichée. Les teintes ne changent pas avec les années.
 - Le Feu partage sa teinte avec l'accent de l'année 1 : le badge garde toujours son liseré d'encre et son nom, la confusion n'est pas possible.
 
-**Sauvegarde**
-- Un panneau centré sur le monde, d'environ 400 × 250 px, avec le sceau à la lune.
-- Titre en Shippori Mincho (« Sauvegarde : emplacement 1 »).
-- À gauche, les 3 emplacements : nom, puis détail. « vide » en gris pierre, « illisible » en rouge sombre `#8c1c13`.
-- À droite, Réglages, Exporter, Importer, Supprimer, Écran d'accueil et Fermer, séparés par un trait pointillé.
+**Menu en jeu** (#584, remplace le menu de sauvegarde)
+- Tab ou Échap tire le **carnet** de la partie par la droite, du haut en bas de l'écran : sa tranche aux couleurs de la maison, puis une page. L'île reste visible à gauche. Un second appui, la croix ou un clic sur l'île le referme.
+- En haut, le personnage, son nom, l'année et la maison. Dessous, l'objectif en cours, puis pourquoi. En bas, Reprendre, Équipe, Réglages et Écran d'accueil, chacun avec un onglet de sa couleur.
+- **Équipe** ouvre le carnet en grand : à gauche, tout le monde devant l'école, puis la créature choisie et ses attaques ; à droite, chaque créature avec son type et sa façon d'être venue (ton shiki, apprivoisée, liée). Ni PV ni niveau. On ne change rien ici : c'est au jardin clos.
+- **Une partie qui n'est pas sauvegardée** se lit à la place de l'objectif, en rouge sombre `#8c1c13`, et deux choix s'ajoutent : « Exporter la partie », et « Jouer ici » si un autre onglet l'a prise (valider deux fois).
 - **Écran d'accueil** (#341) sauvegarde d'abord, puis revient à l'écran titre. Si la partie n'est pas sauvegardée, le menu demande avant de la quitter.
-- En bas, une ligne de message. La demande de confirmation d'import est marquée d'un losange à l'accent ; Annuler retire la question sans fermer le panneau.
-- **Supprimer** (#246, revu au #267) : valider le bouton demande « Quel emplacement supprimer ? » et le curseur passe sur les emplacements ; valider l'un d'eux le vide tout de suite, sans autre question, et Échap renonce. Le curseur revient alors sur le bouton. Pendant **10 secondes**, le bouton devient « Annuler (10) », et Échap annule aussi. Passé ce délai, ou le menu fermé, c'est définitif ; si c'était la partie en cours, on revient à l'écran titre.
+- Les parties elles-mêmes se rangent dans « Mes carnets », sur l'écran d'accueil.
+- En mise en page compacte, le portrait disparaît, et la page de l'équipe devient une simple feuille : la liste, puis les attaques de la créature choisie.
 
 **Écran d'accueil** (#582)
 - L'image suit l'histoire : le bateau qui arrive tant qu'il n'y a aucune partie, puis la cour de l'école, la nuit ; sans lune quand l'histoire l'a prise, et une image pour chaque fin. Le personnage et son équipe y attendent, et respirent.
@@ -375,9 +375,9 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - Ce cours est libre : l'examen ne le demande pas.
 
 **Réglages** (#40)
-- Un panneau centré de 320 px de large, dans le style de la sauvegarde, ouvert par « Réglages » dans ce menu.
+- Un panneau centré de 320 px de large, dans le même style, ouvert par « Réglages » dans le menu.
 - Une ligne par réglage : le nom à gauche, la valeur entre deux flèches à droite. Haut et bas changent de ligne, gauche et droite changent la valeur, tout de suite.
-- **Taille du texte** (#137) : trois tailles, qui agrandissent toute l'interface à un zoom entier. « Grande » garde la même mise en page (133 % en 1080p). « Très grande » double la taille normale (200 % en 1080p) et passe à une **mise en page compacte** pour 320 × 180 px d'interface : les textes gardent leur taille en pixels d'interface, le papier autour se resserre, et ce qui ne tient plus côte à côte se montre une partie à la fois, avec une petite flèche d'accent vers l'autre (attaques ou sorts en combat, emplacements ou boutons dans la sauvegarde, équipe ou jardin). Une réplique trop longue se lit en plusieurs pages, avec `confirm`. Rien n'est retiré, et rien ne défile dans deux directions. La ligne ne propose que les tailles qui changent quelque chose dans la fenêtre ; s'il n'y en a qu'une, elle indique « Déjà au maximum ».
+- **Taille du texte** (#137) : trois tailles, qui agrandissent toute l'interface à un zoom entier. « Grande » garde la même mise en page (133 % en 1080p). « Très grande » double la taille normale (200 % en 1080p) et passe à une **mise en page compacte** pour 320 × 180 px d'interface : les textes gardent leur taille en pixels d'interface, le papier autour se resserre, et ce qui ne tient plus côte à côte se montre une partie à la fois, avec une petite flèche d'accent vers l'autre (attaques ou sorts en combat, équipe ou jardin). Une réplique trop longue se lit en plusieurs pages, avec `confirm`. Rien n'est retiré, et rien ne défile dans deux directions. La ligne ne propose que les tailles qui changent quelque chose dans la fenêtre ; s'il n'y en a qu'une, elle indique « Déjà au maximum ».
 - **Musique** (#78) : de 0 à 100 % par pas de 10, valider la coupe ou la remet. 100 % est le volume du mixage.
 - **Images par seconde** (#89) : 120, 60, 30, sans limite ou automatique (§10.3).
 - Les réglages sont retenus sur l'appareil, à part des sauvegardes (§10.4).
@@ -461,7 +461,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 - Les dialogues sont entièrement traduits, avec quelques mots japonais pour la saveur (sensei, -kun…).
 
 ### 10.5 Sauvegarde
-- **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Une fois l'écriture réussie, un **petit rouleau** en bas à droite s'écrit, reçoit son tampon, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341, #481). La première fois d'une partie, « Partie sauvegardée » s'affiche à côté ; ensuite, il vient seul. Le menu de sauvegarde montre le même rouleau. Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
+- **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Une fois l'écriture réussie, un **petit rouleau** en bas à droite s'écrit, reçoit son tampon, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341, #481). La première fois d'une partie, « Partie sauvegardée » s'affiche à côté ; ensuite, il vient seul. Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
 - **3 emplacements**, stockés dans **IndexedDB**.
 - **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Mes carnets », « Réglages » (#582).
   - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.
@@ -469,8 +469,8 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - **Mes carnets** (#582) : les trois parties, pour en reprendre une, l'exporter, la supprimer, en importer une ou en commencer une.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil). Sur un emplacement illisible, l'export donne son contenu brut, à garder pour une version plus récente du jeu (#179).
 - **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.
-- **Une sauvegarde qui échoue se dit** (#172) : le menu de sauvegarde s'ouvre de lui-même, une fois par problème, dès que le joueur est libre.
-- **Deux onglets sur la même partie** (#162) : le dernier ouvert la garde. L'autre n'écrit plus rien, le dit, et peut la reprendre depuis le menu de sauvegarde.
+- **Une sauvegarde qui échoue se dit** (#172) : le menu s'ouvre de lui-même, une fois par problème, dès que le joueur est libre.
+- **Deux onglets sur la même partie** (#162) : le dernier ouvert la garde. L'autre n'écrit plus rien, le dit, et peut la reprendre depuis le menu.
 - Pas de compte ni de cloud.
 
 ---

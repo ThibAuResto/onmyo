@@ -5757,20 +5757,8 @@
     }
   },
   "save": {
-    "title": "Save: slot {{n}}",
-    "slot": "Slot {{n}}",
-    "empty": "empty",
-    "damaged": "unreadable",
     "newer": "newer game",
-    "creatures_one": "{{count}} creature",
-    "creatures_other": "{{count}} creatures",
-    "settings": "Settings",
-    "export": "Export",
-    "import": "Import",
-    "erase": "Delete",
-    "close": "Close",
     "exported": "File exported.",
-    "exportedRaw": "Raw content of slot {{n}} exported.",
     "invalid": "Unreadable file: nothing changed.",
     "invalidNewer": "File from a newer game: nothing changed.",
     "failed": "Saving failed.",
@@ -5780,18 +5768,10 @@
     "lockedNewer": "Game from a newer version: nothing is saved.",
     "lockedTaken": "Open in another tab: nothing more is saved here.",
     "eraseFailed": "Deleting failed.",
-    "here": "You are already playing this slot.",
-    "importConfirm": "Replace this game? Confirm again.",
-    "eraseWhich": "Which slot to delete?",
-    "eraseEmpty": "Slot {{n}} is already empty.",
-    "erased": "Slot {{n}} deleted.",
     "undo": "Undo ({{seconds}})",
-    "restored": "Slot {{n}} is back.",
     "undoFailed": "Could not undo: try again.",
     "takeConfirm": "Take this game back here? Confirm again.",
     "leaveConfirm": "This game is not saved. Leave it?",
-    "detail": "{{name}}, year {{year}}: {{creatures}}",
-    "home": "Title screen",
     "done": "Game saved"
   },
   "settings": {
@@ -6567,6 +6547,16 @@
     "unread": "Unreadable notebook.",
     "where": "{{house}} · {{place}}",
     "saved": "{{name}}, year {{year}}"
+  },
+  "menu": {
+    "resume": "Resume",
+    "take": "Play here",
+    "export": "Export the game",
+    "team": "Team",
+    "settings": "Settings",
+    "home": "Title screen",
+    "attacks": "Its attacks",
+    "noTeam": "Nobody for now."
   },
   "notebooks": {
     "title": "My notebooks",

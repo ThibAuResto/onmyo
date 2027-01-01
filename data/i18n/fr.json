@@ -5757,20 +5757,8 @@
     }
   },
   "save": {
-    "title": "Sauvegarde : emplacement {{n}}",
-    "slot": "Emplacement {{n}}",
-    "empty": "vide",
-    "damaged": "illisible",
     "newer": "jeu plus récent",
-    "creatures_one": "{{count}} créature",
-    "creatures_other": "{{count}} créatures",
-    "settings": "Réglages",
-    "export": "Exporter",
-    "import": "Importer",
-    "erase": "Supprimer",
-    "close": "Fermer",
     "exported": "Fichier exporté.",
-    "exportedRaw": "Contenu brut de l'emplacement {{n}} exporté.",
     "invalid": "Fichier illisible : rien n'a changé.",
     "invalidNewer": "Fichier d'un jeu plus récent : rien n'a changé.",
     "failed": "Échec de la sauvegarde.",
@@ -5780,18 +5768,10 @@
     "lockedNewer": "Partie d'un jeu plus récent : rien n'est sauvegardé.",
     "lockedTaken": "Ouverte dans un autre onglet : plus rien n'est sauvegardé ici.",
     "eraseFailed": "Échec de la suppression.",
-    "here": "Tu joues déjà cet emplacement.",
-    "importConfirm": "Remplacer cette partie ? Valide encore.",
-    "eraseWhich": "Quel emplacement supprimer ?",
-    "eraseEmpty": "L'emplacement {{n}} est déjà vide.",
-    "erased": "Emplacement {{n}} supprimé.",
     "undo": "Annuler ({{seconds}})",
-    "restored": "Emplacement {{n}} rétabli.",
     "undoFailed": "Échec de l'annulation : réessaie.",
     "takeConfirm": "Reprendre cette partie ici ? Valide encore.",
     "leaveConfirm": "Partie non sauvegardée. La quitter ?",
-    "detail": "{{name}}, année {{year}} : {{creatures}}",
-    "home": "Écran d'accueil",
     "done": "Partie sauvegardée"
   },
   "settings": {
@@ -6567,6 +6547,16 @@
     "unread": "Dernier carnet illisible.",
     "where": "{{house}} · {{place}}",
     "saved": "{{name}}, année {{year}}"
+  },
+  "menu": {
+    "resume": "Reprendre",
+    "take": "Jouer ici",
+    "export": "Exporter la partie",
+    "team": "Équipe",
+    "settings": "Réglages",
+    "home": "Écran d'accueil",
+    "attacks": "Ses attaques",
+    "noTeam": "Personne pour l'instant."
   },
   "notebooks": {
     "title": "Mes carnets",

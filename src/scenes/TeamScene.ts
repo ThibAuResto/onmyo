@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
-import { SPECIES, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
+import { SPECIES, TEAM_SIZE } from '../../data/combat/creatures';
 import { DARK_TINT } from '../../data/combat/darkness';
 import { TEAM_PANEL, teamStyle, WASHI_COLORS } from '../../data/ui/washi';
 import { playSfx } from '../audio/playSfx';
-import type { CaptureMethod } from '../core/combat/model';
 import type { Translator } from '../core/i18n/Translator';
 import type { ActionReader } from '../core/input/actions';
 import { gridMoves } from '../core/menu/gridMoves';
@@ -16,6 +15,7 @@ import { moveIn, teamLayout, thumbOf, windowTop, type TeamCursor } from '../core
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
+import { howOf, membersOf, type Member } from '../progress/members';
 import { showText } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
 import {
@@ -35,15 +35,6 @@ import { aimOn, closingSeal, crossed, pageArrowBox } from './taps';
 type TextKey = Parameters<Translator['t']>[0];
 
 export const TEAM_SCENE = 'Team';
-
-/** A creature on the panel: the shiki has no bond, it never leaves. */
-interface Member {
-  readonly species: SpeciesId;
-  readonly bond: number | null;
-  readonly method: CaptureMethod | null;
-  /** Gone over to darkness: drawn darker. */
-  readonly dark: boolean;
-}
 
 /** One line of a column: its creature, its name and how it was captured. */
 interface Line {
@@ -248,22 +239,8 @@ export class TeamScene extends Phaser.Scene {
     return at.paged && aimOn(this, this.screen, [arrow])?.takes === true ? 'turns' : null;
   }
 
-  /** Who is on each side, the shiki first. */
-  private sides(): Record<TeamCursor['side'], Member[]> {
-    const { bonds, team, shiki } = progressOf(this.game);
-    const member = (bond: number): Member[] => {
-      const found = bonds[bond];
-      if (found === undefined) return [];
-      const { species, method, dark } = found;
-      return [{ species, bond, method, dark: dark === true }];
-    };
-    return {
-      team: [
-        ...(shiki === null ? [] : [{ species: shiki, bond: null, method: null, dark: false }]),
-        ...team.flatMap(member),
-      ],
-      garden: bonds.flatMap((_, i) => (team.includes(i) ? [] : member(i))),
-    };
+  private sides(): ReturnType<typeof membersOf> {
+    return membersOf(progressOf(this.game));
   }
 
   /** Sends a creature to the other side, or says why it stays. */
@@ -365,11 +342,7 @@ export class TeamScene extends Phaser.Scene {
           .setPosition(box.icon.x, box.icon.y)
           .setDisplaySize(box.icon.size, box.icon.size);
         put(line.name, box.name, SPECIES[member.species].name);
-        put(
-          line.how,
-          box.how,
-          this.texts.t(`team.how.${member.dark ? 'dark' : (member.method ?? 'shiki')}`),
-        );
+        put(line.how, box.how, this.texts.t(howOf(member)));
       });
     }
   }

@@ -4,7 +4,7 @@ import type { SaveStore } from './SaveStore';
 export const SLOTS = [1, 2, 3] as const;
 export type Slot = (typeof SLOTS)[number];
 
-/** What the save menu shows for one slot. */
+/** What the title shows for one slot. */
 export interface SlotView<Save extends SaveData = SaveData> {
   readonly slot: Slot;
   /** Null when the slot is empty or unreadable. */
@@ -119,13 +119,6 @@ export class Saves<Save extends SaveData = SaveData> {
     const slot = this.current;
     const mark = markOf(await this.store.get(ownerKey(slot)));
     if (slot === this.current && this.lock === null && mark !== this.mark) this.lock = 'taken';
-  }
-
-  /** Writes a game the player chose (an imported file) over the current slot, locked or not. */
-  async replace(save: Save): Promise<void> {
-    this.mark = await claim(this.store, this.current);
-    await this.store.put(slotKey(this.current), save);
-    this.lock = null;
   }
 
   /**

@@ -139,8 +139,8 @@ describe('Saves', () => {
   it('replaces a locked slot with a game the player chose, and unlocks it', async () => {
     const store = new MemoryStore();
     await store.put('slot-1', { version: SAVE_VERSION + 1 });
+    await (await Saves.open(store, parse)).start(1, saveAt('house'));
     const saves = await Saves.open(store, parse);
-    await saves.replace(saveAt('house'));
     expect(saves.locked).toBeNull();
     await saves.write(saveAt('outdoor'));
     expect((await Saves.open(store, parse)).loaded?.place.zone).toBe('outdoor');

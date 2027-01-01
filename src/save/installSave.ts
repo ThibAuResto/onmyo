@@ -12,7 +12,7 @@ type GameSaves = Saves<GameSave>;
 
 const REGISTRY_KEY = 'save';
 
-/** Why the player's game may not be kept: a text key for the save menu's message line. */
+/** Why the player's game may not be kept: a text key for the menu. */
 export type SaveWarning =
   'save.lockedDamaged' | 'save.lockedNewer' | 'save.lockedTaken' | 'save.volatile' | 'save.failing';
 
@@ -68,7 +68,7 @@ export class AutoSave {
   }
 
   /**
-   * The warning the world shows, by opening the save menu: nothing of this
+   * The warning the world shows, by opening the menu: nothing of this
    * game is kept, or the last write failed (#172). Each is given once, then null.
    */
   notice(): SaveWarning | null {
@@ -130,17 +130,6 @@ export class AutoSave {
     );
     this.queue = outcome;
     return outcome;
-  }
-
-  /**
-   * Writes a game the player chose (an imported file) over the current slot,
-   * locked or not, once every pending write has landed: none of them can put
-   * the old game back over it. Rejects if the write fails.
-   */
-  replace(save: GameSave): Promise<void> {
-    const replaced = this.queue.then(() => this.saves.replace(save));
-    this.queue = replaced.catch(() => undefined);
-    return replaced;
   }
 
   /**

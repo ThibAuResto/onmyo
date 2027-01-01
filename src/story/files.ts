@@ -66,7 +66,7 @@ export const titleGameFiles = (progress: Progress): GameFile[] => [
 
 const fighter = (sheet: SheetKey): GameFile => ({ kind: 'sheet', ...fighterArt(sheet) });
 
-const titleFile = (look: TitleLook): GameFile => ({
+export const titleFile = (look: TitleLook): GameFile => ({
   kind: 'image',
   key: titleKey(look),
   url: TITLE_FILES[look],

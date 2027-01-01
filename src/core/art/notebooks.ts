@@ -1,5 +1,12 @@
 import { ART_PALETTE as P } from '../../../data/palette';
-import { DESK, NOTEBOOK, type Cover } from '../../../data/ui/notebookArt';
+import {
+  DESK,
+  NOTEBOOK,
+  NOTEBOOK_EDGE,
+  OPEN_NOTEBOOK,
+  type Cover,
+  type HouseCover,
+} from '../../../data/ui/notebookArt';
 import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, type Bitmap, type Rgb } from './pixels';
 import { ramp, type Ramp } from './sculpt';
@@ -354,6 +361,88 @@ export function notebookImage(cover: Cover): Bitmap {
       : at(CLOTH[cover === 'blank' ? 'ardemont' : cover], 2),
   );
   return inked(s.image);
+}
+
+/** A page to write on: its fibres barely show. */
+function paperAt(x: number, y: number): Rgb {
+  const fibre = noise(x * 2, y, 5, 92) > 0.84 || hash(x, y, 93) > 0.992;
+  const [page, grain] = [at(PAPER, 0), at(PAPER, 1)];
+  const k = fibre ? 0.45 : 0;
+  return [0, 1, 2].map((c) => Math.round((page[c] ?? 0) * (1 - k) + (grain[c] ?? 0) * k)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+/** The notebook open wide: its cover shows round the pages, that rise a little towards the thread. */
+export function openNotebookImage(cover: HouseCover): Bitmap {
+  const { width, height, pages: p, page } = OPEN_NOTEBOOK;
+  const s = new Sheet(width, height);
+  cloth(s, cover, 1, 1, width - 2, height - 2);
+  // The pages under those read: a few on each side, never quite even.
+  const under = 4;
+  s.box(p.x - under, p.y, p.width + 2 * under, p.height + under, (i, j) => {
+    const side = Math.max(under - i, i - (p.width + under) + 1, 0);
+    const deep = Math.max(side, j - p.height + 1);
+    if (deep <= 0) return null;
+    if (deep === under || (side > 0 && j < side)) return at(PAPER, 2);
+    const wave = noise(side > 0 ? j : i, 0, 34, 91) > 0.55 ? 1 : 0;
+    return (deep + wave) % 2 === 0 ? LIGHT : at(PAPER, 1);
+  });
+  s.box(p.x, p.y, p.width, p.height, (i, j) => {
+    // How far from the fold, and how much the page bends down to it.
+    const away = i < page ? page - 1 - i : i - page;
+    const dip = Math.round(4 * Math.exp(-away / 9));
+    if (j < dip) return at(CLOTH[cover], 0);
+    return paperAt(i, j);
+  });
+  // The shade of the fold, then the light where the page turns up again.
+  s.shade(p.x, p.y, p.width, p.height, (i) => {
+    const away = i < page ? page - 1 - i : i - page;
+    if (away === 0) return 0.5;
+    return away < 30 ? 0.3 * (1 - away / 30) ** 1.6 : 0;
+  });
+  // Old pages are darker at their rim.
+  s.shade(p.x, p.y, p.width, p.height, (i, j) => {
+    const rim = Math.min(i, p.width - 1 - i, j, p.height - 1 - j) + noise(i, j, 18, 94) * 7;
+    return rim < 7 ? 0.05 : 0;
+  });
+  // The thread that sews them, seen in the fold.
+  const fold = p.x + page;
+  for (const hole of NOTEBOOK.holes) {
+    const top = p.y + Math.round(hole * (p.height - 44));
+    for (let j = 0; j < 30; j++) {
+      const twist = j % 4 === 3;
+      s.set(fold - 1, top + j, twist ? at(PAPER, 1) : LIGHT);
+      s.set(fold, top + j, at(PAPER, twist ? 2 : 1));
+      blend(s.image, fold + 1, top + j, INK, 0.3);
+    }
+  }
+  return inked(s.image);
+}
+
+/** The edge of its cover, its pages, then the one in sight, all the way down the screen. */
+export function notebookEdgeImage(cover: HouseCover): Bitmap {
+  const { width, height, cover: w } = NOTEBOOK_EDGE;
+  const s = new Sheet(width, height);
+  const colors = CLOTH[cover];
+  const motif = MOTIFS[cover];
+  s.box(0, 0, width, height, (i, j) => {
+    if (i >= w) return paperAt(i, j);
+    if (i === 0 || i === w - 5) return INK;
+    if (i > w - 5) {
+      const wave = noise(j, 0, 34, 95) > 0.55 ? 1 : 0;
+      return (i + wave) % 2 === 0 ? LIGHT : at(PAPER, 2);
+    }
+    if (i === 1) return at(colors, 4);
+    const slub = noise(i, j * 7, 9, 96);
+    const lifted = motif !== null && motif(i + 4, j) > 0 ? 1.3 : 0;
+    return at(colors, Math.round(2 + (slub - 0.5) * 0.9 + lifted - (i > w - 8 ? 1 : 0)));
+  });
+  // The page rises from the one before.
+  s.shade(w, 0, 8, height, (i) => 0.16 * (1 - i / 8));
+  return s.image;
 }
 
 /** The ink line round the whole book. */

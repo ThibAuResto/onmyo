@@ -39,3 +39,28 @@ export const DESK = {
   ],
 } as const;
 export const DESK_FILE = 'assets/gen/notebooks/desk.png';
+
+/** Those a game being played may have: the notebook it is told in, closed or open. */
+export const HOUSE_COVERS = ['ardemont', 'sagemer', 'sylvegarde', 'plain'] as const;
+export type HouseCover = (typeof HOUSE_COVERS)[number];
+
+/** The notebook open wide (#584), for the 640 × 360 interface: two pages, sewn in the middle. */
+export const OPEN_NOTEBOOK = {
+  width: 560,
+  height: 340,
+  /** Both pages, and how wide each is. */
+  pages: { x: 10, y: 8, width: 540, height: 320 },
+  page: 270,
+} as const;
+
+/** What shows of it when it is only pulled out from the side: the edge of its cover, then a page as high as the screen. */
+export const NOTEBOOK_EDGE = { width: 240, height: 360, cover: 14 } as const;
+
+const perHouse = (kind: 'open' | 'edge'): Readonly<Record<HouseCover, string>> => ({
+  ardemont: `assets/gen/notebooks/${kind}-ardemont.png`,
+  sagemer: `assets/gen/notebooks/${kind}-sagemer.png`,
+  sylvegarde: `assets/gen/notebooks/${kind}-sylvegarde.png`,
+  plain: `assets/gen/notebooks/${kind}-plain.png`,
+});
+export const OPEN_FILES = perHouse('open');
+export const EDGE_FILES = perHouse('edge');

@@ -42,7 +42,7 @@ import { teamOf } from '../core/combat/team';
 import { WILD_RULES } from '../../data/combat/wild';
 import type { ZoneKey } from '../../data/maps/zones';
 import { keepAfterFight } from '../core/world/wildState';
-import { TYPE_CHART, TYPES, type TypeId } from '../../data/combat/types';
+import { TYPE_CHART } from '../../data/combat/types';
 import {
   ACCENTS,
   BATTLE_BAND,
@@ -103,7 +103,6 @@ import {
 } from '../core/ui/battleMenu';
 import {
   answerRows,
-  badgeWidth,
   battleLayout,
   slideBand,
   type BattleLayout,
@@ -136,6 +135,7 @@ import {
   cssColor,
   dottedFrame,
   dottedLine,
+  drawBadge,
   drawChosen,
   drawCursor,
   drawOfudaColumn,
@@ -146,6 +146,7 @@ import {
   INK,
   preloadWashi,
   washiText,
+  type BadgeTexts,
 } from './washi';
 import { pointingOf } from '../input/pointing';
 import { aimOn, crossBox, crossed, pageArrowBox } from './taps';
@@ -253,12 +254,6 @@ type Stage =
 
 /** A stage that plays a gesture on the timing bar. */
 type GestureStage = Extract<Stage, { run: GestureRun }>;
-
-/** A type badge's texts: its kanji, in Shippori Mincho, and its name. */
-interface BadgeTexts {
-  kanji: Phaser.GameObjects.Text;
-  name: Phaser.GameObjects.Text;
-}
 
 interface CardTexts {
   name: Phaser.GameObjects.Text;
@@ -1862,7 +1857,15 @@ export class BattleScene extends Phaser.Scene {
       this.drawMatchupIcon(g, this.matchup(entry.def), rect, inner.y);
 
       const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
-      const badgeEnd = this.drawBadge(g, texts.badge, B.badge, entry.def.type, inner.x, badgeY);
+      const badgeEnd = drawBadge(
+        g,
+        texts.badge,
+        B.badge,
+        entry.def.type,
+        this.texts,
+        inner.x,
+        badgeY,
+      );
       showText(texts.tag, t.t(`battle.gestureTag.${entry.def.gesture.kind}`));
       texts.tag.setPosition(
         badgeEnd + B.gestureTag.gap,
@@ -1967,7 +1970,15 @@ export class BattleScene extends Phaser.Scene {
       inkOf(texts.name, ready ? INK : STONE);
       texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
       const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
-      const badgeEnd = this.drawBadge(g, texts.badge, B.badge, mate.species.type, inner.x, badgeY);
+      const badgeEnd = drawBadge(
+        g,
+        texts.badge,
+        B.badge,
+        mate.species.type,
+        this.texts,
+        inner.x,
+        badgeY,
+      );
       // The one out may be down: it is K.O. first, whoever it is.
       const state =
         mate.hp === 0
@@ -2029,7 +2040,7 @@ export class BattleScene extends Phaser.Scene {
     showText(texts.name, fighter.species.name);
     texts.name.setPosition(nameRow.x, centred(nameRow.y, nameRow.height, texts.name));
     const badgeX = nameRow.x + Math.ceil(texts.name.width) + C.nameGap;
-    this.drawBadge(g, texts.badge, C.badge, fighter.species.type, badgeX, nameRow.y);
+    drawBadge(g, texts.badge, C.badge, fighter.species.type, this.texts, badgeX, nameRow.y);
 
     let barWidth = hpRow.width;
     if (player) {
@@ -2095,40 +2106,6 @@ export class BattleScene extends Phaser.Scene {
       x - trust.box.gap + trust.textGap,
       centred(row.y, row.height, texts.numbers),
     );
-  }
-
-  /**
-   * A type badge (GAME_DESIGN.md §5.2): the kanji on its tint, then the name
-   * on white, in an ink border. Returns where it ends.
-   */
-  private drawBadge(
-    g: Phaser.GameObjects.Graphics,
-    texts: BadgeTexts,
-    style: BadgeStyle,
-    type: string,
-    x: number,
-    y: number,
-  ): number {
-    const def = TYPES[type as TypeId];
-    showText(texts.kanji, def.kanji);
-    // `setColor` redraws the text: only when the colour changes.
-    const color = cssColor(WASHI_COLORS[def.kanjiColor]);
-    if (texts.kanji.style.color !== color) texts.kanji.setColor(color);
-    showText(texts.name, this.texts.t(def.name));
-    const h = style.height;
-    const width = badgeWidth(style, texts.name.width);
-    g.fillStyle(WASHI_COLORS.ink, 1);
-    g.fillRect(x, y, width, h);
-    g.fillStyle(def.color, 1);
-    g.fillRect(x + 1, y + 1, h - 2, h - 2);
-    g.fillStyle(WASHI_COLORS.white, 1);
-    g.fillRect(x + h, y + 1, width - h - 1, h - 2);
-    texts.kanji.setPosition(
-      x + Math.round((h - texts.kanji.width) / 2),
-      centred(y, h, texts.kanji),
-    );
-    texts.name.setPosition(x + h + style.padX, centred(y, h, texts.name));
-    return x + width;
   }
 
   /**

@@ -6,10 +6,22 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ARENA_IDS, ARENA_FILES } from '../data/combat/arenas';
-import { COVERS, DESK_FILE, NOTEBOOK_FILES } from '../data/ui/notebookArt';
+import {
+  COVERS,
+  DESK_FILE,
+  EDGE_FILES,
+  HOUSE_COVERS,
+  NOTEBOOK_FILES,
+  OPEN_FILES,
+} from '../data/ui/notebookArt';
 import { TITLE_FILES, TITLE_LOOKS } from '../data/ui/titleArt';
 import { arenaArt, titleArt } from '../src/core/art/backdrops';
-import { deskImage, notebookImage } from '../src/core/art/notebooks';
+import {
+  deskImage,
+  notebookEdgeImage,
+  notebookImage,
+  openNotebookImage,
+} from '../src/core/art/notebooks';
 import type { Bitmap } from '../src/core/art/pixels';
 import { encodePng } from './png';
 
@@ -23,6 +35,12 @@ export function backdropFiles(): Record<string, Bitmap> {
       COVERS.map((cover) => [`public/${NOTEBOOK_FILES[cover]}`, notebookImage(cover)]),
     ),
     [`public/${DESK_FILE}`]: deskImage(),
+    ...Object.fromEntries(
+      HOUSE_COVERS.flatMap((cover) => [
+        [`public/${OPEN_FILES[cover]}`, openNotebookImage(cover)],
+        [`public/${EDGE_FILES[cover]}`, notebookEdgeImage(cover)],
+      ]),
+    ),
     ...Object.fromEntries(ARENA_IDS.map((id) => [`public/${ARENA_FILES[id]}`, arenaArt(id)])),
   };
 }

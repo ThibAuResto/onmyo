@@ -243,59 +243,6 @@ export const BATTLE_ARENA = {
 } as const;
 
 /**
- * The save menu, from the #130 mockup (« Menus washi d'onmyo », drawn at ×2:
- * values are half of it). A panel centred on the world: the title, the 3 slots
- * on the left, export, import and close on the right, a message line at the foot.
- */
-export const SAVE_PANEL = {
-  width: 400,
-  height: 250,
-  /** Room from the panel's sides to its content. */
-  padX: 20,
-  /** The title, in Shippori Mincho, in a header closed by a faint ink line. */
-  header: {
-    height: 48,
-    /** The title stops `sealGap` px short of the seal. */
-    title: { font: 'title', size: 16, height: 22, sealGap: 6 },
-    lineAlpha: 0.3,
-  },
-  /** Between the header's line and the slots and buttons. */
-  bodyTop: 13,
-  /** The slots: the name in Shippori Mincho, the detail under it. */
-  slot: {
-    height: 42,
-    gap: 7,
-    padX: 10,
-    name: { font: 'title', size: 11, top: 7, height: 14 },
-    detail: { font: 'text', size: 9.5, top: 22, height: 13 },
-  },
-  /** Between the slots and the right column's dotted line. */
-  columnGap: 14,
-  /** Settings, export, import, erase, home, close: right of a dotted line, their border faint until chosen. */
-  buttons: {
-    width: 100,
-    padLeft: 12,
-    height: 20,
-    gap: 4,
-    padX: 8,
-    label: { font: 'strong', size: 10.5 },
-    borderAlpha: REST_ALPHA,
-  },
-  /**
-   * The message line, under a faint ink line: a sentence, so 12 px Zen Maru
-   * Gothic 500 as in §9.1 (the mockup drew it smaller). A diamond marks the
-   * import's question.
-   */
-  footer: { height: 30, text: { font: 'text', size: 12, height: 18 }, mark: 6, markGap: 7 },
-  /** How long a deleted slot can be put back (#246). */
-  undoMs: 10_000,
-  /** The cursor's diamond, centred on the left edge of the chosen item. */
-  cursor: 7,
-  /** Dashes of the right column's dotted line. */
-  dash: { length: 3, gap: 2, alpha: 0.35 },
-} as const;
-
-/**
  * The key help on the map (#50, #245): a slip of paper with a tail to what it
  * is about, its corners barely softened (#328); in it, a pill with the key's name, then what it does.
  */
@@ -388,12 +335,12 @@ export const SAVED_SCROLL = {
   /** To the words beside it, or to the keys under it on a view narrower than `roomy`. */
   gap: 5,
   roomy: 600,
-  /** On the save menu, to the title. */
+  /** On the menu, to the title. */
   titleGap: 7,
 } as const;
 
 /**
- * The settings (#40), in the save menu's style: a panel centred on the world,
+ * The settings (#40), in the same style: a panel centred on the world,
  * one row per setting with its value between two arrows, then « close ».
  */
 export const SETTINGS_PANEL = {
@@ -572,9 +519,94 @@ export const NOTEBOOKS = {
   line: { font: 'strong', size: 9.5, height: 12 },
   house: { font: 'text', size: 9.5, height: 12 },
   message: { font: 'text', size: 11.5, height: 20, padX: 10, alpha: 0.72 },
-  bar: { x: 50, bottom: 22, height: 38, pad: 7, gap: 6, label: { font: 'strong', size: 10.5 } },
+  bar: {
+    x: 50,
+    bottom: 22,
+    height: 38,
+    pad: 7,
+    gap: 6,
+    label: { font: 'strong', size: 10.5 },
+    borderAlpha: REST_ALPHA,
+  },
+  /** How long a game just deleted can be put back (#246). */
+  undoMs: 10_000,
   /** The chosen book's diamond, over it. */
   cursor: 8,
+} as const;
+
+/**
+ * The menu of the map (#584): the edge of the notebook, pulled out on the right
+ * from top to bottom. Who plays, what the story asks, then where to go; the map
+ * stays in sight on the left.
+ */
+export const SIDE_MENU = {
+  width: 236,
+  /** From the page's sides to its content. */
+  padX: 15,
+  /** The player's bust, as on their notebook; 0 wide, none. */
+  head: {
+    top: 13,
+    height: 46,
+    bust: 42,
+    gap: 12,
+    name: { font: 'title', size: 17, least: 10, height: 23 },
+    detail: { font: 'text', size: 10.5, height: 17 },
+  },
+  lineAlpha: 0.3,
+  /** Round what the story asks, then why; or what is wrong with the save, in its place. */
+  wordsGap: 9,
+  objective: { font: 'strong', size: 11, height: 15 },
+  why: { font: 'text', size: 10.5, height: 14, gap: 4 },
+  /** Each entry has a tab of its own colour, as the page it opens. */
+  row: {
+    height: 22,
+    gap: 4,
+    tab: 7,
+    padX: 9,
+    label: { font: 'strong', size: 11 },
+    borderAlpha: REST_ALPHA,
+  },
+  bottom: 14,
+  cursor: 7,
+} as const;
+
+/** The colour of each page's tab. */
+export const TAB_COLORS = {
+  export: 0x4a4a52,
+  take: 0x4a4a52,
+  team: 0x8c1c13,
+  settings: 0x6b4226,
+  home: 0x3d4a8a,
+} as const;
+
+/** The team's page of the open notebook (#584): everyone before the school on the left, each of them on the right. */
+export const TEAM_PAGE = {
+  /** Over the map, behind the book. */
+  veil: 0.5,
+  /** From the page's edge, and from the fold. */
+  pad: { side: 14, top: 9, fold: 20, bottom: 8 },
+  title: { font: 'title', size: 16, height: 26 },
+  lineAlpha: 0.3,
+  /** The picture, in its own px: a part of the title's, as high as `height`; they stand on `floor`. */
+  picture: { top: 8, height: 140, cut: { x: 320, y: 222 }, floor: 10, pitch: 44 },
+  /** Under it, the one chosen: who, how they came, what they can do. */
+  name: { font: 'title', size: 14, height: 24 },
+  how: { font: 'text', size: 10.5, height: 16 },
+  /** « Their attacks », then each of them. */
+  can: { font: 'strong', size: 10.5, height: 20 },
+  attack: { height: 22, gap: 3, padX: 8, label: { font: 'strong', size: 10.5 } },
+  badge: { height: 14, kanjiSize: 9, nameSize: 8.5, padX: 5 } satisfies BadgeStyle,
+  row: {
+    height: 64,
+    gap: 4,
+    icon: 64,
+    padX: 4,
+    textX: 76,
+    name: { font: 'title', size: 13, height: 22 },
+    how: { font: 'text', size: 10.5, height: 16 },
+  },
+  rowAlpha: REST_ALPHA,
+  cursor: 7,
 } as const;
 
 /** The panel where the player names and dresses their character (GAME_DESIGN.md §4). */
@@ -680,29 +712,6 @@ const BATTLE_CARD_COMPACT: BattleCardStyle = {
 };
 export const battleCardStyle = (ui: InterfaceWidth): BattleCardStyle =>
   isCompact(ui) ? BATTLE_CARD_COMPACT : BATTLE_CARD;
-
-export type SavePanelStyle = Style<typeof SAVE_PANEL>;
-/** The slots or the buttons, whichever the cursor is on. */
-const SAVE_PANEL_COMPACT: SavePanelStyle = {
-  ...SAVE_PANEL,
-  width: 308,
-  height: 174,
-  padX: 14,
-  header: { ...SAVE_PANEL.header, height: 27 },
-  bodyTop: 3,
-  slot: {
-    ...SAVE_PANEL.slot,
-    height: 33,
-    gap: 3,
-    name: { ...SAVE_PANEL.slot.name, top: 3 },
-    detail: { ...SAVE_PANEL.slot.detail, top: 17 },
-  },
-  columnGap: 0,
-  buttons: { ...SAVE_PANEL.buttons, padLeft: 0, height: 16, gap: 1 },
-  footer: { ...SAVE_PANEL.footer, height: 38, text: { ...SAVE_PANEL.footer.text, height: 36 } },
-};
-export const saveStyle = (ui: InterfaceWidth): SavePanelStyle =>
-  isCompact(ui) ? SAVE_PANEL_COMPACT : SAVE_PANEL;
 
 export type SettingsPanelStyle = Style<typeof SETTINGS_PANEL>;
 const SETTINGS_PANEL_COMPACT: SettingsPanelStyle = {
@@ -814,6 +823,83 @@ const NOTEBOOKS_SMALL: NotebooksStyle = {
   name: { ...NOTEBOOKS.name, size: 11, height: 14 },
   bar: { ...NOTEBOOKS.bar, x: 38, bottom: 11, height: 34, pad: 6 },
 };
+export type SideMenuStyle = Style<typeof SIDE_MENU>;
+const SIDE_MENU_SMALL: SideMenuStyle = {
+  ...SIDE_MENU,
+  width: 204,
+  padX: 12,
+  head: {
+    ...SIDE_MENU.head,
+    top: 5,
+    height: 36,
+    gap: 8,
+    name: { ...SIDE_MENU.head.name, height: 20 },
+    detail: { ...SIDE_MENU.head.detail, height: 15 },
+  },
+  wordsGap: 5,
+  why: { ...SIDE_MENU.why, gap: 2, height: 13 },
+  row: { ...SIDE_MENU.row, height: 20, gap: 2 },
+  bottom: 8,
+};
+const SIDE_MENU_COMPACT: SideMenuStyle = {
+  ...SIDE_MENU,
+  width: 186,
+  padX: 8,
+  head: {
+    ...SIDE_MENU.head,
+    top: 2,
+    height: 18,
+    bust: 0,
+    gap: 0,
+    name: { ...SIDE_MENU.head.name, size: 12, height: 18 },
+  },
+  wordsGap: 2,
+  objective: { ...SIDE_MENU.objective, size: 10.5, height: 13 },
+  why: { ...SIDE_MENU.why, size: 10, gap: 1, height: 13 },
+  row: { ...SIDE_MENU.row, height: 16, gap: 1, label: { ...SIDE_MENU.row.label, size: 10.5 } },
+  bottom: 3,
+};
+export const sideMenuStyle = (ui: InterfaceWidth): SideMenuStyle =>
+  isCompact(ui) ? SIDE_MENU_COMPACT : ui.width < SMALL_BELOW ? SIDE_MENU_SMALL : SIDE_MENU;
+
+export type TeamPageStyle = Style<typeof TEAM_PAGE>;
+const TEAM_PAGE_SMALL: TeamPageStyle = {
+  ...TEAM_PAGE,
+  pad: { side: 9, top: 5, fold: 12, bottom: 4 },
+  title: { ...TEAM_PAGE.title, size: 15, height: 22 },
+  picture: { ...TEAM_PAGE.picture, top: 5, height: 84, pitch: 36, floor: 6 },
+  name: { ...TEAM_PAGE.name, height: 20 },
+  attack: { ...TEAM_PAGE.attack, height: 20, gap: 2, padX: 6 },
+  row: {
+    ...TEAM_PAGE.row,
+    height: 45,
+    gap: 3,
+    icon: 32,
+    padX: 2,
+    textX: 36,
+    name: { ...TEAM_PAGE.row.name, height: 19 },
+  },
+};
+/** One sheet of paper, no book: the list, then what the one chosen can do. */
+const TEAM_PAGE_COMPACT: TeamPageStyle = {
+  ...TEAM_PAGE,
+  pad: { side: 12, top: 1, fold: 12, bottom: 2 },
+  title: { ...TEAM_PAGE.title, size: 14, height: 22 },
+  attack: { height: 17, gap: 3, padX: 3, label: { font: 'strong', size: 10 } },
+  row: {
+    ...TEAM_PAGE.row,
+    height: 30,
+    gap: 1,
+    icon: 32,
+    padX: 3,
+    textX: 40,
+    name: { ...TEAM_PAGE.row.name, size: 12, height: 15 },
+    how: { ...TEAM_PAGE.row.how, height: 14 },
+  },
+};
+export const teamPageStyle = (ui: InterfaceWidth): TeamPageStyle =>
+  isCompact(ui) ? TEAM_PAGE_COMPACT : ui.width < SMALL_BELOW ? TEAM_PAGE_SMALL : TEAM_PAGE;
+
 export const notebooksStyle = (ui: InterfaceWidth): NotebooksStyle =>
   isCompact(ui) ? NOTEBOOKS_COMPACT : ui.width < SMALL_BELOW ? NOTEBOOKS_SMALL : NOTEBOOKS;
 

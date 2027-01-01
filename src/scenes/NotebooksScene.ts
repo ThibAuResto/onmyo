@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { HOUSES } from '../../data/houses';
 import { DEFAULT_AVATAR, playerSheet } from '../../data/player';
 import { NOTEBOOK } from '../../data/ui/notebookArt';
-import { NOTEBOOKS, notebooksStyle, SAVE_PANEL, WASHI_COLORS } from '../../data/ui/washi';
+import { NOTEBOOKS, notebooksStyle, WASHI_COLORS } from '../../data/ui/washi';
 import { idleRow } from '../../data/gait';
 import { playSfx } from '../audio/playSfx';
 import type { Translator } from '../core/i18n/Translator';
@@ -352,7 +352,7 @@ export class NotebooksScene extends Phaser.Scene {
       this.show('save.eraseFailed');
       return;
     }
-    this.erased = { slot, undo, held: view, leftMs: SAVE_PANEL.undoMs };
+    this.erased = { slot, undo, held: view, leftMs: NOTEBOOKS.undoMs };
     this.action = 0;
     this.setView({ slot, save: null, fault: null });
     this.show('notebooks.erased');
@@ -553,7 +553,7 @@ export class NotebooksScene extends Phaser.Scene {
       if (i === this.action) {
         drawChosen(g, box);
         drawCursor(g, box.x, box.y + box.height / 2, NOTEBOOKS.cursor - 1, this.accent);
-      } else frame(g, box, WASHI_COLORS.ink, SAVE_PANEL.buttons.borderAlpha);
+      } else frame(g, box, WASHI_COLORS.ink, NOTEBOOKS.bar.borderAlpha);
       label.setPosition(
         Math.round(box.x + (box.width - label.width) / 2),
         centred(box.y, box.height, label),

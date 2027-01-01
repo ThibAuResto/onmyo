@@ -3,7 +3,7 @@ import { HOUSE_IDS, HOUSES } from '../../../data/houses';
 import { TEXTS } from '../../../data/i18n/texts';
 import { NAME_MAX } from '../../../data/player';
 import { COVERS, NOTEBOOK } from '../../../data/ui/notebookArt';
-import { notebooksStyle, SAVE_PANEL } from '../../../data/ui/washi';
+import { NOTEBOOKS, notebooksStyle } from '../../../data/ui/washi';
 import { Progress } from '../../progress/installProgress';
 import { snapshotGame } from '../../save/gameSave';
 import { LOCALES } from '../i18n/locale';
@@ -123,7 +123,7 @@ describe.each([UI_REFERENCE, narrowestUi(BASE, UI_REFERENCE), HUGE_UI])(
           [EMPTY, true],
         ] as const) {
           const labels = notebookActions(view, undoable).map((action) => {
-            const undo = { seconds: SAVE_PANEL.undoMs / 1000 };
+            const undo = { seconds: NOTEBOOKS.undoMs / 1000 };
             const text = action === 'undo' ? t.t('save.undo', undo) : t.t(`notebooks.${action}`);
             return wide(text, font, size);
           });
