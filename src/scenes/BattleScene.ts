@@ -88,22 +88,21 @@ import type {
 } from '../core/combat/model';
 import type { ActionReader } from '../core/input/actions';
 import type { Translator } from '../core/i18n/Translator';
-import { moveInGrid, sameCell, type GridCell } from '../core/menu/grid';
 import { gridMoves } from '../core/menu/gridMoves';
 import type { ScreenLayout } from '../core/scale';
+import type { Locale } from '../core/i18n/locale';
 import { metricsOf } from '../core/text/fontMetrics';
-import { wrapText } from '../core/text/textLayout';
+import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import {
-  ATTACK_COLUMNS,
-  ATTACK_SLOTS,
-  attackCell,
-  menuColumnSizes,
-  spellCell,
+  byFamily,
+  familyOf,
+  stepInMenu,
+  TEAM_SLOTS,
+  type SideItem,
   trustBoxes,
 } from '../core/ui/battleMenu';
 import {
-  answerRows,
   battleLayout,
   slideBand,
   type BattleLayout,
@@ -229,14 +228,19 @@ const STONE = cssColor(WASHI_COLORS.stone);
 const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal', 'shield', 'slow'];
 const CARES: readonly BattleSpell[] = ['heal', 'shield', 'slow'];
 
-/** One row of the column right of the grid: a spell, an order to the one bound to the post, or calling another of the team. */
-type SideItem = { kind: 'spell'; method: BattleSpell } | { kind: 'order' } | { kind: 'switch' };
+/** What is written on a button. */
+const buttonName = (item: SideItem): string =>
+  item.kind === 'spell'
+    ? SPELLS[item.method].name
+    : item.kind === 'order'
+      ? 'battle.vigil.order'
+      : 'battle.team.switchTo';
 
-/** One item of the menu: an attack in the grid, or an item of the side column. */
+/** One item of the menu: an attack, or one of the buttons under them. */
 type MenuEntry =
-  | { kind: 'attack'; index: number; def: AttackDef; cell: GridCell }
-  /** `index`: its place on the side column. */
-  | (SideItem & { index: number; cell: GridCell });
+  | { kind: 'attack'; index: number; def: AttackDef }
+  /** `index`: its place among the buttons. */
+  | (SideItem & { index: number });
 
 type Stage =
   /** `holdMs`: it stays at least that long, for what plays meanwhile. */
@@ -302,7 +306,7 @@ export class BattleScene extends Phaser.Scene {
   /** Someone else's shiki, last of the team for this fight only (data/climax.ts). */
   private ally: (NonNullable<ReturnType<typeof allyOf>> & { readonly species: SpeciesId }) | null =
     null;
-  /** The column right of the grid: the spells, then calling another of the team. */
+  /** The buttons under the attacks: the spells, then the team. */
   private side: readonly SideItem[] = [];
   private accent!: Accent;
   private stage: Stage = { kind: 'menu' };
@@ -325,6 +329,8 @@ export class BattleScene extends Phaser.Scene {
 
   private screen!: ScreenLayout;
   private layout!: BattleLayout;
+  /** The language it was laid out in: the buttons are as wide as their names. */
+  private laidIn: Locale | null = null;
   /** Where each creature stands, in world pixels: the middle of its sprite. */
   private homes = { foe: { x: 0, y: 0 }, player: { x: 0, y: 0 }, lunge: { x: 0, y: 0 } };
 
@@ -412,13 +418,13 @@ export class BattleScene extends Phaser.Scene {
         (data.kind === 'wild' || data.kind === 'exam' || CARES.includes(m)) &&
         (this.care === null || this.care.spells.includes(m)),
     );
-    this.side = [
+    this.side = byFamily([
       ...(data.kind === 'vigil' && data.watcher.method === 'bind'
         ? [{ kind: 'order' } as const]
         : []),
       ...this.methods.map((method): SideItem => ({ kind: 'spell', method })),
       ...(this.teamIds.length > 1 ? [{ kind: 'switch' } as const] : []),
-    ];
+    ]);
     const step = stepOf(progress);
     const night = step !== null && NIGHT_STEPS.has(step);
     this.arenaId = arenaOf(
@@ -597,12 +603,12 @@ export class BattleScene extends Phaser.Scene {
     this.playerCard = this.cardTexts(true);
     this.buildEntries();
     const { attack, badge, gestureTag, spells } = BATTLE_BAND;
-    this.cells = Array.from({ length: ATTACK_SLOTS }, () => ({
+    this.cells = Array.from({ length: TEAM_SLOTS }, () => ({
       name: this.text(attack.font, attack.size),
       badge: this.badgeTexts(badge),
       tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
-    this.spellNames = this.side.map(() => this.text(spells.row.font, spells.row.size));
+    this.spellNames = this.side.map(() => this.text(spells.font, spells.size));
     this.rows = Array.from({ length: this.band.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
     );
@@ -714,11 +720,16 @@ export class BattleScene extends Phaser.Scene {
   /** Lays the interface out for the screen and the band's current height. */
   private relayout(): void {
     const { ui } = this.screen;
+    const { spells } = this.band;
+    this.laidIn = this.texts.locale;
     this.layout = battleLayout(ui, {
       trust: this.battle.trust > 0,
       creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
-      // Picking who comes out, the grid takes the whole width.
-      spells: this.stage.kind === 'team' || this.stage.kind === 'ask' ? 0 : this.side.length,
+      attacks: this.battle.playerAttacks.length,
+      side: this.side.map((item) => ({
+        family: familyOf(item),
+        name: measureText(this.texts.t(buttonName(item)), metricsOf(spells.font), spells.size),
+      })),
       bandHeight: this.bandHeight,
     });
   }
@@ -940,18 +951,17 @@ export class BattleScene extends Phaser.Scene {
    * Never a gesture: those are the button's, whose press is dated.
    */
   private tapped(stage: Stage): boolean {
-    const { band, cells, paged, spells } = this.layout;
+    const { band, paged } = this.layout;
     if (stage.kind === 'message') return aimOn(this, this.screen, [band])?.takes === true;
     if (stage.kind === 'team') {
-      const mates = cells.slice(0, this.battle.team.length);
-      const mate = aimOn(this, this.screen, mates);
+      const mate = aimOn(this, this.screen, this.mates());
       if (mate === null) return false;
       if (mate.at !== stage.cursor && !mate.takes) playSfx(this, 'menuMove');
       stage.cursor = mate.at;
       return mate.takes;
     }
     if (stage.kind === 'ask') {
-      const answer = aimOn(this, this.screen, answerRows(this.layout));
+      const answer = aimOn(this, this.screen, this.layout.answers);
       if (answer === null) return false;
       if (answer.at !== stage.cursor && !answer.takes) playSfx(this, 'menuMove');
       stage.cursor = answer.at;
@@ -959,10 +969,10 @@ export class BattleScene extends Phaser.Scene {
     }
     if (stage.kind !== 'menu') return false;
     const onSide = this.entries[this.cursor]?.kind !== 'attack';
-    const boxes = this.entries.map((entry) => {
-      if (paged && (entry.kind !== 'attack') !== onSide) return undefined;
-      return entry.kind === 'attack' ? cells[entry.index] : spells.rows[entry.index];
-    });
+    const all = this.menuBoxes();
+    const boxes = this.entries.map((entry, i) =>
+      paged && (entry.kind !== 'attack') !== onSide ? undefined : all[i],
+    );
     const entry = aimOn(this, this.screen, boxes);
     if (entry !== null) {
       if (entry.at !== this.cursor && !entry.takes) playSfx(this, 'menuMove');
@@ -984,55 +994,45 @@ export class BattleScene extends Phaser.Scene {
     this.relayout();
   }
 
-  /**
-   * The menu for the creature out: its attacks in the grid, then the side
-   * column. Built again whenever another comes out, its attacks with it.
-   */
+  /** The menu for the creature out: its attacks, then the buttons. Built again when another comes out. */
   private buildEntries(): void {
-    const attacks = this.battle.playerAttacks;
-    // The data test keeps every species within the grid: more is a data error, not a silent cut.
-    menuColumnSizes(attacks.length, this.side.length);
     this.entries = [
-      ...attacks.map((def, index): MenuEntry => ({
-        kind: 'attack',
-        index,
-        def,
-        cell: attackCell(index),
-      })),
-      ...this.side.map((item, index): MenuEntry => ({
-        ...item,
-        index,
-        cell: spellCell(index, this.side.length),
-      })),
+      ...this.battle.playerAttacks.map((def, index): MenuEntry => ({ kind: 'attack', index, def })),
+      ...this.side.map((item, index): MenuEntry => ({ ...item, index })),
     ];
     this.cursor = 0;
   }
 
-  /** Through the grid and the side column, wrapping around; empty cells are skipped. */
-  private moveCursor(): void {
-    const current = this.entries[this.cursor];
-    if (current === undefined) return;
-    const attacks = this.entries.filter((e) => e.kind === 'attack').length;
-    const cell = this.stepCell(current.cell, menuColumnSizes(attacks, this.side.length));
-    if (cell === null) return;
-    const index = this.entries.findIndex((e) => sameCell(e.cell, cell));
-    if (index === -1) return;
-    this.cursor = index;
-    // Even when the steps cancel out (right then left), the player hears them.
-    playSfx(this, 'menuMove');
+  /** Where each entry of the menu is. */
+  private menuBoxes(): readonly UiRect[] {
+    return [...this.layout.attacks, ...this.layout.side.buttons];
   }
 
-  /** This frame's arrows from `cell` in a grid of `sizes`: null if they did not move it. */
-  private stepCell(cell: GridCell, sizes: readonly number[]): GridCell | null {
+  /** Where each of the team is, when one is picked. */
+  private mates(): readonly UiRect[] {
+    return this.layout.mates.slice(0, this.battle.team.length);
+  }
+
+  /** From one entry of the menu to the next. */
+  private moveCursor(): void {
+    const pages = this.layout.paged
+      ? this.entries.map(({ kind }) => (kind === 'attack' ? 0 : 1))
+      : undefined;
+    this.cursor = this.stepped(this.cursor, this.menuBoxes(), pages);
+  }
+
+  /** Where this frame's arrows lead from `at`, heard even when they cancel out. */
+  private stepped(at: number, boxes: readonly UiRect[], pages?: readonly number[]): number {
     // One step per press: a slow frame may hold several (#107).
-    let stepped = false;
-    let at = cell;
+    let moved = false;
+    let to = at;
     for (const move of gridMoves(this.actions)) {
-      const next = moveInGrid(at, move, sizes);
-      if (!sameCell(next, at)) stepped = true;
-      at = next;
+      const next = stepInMenu(to, move, boxes, pages);
+      if (next !== to) moved = true;
+      to = next;
     }
-    return stepped ? at : null;
+    if (moved) playSfx(this, 'menuMove');
+    return to;
   }
 
   /** True if another of the team may come out now. */
@@ -1058,11 +1058,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private moveTeamCursor(stage: Extract<Stage, { kind: 'team' }>): void {
-    const sizes = menuColumnSizes(this.battle.team.length, 0);
-    const cell = this.stepCell(attackCell(stage.cursor), sizes);
-    if (cell === null) return;
-    stage.cursor = cell.row * ATTACK_COLUMNS + cell.column;
-    playSfx(this, 'menuMove');
+    stage.cursor = this.stepped(stage.cursor, this.mates());
   }
 
   /** The team grid: back to the menu, unless one is down; or the chosen one comes out. */
@@ -1722,6 +1718,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Redraws the paper and sets every text in the current language, if anything changed. */
   private draw(): void {
+    if (this.laidIn !== this.texts.locale) this.relayout();
     const { kind } = this.stage;
     const looks = kind === 'attack' || kind === 'cast' || kind === 'parry' ? '' : this.looksNow();
     const { drawn } = this;
@@ -1740,7 +1737,7 @@ export class BattleScene extends Phaser.Scene {
     // While the band slides, it is empty paper: its content shows once it is in place.
     const settled = this.bandHeight === this.bandTarget();
     const inMenu = settled && stage.kind === 'menu';
-    // Compact, the menu shows the grid or the spells: the one the cursor is on (#137).
+    // Compact, the menu shows the attacks or the buttons: the one the cursor is on (#137).
     const onSide = inMenu && this.entries[this.cursor]?.kind !== 'attack';
     const inGrid =
       (inMenu && !(layout.paged && onSide)) ||
@@ -1756,8 +1753,8 @@ export class BattleScene extends Phaser.Scene {
         break;
       case 'menu':
         this.showMessage(this.menuLine(), layout.prompt);
-        if (inGrid) this.drawGrid(g);
-        // A duel fought alone offers nothing beside the grid: no column at all.
+        if (inGrid) this.drawAttacks(g);
+        // A duel fought alone offers nothing but the attacks.
         if (inSide && this.side.length > 0) this.drawSide(g);
         if (layout.paged && this.side.length > 0) this.drawMenuArrow(g, onSide);
         break;
@@ -1850,30 +1847,40 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** The attack grid; the cursor on the current one. */
-  private drawGrid(g: Phaser.GameObjects.Graphics): void {
+  /** What a cell holds, off its edges: closer to them in a low one. */
+  private innerOf(cell: UiRect): { x: number; top: number; badge: number } {
+    const { attack, badge, grid } = this.band;
+    const room = Math.floor((cell.height - attack.lineHeight - badge.height) / 2);
+    const pad = Math.min(grid.padY, room);
+    return {
+      x: cell.x + grid.padX,
+      top: cell.y + pad,
+      badge: cell.y + cell.height - pad - badge.height,
+    };
+  }
+
+  /** The attacks; the cursor on the current one. */
+  private drawAttacks(g: Phaser.GameObjects.Graphics): void {
     const t = this.texts;
-    const { cells } = this.layout;
+    const { attacks } = this.layout;
     const B = this.band;
-    cells.forEach((rect, i) => {
-      const texts = this.cells[i];
-      if (texts === undefined) return;
-      const entry = this.entries.find((e) => e.kind === 'attack' && e.index === i);
-      if (entry?.kind !== 'attack') {
-        dottedFrame(g, rect, B.dash);
+    this.cells.forEach((texts, i) => {
+      const rect = attacks[i];
+      const entry = this.entries[i];
+      if (rect === undefined || entry?.kind !== 'attack') {
         setVisible(texts, false);
         return;
       }
       const chosen = this.entries[this.cursor] === entry;
       if (chosen) drawChosen(g, rect);
       else frame(g, rect, WASHI_COLORS.ink, 1);
-      const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
+      const inner = this.innerOf(rect);
       showText(texts.name, t.t(entry.def.name));
       inkOf(texts.name, INK);
-      texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
-      this.drawMatchupIcon(g, this.matchup(entry.def), rect, inner.y);
+      texts.name.setPosition(inner.x, centred(inner.top, B.attack.lineHeight, texts.name));
+      this.drawMatchupIcon(g, this.matchup(entry.def), rect, inner.top);
 
-      const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
+      const badgeY = inner.badge;
       const badgeEnd = drawBadge(
         g,
         texts.badge,
@@ -1899,46 +1906,40 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private menuArrow(onSide: boolean) {
-    const { band, column, spells, cells } = this.layout;
+    const { band, column, side, attacks } = this.layout;
     if (onSide) {
       const page = { ...band, x: column.x + column.width };
       // Between two rows, where the cursor never is.
       const y =
-        (spells.rows[0]?.y ?? band.y) +
-        (spells.rows[0]?.height ?? 0) +
-        this.band.spells.row.gap / 2;
+        (side.buttons[0]?.y ?? band.y) +
+        (side.buttons[0]?.height ?? 0) +
+        this.band.spells.rowGap / 2;
       return { page, y, to: 'left', box: pageArrowBox(page, y, 'left') } as const;
     }
-    const last = cells.at(-1);
+    const last = attacks.at(-1);
     const y = last === undefined ? band.y : last.y - this.band.grid.rowGap / 2;
     return { page: band, y, to: 'right', box: pageArrowBox(band, y, 'right') } as const;
   }
 
-  /** The spells' column; the cursor on the current one. */
+  /** The buttons, by family; the cursor on the current one. */
   private drawSide(g: Phaser.GameObjects.Graphics): void {
     const t = this.texts;
     const B = this.band;
-    const { divider, rows } = this.layout.spells;
-    if (!this.layout.paged) dottedLine(g, divider.x, divider.y, divider.height, false, B.dash);
+    const { dividers, buttons } = this.layout.side;
+    for (const { x, y, height } of dividers) dottedLine(g, x, y, height, false, B.dash);
     const current = this.entries[this.cursor];
-    rows.forEach((row, i) => {
+    buttons.forEach((row, i) => {
       const name = this.spellNames[i];
       const item = this.side[i];
       if (name === undefined || item === undefined) return;
       const chosen = current !== undefined && current.kind !== 'attack' && current.index === i;
       if (chosen) drawChosen(g, row);
       else frame(g, row, WASHI_COLORS.ink, 1);
-      showText(
-        name,
-        t.t(
-          item.kind === 'spell'
-            ? SPELLS[item.method].name
-            : item.kind === 'order'
-              ? 'battle.vigil.order'
-              : 'battle.team.switchTo',
-        ),
+      showText(name, t.t(buttonName(item)));
+      name.setPosition(
+        row.x + Math.round((row.width - name.width) / 2),
+        centred(row.y, row.height, name),
       );
-      name.setPosition(row.x + B.spells.row.padX, centred(row.y, row.height, name));
       if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
     });
   }
@@ -1950,7 +1951,7 @@ export class BattleScene extends Phaser.Scene {
   private drawAnswers(g: Phaser.GameObjects.Graphics, cursor: number): void {
     const B = this.band;
     for (const cell of this.cells) setVisible(cell, false);
-    answerRows(this.layout).forEach((rect, i) => {
+    this.layout.answers.forEach((rect, i) => {
       const name = this.cells[i]?.name;
       const answer = this.answersNow()[i];
       if (name === undefined || answer === undefined) return;
@@ -1969,7 +1970,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.stage.kind === 'team' && !this.stage.forced && pointingOf(this) !== 'keys') {
       drawSeal(g, crossBox(this.layout.band), this.accent, 'cross');
     }
-    this.layout.cells.forEach((rect, i) => {
+    this.layout.mates.forEach((rect, i) => {
       const texts = this.cells[i];
       if (texts === undefined) return;
       const mate = this.battle.team[i];
@@ -1982,11 +1983,11 @@ export class BattleScene extends Phaser.Scene {
       const ready = this.battle.maySwitchTo(i);
       if (chosen) drawChosen(g, rect);
       else frame(g, rect, ready ? WASHI_COLORS.ink : WASHI_COLORS.stone, 1);
-      const inner = { x: rect.x + B.grid.padX, y: rect.y + B.grid.padY };
+      const inner = this.innerOf(rect);
       showText(texts.name, mate.species.name);
       inkOf(texts.name, ready ? INK : STONE);
-      texts.name.setPosition(inner.x, centred(inner.y, B.attack.lineHeight, texts.name));
-      const badgeY = rect.y + rect.height - B.grid.padY - B.badge.height;
+      texts.name.setPosition(inner.x, centred(inner.top, B.attack.lineHeight, texts.name));
+      const badgeY = inner.badge;
       const badgeEnd = drawBadge(
         g,
         texts.badge,

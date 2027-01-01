@@ -9,7 +9,7 @@ import {
   type BattleCardStyle,
 } from '../../../data/ui/washi';
 import type { Size } from '../scale';
-import { ATTACK_COLUMNS, ATTACK_SLOTS, attackCell, spellCell, spellColumns } from './battleMenu';
+import { TEAM_SLOTS, type Family } from './battleMenu';
 import type { UiRect } from './dialogueBand';
 
 /** A text area: its top-left corner, width, and room in lines. */
@@ -40,22 +40,25 @@ interface Footing {
 
 /** Every part of the battle screen, in interface pixels. */
 export interface BattleLayout {
-  /** True when the grid and the spells share one place: only one of them shows. */
+  /** True when the attacks and the spells share one place: only one of them shows. */
   readonly paged: boolean;
   readonly band: UiRect;
   readonly column: UiRect;
   /** A message, across the band. */
   readonly message: TextArea;
-  /** The menu's line, over the grid: the question, or the effectiveness of the attack under the cursor. */
+  /** The menu's line, over the attacks: the question, or the effectiveness of the attack under the cursor. */
   readonly prompt: TextArea;
-  /** One cell per attack slot, in menu order. */
-  readonly cells: readonly UiRect[];
-  readonly spells: {
-    /** The dotted line on their left. */
-    readonly divider: UiRect;
-    /** One per spell, in menu order. */
-    readonly rows: readonly UiRect[];
+  /** One per attack, in menu order. */
+  readonly attacks: readonly UiRect[];
+  readonly side: {
+    /** The dotted lines between two families. */
+    readonly dividers: readonly UiRect[];
+    /** One per button, in menu order. */
+    readonly buttons: readonly UiRect[];
   };
+  /** In the menu's place: the team, 2 × 2; or two answers, one over the other. */
+  readonly mates: readonly UiRect[];
+  readonly answers: readonly UiRect[];
   /** A gesture: its instruction, then the timing bar. */
   readonly gesture: { readonly text: TextArea; readonly bar: UiRect };
   readonly wildCard: CardLayout;
@@ -68,13 +71,21 @@ export interface BattleLayout {
   readonly groundTop: number;
 }
 
+/** A button of the menu: its family, and how wide its name is. */
+export interface SideButton {
+  readonly family: Family;
+  readonly name: number;
+}
+
 export interface BattleLayoutOptions {
   /** The wild creature's card shows its trust. */
   readonly trust: boolean;
   /** Height of a creature's sprite, in interface pixels. */
   readonly creatureSize: number;
-  /** How many capture spells the menu lists. */
-  readonly spells: number;
+  /** How many attacks the creature out has. */
+  readonly attacks: number;
+  /** The menu's buttons, a family after the other. */
+  readonly side: readonly SideButton[];
   /**
    * The band's height right now, between its message and menu heights while
    * it slides; the menu's height by default. Only the band moves with it:
@@ -99,7 +110,7 @@ export function slideBand(
 
 /**
  * The battle screen on an interface `ui` wide and high (GAME_DESIGN.md §9.1,
- * layout A of #134): the ofuda band at the bottom, the cards above it, and
+ * layout A of #134, its menu as in #602): the ofuda band at the bottom, the cards above it, and
  * the creatures placed around the cards so that nothing covers them.
  */
 export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayout {
@@ -128,40 +139,31 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     lineHeight: line,
   });
 
-  const { grid, spells } = B;
+  const { grid } = B;
   const gridTop = menuLineTop + line + B.promptGap;
-  // No spells (a duel): the grid takes the whole width, no empty column beside it.
-  // Compact, the spells take the grid's place instead.
-  const beside = options.spells > 0 && !paged;
-  const gridWidth = beside ? width - spells.gap - spells.width : width;
-  const cellWidth = Math.floor((gridWidth - grid.columnGap) / 2);
-  const cells = Array.from({ length: ATTACK_SLOTS }, (_, i) => {
-    const { column, row } = attackCell(i);
-    return {
-      x: left + column * (cellWidth + grid.columnGap),
-      y: gridTop + row * (grid.cellHeight + grid.rowGap),
-      width: cellWidth,
-      height: grid.cellHeight,
-    };
-  });
-  const gridHeight = 2 * grid.cellHeight + grid.rowGap;
-  const dividerX = left + gridWidth + spells.gap;
-  const spellLeft = paged ? left : dividerX + spells.padLeft;
-  const spellWidth = left + width - spellLeft;
-  const columns = spellColumns(options.spells);
-  const { row } = spells;
-  const spellSize = {
-    width: Math.floor((spellWidth - (columns - 1) * row.columnGap) / columns),
-    height: Math.floor((gridHeight - (spells.rows - 1) * row.gap) / spells.rows),
-  };
-  const spellRows = Array.from({ length: options.spells }, (_, i) => {
-    const cell = spellCell(i, options.spells);
-    return {
-      x: spellLeft + (cell.column - ATTACK_COLUMNS) * (spellSize.width + row.columnGap),
-      y: gridTop + cell.row * (spellSize.height + row.gap),
-      ...spellSize,
-    };
-  });
+  const place = { x: left, y: gridTop, width, height: grid.height };
+  const halves = (row: UiRect, count: number): UiRect[] =>
+    Array.from({ length: count }, (_, i) => {
+      const half = Math.floor((width - (count - 1) * grid.columnGap) / count);
+      return { ...row, x: left + i * (half + grid.columnGap), width: half };
+    });
+  const lineHeight = Math.floor((grid.height - grid.rowGap) / 2);
+  const twoRows = [0, 1].map((i) => ({
+    ...place,
+    y: gridTop + i * (lineHeight + grid.rowGap),
+    height: lineHeight,
+  }));
+  // With nothing under them, the attacks go one over the other: they fill the band.
+  const alone = paged || options.side.length === 0;
+  const attacks = alone
+    ? options.attacks === 1
+      ? [{ ...place, y: gridTop + Math.floor((grid.height - lineHeight) / 2), height: lineHeight }]
+      : twoRows.slice(0, options.attacks)
+    : halves({ ...place, height: grid.cellHeight }, options.attacks);
+  const under = grid.cellHeight + grid.rowGap;
+  const side = paged
+    ? familyRows(place, options.side, B)
+    : familyLine({ ...place, y: gridTop + under, height: grid.height - under }, options.side, B);
 
   const gestureText = text(top, B.gestureLines);
   const bar = B.gestureBar;
@@ -189,11 +191,10 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
     column: { x: band.x, y: band.y, width: B.column, height: band.height },
     message: text(top, B.messageLines),
     prompt: text(menuLineTop, 1),
-    cells,
-    spells: {
-      divider: { x: dividerX, y: gridTop, width: 1, height: gridHeight },
-      rows: spellRows,
-    },
+    attacks,
+    side,
+    mates: twoRows.flatMap((row) => halves(row, TEAM_SLOTS / 2)),
+    answers: twoRows,
     gesture,
     wildCard,
     playerCard,
@@ -238,13 +239,55 @@ export function battleLayout(ui: Size, options: BattleLayoutOptions): BattleLayo
   };
 }
 
-/** The two answers to a question: a row each across the grid, laid out without spells. */
-export function answerRows({ cells }: BattleLayout): readonly UiRect[] {
-  return [0, ATTACK_COLUMNS].flatMap((i) => {
-    const [first, last] = [cells[i], cells[i + ATTACK_COLUMNS - 1]];
-    if (first === undefined || last === undefined) return [];
-    return [{ ...first, width: last.x + last.width - first.x }];
+/** The buttons side by side, as wide as each other if their names let them, a line between families. */
+function familyLine(
+  place: UiRect,
+  side: readonly SideButton[],
+  { spells }: BattleBandStyle,
+): BattleLayout['side'] {
+  const starts = (i: number): boolean => i > 0 && side[i]?.family !== side[i - 1]?.family;
+  const before = side.map((_, i) => (i === 0 ? 0 : starts(i) ? spells.familyGap : spells.gap));
+  const room = place.width - before.reduce((sum, gap) => sum + gap, 0);
+  const needs = side.map(({ name }) => Math.ceil(name) + 2 * spells.padX);
+  const even = room / side.length;
+  const spare = (room - needs.reduce((sum, need) => sum + need, 0)) / side.length;
+  const widths = needs.every((need) => need <= even)
+    ? needs.map(() => even)
+    : needs.map((need) => need + spare);
+  let x = place.x;
+  const buttons = widths.map((width, i) => {
+    x += before[i] ?? 0;
+    // Rounded at its edges: the row ends with the attacks above, to the pixel.
+    const from = Math.round(x);
+    const button = { ...place, x: from, width: Math.round(x + width) - from };
+    x += width;
+    return button;
   });
+  const dividers = buttons.flatMap((button, i) =>
+    starts(i) ? [{ ...place, x: button.x - Math.ceil(spells.familyGap / 2), width: 1 }] : [],
+  );
+  return { dividers, buttons };
+}
+
+/** As many as there are families. */
+const ROWS = 3;
+
+/** The buttons on a page of their own: a row for each family. */
+function familyRows(
+  place: UiRect,
+  side: readonly SideButton[],
+  style: BattleBandStyle,
+): BattleLayout['side'] {
+  const { spells } = style;
+  const rows = [...new Set(side.map(({ family }) => family))].map((family) =>
+    side.filter((button) => button.family === family),
+  );
+  const height = Math.floor((place.height - (ROWS - 1) * spells.rowGap) / ROWS);
+  const buttons = rows.flatMap((row, i) => {
+    const y = place.y + i * (height + spells.rowGap);
+    return familyLine({ ...place, y, height }, row, style).buttons;
+  });
+  return { dividers: [], buttons };
 }
 
 /**

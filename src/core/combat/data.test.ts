@@ -6,7 +6,7 @@ import { climaxFoe } from '../../../data/climax';
 import { TYPE_CHART, TYPES } from '../../../data/combat/types';
 import { TEXTS } from '../../../data/i18n/texts';
 import { Translator } from '../i18n/Translator';
-import { ATTACK_SLOTS } from '../ui/battleMenu';
+import { ATTACK_SLOTS, TEAM_SLOTS } from '../ui/battleMenu';
 import { damage, effectiveness } from './damage';
 import { rollGesture } from './gestureRoll';
 import type { AttackDef, SpeciesDef } from './model';
@@ -79,7 +79,7 @@ describe('combat data', () => {
       expect(isSheetKey(species.sheet)).toBe(true);
       expect(isType(species.type)).toBe(true);
       expect(species.attacks.length).toBeGreaterThan(0);
-      // The battle menu's grid holds 4 (GAME_DESIGN.md §9.1).
+      // The battle menu shows two (GAME_DESIGN.md §9.1).
       expect(species.attacks.length).toBeLessThanOrEqual(ATTACK_SLOTS);
     }
   });
@@ -87,7 +87,7 @@ describe('combat data', () => {
   it('fits the team in the battle grid, where the player picks who comes out (#159)', () => {
     // GAME_DESIGN.md §5.4: 4 creatures, the shiki included.
     expect(TEAM_SIZE).toBe(4);
-    expect(TEAM_SIZE).toBeLessThanOrEqual(ATTACK_SLOTS);
+    expect(TEAM_SIZE).toBeLessThanOrEqual(TEAM_SLOTS);
   });
 
   it('has the 6 species of year 1, the 3 of year 2, the 3 of years 3 to 6 (docs/bestiary.md)', () => {

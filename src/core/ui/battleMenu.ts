@@ -1,35 +1,67 @@
-import { BATTLE_BAND } from '../../../data/ui/washi';
-import type { GridCell } from '../menu/grid';
+import type { BattleSpell } from '../combat/model';
+import type { GridMove } from '../menu/grid';
+import type { UiRect } from './dialogueBand';
 
-/** The attack grid: 2 × 2 cells (GAME_DESIGN.md §9.1), filled row by row. */
-export const ATTACK_COLUMNS = 2;
-export const ATTACK_SLOTS = 4;
-/** How many columns the capture spells take, right of the grid. */
-export const spellColumns = (spells: number): number => (spells > BATTLE_BAND.spells.rows ? 2 : 1);
+/** How many attacks a creature has at most, side by side in the menu (GAME_DESIGN.md §9.1). */
+export const ATTACK_SLOTS = 2;
+/** The team, when the player picks who comes out: 2 × 2. */
+export const TEAM_SLOTS = 4;
 
-/** Where the attack at `index` (menu order) sits in the grid. */
-export function attackCell(index: number): GridCell {
-  return { column: index % ATTACK_COLUMNS, row: Math.floor(index / ATTACK_COLUMNS) };
-}
+/** What the menu offers under the attacks: a spell, an order to who watches there, another out. */
+export type SideItem =
+  { kind: 'spell'; method: BattleSpell } | { kind: 'order' } | { kind: 'switch' };
 
-/** Where the spell at `index` of `spells` sits: past the grid's columns, filled row by row. */
-export function spellCell(index: number, spells: number): GridCell {
-  const columns = spellColumns(spells);
-  return { column: ATTACK_COLUMNS + (index % columns), row: Math.floor(index / columns) };
-}
+/** Its buttons go by family (#602): what captures, what helps, then the team. */
+export type Family = 'capture' | 'support' | 'team';
+const FAMILIES: readonly Family[] = ['capture', 'support', 'team'];
+const CAPTURES: readonly BattleSpell[] = ['tame', 'bind'];
+
+export const familyOf = (item: SideItem): Family =>
+  item.kind !== 'spell' ? 'team' : CAPTURES.includes(item.method) ? 'capture' : 'support';
+
+/** The same, a family after the other. */
+export const byFamily = (side: readonly SideItem[]): readonly SideItem[] =>
+  FAMILIES.flatMap((family) => side.filter((item) => familyOf(item) === family));
+
+/** How much of their width two boxes share: below 0, how far apart they are. */
+const shared = (a: UiRect, b: UiRect): number =>
+  Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
 
 /**
- * Rows in each column of the menu, for `moveInGrid`: the grid's columns, then
- * the spells'. Filled row by row, each column holds its cells from the top,
- * so the cursor never lands on an empty one.
+ * Where a move leads in a menu of `boxes`, from the one at `at`. Left and right go along the row
+ * and wrap. Up and down go to the next row, to the box most in line with it, the
+ * first if it is a tie (within the pixel that rounding gives the last one).
+ * `pages` tells the page of each, when only one shows at a time: then left and right go past the
+ * ends of the row to the other page.
  */
-export function menuColumnSizes(attacks: number, spells: number): number[] {
-  if (attacks > ATTACK_SLOTS) {
-    throw new RangeError(`The grid holds ${ATTACK_SLOTS} attacks, not ${attacks}`);
+export function stepInMenu(
+  at: number,
+  move: GridMove,
+  boxes: readonly UiRect[],
+  pages?: readonly number[],
+): number {
+  const from = boxes[at];
+  if (from === undefined) return at;
+  const page = (i: number): number => pages?.[i] ?? 0;
+  const shown = boxes.flatMap((box, i) => (page(i) === page(at) ? [{ box, i }] : []));
+  const rows = [...new Set(shown.map(({ box }) => box.y))]
+    .sort((a, b) => a - b)
+    .map((y) => shown.filter(({ box }) => box.y === y));
+  const level = rows.findIndex((row) => row.some(({ i }) => i === at));
+  const row = rows[level] ?? [];
+  if (move === 'left' || move === 'right') {
+    const step = move === 'left' ? -1 : 1;
+    const place = row.findIndex(({ i }) => i === at) + step;
+    const other = boxes.findIndex((_, i) => page(i) !== page(at));
+    if (row[place] === undefined && other !== -1) return other;
+    return row.at(place % row.length)?.i ?? at;
   }
-  const filled = (items: number, columns: number): number[] =>
-    Array.from({ length: columns }, (_, column) => Math.ceil((items - column) / columns));
-  return [...filled(attacks, ATTACK_COLUMNS), ...filled(spells, spellColumns(spells))];
+  const step = move === 'up' ? -1 : 1;
+  const next = rows[(level + step + rows.length) % rows.length] ?? row;
+  if (next === row) return at;
+  return next.reduce((best, one) =>
+    shared(one.box, from) > shared(best.box, from) + 1 ? one : best,
+  ).i;
 }
 
 /**
