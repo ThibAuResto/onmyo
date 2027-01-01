@@ -5,18 +5,12 @@ import { playSfx } from '../../audio/playSfx';
 import { hash } from '../../core/art/noise';
 import { TILE } from '../screen';
 import { toneOf } from './mirage';
+import { beads, type Circle } from './rings';
 import type { Act, ActStage } from './stage';
 import { tremble } from './tremors';
 
 /** What the player missed so far on the road, kept from one zone to the next. */
 const MISSES = 'guardWalk.misses';
-
-interface Circle {
-  readonly x: number;
-  readonly y: number;
-  readonly rx: number;
-  readonly ry: number;
-}
 
 /** The circle that holds everyone, on the ground; round the player alone if the file is too long to show. */
 function around(sprites: readonly Phaser.GameObjects.Sprite[]): Circle {
@@ -34,35 +28,6 @@ function around(sprites: readonly Phaser.GameObjects.Sprite[]): Circle {
     rx: Math.max(least, (right - left) / 2 + room),
     ry: Math.max(height, (bottom - top) / 2 + room),
   };
-}
-
-const BEAD = [
-  [1, 5, 'ink'],
-  [0, 3, 'tone'],
-] as const;
-
-/** Beads on the circle, `scale` times its size: inked, to show on snow as on sand. */
-function beads(
-  drawn: Phaser.GameObjects.Graphics,
-  { x, y, rx, ry }: Circle,
-  scale: number,
-  tone: string,
-  alpha: number,
-  grown = 0,
-): void {
-  const { circle, ink } = GUARD_WALK;
-  const count = Math.round((Math.PI * (rx + ry) * scale) / circle.gap);
-  for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2;
-    const [bx, by] = [
-      Math.round(x + Math.cos(angle) * rx * scale),
-      Math.round(y + Math.sin(angle) * ry * scale),
-    ];
-    for (const [out, size, which] of BEAD)
-      drawn
-        .fillStyle(toneOf(which === 'ink' ? ink : tone), alpha)
-        .fillRect(bx - 1 - out - grown, by - 1 - out - grown, size + grown * 2, size + grown * 2);
-  }
 }
 
 /** A stone, or a clod of snow: round, lit from above, inked if it has a third tone. */

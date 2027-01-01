@@ -61,8 +61,12 @@ export interface ActStage {
   takeWilds(): readonly Actor[];
   /** The player, their shiki, and everyone who walks behind them. */
   everyone(): readonly Phaser.GameObjects.Sprite[];
-  /** The player's gesture, on the map: `label` names it by its key, `draw` paints it each frame, `ms` after it began. */
-  gesture(def: GestureDef, label: string, draw: (ms: number) => void): Promise<GestureResult>;
+  /** The player's gesture, on the map: `label` names it by its key, `draw` paints it each frame, `ms` after it began and held for `heldMs`. */
+  gesture(
+    def: GestureDef,
+    label: string,
+    draw: (ms: number, heldMs: number) => void,
+  ): Promise<GestureResult>;
   /** A duel, then the map again: true once won. */
   duel(id: DuelId): Promise<boolean>;
   /** The panel of the team, until it closes. */

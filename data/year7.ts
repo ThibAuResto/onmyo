@@ -37,7 +37,9 @@ export const YEAR_7_BEATS = [
   'y7KitchenSeen',
   'y7LibrarySeen',
   'y7RegisterRead',
+  'y7WentBack',
   /** The exam: the first lesson, given by the player, and what they answered. */
+  'y7CourseOpens',
   'y7ToldSafe',
   'y7ToldTrust',
   'y7ToldBoth',
@@ -69,9 +71,11 @@ export const YEAR_7 = [
   { id: 'y7Wings', done: (s) => WINGS.every((beat) => s.has(beat)) },
   { id: 'y7Register', done: (s) => s.has('y7RegisterRead') },
   { id: 'y7Species', done: (s) => s.wanted.every((species) => s.caught.includes(species)) },
+  { id: 'y7Back', done: (s) => s.has('y7WentBack') },
+  { id: 'y7Exam', done: (s) => s.has('y7CourseOpens') },
+  { id: 'y7Course', done: (s) => s.has('y7ExamPassed') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  { id: 'y7Exam', done: (s) => s.has('y7ExamPassed') },
   { id: 'y7Rope', done: (s) => s.has('y7Knotted') },
   { id: 'y7Eve', done: (s) => s.has('y7EveOver') },
   { id: 'y7Walk', done: (s) => s.has('y7WalkedUp') },
@@ -236,6 +240,30 @@ const SCENES: readonly SceneDef[] = [
     act: 'registerRead',
     skip: 'y7ReadTillDark',
   },
+  // Out of the school, they go straight home.
+  {
+    zone: 'shrine',
+    steps: ['y7Back'],
+    beat: 'y7WentBack',
+    dialogue: 'y7WentBack',
+    skip: 'y7ToTheFires',
+  },
+  {
+    zone: 'village',
+    steps: ['y7Exam'],
+    asked: 'kiku',
+    beat: 'y7CourseOpens',
+    dialogue: 'y7KikuExam',
+    skip: 'y7Crates',
+  },
+  {
+    zone: 'village',
+    steps: ['y7Course'],
+    beat: 'y7ExamPassed',
+    dialogue: 'y7LittleHand',
+    act: 'firstCourse',
+    then: 'y7RenDiploma',
+  },
   {
     zone: 'village',
     steps: FIRST,
@@ -265,6 +293,16 @@ const SCENES: readonly SceneDef[] = [
 ];
 
 export const YEAR_7_SKIPS = {
+  y7ToTheFires: {
+    lines: ['story.skip.toTheFires'],
+    hour: 9,
+    to: { zone: 'village', spawn: 'fire' },
+  },
+  y7Crates: {
+    lines: ['story.skip.crates'],
+    hour: 10,
+    to: { zone: 'village', spawn: 'course' },
+  },
   y7ReadTillDark: { lines: ['story.skip.readTillDark'], hour: 20 },
   y7OtherNights: {
     lines: ['story.skip.eachNight'],
@@ -538,6 +576,7 @@ export const year7: YearDef = {
   ],
   absent: [
     { zone: 'village', npc: 'fisher', steps: LATER },
+    { zone: 'village', npc: 'elder', steps: since('y7Species') },
     ...(
       [
         ['outdoor', 'sensei'],
@@ -555,6 +594,7 @@ export const year7: YearDef = {
     ).map(([zone, npc]) => ({ zone, npc, steps: ALL })),
   ],
   lines: [
+    { zone: 'village', npc: 'toki', steps: since('y7Back'), dialogue: 'y7TokiElder' },
     { zone: 'village', npc: 'toki', steps: LATER, dialogue: 'y7TokiLate' },
     { zone: 'village', npc: 'elder', steps: LATER, dialogue: 'y7ElderLate' },
   ],
