@@ -129,3 +129,82 @@ export function fitText(text: string, metrics: FontMetrics, size: number, box: T
   const fits = laid.length <= box.maxLines && width <= box.width;
   return { fits, lines: laid.map((line) => line.text), width };
 }
+
+/** What ends a sentence, its quote closed or not. */
+const ENDING = /[.!?…](?: ?[»"”])?$/;
+/** What starts the next one: « Viens ! » dit-elle goes on. */
+const STARTING = /^[«"“]? ?[^a-zà-öø-ÿœ]/;
+/** Where a sentence too long for a line breaks best. */
+const PAUSE = /[,;:]$/;
+/** …unless that leaves its line emptier than this. */
+const LEAST_FILLED = 0.4;
+
+/** The sentences of a paragraph, each in its words. */
+function sentencesOf(paragraph: string): string[][] {
+  const sentences: string[][] = [[]];
+  for (const word of wordsOf(paragraph)) {
+    const last = sentences[sentences.length - 1] ?? [];
+    if (ENDING.test(last.at(-1) ?? '') && STARTING.test(word)) sentences.push([word]);
+    else last.push(word);
+  }
+  return sentences;
+}
+
+/** A sentence in as few lines as it takes, broken at its pauses where that costs none. */
+function phrased(words: readonly string[], metrics: FontMetrics, size: number, width: number) {
+  const lines: string[] = [];
+  let rest = words;
+  for (;;) {
+    const wrapped = wrapText(rest.join(' '), metrics, size, width);
+    const [first = ''] = wrapped;
+    if (wrapped.length <= 1) return [...lines, first];
+    let cut = 1;
+    while (rest.slice(0, cut).join(' ').length < first.length) cut += 1;
+    for (let at = cut; at > 0; at -= 1) {
+      const line = rest.slice(0, at).join(' ');
+      if (measureText(line, metrics, size) < width * LEAST_FILLED) break;
+      const after = wrapText(rest.slice(at).join(' '), metrics, size, width);
+      if (PAUSE.test(line) && after.length < wrapped.length) {
+        cut = at;
+        break;
+      }
+    }
+    lines.push(rest.slice(0, cut).join(' '));
+    rest = rest.slice(cut);
+  }
+}
+
+/**
+ * Lays a text out for one to read at a glance (#616): a sentence to a line, the
+ * long ones broken at their pauses. Where the box is too low for that, short
+ * sentences share a line; then the text runs on, as `wrapText` breaks it.
+ */
+export function spreadText(
+  text: string,
+  metrics: FontMetrics,
+  size: number,
+  { width, maxLines }: TextBox,
+): string[] {
+  const sentences = text.split('\n').flatMap(sentencesOf);
+  const lines = sentences.flatMap((words) => {
+    const phrase = phrased(words, metrics, size, width);
+    return phrase.map((line) => ({ line, whole: phrase.length === 1 }));
+  });
+  while (lines.length > maxLines) {
+    // The two that make the shortest line go together: the others keep their own.
+    let at = 0;
+    let least = width;
+    for (let i = 1; i < lines.length; i += 1) {
+      if (lines[i]?.whole !== true) continue;
+      const wide = measureText(`${lines[i - 1]?.line} ${lines[i]?.line}`, metrics, size);
+      if (wide > least) continue;
+      least = wide;
+      at = i;
+    }
+    const [next] = lines.splice(at, at === 0 ? 0 : 1);
+    const before = lines[at - 1];
+    if (next === undefined || before === undefined) return wrapText(text, metrics, size, width);
+    lines[at - 1] = { ...before, line: `${before.line} ${next.line}` };
+  }
+  return lines.map(({ line }) => line);
+}

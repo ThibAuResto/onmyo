@@ -5641,7 +5641,7 @@
     },
     "parry": "{{name}} attaque ! Pare avec {{key}} quand le curseur est dans la zone !",
     "tip": {
-      "wild": "À 0 PV, une créature sauvage s'enfuit. Pour la garder, ouvre Capture : lance Apprivoiser, ou affaiblis-la jusqu'au repère de ses PV, puis lance Lier.",
+      "wild": "À 0 PV, une créature sauvage s'enfuit. Pour la garder, ouvre Capture. Lance Apprivoiser, ou affaiblis-la jusqu'au repère, puis lance Lier.",
       "menu": "À toi de jouer. {{move}} : choisir une attaque. {{key}} : la lancer.",
       "tap": "Un curseur traverse la barre. Appuie sur {{key}} quand il est dans la zone : ton geste est plus fort. Raté, il part quand même.",
       "hold": "Ce geste se tient. Garde {{key}} enfoncée, puis relâche quand le curseur est dans la zone.",
