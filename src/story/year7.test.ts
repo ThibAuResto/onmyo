@@ -1,3 +1,5 @@
+import { STAYED } from '../../data/endings';
+import { WITHIN } from '../../data/within';
 import { FREED } from '../../data/endings';
 import { AFTERWARDS } from '../../data/afterwards';
 import { QUESTIONS, truthOf } from '../../data/machiyoi';
@@ -546,5 +548,32 @@ describe('the rope let go of (#559)', () => {
     expect(sceneAsked('village', 'rival', progress)?.act).toBe('renLeaves');
     progress.live('y7Called');
     expect(castIn('village', [], points, progress).map(({ name }) => name)).not.toContain('rival');
+  });
+});
+
+describe('the rope on the wrist (#560)', () => {
+  it('is for whoever leans to dark, and leads under the door, never to the beach', () => {
+    const progress = atTheRope(-1);
+    const scene = sceneAsked('whiteHill', 'machiyoi', progress);
+    expect([scene?.act, scene?.beat]).toEqual(['machiyoiStayed', 'y7Stayed']);
+    progress.live('y7Stayed');
+    expect(stepOf(progress)).toBe('y7Inside');
+    expect(sceneIn('within', progress, 'enter')?.before).toBe('yearsWithin');
+    progress.live('y7Heard');
+    expect(stepOf(progress)).not.toBe('y7Inside');
+  });
+
+  it('never asks the one who let go to listen from there', () => {
+    const progress = atTheRope(0);
+    for (const beat of ['y7Released', 'y7Rolled', 'y7Called'] as const) progress.live(beat);
+    expect(stepOf(progress)).not.toBe('y7Inside');
+  });
+
+  it('tells of the guardian for each house, then ends on the words of the player', () => {
+    const told = Object.values(STAYED.him).flatMap((of) => Object.values(of));
+    expect(new Set(told).size).toBe(6);
+    const last: DialogueDef = DIALOGUES[WITHIN.asks];
+    expect(last.choices).toHaveLength(1);
+    expect(fr.answer.y7AnyoneThere).toEqual({ '1': '« Je suis là. »' });
   });
 });

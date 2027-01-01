@@ -429,6 +429,24 @@ export function moonGate(): Bitmap {
   return f.outline().image;
 }
 
+/** The great door from behind, for whoever stays (docs/year-7.md, step 13): bare boards, a bar, a line of light under. */
+export function doorWithin(): Bitmap {
+  const f = new Figure(116, 160, INK);
+  f.part(ROCK, [box(2, 140, 112, 19)], { light: 1, shade: 1 });
+  f.part(ROCK, [box(2, 8, 20, 134), box(94, 8, 20, 134), box(2, 8, 112, 24)], {
+    light: 2,
+    shade: 5,
+  });
+  for (const x of [22, 59]) {
+    f.part(BOARD.slice(0, 3).concat([c(P.wood[1])]), [box(x, 32, 35, 106)], { light: 0, shade: 3 });
+    for (let l = x + 8; l < x + 33; l += 9) f.tint(c(P.wood[0]), box(l, 33, 1, 104));
+  }
+  for (const y of [54, 108]) f.part(TIMBER, [box(20, y, 76, 8)], { light: 1, shade: 1 });
+  f.tint(c(P.gold[1]), box(23, 135, 70, 4));
+  f.tint(c(P.washi[0]), box(25, 136, 66, 2));
+  return f.outline().image;
+}
+
 /** The moon they shut in with her, low over the hill: one could touch it. */
 export function hillMoon(): Bitmap {
   const f = new Figure(160, 160, c(P.gold[2]));

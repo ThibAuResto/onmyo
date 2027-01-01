@@ -5389,6 +5389,94 @@
     },
     "y7SeaIsBack": {
       "1": "The sea is back. It is where it belongs."
+    },
+    "y7RopeDark": {
+      "1": "You take the rope. You do not put it round her.",
+      "2": "You put it round your own wrist. There is no hurry."
+    },
+    "y7OtherEnd": {
+      "1": "The other end, you hold out to her."
+    },
+    "y7SomeoneStays": {
+      "1": "Is somebody staying?"
+    },
+    "y7ForLong": {
+      "1": "For long?"
+    },
+    "y7SheSleepsFirst": {
+      "1": "She lays her head on the ground, very close.",
+      "2": "It is the first night in three hundred years that she is the first to fall asleep."
+    },
+    "y7FoxPlace": {
+      "1": "You sit down. This was a guardian's place. The grass is still flat there, in a ring."
+    },
+    "y7KappaPlace": {
+      "1": "You sit down. This was a guardian's place. The grass is still flat there, and a little wet."
+    },
+    "y7BambooPlace": {
+      "1": "You sit down. This was a guardian's place. The grass is still flat there. A shoot has come up in the middle."
+    },
+    "y7FoxLetsGo": {
+      "1": "At the end of the rope, up there, somebody was still pulling. You take it from his mouth.",
+      "2": "The old fox may lie down."
+    },
+    "y7KappaLetsGo": {
+      "1": "At the end of the rope, up there, somebody was still pulling. You take it from his hands.",
+      "2": "The old kappa may lie down."
+    },
+    "y7BambooLetsGo": {
+      "1": "At the end of the rope, up there, somebody was still pulling. You take it from his branches.",
+      "2": "The old bamboo may lie down."
+    },
+    "y7ShikiFree": {
+      "1": "No creature will ever carry the door again. The guardians are free, and their little ones. Your shiki first."
+    },
+    "y7ShikiStays": {
+      "1": "It could have left. It lies down against you."
+    },
+    "y7FromWithin": {
+      "1": "The door, from the inside. At the bottom, a line of light."
+    },
+    "y7SchoolAbove": {
+      "1": "The school has opened again, above you. Footsteps, chairs."
+    },
+    "y7BowlUnderLid": {
+      "1": "A bowl comes, with a lid on it. It is still warm."
+    },
+    "y7SmallVoice": {
+      "1": "A small voice counts, every evening. \"... twenty-five, twenty-six.\"",
+      "2": "It always stops at the same number, with yours in it."
+    },
+    "y7BellAndRain": {
+      "1": "The bell. Then the rain, which does not sound the same on flowers and on leaves."
+    },
+    "y7GrownVoice": {
+      "1": "The voice that counts has changed. It is a grown woman's now."
+    },
+    "y7ReadAloud": {
+      "1": "Somebody reads aloud from a book that is not finished."
+    },
+    "y7SoraHums": {
+      "1": "Sora comes sometimes, and says nothing. She can hear very well that somebody, down below, is humming."
+    },
+    "y7RenComesDown": {
+      "1": "Ren comes every evening. He sits down on the other side, against the door."
+    },
+    "y7RenTalks": {
+      "1": "Nao burnt the rice again. They clapped. My shiki says hello to yours. Well, it snores.",
+      "2": "... It is snowing. I am telling you, because you must not be able to see it from there."
+    },
+    "y7RenTomorrow": {
+      "1": "Tomorrow."
+    },
+    "y7NextDay": {
+      "1": "And the next day, he is there."
+    },
+    "y7AnyoneThere": {
+      "1": "... Is anybody there?"
+    },
+    "y7SleepsOn": {
+      "1": "She is asleep. Her breath stirs the grass a little."
     }
   },
   "ceremony": {
@@ -5927,7 +6015,8 @@
       "library": "The library",
       "office": "Director's office",
       "threshold": "The threshold",
-      "whiteHill": "Behind the door"
+      "whiteHill": "Behind the door",
+      "within": "Under the door"
     },
     "skip": {
       "night": "That night...",
@@ -6044,7 +6133,10 @@
       "theyStay": "Your creatures look at one another. They could leave. One by one, they come and sit down.",
       "schoolDown": "The school has come down with the hill. Nothing holds the island any more. People will have to learn to knock before going in.",
       "someWake": "Those in the ranks wake up. Not all of them.",
-      "morningBeach": "One morning, on the beach."
+      "morningBeach": "One morning, on the beach.",
+      "moonCloud": "The moon climbs back, behind a cloud that will not go away.",
+      "seaBreathes": "The sea gets its breath back, on time. The leaves fall one by one, in good order.",
+      "islandHeld": "The island is safe. It is safe because somebody is holding it."
     }
   },
   "objective": {
@@ -6234,7 +6326,8 @@
     "y7Course": "Give the little ones their first lesson.",
     "y7Knot": "Learn the great seal.",
     "y7Call": "Answer the roll call, on the beach.",
-    "y7Quay": "Talk to Ren, on the pier."
+    "y7Quay": "Talk to Ren, on the pier.",
+    "y7Inside": "Listen."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -6419,7 +6512,8 @@
     "y7Course": "You only truly know what you can teach.",
     "y7Knot": "One word, two gestures: to tie, and to untie.",
     "y7Call": "The walls are missing, but there is the register.",
-    "y7Quay": "He has a bag, and a boat."
+    "y7Quay": "He has a bag, and a boat.",
+    "y7Inside": "Somebody comes, every evening."
   },
   "team": {
     "title": "The walled garden",
@@ -6744,6 +6838,15 @@
     },
     "y7WillYouComeBack": {
       "1": "\"No.\""
+    },
+    "y7SomeoneStays": {
+      "1": "\"Yes.\""
+    },
+    "y7ForLong": {
+      "1": "\"All my life.\""
+    },
+    "y7AnyoneThere": {
+      "1": "\"I am here.\""
     }
   },
   "fragments": {

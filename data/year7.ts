@@ -9,6 +9,7 @@ import type { CrowdDef } from './crowds';
 import { DUELS } from './duels';
 import { HOSHI } from './hoshi';
 import { LITTLE_ONES } from './examNight';
+import { WITHIN } from './within';
 import type { DialogueId } from './dialogues';
 import type { Direction } from '../src/core/movement/Walker';
 import type { ZoneKey } from './maps/zones';
@@ -73,6 +74,8 @@ export const YEAR_7_BEATS = [
   /** The morning after, on the beach: the roll, then the boat. */
   'y7Rolled',
   'y7Called',
+  /** Or the years after, from under the door. */
+  'y7Heard',
 ] as const;
 
 const WINGS = ['y7DormSeen', 'y7KitchenSeen', 'y7LibrarySeen'] as const;
@@ -100,6 +103,7 @@ export const YEAR_7 = [
   { id: 'y7Rest', done: (s) => s.has('y7Released') || s.has('y7Stayed') },
   { id: 'y7Call', done: (s) => s.has('y7Rolled') || s.has('y7Stayed') },
   { id: 'y7Quay', done: (s) => s.has('y7Called') || s.has('y7Stayed') },
+  { id: 'y7Inside', done: (s) => s.has('y7Heard') || s.has('y7Released') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
@@ -111,7 +115,7 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 /** Once it is over: nothing is where it was. */
 const AFTERWARDS: readonly StepId[] = ['y7Call', 'y7Quay', 'y7Soon'];
 const ALL: readonly StepId[] = YEAR_7.map((step) => step.id).filter(
-  (id) => !AFTERWARDS.includes(id),
+  (id) => id !== 'y7Inside' && !AFTERWARDS.includes(id),
 );
 
 /** From this step on. */
@@ -371,6 +375,23 @@ const SCENES: readonly SceneDef[] = [
     skip: 'y7Freed',
   },
   {
+    zone: 'whiteHill',
+    steps: ['y7Rest'],
+    asked: 'machiyoi',
+    leaning: 'dark',
+    beat: 'y7Stayed',
+    dialogue: 'y7RopeDark',
+    act: 'machiyoiStayed',
+    skip: 'y7Tied',
+  },
+  {
+    zone: 'within',
+    steps: ['y7Inside'],
+    beat: 'y7Heard',
+    before: 'yearsWithin',
+    dialogue: WITHIN.asks,
+  },
+  {
     zone: 'village',
     steps: ['y7Call'],
     beat: 'y7Rolled',
@@ -501,6 +522,11 @@ const SCENES: readonly SceneDef[] = [
 ];
 
 export const YEAR_7_SKIPS = {
+  y7Tied: {
+    lines: ['story.skip.moonCloud', 'story.skip.seaBreathes', 'story.skip.islandHeld'],
+    hour: 21,
+    to: { zone: 'within', spawn: 'beside' },
+  },
   y7Freed: {
     lines: [
       'story.skip.seaAgain',
@@ -639,6 +665,7 @@ export const year7: YearDef = {
     y7Duel: { hour: 7.2, music: 'sevenYears' },
     y7Hill: { hour: 7.2, music: 'dream' },
     y7Rest: { hour: 7.2, music: 'dream' },
+    y7Inside: { hour: 21, music: 'stayed' },
     // The leaves are down, the sea is back, and so is the moon.
     ...Object.fromEntries(
       AFTERWARDS.map((id) => [id, { hour: 9, music: 'released', season: 'autumn' } as const]),
@@ -909,6 +936,15 @@ export const year7: YearDef = {
       sheet: 'machiyoi',
       facing: 'left',
       dialogue: 'y7MachiyoiWaits',
+    },
+    {
+      zone: 'within',
+      npc: 'machiyoi',
+      point: 'within-her',
+      steps: ['y7Inside', 'y7Soon'],
+      sheet: 'machiyoi',
+      facing: 'right',
+      dialogue: 'y7SleepsOn',
     },
     ...ON_THE_BEACH.map(([npc, point, sheet, facing, dialogue]): CastDef => ({
       zone: 'village',

@@ -199,6 +199,8 @@ export const PROPS = {
   leafBanner: { foot: ONE },
   sealedDoor: { foot: ['###', '###'] },
   openDoor: { foot: ['###', '#.#'], open: true },
+  /** The great door, from the side of whoever stays. */
+  doorWithin: { foot: ['###', '###'] },
   /** In the sky, over the hill behind the door. */
   hillMoon: { foot: ['.....'], flat: true },
   moonGate: { foot: ['###', '#.#'], open: true },

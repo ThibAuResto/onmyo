@@ -1125,6 +1125,33 @@ const whiteHill: Plan = {
   ],
 };
 
+/** The foot of the door, from behind (docs/year-7.md, step 13): what one sees of the world from there. */
+const within: Plan = {
+  // prettier-ignore
+  rows: [
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 0
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 1
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 2
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 3
+    'nnnnnnnnnyyyyyyynnnnnnnnn', // 4
+    'nnnnnnyyyyyyyyyyyyynnnnnn', // 5
+    'nnnnyyyyyyyyyyyyyyyyynnnn', // 6
+    'nnnyyyyyyyyyyyyyyyyyyynnn', // 7
+    'nnnyyyyyyyyyyyyyyyyyyynnn', // 8
+    'nnnyyyyyyyyyyyyyyyyyyynnn', // 9
+    'nnnnyyyyyyyyyyyyyyyyynnnn', // 10
+    'nnnnnyyyyyyyyyyyyyyynnnnn', // 11
+    'nnnnnnnyyyyyyyyyyynnnnnnn', // 12
+    'nnnnnnnnnnyyyyynnnnnnnnnn', // 13
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 14
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 15
+  ],
+  // prettier-ignore
+  props: [
+    ['doorWithin', 11, 5],
+  ],
+};
+
 /** The library, past the classroom: Yuki took every book of it away but one. */
 const library: Plan = {
   // prettier-ignore
@@ -1432,6 +1459,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   office,
   threshold,
   whiteHill,
+  within,
   fields,
   oldPath,
   hearth,

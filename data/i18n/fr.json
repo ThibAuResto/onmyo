@@ -5389,6 +5389,94 @@
     },
     "y7SeaIsBack": {
       "1": "La mer est revenue. Elle est à sa place."
+    },
+    "y7RopeDark": {
+      "1": "Tu prends la corde. Tu ne la passes pas autour d'elle.",
+      "2": "Tu la passes autour de ton propre poignet. Rien ne presse."
+    },
+    "y7OtherEnd": {
+      "1": "L'autre bout, tu le lui tends."
+    },
+    "y7SomeoneStays": {
+      "1": "Quelqu'un reste ?"
+    },
+    "y7ForLong": {
+      "1": "Longtemps ?"
+    },
+    "y7SheSleepsFirst": {
+      "1": "Elle pose la tête par terre, tout près.",
+      "2": "C'est la première nuit depuis trois cents ans qu'elle s'endort la première."
+    },
+    "y7FoxPlace": {
+      "1": "Tu t'assois. C'était la place d'un gardien. L'herbe y est encore couchée, en rond."
+    },
+    "y7KappaPlace": {
+      "1": "Tu t'assois. C'était la place d'un gardien. L'herbe y est encore couchée, et un peu mouillée."
+    },
+    "y7BambooPlace": {
+      "1": "Tu t'assois. C'était la place d'un gardien. L'herbe y est encore couchée. Une pousse a percé au milieu."
+    },
+    "y7FoxLetsGo": {
+      "1": "Au bout de la corde, là-haut, quelqu'un tirait encore. Tu la lui prends de la gueule.",
+      "2": "Le vieux renard a le droit de se coucher."
+    },
+    "y7KappaLetsGo": {
+      "1": "Au bout de la corde, là-haut, quelqu'un tirait encore. Tu la lui prends des mains.",
+      "2": "Le vieux kappa a le droit de se coucher."
+    },
+    "y7BambooLetsGo": {
+      "1": "Au bout de la corde, là-haut, quelqu'un tirait encore. Tu la lui prends des branches.",
+      "2": "Le vieux bambou a le droit de se coucher."
+    },
+    "y7ShikiFree": {
+      "1": "Plus aucune créature ne portera la porte. Les gardiens sont libres, et leurs petits. Ton shiki le premier."
+    },
+    "y7ShikiStays": {
+      "1": "Il aurait pu partir. Il se couche contre toi."
+    },
+    "y7FromWithin": {
+      "1": "La porte, de l'intérieur. En bas, une fente de lumière."
+    },
+    "y7SchoolAbove": {
+      "1": "L'école a rouvert, au-dessus de toi. Des pas, des chaises."
+    },
+    "y7BowlUnderLid": {
+      "1": "Un bol arrive, avec un couvercle dessus. Il est encore chaud."
+    },
+    "y7SmallVoice": {
+      "1": "Une petite voix compte, tous les soirs. « ... vingt-cinq, vingt-six. »",
+      "2": "Elle s'arrête toujours au même nombre, avec le tien."
+    },
+    "y7BellAndRain": {
+      "1": "La cloche. Puis la pluie, qui n'a pas le même bruit sur les fleurs et sur les feuilles."
+    },
+    "y7GrownVoice": {
+      "1": "La voix qui compte a changé. C'est celle d'une adulte, maintenant."
+    },
+    "y7ReadAloud": {
+      "1": "Quelqu'un lit à voix haute un livre qui n'est pas fini."
+    },
+    "y7SoraHums": {
+      "1": "Sora vient parfois, et ne dit rien. Elle entend très bien que quelqu'un, en bas, fredonne."
+    },
+    "y7RenComesDown": {
+      "1": "Ren vient chaque soir. Il s'assoit de l'autre côté, contre la porte."
+    },
+    "y7RenTalks": {
+      "1": "Nao a encore brûlé le riz. Ils ont applaudi. Mon shiki dit bonjour au tien. Enfin, il ronfle.",
+      "2": "... Il neige. Je te le dis, parce que d'ici, tu ne dois pas le voir."
+    },
+    "y7RenTomorrow": {
+      "1": "Demain."
+    },
+    "y7NextDay": {
+      "1": "Et le lendemain, il est là."
+    },
+    "y7AnyoneThere": {
+      "1": "... Il y a quelqu'un ?"
+    },
+    "y7SleepsOn": {
+      "1": "Elle dort. Sa respiration soulève un peu l'herbe."
     }
   },
   "ceremony": {
@@ -5927,7 +6015,8 @@
       "library": "La bibliothèque",
       "office": "Bureau du directeur",
       "threshold": "Le seuil",
-      "whiteHill": "Derrière la porte"
+      "whiteHill": "Derrière la porte",
+      "within": "Sous la porte"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -6044,7 +6133,10 @@
       "theyStay": "Tes créatures se regardent. Elles pourraient partir. Une à une, elles viennent s'asseoir.",
       "schoolDown": "L'école est tombée avec la colline. L'île n'est plus tenue par rien. Il faudra apprendre à frapper avant d'entrer.",
       "someWake": "Ceux des rangs se réveillent. Pas tous.",
-      "morningBeach": "Un matin, sur la plage."
+      "morningBeach": "Un matin, sur la plage.",
+      "moonCloud": "La lune remonte, derrière un nuage qui ne s'en ira pas.",
+      "seaBreathes": "La mer reprend son souffle, à l'heure. Les feuilles tombent une à une, bien rangées.",
+      "islandHeld": "L'île est sûre. Elle l'est parce que quelqu'un la tient."
     }
   },
   "objective": {
@@ -6234,7 +6326,8 @@
     "y7Course": "Donne le premier cours aux petits.",
     "y7Knot": "Apprends le grand sort du sceau.",
     "y7Call": "Réponds à l'appel, sur la plage.",
-    "y7Quay": "Parle à Ren, sur le quai."
+    "y7Quay": "Parle à Ren, sur le quai.",
+    "y7Inside": "Écoute."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -6419,7 +6512,8 @@
     "y7Course": "On ne sait vraiment que ce qu'on peut apprendre à quelqu'un.",
     "y7Knot": "Un seul mot, deux gestes : nouer, dénouer.",
     "y7Call": "Il manque les murs, mais il y a le registre.",
-    "y7Quay": "Il a un sac, et un bateau."
+    "y7Quay": "Il a un sac, et un bateau.",
+    "y7Inside": "Quelqu'un vient, tous les soirs."
   },
   "team": {
     "title": "Le jardin clos",
@@ -6744,6 +6838,15 @@
     },
     "y7WillYouComeBack": {
       "1": "« Non. »"
+    },
+    "y7SomeoneStays": {
+      "1": "« Oui. »"
+    },
+    "y7ForLong": {
+      "1": "« Toute la vie. »"
+    },
+    "y7AnyoneThere": {
+      "1": "« Je suis là. »"
     }
   },
   "fragments": {

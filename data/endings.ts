@@ -59,3 +59,37 @@ export const FREED = {
   readonly plays: TrackId;
   readonly [key: string]: unknown;
 };
+
+/** To dark: the rope goes round the player's own wrist, and the other end to her. */
+export const STAYED = {
+  npc: LAST_CALL.npc,
+  lies: LAST_CALL.lies,
+  waitMs: 1200,
+  silenceMs: 2400,
+  down: LAST_CALL.down,
+  /** The player's wrist, from the middle of their sprite, in px. */
+  wrist: { x: 0, y: 2 },
+  says: ['y7OtherEnd', 'y7SomeoneStays', 'y7ForLong'],
+  plays: 'stayed',
+  sleeps: 'y7SheSleepsFirst',
+  /** Of her little one: the place he held, or the rope he lets go of. */
+  him: {
+    soothed: {
+      ardemont: 'y7FoxPlace',
+      sagemer: 'y7KappaPlace',
+      sylvegarde: 'y7BambooPlace',
+    },
+    repelled: {
+      ardemont: 'y7FoxLetsGo',
+      sagemer: 'y7KappaLetsGo',
+      sylvegarde: 'y7BambooLetsGo',
+    },
+  },
+  /** The shiki could leave: three steps away, a look back, and it lies down. */
+  shiki: { steps: 3, speed: 1.6, free: 'y7ShikiFree', back: 'y7ShikiStays' },
+} as const satisfies {
+  readonly says: readonly DialogueId[];
+  readonly him: OfHim;
+  readonly plays: TrackId;
+  readonly [key: string]: unknown;
+};
