@@ -17,6 +17,7 @@ import * as hearth from './hearth';
 import * as indoors from './indoors';
 import * as pass from './pass';
 import * as plants from './plants';
+import { lastSea } from './ground';
 import * as snow from './snow';
 import * as stones from './stones';
 import * as parade from './parade';
@@ -202,6 +203,7 @@ const BARE = {
   barrel: () => plain(stones.barrel()),
   crates: () => plain(stones.crates()),
   nets: () => plain(stones.nets()),
+  lastSea: () => plain(lastSea()),
   boat: () => plain(stones.boat(), stones.BOAT_PANES),
   greatHall: () => buildings.greatHall(),
   dormitory: () => buildings.dormitory(),

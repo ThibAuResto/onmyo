@@ -42,7 +42,7 @@ La lune ne se lève plus, la mer ne bouge plus, et chaque matin des créatures i
 ## L'histoire, étape par étape
 
 ### 1. La mer plate
-Le bateau s'échoue avant le port. La mer s'est arrêtée au printemps, à mi-hauteur du sable, et n'a plus bougé. On finit à pied, dans la vase sèche, les sandales à la main.
+Le bateau s'échoue avant le port. La mer s'est arrêtée au printemps, à mi-hauteur du sable, et n'a plus bougé. On finit à pied, dans la vase sèche, les sandales à la main. (Le bateau reste couché là, tout en bas du port. Derrière lui, un reste de mer plate : la fois suivante, il a disparu.)
 
 Sur le quai, **le directeur** attend lui-même, avec une lanterne en plein jour. Il coche des noms. La liste est courte.
 

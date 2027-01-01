@@ -174,6 +174,8 @@ export const PROPS = {
   crates: { foot: TWO },
   nets: { foot: ['###'] },
   boat: { foot: ['####'] },
+  /** What was left of the sea when the boat of year 6 touched the bottom: the whole width of the port's map. */
+  lastSea: { foot: ['#'.repeat(30), '#'.repeat(30), '#'.repeat(30)], flat: true },
   greatHall: { foot: BUILDING },
   dormitory: { foot: BUILDING },
   classrooms: { foot: BUILDING },

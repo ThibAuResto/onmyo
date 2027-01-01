@@ -221,6 +221,8 @@ const outdoor: Plan = {
 /** The harbour where the boat lands the new students. */
 const port: Plan = {
   dried: [13, 29],
+  // It touched the bottom a long way from the quay, and never moved again.
+  aground: ['boat', 17, 26],
   // prettier-ignore
   rows: [
     '##############::##############', // 0

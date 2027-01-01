@@ -81,6 +81,8 @@ export interface Plan {
   readonly props: readonly (readonly [key: PropKey, x: number, y: number])[];
   /** The rows of its sea one can walk on in the drought of year 6, the first and the last: bare mud. */
   readonly dried?: readonly [number, number];
+  /** What floats in it, and where the bottom stopped it then. */
+  readonly aground?: readonly [prop: PropKey, x: number, y: number];
 }
 
 /** Where a drawing is in the atlas. Written by `bun run scenery:gen`. */
@@ -165,7 +167,12 @@ export function layOut(
   const blocked = new Set<number>();
   const taken = new Set<number>();
   const standing: Standing[] = [];
-  for (const [key, x, y] of plan.props) {
+  const { aground } = plan;
+  const props =
+    aground !== undefined && isDry(season)
+      ? plan.props.map((prop) => (prop[0] === aground[0] ? aground : prop))
+      : plan.props;
+  for (const [key, x, y] of props) {
     const def: PropDef = PROPS[key];
     standing.push({ frame: key, def, x, y });
     def.foot.forEach((row, j) => {
