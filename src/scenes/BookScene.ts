@@ -12,6 +12,8 @@ import { houseCover } from '../core/ui/notebooks';
 import { shrunkSize } from '../core/ui/titleLayout';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf, readsOn } from '../input/installInput';
+import { mouseOf } from '../input/installMouse';
+import { pointerOf } from '../input/installPointer';
 import { progressOf } from '../progress/installProgress';
 import { titleFile, titleLook } from '../story/files';
 import { KeysSpread } from './book/keysSpread';
@@ -20,8 +22,8 @@ import { StorySpread } from './book/storySpread';
 import { TeamSpread } from './book/teamSpread';
 import { loadFiles } from './loadFiles';
 import { showText } from './pixelText';
-import { fitUiCamera, onScreenResize } from './screen';
-import { aimOn, closingSeal, crossBox, crossed } from './taps';
+import { fitReader, fitUiCamera, onScreenResize } from './screen';
+import { aimOn, closingSeal, crossBox, crossed, inUi, slackOf } from './taps';
 import { centred, cssColor, drawPaper, drawSeal, INK, preloadWashi, washiText } from './washi';
 
 export const BOOK_SCENE = 'Book';
@@ -48,6 +50,8 @@ export class BookScene extends Phaser.Scene {
   private screen!: ScreenLayout;
   private call!: BookCall;
   private page: PageId = 'team';
+  /** Shows what of a long page holds on it. */
+  private reader!: Phaser.Cameras.Scene2D.Camera;
 
   private veil!: Phaser.GameObjects.Graphics;
   private book!: Phaser.GameObjects.Image;
@@ -95,6 +99,12 @@ export class BookScene extends Phaser.Scene {
     this.titles = [heading(), heading()];
     this.tabs = PAGE_IDS.map(() => washiText(this, tab.label.font, tab.label.size, 1));
     this.seal = this.add.graphics();
+    // The reader sees only what scrolls, and the other camera all the rest.
+    const spreads = Object.values(this.spreads);
+    const rolled = spreads.map((spread) => spread.rolled);
+    this.reader = this.cameras.add();
+    this.reader.ignore(this.children.list.filter((child) => !rolled.some((r) => r === child)));
+    this.cameras.main.ignore(rolled);
     onScreenResize(this, (layout) => {
       this.screen = layout;
       fitUiCamera(this.cameras.main, layout);
@@ -126,18 +136,42 @@ export class BookScene extends Phaser.Scene {
       return;
     }
     let moved = false;
+    const { top } = spread.scroll;
     let page = this.page;
     for (const move of gridMoves(this.actions)) {
       if (move === 'left' || move === 'right') page = turned(page, move === 'right' ? 1 : -1);
-      else moved = spread.move(move === 'down' ? 1 : -1) || moved;
+      else moved = spread.move(move === 'down' ? 1 : -1, this.screen) || moved;
     }
     const tab = aimOn(this, this.screen, at.tabs);
     if (tab?.takes === true) page = PAGE_IDS[tab.at] ?? page;
-    else moved = spread.point(this.screen) || moved;
-    if (!moved && page === this.page) return;
+    else if (!this.scrolls(spread)) moved = spread.point(this.screen) || moved;
+    if (!moved && page === this.page) {
+      if (spread.scroll.top !== top) this.layout();
+      return;
+    }
     this.page = page;
     playSfx(this, 'menuMove');
     this.layout();
+  }
+
+  /** The wheel, its bar, or a finger on the page (#594); true while the bar has the pointer. */
+  private scrolls(spread: BookSpread): boolean {
+    const { scroll } = spread;
+    const { gap, width, slack } = BOOK.bar;
+    const mouse = mouseOf(this);
+    let bar = scroll.held === 'bar';
+    for (const move of pointerOf(this)) {
+      const at = inUi(move, this.screen);
+      if (move.kind === 'down') {
+        const track = scroll.bar(gap, width)?.track;
+        if (track === undefined) continue;
+        scroll.grab(at, track, mouse.used ? slack : slackOf(this, this.screen), !mouse.used);
+        bar ||= scroll.held === 'bar';
+      } else if (move.kind === 'move') scroll.drag(at);
+      else scroll.drop();
+    }
+    scroll.by(mouse.lines * spread.line(this.screen));
+    return bar;
   }
 
   /** Writes and draws everything. Only on a change: never once a frame. */
@@ -151,7 +185,10 @@ export class BookScene extends Phaser.Scene {
     if (at.zoom === null) drawPaper(this.veil, at.panel, this.accent, { innerLine: false });
     else this.book.setPosition(at.panel.x, at.panel.y).setScale(at.zoom);
     drawSeal(this.seal.clear(), crossBox(at.panel), this.accent, closingSeal(this));
-    for (const id of PAGE_IDS) this.spreads[id].box.setVisible(id === this.page);
+    for (const id of PAGE_IDS) {
+      this.spreads[id].box.setVisible(id === this.page);
+      this.spreads[id].rolled.setVisible(id === this.page);
+    }
 
     const g = this.marks.clear();
     this.tabs.forEach((label, i) => {
@@ -185,5 +222,11 @@ export class BookScene extends Phaser.Scene {
       text.setPosition(page.title.x, centred(page.title.y, page.title.height, text));
     });
     spread.layout(this.screen);
+    fitReader(this.reader, this.screen, spread.scroll.view, spread.scroll.top);
+    const bar = spread.scroll.bar(BOOK.bar.gap, BOOK.bar.width);
+    if (bar === null) return;
+    const { track, thumb } = bar;
+    g.fillStyle(ink, BOOK.bar.alpha).fillRect(track.x, track.y, track.width, track.height);
+    g.fillStyle(this.accent.color, 1).fillRect(thumb.x, thumb.y, thumb.width, thumb.height);
   }
 }

@@ -4,6 +4,7 @@ import type { Translator } from '../../core/i18n/Translator';
 import type { ScreenLayout } from '../../core/scale';
 import type { Accent } from '../../core/ui/accent';
 import type { UiRect } from '../../core/ui/dialogueBand';
+import { PageScroll } from '../../core/ui/pageScroll';
 import { showText } from '../pixelText';
 import { centred, washiText } from '../washi';
 
@@ -27,11 +28,17 @@ export abstract class BookSpread {
   /** Everything it shows: hidden while another page is open. */
   readonly box: Phaser.GameObjects.Container;
   protected readonly paper: Phaser.GameObjects.Graphics;
+  /** What may be longer than its page (#594): `BookScene` shows only what holds on it. */
+  readonly rolled: Phaser.GameObjects.Container;
+  protected readonly rolledPaper: Phaser.GameObjects.Graphics;
+  readonly scroll = new PageScroll();
   private readonly written: Phaser.GameObjects.Text[] = [];
 
   constructor(protected readonly context: BookContext) {
     this.box = context.scene.add.container();
     this.paper = context.scene.add.graphics();
+    this.rolledPaper = context.scene.add.graphics();
+    this.rolled = context.scene.add.container(0, 0, [this.rolledPaper]);
   }
 
   /** The titles of the left and the right page. */
@@ -39,9 +46,11 @@ export abstract class BookSpread {
   /** Writes and draws everything. */
   abstract layout(screen: ScreenLayout): void;
   /** Moves the cursor; false if there was nowhere to go. */
-  abstract move(by: 1 | -1): boolean;
+  abstract move(by: 1 | -1, screen: ScreenLayout): boolean;
   /** The pointer's turn: true if the cursor moved. */
   abstract point(screen: ScreenLayout): boolean;
+  /** Interface pixels one line of it takes, for the wheel and the arrows. */
+  abstract line(screen: ScreenLayout): number;
   /** One frame, while it is open. */
   tick?(time: number): void;
 
@@ -50,10 +59,10 @@ export abstract class BookSpread {
     for (const text of this.written) text.setResolution(resolution);
   }
 
-  protected text(font: WashiFont, size: number): Phaser.GameObjects.Text {
+  protected text(font: WashiFont, size: number, into = this.box): Phaser.GameObjects.Text {
     const text = washiText(this.context.scene, font, size, 1);
     this.written.push(text);
-    this.box.add(text);
+    into.add(text);
     return text;
   }
 

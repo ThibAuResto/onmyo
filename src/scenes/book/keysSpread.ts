@@ -36,8 +36,8 @@ export class KeysSpread extends BookSpread {
       label: this.text(row.label.font, row.label.size),
     }));
     this.fight = FIGHT_HELP.map(() => ({
-      name: this.text(fight.name.font, fight.name.size),
-      how: this.text(fight.text.font, fight.text.size),
+      name: this.text(fight.name.font, fight.name.size, this.rolled),
+      how: this.text(fight.text.font, fight.text.size, this.rolled),
     }));
     this.note = this.text(note.font, note.size).setColor(STONE);
   }
@@ -47,8 +47,17 @@ export class KeysSpread extends BookSpread {
     return [texts.t('menu.onIsland'), texts.t('menu.inFight')];
   }
 
-  move(): boolean {
+  line({ ui }: ScreenLayout): number {
+    return keysPageStyle(ui).fight.text.height;
+  }
+
+  move(by: 1 | -1, screen: ScreenLayout): boolean {
+    return this.scroll.turn(by, this.line(screen)) || this.turnOver();
+  }
+
+  private turnOver(): boolean {
     if (!this.single) return false;
+    this.scroll.top = 0;
     this.half = this.half === 'island' ? 'fight' : 'island';
     return true;
   }
@@ -56,7 +65,7 @@ export class KeysSpread extends BookSpread {
   point(screen: ScreenLayout): boolean {
     const { other } = keysPageLayout(screen.ui);
     if (other === null) return false;
-    return aimOn(this.context.scene, screen, [other])?.takes === true && this.move();
+    return aimOn(this.context.scene, screen, [other])?.takes === true && this.turnOver();
   }
 
   layout({ ui }: ScreenLayout): void {
@@ -95,10 +104,11 @@ export class KeysSpread extends BookSpread {
 
     const advice = FIGHT_HELP.filter(({ spell }) => spell === undefined || progress.knows(spell));
     const key = controlNameOf(scene, t, 'confirm');
-    const { lines } = fightLines(
+    const { lines, height: long } = fightLines(
       ui,
       advice.map(({ text }) => t.t(text, { key })),
     );
+    this.scroll.fit(at.fight, shows('fight') ? long : 0);
     const { x, y, width } = at.fight;
     this.fight.forEach(({ name, how }, i) => {
       const help = advice[i];
