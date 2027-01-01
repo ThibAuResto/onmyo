@@ -471,6 +471,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
   - Nouvelle partie prend un emplacement vide. Si les trois sont pris, le jeu ouvre les carnets et demande d'en supprimer un (#582). Rien n'est écrit avant « Partir pour l'île ».
   - **Mes carnets** (#582) : les trois parties, pour en reprendre une, l'exporter, la supprimer, en importer une ou en commencer une.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil). Sur un emplacement illisible, l'export donne son contenu brut, à garder pour une version plus récente du jeu (#179).
+- **Une sauvegarde impossible est refusée** comme un fichier abîmé (#590) : un lieu, une créature ou un moment d'une année pas encore atteinte, ou aucune confrérie après la 1re année. Le jeu ne cherche pas à empêcher la triche : il joue seul, sans serveur.
 - **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.
 - **Une sauvegarde qui échoue se dit** (#172) : le menu s'ouvre de lui-même, une fois par problème, dès que le joueur est libre.
 - **Deux onglets sur la même partie** (#162) : le dernier ouvert la garde. L'autre n'écrit plus rien, le dit, et peut la reprendre depuis le menu.

@@ -36,6 +36,10 @@ export interface SaveCatalog<
   isDuel(value: string): value is Duel;
   isClimax(value: string): value is Climax;
   isBeat(value: string): value is Beat;
+  /** The first school year a game may stand in that zone, hold that creature, have lived that beat. */
+  zoneSince(zone: Zone): number;
+  speciesSince(species: Species): number;
+  beatSince(beat: Beat): number;
   /** A name and a look the game can show. */
   isAvatar(value: SavedAvatar): boolean;
   /** How many bonds a team holds, beside the shiki. */
@@ -295,7 +299,7 @@ export function parseSave<
     throw new SaveError('A save has a morale within the gauge');
   }
   if (!Array.isArray(bonds)) throw new SaveError('A save has a list of bonds');
-  return {
+  const read: SaveData<Zone, Species, House, Duel, Climax, Beat> = {
     version: SAVE_VERSION,
     savedAt,
     place: parsePlace(place, catalog),
@@ -313,6 +317,38 @@ export function parseSave<
     avatar: parseAvatar(avatar, catalog),
     vigil: parseVigil(vigil, bonds.length),
   };
+  checkYear(read, catalog);
+  return read;
+}
+
+/**
+ * Each field may be fine and the whole impossible (#590): a game only loads the
+ * drawings of its school year, so what comes later would stop it dead.
+ */
+function checkYear<Zone extends string, Species extends string, Beat extends string>(
+  {
+    year,
+    house,
+    place,
+    bonds,
+    beats,
+  }: Pick<
+    SaveData<Zone, Species, string, string, string, Beat>,
+    'year' | 'house' | 'place' | 'bonds' | 'beats'
+  >,
+  catalog: Pick<
+    SaveCatalog<Zone, Species, string, string, string, Beat>,
+    'zoneSince' | 'speciesSince' | 'beatSince'
+  >,
+): void {
+  if (year > 1 && house === null) throw new SaveError('A save past year 1 has a house');
+  if (catalog.zoneSince(place.zone) > year) {
+    throw new SaveError(`Nobody is in zone "${place.zone}" in year ${year}`);
+  }
+  const bond = bonds.find(({ species }) => catalog.speciesSince(species) > year);
+  if (bond !== undefined) throw new SaveError(`Nobody has met "${bond.species}" in year ${year}`);
+  const beat = beats.find((lived) => catalog.beatSince(lived) > year);
+  if (beat !== undefined) throw new SaveError(`Nobody has lived "${beat}" in year ${year}`);
 }
 
 /** The player's character: a name and a look the game knows. */

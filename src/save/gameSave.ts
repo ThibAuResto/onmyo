@@ -1,11 +1,12 @@
+import { sheetSince } from '../../data/characters';
 import { isClimaxId, type ClimaxId } from '../../data/climax';
 import { MORALE_LIMIT } from '../../data/combat/capture';
-import { isSpeciesId, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
+import { isSpeciesId, SPECIES, TEAM_SIZE, type SpeciesId } from '../../data/combat/creatures';
 import { isDuelId, type DuelId } from '../../data/duels';
 import { EXAMS } from '../../data/exams';
 import { LESSONS } from '../../data/lessons';
 import { isHouseId, LEGACY_HOUSE, shikiOf, type HouseId } from '../../data/houses';
-import { hasSpawn, isZoneKey, type ZoneKey } from '../../data/maps/zones';
+import { hasSpawn, isZoneKey, zoneSince, type ZoneKey } from '../../data/maps/zones';
 import {
   fromFileText,
   parseSave,
@@ -14,7 +15,7 @@ import {
   type SaveCatalog,
   type SaveData,
 } from '../core/save/saveFormat';
-import { isBeatId, type BeatId } from '../../data/story';
+import { beatSince, isBeatId, type BeatId } from '../../data/story';
 import { DEFAULT_AVATAR } from '../../data/player';
 import { avatarOf } from '../core/ui/avatar';
 import { firstOf } from '../core/combat/team';
@@ -35,6 +36,9 @@ const CATALOG: SaveCatalog<ZoneKey, SpeciesId, HouseId, DuelId, ClimaxId, BeatId
   isDuel: isDuelId,
   isClimax: isClimaxId,
   isBeat: isBeatId,
+  zoneSince,
+  speciesSince: (species) => sheetSince(SPECIES[species].sheet),
+  beatSince,
   isAvatar: (value) => avatarOf(value) !== null,
   teamBonds: TEAM_SIZE - 1,
   migrations: {

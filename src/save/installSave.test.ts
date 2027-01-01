@@ -248,7 +248,7 @@ describe('auto-save', () => {
     const { auto } = await boot(store);
     await auto.save();
     const played = await store.get('slot-1');
-    await auto.bring(3, { ...auto.current(), year: 4 });
+    await auto.bring(3, { ...auto.current(), year: 4, house: 'ardemont', shiki: 'aobi' });
     expect(await store.get('slot-1')).toEqual(played);
     // The next page load plays it.
     expect((await Saves.open(store, parseGameSave)).loaded?.year).toBe(4);

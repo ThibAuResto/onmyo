@@ -146,6 +146,7 @@ describe('game save', () => {
 
   it('keeps the school year across a reload, and a save from before the exam (version 5) is in year 1', () => {
     const progress = played();
+    progress.join('sylvegarde');
     progress.nextYear();
     const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
     expect(save.year).toBe(2);
@@ -158,12 +159,28 @@ describe('game save', () => {
 
   it('lands off the boat whoever waited for year 2 in the summer room (version 11, #291)', () => {
     const progress = played();
+    progress.join('sylvegarde');
     progress.nextYear();
     const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
     const waiting = { ...save, version: 11, place: { zone: 'summer', spawn: 'arrival' } };
     expect(parseGameSave(waiting).place).toEqual({ zone: 'port', spawn: 'pier' });
     expect(parseGameSave(waiting).year).toBe(2);
     expect(parseGameSave({ ...save, version: 11 }).place).toEqual(save.place);
+  });
+
+  it('refuses a game its year cannot draw (#590)', () => {
+    const progress = played();
+    progress.join('sylvegarde');
+    const save = snapshotGame(progress, { zone: 'outdoor', spawn: 'player' }, NOW);
+    expect(parseGameSave(save).year).toBe(1);
+    const coast = { zone: 'coast', spawn: 'woods' };
+    expect(() => parseGameSave({ ...save, place: coast })).toThrow(SaveError);
+    expect(parseGameSave({ ...save, year: 3, place: coast }).place).toEqual(coast);
+    const bonds = [{ ...TAMED, species: 'isabi' }, TAMED, TAMED];
+    expect(() => parseGameSave({ ...save, year: 2, bonds })).toThrow(SaveError);
+    expect(parseGameSave({ ...save, year: 3, bonds }).bonds).toEqual(bonds);
+    expect(() => parseGameSave({ ...save, beats: ['y7SchoolIn'] })).toThrow(SaveError);
+    expect(parseGameSave({ ...save, beats: ['scrollTold'] }).beats).toEqual(['scrollTold']);
   });
 
   it('keeps who watches where, and a save from before the posts (version 12) has nobody there (#495)', () => {

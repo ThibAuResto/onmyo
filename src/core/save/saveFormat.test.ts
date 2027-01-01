@@ -38,6 +38,9 @@ const CATALOG: SaveCatalog<Zone, Species, House, Duel, Climax, Beat> = {
   isAvatar: (value) => value.look === 'short',
   teamBonds: 2,
   isBeat: (value): value is Beat => value === 'dusk' || value === 'dawn',
+  zoneSince: () => 1,
+  speciesSince: () => 1,
+  beatSince: () => 1,
   migrations: {
     // Version 1 had no house: those games joined the den.
     1: (old) => ({ ...old, version: 2, house: 'den', shiki: 'fox' }),
@@ -228,8 +231,21 @@ describe('parseSave', () => {
   });
 
   it('reads a save from before the ceremony: no house, no shiki', () => {
-    const before = { ...VALID, house: null, shiki: null };
+    const before = { ...VALID, year: 1, house: null, shiki: null };
     expect(parseSave(before, CATALOG)).toEqual(before);
+    // The ceremony is on the first evening: nobody goes on to year 2 without it.
+    expect(() => parseSave({ ...before, year: 2 }, CATALOG)).toThrow('house');
+  });
+
+  it.each([
+    ['place', { zoneSince: (zone: Zone) => (zone === 'hut' ? 3 : 1) }, 'zone "hut"'],
+    ['creature', { speciesSince: (id: Species) => (id === 'owl' ? 3 : 1) }, 'met "owl"'],
+    ['moment', { beatSince: (beat: Beat) => (beat === 'dusk' ? 3 : 1) }, 'lived "dusk"'],
+  ])('refuses a %s of a later year, that the game could not draw (#590)', (_, since, why) => {
+    const catalog = { ...CATALOG, ...since };
+    expect(() => parseSave(VALID, catalog)).toThrow(SaveError);
+    expect(() => parseSave(VALID, catalog)).toThrow(why);
+    expect(parseSave({ ...VALID, year: 3 }, catalog).year).toBe(3);
   });
 
   it('brings a version 1 save up with the catalog’s steps', () => {
