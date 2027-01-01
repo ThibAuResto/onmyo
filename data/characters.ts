@@ -323,6 +323,9 @@ export const PORTRAITS: Readonly<Partial<Record<string, PortraitDef | null>>> = 
   'npc.sora.name': { texture: 'portrait-sora' },
   'npc.mio.name': { texture: 'portrait-mio' },
   'npc.mioHayute.name': null,
+  // Two faces in the ranks, of a line each.
+  'npc.student.name': null,
+  'npc.mother.name': null,
   'npc.hidden.name': null,
   'npc.mioHayute.wild': null,
   'npc.nao.name': { texture: 'portrait-nao' },
