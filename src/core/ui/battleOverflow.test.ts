@@ -32,7 +32,7 @@ import { fitText, measureText } from '../text/textLayout';
 import keyboard from '../../../data/input/keyboard.json';
 import { controlNameKey } from '../input/controls';
 import { parseMapping } from '../input/mapping';
-import { badgeWidth, battleLayout, trustBoxesWidth } from './battleLayout';
+import { badgeWidth, battleLayout, faceOf, trustBoxesWidth } from './battleLayout';
 import { ATTACK_SLOTS, buttonName, byFamily, familyName, type SideItem } from './battleMenu';
 
 // GAME_DESIGN.md §9.1, « Rien ne déborde »: every battle text, in both
@@ -386,6 +386,21 @@ const holds = (ui: Size): void => {
         });
       }
       fits(t.t('battle.team.line'), layout.menuLine);
+    });
+
+    it(`${locale}: each creature fits its cell of the team, beside its picture (#606)`, () => {
+      const cell = defined(layout.mates[0]);
+      const face = faceOf(cell, B);
+      const room = cell.width - face.width - 2 - 2 * B.grid.padX;
+      const states = ['battle.team.ko', 'battle.team.out'].map((key) => t.t(key));
+      states.push(t.t('battle.hp', { hp: MAX_HP, max: MAX_HP }));
+      const state = Math.max(...states.map((s) => width(s, B.gestureTag.font, B.gestureTag.size)));
+      for (const { name, type } of Object.values(SPECIES)) {
+        expect(width(name, B.attack.font, B.attack.size), name).toBeLessThanOrEqual(room);
+        const typed = badgeWidth(B.badge, width(t.t(TYPES[type].name), 'strong', B.badge.nameSize));
+        const badge = B.face.named ? typed : B.badge.height;
+        expect(badge + B.gestureTag.gap + state, name).toBeLessThanOrEqual(room);
+      }
     });
 
     it(`${locale}: each creature's name and badge fit its card`, () => {

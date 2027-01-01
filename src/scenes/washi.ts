@@ -250,6 +250,7 @@ export function drawBadge(
   words: Translator,
   x: number,
   y: number,
+  named = true,
 ): number {
   const def = TYPES[type as TypeId];
   showText(texts.kanji, def.kanji);
@@ -258,13 +259,17 @@ export function drawBadge(
   if (texts.kanji.style.color !== color) texts.kanji.setColor(color);
   showText(texts.name, words.t(def.name));
   const h = style.height;
-  const width = badgeWidth(style, texts.name.width);
+  const width = named ? badgeWidth(style, texts.name.width) : h;
   g.fillStyle(WASHI_COLORS.ink, 1);
   g.fillRect(x, y, width, h);
   g.fillStyle(def.color, 1);
   g.fillRect(x + 1, y + 1, h - 2, h - 2);
-  g.fillStyle(WASHI_COLORS.white, 1);
-  g.fillRect(x + h, y + 1, width - h - 1, h - 2);
+  if (named) {
+    g.fillStyle(WASHI_COLORS.white, 1);
+    g.fillRect(x + h, y + 1, width - h - 1, h - 2);
+  } else {
+    texts.name.setVisible(false);
+  }
   texts.kanji.setPosition(x + Math.round((h - texts.kanji.width) / 2), centred(y, h, texts.kanji));
   texts.name.setPosition(x + h + style.padX, centred(y, h, texts.name));
   return x + width;

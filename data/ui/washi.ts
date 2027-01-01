@@ -175,6 +175,8 @@ export const BATTLE_BAND = {
   /** Its badge and gesture under it. */
   badge: { height: 12, kanjiSize: 8, nameSize: 8.5, padX: 4 } satisfies BadgeStyle,
   gestureTag: { font: 'strong', size: 8.5, gap: 4 },
+  /** The creature left of its name, in the team (#606). Its type is named where there is room. */
+  face: { width: 32, named: true as boolean },
   /** The effectiveness icon: a square with a triangle, up (strong) or down (weak). */
   icon: { size: 11, gap: 4, triangle: { width: 6, height: 5 } },
   /**
@@ -740,6 +742,7 @@ const BATTLE_BAND_COMPACT: BattleBandStyle = {
   grid: { ...BATTLE_BAND.grid, rowGap: 4, height: 68, padY: 3 },
   families: { ...BATTLE_BAND.families, tile: 20 },
   spells: { ...BATTLE_BAND.spells, tile: 20 },
+  face: { width: 30, named: false },
   gestureBar: { ...BATTLE_BAND.gestureBar, gap: 4 },
 };
 export const battleBandStyle = (ui: InterfaceWidth): BattleBandStyle =>
