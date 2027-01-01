@@ -72,6 +72,10 @@ export const SHEETS = {
   /** The catfish of the frozen lake (src/core/art/yurazu.ts). */
   yurazu: 'assets/gen/creatures/yurazu.png',
   /** The shadow at the head of the parade (src/core/art/miagero.ts). */
+  miageroTall: 'assets/gen/creatures/miageroTall.png',
+  /** Year 7's, in the empty school, and Miagero for whoever does not look up (src/core/art/creaturesYear7.ts). */
+  shojime: 'assets/gen/creatures/shojime.png',
+  usukemu: 'assets/gen/creatures/usukemu.png',
   miagero: 'assets/gen/creatures/miagero.png',
   /** The guardians of the shrine: the houses' species, grown up. */
   guardianAobi: 'assets/gen/guardians/aobi.png',
@@ -129,7 +133,10 @@ const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   sagibi: 6,
   ikunagi: 6,
   kiriami: 6,
-  miagero: 5,
+  miageroTall: 5,
+  shojime: 7,
+  usukemu: 7,
+  miagero: 7,
   guardianAobiLast: 5,
   guardianKawaroLast: 5,
   guardianTakoroLast: 5,
@@ -168,11 +175,12 @@ const SMALL_SHEETS: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'hamatsu',
   'obiko',
   'hanobu',
+  'miagero',
 ]);
 
 /** Side of one frame of a sheet, in pixels. */
 export function sheetSize(key: SheetKey): 32 | 64 | 192 {
-  if (key === 'shinro' || key === 'yurazu' || key === 'miagero') return 192;
+  if (key === 'shinro' || key === 'yurazu' || key === 'miageroTall') return 192;
   return SMALL_SHEETS.has(key) ? 32 : 64;
 }
 
@@ -224,7 +232,10 @@ const FIGHTER_SIZES = {
   sagibi: 128,
   ikunagi: 128,
   kiriami: 128,
-  miagero: 128,
+  miageroTall: 128,
+  shojime: 96,
+  usukemu: 96,
+  miagero: 96,
   guardianAobiRoused: 112,
   guardianKawaroRoused: 112,
   guardianTakoroRoused: 112,

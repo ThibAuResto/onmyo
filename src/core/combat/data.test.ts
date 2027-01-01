@@ -120,6 +120,8 @@ describe('combat data', () => {
       sagibi: { kind: 'wild', rank: 6 },
       ikunagi: { kind: 'wild', rank: 6 },
       kiriami: { kind: 'wild', rank: 6 },
+      shojime: { kind: 'wild', rank: 7 },
+      usukemu: { kind: 'wild', rank: 7 },
     });
     expect([SPECIES.aobi, SPECIES.kawaro, SPECIES.takoro].map((s) => s.type)).toEqual([
       'fire',
@@ -334,6 +336,33 @@ describe('combat data', () => {
       expect(wild.attack).toBeLessThanOrEqual(aobi.attack);
     // The year 4 climax has not moved.
     expect(climaxFoe('year4', 'sagemer')).toMatchObject({ hp: 100, attack: 22, defense: 10 });
+  });
+
+  it('keeps the creatures of the empty school fair to the three shiki (#550)', () => {
+    const { shojime, usukemu, miagero, sagibi, ikunagi, aobi } = SPECIES;
+    // Spirit and darkness beat no shiki, and none beats them.
+    for (const wild of [shojime, miagero])
+      for (const { type } of houseSpecies()) {
+        expect(effectiveness(type, wild.type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+        expect(effectiveness(wild.type, type, TYPE_CHART, COMBAT_RULES)).toBe(1);
+      }
+    // Fire beats one of them: it strikes softer, and lasts longer.
+    expect(usukemu.attack).toBeLessThan(shojime.attack);
+    expect(usukemu.hp).toBeGreaterThan(shojime.hp);
+    // Harder than the bottom of the sea, and none worth more than a shiki in the team.
+    const strengthOf = (species: SpeciesDef) => species.hp * species.attack;
+    for (const wild of [shojime, miagero]) {
+      expect(strengthOf(wild)).toBeGreaterThan(strengthOf(sagibi));
+      expect(wild.attack).toBeLessThanOrEqual(aobi.attack);
+    }
+    expect(strengthOf(usukemu)).toBeGreaterThan(strengthOf(ikunagi));
+    // The year 5 climax has not moved, nor what it looked like.
+    expect(climaxFoe('year5', 'sagemer')).toMatchObject({
+      sheet: 'miageroTall',
+      hp: 112,
+      attack: 21,
+      defense: 10,
+    });
   });
 
   it('puts every timing target inside its gesture', () => {

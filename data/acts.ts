@@ -122,6 +122,8 @@ export type ActId =
   | 'waysPart'
   /** The guardian who did not wake up, and whose part the player's shiki took (data/morning.ts). */
   | 'takesTheirPart'
+  /** The first roll of the school, and its first name (data/register.ts). */
+  | 'registerRead'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

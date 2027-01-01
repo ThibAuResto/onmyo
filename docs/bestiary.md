@@ -229,7 +229,28 @@ Trois espèces de rang 6 au fond de la mer ([`year-6.md`](year-6.md)) et Yurazu 
 
 ## Année 7
 
-Proposées au #542, détail et interdits dans [`year-7.md`](year-7.md) : **Shojime** (霊 Esprit, rang 7), **Usukemu** (火 Feu, rang 7), **Miagero** enfin capturable, facultatif, et la légendaire **Machiyoi**.
+Proposées au #542, détail et interdits dans [`year-7.md`](year-7.md). Dessins : `src/core/art/creaturesYear7.ts`, un seul par créature pour la carte et le combat.
+
+| Espèce | Type | Rang | Où |
+|---|---|---|---|
+| **Shojime** | 霊 Esprit | 7 | Le dortoir et la bibliothèque, dans l'école vide |
+| **Usukemu** | 火 Feu | 7 | Devant le fourneau éteint de la cuisine |
+| **Miagero** | 闇 Ténèbres | 7 | La cour, la nuit, une fois le registre lu. Facultative |
+
+- **Shojime** : une porte de papier sortie de son rail, qui marche sur les deux bouts de son cadre. Des yeux dans ses carreaux, toujours plusieurs, jamais un œil seul ni une lettre. Deux carreaux déchirés, le noir d'une pièce derrière.
+- **Usukemu** : un ruban de fumée qui s'enroule en haut, deux braises à moitié fermées dans le rouleau, un petit tas de cendre au pied. Ni boule, ni crâne, ni visage humain. Elle luit un peu.
+- **Miagero** : la même ombre qu'en année 5, mais petite, pour qui ne lève pas les yeux. Une seule lanterne de la route au cou. La grande (`miageroTall`) reste celle de la parade.
+
+| | PV | Attaque | Défense | Attaques |
+|---|---|---|---|---|
+| **Shojime** | 54 | 10 | 7 | « Regard de papier » (retenir), « Porte qui glisse » (viser vite) |
+| **Usukemu** | 67 | 5 | 3 | « Fil de fumée » (retenir), « Cendre tiède » (viser) |
+| **Miagero** | 54 | 10 | 7 | celles de l'année 5 |
+
+- **Équité** : Shojime et Miagero sont neutres face aux trois shiki. Usukemu bat Takoro et craint Kawaro : elle frappe moins fort et tient plus longtemps. Chaque shiki seul peut apprivoiser ou lier chacune (testé).
+- **Miagero se souvient** : calmée en année 5, elle fait confiance plus vite mais se laisse mal lier. Repoussée, il faut lui demander plus longtemps. Sa force du climax reste celle de cette nuit-là.
+
+**Noms, revérifiés un par un** (#550, recherches web générales du 2026-12-31) : aucune créature trouvée pour Shojime ni Usukemu, aucune attaque trouvée pour « Regard de papier », « Fil de fumée » ni « Porte qui glisse » ; « Cendre tiède » a été cherchée sous la forme « Vieille cendre ». **Pas vérifié** : les wikis Pokémon et Yo-kai Watch eux-mêmes. Reste la légendaire **Machiyoi** (#558).
 
 ## Garde-fous de propriété intellectuelle (§2)
 

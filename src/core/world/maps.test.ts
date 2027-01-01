@@ -190,7 +190,12 @@ describe('zone maps', () => {
         expect(SPECIES[species].origin, `wild "${name}" of its year`).toEqual({
           kind: 'wild',
           // Those that fled the rice fields come with their rank (docs/year-4.md, step 3).
-          rank: zone !== 'strand' && since !== null ? RANKS.fields : (RANKS[zone] ?? 1),
+          // Those of the empty school came once it was (docs/year-7.md, step 3).
+          rank: since?.startsWith('y7')
+            ? 7
+            : zone !== 'strand' && since !== null
+              ? RANKS.fields
+              : (RANKS[zone] ?? 1),
         });
       }
       expect(isBlocked(tile.x, tile.y), `wild "${name}" on a blocked tile`).toBe(false);
@@ -552,13 +557,15 @@ describe('the story on the maps (data/story.ts)', () => {
         if (crowds.length === 0) continue;
         // Whatever became of each climax: the stones and the creatures are both in the way here.
         const more = DECOR.filter((d) => d.zone === zone && during(d)).flatMap((d) => d.props);
-        const { story, spawns, doors, isBlocked } = load(zone, false, 'drought', more);
+        const { story, spawns, doors, wilds, isBlocked } = load(zone, false, 'drought', more);
         const areas = [
           ...crowds.flatMap((c) => [...c.areas, ...(c.apart ?? []).map(({ area }) => area)]),
           ...CAST.filter((c) => c.zone === zone && during(c)).map(({ point }) => point),
         ].flatMap((name) => story.get(name) ?? []);
         const taken = (x: number, y: number): boolean =>
-          isBlocked(x, y) || areas.some((area) => inArea(area, { x, y }));
+          isBlocked(x, y) ||
+          wilds.some(({ tile }) => tile.x === x && tile.y === y) ||
+          areas.some((area) => inArea(area, { x, y }));
         for (const door of doors) {
           if (shut.has(`${zone}>${door.to}`)) continue;
           const queue = tilesOf(door.area).filter(({ x, y }) => !isBlocked(x, y));

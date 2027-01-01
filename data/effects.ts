@@ -97,6 +97,8 @@ const MUD = [
 const SPIRIT = [P.indigo[0], P.indigo[1], P.indigo[2], P.indigo[3], P.snow[1], P.white];
 /** What Shinro breathes out: the mist of data/mist.ts. */
 const HAZE = [P.indigo[2], P.snow[0], P.snow[0], P.snow[1], P.snow[2], P.white];
+/** What a stove gone cold still gives. */
+const SMOKE = [P.stone[0], P.stone[1], P.stone[2], P.stone[3], P.snow[1], P.white];
 const ICE = [P.indigo[2], P.indigo[3], P.snow[0], P.snow[1], P.snow[2], P.white];
 const ECHO = [P.indigo[0], P.indigo[2], P.plum[2], P.plum[3], P.snow[1], P.white];
 const PETAL = [P.blossom[0], P.blossom[1], P.blossom[2], P.blossom[3], P.blossom[4], P.white];
@@ -695,6 +697,63 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     seconds: 1.3,
     hitMs: 150,
     colors: [...NIGHT, ...PAPER],
+  },
+  paperGaze: {
+    parts: [
+      { fx: 'holy/sunburst', y: -14, speed: 1.3, until: 1, options: { palette: PAPER } },
+      {
+        fx: 'shadow/shadow-tendrils',
+        delay: 0.15,
+        until: 1,
+        speed: 2,
+        options: { palette: SPIRIT },
+      },
+    ],
+    seconds: 1.3,
+    hitMs: 200,
+    colors: [...SPIRIT, ...PAPER],
+  },
+  doorThatSlides: {
+    parts: [
+      { fx: 'melee/double-slash', speed: 1.5, options: { palette: PAPER } },
+      {
+        fx: 'impacts/heavy-landing',
+        delay: 0.2,
+        speed: 1.6,
+        options: { palette: PAPER, stone: P.wood[1] },
+      },
+    ],
+    seconds: 1.2,
+    hitMs: 130,
+    colors: [...PAPER, P.wood[1]],
+  },
+  smokeThread: {
+    parts: every(
+      [
+        { x: -18, y: 4 },
+        { x: 8, y: -4, delay: 0.16, options: { seed: 6 } },
+        { x: 26, y: 2, delay: 0.3, options: { seed: 11 } },
+      ],
+      { fx: 'shadow/shadow-flames', speed: 1.2, until: 1.1, options: { palette: SMOKE } },
+    ),
+    seconds: 1.4,
+    hitMs: 200,
+    colors: SMOKE,
+  },
+  ashStillWarm: {
+    parts: [
+      { fx: 'impacts/heavy-landing', speed: 1.5, options: { palette: SMOKE, stone: P.stone[1] } },
+      {
+        fx: 'fire/fire-ring',
+        delay: 0.1,
+        until: 0.8,
+        speed: 2,
+        options: { palette: FIRE, reach: 34 },
+      },
+    ],
+    seconds: 1.2,
+    hitMs: 120,
+    colors: [...SMOKE, ...FIRE, P.stone[1]],
   },
   higherStill: {
     parts: every([{ x: -16 }, { x: 16, delay: 0.14 }, { delay: 0.3 }], {

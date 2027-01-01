@@ -9,7 +9,7 @@ import { YEAR_3_BEATS } from '../../data/year3';
 import { YEAR_4_BEATS } from '../../data/year4';
 import { YEAR_5_BEATS } from '../../data/year5';
 import { YEAR_6_BEATS } from '../../data/year6';
-import { CAST } from '../../data/story';
+import { CAST, SCENES } from '../../data/story';
 import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -23,6 +23,7 @@ import {
   objectiveOf,
   sceneAsked,
   stepOf,
+  tracesIn,
   trackNow,
   type StoryNpc,
 } from './storyNow';
@@ -221,5 +222,51 @@ describe('the empty school (#549)', () => {
     for (let at = 1; at < 7; at++) none.nextYear();
     for (const beat of home) none.live(beat);
     expect([echoes(none), stones(none)]).toEqual([0, 0]);
+  });
+});
+
+describe('the book Yuki left, then the creatures of the empty school (#550, #551)', () => {
+  const wings = [
+    'y7TracksSeen',
+    'y7NoteRead',
+    'y7CoatFound',
+    'y7SchoolIn',
+    'y7DormSeen',
+    'y7KitchenSeen',
+    'y7LibrarySeen',
+  ] as const;
+
+  it('opens for Arawa only, then it is night, and the two of the school are left to catch', () => {
+    const progress = seventh(...wings);
+    expect(stepOf(progress)).toBe('y7Register');
+    const scene = SCENES.find(({ beat }) => beat === 'y7RegisterRead');
+    expect(scene).toMatchObject({ zone: 'library', revealed: 'register', act: 'registerRead' });
+    expect(tracesIn('library', progress).map(({ name }) => name)).toEqual(['register']);
+    progress.live('y7RegisterRead');
+    expect(stepOf(progress)).toBe('y7Species');
+    expect(objectiveOf(progress)?.params).toMatchObject({ names: 'Shojime, Usukemu' });
+    progress.record({ species: 'usukemu', ...BOND });
+    expect(stepOf(progress)).toBe('y7Species');
+    progress.record({ species: 'shojime', ...BOND });
+    // Miagero is for whoever finds it: nobody asks for it.
+    expect(stepOf(reload(progress))).not.toBe('y7Species');
+  });
+
+  it('finds the shadow of year 5 very small, once nobody looks up at it', () => {
+    for (const [ending, before, after] of [
+      ['soothed', [], []],
+      ['repelled', ['ropedRock'], ['splitStone']],
+    ] as const) {
+      const progress = finished(6, ending);
+      progress.nextYear();
+      const stones = () =>
+        decorIn('outdoor', progress)
+          .map(([prop]) => prop)
+          .filter((prop) => prop === 'ropedRock' || prop === 'splitStone');
+      for (const beat of wings) progress.live(beat);
+      expect(stones(), ending).toEqual(before);
+      progress.live('y7RegisterRead');
+      expect(stones(), ending).toEqual(after);
+    }
   });
 });

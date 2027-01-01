@@ -240,6 +240,17 @@ export const TRACES: readonly TraceDef[] = [
       [7.6 + (i % 2) * 0.5, y],
     ],
   })),
+  // What is left of the title of the oldest book (docs/year-7.md, step 4).
+  {
+    zone: 'library',
+    name: 'register',
+    steps: ['y7Register'],
+    foot: 'words',
+    path: [
+      [11.2, 6.2],
+      [8.8, 6.2],
+    ],
+  },
   ...SIX.map(([foot, ...path]): TraceDef => ({
     zone: 'hearth',
     name: 'stone',

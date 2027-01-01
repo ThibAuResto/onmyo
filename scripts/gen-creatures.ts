@@ -22,6 +22,7 @@ import {
   restSheet,
   rousedSheet,
   lastSheet,
+  tallSheet,
 } from '../src/core/art/fighters';
 import { encodePng } from './png';
 
@@ -33,6 +34,7 @@ export function drawnFiles(): Record<string, Bitmap> {
     [`${OUT}/crowd.png`]: crowdSheet(),
     ...Object.fromEntries(DRAWN.map((id) => [`${OUT}/creatures/${id}.png`, creatureSheet(id)])),
     ...Object.fromEntries(FIGHTER_IDS.map((id) => [`${OUT}/fighters/${id}.png`, fighterSheet(id)])),
+    [`${OUT}/fighters/miageroTall.png`]: tallSheet(),
     ...Object.fromEntries(GUARDIANS.map((id) => [`${OUT}/guardians/${id}.png`, guardianSheet(id)])),
     ...Object.fromEntries(GUARDIANS.map((id) => [`${OUT}/guardians/${id}Last.png`, lastSheet(id)])),
     ...Object.fromEntries(

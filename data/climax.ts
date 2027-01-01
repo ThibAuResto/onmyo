@@ -25,6 +25,8 @@ export interface ClimaxDef {
   readonly species: SpeciesId | Readonly<Record<HouseId, SpeciesId>>;
   /** What it goes by that night, and looks like, if not as its kind does. */
   readonly guise?: Readonly<Record<HouseId, { readonly name: string; readonly sheet: SheetKey }>>;
+  /** Drawn so that night, if not as its kind is. */
+  readonly sheet?: SheetKey;
   /** Its strength that night, if not what it has when wild. */
   readonly strength?: Strength;
   /** The same against a house whose shiki it is weak to: as hard a night for everyone. */
@@ -139,6 +141,9 @@ export const CLIMAXES = {
     zone: 'outdoor',
     npc: 'miagero',
     species: 'miagero',
+    // Everyone's fear at its back: far taller, and stronger, than whom one meets later (data/combat/creatures.ts).
+    sheet: 'miageroTall',
+    strength: { hp: 112, attack: 21, defense: 10 },
     morale: { soothed: 25, repelled: -25 },
     meet: 'y5MiageroMeet',
     choose: 'y5MiageroChoose',
@@ -191,9 +196,10 @@ export function climaxSpecies(id: ClimaxId, house: HouseId): SpeciesId {
 
 /** Its creature as it fights that night. */
 export function climaxFoe(id: ClimaxId, house: HouseId): SpeciesDef {
-  const { strength, against, guise }: ClimaxDef = CLIMAXES[id];
+  const { strength, against, guise, sheet }: ClimaxDef = CLIMAXES[id];
   return {
     ...SPECIES[climaxSpecies(id, house)],
+    ...(sheet && { sheet }),
     ...guise?.[house],
     ...strength,
     ...against?.[house],

@@ -16,6 +16,7 @@ import { LAST_STAGES, stageFrame } from '../world/farewell';
 import { hamatsu, isabi, tsuyuma } from './fightersYear3';
 import { obiko, taruhi, yudaki } from './fightersYear4';
 import { hanobu, madeka, oboroga } from './fightersYear5';
+import { YEAR_7_FIGHTERS } from './creaturesYear7';
 import { ikunagi, kiriami, sagibi } from './fightersYear6';
 
 type Pose = 'front' | 'back';
@@ -1063,7 +1064,7 @@ export const FIGHTERS = {
   ikunagi: { paint: ikunagi, size: 128 },
   kiriami: { paint: kiriami, size: 128 },
   yurazu: { paint: yurazuFights, size: 128 },
-  miagero: { paint: miageroFights, size: 128 },
+  ...YEAR_7_FIGHTERS,
 } as const satisfies Record<string, { paint: Painter; size: number }>;
 export type FighterId = keyof typeof FIGHTERS;
 export const FIGHTER_IDS = Object.keys(FIGHTERS) as FighterId[];
@@ -1089,6 +1090,18 @@ export function fighterSheet(id: FighterId): Bitmap {
   const sheet = createBitmap(2 * size, size);
   blit(sheet, draw(id, 'front', false, size, 1), 0, 0);
   blit(sheet, draw(id, 'back', false, size, 1), size, 0);
+  return sheet;
+}
+
+/** The shadow at the head of the parade, as tall as everyone's fear: facing us, then from behind. */
+export function tallSheet(): Bitmap {
+  const side = 128;
+  const sheet = createBitmap(2 * side, side);
+  [false, true].forEach((back, i) => {
+    const f = new Figure(side, side, INK);
+    miageroFights({ f, back });
+    blit(sheet, f.image, i * side, 0);
+  });
   return sheet;
 }
 

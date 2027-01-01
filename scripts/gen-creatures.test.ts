@@ -13,9 +13,11 @@ import { decodePng } from './png';
 const files = drawnFiles();
 const sheets = new Map(DRAWN.map((id) => [id, creatureSheet(id)] as const));
 
-/** Sat or laid down, no species: another drawing of one. */
-const isPose = (id: string): id is 'okuroSit' | 'aobiLies' | 'kawaroLies' | 'takoroLies' =>
-  /(Sit|Lies)$/.test(id);
+/** Sat, laid down or grown tall, no species: another drawing of one. */
+const isPose = (
+  id: string,
+): id is 'okuroSit' | 'aobiLies' | 'kawaroLies' | 'takoroLies' | 'miageroTall' =>
+  /(Sit|Lies|Tall)$/.test(id);
 const SPECIES_DRAWN = DRAWN.filter((id) => !isPose(id));
 
 describe('code-drawn creatures (#220)', () => {
