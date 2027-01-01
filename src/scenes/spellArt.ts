@@ -1,7 +1,9 @@
 /** What the spells paint, in plain rectangles on whole pixels: in a fight, and on the map. */
 import type Phaser from 'phaser';
+import { ACTION_ICONS, ICON_INKS, ICON_SIZE } from '../../data/ui/actionIcons';
 import { FEET, REVEAL, type Foot } from '../../data/traces';
 import { hash } from '../core/art/noise';
+import type { UiRect } from '../core/ui/dialogueBand';
 import type { SpellFrame } from '../core/combat/spellEffect';
 import { inkReach, turned, type Point, type Print } from '../core/world/traces';
 
@@ -75,4 +77,22 @@ export function drawPrint(
   for (const d of dabs) g.fillRect(x + d.x, y + d.y + 1, d.w, d.h);
   g.fillStyle(REVEAL.light, shown);
   for (const d of dabs) g.fillRect(x + d.x, y + d.y, d.w, d.h);
+}
+
+/** What an action of the battle menu looks like (#604), in the middle of its tile. */
+export function drawActionIcon(
+  g: Phaser.GameObjects.Graphics,
+  action: keyof typeof ACTION_ICONS,
+  tile: UiRect,
+  alpha: number,
+): void {
+  const left = tile.x + Math.round((tile.width - ICON_SIZE) / 2);
+  const top = tile.y + Math.round((tile.height - ICON_SIZE) / 2);
+  ACTION_ICONS[action].forEach((row, y) => {
+    for (const { index, 0: run } of row.matchAll(/([a-z])\1*/g)) {
+      const ink = ICON_INKS[run.charAt(0) as keyof typeof ICON_INKS];
+      g.fillStyle(parseInt(ink.slice(1), 16), alpha);
+      g.fillRect(left + index, top + y, run.length, 1);
+    }
+  });
 }

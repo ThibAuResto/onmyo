@@ -8,6 +8,7 @@ import {
   joinLines,
   matchupLine,
   spellLine,
+  spellReady,
 } from './battleMessages';
 import type { AttackDef } from './model';
 
@@ -125,6 +126,21 @@ describe('matchupLine', () => {
     expect(matchupLine('attack.splash', 'weak', 'Takoro')?.(keys)).toBe(
       'battle.matchup.weak(attack.splash,Takoro)',
     );
+  });
+});
+
+describe('spellReady (#604)', () => {
+  const ready = { mayCast: true, noHeal: null, mayShield: true, maySlow: true } as const;
+  it.each([
+    ['tame', { mayCast: false }],
+    ['bind', { mayCast: false }],
+    ['heal', { noHeal: 'spent' }],
+    ['heal', { noHeal: 'full' }],
+    ['shield', { mayShield: false }],
+    ['slow', { maySlow: false }],
+  ] as const)('%s: greyed with %o, and only it', (method, over) => {
+    expect(spellReady(method, ready)).toBe(true);
+    expect(spellReady(method, { ...ready, ...over })).toBe(false);
   });
 });
 

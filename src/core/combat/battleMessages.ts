@@ -135,6 +135,24 @@ export function spellLine(method: BattleSpell, battle: SpellState): Line {
   }
 }
 
+/** True when this spell would do something now: its button is greyed otherwise (#604). */
+export function spellReady(
+  method: BattleSpell,
+  battle: Pick<SpellState, 'mayCast' | 'noHeal' | 'mayShield' | 'maySlow'>,
+): boolean {
+  switch (method) {
+    case 'tame':
+    case 'bind':
+      return battle.mayCast;
+    case 'heal':
+      return battle.noHeal === null;
+    case 'shield':
+      return battle.mayShield;
+    case 'slow':
+      return battle.maySlow;
+  }
+}
+
 /** A message's lines, joined into one text. */
 export function joinLines(lines: readonly Line[], t: Translator): string {
   return lines.map((line) => line(t)).join(' ');

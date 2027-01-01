@@ -65,6 +65,7 @@ import {
   joinLines,
   matchupLine,
   spellLine,
+  spellReady,
   type Line,
 } from '../core/combat/battleMessages';
 import { matchupOf, type Matchup } from '../core/combat/damage';
@@ -96,7 +97,9 @@ import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import {
   byFamily,
-  familyOf,
+  buttonName,
+  familyName,
+  type FamilyGroup,
   stepInMenu,
   TEAM_SLOTS,
   type SideItem,
@@ -107,6 +110,7 @@ import {
   slideBand,
   type BattleLayout,
   type CardLayout,
+  type PictureCell,
   type TextArea,
 } from '../core/ui/battleLayout';
 import type { UiRect } from '../core/ui/dialogueBand';
@@ -129,7 +133,7 @@ import { wantsStill } from './motion';
 import { showText } from './pixelText';
 import { BASE, fitUiCamera, fitWorldCamera, layoutOf, onScreenResize, snapToArt } from './screen';
 import { addEffectSprite, playEffect, preloadEffects } from './effects';
-import { paintDabs } from './spellArt';
+import { drawActionIcon, paintDabs } from './spellArt';
 import {
   centred,
   cssColor,
@@ -139,7 +143,6 @@ import {
   drawChosen,
   drawCursor,
   drawOfudaColumn,
-  drawPageArrow,
   drawPaper,
   drawSeal,
   frame,
@@ -149,7 +152,7 @@ import {
   type BadgeTexts,
 } from './washi';
 import { pointingOf } from '../input/pointing';
-import { aimOn, crossBox, crossed, pageArrowBox } from './taps';
+import { aimOn, crossBox, crossed } from './taps';
 
 export const BATTLE_SCENE = 'Battle';
 
@@ -228,24 +231,23 @@ const STONE = cssColor(WASHI_COLORS.stone);
 const METHODS: readonly BattleSpell[] = ['tame', 'bind', 'heal', 'shield', 'slow'];
 const CARES: readonly BattleSpell[] = ['heal', 'shield', 'slow'];
 
-/** What is written on a button. */
-const buttonName = (item: SideItem): string =>
-  item.kind === 'spell'
-    ? SPELLS[item.method].name
-    : item.kind === 'order'
-      ? 'battle.vigil.order'
-      : 'battle.team.switchTo';
-
-/** One item of the menu: an attack, or one of the buttons under them. */
+/** One item of the menu: an attack, a family to open, or what one holds (#604). */
 type MenuEntry =
-  | { kind: 'attack'; index: number; def: AttackDef }
-  /** `index`: its place among the buttons. */
-  | (SideItem & { index: number });
+  { kind: 'attack'; index: number; def: AttackDef } | { kind: 'family'; index: number } | SideItem;
+
+const iconOf = (item: SideItem) => (item.kind === 'spell' ? item.method : item.kind);
+const FAMILY_ICONS = { capture: 'tame', support: 'shield', team: 'switch' } as const;
+/** A family that holds one spell shows that spell. */
+const familyIcon = ({ family, items }: FamilyGroup) => {
+  const [only] = items;
+  return items.length === 1 && only !== undefined ? iconOf(only) : FAMILY_ICONS[family];
+};
 
 type Stage =
   /** `holdMs`: it stays at least that long, for what plays meanwhile. */
   | { kind: 'message'; lines: readonly Line[]; next: () => void; holdMs?: number }
-  | { kind: 'menu' }
+  /** `open`: the family whose spells are in the attacks' place. */
+  | { kind: 'menu'; open: number | null }
   /**
    * Picking who comes out (#159), in the grid: by choice, at the cost of the
    * turn, or `forced` once the creature out is down, with no way back.
@@ -256,6 +258,8 @@ type Stage =
   | { kind: 'attack'; run: GestureRun; lingerMs: number }
   | { kind: 'cast'; method: BattleSpell; run: GestureRun; lingerMs: number }
   | { kind: 'parry'; run: GestureRun; lingerMs: number };
+
+type MenuStage = Extract<Stage, { kind: 'menu' }>;
 
 /** A stage that plays a gesture on the timing bar. */
 type GestureStage = Extract<Stage, { run: GestureRun }>;
@@ -306,11 +310,17 @@ export class BattleScene extends Phaser.Scene {
   /** Someone else's shiki, last of the team for this fight only (data/climax.ts). */
   private ally: (NonNullable<ReturnType<typeof allyOf>> & { readonly species: SpeciesId }) | null =
     null;
-  /** The buttons under the attacks: the spells, then the team. */
-  private side: readonly SideItem[] = [];
+  /** Right of the attacks: the spells, then the team. */
+  private families: readonly FamilyGroup[] = [];
   private accent!: Accent;
-  private stage: Stage = { kind: 'menu' };
+  private stage: Stage = { kind: 'menu', open: null };
   private cursor = 0;
+  /** The same in an open family. Both stay on the last choice, turn after turn. */
+  private sideCursor = 0;
+  /** The last choice in each family. */
+  private lastIn: number[] = [];
+  /** The family it was made in: where a turn not taken leads back. */
+  private opened: number | null = null;
   /**
    * True while the fight fades in or out: input is ignored, so the confirm
    * that started the fight does not also act in it, nor one pressed while it ends.
@@ -364,13 +374,13 @@ export class BattleScene extends Phaser.Scene {
   private cells: CellTexts[] = [];
   /** What `draw` last drew. */
   private drawn: { looks: string; layout: BattleLayout | null } = { looks: '', layout: null };
-  private spellNames: Phaser.GameObjects.Text[] = [];
+  /** Names of the families, then names and gestures of what the open one holds. */
+  private familyNames: Phaser.GameObjects.Text[] = [];
+  private itemTexts: { name: Phaser.GameObjects.Text; tag: Phaser.GameObjects.Text }[] = [];
   /** Every interface text, made sharp again on each resize. */
   private uiTexts: Phaser.GameObjects.Text[] = [];
   /** Which way the player leans, as the fight begins: who the challenger brings hangs on it. */
   private leaning: Leaning = 'light';
-  /** The attacks of the creature out, then the side column, in menu order. */
-  private entries: readonly MenuEntry[] = [];
 
   constructor() {
     super(BATTLE_SCENE);
@@ -418,7 +428,7 @@ export class BattleScene extends Phaser.Scene {
         (data.kind === 'wild' || data.kind === 'exam' || CARES.includes(m)) &&
         (this.care === null || this.care.spells.includes(m)),
     );
-    this.side = byFamily([
+    this.families = byFamily([
       ...(data.kind === 'vigil' && data.watcher.method === 'bind'
         ? [{ kind: 'order' } as const]
         : []),
@@ -438,11 +448,15 @@ export class BattleScene extends Phaser.Scene {
     this.casting = null;
     this.earlyConfirm = false;
     this.cursor = 0;
+    this.sideCursor = 0;
+    this.lastIn = [];
+    this.opened = null;
     this.band = battleBandStyle(layoutOf(this).ui);
     this.bandHeight = this.band.messageHeight;
     this.rows = [];
     this.cells = [];
-    this.spellNames = [];
+    this.familyNames = [];
+    this.itemTexts = [];
     this.uiTexts = [];
     this.wrapped = { text: '', width: 0 };
   }
@@ -601,14 +615,18 @@ export class BattleScene extends Phaser.Scene {
     this.paper = this.add.graphics();
     this.foeCard = this.cardTexts(false);
     this.playerCard = this.cardTexts(true);
-    this.buildEntries();
     const { attack, badge, gestureTag, spells } = BATTLE_BAND;
     this.cells = Array.from({ length: TEAM_SLOTS }, () => ({
       name: this.text(attack.font, attack.size),
       badge: this.badgeTexts(badge),
       tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
     }));
-    this.spellNames = this.side.map(() => this.text(spells.font, spells.size));
+    this.familyNames = this.families.map(() => this.text(spells.font, spells.size));
+    const most = Math.max(0, ...this.families.map(({ items }) => items.length));
+    this.itemTexts = Array.from({ length: most }, () => ({
+      name: this.text(spells.font, spells.size),
+      tag: this.text(gestureTag.font, gestureTag.size).setColor(STONE),
+    }));
     this.rows = Array.from({ length: this.band.messageLines }, () =>
       this.text(BATTLE_BAND.text.font, BATTLE_BAND.text.size),
     );
@@ -726,9 +744,10 @@ export class BattleScene extends Phaser.Scene {
       trust: this.battle.trust > 0,
       creatureSize: (CREATURE_SIZE * ui.width) / BASE.width,
       attacks: this.battle.playerAttacks.length,
-      side: this.side.map((item) => ({
-        family: familyOf(item),
-        name: measureText(this.texts.t(buttonName(item)), metricsOf(spells.font), spells.size),
+      families: this.families.map((group) => ({
+        name: measureText(this.texts.t(familyName(group)), metricsOf(spells.font), spells.size),
+        // One spell alone is its own cell: nothing to open.
+        holds: group.items.length === 1 ? 0 : group.items.length,
       })),
       bandHeight: this.bandHeight,
     });
@@ -791,8 +810,9 @@ export class BattleScene extends Phaser.Scene {
 
   /** The band's height for the stage: tall for a menu, as the dialogue's for the rest. */
   private bandTarget(): number {
-    const { height, messageHeight } = this.band;
-    return ['menu', 'team', 'ask'].includes(this.stage.kind) ? height : messageHeight;
+    const { height, menuHeight, messageHeight } = this.band;
+    const { kind } = this.stage;
+    return kind === 'menu' ? menuHeight : ['team', 'ask'].includes(kind) ? height : messageHeight;
   }
 
   /** Slides the band towards its height for the stage; only the band moves. */
@@ -819,7 +839,7 @@ export class BattleScene extends Phaser.Scene {
       // An answer is weighed: no press from before it shows takes one.
       if (stage.kind !== 'menu' && stage.kind !== 'team') return;
       if (!this.earlyConfirm) {
-        if (stage.kind === 'menu') this.moveCursor();
+        if (stage.kind === 'menu') this.moveCursor(stage);
         else this.moveTeamCursor(stage);
         this.earlyConfirm = this.actions.justPressed('confirm');
       }
@@ -842,16 +862,26 @@ export class BattleScene extends Phaser.Scene {
         this.stepAnswer(stage, confirm);
         return;
       case 'menu': {
-        this.moveCursor();
-        const entry = this.entries[this.cursor];
+        this.moveCursor(stage);
+        if (stage.open !== null && this.turnsBack()) {
+          playSfx(this, 'cancel');
+          this.toMenu();
+          return;
+        }
+        const entry = this.chosenNow(stage);
         if (!confirm || entry === undefined) return;
         playSfx(this, 'confirm');
+        if (entry.kind === 'family') {
+          // Chosen again, an open one closes.
+          this.toMenu(entry.index === stage.open ? null : entry.index);
+          return;
+        }
         if (entry.kind === 'switch') {
           // The rest of the team down: nobody to call, and the turn is not lost.
           if (this.anyReady()) this.openTeam(false);
           else {
             const line: Line = (t) => t.t('battle.team.nobody');
-            this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
+            this.stage = { kind: 'message', lines: [line], next: () => this.toMenu(this.opened) };
           }
           return;
         }
@@ -951,7 +981,7 @@ export class BattleScene extends Phaser.Scene {
    * Never a gesture: those are the button's, whose press is dated.
    */
   private tapped(stage: Stage): boolean {
-    const { band, paged } = this.layout;
+    const { band } = this.layout;
     if (stage.kind === 'message') return aimOn(this, this.screen, [band])?.takes === true;
     if (stage.kind === 'team') {
       const mate = aimOn(this, this.screen, this.mates());
@@ -968,44 +998,65 @@ export class BattleScene extends Phaser.Scene {
       return answer.takes;
     }
     if (stage.kind !== 'menu') return false;
-    const onSide = this.entries[this.cursor]?.kind !== 'attack';
-    const all = this.menuBoxes();
-    const boxes = this.entries.map((entry, i) =>
-      paged && (entry.kind !== 'attack') !== onSide ? undefined : all[i],
-    );
-    const entry = aimOn(this, this.screen, boxes);
-    if (entry !== null) {
-      if (entry.at !== this.cursor && !entry.takes) playSfx(this, 'menuMove');
-      this.cursor = entry.at;
-      return entry.takes;
-    }
-    if (paged && aimOn(this, this.screen, [this.menuArrow(onSide).box])?.takes === true) {
-      const other = this.entries.findIndex((e) => (e.kind === 'attack') === onSide);
-      if (other !== -1) {
-        this.cursor = other;
-        playSfx(this, 'menuMove');
-      }
-    }
-    return false;
+    const aim = aimOn(this, this.screen, this.menuBoxes(stage));
+    if (aim === null) return false;
+    const at = stage.open !== null ? this.sideCursor : this.cursor;
+    if (aim.at !== at && !aim.takes) playSfx(this, 'menuMove');
+    this.moveTo(stage, aim.at);
+    return aim.takes;
   }
 
-  private toMenu(): void {
-    this.stage = { kind: 'menu' };
+  /** To the attacks, or to what the family `open` holds. */
+  private toMenu(open: number | null = null): void {
+    this.stage = { kind: 'menu', open };
+    this.opened = open;
+    if (open !== null) {
+      this.cursor = this.attackCount + open;
+      this.sideCursor = this.lastIn[open] ?? 0;
+    }
     this.relayout();
   }
 
-  /** The menu for the creature out: its attacks, then the buttons. Built again when another comes out. */
-  private buildEntries(): void {
-    this.entries = [
-      ...this.battle.playerAttacks.map((def, index): MenuEntry => ({ kind: 'attack', index, def })),
-      ...this.side.map((item, index): MenuEntry => ({ ...item, index })),
-    ];
-    this.cursor = 0;
+  private get attackCount(): number {
+    return this.battle.playerAttacks.length;
+  }
+
+  /** The families, one that holds a single thing being that thing. */
+  private tabs(): MenuEntry[] {
+    return this.families.map(({ items: [only, ...others] }, index) =>
+      only !== undefined && others.length === 0 ? only : { kind: 'family', index },
+    );
+  }
+
+  /** What the menu offers: the attacks, or what the open family holds; then the families. */
+  private entries({ open }: MenuStage): readonly MenuEntry[] {
+    const attacks = this.battle.playerAttacks.map((def, index): MenuEntry => ({
+      kind: 'attack',
+      index,
+      def,
+    }));
+    return [...(open === null ? attacks : (this.families[open]?.items ?? [])), ...this.tabs()];
+  }
+
+  /** What the cursor of the menu is on. */
+  private chosenNow(stage: MenuStage): MenuEntry | undefined {
+    return this.entries(stage)[stage.open === null ? this.cursor : this.sideCursor];
   }
 
   /** Where each entry of the menu is. */
-  private menuBoxes(): readonly UiRect[] {
-    return [...this.layout.attacks, ...this.layout.side.buttons];
+  private menuBoxes({ open }: MenuStage): readonly UiRect[] {
+    const { attacks, families, pages } = this.layout;
+    const first = open === null ? attacks : (pages[open] ?? []).map(({ rect }) => rect);
+    return [...first, ...families.map(({ rect }) => rect)];
+  }
+
+  private moveTo({ open }: MenuStage, at: number): void {
+    if (open === null) {
+      this.cursor = at;
+      return;
+    }
+    this.sideCursor = at;
+    if (at < (this.families[open]?.items.length ?? 0)) this.lastIn[open] = at;
   }
 
   /** Where each of the team is, when one is picked. */
@@ -1014,20 +1065,23 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** From one entry of the menu to the next. */
-  private moveCursor(): void {
-    const pages = this.layout.paged
-      ? this.entries.map(({ kind }) => (kind === 'attack' ? 0 : 1))
-      : undefined;
-    this.cursor = this.stepped(this.cursor, this.menuBoxes(), pages);
+  private moveCursor(stage: MenuStage): void {
+    const at = stage.open !== null ? this.sideCursor : this.cursor;
+    this.moveTo(stage, this.stepped(at, this.menuBoxes(stage)));
+  }
+
+  /** Cancel, or the cross of the band: back to what was there before. */
+  private turnsBack(): boolean {
+    return this.actions.justPressed('cancel') || crossed(this, this.screen, this.layout.band);
   }
 
   /** Where this frame's arrows lead from `at`, heard even when they cancel out. */
-  private stepped(at: number, boxes: readonly UiRect[], pages?: readonly number[]): number {
+  private stepped(at: number, boxes: readonly UiRect[]): number {
     // One step per press: a slow frame may hold several (#107).
     let moved = false;
     let to = at;
     for (const move of gridMoves(this.actions)) {
-      const next = stepInMenu(to, move, boxes, pages);
+      const next = stepInMenu(to, move, boxes);
       if (next !== to) moved = true;
       to = next;
     }
@@ -1064,10 +1118,9 @@ export class BattleScene extends Phaser.Scene {
   /** The team grid: back to the menu, unless one is down; or the chosen one comes out. */
   private stepTeam(stage: Extract<Stage, { kind: 'team' }>, confirm: boolean): void {
     this.moveTeamCursor(stage);
-    const back = this.actions.justPressed('cancel') || crossed(this, this.screen, this.layout.band);
-    if (!stage.forced && back) {
+    if (!stage.forced && this.turnsBack()) {
       playSfx(this, 'cancel');
-      this.toMenu();
+      this.toMenu(this.opened);
       return;
     }
     if (!confirm) return;
@@ -1181,7 +1234,7 @@ export class BattleScene extends Phaser.Scene {
       this.homes.player.y,
     );
     this.tweens.add({ targets: this.playerSprite, alpha: { from: 0, to: 1 }, duration: 300 });
-    this.buildEntries();
+    this.cursor = 0;
     return out.species.name;
   }
 
@@ -1193,7 +1246,7 @@ export class BattleScene extends Phaser.Scene {
     const { foeRank, year } = this.battle;
     if (foeRank === null) throw new Error('No capture spell in a duel');
     const line = forbiddenLine(this.battle.foe.species.name, foeRank, year);
-    this.stage = { kind: 'message', lines: [line], next: () => this.toMenu() };
+    this.stage = { kind: 'message', lines: [line], next: () => this.toMenu(this.opened) };
   }
 
   /**
@@ -1238,7 +1291,7 @@ export class BattleScene extends Phaser.Scene {
     this.stage = {
       kind: 'message',
       lines: [(t) => t.t(key, { name })],
-      next: () => this.toMenu(),
+      next: () => this.toMenu(this.opened),
     };
   }
 
@@ -1272,7 +1325,7 @@ export class BattleScene extends Phaser.Scene {
     const why = this.battle.noHeal;
     if (why === null) return this.castStage('heal');
     const line = noHealLine(why, this.battle.player.species.name);
-    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+    return { kind: 'message', lines: [line], next: () => this.toMenu(this.opened) };
   }
 
   /** The creature out gets HP back, and the foe answers. */
@@ -1285,14 +1338,14 @@ export class BattleScene extends Phaser.Scene {
   private shieldStage(): Stage {
     if (this.battle.mayShield) return this.castStage('shield');
     const line: Line = (t) => t.t('battle.shield.spent');
-    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+    return { kind: 'message', lines: [line], next: () => this.toMenu(this.opened) };
   }
 
   /** Yodomi's gesture, or that it was cast already: the turn is not lost then. */
   private slowStage(): Stage {
     if (this.battle.maySlow) return this.castStage('slow');
     const line: Line = (t) => t.t('battle.slow.spent');
-    return { kind: 'message', lines: [line], next: () => this.toMenu() };
+    return { kind: 'message', lines: [line], next: () => this.toMenu(this.opened) };
   }
 
   /** Whoever is out stands guard, and the foe strikes it. */
@@ -1453,7 +1506,7 @@ export class BattleScene extends Phaser.Scene {
       this.stage = {
         kind: 'message',
         lines: [(t) => t.t('battle.vigil.spent', { name })],
-        next: () => this.toMenu(),
+        next: () => this.toMenu(this.opened),
       };
       return;
     }
@@ -1707,9 +1760,10 @@ export class BattleScene extends Phaser.Scene {
     return JSON.stringify([
       stage.kind,
       stage.kind === 'team' ? [stage.cursor, stage.forced] : null,
+      stage.kind === 'menu' ? stage.open : null,
       stage.kind === 'ask' ? stage.cursor : null,
       stage.kind === 'message' ? joinLines(stage.lines, texts) : null,
-      [this.cursor, this.bandHeight, texts.locale, pointingOf(this)],
+      [this.cursor, this.sideCursor, this.bandHeight, texts.locale, pointingOf(this)],
       [shownHp, foe.hp, player.hp, trust, trustGoal, active, foeIndex],
       battle.team.map(({ hp }) => hp),
       [foe.species.name, player.species.name],
@@ -1736,15 +1790,15 @@ export class BattleScene extends Phaser.Scene {
     const stage = this.stage;
     // While the band slides, it is empty paper: its content shows once it is in place.
     const settled = this.bandHeight === this.bandTarget();
+    const open = stage.kind === 'menu' && stage.open !== null;
+    const inCells = ['menu', 'team', 'ask'].includes(stage.kind) && !open;
+    for (const cell of this.cells) setVisible(cell, settled && inCells);
     const inMenu = settled && stage.kind === 'menu';
-    // Compact, the menu shows the attacks or the buttons: the one the cursor is on (#137).
-    const onSide = inMenu && this.entries[this.cursor]?.kind !== 'attack';
-    const inGrid =
-      (inMenu && !(layout.paged && onSide)) ||
-      (settled && (stage.kind === 'team' || stage.kind === 'ask'));
-    const inSide = inMenu && (!layout.paged || onSide);
-    for (const cell of this.cells) setVisible(cell, inGrid);
-    for (const name of this.spellNames) name.setVisible(inSide);
+    for (const name of this.familyNames) name.setVisible(inMenu);
+    for (const { name, tag } of this.itemTexts) {
+      name.setVisible(false);
+      tag.setVisible(false);
+    }
     for (const row of this.rows) row.setVisible(settled);
     if (!settled) return;
     switch (stage.kind) {
@@ -1752,11 +1806,10 @@ export class BattleScene extends Phaser.Scene {
         this.showMessage(joinLines(stage.lines, t), layout.message);
         break;
       case 'menu':
-        this.showMessage(this.menuLine(), layout.prompt);
-        if (inGrid) this.drawAttacks(g);
-        // A duel fought alone offers nothing but the attacks.
-        if (inSide && this.side.length > 0) this.drawSide(g);
-        if (layout.paged && this.side.length > 0) this.drawMenuArrow(g, onSide);
+        this.showMessage(this.menuLine(stage), layout.menuLine);
+        if (stage.open === null) this.drawAttacks(g);
+        else this.drawItems(g, stage.open);
+        this.drawFamilies(g, stage);
         break;
       case 'team': {
         const name = this.battle.player.species.name;
@@ -1792,9 +1845,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** The menu's line: the effectiveness of the attack under the cursor, what the spell does, or the question. */
-  private menuLine(): string {
+  private menuLine(stage: MenuStage): string {
     const t = this.texts;
-    const entry = this.entries[this.cursor];
+    const entry = this.chosenNow(stage);
     const foe = this.battle.foe.species;
     if (entry?.kind === 'attack') {
       const line = matchupLine(entry.def.name, this.matchup(entry.def), foe.name);
@@ -1808,6 +1861,13 @@ export class BattleScene extends Phaser.Scene {
       // In an exam of care, it is the creature faced that it soothes.
       if (care?.calms === entry.method) return t.t('battle.spell.calm', { name: foe.name });
       return spellLine(entry.method, this.battle)(t);
+    }
+    if (entry?.kind === 'switch') {
+      return t.t('battle.team.line');
+    }
+    if (entry?.kind === 'family') {
+      const { items = [] } = this.families[entry.index] ?? {};
+      return `${items.map((item) => t.t(buttonName(item))).join(', ')}.`;
     }
     return t.t('battle.choose', { name: this.battle.player.species.name });
   }
@@ -1864,14 +1924,15 @@ export class BattleScene extends Phaser.Scene {
     const t = this.texts;
     const { attacks } = this.layout;
     const B = this.band;
+    const entries = this.entries({ kind: 'menu', open: null });
     this.cells.forEach((texts, i) => {
       const rect = attacks[i];
-      const entry = this.entries[i];
+      const entry = entries[i];
       if (rect === undefined || entry?.kind !== 'attack') {
         setVisible(texts, false);
         return;
       }
-      const chosen = this.entries[this.cursor] === entry;
+      const chosen = this.cursor === i;
       if (chosen) drawChosen(g, rect);
       else frame(g, rect, WASHI_COLORS.ink, 1);
       const inner = this.innerOf(rect);
@@ -1899,49 +1960,108 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** Beside a compact menu's page, an arrow towards the other. */
-  private drawMenuArrow(g: Phaser.GameObjects.Graphics, onSide: boolean): void {
-    const { page, y, to } = this.menuArrow(onSide);
-    drawPageArrow(g, page, y, to, this.accent);
+  /** False for what would do nothing now: a spell already cast, an order already given. */
+  private readyNow(item: SideItem): boolean {
+    if (item.kind === 'spell') return spellReady(item.method, this.battle);
+    return item.kind === 'switch' || !this.battle.watcherSpent;
   }
 
-  private menuArrow(onSide: boolean) {
-    const { band, column, side, attacks } = this.layout;
-    if (onSide) {
-      const page = { ...band, x: column.x + column.width };
-      // Between two rows, where the cursor never is.
-      const y =
-        (side.buttons[0]?.y ?? band.y) +
-        (side.buttons[0]?.height ?? 0) +
-        this.band.spells.rowGap / 2;
-      return { page, y, to: 'left', box: pageArrowBox(page, y, 'left') } as const;
-    }
-    const last = attacks.at(-1);
-    const y = last === undefined ? band.y : last.y - this.band.grid.rowGap / 2;
-    return { page: band, y, to: 'right', box: pageArrowBox(band, y, 'right') } as const;
+  /** A cell and its drawing, greyed when it does nothing now. */
+  private drawPicture(
+    g: Phaser.GameObjects.Graphics,
+    { rect, tile, beside }: PictureCell,
+    action: Parameters<typeof drawActionIcon>[1],
+    chosen: boolean,
+    ready: boolean,
+  ): void {
+    if (chosen) drawChosen(g, rect);
+    g.fillStyle(WASHI_COLORS.rail, 1).fillRect(tile.x, tile.y, tile.width, tile.height);
+    drawActionIcon(g, action, tile, ready ? 1 : this.band.spells.greyed);
+    g.fillStyle(WASHI_COLORS.ink, 1);
+    if (beside) g.fillRect(tile.x + tile.width, rect.y, 1, rect.height);
+    else g.fillRect(rect.x, tile.y + tile.height, rect.width, 1);
+    frame(g, rect, WASHI_COLORS.ink, 1);
   }
 
-  /** The buttons, by family; the cursor on the current one. */
-  private drawSide(g: Phaser.GameObjects.Graphics): void {
+  /** The families right of the attacks; the open one marked, its name on the accent. */
+  private drawFamilies(g: Phaser.GameObjects.Graphics, stage: MenuStage): void {
+    const { families, divider, attacks, pages } = this.layout;
+    const { dash, cursor, families: style } = this.band;
+    const first = stage.open === null ? attacks.length : (pages[stage.open] ?? []).length;
+    const at = (stage.open === null ? this.cursor : this.sideCursor) - first;
+    if (divider !== null) dottedLine(g, divider.x, divider.y, divider.height, false, dash);
+    families.forEach((cell, i) => {
+      const name = this.familyNames[i];
+      const group = this.families[i];
+      if (name === undefined || group === undefined) return;
+      const { rect, text } = cell;
+      const ready = group.items.some((item) => this.readyNow(item));
+      const open = stage.open === i;
+      this.drawPicture(g, cell, familyIcon(group), at === i, ready);
+      showText(name, this.texts.t(familyName(group)));
+      inkOf(name, open ? cssColor(this.accent.moon) : ready ? INK : STONE);
+      if (open) {
+        g.fillStyle(this.accent.color, 1);
+        g.fillRect(text.x + 1, text.y + 1, text.width - 2, text.height - 2);
+        if (divider !== null) this.drawTip(g, divider.x, rect.y + rect.height / 2, style.tip);
+      }
+      name.setPosition(
+        text.x + Math.round((text.width - name.width) / 2),
+        centred(text.y, text.height, name),
+      );
+      if (at === i) drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
+    });
+  }
+
+  /** What the open family holds: each its drawing, its name, and its gesture where there is room. */
+  private drawItems(g: Phaser.GameObjects.Graphics, open: number): void {
     const t = this.texts;
     const B = this.band;
-    const { dividers, buttons } = this.layout.side;
-    for (const { x, y, height } of dividers) dottedLine(g, x, y, height, false, B.dash);
-    const current = this.entries[this.cursor];
-    buttons.forEach((row, i) => {
-      const name = this.spellNames[i];
-      const item = this.side[i];
-      if (name === undefined || item === undefined) return;
-      const chosen = current !== undefined && current.kind !== 'attack' && current.index === i;
-      if (chosen) drawChosen(g, row);
-      else frame(g, row, WASHI_COLORS.ink, 1);
-      showText(name, t.t(buttonName(item)));
-      name.setPosition(
-        row.x + Math.round((row.width - name.width) / 2),
-        centred(row.y, row.height, name),
-      );
-      if (chosen) drawCursor(g, row.x, row.y + row.height / 2, B.cursor, this.accent);
+    if (pointingOf(this) !== 'keys') drawSeal(g, crossBox(this.layout.band), this.accent, 'cross');
+    (this.layout.pages[open] ?? []).forEach((cell, i) => {
+      const item = this.families[open]?.items[i];
+      const texts = this.itemTexts[i];
+      if (item === undefined || texts === undefined) return;
+      const { rect, text, beside } = cell;
+      const ready = this.readyNow(item);
+      const chosen = i === this.sideCursor;
+      this.drawPicture(g, cell, iconOf(item), chosen, ready);
+      const { name, tag } = texts;
+      showText(name.setVisible(true), t.t(buttonName(item)));
+      inkOf(name, ready ? INK : STONE);
+      const tagged = item.kind === 'spell' && beside;
+      if (tagged) {
+        showText(
+          tag.setVisible(true),
+          t.t(`battle.gestureTag.${SPELLS[item.method].gesture.kind}`),
+        );
+      }
+      const left = text.x + B.grid.padX;
+      if (!beside) {
+        name.setPosition(
+          text.x + Math.round((text.width - name.width) / 2),
+          centred(text.y, text.height, name),
+        );
+      } else if (tagged && text.height >= 2 * B.attack.lineHeight) {
+        const inner = this.innerOf(rect);
+        name.setPosition(left, centred(inner.top, B.attack.lineHeight, name));
+        tag.setPosition(left, centred(inner.badge, B.badge.height, tag));
+      } else {
+        name.setPosition(left, centred(text.y, text.height, name));
+        tag.setPosition(
+          text.x + text.width - B.grid.padX - tag.width,
+          centred(text.y, text.height, tag),
+        );
+      }
+      if (chosen) drawCursor(g, rect.x, rect.y + rect.height / 2, B.cursor, this.accent);
     });
+  }
+
+  /** A triangle of the accent pointing left, its middle on a line. */
+  private drawTip(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number): void {
+    const left = x - Math.floor(width / 2);
+    g.fillStyle(this.accent.color, 1);
+    g.fillTriangle(left + width, y - width, left + width, y + width, left, y);
   }
 
   /**
