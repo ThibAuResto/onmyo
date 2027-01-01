@@ -28,16 +28,7 @@ import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
 import { progressOf } from '../progress/installProgress';
 import { fitUiCamera, onScreenResize } from './screen';
-import {
-  centred,
-  drawChosen,
-  drawCursor,
-  drawOfudaColumn,
-  drawPaper,
-  frame,
-  preloadWashi,
-  washiText,
-} from './washi';
+import { centred, drawCursor, drawOfudaColumn, drawPaper, preloadWashi, washiText } from './washi';
 import { showText } from './pixelText';
 import { aimOn } from './taps';
 
@@ -288,16 +279,15 @@ export class DialogueScene extends Phaser.Scene {
   private drawChoices(): void {
     const panel = this.panel;
     if (panel === null) return;
-    const { borderAlpha, cursor } = this.style.choices;
+    const { cursor, cursorGap } = this.style.choices;
     const g = this.choiceArt.clear();
     drawPaper(g, panel.panel, this.accent, { innerLine: false });
     panel.rows.forEach(({ rect, x }, i) => {
       const text = this.choiceRows[i];
       text?.setPosition(x, centred(rect.y, rect.height, text));
       if (i === this.dialogue.choice) {
-        drawChosen(g, rect);
-        drawCursor(g, rect.x, rect.y + rect.height / 2, cursor, this.accent);
-      } else frame(g, rect, WASHI_COLORS.ink, borderAlpha);
+        drawCursor(g, x - cursorGap, rect.y + rect.height / 2, cursor, this.accent);
+      }
     });
   }
 

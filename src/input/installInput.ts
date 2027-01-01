@@ -5,6 +5,7 @@ import type { Action, ActionReader, ActionSink } from '../core/input/actions';
 import { ActionState } from '../core/input/ActionState';
 import { controlNameKey } from '../core/input/controls';
 import { parseMapping, type ControlMapping } from '../core/input/mapping';
+import type { UiRect } from '../core/ui/dialogueBand';
 import { KeyboardSource } from './KeyboardSource';
 
 const REGISTRY_KEY = 'actions';
@@ -63,6 +64,16 @@ export function controlNameOf(
   if (mapping === undefined) throw new Error('Input layer missing: call installInput(game) first');
   return texts.t(controlNameKey(mapping, action, isTouched(owner)));
 }
+
+const PAD_KEY = 'touch-pad';
+
+/** Tells where the four ways stand over the canvas, in its pixels: null, off the screen. */
+export const setPad = (game: Phaser.Game, where: () => UiRect | null): void =>
+  void game.registry.set(PAD_KEY, where);
+
+/** Where they stand now: what is written at the bottom left keeps beside them (#615). */
+export const padOf = (owner: { readonly registry: Phaser.Data.DataManager }): UiRect | null =>
+  (owner.registry.get(PAD_KEY) as (() => UiRect | null) | undefined)?.() ?? null;
 
 const READING = 'reading';
 

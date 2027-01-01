@@ -46,6 +46,7 @@ import {
   artZoom,
   AVATAR_ROWS,
   avatarLayout,
+  clearOf,
   nameSize,
   shrunkSize,
   standings,
@@ -54,7 +55,7 @@ import {
 import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
 import { textsOf } from '../i18n/installI18n';
-import { actionsOf } from '../input/installInput';
+import { actionsOf, padOf } from '../input/installInput';
 import { Progress, progressOf } from '../progress/installProgress';
 import type { GameSave } from '../save/gameSave';
 import { autoSaveOf } from '../save/installSave';
@@ -88,7 +89,7 @@ import {
 } from './washi';
 import { stepAt } from '../core/ui/tap';
 import { pointingOf } from '../input/pointing';
-import { aimOn, closingSeal, crossed, tapAt } from './taps';
+import { aimOn, closingSeal, crossed, inUi, tapAt } from './taps';
 
 /** `continue` only shows once there is a game (#271). */
 const ENTRIES = ['continue', 'begin', 'books', 'settings'] as const;
@@ -579,11 +580,13 @@ export class TitleScene extends Phaser.Scene {
       this.games.resume === null
         ? (boxes[0]?.y ?? 0) - 4
         : ui.height - saved.bottom - saved.where.height;
-    const under = { x: entry.x, width: ui.width / 2, y: whereY };
+    const both = { y: whereY - saved.who.height, height: saved.who.height + saved.where.height };
+    const x = clearOf(entry.x, both, this.padInUi());
+    const under = { x, width: ui.width / 2, y: whereY };
     this.write(this.where, where, { ...under, height: saved.where.height }, 'left');
     // Nothing is written over the team: the place alone, where the whole line would be.
     const [first] = standings(ui, this.team.length);
-    const room = first === undefined ? ui.width : first.x - TITLE.team.half * artZoom(ui) - entry.x;
+    const room = first === undefined ? ui.width - x : first.x - TITLE.team.half * artZoom(ui) - x;
     if (this.where.width > room && short !== undefined) {
       this.write(this.where, short, { ...under, height: saved.where.height }, 'left');
     }
@@ -592,6 +595,14 @@ export class TitleScene extends Phaser.Scene {
     this.who.setFontSize(saved.who.size);
     this.who.setFontSize(shrunkSize(saved.who.size, this.who.width, room));
     this.write(this.who, who, { ...under, y: whereY - height, height }, 'left');
+  }
+
+  /** What the four ways of the touch screen cover, in interface pixels. */
+  private padInUi(): UiRect | null {
+    const pad = padOf(this);
+    if (pad === null) return null;
+    const { uiZoom } = this.screen;
+    return { ...inUi(pad, this.screen), width: pad.width / uiZoom, height: pad.height / uiZoom };
   }
 
   /** What went wrong; else whose game « Continue » takes up, then their brotherhood and where they are. */

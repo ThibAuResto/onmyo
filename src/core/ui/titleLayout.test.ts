@@ -15,6 +15,7 @@ import {
   artZoom,
   AVATAR_ROWS,
   avatarLayout,
+  clearOf,
   nameSize,
   standings,
   titleEntries,
@@ -122,4 +123,20 @@ describe.each(INTERFACES)('the title screen and the character panel on $width×$
       }
     });
   }
+});
+
+describe('the line of the saved game, and the touch controls over it (#615)', () => {
+  const line = { y: 300, height: 29 };
+
+  it('starts where it did while nothing covers it', () => {
+    expect(clearOf(30, line, null)).toBe(30);
+    expect(clearOf(30, line, { x: 0, y: 200, width: 90, height: 100 })).toBe(30);
+    // A phone: the ways stand in the black band at the side.
+    expect(clearOf(30, line, { x: -100, y: 250, width: 90, height: 90 })).toBe(30);
+  });
+
+  it('starts past them otherwise', () => {
+    const pad = { x: 4, y: 250, width: 90.5, height: 90 };
+    expect(clearOf(30, line, pad)).toBeGreaterThan(pad.x + pad.width);
+  });
 });
