@@ -278,8 +278,8 @@ export const PEOPLE = {
     extras: ['priestHat', 'beard'],
   },
   caretaker: CARETAKER,
-  /** The same, at the foot of the beds (docs/year-7.md, step 3). */
-  caretakerBound: { ...CARETAKER, extras: ['apron', 'keys', 'bound'] },
+  /** The same, at the foot of the beds (docs/year-7.md, step 3): he left his apron and his keys in year 5. */
+  caretakerBound: { ...CARETAKER, extras: ['bound'] },
   /** Ume, in the kitchens. */
   ume: UME,
   /** The same, across the water (docs/year-7.md, step 3). */

@@ -127,7 +127,7 @@ const ECHOES: readonly {
     facing: 'up',
     loose: 'y7EchoOkuro',
     held: 'y7StoneOkuro',
-    stone: [21, 10],
+    stone: [20, 10],
   },
   {
     of: 'year3',

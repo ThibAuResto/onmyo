@@ -61,7 +61,7 @@ Le directeur regarde sa fenêtre éclairée, chaque soir, par-dessus l'eau. Un m
 Le joueur a la clé. Il est en septième année. Il est désormais, sur cette île, **ce qui ressemble le plus à un grand**.
 
 ### 3. L'école vide
-La zone de l'année, c'est **chez soi**. On y va de jour, par le fond de la mer, avec Ren, et on n'entre d'abord que dans les ailes : le dortoir, la cuisine, la bibliothèque. Au pied des lits, le concierge, parti avec Hoshi en année 5, une main levée comme pour compter : il en était à trente-deux. Il est sur la plage à la fin, et l'eau du thé est chaude.
+La zone de l'année, c'est **chez soi**. On y va de jour, par le fond de la mer, avec Ren, et on n'entre d'abord que dans les ailes : le dortoir, la cuisine, la bibliothèque. Au pied des lits, le concierge, parti avec Hoshi en année 5, sans son tablier, arrêté en comptant : il en était à trente-deux. Il est sur la plage à la fin, et l'eau du thé est chaude.
 
 Tout est rangé. Les lits sont faits. Quelqu'un change l'eau des vases. Dans les couloirs, des gens et des bêtes debout, côte à côte, un ofuda sur chacun. On passe entre Ume et un Hayute. Elle a les yeux ouverts, et de la farine sur les mains.
 
