@@ -95,24 +95,29 @@ export const kikuCounts: Act = async (stage) => {
   for (const id of after) await stage.say({ id });
 };
 
-/** Moonlight on the floor, in bands, from under the door. */
+/** Moonlight from under the door, down its steps, then in bands along the floor. */
 function moonUnder(
   scene: Phaser.Scene,
   moon: typeof TOMORROW.moon | typeof ANSWER.moon,
 ): Phaser.GameObjects.Graphics {
-  const { x, y, sill, end, long, tone, alpha } = moon;
+  const { x, y, sill, end, long, steps, tone, alpha } = moon;
   const beam = scene.add
     .graphics()
     .setDepth(ROOM_DARK_DEPTH + 1)
     .setBlendMode(Phaser.BlendModes.ADD)
     .setAlpha(0);
   const bands = 6;
+  const caught = (at: number): number => {
+    if (at >= steps.to) return 1;
+    const onEdge = steps.from.some((edge) => at >= edge && at < edge + steps.edge);
+    return onEdge ? steps.onEdge : steps.onFace;
+  };
   for (let row = 0; row < long; row += 2) {
     const t = row / long;
     const wide = Math.round((sill + (end - sill) * t) / 2) * 2;
     beam
-      .fillStyle(hexNumber(tone), alpha * (1 - Math.floor(t * bands) / bands))
-      .fillRect(Math.round(x * TILE - wide / 2), y * TILE + row, wide, 2);
+      .fillStyle(hexNumber(tone), alpha * caught(y + row) * (1 - Math.floor(t * bands) / bands))
+      .fillRect(Math.round(x - wide / 2), y + row, wide, 2);
   }
   return beam;
 }
