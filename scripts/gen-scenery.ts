@@ -17,7 +17,7 @@ import { PAINTERS, WALL_MASKS } from '../src/core/art/scenery/index';
 import { gardenWall } from '../src/core/art/scenery/stones';
 import type { Drawn } from '../src/core/art/scenery/buildings';
 import { layOut, litFrame, type AtlasFrame } from '../src/core/world/scenery';
-import { encodePng } from './png';
+import { encodePng, within256 } from './png';
 
 const GEN = 'public/assets/gen';
 const ATLAS_WIDTH = 1024;
@@ -121,7 +121,7 @@ export function sceneryFiles(): ReadonlyMap<string, Buffer> {
       kinds ??= groundKinds(scenery);
       files.set(
         `${GEN}/${groundOf(zone, season)}.png`,
-        encodePng(groundImage(scenery, season, kinds)),
+        encodePng(within256(groundImage(scenery, season, kinds))),
       );
     }
   }

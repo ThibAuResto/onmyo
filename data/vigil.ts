@@ -194,6 +194,9 @@ export function assailant(
 /** What a year past does at a post, before it gives. */
 export interface EchoDef {
   readonly says: DialogueId;
+  /** The one of its kind who answers, and what is said instead once it is the player's. */
+  readonly one?: SpeciesId;
+  readonly yours?: DialogueId;
   readonly sound: SfxId;
   /** Who shows up, for as long as it is told, and where they walk to. */
   readonly who?: readonly {
@@ -226,6 +229,8 @@ export const ECHOES: Readonly<Record<EchoedId, Readonly<Record<StoryEnding, Echo
   year2: {
     soothed: {
       says: 'y6EchoWolf',
+      one: 'okuro',
+      yours: 'y6EchoWolfYours',
       sound: 'stepEarth',
       who: [
         { species: 'okuro', at: { x: 25, y: 23 } },
@@ -236,11 +241,23 @@ export const ECHOES: Readonly<Record<EchoedId, Readonly<Record<StoryEnding, Echo
     repelled: { says: 'y6EchoWolfSeal', sound: 'taut', seal: true },
   },
   year3: {
-    soothed: { says: 'y6EchoClam', sound: 'taut', breath: true },
+    soothed: {
+      says: 'y6EchoClam',
+      one: 'shinro',
+      yours: 'y6EchoClamYours',
+      sound: 'taut',
+      breath: true,
+    },
     repelled: { says: 'y6EchoClamSeal', sound: 'taut', seal: true },
   },
   year4: {
-    soothed: { says: 'y6EchoFish', sound: 'rumble', seats: true },
+    soothed: {
+      says: 'y6EchoFish',
+      one: 'yurazu',
+      yours: 'y6EchoFishYours',
+      sound: 'rumble',
+      seats: true,
+    },
     repelled: { says: 'y6EchoFishSeal', sound: 'taut', seal: true },
   },
   year5: {

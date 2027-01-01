@@ -8,7 +8,7 @@ import type { CaptureMethod } from '../core/combat/model';
 import { mayWatch, POST_IDS, type PostId } from '../core/vigil/vigil';
 import type { Progress } from '../progress/installProgress';
 import type { TileArea } from '../core/world/zone';
-import { keptNow, stepOf, type StoryNpc } from './storyNow';
+import { hasCaught, keptNow, stepOf, type StoryNpc } from './storyNow';
 
 /** Who stands at a post now, and the creature that fights there beside the team. */
 export interface Watch {
@@ -40,7 +40,10 @@ export function assaultAt(post: PostId, progress: Progress): NightDef | null {
 /** A year past answers at a post, if its climax ever ended. */
 export function echoOf({ echo }: NightDef, progress: Progress): EchoDef | null {
   const ending = echo === undefined ? null : progress.endingOf(echo);
-  return echo === undefined || ending === null ? null : ECHOES[echo][ending];
+  if (echo === undefined || ending === null) return null;
+  const answer: EchoDef = ECHOES[echo][ending];
+  const { one, yours = answer.says } = answer;
+  return one !== undefined && hasCaught(one, progress) ? { ...answer, says: yours } : answer;
 }
 
 /** The post is the last of its night: it is morning after it. */

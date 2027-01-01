@@ -488,6 +488,20 @@ function spikes(
       }
       break;
     }
+    case 'bunches':
+      // Tied high, they bounce beside the cheeks.
+      f.part(
+        hair,
+        view === 'side'
+          ? [limb([cx + 8, y - 6], 3, [cx + 13 + lx, y + 3 + ly], 1.8)]
+          : [-1, 1].map((of) =>
+              limb([cx + of * 11, y - 6], 3, [cx + of * 14.5 + lx, y + 3 + ly], 1.8),
+            ),
+        { light: 1, shade: 1 },
+      );
+      for (const x of view === 'side' ? [cx + 7] : [cx - 11, cx + 9])
+        f.dots(c(P.gold[0]), [x, y - 7], [x + 1, y - 7], [x, y - 6], [x + 1, y - 6]);
+      break;
     case 'bun':
       f.part(hair, [view === 'side' ? oval(cx + 7, y - 9, 4.2, 4) : oval(cx, y - 11.5, 4.6, 4)]);
       break;

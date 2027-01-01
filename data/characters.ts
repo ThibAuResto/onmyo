@@ -24,6 +24,7 @@ export const SHEETS = {
   ume: 'assets/gen/people/ume.png',
   /** Those who went back to the school, an ofuda on their chest (docs/year-7.md). */
   umeBound: 'assets/gen/people/umeBound.png',
+  caretakerBound: 'assets/gen/people/caretakerBound.png',
   fisherBound: 'assets/gen/people/fisherBound.png',
   elderBound: 'assets/gen/people/elderBound.png',
   directorBound: 'assets/gen/people/directorBound.png',
@@ -116,6 +117,7 @@ export type SheetKey = keyof typeof SHEETS;
 const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
   machiyoi: 7,
   umeBound: 7,
+  caretakerBound: 7,
   fisherBound: 7,
   elderBound: 7,
   directorBound: 7,
@@ -366,6 +368,7 @@ export function isSheetKey(value: string): value is SheetKey {
 export const TURNS_TO_NOBODY: ReadonlySet<SheetKey> = new Set<SheetKey>([
   'machiyoi',
   'umeBound',
+  'caretakerBound',
   'fisherBound',
   'elderBound',
   'directorBound',

@@ -709,6 +709,14 @@ describe('a night of vigil (#495)', () => {
       const said = all.flatMap((assault) => echoOf(assault, progress)?.says ?? []);
       expect(new Set(said).size).toBe(5);
     }
+    // The player's own answers as theirs.
+    const friend = new Progress();
+    friend.endClimax('year2', 'soothed');
+    const wolf = all.find(({ echo }) => echo === 'year2');
+    if (wolf === undefined) throw new Error('No night for the wolf');
+    expect(echoOf(wolf, friend)?.says).toBe('y6EchoWolf');
+    friend.record({ species: 'okuro', ...BOND });
+    expect(echoOf(wolf, friend)?.says).toBe('y6EchoWolfYours');
     // As much help both ways: a little less to beat.
     const [{ gate }] = NIGHTS;
     expect(assailant(gate, 4, 0, true).hp).toBeLessThan(assailant(gate, 4, 0).hp);
