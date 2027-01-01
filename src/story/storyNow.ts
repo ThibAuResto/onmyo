@@ -339,7 +339,9 @@ export function spotsIn(
   const areas = new Set(SPOTS.filter((s) => s.zone === zone).map((s) => s.area));
   return [...areas].flatMap((name) => {
     const spot = during(
-      SPOTS.filter((s) => s.zone === zone && s.area === name && ofHis(s, progress)),
+      SPOTS.filter(
+        (s) => s.zone === zone && s.area === name && ofHis(s, progress) && endedSo(s, progress),
+      ),
       step,
     );
     if (spot === null || (spot.beat !== undefined && progress.has(spot.beat))) return [];

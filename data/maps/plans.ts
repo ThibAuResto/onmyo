@@ -19,7 +19,7 @@ const house: Plan = {
     '     tttttttttt     ', // 6
     '     tttttttttt     ', // 7
     '     tttttttttt     ', // 8
-    '     wwwwwwwwww     ', // 9
+    '     wwwwwwwwww=    ', // 9: the kitchen's door, at the end
     '         =          ', // 10
     '                    ', // 11
   ],
@@ -38,7 +38,7 @@ const house: Plan = {
     ['mountainScroll', 8, 2],
     ['bonsai', 11, 3],
     ['starScroll', 11, 2],
-    ['barrel', 14, 9],
+    ['barrel', 5, 9],
   ],
 };
 
@@ -98,7 +98,7 @@ const classroom: Plan = {
     '     wwwwwwwwww     ', // 6
     '     wwwwwwwwww     ', // 7
     '     wwwwwwwwww     ', // 8
-    '     wwwwwwwwww     ', // 9
+    '     wwwwwwwwww=    ', // 9: the library's, at the end
     '         =          ', // 10
     '                    ', // 11
   ],
@@ -115,7 +115,7 @@ const classroom: Plan = {
     ['starGlobe', 12, 3],
     ['bonsai', 5, 3],
     ['mountainScroll', 5, 2],
-    ['crates', 13, 9],
+    ['crates', 5, 9],
     ['andon', 7, 3],
   ],
 };
@@ -567,8 +567,8 @@ const seabed: Plan = {
     'KKKKKKKKKkkKkkkkaaaaakkkkkkkkkkkkkkkkKkkKKkkKKKKKKKK', // 24
     'KKKKkKKkkkkkkkkkaaaaakkkkkkkkkkkkkkkkkkkkkkkkkKKKKKK', // 25
     'KKKkKkkkkkkkkkkkkaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkKKKK', // 26
-    'KKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKkKK', // 27
-    'KKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 28
+    'KKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', // 27
+    'KKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', // 28
     'KKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 29
     'KKKKkkkkkkkkkkkkkkKkkkkkkkkkkkkkKKkkkkkkkkkkkkkkkkKK', // 30
     'KKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkKKK', // 31
@@ -871,6 +871,7 @@ const hearth: Plan = {
 
 /** Asanagi, the village of Ren: a dozen roofs, every boat ashore, and the fire (data/year3.ts). */
 const village: Plan = {
+  dried: [22, 27],
   // prettier-ignore
   rows: [
     '########################################', // 0
@@ -1001,6 +1002,66 @@ const farRoom: Plan = {
     ['eveningTally', 8, 7],
     ['loneTable', 9, 6],
     ['driftwood', 6, 4],
+  ],
+};
+
+/** The kitchen, past the dormitory (docs/year-7.md, step 3): a stove as wide as the wall, and nobody to light it. */
+const kitchen: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '     PPSSPPPPSP     ', // 1
+    '     PPSSPPPPSP     ', // 2
+    '     wwwwwwwwww     ', // 3
+    '     wwwwwwwwww     ', // 4
+    '     wwwwwwwwww     ', // 5
+    '     wwwwwwwwww     ', // 6
+    '     wwwwwwwwww     ', // 7
+    '     wwwwwwwwww     ', // 8
+    '    =wwwwwwwwww     ', // 9
+    '                    ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['coldStove', 8, 3],
+    ['coldStove', 10, 3],
+    ['barrel', 5, 3],
+    ['barrel', 6, 3],
+    ['crates', 13, 3],
+    ['bareTable', 8, 7],
+    ['tansu', 13, 8],
+    ['leafVase', 12, 3],
+  ],
+};
+
+/** The library, past the classroom: Yuki took every book of it away but one. */
+const library: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '     PPPPSSPPPP     ', // 1
+    '     PPPPSSPPPP     ', // 2
+    '     wwwwwwwwww     ', // 3
+    '     wwwwwwwwww     ', // 4
+    '     wwwwccwwww     ', // 5
+    '     wwwwccwwww     ', // 6
+    '     wwwwccwwww     ', // 7
+    '     wwwwwwwwww     ', // 8
+    '    =wwwwwwwwww     ', // 9
+    '                    ', // 10
+    '                    ', // 11
+  ],
+  // prettier-ignore
+  props: [
+    ['bareShelf', 5, 3],
+    ['bareShelf', 7, 3],
+    ['bareShelf', 11, 3],
+    ['bareShelf', 13, 3],
+    ['bareShelf', 5, 6],
+    ['bareShelf', 13, 6],
+    ['oldBook', 9, 5],
+    ['leafVase', 14, 8],
   ],
 };
 
@@ -1276,6 +1337,8 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   village,
   tokiHouse,
   farRoom,
+  kitchen,
+  library,
   fields,
   oldPath,
   hearth,

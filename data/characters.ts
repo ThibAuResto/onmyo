@@ -22,6 +22,9 @@ export const SHEETS = {
   priest: 'assets/gen/people/priest.png',
   caretaker: 'assets/gen/people/caretaker.png',
   ume: 'assets/gen/people/ume.png',
+  /** Those who went back to the school, an ofuda on their chest (docs/year-7.md). */
+  umeBound: 'assets/gen/people/umeBound.png',
+  fisherBound: 'assets/gen/people/fisherBound.png',
   kiku: 'assets/gen/people/kiku.png',
   keeper: 'assets/gen/people/keeper.png',
   /** The village of Asanagi (docs/year-3.md). */
@@ -94,6 +97,8 @@ export type SheetKey = keyof typeof SHEETS;
 
 /** Sheets first seen after year 1: a game loads them from that year on, never before (GAME_DESIGN.md §10.3). */
 const SHEET_YEARS: Readonly<Partial<Record<SheetKey, number>>> = {
+  umeBound: 7,
+  fisherBound: 7,
   mio: 2,
   mioSleeve: 2,
   soraOfuda: 6,

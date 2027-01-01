@@ -296,4 +296,5 @@ export const YEAR_6_DIALOGUES = {
   },
   y6SameVoice: { speaker: 'story.place.hall', lines: lines('y6SameVoice', 1) },
   y6Repeated: { speaker: 'story.place.door', lines: lines('y6Repeated', 1) },
+  y6LoudSand: { speaker: 'story.place.seabed', lines: lines('y6LoudSand', 1) },
 } as const satisfies Record<string, DialogueDef>;

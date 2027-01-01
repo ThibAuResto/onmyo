@@ -96,3 +96,51 @@ export function directorCrate(left: boolean): Bitmap {
   }
   return f.outline().image;
 }
+
+/** A branch of red leaves in a vase, and clean water: someone changes it. */
+export function leafVase(): Bitmap {
+  const f = new Figure(32, 52, INK);
+  const glaze = ramp(P.lines.water, P.water[0], P.water[1], P.water[2]);
+  f.part(glaze, [oval(16, 42, 8, 8), box(12.5, 30, 7, 8)], { light: 1, shade: 3 });
+  f.tint(c(P.water[2]), oval(16, 31, 3, 1));
+  f.tint(
+    c(P.lines.wood),
+    limb([16, 31], 0.8, [13, 16], 0.7),
+    limb([14, 22], 0.6, [23, 10], 0.6),
+    limb([13, 17], 0.6, [7, 9], 0.5),
+  );
+  for (const [i, [x, y]] of (
+    [
+      [6, 9],
+      [10, 13],
+      [13, 7],
+      [18, 15],
+      [22, 9],
+      [25, 14],
+      [15, 20],
+    ] as const
+  ).entries())
+    f.part(ramp(P.ink, P.vermilion[0], P.vermilion[1], P.autumn[2]), [
+      oval(x, y, 3.2 + (i % 2) * 0.6, 2.6),
+    ]);
+  return f.outline().image;
+}
+
+/** The oldest book of the school on a low stand: its cover cannot be read, and a cord holds it shut. */
+export function oldBook(): Bitmap {
+  const f = new Figure(64, 46, INK);
+  f.part(TIMBER, [box(8, 30, 5, 15), box(51, 30, 5, 15)], { light: 1, shade: 2 });
+  f.part(TIMBER, [poly([5, 20], [59, 20], [62, 32], [2, 32])], { light: 2, shade: 1 });
+  f.part(
+    ramp(P.ink, P.wood[0], P.wood[1], P.wood[2]),
+    [poly([20, 9], [45, 9], [47, 24], [18, 24])],
+    {
+      light: 1,
+      shade: 2,
+    },
+  );
+  f.part(PAPER, [poly([18, 24], [47, 24], [47, 28], [18, 28])], { light: 1, shade: 1 });
+  f.tint(c(P.washi[2]), box(28, 12, 9, 8));
+  f.tint(c(P.vermilion[1]), limb([32, 9], 0.7, [32, 28], 0.7), limb([19, 17], 0.6, [46, 17], 0.6));
+  return f.outline().image;
+}

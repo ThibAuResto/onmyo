@@ -682,6 +682,23 @@ function ofuda(f: Figure, look: PersonLook, b: Body, view: View, hand: number): 
     }
 }
 
+/** The ofuda that keeps someone quiet: long, on the chest, or between the shoulders. */
+function boundBy(f: Figure, look: PersonLook, b: Body, view: View): void {
+  if (!hasExtra(look, 'bound')) return;
+  const left = Math.round(b.cx) - (view === 'side' ? 7 : 3);
+  const top = Math.round(b.shoulder) + 1;
+  for (let row = 0; row < 13; row++)
+    for (let at = 0; at < 7; at++) {
+      const seal = row > 1 && row < 4 && at > 1 && at < 5;
+      const mark = at === 3 && row > 4 && row < 12 && row !== 8;
+      const edge = at === 6 || row === 12;
+      f.dots(c(seal ? P.vermilion[1] : mark ? P.ink : edge ? P.washi[2] : P.washi[0]), [
+        left + at,
+        top + row,
+      ]);
+    }
+}
+
 /** A Hayute's head out of the sleeve: pale, two round ears, two eyes. */
 function sleeve(f: Figure, look: PersonLook, b: Body, view: View, hand: number): void {
   if (!hasExtra(look, 'sleeve') || view === 'up') return;
@@ -1027,6 +1044,7 @@ function drawBody(f: Figure, look: PersonLook, view: View, row: number): void {
   if (view === 'up') bundle(f, look, b, view);
   sleeve(f, look, b, view, armAt(b, 1, pose, view).hand);
   ofuda(f, look, b, view, armAt(b, 1, pose, view).hand);
+  boundBy(f, look, b, view);
 
   // The head.
   const { cx: hx, head: y } = up;
@@ -1124,10 +1142,11 @@ function frame(look: PersonLook, facing: number, row: number): Bitmap {
   return f.outline().image;
 }
 
-/** The sheet of someone: four facings, a row by pose. */
-export function personSheet(look: PersonLook): Bitmap {
+/** The sheet of someone: four facings, a row by pose; the others left blank if only some `rows` are asked for. */
+export function personSheet(look: PersonLook, rows?: readonly number[]): Bitmap {
   const sheet = createBitmap(4 * PERSON_FRAME, PERSON_POSES * PERSON_FRAME);
   for (let row = 0; row < PERSON_POSES; row++) {
+    if (rows?.includes(row) === false) continue;
     for (let facing = 0; facing < 4; facing++) {
       blit(sheet, frame(look, facing, row), facing * PERSON_FRAME, row * PERSON_FRAME, {
         x: 0,

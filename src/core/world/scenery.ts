@@ -176,7 +176,7 @@ export function layOut(
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const kind = terrain(x, y);
-      const dry = kind === 'sea' && y >= bare && y <= last;
+      const dry = (kind === 'sea' || kind === 'surf') && y >= bare && y <= last;
       if (BLOCKING.has(kind) && !dry) blocked.add(y * width + x);
       if (!taken.has(y * width + x)) standing.push(...growing(terrain, x, y));
     }

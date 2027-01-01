@@ -18,7 +18,20 @@ import { TILE } from '../scale';
 import { CEREMONY } from '../../../data/ceremony';
 import { climaxFoe, CLIMAX_IDS, CLIMAXES } from '../../../data/climax';
 import { DUEL_IDS, DUELS, duelOf, type DuelDef } from '../../../data/duels';
-import { BED, CAST, DETOURS, isBeatId, SCENES, SPOTS, STORY_DUELS } from '../../../data/story';
+import { YEAR_7 } from '../../../data/year7';
+import {
+  BED,
+  CAST,
+  DETOURS,
+  isBeatId,
+  SCENES,
+  SPOTS,
+  STORY,
+  STORY_DUELS,
+  CROWDS,
+  DECOR,
+  HELD_WAYS,
+} from '../../../data/story';
 import { PARTY } from '../../../data/year1';
 import { LESSON_IDS, LESSONS } from '../../../data/lessons';
 import { EXAM_IDS, EXAMS, type ExamDef } from '../../../data/exams';
@@ -53,7 +66,12 @@ const files: Record<string, string> = import.meta.glob('../../../data/maps/*.tmj
 });
 
 /** Checks the real map files, so a broken door shows up here, not mid-game. */
-function load(zone: ZoneKey, evening = false, season?: Season) {
+function load(
+  zone: ZoneKey,
+  evening = false,
+  season?: Season,
+  more: (typeof PLANS)[ZoneKey]['props'] = [],
+) {
   const text = files[`../../../data/maps/${zone}.tmj`];
   if (text === undefined) throw new Error(`No map file for zone "${zone}"`);
   const map = JSON.parse(text) as TiledMap;
@@ -61,7 +79,7 @@ function load(zone: ZoneKey, evening = false, season?: Season) {
     map.layers.find((l) => l.type === 'objectgroup' && l.name === name)?.objects ?? [];
 
   // The year's end party lays more out in the courtyard (#278).
-  const props = [...PLANS[zone].props, ...(evening ? PARTY.props : [])];
+  const props = [...PLANS[zone].props, ...(evening ? PARTY.props : []), ...more];
   const scenery = layOut({ ...PLANS[zone], props }, atlas, LANTERN_DEFAULTS, season);
 
   return {
@@ -91,7 +109,14 @@ const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = {
 };
 
 /** The way on foot to the bottom of the sea, and back: there only once the sea has gone (docs/year-6.md). */
-const DRY_WAYS: ReadonlySet<string> = new Set(['aground', 'seabed']);
+const DRY_WAYS: ReadonlySet<string> = new Set(['aground', 'seabed', 'shore']);
+
+/** The steps the sea is gone at. */
+const DRY_STEPS: ReadonlySet<string> = new Set(
+  [6, 7].flatMap((year) => STORY[year]?.steps.map(({ id }) => id) ?? []),
+);
+const seasonAt = (steps: readonly string[] = []): Season | undefined =>
+  steps.length > 0 && steps.every((step) => DRY_STEPS.has(step)) ? 'drought' : undefined;
 
 /** Students who look at their desk: the player comes from the side. */
 const AT_A_DESK: ReadonlySet<string> = new Set(['yuki']);
@@ -383,7 +408,7 @@ describe('the story on the maps (data/story.ts)', () => {
   it('stands its cast on free tiles, apart from the others', () => {
     for (const { zone, point, npc, steps } of CAST) {
       const evening = zone === PARTY.zone && steps.some((s) => PARTY.steps.some((p) => p === s));
-      const { story, npcs, wilds, isBlocked, scenery } = load(zone, evening);
+      const { story, npcs, wilds, isBlocked, scenery } = load(zone, evening, seasonAt(steps));
       const place = story.get(point);
       if (place === undefined) throw new Error(`${zone} has no story point ${point}`);
       // Up to the knees in a flooded field, or on dry ground; within reach either way.
@@ -516,6 +541,59 @@ describe('the story on the maps (data/story.ts)', () => {
     expect(covered).toEqual([]);
   });
 
+  // Year 7: the school is full of those who stand still, and one must get out again (docs/year-7.md, step 3).
+  it('leaves a way from every door to every other among those who stand still (#549)', () => {
+    const doorsOf = new Set<string>();
+    for (const { id: step } of YEAR_7) {
+      const during = ({ steps }: { readonly steps: readonly string[] }) => steps.includes(step);
+      const shut = new Set(HELD_WAYS.filter(during).map(({ zone, to }) => `${zone}>${String(to)}`));
+      for (const zone of zones) {
+        const crowds = CROWDS.filter((c) => c.zone === zone && during(c));
+        if (crowds.length === 0) continue;
+        // Whatever became of each climax: the stones and the creatures are both in the way here.
+        const more = DECOR.filter((d) => d.zone === zone && during(d)).flatMap((d) => d.props);
+        const { story, spawns, doors, isBlocked } = load(zone, false, 'drought', more);
+        const areas = [
+          ...crowds.flatMap((c) => [...c.areas, ...(c.apart ?? []).map(({ area }) => area)]),
+          ...CAST.filter((c) => c.zone === zone && during(c)).map(({ point }) => point),
+        ].flatMap((name) => story.get(name) ?? []);
+        const taken = (x: number, y: number): boolean =>
+          isBlocked(x, y) || areas.some((area) => inArea(area, { x, y }));
+        for (const door of doors) {
+          if (shut.has(`${zone}>${door.to}`)) continue;
+          const queue = tilesOf(door.area).filter(({ x, y }) => !isBlocked(x, y));
+          const seen = new Set(queue.map(({ x, y }) => `${x},${y}`));
+          for (let at = queue.pop(); at !== undefined; at = queue.pop())
+            for (const [dx, dy] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ] as const) {
+              const [x, y] = [at.x + dx, at.y + dy];
+              const out = x < 0 || y < 0 || x > 99 || y > 99;
+              if (out || seen.has(`${x},${y}`) || taken(x, y)) continue;
+              seen.add(`${x},${y}`);
+              queue.push({ x, y });
+            }
+          for (const other of doors) {
+            if (shut.has(`${zone}>${other.to}`)) continue;
+            doorsOf.add(`${zone}>${other.to}`);
+            expect(
+              tilesOf(other.area).some(({ x, y }) => seen.has(`${x},${y}`)),
+              `${step} ${zone}: from ${door.to} to ${other.to}`,
+            ).toBe(true);
+            const back = load(other.to as ZoneKey).doors.find((d) => d.to === zone);
+            const lands = spawns.get(back?.spawn ?? '')?.tile;
+            if (lands !== undefined)
+              expect(taken(lands.x, lands.y), `${zone} ${back?.spawn ?? ''}`).toBe(false);
+          }
+        }
+      }
+    }
+    expect(doorsOf).toContain('house>kitchen');
+  });
+
   // The crossing (docs/year-6.md, step 12): one lane in the last rank, then the sand that opens.
   it.each(['last-rank-lane', 'sand-opens'])('nobody reaches Asanagi round the %s', (way) => {
     const { story, spawns, isBlocked } = load('seabed');
@@ -548,13 +626,9 @@ describe('the story on the maps (data/story.ts)', () => {
   });
 
   it('lets the player reach every spot from every way in', () => {
-    for (const { zone, area } of SPOTS) {
+    for (const { zone, area, steps } of SPOTS) {
       // On the bed of the sea, once it has dried.
-      const { story, spawns, isBlocked, size } = load(
-        zone,
-        false,
-        area === 'wishes' ? 'drought' : undefined,
-      );
+      const { story, spawns, isBlocked, size } = load(zone, false, seasonAt(steps));
       const place = story.get(area);
       if (place === undefined) throw new Error(`${zone} has no story area ${area}`);
       for (const [name, spawn] of spawns) {

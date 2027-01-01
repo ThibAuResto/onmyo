@@ -4672,6 +4672,104 @@
     },
     "y7LittleLate": {
       "1": "My mum went to the other side. She said it was quiet there."
+    },
+    "y6LoudSand": {
+      "1": "Asanagi is that way. The sand shouts underfoot. This is no time to be heard."
+    },
+    "y7RenComes": {
+      "1": "You are going. I can tell by your sandals. So I am going.",
+      "2": "By day. Only the wings. We look, and we come back to eat."
+    },
+    "y7SeaNotYet": {
+      "1": "The school is on the other side. Not now."
+    },
+    "y7SchoolIn": {
+      "1": "The courtyard is full, and there is not a sound. Creatures, and people. All of them standing, all of them turned to the same door.",
+      "2": "You look for a face you know. You find three."
+    },
+    "y7JustTheWings": {
+      "1": "They are not even looking at us. ... The wings. We said the wings."
+    },
+    "y7RenAlong": {
+      "1": "I am walking behind. If one of them turns their head, I would rather see it before you do."
+    },
+    "y7DormSeen": {
+      "1": "The beds are made. Yours too, better than you ever made it.",
+      "2": "They stand between the beds. A fisherwoman from Asanagi. An Iwabe. A pupil who left in the spring. An ofuda on each of them."
+    },
+    "y7RenBed": {
+      "1": "They folded my blanket in four. I hate that. Nobody knew it, except them."
+    },
+    "y7KitchenSeen": {
+      "1": "The kitchen is clean, and it smells of nothing. That has never happened before.",
+      "2": "Ume is there. Her eyes are open, and there is flour on her hands."
+    },
+    "y7RenUme": {
+      "1": "Ume? It is us. We have not eaten. ... That usually works."
+    },
+    "y7LibrarySeen": {
+      "1": "Yuki took everything, and the empty shelves have been dusted.",
+      "2": "The book left in the classroom is no longer there. Someone brought it back here, where it belongs. It sits alone in the middle of the room."
+    },
+    "y7WingsSeen": {
+      "1": "Everything is in its place. Even them. ... And that book? Yuki left that one on purpose. With Yuki, it is always on purpose."
+    },
+    "y7FisherStill": {
+      "1": "She does not answer. She is breathing, slowly, in time with the others. Her boots are still wet."
+    },
+    "y7UmeStill": {
+      "1": "You say her name. Nothing moves in her eyes. She does not look sad. She does not look like anything."
+    },
+    "y7ColdStove": {
+      "1": "The stove is cold. A thread of smoke comes out of it all the same, very thin."
+    },
+    "y7Vase": {
+      "1": "A red branch in a vase. The water is clear. Someone changed it this morning."
+    },
+    "y7OldBook": {
+      "1": "The oldest book in the school. Its cover can no longer be read, and it will not open."
+    },
+    "y7HallNotYet": {
+      "1": "Not the great hall. Not the two of us, not today."
+    },
+    "y7RanksAcross": {
+      "1": "They stand close from one side to the other. You would not get through without shoving one of them."
+    },
+    "y7EchoKuromoya": {
+      "1": "It is sitting by the path, like a dog left there. It is not growling. It is looking at the hill."
+    },
+    "y7EchoOkuro": {
+      "1": "The wolf has left his mountain. He has sat down facing the school, and he is waiting to see."
+    },
+    "y7EchoShinro": {
+      "1": "Her shell is ajar. No mist, this time. She is looking, like everyone else."
+    },
+    "y7EchoYurazu": {
+      "1": "Lying in the mud, without a tremor. His whiskers point to the hill."
+    },
+    "y7EchoMiagero": {
+      "1": "If you do not look up, it is very small. It does not look up either. It is looking at the door."
+    },
+    "y7StoneKuromoya": {
+      "1": "The stone you drove it back to. Someone brought it down here. The rope is humming, very low."
+    },
+    "y7StoneOkuro": {
+      "1": "A wolf is held under there. The rope is humming. It is the same note as before."
+    },
+    "y7StoneShinro": {
+      "1": "The rope goes three times round the stone. It is humming, with no wind, on a single note."
+    },
+    "y7StoneYurazu": {
+      "1": "Under the stone, he pushes a little. The rope holds. It sings louder on that side, towards the hill."
+    },
+    "y7StoneMiagero": {
+      "1": "A shadow is held under this stone. Every rope on the island sings the same note, and this is where one hears it best."
+    },
+    "kitchenDoor": {
+      "1": "The kitchen door. A voice behind it: \"Not while it is hot!\""
+    },
+    "libraryDoor": {
+      "1": "The library door. A note is pinned to it: \"Tidying up. Come back when it is done.\" The paper has yellowed."
     }
   },
   "ceremony": {
@@ -5175,7 +5273,9 @@
       "portGate": "The path to the port",
       "seabed": "The bottom of the sea",
       "farRoom": "The far house",
-      "file": "The file"
+      "file": "The file",
+      "kitchen": "The kitchen",
+      "library": "The library"
     },
     "skip": {
       "night": "That night...",

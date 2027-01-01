@@ -33,7 +33,7 @@ export class CrowdSight {
   ) {
     const ranks = def.mood === 'ranks' ? rankTiles(areas, free) : [];
     this.tiles = [...ranks, ...apart.map(({ tile }) => tile)];
-    if (def.mood === 'ranks') this.places.push(...ranksOn(ranks, def.facing));
+    if (def.mood === 'ranks') this.places.push(...ranksOn(ranks, def.facing, def.folk));
     else this.march();
     const alone = this.places.length;
     this.places.push(...apart.map(({ tile, kind }) => apartOn(tile, kind, def.facing)));
