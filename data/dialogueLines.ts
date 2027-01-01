@@ -3,6 +3,8 @@ export interface DialogueDef {
   /** Text key of the speaker's name. */
   readonly speaker: string;
   readonly lines: readonly string[];
+  /** Text keys of the words its lines leave open, by the name they have there. */
+  readonly words?: Readonly<Record<string, string>>;
   /**
    * Text keys of the answers offered once the last line is read, in the order
    * shown. The dialogue then ends on the one picked; without them, on the last line.
@@ -19,3 +21,10 @@ export const lines = (id: string, count: number): string[] =>
 /** The answers of a dialogue, under `answer.<id>.<n>` in the texts. */
 export const answers = (id: string, count: number): string[] =>
   Array.from({ length: count }, (_, i) => `answer.${id}.${i + 1}`);
+
+/** What the words a dialogue leaves open stand for, in the language read now. */
+export const wordsOf = (
+  t: { readonly t: (key: string) => string },
+  { words = {} }: Pick<DialogueDef, 'words'>,
+): Record<string, string> =>
+  Object.fromEntries(Object.entries(words).map(([word, key]) => [word, t.t(key)]));

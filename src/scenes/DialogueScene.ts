@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PORTRAIT_FILES, PORTRAIT_SIZE, PORTRAITS, type PortraitDef } from '../../data/characters';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
+import { wordsOf } from '../../data/dialogueLines';
 import {
   DIALOGUE_BAND,
   dialogueStyle,
@@ -253,7 +254,7 @@ export class DialogueScene extends Phaser.Scene {
     showText(this.speaker, speaker);
     // Wrapping the whole line first keeps each word on its line while it types.
     const lines = wrapText(
-      this.texts.t(key),
+      this.texts.t(key, wordsOf(this.texts, this.def)),
       metricsOf(text.font),
       text.size,
       this.band.text.width,

@@ -55,6 +55,8 @@ import { inArea, type Npc, type TileArea } from '../core/world/zone';
 import type { Look } from '../../data/seasons';
 import { LATE_SPRING_SUN, WINTER_SUN } from '../../data/lighting';
 import { sunHour } from '../core/lighting/dayCycle';
+import type { Wanted } from '../core/ui/objectiveText';
+import { homeName } from './whereabouts';
 import type { Progress } from '../progress/installProgress';
 
 export type StoryNpc = Npc<SheetKey, DialogueId>;
@@ -461,6 +463,8 @@ export function objectiveOf(progress: Progress): {
   /** Why the story asks for it, as a text key. */
   readonly why: string;
   readonly params: Readonly<Record<string, string | number>>;
+  /** What the exam still asks to capture, and where it lives (#599). */
+  readonly wanted: readonly Wanted[];
 } | null {
   const step = stepOf(progress);
   if (step === null) return null;
@@ -475,8 +479,8 @@ export function objectiveOf(progress: Progress): {
     params: {
       found: sought.filter((beat) => progress.has(beat)).length,
       total: sought.length,
-      names: missing.map((id) => SPECIES[id].name).join(', '),
     },
+    wanted: missing.map((id) => ({ name: SPECIES[id].name, place: homeName(id, progress) })),
   };
 }
 

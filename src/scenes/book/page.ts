@@ -1,3 +1,4 @@
+import type { Objective } from '../../core/ui/objectiveText';
 import type Phaser from 'phaser';
 import type { WashiFont } from '../../../data/ui/washi';
 import type { Translator } from '../../core/i18n/Translator';
@@ -8,19 +9,12 @@ import { PageScroll } from '../../core/ui/pageScroll';
 import { showText } from '../pixelText';
 import { centred, washiText } from '../washi';
 
-/** What the story asks now: text keys, and the values of the first. */
-export interface Asked {
-  readonly key: string;
-  readonly why?: string;
-  readonly params: Readonly<Record<string, string | number>>;
-}
-
 /** What the pages of the notebook share (#586). */
 export interface BookContext {
   readonly scene: Phaser.Scene;
   readonly texts: Translator;
   readonly accent: Accent;
-  readonly asked: Asked | null;
+  readonly asked: Objective | null;
 }
 
 /** One page of the open notebook: both sides of the fold, or a sheet when compact. */

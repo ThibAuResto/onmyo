@@ -21,7 +21,7 @@ import { downloadText } from '../save/fileTransfer';
 import { autoSaveOf, type AutoSave } from '../save/installSave';
 import { reloadIntoGame } from '../save/resume';
 import { BOOK_SCENE, type BookCall } from './BookScene';
-import type { Asked } from './book/page';
+import { objectiveText, type Objective } from '../core/ui/objectiveText';
 import { goDark, openTitle, reloadInTheDark } from './home';
 import { showText, spread } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
@@ -48,7 +48,7 @@ const MOST_ENTRIES = sideEntries(false, true).length;
 
 /** What the story asks now: the world knows. */
 export interface SideMenuCall {
-  readonly objective: Asked | null;
+  readonly objective: Objective | null;
 }
 
 /** The entries that ask first: a first confirm asks, a second one acts. */
@@ -367,7 +367,7 @@ export class SideMenuScene extends Phaser.Scene {
       room,
       { objective: strong, why },
       said === null ? null : this.texts.t(said),
-      asked === null ? null : this.texts.t(asked.key, asked.params),
+      asked === null ? null : objectiveText(this.texts, asked),
       asked?.why === undefined ? null : this.texts.t(asked.why),
     );
     this.objective.setColor(this.status === null && warning !== null ? DAMAGED : INK);

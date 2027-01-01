@@ -102,6 +102,7 @@ import {
   type ExamDef,
   type ExamId,
 } from '../../data/exams';
+import { homeName } from '../story/whereabouts';
 import { examGaps } from '../core/story/exam';
 import { ledBy } from '../core/story/lead';
 import {
@@ -2907,7 +2908,9 @@ export class WorldScene extends Phaser.Scene {
         ended: (climax) => progress.endingOf(climax) !== null,
       });
       if (gaps.length > 0) {
-        await this.say({ def: notReadyDialogue(id, gaps) });
+        await this.say({
+          def: notReadyDialogue(id, gaps, (species) => homeName(species, progress)),
+        });
         return;
       }
       if ((await this.say({ id: exam.ready })) !== 0) {

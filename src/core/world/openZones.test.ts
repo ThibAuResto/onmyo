@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { CLIMAXES, climaxesOf } from '../../../data/climax';
 import { sheetSince } from '../../../data/characters';
 import { SPECIES, type SpeciesId } from '../../../data/combat/creatures';
-import { YEAR_ENDS } from '../../../data/exams';
+import { examRequired, YEAR_ENDS } from '../../../data/exams';
 import { LANTERN_DEFAULTS } from '../../../data/lighting';
 import { PLANS } from '../../../data/maps/plans';
 import atlas from '../../../data/maps/scenery.json';
+import { wornIn, type Look } from '../../../data/seasons';
 import { START, ZONES, zoneSince, type ZoneKey } from '../../../data/maps/zones';
 import {
   beatSince,
@@ -16,13 +17,16 @@ import {
   type StepId,
   type TimeSkip,
 } from '../../../data/story';
-import { YEAR_1_SKIPS } from '../../../data/year1';
-import { YEAR_2_SKIPS } from '../../../data/year2';
-import { YEAR_3_SKIPS } from '../../../data/year3';
-import { YEAR_4_SKIPS } from '../../../data/year4';
-import { YEAR_5_SKIPS } from '../../../data/year5';
-import { YEAR_6_SKIPS } from '../../../data/year6';
-import { YEAR_7_SKIPS } from '../../../data/year7';
+import { YEAR_1_BEATS, YEAR_1_SKIPS } from '../../../data/year1';
+import { YEAR_2_BEATS, YEAR_2_SKIPS } from '../../../data/year2';
+import { YEAR_3_BEATS, YEAR_3_SKIPS } from '../../../data/year3';
+import { YEAR_4_BEATS, YEAR_4_SKIPS } from '../../../data/year4';
+import { YEAR_5_BEATS, YEAR_5_SKIPS } from '../../../data/year5';
+import { YEAR_6_BEATS, YEAR_6_SKIPS } from '../../../data/year6';
+import { YEAR_7_BEATS, YEAR_7_SKIPS } from '../../../data/year7';
+import { Progress } from '../../progress/installProgress';
+import { seasonNow } from '../../story/storyNow';
+import { homeOf } from '../../story/whereabouts';
 import { TILE } from '../scale';
 import { layOut } from './scenery';
 import { inArea, parseDoors, parseMarks, parseSpawns, parseWilds } from './zone';
@@ -65,6 +69,16 @@ const SKIPS: readonly Readonly<Record<string, TimeSkip>>[] = [
   YEAR_7_SKIPS,
 ];
 
+const LIVED = [
+  YEAR_1_BEATS,
+  YEAR_2_BEATS,
+  YEAR_3_BEATS,
+  YEAR_4_BEATS,
+  YEAR_5_BEATS,
+  YEAR_6_BEATS,
+  YEAR_7_BEATS,
+] as const;
+
 /** Where the story itself puts the player in that year: « zone spawn ». */
 function landings(year: number): string[] {
   const before = Object.values(YEAR_ENDS).find((end) => end.year === year - 1);
@@ -75,7 +89,7 @@ function landings(year: number): string[] {
 
 /** The doors within reach from a spawn point at that step: what may be lifted during it counts as open. */
 const walks = new Map<string, string[]>();
-function onwards(at: string, step: StepId): string[] {
+function onwards(at: string, step: StepId, look: Look = 'spring'): string[] {
   const [zone, spawn] = at.split(' ') as [ZoneKey, string];
   const map = MAPS.get(zone);
   const start = map?.spawns.get(spawn)?.tile;
@@ -91,13 +105,14 @@ function onwards(at: string, step: StepId): string[] {
       d.steps.includes(step) &&
       [d.until, d.after, d.ending, d.rivalOf, d.unlessCaught].every((when) => when === undefined),
   ).flatMap((d) => d.props);
-  const key = JSON.stringify([at, held, fences]);
+  const key = JSON.stringify([at, held, fences, look]);
   const known = walks.get(key);
   if (known !== undefined) return known;
   const { blocks } = layOut(
     { ...PLANS[zone], props: [...PLANS[zone].props, ...fences] },
     atlas,
     LANTERN_DEFAULTS,
+    wornIn(zone, look),
   );
   const seen = new Set([`${start.x},${start.y}`]);
   const queue = [start];
@@ -144,6 +159,30 @@ describe('the year each zone opens (#590)', () => {
       expect(reached.filter((zone) => zoneSince(zone) > year)).toEqual([]);
       for (const climax of climaxesOf(year)) {
         expect(zoneSince(CLIMAXES[climax].zone)).toBeLessThanOrEqual(year);
+      }
+    },
+  );
+
+  it.each(Object.keys(STORY).map(Number))(
+    'leads to every creature the exam of year %i asks for, when it asks (#599)',
+    (year) => {
+      const step = STORY[year]?.steps.find(({ id }) => /species$/i.test(id))?.id;
+      if (step === undefined) throw new Error(`No species in year ${year}`);
+      const progress = new Progress();
+      while (progress.year < year) progress.nextYear();
+      for (const beat of LIVED.slice(0, year).flat()) progress.live(beat);
+      // The sea gone, there is a way over its bed.
+      const look = seasonNow(progress);
+      const reached = new Set(['house bed']);
+      for (const at of reached) for (const next of onwards(at, step, look)) reached.add(next);
+      const { species } = examRequired(year);
+      expect(species.length).toBeGreaterThan(0);
+      for (const id of species) {
+        const home = homeOf(id, progress);
+        expect(
+          [...reached].map((at) => at.split(' ')[0]),
+          id,
+        ).toContain(home);
       }
     },
   );

@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import { KEY_PROMPT, OBJECTIVE_NOTE, SIGN } from '../../data/ui/washi';
 import type { Action } from '../core/input/actions';
-import type { TextParams, Translator } from '../core/i18n/Translator';
+import type { Translator } from '../core/i18n/Translator';
 import type { ScreenLayout } from '../core/scale';
 import { metricsOf } from '../core/text/fontMetrics';
 import { measureText, wrapText } from '../core/text/textLayout';
 import { accentOf, type Accent } from '../core/ui/accent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import { keyPrompt, type PromptAnchor } from '../core/ui/keyPrompt';
+import { objectiveText, type Objective } from '../core/ui/objectiveText';
 import { clearOfPlayer, objectiveNote, signLayout, signsTop } from '../core/ui/objectiveNote';
 import { savedScroll, scrollAt } from '../core/ui/savedScroll';
 import { Sign } from '../core/ui/Sign';
@@ -28,14 +29,6 @@ interface PromptItem {
   readonly action: Action | 'move';
   /** Text key of what it does. */
   readonly label: string;
-}
-
-/** What to do next: a text key and its values. */
-export interface Objective {
-  readonly key: string;
-  /** Why it is asked for, under it: a text key. */
-  readonly why?: string;
-  readonly params: TextParams;
 }
 
 /** What the map tells the player to press, over a point of the world view or low on the screen. */
@@ -454,7 +447,7 @@ export class PromptScene extends Phaser.Scene {
     const lines =
       objective === null
         ? []
-        : wrapText(this.texts.t(objective.key, objective.params), metrics, size, maxWidth);
+        : wrapText(objectiveText(this.texts, objective), metrics, size, maxWidth);
     const whyLines =
       objective?.why === undefined
         ? []

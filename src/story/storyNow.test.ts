@@ -17,6 +17,7 @@ import { DUELS } from '../../data/duels';
 import { DIALOGUES, type DialogueDef, type DialogueId } from '../../data/dialogues';
 import { EXAMS, type ExamDef } from '../../data/exams';
 import { HOUSE_IDS } from '../../data/houses';
+import { wantedTexts } from '../core/ui/wantedTexts';
 import { TEXTS } from '../../data/i18n/texts';
 import { LESSONS, type LessonDef } from '../../data/lessons';
 import { OBJECTIVE_NOTE } from '../../data/ui/washi';
@@ -312,6 +313,15 @@ describe('the story’s texts', () => {
   const { font, size, maxWidth, maxLines, why } = OBJECTIVE_NOTE;
   for (const locale of LOCALES) {
     const texts = new Translator(TEXTS, locale);
+    it(`tell where to capture what the exam still asks for, ${locale}`, () => {
+      const all = wantedTexts(texts);
+      expect(all).toHaveLength(Object.keys(STORY).length);
+      for (const text of all) {
+        expect(text).toMatch(/\(.+\)/);
+        const lines = wrapText(text, metricsOf(font), size, maxWidth);
+        expect(lines.length, text).toBeLessThanOrEqual(maxLines);
+      }
+    });
     it(`tell every objective on a small paper, ${locale}`, () => {
       const params = { found: 3, total: 3, names: 'Hayute, Iwabe' };
       const ids: string[] = Object.values(STORY)
