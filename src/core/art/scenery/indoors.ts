@@ -429,6 +429,27 @@ export function moonGate(): Bitmap {
   return f.outline().image;
 }
 
+/** The moon they shut in with her, low over the hill: one could touch it. */
+export function hillMoon(): Bitmap {
+  const f = new Figure(160, 160, c(P.gold[2]));
+  f.part([c(P.gold[2]), c(P.gold[1]), c(P.gold[0]), c(P.washi[0])], [oval(80, 80, 70, 70)], {
+    light: 3,
+    shade: 6,
+  });
+  const disc = oval(80, 80, 68, 68);
+  f.tint(c('#f9e6a4'), both(oval(74, 74, 58, 58), disc));
+  for (const [x, y, rx, ry] of [
+    [50, 56, 14, 11],
+    [92, 44, 9, 7],
+    [106, 88, 17, 13],
+    [62, 106, 20, 11],
+    [84, 72, 6, 5],
+    [118, 60, 5, 6],
+  ] as const)
+    f.tint(c(P.gold[0]), both(disc, oval(x, y, rx, ry)));
+  return f.outline().image;
+}
+
 function door(how: 'shut' | 'more' | 'open'): Bitmap {
   const more = how === 'more';
   const f = new Figure(116, 160, INK);

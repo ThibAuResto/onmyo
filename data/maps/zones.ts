@@ -14,6 +14,7 @@ import farRoomUrl from './farRoom.tmj?url';
 import kitchenUrl from './kitchen.tmj?url';
 import libraryUrl from './library.tmj?url';
 import officeUrl from './office.tmj?url';
+import whiteHillUrl from './whiteHill.tmj?url';
 import thresholdUrl from './threshold.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
 import seabedUrl from './seabed.tmj?url';
@@ -200,8 +201,14 @@ export const ZONES = {
   threshold: {
     map: thresholdUrl,
     outdoors: false,
-    spawns: ['stairs'],
+    spawns: ['stairs', 'hill'],
     dark: P.indigo[3],
+  },
+  /** Behind the door: the hill she and the three dreamt up, and the moon shut in with her. */
+  whiteHill: {
+    map: whiteHillUrl,
+    outdoors: false,
+    spawns: ['gate'],
   },
   /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
   hall: {

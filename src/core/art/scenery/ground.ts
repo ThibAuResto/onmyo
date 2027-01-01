@@ -341,6 +341,50 @@ function backWall(kind: Terrain, x: number, v: number): Rgb {
   return noise(x * 0.5, v * 2, 9, 59) > 0.56 ? c(P.gold[0]) : c(P.gold[1]);
 }
 
+/** White grass under the moon, combed one way: long waves, and a blade here and there. */
+function whiteGrass(x: number, y: number): Rgb {
+  for (let up = 0; up < 7; up++) {
+    // A blade stands on its foot, and leans as it rises.
+    const [fx, fy] = [x - (up >> 1), y + up];
+    if (hash(fx, fy, 141) > 0.988) return c(up > 3 ? P.white : up === 0 ? P.snow[0] : P.snow[2]);
+  }
+  const wave =
+    noise(x * 0.5, y * 1.5, 26, 142) + Math.sin((y + noise(x, 0, 40, 143) * 30) / 9) * 0.07;
+  return c(wave > 0.52 ? P.snow[2] : wave > 0.27 ? P.snow[1] : P.snow[0]);
+}
+
+/** The sky, all round the hill and under it. */
+function nightSky(x: number, y: number): Rgb {
+  const star = hash(x, y, 144);
+  if (star > 0.9993) return c(P.white);
+  if (star > 0.9982) return c(P.indigo[3]);
+  return noise(x * 0.5, y, 60, 145) > 0.56 ? c(P.indigo[1]) : c(P.indigo[0]);
+}
+
+/** Where the hill stops: no cliff, the grass thins out over nothing. */
+function hillEdge(
+  x: number,
+  y: number,
+  color: Rgb,
+  kindAt: (x: number, y: number) => Terrain,
+): Rgb {
+  const bite = 3 + noise(x, y, 13, 146) * 20;
+  const beyond = (d: number): boolean =>
+    [
+      [d, 0],
+      [-d, 0],
+      [0, d],
+      [0, -d],
+      [d * 0.7, d * 0.7],
+      [-d * 0.7, d * 0.7],
+      [d * 0.7, -d * 0.7],
+      [-d * 0.7, -d * 0.7],
+    ].some(([dx = 0, dy = 0]) => kindAt(Math.round(x + dx), Math.round(y + dy)) === 'night');
+  if (beyond(bite)) return nightSky(x, y);
+  if (beyond(bite + 2)) return c(P.white);
+  return beyond(bite + 7) && hash(x >> 1, y >> 1, 147) > 0.4 ? c(P.snow[0]) : color;
+}
+
 /** Raked gravel. */
 function gravel(x: number, y: number): Rgb {
   // Raked in long lines, that part slowly round nothing.
@@ -386,6 +430,10 @@ function surface(kind: Terrain, x: number, y: number, season: Season): Rgb {
       return boards(x, y);
     case 'carpet':
       return carpet(x, y);
+    case 'whiteGrass':
+      return whiteGrass(x, y);
+    case 'night':
+      return nightSky(x, y);
     case 'void':
     case 'plaster':
     case 'window':
@@ -644,6 +692,7 @@ export function groundImage(
         else if (TURF.has(kindAt(x, y - blade - 3)) || TURF.has(kindAt(x - 3, y)))
           color = shaded(color, 0.22);
       }
+      if (kind === 'whiteGrass') color = hillEdge(x, y, color, kindAt);
       if (INDOORS.has(kind)) color = indoors(kind, x, y, color, kindAt);
       if (kind === 'pond' || kind === 'hotSpring') {
         const bank = [2, 5, 8].findIndex((d) =>

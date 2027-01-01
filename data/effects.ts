@@ -779,6 +779,54 @@ export const ATTACK_EFFECTS: Record<AttackId, AttackRecipe> = {
     hitMs: 250,
     colors: [...NIGHT, ...ECHO],
   },
+  oneTwoThree: {
+    parts: every(
+      [
+        { x: -26, y: 4 },
+        { x: 24, y: -2, delay: 0.24 },
+        { y: -18, delay: 0.48 },
+      ],
+      {
+        fx: 'holy/sunburst',
+        speed: 1.9,
+        until: 0.85,
+        options: { palette: MOON },
+      },
+    ),
+    seconds: 1.4,
+    hitMs: 150,
+    colors: MOON,
+  },
+  leapTooHigh: {
+    parts: [
+      {
+        fx: 'impacts/heavy-landing',
+        speed: 1.3,
+        options: { palette: HAZE, stone: P.snow[1] },
+      },
+      { fx: 'fire/fire-ring', until: 0.95, speed: 1.8, options: { palette: MOON, reach: 76 } },
+    ],
+    seconds: 1.3,
+    hitMs: 100,
+    colors: [...HAZE, ...MOON],
+  },
+  trailingSleeve: {
+    parts: every(
+      [
+        { x: -14, y: -8 },
+        { x: 16, y: 4, delay: 0.2 },
+      ],
+      {
+        fx: 'melee/scythe-reap',
+        from: 0.2,
+        speed: 1.5,
+        options: { palette: HAZE },
+      },
+    ),
+    seconds: 1.3,
+    hitMs: 200,
+    colors: HAZE,
+  },
   risingBack: {
     parts: [
       { fx: 'nature/quake', from: 0.1, speed: 2, options: { palette: ICE, glow: ICE, reach: 92 } },

@@ -3,17 +3,16 @@ import type { AttackId } from './combat/creatures';
 
 /**
  * The one behind the door (docs/year-7.md, step 11): never caught, and fought until she
- * gives in like a climax, but she asks questions between the blows. Her picture and her
- * attacks are borrowed until she is drawn (#558).
+ * gives in like a climax, but she asks questions between the blows.
  */
 export const MACHIYOI = {
   name: 'Machiyoi',
   type: 'light',
-  sheet: 'oboroga',
+  sheet: 'machiyoi',
   hp: 115,
   attack: 18,
   defense: 11,
-  attacks: ['veiledMoon', 'openingHalo', 'poolLight'],
+  attacks: ['oneTwoThree', 'leapTooHigh', 'trailingSleeve'],
 } as const satisfies SpeciesDef & { readonly attacks: readonly AttackId[] };
 
 /** Her share of strength against fewer than four: whoever caught little plays to the end too. */

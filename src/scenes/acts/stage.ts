@@ -69,6 +69,8 @@ export interface ActStage {
   ): Promise<GestureResult>;
   /** A duel, then the map again: true once won. */
   duel(id: DuelId): Promise<boolean>;
+  /** The fight with the one behind the door, then the map again: true once she gives in. */
+  asked(): Promise<boolean>;
   /** The panel of the team, until it closes. */
   team(): Promise<void>;
   /** The panel of the posts (src/scenes/PostsScene.ts): true once the player lets the night fall. */

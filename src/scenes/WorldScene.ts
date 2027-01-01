@@ -2335,6 +2335,7 @@ export class WorldScene extends Phaser.Scene {
         }),
       duel: async (duel) =>
         (await this.battle({ kind: 'duel', duel }, 'talking'))?.outcome === 'won',
+      asked: async () => (await this.battle({ kind: 'asked' }, 'talking'))?.outcome === 'yielded',
       team: () => this.keepersPanel(TEAM_SCENE),
       posts: async () => {
         await this.keepersPanel(POSTS_SCENE);

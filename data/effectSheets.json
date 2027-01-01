@@ -349,6 +349,27 @@
     "x": 124,
     "y": 178
   },
+  "oneTwoThree": {
+    "width": 138,
+    "height": 109,
+    "frames": 28,
+    "x": 75,
+    "y": 60
+  },
+  "leapTooHigh": {
+    "width": 160,
+    "height": 65,
+    "frames": 26,
+    "x": 78,
+    "y": 49
+  },
+  "trailingSleeve": {
+    "width": 140,
+    "height": 70,
+    "frames": 26,
+    "x": 62,
+    "y": 66
+  },
   "risingBack": {
     "width": 200,
     "height": 64,

@@ -68,6 +68,9 @@
     },
     "mother": {
       "name": "Woman with braids"
+    },
+    "machiyoi": {
+      "name": "Machiyoi"
     }
   },
   "dialogue": {
@@ -5185,8 +5188,39 @@
     "y7NotDownYet": {
       "1": "Not so fast. You have not eaten a thing."
     },
-    "y7MoonGate": {
-      "1": "The white grass begins there, without a footprint. Someone can be heard humming."
+    "y7MachiyoiGlad": {
+      "1": "You came! You are late. It does not matter, it does not matter.",
+      "2": "Where are the others?"
+    },
+    "y7MachiyoiPlays": {
+      "1": "She is glad. She no longer knows her own strength. Up above, tiles are falling."
+    },
+    "y7MachiyoiAgain": {
+      "1": "Already? All right. I will count to a hundred, and we start again."
+    },
+    "y7MachiyoiLies": {
+      "1": "She looks at your shiki for a long time. Then at you. For the first time, she sees you, and not the others."
+    },
+    "y7MachiyoiWho": {
+      "1": "Then who are you?"
+    },
+    "y7ShikiBetween": {
+      "1": "Your shiki goes and lies down between you. You open the register, at the first line."
+    },
+    "y7FirstName": {
+      "1": "There is only one name to read."
+    },
+    "y7MachiyoiHere": {
+      "1": "... Here."
+    },
+    "y7MachiyoiWaits": {
+      "1": "What do we do now? I am usually the one who picks the game."
+    },
+    "y7MachiyoiFar": {
+      "1": "Come closer! Come closer!"
+    },
+    "y7RenStands": {
+      "1": "That way, you have to get past me."
     }
   },
   "ceremony": {
@@ -5301,7 +5335,10 @@
     "paperGaze": "Paper gaze",
     "doorThatSlides": "Door that slides",
     "smokeThread": "Smoke thread",
-    "ashStillWarm": "Warm ash"
+    "ashStillWarm": "Warm ash",
+    "oneTwoThree": "One, two, three",
+    "leapTooHigh": "Leap too high",
+    "trailingSleeve": "Sleeve swipe"
   },
   "spell": {
     "tame": "Tame",
@@ -5721,7 +5758,8 @@
       "kitchen": "The kitchen",
       "library": "The library",
       "office": "Director's office",
-      "threshold": "The threshold"
+      "threshold": "The threshold",
+      "whiteHill": "Behind the door"
     },
     "skip": {
       "night": "That night...",
@@ -6521,6 +6559,9 @@
     "y7RenLast": {
       "1": "Let's begin.",
       "2": "Not yet."
+    },
+    "y7FirstName": {
+      "1": "\"Machiyoi.\""
     }
   },
   "fragments": {

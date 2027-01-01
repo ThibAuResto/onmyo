@@ -133,6 +133,8 @@ export type ActId =
   | 'hoshiCallsFifth'
   /** Ren, before the door, for the other ending (data/lastDuel.ts). */
   | 'lastDuel'
+  /** The one behind the door plays too hard, then answers the roll call (data/lastCall.ts). */
+  | 'machiyoiPlays'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

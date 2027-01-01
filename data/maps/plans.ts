@@ -1094,6 +1094,37 @@ const threshold: Plan = {
   ],
 };
 
+/** Behind the door (docs/year-7.md, step 11): the hill of dreams, and nothing round it but the sky. */
+const whiteHill: Plan = {
+  // prettier-ignore
+  rows: [
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 0
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 1
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 2
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 3
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 4
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 5
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 6
+    'nnnnnnnyyyyyyyyyyynnnnnnn', // 7
+    'nnnnnyyyyyyyyyyyyyyynnnnn', // 8
+    'nnnyyyyyyyyyyyyyyyyyyynnn', // 9
+    'nnyyyyyyyyyyyyyyyyyyyyynn', // 10
+    'nnyyyyyyyyyyyyyyyyyyyyynn', // 11
+    'nnyyyyyyyyyyyyyyyyyyyyynn', // 12
+    'nnyyyyyyyyyyyyyyyyyyyyynn', // 13
+    'nnnyyyyyyyyyyyyyyyyyyynnn', // 14
+    'nnnnnyyyyyyyyyyyyyyynnnnn', // 15
+    'nnnnnnnnyyyyyyyyynnnnnnnn', // 16
+    'nnnnnnnnnnyyyyynnnnnnnnnn', // 17
+    'nnnnnnnnnnyyyyynnnnnnnnnn', // 18
+    'nnnnnnnnnnnnnnnnnnnnnnnnn', // 19
+  ],
+  // prettier-ignore
+  props: [
+    ['hillMoon', 10, 6],
+  ],
+};
+
 /** The library, past the classroom: Yuki took every book of it away but one. */
 const library: Plan = {
   // prettier-ignore
@@ -1400,6 +1431,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   library,
   office,
   threshold,
+  whiteHill,
   fields,
   oldPath,
   hearth,

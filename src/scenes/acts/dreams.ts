@@ -10,7 +10,10 @@ import { toneOf } from './mirage';
 import type { Act } from './stage';
 import { tremble } from './tremors';
 
-const over = (scene: Phaser.Scene, tween: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> =>
+export const over = (
+  scene: Phaser.Scene,
+  tween: Phaser.Types.Tweens.TweenBuilderConfig,
+): Promise<void> =>
   new Promise((resolve) => {
     scene.tweens.add({ ...tween, onComplete: () => resolve() });
   });

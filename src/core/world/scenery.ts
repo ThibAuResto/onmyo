@@ -39,6 +39,9 @@ const LETTERS = {
   h: 'hotSpring',
   Q: 'quayWall',
   H: 'pier',
+  // Year 7: the hill behind the door, and the sky all round it.
+  y: 'whiteGrass',
+  n: 'night',
   ' ': 'void',
   P: 'plaster',
   S: 'window',
@@ -64,6 +67,7 @@ const BLOCKING: ReadonlySet<Terrain> = new Set<Terrain>([
   'saltPool',
   'chasm',
   'quayWall',
+  'night',
   'void',
   'plaster',
   'window',

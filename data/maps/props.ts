@@ -199,6 +199,8 @@ export const PROPS = {
   leafBanner: { foot: ONE },
   sealedDoor: { foot: ['###', '###'] },
   openDoor: { foot: ['###', '#.#'], open: true },
+  /** In the sky, over the hill behind the door. */
+  hillMoon: { foot: ['.....'], flat: true },
   moonGate: { foot: ['###', '#.#'], open: true },
   /** The first he ever bound, still standing (docs/year-7.md, step 9). */
   oldIwabe: { foot: ONE },
