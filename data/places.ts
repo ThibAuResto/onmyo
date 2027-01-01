@@ -27,6 +27,7 @@ export const PLACE_NAMES: Readonly<Record<ZoneKey, string>> = {
   office: 'story.place.office',
   threshold: 'story.place.threshold',
   whiteHill: 'story.place.whiteHill',
+  within: 'story.place.within',
 };
 
 /** A part of a map with a name of its own: an area of its `story` layer. */

@@ -1,11 +1,12 @@
 /** The rope in the player's hands (docs/year-7.md, step 12). */
-import { FREED } from '../../../data/endings';
+import { FREED, STAYED } from '../../../data/endings';
 import { MACHIYOI_POSES } from '../../core/art/machiyoi';
 import { hushMusic } from '../../audio/music';
 import { playSfx } from '../../audio/playSfx';
 import { SHEET_COLUMN } from '../sheets';
 import { TILE } from '../screen';
 import { over } from './dreams';
+import { tieRope } from './rings';
 import { tremble } from './tremors';
 import type { Act } from './stage';
 
@@ -88,5 +89,48 @@ export const machiyoiFreed: Act = async (stage) => {
   stage.breathes(shiki, true);
   await stage.wait(waitMs);
   await stage.say({ id: FREED.sleeps });
+  await stage.wait(waitMs);
+};
+
+/** To dark: the player ties themselves to her, and she is the first to sleep. */
+export const machiyoiStayed: Act = async (stage) => {
+  const { scene, progress } = stage;
+  const { npc, waitMs, silenceMs, wrist } = STAYED;
+  const her = stage.standing(npc);
+  const { house, shiki: sheet } = progress;
+  if (her === null || house === null || sheet === null) return;
+  const { sprite } = her;
+  const { shiki, player } = stage.shikiRests();
+  const { main } = scene.cameras;
+  const between = { x: (sprite.x + player.x) / 2, y: sprite.y + STAYED.down * TILE };
+  main.stopFollow();
+  main.pan(between.x, between.y, waitMs, 'Sine.easeInOut');
+  await stage.wait(waitMs);
+  hushMusic(scene, 0.35);
+  await tieRope(stage, { x: player.x + wrist.x, y: player.y + wrist.y });
+  hushMusic(scene, 0);
+  for (const id of STAYED.says) {
+    await stage.say({ id });
+    await stage.wait(waitMs);
+  }
+  sprite.setFrame(SHEET_COLUMN.right);
+  stage.plays(STAYED.plays);
+  hushMusic(scene, 1);
+  await stage.wait(silenceMs);
+  await stage.say({ id: STAYED.sleeps });
+  const how = progress.endingOf('year6');
+  if (how !== null) await stage.say({ id: STAYED.him[how][house] });
+  const { steps, speed, free, back } = STAYED.shiki;
+  await stage.say({ id: free });
+  const at = { x: Math.floor(shiki.x / TILE), y: Math.floor(shiki.y / TILE) };
+  const away = Array.from({ length: steps }, (_, i) => ({ x: at.x, y: at.y + i + 1 }));
+  await stage.walk({ sprite: shiki, sheet }, away, speed);
+  await stage.wait(waitMs);
+  shiki.setFrame(SHEET_COLUMN.up);
+  await stage.wait(silenceMs);
+  await stage.walk({ sprite: shiki, sheet }, [at], speed);
+  shiki.setTexture(STAYED.lies[house], SHEET_COLUMN.down);
+  stage.breathes(shiki, true);
+  await stage.say({ id: back });
   await stage.wait(waitMs);
 };

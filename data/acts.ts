@@ -137,6 +137,9 @@ export type ActId =
   | 'machiyoiPlays'
   /** The rope let go of, and what is asked then (data/endings.ts). */
   | 'machiyoiFreed'
+  /** Or tied to the player's own wrist, and the years after, from under the door (data/within.ts). */
+  | 'machiyoiStayed'
+  | 'yearsWithin'
   /** The morning after: a last roll call, and a boat (data/afterwards.ts). */
   | 'lastRoll'
   | 'renLeaves'

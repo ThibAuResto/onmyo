@@ -14,6 +14,7 @@ import farRoomUrl from './farRoom.tmj?url';
 import kitchenUrl from './kitchen.tmj?url';
 import libraryUrl from './library.tmj?url';
 import officeUrl from './office.tmj?url';
+import withinUrl from './within.tmj?url';
 import whiteHillUrl from './whiteHill.tmj?url';
 import thresholdUrl from './threshold.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
@@ -209,6 +210,13 @@ export const ZONES = {
     map: whiteHillUrl,
     outdoors: false,
     spawns: ['gate'],
+  },
+  /** The same, once the door is shut again and somebody has stayed. */
+  within: {
+    map: withinUrl,
+    outdoors: false,
+    spawns: ['beside'],
+    dark: P.indigo[2],
   },
   /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
   hall: {
