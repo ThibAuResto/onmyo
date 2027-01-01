@@ -94,6 +94,11 @@ export class AutoSave {
     return checked;
   }
 
+  /** Whether this page may still write in its slot: not once it is deleted, nor on a game it cannot read. */
+  get writes(): boolean {
+    return !this.erased && this.saves.locked === null;
+  }
+
   /** The game as it is now, ready to write or export. */
   current(): GameSave {
     return snapshotGame(this.progress, this.place, this.now());
@@ -145,10 +150,14 @@ export class AutoSave {
   startNew(slot: Slot, avatar: Avatar): Promise<void> {
     const fresh = new Progress();
     fresh.avatar = avatar;
-    const save = snapshotGame(fresh, START, this.now());
-    const started = this.queue.then(() => this.saves.start(slot, save));
-    this.queue = started.catch(() => undefined);
-    return started;
+    return this.bring(slot, snapshotGame(fresh, START, this.now()));
+  }
+
+  /** Writes a game in any slot, over what it held: the next page load plays it. Rejects if a write fails. */
+  bring(slot: Slot, save: GameSave): Promise<void> {
+    const brought = this.queue.then(() => this.saves.start(slot, save));
+    this.queue = brought.catch(() => undefined);
+    return brought;
   }
 
   /**

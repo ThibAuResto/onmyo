@@ -243,6 +243,31 @@ describe('auto-save', () => {
     expect(await reloaded.auto.save()).toBe('saved');
   });
 
+  it('brings a game into another slot, and leaves the one played alone (#582)', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    await auto.save();
+    const played = await store.get('slot-1');
+    await auto.bring(3, { ...auto.current(), year: 4 });
+    expect(await store.get('slot-1')).toEqual(played);
+    // The next page load plays it.
+    expect((await Saves.open(store, parseGameSave)).loaded?.year).toBe(4);
+  });
+
+  it('knows whether this page may still write in its slot (#582)', async () => {
+    const store = new MemoryStore();
+    const { auto } = await boot(store);
+    await auto.save();
+    expect(auto.writes).toBe(true);
+    const undo = await auto.erase(1);
+    expect(auto.writes).toBe(false);
+    await undo?.();
+    expect(auto.writes).toBe(true);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await store.put('slot-1', { version: SAVE_VERSION + 1 });
+    expect((await boot(store)).auto.writes).toBe(false);
+  });
+
   it('starts a new game at the start point: the port, with no house yet', async () => {
     const { game } = await boot(new MemoryStore());
     expect(autoSaveOf(game).place).toEqual({ zone: 'port', spawn: 'pier' });

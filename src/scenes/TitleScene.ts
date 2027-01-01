@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PERSON_CYCLES } from '../../data/gait';
+import { idleRow, PERSON_CYCLES } from '../../data/gait';
 import {
   DEFAULT_AVATAR,
   LOOKS,
@@ -9,7 +9,19 @@ import {
   playerSheet,
   type Avatar,
 } from '../../data/player';
-import { AVATAR_PANEL, avatarStyle, TITLE, isCompact, WASHI_COLORS } from '../../data/ui/washi';
+import { fighterArt, isPerson } from '../../data/characters';
+import { DARK_TINT } from '../../data/combat/darkness';
+import { HOUSES } from '../../data/houses';
+import { PLACE_NAMES } from '../../data/places';
+import {
+  AVATAR_PANEL,
+  avatarStyle,
+  isCompact,
+  TITLE,
+  titleStyle,
+  WASHI_COLORS,
+  type WashiFont,
+} from '../../data/ui/washi';
 import { wantMusic } from '../audio/music';
 import { playSfx } from '../audio/playSfx';
 import type { Translator } from '../core/i18n/Translator';
@@ -29,19 +41,36 @@ import {
   type BoardCursor,
 } from '../core/ui/avatar';
 import type { UiRect } from '../core/ui/dialogueBand';
-import { AVATAR_ROWS, avatarLayout, nameSize, titleEntries } from '../core/ui/titleLayout';
+import {
+  artZoom,
+  AVATAR_ROWS,
+  avatarLayout,
+  nameSize,
+  shrunkSize,
+  standings,
+  titleEntries,
+} from '../core/ui/titleLayout';
 import { metricsOf } from '../core/text/fontMetrics';
 import { wrapText } from '../core/text/textLayout';
 import { textsOf } from '../i18n/installI18n';
 import { actionsOf } from '../input/installInput';
-import { progressOf } from '../progress/installProgress';
+import { Progress, progressOf } from '../progress/installProgress';
+import type { GameSave } from '../save/gameSave';
 import { autoSaveOf } from '../save/installSave';
 import { reloadIntoGame, takeResume } from '../save/resume';
 import { MISSION_HEARD, TITLE_SCENE, WORLD_SCENE } from './keys';
 import { showText } from './pixelText';
-import { titleFiles, TITLE_ART } from '../story/files';
+import {
+  titleFiles,
+  titleGameFiles,
+  titleKey,
+  titleLook,
+  titleTeam,
+  type Stander,
+} from '../story/files';
 import { loadFiles } from './loadFiles';
 import { frameAt, SHEET_COLUMN } from './sheets';
+import { NOTEBOOKS_SCENE, type NotebooksCall } from './NotebooksScene';
 import { fitUiCamera, onScreenResize } from './screen';
 import { SETTINGS_SCENE } from './SettingsScene';
 import {
@@ -50,37 +79,40 @@ import {
   drawChosen,
   drawCursor,
   drawPaper,
-  drawSeal,
   frame,
+  pebble,
   preloadWashi,
   washiText,
 } from './washi';
 import { stepAt } from '../core/ui/tap';
 import { pointingOf } from '../input/pointing';
-import { aimOn, closingSeal, crossBox, crossed, tapAt } from './taps';
+import { aimOn, closingSeal, crossed, tapAt } from './taps';
 
 /** `continue` only shows once there is a game (#271). */
-type Entry = 'continue' | 'begin' | 'settings';
-/** The most boxes shown at once: the entries, or the 3 slots. */
-const BOXES = 3;
+const ENTRIES = ['continue', 'begin', 'books', 'settings'] as const;
+type Entry = (typeof ENTRIES)[number];
 /** The steps of a walk on the spot, by row of the sheet, facing us. */
 const STEPS = PERSON_CYCLES.walk.rows;
 
+/** Someone before the school, as they are drawn. */
+interface Shown extends Stander {
+  readonly image: Phaser.GameObjects.Image;
+}
+
 /**
- * The first screen (#220): the shrine under the moon, and the way into the
- * game: the last one played, or a new one in an empty slot. With the 3 slots
- * taken, it asks which game to write over, and only does so once the new
- * character, named and dressed, sets off (#271).
+ * The first screen (#220, #582): the boat on its way, or, once there is a game,
+ * the player and their team before the school. From there, the last game
+ * played, a new one in a free notebook, all the notebooks, or the settings.
  */
 export class TitleScene extends Phaser.Scene {
   private actions!: ActionReader;
   private texts!: Translator;
   private accent!: Accent;
   private screen!: ScreenLayout;
-  private phase: 'title' | 'slots' | 'avatar' | 'letters' | 'leaving' = 'title';
+  private phase: 'title' | 'avatar' | 'letters' | 'leaving' = 'title';
   private entry = 0;
-  private slots: SlotView[] = [];
-  private games: TitleGames = { resume: null, free: null };
+  private slots: SlotView<GameSave>[] = [];
+  private games: TitleGames<GameSave> = { resume: null, free: null };
   /** Where the new game goes. */
   private target: Slot = 1;
   /** What went wrong, over the entries. */
@@ -93,9 +125,12 @@ export class TitleScene extends Phaser.Scene {
   private step = 0;
 
   private sky!: Phaser.GameObjects.Image;
+  private shadows!: Phaser.GameObjects.Graphics;
+  private team: Shown[] = [];
   private paper!: Phaser.GameObjects.Graphics;
   private name!: Phaser.GameObjects.Text;
-  private saved!: Phaser.GameObjects.Text;
+  private who!: Phaser.GameObjects.Text;
+  private where!: Phaser.GameObjects.Text;
   private entries: Phaser.GameObjects.Text[] = [];
   private heading!: Phaser.GameObjects.Text;
   private foot!: Phaser.GameObjects.Text;
@@ -111,7 +146,7 @@ export class TitleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    loadFiles(this, titleFiles(progressOf(this.game)));
+    loadFiles(this, titleFiles());
   }
 
   create(): void {
@@ -126,26 +161,26 @@ export class TitleScene extends Phaser.Scene {
     this.entry = 0;
     this.failed = false;
     this.slots = [];
-    // A slot this game cannot read: the world tells the player at once (#63).
-    // Or the player already chose, just before the page reloaded.
-    const chosen = takeResume();
-    const { saves } = autoSaveOf(this);
-    if (saves.locked !== null || (chosen && saves.loaded !== null)) {
+    this.team = [];
+    // The player already chose, just before the page reloaded.
+    if (takeResume() && autoSaveOf(this).saves.loaded !== null) {
       this.enter();
       return;
     }
     const { row, foot, letter, written, title } = AVATAR_PANEL;
-    this.sky = this.add.image(0, 0, TITLE_ART).setOrigin(0);
+    this.sky = this.add.image(0, 0, titleKey('arrival')).setOrigin(0);
+    this.shadows = this.add.graphics();
     this.paper = this.add.graphics();
     this.name = washiText(this, TITLE.name.font, TITLE.name.size, 1)
       .setColor(cssColor(WASHI_COLORS.paper))
       .setShadow(0, 2, cssColor(WASHI_COLORS.ink), 0, false, true);
-    this.saved = washiText(this, TITLE.saved.font, TITLE.saved.size, 1).setColor(
-      cssColor(WASHI_COLORS.paper),
-    );
-    this.entries = Array.from({ length: BOXES }, () =>
-      washiText(this, TITLE.entry.font, TITLE.entry.size, 1),
-    );
+    const pale = (font: WashiFont, size: number): Phaser.GameObjects.Text =>
+      washiText(this, font, size, 1)
+        .setColor(cssColor(WASHI_COLORS.paper))
+        .setShadow(0, 1, cssColor(WASHI_COLORS.ink), 0, false, true);
+    this.who = pale(TITLE.saved.who.font, TITLE.saved.who.size);
+    this.where = pale(TITLE.saved.where.font, TITLE.saved.where.size);
+    this.entries = ENTRIES.map(() => pale(TITLE.entry.font, TITLE.entry.size));
     this.heading = washiText(this, title.font, title.size, 1);
     this.foot = washiText(this, foot.font, foot.size, 1);
     this.labels = AVATAR_ROWS.map(() => washiText(this, row.label.font, row.label.size, 1));
@@ -198,17 +233,54 @@ export class TitleScene extends Phaser.Scene {
     // Read after the title was left: nothing to show any more.
     if (!this.scene.isActive()) return;
     this.games = titleGames(this.slots, saves.slot);
+    await this.showGame();
+    if (!this.scene.isActive()) return;
     this.busy = false;
+    this.entry = Math.min(this.entry, this.menu().length - 1);
     this.layout();
   }
 
-  private menu(): readonly Entry[] {
-    return this.games.resume === null ? ['begin', 'settings'] : ['continue', 'begin', 'settings'];
+  /** The picture of the game « Continue » takes up, and who stands in it. */
+  private async showGame(): Promise<void> {
+    for (const { image } of this.team) image.destroy();
+    this.team = [];
+    const save = this.games.resume?.save ?? null;
+    const progress = save === null ? null : Progress.restore(save);
+    if (progress !== null) {
+      loadFiles(this, titleGameFiles(progress));
+      if (this.load.list.size > 0) {
+        await new Promise<void>((loaded) => {
+          this.load.once(Phaser.Loader.Events.COMPLETE, () => loaded());
+          this.load.start();
+        });
+      }
+      if (!this.scene.isActive()) return;
+    }
+    this.sky.setTexture(titleKey(progress === null ? 'arrival' : titleLook(progress)));
+    if (progress === null) return;
+    this.team = titleTeam(progress).map((stander, i) => {
+      const { sheet, dark } = stander;
+      const person = isPerson(sheet);
+      const image = this.add
+        .image(0, 0, person ? sheet : fighterArt(sheet).key, 0)
+        .setOrigin(0.5, 1)
+        // Those a step back first, and the player over everyone.
+        .setDepth(person ? 1.5 : i % 2);
+      if (dark) image.setTint(DARK_TINT);
+      return { ...stander, image };
+    });
+    for (const over of [this.paper, ...this.allTexts(), this.figure]) over.setDepth(2);
   }
 
-  override update(): void {
-    // The settings lie over the title: their keys are theirs, the one that closes them too.
-    if (this.phase === 'leaving' || this.busy || this.scene.isActive(SETTINGS_SCENE)) return;
+  private menu(): readonly Entry[] {
+    return this.games.resume === null ? ENTRIES.slice(1) : ENTRIES;
+  }
+
+  override update(time: number): void {
+    this.breathe(time);
+    // What lies over the title has the keys, the one that closes it too.
+    const under = [SETTINGS_SCENE, NOTEBOOKS_SCENE].some((over) => this.scene.isActive(over));
+    if (this.phase === 'leaving' || this.busy || under) return;
     const moves = gridMoves(this.actions);
     const tap = this.tapped();
     const confirm = this.actions.justPressed('confirm') || tap === 'takes';
@@ -217,8 +289,8 @@ export class TitleScene extends Phaser.Scene {
     if (moves.length === 0 && !confirm && !cancel && tap === null) return;
     for (const move of moves) {
       if (this.phase === 'letters') this.board = moveOnBoard(this.board, move);
-      else if (this.phase === 'title' || this.phase === 'slots') {
-        const count = this.phase === 'title' ? this.menu().length : SLOTS.length;
+      else if (this.phase === 'title') {
+        const count = this.menu().length;
         const by = move === 'down' ? 1 : move === 'up' ? -1 : 0;
         this.entry = (this.entry + by + count) % count;
       } else if (move === 'up' || move === 'down') {
@@ -238,11 +310,9 @@ export class TitleScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** Where the cross is (#534): on the panel, or in the corner of the screen. */
+  /** Where the cross is (#534): on the panel. */
   private crossOn(): UiRect | null {
-    const { ui } = this.screen;
-    if (this.phase === 'slots') return { x: 0, y: 0, ...ui };
-    return this.phase === 'title' ? null : avatarLayout(ui).panel;
+    return this.phase === 'title' ? null : avatarLayout(this.screen.ui).panel;
   }
 
   private goesBack(): boolean {
@@ -256,10 +326,8 @@ export class TitleScene extends Phaser.Scene {
    */
   private tapped(): 'takes' | 'moves' | null {
     const { ui } = this.screen;
-    if (this.phase === 'title' || this.phase === 'slots') {
-      const choosing = this.phase === 'slots';
-      const count = choosing ? this.slots.length : this.menu().length;
-      const aim = aimOn(this, this.screen, titleEntries(ui, count, choosing));
+    if (this.phase === 'title') {
+      const aim = aimOn(this, this.screen, this.boxes());
       if (aim === null) return null;
       const moved = aim.at !== this.entry;
       this.entry = aim.at;
@@ -305,14 +373,8 @@ export class TitleScene extends Phaser.Scene {
       const { resume, free } = this.games;
       if (entry === 'settings') this.scene.launch(SETTINGS_SCENE);
       else if (entry === 'continue' && resume !== null) this.resume(resume.slot);
-      else if (free === null) {
-        this.phase = 'slots';
-        this.entry = 0;
-      } else this.dressFor(free);
-      return;
-    }
-    if (this.phase === 'slots') {
-      this.dressFor(SLOTS[this.entry] ?? 1);
+      else if (entry === 'books' || free === null) this.openBooks(entry !== 'books');
+      else this.dressFor(free);
       return;
     }
     if (this.phase === 'letters') {
@@ -329,6 +391,25 @@ export class TitleScene extends Phaser.Scene {
     } else this.dress(1);
   }
 
+  /** All the notebooks; `full`, because a new game was asked for and none is free. */
+  private openBooks(full: boolean): void {
+    const call: NotebooksCall = {
+      slots: this.slots,
+      on: this.games.resume?.slot ?? autoSaveOf(this).saves.slot,
+      full,
+      done: (end) => {
+        // What was done there changes what the title shows.
+        void this.readSlots().then(() => {
+          this.entry = this.menu().indexOf('books');
+          if (end.kind === 'play') this.resume(end.slot);
+          else if (end.kind === 'begin') this.dressFor(end.slot);
+          this.layout();
+        });
+      },
+    };
+    this.scene.launch(NOTEBOOKS_SCENE, call);
+  }
+
   /** A new game for `slot`: nothing is written until the character sets off. */
   private dressFor(slot: Slot): void {
     this.target = slot;
@@ -340,14 +421,14 @@ export class TitleScene extends Phaser.Scene {
 
   /** The game this page loaded goes on at once; another one needs a fresh page. */
   private resume(slot: Slot): void {
-    const { saves } = autoSaveOf(this);
-    if (slot === saves.slot) this.enter();
-    else this.leaveFor(() => saves.choose(slot));
+    const auto = autoSaveOf(this);
+    if (slot === auto.saves.slot && auto.writes) this.enter();
+    else this.leaveFor(() => auto.saves.choose(slot));
   }
 
   private begin(): void {
     const auto = autoSaveOf(this);
-    if (this.target === auto.saves.slot && auto.saves.loaded === null) {
+    if (this.target === auto.saves.slot && auto.saves.loaded === null && auto.writes) {
       // This page is on that empty slot, with nothing played yet.
       progressOf(this.game).avatar = this.avatar;
       // Kept from the first step on, not only from the first door.
@@ -368,14 +449,11 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
-  /** Back one step: a letter less, then the panel, then the slots if they were asked, then the title. */
+  /** Back one step: a letter less, then the panel, then the title. */
   private cancel(): void {
-    if (this.phase === 'slots' || (this.phase === 'avatar' && this.games.free !== null)) {
+    if (this.phase === 'avatar') {
       this.phase = 'title';
       this.entry = this.menu().indexOf('begin');
-    } else if (this.phase === 'avatar') {
-      this.phase = 'slots';
-      this.entry = SLOTS.indexOf(this.target);
     }
     if (this.phase !== 'letters') return;
     if (this.avatar.name === '') this.closeLetters();
@@ -426,7 +504,8 @@ export class TitleScene extends Phaser.Scene {
   private allTexts(): Phaser.GameObjects.Text[] {
     return [
       this.name,
-      this.saved,
+      this.who,
+      this.where,
       this.heading,
       this.foot,
       this.written,
@@ -443,69 +522,119 @@ export class TitleScene extends Phaser.Scene {
     const inPanel = this.phase === 'avatar' || this.phase === 'letters';
     this.figure.setVisible(inPanel);
     this.paper.clear();
+    this.shadows.clear();
+    for (const { image } of this.team) image.setVisible(!inPanel);
     if (inPanel) this.layoutPanel();
     else this.layoutTitle();
   }
 
+  private boxes(): UiRect[] {
+    return titleEntries(this.screen.ui, this.menu().length, this.games.resume === null);
+  }
+
   private layoutTitle(): void {
     const { ui } = this.screen;
+    const { name, entry, saved, cursor } = titleStyle(ui);
+    this.layoutTeam();
     const g = this.paper;
+    // The texts stand on the left of the picture: it darkens there.
+    const { width, alpha, step } = TITLE.shade;
+    const end = ui.width * width;
+    for (let x = 0; x < end; x += step) {
+      g.fillStyle(WASHI_COLORS.ink, alpha * (1 - x / end)).fillRect(x, 0, step, ui.height);
+    }
     showText(this.name, this.texts.t('title.name'));
-    this.name.setFontSize(TITLE.name.size);
+    this.name.setFontSize(name.size);
     this.name.setFontSize(nameSize(ui, this.name.width));
-    this.write(this.name, this.name.text, {
-      x: 0,
-      y: Math.round(ui.height * TITLE.name.top),
-      width: ui.width,
-      height: TITLE.name.height,
-    });
-    const choosing = this.phase === 'slots';
-    const labels = choosing
-      ? this.slots.map((view) => this.slotLabel(view))
-      : this.menu().map((entry) => this.texts.t(`title.${entry}`));
-    const boxes = titleEntries(ui, labels.length, choosing);
-    const [first] = boxes;
-    if (choosing && pointingOf(this) !== 'keys') {
-      drawSeal(g, crossBox({ x: 0, y: 0, ...ui }), this.accent, 'cross');
-    }
-    const line = this.headline();
-    if (line !== null && first !== undefined) {
-      const { height, gap, padX, alpha } = TITLE.saved;
-      const strip = { x: 0, width: ui.width, y: first.y - gap - height, height };
-      this.write(this.saved, line, strip);
-      // The lit windows may lie right behind it.
-      const width = Math.ceil(this.saved.width) + 2 * padX;
-      g.fillStyle(WASHI_COLORS.ink, alpha);
-      g.fillRect(Math.round((ui.width - width) / 2), strip.y, width, height);
-    }
-    labels.forEach((label, i) => {
-      const box = boxes[i];
+    const across = { x: name.margin, width: ui.width - 2 * name.margin };
+    this.write(this.name, this.name.text, { ...across, y: name.top, height: name.height }, 'left');
+
+    const menu = this.menu();
+    const boxes = this.boxes();
+    boxes.forEach((box, i) => {
       const text = this.entries[i];
-      if (box === undefined || text === undefined) return;
-      drawPaper(g, box, this.accent);
-      if (i === this.entry) {
-        drawChosen(g, box);
-        drawCursor(g, box.x, box.y + box.height / 2, TITLE.cursor, this.accent);
-      }
-      this.write(text, label, box);
+      if (text === undefined) return;
+      const on = i === this.entry;
+      if (on) drawCursor(g, box.x + 3, box.y + box.height / 2, cursor, this.accent);
+      text.setFontSize(entry.size).setAlpha(on ? 1 : entry.alpha);
+      const inner = { ...box, x: box.x + entry.padX };
+      this.write(text, this.texts.t(`title.${menu[i] ?? 'begin'}`), inner, 'left');
+    });
+
+    const [who, where, short] = this.standing();
+    // At sea, the entries take its place: what went wrong is said over them.
+    const whereY =
+      this.games.resume === null
+        ? (boxes[0]?.y ?? 0) - 4
+        : ui.height - saved.bottom - saved.where.height;
+    const under = { x: entry.x, width: ui.width / 2, y: whereY };
+    this.write(this.where, where, { ...under, height: saved.where.height }, 'left');
+    // Nothing is written over the team: the place alone, where the whole line would be.
+    const [first] = standings(ui, this.team.length);
+    const room = first === undefined ? ui.width : first.x - TITLE.team.half * artZoom(ui) - entry.x;
+    if (this.where.width > room && short !== undefined) {
+      this.write(this.where, short, { ...under, height: saved.where.height }, 'left');
+    }
+    const { height } = saved.who;
+    showText(this.who, who);
+    this.who.setFontSize(saved.who.size);
+    this.who.setFontSize(shrunkSize(saved.who.size, this.who.width, room));
+    this.write(this.who, who, { ...under, y: whereY - height, height }, 'left');
+  }
+
+  /** What went wrong; else whose game « Continue » takes up, then their brotherhood and where they are. */
+  private standing(): readonly [who: string, where: string, short?: string] {
+    if (this.failed) return [this.texts.t('title.failed'), ''];
+    const save = this.games.resume?.save ?? null;
+    const whose =
+      save === null ? '' : this.texts.t('title.saved', { name: save.avatar.name, year: save.year });
+    // The game played last cannot be read: say so, not only whose comes next (#63).
+    const { slot: last } = autoSaveOf(this).saves;
+    if (this.slots.some(({ slot, fault }) => slot === last && fault !== null)) {
+      return [this.texts.t('title.unread'), whose];
+    }
+    if (save === null) return ['', ''];
+    const place = this.texts.t(PLACE_NAMES[save.place.zone]);
+    return [
+      whose,
+      save.house === null
+        ? place
+        : this.texts.t('title.where', { house: HOUSES[save.house].name, place }),
+      place,
+    ];
+  }
+
+  /** The player as on the map; the creatures rise by a pixel, and come down. */
+  private breathe(time: number): void {
+    const { breathMs, staggerMs } = TITLE.team;
+    this.team.forEach(({ image, sheet }, i) => {
+      const at = time + i * staggerMs;
+      if (isPerson(sheet)) image.setFrame(frameAt(SHEET_COLUMN.down, idleRow(at)));
+      else image.setOrigin(0.5, 1 + (at % breathMs < breathMs / 2 ? 0 : 1 / image.frame.height));
     });
   }
 
-  /** The line over the entries: the question, what went wrong, or whose game « Continue » takes up. */
-  private headline(): string | null {
-    if (this.phase === 'slots') return this.texts.t('title.overwrite');
-    if (this.failed) return this.texts.t('title.failed');
-    const save = this.games.resume?.save;
-    if (save === null || save === undefined) return null;
-    return this.texts.t('title.saved', { name: save.avatar.name, year: save.year });
-  }
-
-  private slotLabel({ slot, save, fault }: SlotView): string {
-    const game =
-      save !== null
-        ? this.texts.t('title.saved', { name: save.avatar.name, year: save.year })
-        : this.texts.t(fault === 'newer' ? 'save.newer' : 'save.damaged');
-    return this.texts.t('title.slot', { n: slot, game });
+  /** The player and their team, on the picture's own pixels, their shadow under each. */
+  private layoutTeam(): void {
+    const { ui } = this.screen;
+    const { zoom, feet, shadow } = TITLE.team;
+    const k = artZoom(ui);
+    standings(ui, this.team.length).forEach(({ x, y }, i) => {
+      const { image, sheet } = this.team[i] ?? {};
+      if (image === undefined || sheet === undefined) return;
+      const person = isPerson(sheet);
+      const scale = person ? k * zoom : k;
+      const share = person ? shadow.width.player : shadow.width.creature;
+      const width = Math.round(image.frame.width * scale * share);
+      const height = Math.round(shadow.height * k);
+      this.shadows.fillStyle(WASHI_COLORS.ink, shadow.alpha);
+      pebble(
+        this.shadows,
+        { x: Math.round(x - width / 2), y: Math.round(y - height * 0.6), width, height },
+        Math.round(height / 2),
+      );
+      image.setPosition(x, y + feet * k).setScale(scale);
+    });
   }
 
   private layoutPanel(): void {

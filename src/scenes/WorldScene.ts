@@ -83,7 +83,7 @@ import { spellFrame, type SpellLook } from '../core/combat/spellEffect';
 import { REVEAL, type Foot } from '../../data/traces';
 import { printShown, printsOf, reachedByInk, revealReady, type Print } from '../core/world/traces';
 import { musicFor } from '../core/audio/musicFor';
-import { actionsOf } from '../input/installInput';
+import { actionsOf, isTouched } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { CHOSEN, CLIMAXES, climaxOf, type ClimaxDef, type ClimaxId } from '../../data/climax';
 import { DUELS, duelOf, type DuelId } from '../../data/duels';
@@ -1328,7 +1328,10 @@ export class WorldScene extends Phaser.Scene {
       hold: this.hold,
       moving: this.mover.moving,
       confirm,
-      menu: this.actions.justPressed('menu'),
+      // Escape too (#582); but not the B of the screen, held to run.
+      menu:
+        this.actions.justPressed('menu') ||
+        (this.actions.justPressed('cancel') && !isTouched(this)),
       npc: confirm ? this.someoneAt(front) : null,
       wild: confirm ? wildAt(this.wilds, front) : null,
       spot: confirm ? spotAt(this.spots, [front, tile]) : null,

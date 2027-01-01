@@ -12,6 +12,7 @@ import { SaveMenuScene } from './scenes/SaveMenuScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { PostsScene } from './scenes/PostsScene';
 import { TeamScene } from './scenes/TeamScene';
+import { NotebooksScene } from './scenes/NotebooksScene';
 import { TitleScene } from './scenes/TitleScene';
 import { TypesScene } from './scenes/TypesScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -48,6 +49,7 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
     // The first one starts the game: the title.
     scene: [
       TitleScene,
+      NotebooksScene,
       WorldScene,
       PromptScene,
       FragmentsScene,
