@@ -198,7 +198,8 @@ export const PROPS = {
   waveBanner: { foot: ONE },
   leafBanner: { foot: ONE },
   sealedDoor: { foot: ['###', '###'] },
-  openDoor: { foot: ['###', '###'] },
+  openDoor: { foot: ['###', '#.#'], open: true },
+  moonGate: { foot: ['###', '#.#'], open: true },
   /** The first he ever bound, still standing (docs/year-7.md, step 9). */
   oldIwabe: { foot: ONE },
   founderScreen: { foot: TWO },

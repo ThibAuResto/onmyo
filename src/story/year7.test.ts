@@ -440,3 +440,25 @@ describe('Sensei Hoshi (#556)', () => {
     expect(reload(progress).has('examTamed')).toBe(true);
   });
 });
+
+describe('the last duel (#557)', () => {
+  it('waits for Ren to be asked, then he steps aside for good', () => {
+    const progress = seventh(...YEAR_7_BEATS.slice(0, YEAR_7_BEATS.indexOf('y7HoshiOver') + 1));
+    for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+    const points = new Map(
+      CAST.map(({ point }) => [point, { x: 1, y: 1, width: 1, height: 1 }] as const),
+    );
+    const ren = () =>
+      castIn('threshold', [], points, progress).find(({ name }) => name === 'rival');
+    expect(stepOf(progress)).toBe('y7Duel');
+    expect(sceneIn('threshold', progress)?.beat).toBe('y7ThresholdSeen');
+    progress.live('y7ThresholdSeen');
+    expect(stepOf(progress)).toBe('y7Duel');
+    expect(sceneAsked('threshold', 'rival', progress)?.act).toBe('lastDuel');
+    expect(ren()?.dialogue).toBe('y7RenLast');
+    progress.live('y7RenDuelled');
+    expect(stepOf(progress)).not.toBe('y7Duel');
+    expect(sceneAsked('threshold', 'rival', progress)).toBeNull();
+    expect(ren()?.dialogue).toBe('y7RenStays');
+  });
+});

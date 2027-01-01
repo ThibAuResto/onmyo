@@ -912,7 +912,9 @@ export class WorldScene extends Phaser.Scene {
     if (!ZONES[this.entry.zone].outdoors) {
       // The manager outlives a scene restart: a door from outdoors leaves it on.
       this.lights.disable();
-      const { dark, byAkari } = this.evening ?? {};
+      const { byAkari } = this.evening ?? {};
+      const own: ZoneDef = ZONES[this.entry.zone];
+      const dark = own.dark ?? this.evening?.dark;
       if (dark !== undefined && byAkari === true) {
         this.roomDark = new RoomDark(this, dark, room.widthInPixels, room.heightInPixels);
         this.akari = new Akari(this, progressOf(this).lit);

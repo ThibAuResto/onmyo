@@ -391,6 +391,44 @@ export function openDoor(): Bitmap {
   return door('open');
 }
 
+/** The other side of it, at the foot of the stairs: a round way through the rock, white grass, and the moon. */
+export function moonGate(): Bitmap {
+  const f = new Figure(116, 160, INK);
+  f.part(ROCK, [box(2, 146, 112, 13)], { light: 1, shade: 1 });
+  f.part(ROCK, [oval(58, 88, 56, 62), box(4, 100, 108, 48)], { light: 2, shade: 5 });
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2;
+    f.tint(
+      c(P.stone[0]),
+      limb(
+        [58 + Math.cos(a) * 42, 92 + Math.sin(a) * 47],
+        0.6,
+        [58 + Math.cos(a) * 55, 90 + Math.sin(a) * 60],
+        0.6,
+      ),
+    );
+  }
+  const through = oval(58, 94, 41, 46);
+  const way = (x: number, y: number): boolean =>
+    through(x, y) || (y > 94 && y < 147 && Math.abs(x - 58) < 36);
+  f.tint(c(P.indigo[1]), way);
+  f.tint(
+    c(P.indigo[2]),
+    both(way, (_x, y) => y > 78),
+  );
+  f.tint(c(P.hairSilver[1]), both(way, oval(58, 84, 25, 25)));
+  f.tint(c(P.white), both(way, oval(58, 84, 20, 20)));
+  f.tint(c(P.hairSilver[2]), both(way, oval(52, 79, 4, 3)), both(way, oval(65, 90, 5, 4)));
+  // The hill, and its grass, blade by blade.
+  f.tint(c(P.hairSilver[1]), both(way, oval(58, 152, 62, 42)));
+  f.tint(c(P.hairSilver[2]), both(way, oval(52, 156, 54, 36)));
+  for (let i = 0; i < 34; i++) {
+    const [x, y] = [18 + ((i * 37) % 80), 116 + ((i * 23) % 30)];
+    f.tint(c(P.white), both(way, limb([x, y], 0.5, [x + 1 + (i % 3), y - 5], 0.4)));
+  }
+  return f.outline().image;
+}
+
 function door(how: 'shut' | 'more' | 'open'): Bitmap {
   const more = how === 'more';
   const f = new Figure(116, 160, INK);

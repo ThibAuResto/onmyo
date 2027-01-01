@@ -5133,10 +5133,6 @@
     "y7RenHall": {
       "1": "Il a mis trois bols. Il savait qu'on viendrait à deux."
     },
-    "y7RenHallAfter": {
-      "1": "J'avais préparé une phrase, pour quand on gagnerait.",
-      "2": "... Non. Rien. On descend ?"
-    },
     "y7DoorOpen": {
       "1": "L'escalier descend. Tout en bas, il y a la lune. Rien ne l'empêche de sortir."
     },
@@ -5145,6 +5141,52 @@
     },
     "y7OldIwabeAfter": {
       "1": "Il a laissé la brosse à côté d'elle."
+    },
+    "y7ThresholdSeen": {
+      "1": "En bas, il n'y a pas de cachot. Il y a une porte ronde, de l'herbe blanche, et la lune juste derrière."
+    },
+    "y7RenThere": {
+      "1": "C'est beau. Je ne m'attendais pas à ce que ce soit beau."
+    },
+    "y7RenBarsLight": {
+      "1": "Elle va sortir, et elle va voir ce qu'on en a fait. Tu as pensé à ce qu'elle fera après ?",
+      "2": "Laisse-moi m'asseoir là. Je m'y prépare depuis que j'ai six ans."
+    },
+    "y7RenBarsDark": {
+      "1": "Tu vas t'asseoir là pour toute ta vie, et tu appelles ça une solution.",
+      "2": "J'ai déjà veillé quelqu'un qui portait cette porte. Je ne recommence pas avec toi."
+    },
+    "y7RenLast": {
+      "1": "Je ne bouge pas. ... Ne fais pas cette tête. Il en faut bien un dernier."
+    },
+    "y7RenNoHurry": {
+      "1": "Prends ton temps. Je ne suis pas pressé de gagner."
+    },
+    "y7RenBreath": {
+      "1": "Reprends ton souffle. Je ne bouge pas."
+    },
+    "y7RenCounts": {
+      "1": "J'ai perdu combien de fois, en tout ?",
+      "2": "... Non. Ne me dis pas."
+    },
+    "y7RenStepsLight": {
+      "1": "Alors vas-y. Dénoue. Mais si elle te demande quelque chose, ne lui mens pas. On lui a assez menti."
+    },
+    "y7RenStepsDark": {
+      "1": "Alors vas-y. Noue. Mais je te préviens : je descendrai tous les soirs. Tu ne te débarrasseras pas de moi."
+    },
+    "y7RenStays": {
+      "1": "Je reste là. Prends le temps qu'il faut."
+    },
+    "y7RenAhead": {
+      "1": "J'avais préparé une phrase, pour quand on gagnerait.",
+      "2": "... Non. Rien. Je passe devant."
+    },
+    "y7NotDownYet": {
+      "1": "Pas si vite. Vous n'avez rien mangé."
+    },
+    "y7MoonGate": {
+      "1": "L'herbe blanche commence là, sans une trace de pas. On entend quelqu'un fredonner."
     }
   },
   "ceremony": {
@@ -5395,6 +5437,15 @@
     "knows": {
       "tame": "{{name}} te regarde. Elle lève la patte, et elle hésite. Elle ne frappe pas.",
       "bind": "{{name}} te regarde. Elle n'hésite pas. C'est toi qui lui as appris."
+    },
+    "renLast": {
+      "tricks": "Je connais tous tes tours. Et toi, tous les miens.",
+      "tied": "Ne retiens pas tes coups. Je le verrais.",
+      "look": "Ne retiens pas tes coups. Je le verrais.",
+      "mud": "Tu te souviens de la rizière ? Tu avais de la boue jusqu'aux yeux.",
+      "stands": "Je l'ai liée, et elle tient debout. C'est tout ce que je demande.",
+      "stayed": "Je l'ai dénouée, et elle est restée. Explique-moi ça.",
+      "last": "Et lui, en dernier. Pour une fois."
     }
   },
   "save": {
@@ -5669,7 +5720,8 @@
       "file": "La file",
       "kitchen": "La cuisine",
       "library": "La bibliothèque",
-      "office": "Bureau du directeur"
+      "office": "Bureau du directeur",
+      "threshold": "Le seuil"
     },
     "skip": {
       "night": "Cette nuit-là...",
@@ -6464,6 +6516,10 @@
     },
     "y7HoshiAsks": {
       "1": "On descendra quand même.",
+      "2": "Pas encore."
+    },
+    "y7RenLast": {
+      "1": "On commence.",
       "2": "Pas encore."
     }
   },
