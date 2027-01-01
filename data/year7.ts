@@ -65,6 +65,7 @@ export const YEAR_7_BEATS = [
   'y7HoshiMet',
   'y7HoshiOver',
   /** Ren, on the steps; the first name of the register; what the player did of the rope. */
+  'y7ThresholdSeen',
   'y7RenDuelled',
   'y7Present',
   'y7Released',
@@ -90,9 +91,9 @@ export const YEAR_7 = [
   { id: 'y7Walk', done: (s) => s.has('y7WalkedUp') },
   { id: 'y7Office', done: (s) => s.has('y7OfficeSeen') },
   { id: 'y7Hoshi', done: (s) => s.has('y7HoshiOver') },
+  { id: 'y7Duel', done: (s) => s.has('y7RenDuelled') },
   /** What comes next is still to be made: this goes down the list as the year is. */
   { id: 'y7Soon', done: () => false },
-  { id: 'y7Duel', done: (s) => s.has('y7RenDuelled') },
   { id: 'y7Hill', done: (s) => s.has('y7Present') },
   /** The rope in their hands: it ends the game. */
   { id: 'y7Rest', done: (s) => s.has('y7Released') || s.has('y7Stayed') },
@@ -309,6 +310,21 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y7HoshiOver',
     dialogue: 'y7HoshiReady',
     act: 'hoshiCallsFifth',
+    then: 'y7RenAhead',
+  },
+  {
+    zone: 'threshold',
+    steps: ['y7Duel'],
+    beat: 'y7ThresholdSeen',
+    dialogue: 'y7ThresholdSeen',
+  },
+  {
+    zone: 'threshold',
+    steps: ['y7Duel'],
+    asked: 'rival',
+    beat: 'y7RenDuelled',
+    dialogue: 'y7RenThere',
+    act: 'lastDuel',
   },
   {
     zone: 'village',
@@ -548,6 +564,7 @@ export const year7: YearDef = {
     y7Walk: { hour: 5.6, music: 'sevenYears' },
     y7Office: { hour: 6.8, music: 'sevenYears' },
     y7Hoshi: { hour: 7.2, music: 'lullaby' },
+    y7Duel: { hour: 7.2, music: 'sevenYears' },
     y7Soon: { hour: 7.2, music: 'sevenYears' },
     // By day, for once: the port and the shrine too.
     ...Object.fromEntries(
@@ -649,6 +666,7 @@ export const year7: YearDef = {
         ['oldIwabe', 11, 5],
       ],
     },
+    { zone: 'threshold', steps: ALL, props: [['paperLantern', 12, 6]] },
     // The first he untied sleeps where it stood.
     { zone: 'hall', steps: AFTER_HOSHI, props: [['asleepHayute', 10, 7]] },
     { zone: 'village', steps: ALL, props: [['bookBarrow', 14, 15]] },
@@ -689,7 +707,6 @@ export const year7: YearDef = {
     { npc: 'rival', sheet: 'ren', steps: OVER_THERE, dialogue: 'y7RenAlong' },
     { npc: 'rival', sheet: 'ren', steps: ['y7Walk', 'y7Office'], dialogue: 'y7RenWalks' },
     { npc: 'rival', sheet: 'ren', steps: ['y7Hoshi'], dialogue: 'y7RenHall' },
-    { npc: 'rival', sheet: 'ren', steps: ['y7Soon'], dialogue: 'y7RenHallAfter' },
   ],
   // The school is Sensei Hoshi's: nobody leaves the village for now.
   heldWays: [
@@ -714,6 +731,7 @@ export const year7: YearDef = {
       dialogue: 'y7NotBack' as const,
     })),
     { zone: 'office', to: 'hall', steps: ['y7Office'], dialogue: 'y7NotYetHim' },
+    { zone: 'hall', to: 'threshold', steps: ['y7Office', 'y7Hoshi'], dialogue: 'y7NotDownYet' },
     { zone: 'village', to: 'coast', steps: ALL, dialogue: 'y6RoadTaken' },
     { zone: 'village', to: 'seabed', steps: NOT_YET, dialogue: 'y7SeaNotYet' },
     { zone: 'outdoor', to: 'hall', steps: TAKEN, dialogue: 'y7HallNotYet' },
@@ -769,6 +787,25 @@ export const year7: YearDef = {
       sheet: 'senseiSeated',
       facing: 'down',
       dialogue: 'y7HoshiUnties',
+    },
+    {
+      zone: 'threshold',
+      npc: 'rival',
+      point: 'ren-bars',
+      steps: ['y7Duel'],
+      sheet: DUELS.rivalYear7.sheet,
+      facing: 'up',
+      dialogue: DUELS.rivalYear7.challenge,
+    },
+    // He holds the lantern, and waits.
+    {
+      zone: 'threshold',
+      npc: 'rival',
+      point: 'ren-waits',
+      steps: since('y7Duel').slice(1),
+      sheet: DUELS.rivalYear7.sheet,
+      facing: 'left',
+      dialogue: 'y7RenStays',
     },
     {
       zone: 'hall',
@@ -973,6 +1010,7 @@ export const year7: YearDef = {
       of,
       dialogue: held,
     })),
+    { zone: 'threshold', area: 'moon-gate', steps: ALL, dialogue: 'y7MoonGate' },
     { zone: 'hall', area: 'sealed-door', steps: since('y7Office'), dialogue: 'y7DoorOpen' },
     {
       zone: 'hall',

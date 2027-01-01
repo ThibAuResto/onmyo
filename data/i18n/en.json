@@ -5133,10 +5133,6 @@
     "y7RenHall": {
       "1": "He laid three bowls. He knew there would be two of us."
     },
-    "y7RenHallAfter": {
-      "1": "I had a line ready, for when we won.",
-      "2": "... No. Never mind. Shall we go down?"
-    },
     "y7DoorOpen": {
       "1": "The stairs go down. At the very bottom, there is the moon. Nothing stops her from coming out."
     },
@@ -5145,6 +5141,52 @@
     },
     "y7OldIwabeAfter": {
       "1": "He left the brush beside it."
+    },
+    "y7ThresholdSeen": {
+      "1": "At the bottom, there is no dungeon. There is a round door, white grass, and the moon right behind."
+    },
+    "y7RenThere": {
+      "1": "It is beautiful. I did not expect it to be beautiful."
+    },
+    "y7RenBarsLight": {
+      "1": "She will come out, and she will see what they made of it all. Have you thought of what she will do next?",
+      "2": "Let me sit there. I have been getting ready for it since I was six."
+    },
+    "y7RenBarsDark": {
+      "1": "You are going to sit there your whole life, and you call that an answer.",
+      "2": "I have already sat up with someone who carried this door. I am not doing it again with you."
+    },
+    "y7RenLast": {
+      "1": "I am not moving. ... Do not make that face. There has to be a last one."
+    },
+    "y7RenNoHurry": {
+      "1": "Take your time. I am in no hurry to win."
+    },
+    "y7RenBreath": {
+      "1": "Catch your breath. I am not moving."
+    },
+    "y7RenCounts": {
+      "1": "How many times have I lost, all told?",
+      "2": "... No. Do not tell me."
+    },
+    "y7RenStepsLight": {
+      "1": "Go on, then. Untie her. But if she asks you something, do not lie to her. She has been lied to enough."
+    },
+    "y7RenStepsDark": {
+      "1": "Go on, then. Tie it. But I warn you: I will come down every evening. You will not get rid of me."
+    },
+    "y7RenStays": {
+      "1": "I am staying here. Take all the time you need."
+    },
+    "y7RenAhead": {
+      "1": "I had a line ready, for when we won.",
+      "2": "... No. Never mind. I will go first."
+    },
+    "y7NotDownYet": {
+      "1": "Not so fast. You have not eaten a thing."
+    },
+    "y7MoonGate": {
+      "1": "The white grass begins there, without a footprint. Someone can be heard humming."
     }
   },
   "ceremony": {
@@ -5395,6 +5437,15 @@
     "knows": {
       "tame": "{{name}} looks at you. It raises a paw, and hesitates. It does not strike.",
       "bind": "{{name}} looks at you. It does not hesitate. You taught it that."
+    },
+    "renLast": {
+      "tricks": "I know all your tricks. And you know all of mine.",
+      "tied": "Do not hold back. I would see it.",
+      "look": "Do not hold back. I would see it.",
+      "mud": "Remember the rice field? You had mud up to your eyes.",
+      "stands": "I bound it, and it stands. That is all I ask.",
+      "stayed": "I untied it, and it stayed. Explain that to me.",
+      "last": "And him, last. For once."
     }
   },
   "save": {
@@ -5669,7 +5720,8 @@
       "file": "The file",
       "kitchen": "The kitchen",
       "library": "The library",
-      "office": "Director's office"
+      "office": "Director's office",
+      "threshold": "The threshold"
     },
     "skip": {
       "night": "That night...",
@@ -6464,6 +6516,10 @@
     },
     "y7HoshiAsks": {
       "1": "We are going down anyway.",
+      "2": "Not yet."
+    },
+    "y7RenLast": {
+      "1": "Let's begin.",
       "2": "Not yet."
     }
   },

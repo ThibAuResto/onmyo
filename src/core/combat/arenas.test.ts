@@ -21,6 +21,11 @@ describe('arenaOf (#49)', () => {
     expect(arenaOf('exam', 'outdoor', false, 12)).toBe('academy');
   });
 
+  it('goes behind the door, then up the hill (#557)', () => {
+    expect(arenaOf('duel', 'threshold', false, 7.2, 'heldAutumn')).toBe('threshold');
+    expect(arenaOf('asked', 'threshold', false, 7.2, 'heldAutumn')).toBe('whiteHill');
+  });
+
   it('has the great hall, whatever the season (#556)', () => {
     expect(arenaOf('duel', 'hall', false, 7.2, 'heldAutumn')).toBe('hall');
   });

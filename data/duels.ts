@@ -47,6 +47,8 @@ export interface DuelDef {
   readonly swayed?: Readonly<Record<Leaning, { readonly species: SpeciesId } & Strength>>;
   /** A year's exam (data/exams.ts): the examiner fights with the team alone, no shiki first, and only when they examine. */
   readonly exam?: true;
+  /** The shiki comes last, for once. */
+  readonly shikiLast?: true;
   /** No shiki opens it: the team alone. */
   readonly noShiki?: true;
   /** The one the player set free or bound at the exam of year 1, by its place: it may remember. */
@@ -263,6 +265,51 @@ export const DUELS = {
     },
     byAct: true,
   },
+  // Before the door, the other ending's defender (docs/year-7.md, step 10): his shiki last, for once.
+  rivalYear7: {
+    year: 7,
+    zone: 'threshold',
+    npc: 'rival',
+    name: RIVAL.name,
+    sheet: RIVAL.sheet,
+    challenge: 'y7RenLast',
+    accept: 0,
+    declined: 'y7RenNoHurry',
+    won: 'y7RenCounts',
+    lost: 'y7RenBreath',
+    done: 'y7RenStays',
+    team: {
+      ardemont: ['tadoro', 'isabi', 'taruhi'],
+      sagemer: ['teruga', 'tsuyuma', 'obiko'],
+      sylvegarde: ['tsuzumo', 'hamatsu', 'taruhi'],
+    },
+    shikiLast: true,
+    grown: { hp: 52, attack: 12, defense: 9 },
+    trained: { hp: 38, attack: 9, defense: 7 },
+    swayed: {
+      light: { species: 'madeka', hp: 42, attack: 10, defense: 7 },
+      dark: { species: 'oboroga', hp: 42, attack: 10, defense: 7 },
+    },
+    bound: { light: [1, 2, 3], dark: [] },
+    turned: { light: 1 },
+    banter: {
+      light: [
+        'battle.renLast.tricks',
+        'battle.renLast.tied',
+        'battle.renLast.mud',
+        'battle.renLast.stands',
+        'battle.renLast.last',
+      ],
+      dark: [
+        'battle.renLast.tricks',
+        'battle.renLast.look',
+        'battle.renLast.mud',
+        'battle.renLast.stayed',
+        'battle.renLast.last',
+      ],
+    },
+    byAct: true,
+  },
   // The exam of year 3 (docs/year-3.md, step 10): Sensei Hoshi, with creatures of the three years.
   senseiYear3: {
     year: 3,
@@ -325,23 +372,27 @@ export function duelOf(zone: ZoneKey, npc: string, year: number): DuelId | null 
 
 /** Whom the challenger fields against a player of `house`, whose morale leans that way, in order. */
 export function fieldOf(duel: DuelId, house: HouseId, leaning: Leaning = 'light'): SpeciesId[] {
-  const { team, exam, noShiki, swayed }: DuelDef = DUELS[duel];
+  const { team, exam, noShiki, shikiLast, swayed }: DuelDef = DUELS[duel];
   if (exam === true || noShiki === true) return [...team[house]];
   const field = duelTeam(house, team, HOUSE_TYPES, TYPE_CHART, shikiOf);
-  return swayed === undefined ? field : [...field, swayed[leaning].species];
+  const [shiki, ...others] = swayed === undefined ? field : [...field, swayed[leaning].species];
+  if (shiki === undefined) return [];
+  return shikiLast === true ? [...others, shiki] : [shiki, ...others];
 }
 
 /** The duel's team as it fights: the first, the others, then the one that sways, as strong as they have become. */
 export function duelists(
-  { grown, trained, swayed, bound, turned, met }: DuelDef,
+  { grown, trained, swayed, bound, turned, met, shikiLast }: DuelDef,
   team: readonly SpeciesId[],
   leaning: Leaning = 'light',
   /** How the player took the exam's creature, years ago; null if nobody remembers. */
   taken: CaptureMethod | null = null,
 ): SpeciesDef[] {
+  const last = team.length - 1;
+  const [first, sways] = shikiLast === true ? [last, last - 1] : [0, last];
   return team.map((id, i) => {
-    const own = i === team.length - 1 ? swayed?.[leaning] : undefined;
-    const { hp, attack, defense } = own ?? (i === 0 ? grown : trained) ?? SPECIES[id];
+    const own = i === sways ? swayed?.[leaning] : undefined;
+    const { hp, attack, defense } = own ?? (i === first ? grown : trained) ?? SPECIES[id];
     return {
       ...(turned?.[leaning] === i ? ownSpecies({ species: id, dark: true }) : SPECIES[id]),
       hp,

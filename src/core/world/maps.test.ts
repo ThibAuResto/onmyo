@@ -79,7 +79,11 @@ function load(
     map.layers.find((l) => l.type === 'objectgroup' && l.name === name)?.objects ?? [];
 
   // The year's end party lays more out in the courtyard (#278).
-  const props = [...PLANS[zone].props, ...(evening ? PARTY.props : []), ...more];
+  const putAway = DECOR.filter(
+    (d) => d.zone === zone && d.props.every((prop) => more.includes(prop)),
+  );
+  const own = PLANS[zone].props.filter(([key]) => !putAway.some(({ without }) => without === key));
+  const props = [...own, ...(evening ? PARTY.props : []), ...more];
   const scenery = layOut({ ...PLANS[zone], props }, atlas, LANTERN_DEFAULTS, season);
 
   return {
@@ -108,8 +112,21 @@ const RANKS: Readonly<Partial<Record<ZoneKey, number>>> = {
   seabed: 6,
 };
 
-/** The way on foot to the bottom of the sea, and back: there only once the sea has gone (docs/year-6.md). */
-const DRY_WAYS: ReadonlySet<string> = new Set(['aground', 'seabed', 'shore']);
+/**
+ * The ways the story opens late: on foot to the bottom of the sea and back, once it has gone
+ * (docs/year-6.md), and down behind the sealed door, once it is open (docs/year-7.md).
+ */
+const DRY_WAYS: ReadonlySet<string> = new Set([
+  'aground',
+  'seabed',
+  'shore',
+  'stairs',
+  'threshold',
+]);
+
+/** What opens the way in this zone, if something of its own plan shut it. */
+const openedIn = (zone: ZoneKey) =>
+  DECOR.filter((d) => d.zone === zone && d.without === 'sealedDoor').flatMap(({ props }) => props);
 
 /** The steps the sea is gone at. */
 const DRY_STEPS: ReadonlySet<string> = new Set(
@@ -151,7 +168,7 @@ describe('zone maps', () => {
 
   it.each(zones)('%s has its doors and spawn points on walkable tiles', (zone) => {
     const { doors, spawns, isBlocked } = load(zone);
-    const dry = load(zone, false, 'drought').isBlocked;
+    const dry = load(zone, false, 'drought', openedIn(zone)).isBlocked;
     for (const door of doors) {
       const isShut = DRY_WAYS.has(door.to) ? dry : isBlocked;
       for (const t of tilesOf(door.area)) {
@@ -238,7 +255,7 @@ describe('zone maps', () => {
 
   it.each(zones)('%s lets the player reach every door, creature and hideout', (zone) => {
     const { doors, spawns, npcs, wilds, hideouts, isBlocked: wet, size } = load(zone);
-    const dry = load(zone, false, 'drought').isBlocked;
+    const dry = load(zone, false, 'drought', openedIn(zone)).isBlocked;
     const key = ({ x, y }: { x: number; y: number }) => `${x},${y}`;
     // Those an act sends away do not stay in the way.
     const leaving = new Set<string>(
@@ -464,7 +481,7 @@ describe('the story on the maps (data/story.ts)', () => {
     for (const { zone, steps, asked } of SCENES) {
       if (asked === undefined) continue;
       const { story, spawns, npcs, isBlocked: wet } = load(zone);
-      const dry = load(zone, false, 'drought').isBlocked;
+      const dry = load(zone, false, 'drought', openedIn(zone)).isBlocked;
       const cast = CAST.filter(
         (c) => c.zone === zone && c.steps?.some((step) => steps.includes(step)) === true,
       ).map((c) => ({ name: c.npc, tile: story.get(c.point) }));

@@ -1063,6 +1063,37 @@ const office: Plan = {
   ],
 };
 
+/** The foot of the stairs (docs/year-7.md, step 10): bare stone, and the hill through the door. */
+const threshold: Plan = {
+  // prettier-ignore
+  rows: [
+    '                    ', // 0
+    '     QQQQQQQQQQ     ', // 1
+    '     QQQQQQQQQQ     ', // 2
+    '     ==========     ', // 3
+    '     ==========     ', // 4
+    '     ==========     ', // 5
+    '     ==========     ', // 6
+    '     ==========     ', // 7
+    '     ==========     ', // 8
+    '     ==========     ', // 9
+    '     ==========     ', // 10
+    '         =          ', // 11
+    '                    ', // 12
+    '                    ', // 13
+  ],
+  // prettier-ignore
+  props: [
+    ['moonGate', 8, 4],
+    ['pillar', 5, 4],
+    ['pillar', 14, 4],
+    ['pillar', 5, 9],
+    ['pillar', 14, 9],
+    ['ropedRock', 6, 4],
+    ['ropedRock', 12, 4],
+  ],
+};
+
 /** The library, past the classroom: Yuki took every book of it away but one. */
 const library: Plan = {
   // prettier-ignore
@@ -1368,6 +1399,7 @@ export const PLANS: Readonly<Record<ZoneKey, Plan>> = {
   kitchen,
   library,
   office,
+  threshold,
   fields,
   oldPath,
   hearth,

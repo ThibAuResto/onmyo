@@ -14,7 +14,10 @@ import { layPaper } from './silent';
 import type { Act } from './stage';
 
 /** Down on the ground: the feet no longer show. */
-function settle(sprite: Phaser.GameObjects.Sprite, { crop, down }: { crop: number; down: number }) {
+export function settle(
+  sprite: Phaser.GameObjects.Sprite,
+  { crop, down }: { crop: number; down: number },
+) {
   sprite.setCrop(0, 0, sprite.width, sprite.height - crop).setY(sprite.y + down);
 }
 

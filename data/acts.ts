@@ -131,6 +131,8 @@ export type ActId =
   /** Sensei Hoshi and the open door, then the fifth he calls (data/hoshi.ts). */
   | 'hoshiShowsDoor'
   | 'hoshiCallsFifth'
+  /** Ren, before the door, for the other ending (data/lastDuel.ts). */
+  | 'lastDuel'
   | 'gateHeld'
   | 'wallHeld'
   | 'strandHeld';

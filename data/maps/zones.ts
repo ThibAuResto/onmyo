@@ -14,12 +14,14 @@ import farRoomUrl from './farRoom.tmj?url';
 import kitchenUrl from './kitchen.tmj?url';
 import libraryUrl from './library.tmj?url';
 import officeUrl from './office.tmj?url';
+import thresholdUrl from './threshold.tmj?url';
 import tokiHouseUrl from './tokiHouse.tmj?url';
 import seabedUrl from './seabed.tmj?url';
 import strandUrl from './strand.tmj?url';
 import valleyUrl from './valley.tmj?url';
 import villageUrl from './village.tmj?url';
 import woodsUrl from './woods.tmj?url';
+import { ART_PALETTE as P } from '../palette';
 import type { TrackId } from '../music/tracks';
 
 /** A zone of the world: what happens where is in its Tiled map; what it looks like, in plans.ts. */
@@ -37,6 +39,8 @@ export interface ZoneDef {
   readonly fixedHour?: number;
   /** The player is their shiki there, alone (data/dream.ts): no spell, and nobody behind. */
   readonly asShiki?: true;
+  /** Indoors, what is left of the light there, at any hour. */
+  readonly dark?: string;
   /** Its track by day, if not the school's. */
   readonly music?: TrackId;
 }
@@ -192,11 +196,18 @@ export const ZONES = {
     outdoors: false,
     spawns: ['entrance'],
   },
+  /** The foot of the stairs, behind the door of the great hall: the moon comes in from the hill. */
+  threshold: {
+    map: thresholdUrl,
+    outdoors: false,
+    spawns: ['stairs'],
+    dark: P.indigo[3],
+  },
   /** The great hall: meals, the houses' banners and the sealed door (docs/story.md). */
   hall: {
     map: hallUrl,
     outdoors: false,
-    spawns: ['entrance'],
+    spawns: ['entrance', 'stairs'],
   },
   classroom: {
     map: classroomUrl,

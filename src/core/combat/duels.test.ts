@@ -264,6 +264,31 @@ describe('the duels', () => {
     },
   );
 
+  it.each(['light', 'dark'] as const)(
+    'of year 7, five, his shiki last of all: %s (#557)',
+    (way) => {
+      const mates = ['tadoro', 'teruga', 'isabi'] as const;
+      for (const house of HOUSE_IDS) {
+        const field = teamOf('rivalYear7', house, way);
+        const team = duelists(DUELS.rivalYear7, field, way);
+        expect(team).toHaveLength(5);
+        expect(field[4]).toBe(teamOf('rivalYear1', house)[0]);
+        expect(team[4]).toMatchObject(DUELS.rivalYear7.grown);
+        expect(team[4]?.bound).toBeUndefined();
+        expect(field[3]).toBe(way === 'light' ? 'madeka' : 'oboroga');
+        expect(team[3]).toMatchObject({ hp: DUELS.rivalYear7.swayed[way].hp });
+        expect(team.filter(({ bound }) => bound)).toHaveLength(way === 'light' ? 3 : 0);
+        const met = play('rivalYear7', house, mates, 0.5, way);
+        expect(met.won, house).toBeGreaterThan(0.7);
+        expect(met.down, house).toBeGreaterThan(1);
+        expect(play('rivalYear7', house, mates, 0, way).won, house).toBeLessThan(0.2);
+        expect(play('rivalYear7', house, mates.slice(0, 2), 0.85, way).won, house).toBeGreaterThan(
+          0.5,
+        );
+      }
+    },
+  );
+
   it('of Sensei Hoshi, four bound, Ren’s shiki beside the player’s (#556)', () => {
     const mates = ['tadoro', 'teruga'] as const;
     for (const house of HOUSE_IDS) {

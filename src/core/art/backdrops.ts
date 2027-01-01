@@ -441,7 +441,10 @@ type Place =
   | 'valley'
   | 'seabed';
 const PLACES: Readonly<
-  Record<Exclude<ArenaId, 'hall'>, readonly [place: Place, dark: boolean, season: Season]>
+  Record<
+    Exclude<ArenaId, 'hall' | 'threshold' | 'whiteHill'>,
+    readonly [place: Place, dark: boolean, season: Season]
+  >
 > = {
   academy: ['academy', false, 'spring'],
   academyNight: ['academy', true, 'spring'],
@@ -702,8 +705,91 @@ function hallArt(): Bitmap {
   return image;
 }
 
+/** The hill of dreams, behind the door (docs/year-7.md, step 11): white grass, and the moon shut in with her. */
+function hillArt(): Bitmap {
+  const { width, height, horizon } = ARENA_ART;
+  const image = createBitmap(width, height);
+  const mid = width / 2;
+  const crest = (x: number): number =>
+    horizon - 26 + Math.round(((x - mid) / 74) ** 2 * 1.5 + Math.sin(x / 31) * 2);
+  fill(image, 0, height, (x, y) => bands(NIGHT_SKY, 1 - Math.max(0, horizon - y) / 270, x, y));
+  stars(image, horizon - 30);
+  moon(image, mid, horizon - 104, 62);
+  fill(image, 0, height, (x, y) => {
+    const d = y - crest(x);
+    if (d < 0) return null;
+    if (d < 2) return c(P.white);
+    // The wind left it lying in long soft waves.
+    const wave = noise(x, d * 3, 70, 41) + Math.sin(d / 17) * 0.08;
+    return c(wave > 0.56 ? '#c3c9df' : wave > 0.44 ? '#b4bbd6' : '#a3abcb');
+  });
+  // Tufts, row after row towards the eye, each blade bent the same way.
+  for (let d = 4; d < height - horizon + 40; d += 3 + d / 14) {
+    const long = 3 + d / 11;
+    for (
+      let x = hash(Math.round(d), 1, 12) * 20;
+      x < width;
+      x += 9 + d / 7 + hash(x | 0, d | 0, 13) * 30
+    )
+      for (let blade = -2; blade <= 2; blade++) {
+        const tall = long * (1 - Math.abs(blade) * 0.17);
+        const tone = blade < 0 ? '#8792ba' : blade === 2 ? P.hairSilver[2] : P.white;
+        for (let up = 0; up < tall; up++) {
+          const at = Math.round(
+            x + blade * (1 + d / 120) + (up / long) ** 2 * (long * 0.4 + blade),
+          );
+          const y = Math.round(crest(x) + d) - up;
+          if (at >= 0 && at < width && y >= 0 && y < height) blend(image, at, y, c(tone), 1);
+        }
+      }
+  }
+  return image;
+}
+
+/** At the foot of the stairs: the same hill, through a round door in the rock. */
+function thresholdArt(): Bitmap {
+  const { width, height, horizon } = ARENA_ART;
+  const image = hillArt();
+  const mid = width / 2;
+  const [cy, r] = [horizon - 92, 112];
+  fill(image, 0, horizon, (x, y) => {
+    const away = Math.hypot(x - mid, y - cy);
+    if (away < r) return null;
+    if (away < r + 3) return c(P.indigo[0]);
+    if (away < r + 22) {
+      const turn = ((Math.atan2(y - cy, x - mid) / Math.PI + 1) * 13) % 1;
+      if (turn < 0.05 || away > r + 20) return c(P.indigo[0]);
+      return c(
+        away < r + 6 ? P.indigo[3] : hash(x >> 1, y >> 1, 3) > 0.85 ? '#35407a' : P.indigo[2],
+      );
+    }
+    const row = Math.floor(y / 26);
+    const along = x + row * 29 + Math.floor(hash(row, 2, 3) * 40);
+    if (y % 26 < 2 || along % 58 < 2) return c(P.indigo[0]);
+    if (y % 26 < 4) return c('#35407a');
+    return c(hash((along / 58) | 0, row, 8) > 0.55 ? P.indigo[1] : '#232950');
+  });
+  fill(image, horizon, height, (x, y) => {
+    const d = y - horizon;
+    const near = 0.35 + (d / 200) * 0.9;
+    const across = (x - mid) / near;
+    const row = Math.log(1 + d / 30) * 4;
+    const slab = Math.floor(row);
+    const along = across / 96 + (slab % 2) / 2 + 100;
+    if (row % 1 < 0.05 || along % 1 < 0.02) return c(P.indigo[0]);
+    // What the moon lays on the floor.
+    const lit = Math.abs(across) < 150 - d * 0.2;
+    const tone = hash(slab, Math.floor(along), 6) > 0.5;
+    if (lit) return c(tone ? P.indigo[3] : '#5263a4');
+    return c(tone ? P.indigo[2] : '#34407c');
+  });
+  return image;
+}
+
 export function arenaArt(kind: ArenaId): Bitmap {
   if (kind === 'hall') return hallArt();
+  if (kind === 'threshold') return thresholdArt();
+  if (kind === 'whiteHill') return hillArt();
   const [place, dark, season] = PLACES[kind];
   const autumn = season === 'autumn';
   const winter = season === 'winter';

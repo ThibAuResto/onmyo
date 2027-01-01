@@ -1,3 +1,4 @@
+import { lastDuel } from './lastDuel';
 import { hoshiCallsFifth, hoshiShowsDoor } from './hoshi';
 import {
   kikuCounts,
@@ -140,4 +141,5 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   twoKnots,
   hoshiShowsDoor,
   hoshiCallsFifth,
+  lastDuel,
 };

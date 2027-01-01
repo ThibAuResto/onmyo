@@ -227,6 +227,7 @@ const BARE = {
   leafBanner: () => plain(indoors.banner('leaf')),
   sealedDoor: () => plain(indoors.sealedDoor(false)),
   openDoor: () => plain(indoors.openDoor()),
+  moonGate: () => plain(indoors.moonGate()),
   oldIwabe: () => plain(oldest('iwabe')),
   sealedDoorMore: () => plain(indoors.sealedDoor(true)),
   founderScreen: () => plain(indoors.founderScreen()),
