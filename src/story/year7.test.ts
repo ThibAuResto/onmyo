@@ -1,3 +1,5 @@
+import { FREED } from '../../data/endings';
+import { AFTERWARDS } from '../../data/afterwards';
 import { QUESTIONS, truthOf } from '../../data/machiyoi';
 import { describe, expect, it } from 'vitest';
 import en from '../../data/i18n/en.json';
@@ -23,12 +25,14 @@ import {
   castIn,
   crowdIn,
   decorIn,
+  eveningAt,
   endingNow,
   hasTurned,
   heldBack,
   objectiveOf,
   sceneAsked,
   sceneIn,
+  seasonNow,
   gardenNow,
   gardenZone,
   toldNow,
@@ -491,5 +495,56 @@ describe('behind the door (#558)', () => {
     expect(truthOf(little, 'soothed')).toBe('machiyoi.little.untied');
     expect(truthOf(little, 'repelled')).toBe('machiyoi.little.tied');
     expect(truthOf(little, null)).toBe('machiyoi.little.unknown');
+  });
+});
+
+/** Up to the rope in their hands, leaning one way. */
+function atTheRope(morale: number): Progress {
+  const progress = seventh(...YEAR_7_BEATS.slice(0, YEAR_7_BEATS.indexOf('y7Present') + 1));
+  for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
+  progress.morale.shift(morale - progress.morale.value);
+  return progress;
+}
+
+describe('the rope let go of (#559)', () => {
+  it('comes undone for whoever leans to light, or to neither', () => {
+    for (const morale of [0, 60]) {
+      const progress = atTheRope(morale);
+      expect(stepOf(progress)).toBe('y7Rest');
+      expect(sceneAsked('whiteHill', 'machiyoi', progress)?.act).toBe('machiyoiFreed');
+    }
+    expect(sceneAsked('whiteHill', 'machiyoi', atTheRope(-1))?.act).not.toBe('machiyoiFreed');
+  });
+
+  it('is a loop for each of the six, one question, and one answer', () => {
+    expect(new Set(FREED.voices).size).toBe(6);
+    const asked: DialogueDef = DIALOGUES[FREED.asks];
+    expect(asked.choices).toHaveLength(1);
+    expect(fr.answer.y7WillYouComeBack).toEqual({ '1': '« Non. »' });
+  });
+
+  it('tells of the guardian for each house, whether he died free or stands there', () => {
+    const told = Object.values(FREED.him).flatMap((of) => Object.values(of));
+    expect(new Set(told).size).toBe(6);
+  });
+
+  it('leads to the beach, the sea back: the roll, then the boat', () => {
+    const progress = atTheRope(20);
+    progress.live('y7Released');
+    expect(stepOf(progress)).toBe('y7Call');
+    expect(seasonNow(progress)).toBe('autumn');
+    expect(eveningAt(stepOf(progress))?.music).toBe('released');
+    const points = new Map(
+      CAST.map(({ point }) => [point, { x: 1, y: 1, width: 1, height: 1 }] as const),
+    );
+    const there = castIn('village', [], points, progress).map(({ name }) => name);
+    expect(new Set(there).size).toBe(there.length);
+    for (const { npc } of AFTERWARDS.roll) expect(there).toContain(npc);
+    expect(sceneIn('village', progress, 'enter')?.act).toBe('lastRoll');
+    progress.live('y7Rolled');
+    expect(stepOf(progress)).toBe('y7Quay');
+    expect(sceneAsked('village', 'rival', progress)?.act).toBe('renLeaves');
+    progress.live('y7Called');
+    expect(castIn('village', [], points, progress).map(({ name }) => name)).not.toContain('rival');
   });
 });

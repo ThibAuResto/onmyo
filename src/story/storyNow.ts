@@ -387,6 +387,7 @@ function scenesIn(zone: ZoneKey, progress: Progress, cue?: SceneCue): readonly S
       s.zone === zone &&
       holds(s, step) &&
       !progress.has(s.beat) &&
+      (s.leaning === undefined || s.leaning === progress.morale.side) &&
       (cue === undefined || cueOf(s) === cue) &&
       // Told by an ending an old save may not have: then not at all.
       !(typeof s.dialogue === 'object' && 'soothed' in s.dialogue && endingNow(progress) === null),

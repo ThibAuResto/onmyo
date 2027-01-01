@@ -5221,6 +5221,174 @@
     },
     "y7RenStands": {
       "1": "Par là, il faut me passer dessus."
+    },
+    "y7RopeLight": {
+      "1": "Six boucles, une par ami. La corde a poussé dans sa fourrure.",
+      "2": "Tu la prends entre tes doigts. Rien ne presse."
+    },
+    "y7VoiceLaughs": {
+      "1": "Un rire. Celui qui perdait toujours, et qui riait."
+    },
+    "y7VoiceFox": {
+      "1": "Des griffes sur le bois. Un renard fait semblant de dormir."
+    },
+    "y7VoiceSoup": {
+      "1": "« Attends, c'est trop chaud ! » Trop tard. Quelqu'un souffle sur un bol."
+    },
+    "y7VoiceWater": {
+      "1": "Des pieds mouillés qui courent. « On t'entend, tu sais. »"
+    },
+    "y7VoiceBamboo": {
+      "1": "Une feuille qui se déplie. Quelqu'un grandit, sans rien dire."
+    },
+    "y7VoiceLast": {
+      "1": "La dernière est du côté de l'œil fermé. Celle-là ne dit qu'un mot : « Demain. »"
+    },
+    "y7RopeFalls": {
+      "1": "La corde tombe. Elle est debout."
+    },
+    "y7WhereHeLies": {
+      "1": "Et mon petit, il est couché où ?"
+    },
+    "y7FoxInTheGrass": {
+      "1": "Tu lui dis : dans l'herbe, devant la grande salle.",
+      "2": "« Il dort en rond, alors. La queue sur le nez. J'y passerai. »"
+    },
+    "y7KappaInTheGrass": {
+      "1": "Tu lui dis : dans l'herbe, devant la grande salle.",
+      "2": "« Loin de l'eau ? Il va râler. J'y passerai. »"
+    },
+    "y7BambooInTheGrass": {
+      "1": "Tu lui dis : dans l'herbe, devant la grande salle.",
+      "2": "« Il doit déjà avoir des feuilles. J'y passerai. »"
+    },
+    "y7FoxBlinks": {
+      "1": "Là-haut, devant la grande salle, le vieux renard cligne des yeux.",
+      "2": "Il vivra jusqu'au matin. Son petit sera là."
+    },
+    "y7KappaBlinks": {
+      "1": "Là-haut, devant la grande salle, le vieux kappa cligne des yeux.",
+      "2": "Il vivra jusqu'au matin. Son petit sera là."
+    },
+    "y7BambooBlinks": {
+      "1": "Là-haut, devant la grande salle, le vieux bambou cligne des yeux.",
+      "2": "Il vivra jusqu'au matin. Son petit sera là."
+    },
+    "y7WillYouComeBack": {
+      "1": "Et toi, tu reviendras ?"
+    },
+    "y7SheBows": {
+      "1": "Elle réfléchit. Puis elle s'incline, un peu, comme on remercie quelqu'un qui n'a pas menti."
+    },
+    "y7MoonGoes": {
+      "1": "Elle a sauté. La lune est partie avec elle, à sa place, dans le ciel."
+    },
+    "y7ShikiSleeps": {
+      "1": "Ton shiki lève la tête, écoute, et n'entend plus rien.",
+      "2": "Il a l'air tout petit. Il s'endort, d'un vrai sommeil."
+    },
+    "y7Morning": {
+      "1": "La mer est revenue jusqu'aux bateaux. On rebâtit, ailleurs, plus petit. Les portes ne fermeront pas."
+    },
+    "y7RollOpens": {
+      "1": "L'appel. Il manque les murs, mais on a le registre."
+    },
+    "y7RollMio": {
+      "1": "Ici. J'ai recompté tout le monde. Deux fois."
+    },
+    "y7RollYuki": {
+      "1": "Ici. J'ai laissé la dernière page blanche. Exprès."
+    },
+    "y7RollTomo": {
+      "1": "Ici. Eux aussi, ils sont là. Je n'ai rien fermé."
+    },
+    "y7RollLittle": {
+      "1": "Ici ! Alors c'est ça, la maison ?"
+    },
+    "y7RollSoraSits": {
+      "1": "Sora s'est mise au dernier rang, sans ofuda. Personne ne le lui a enlevé."
+    },
+    "y7RollSora": {
+      "1": "Ici. C'est moins bien que je croyais, le silence. On s'entend."
+    },
+    "y7RollDirector": {
+      "1": "Monsieur le directeur."
+    },
+    "y7RollSilence": {
+      "1": "Il respire, près du feu, et regarde la mer. Il ne se réveillera pas.",
+      "2": "Kiku laisse le silence. Puis passe au nom suivant."
+    },
+    "y7RollHoshi": {
+      "1": "Plus loin, un vieil homme dénoue une bête, puis une autre.",
+      "2": "On ne lui a pas pardonné. On lui a apporté un bol."
+    },
+    "y7RollYou": {
+      "1": "Et toi. Oui, je te vois. Va, Ren t'attend sur le quai."
+    },
+    "y7RenGoes": {
+      "1": "Je voulais être gardien. Il n'y a plus rien à garder.",
+      "2": "Alors je vais voir ce qu'il y a de l'autre côté. Il paraît qu'il y a des gens."
+    },
+    "y7NotTomorrow": {
+      "1": "Je ne te dis pas à demain."
+    },
+    "y7BestJoke": {
+      "1": "Tu ris. Ren aussi. C'est votre meilleure blague."
+    },
+    "y7LastPage": {
+      "1": "Kiku arrive en haut de la page. Il reste un nom, le premier.",
+      "2": "La lune est encore là, en plein jour."
+    },
+    "y7LastName": {
+      "1": "Machiyoi."
+    },
+    "y7NotTicked": {
+      "1": "Kiku attend un peu, le pinceau levé. Et ne coche pas la case."
+    },
+    "y7AfterKiku": {
+      "1": "On commence par quoi ? Par les portes. Il en faut beaucoup, et aucune serrure."
+    },
+    "y7AfterMio": {
+      "1": "Cette nuit, j'ai oublié de compter. J'ai dormi."
+    },
+    "y7AfterYuki": {
+      "1": "Tu veux écrire la suite ? Moi, j'ai fini."
+    },
+    "y7AfterTomo": {
+      "1": "Elles auraient pu partir. Regarde-les. Elles font semblant de ne pas t'attendre."
+    },
+    "y7AfterPriest": {
+      "1": "Mes ofuda sont tous blancs. Trente ans de travail. Ça fait de très beaux cerfs-volants."
+    },
+    "y7AfterUme": {
+      "1": "Qui a salé ce riz ? ... C'est parfait. Ne le dis pas à Nao."
+    },
+    "y7AfterNao": {
+      "1": "Ume est réveillée ! Elle râle ! Tu l'entends râler ?"
+    },
+    "y7AfterToki": {
+      "1": "Vingt-six bols. Le doyen dort encore, alors je garde le sien au chaud."
+    },
+    "y7AfterFisher": {
+      "1": "L'eau est remontée d'un coup, avec les poissons et tout. Elle avait l'air pressée."
+    },
+    "y7AfterSora": {
+      "1": "Assieds-toi. On n'est pas obligés de parler. Mais on peut."
+    },
+    "y7AfterDirector": {
+      "1": "Il respire, et regarde la mer."
+    },
+    "y7AfterHoshi": {
+      "1": "Un nœud à la fois. Celui-là est serré. C'est moi qui l'avais fait."
+    },
+    "y7AfterLittle": {
+      "1": "Tu sais ce que ça veut dire, apprivoiser ? Moi oui. C'est toi qui nous l'as dit."
+    },
+    "y7NothingHolds": {
+      "1": "Le chemin s'est refermé. Rien ne presse : il y en aura un autre."
+    },
+    "y7SeaIsBack": {
+      "1": "La mer est revenue. Elle est à sa place."
     }
   },
   "ceremony": {
@@ -5869,7 +6037,14 @@
       "byTheFields": "La forêt, puis les rizières.",
       "byTheValley": "Les rizières, puis le val.",
       "byTheCourt": "Le val, puis la cour.",
-      "toTheLamp": "Vous montez. La lampe d'abord."
+      "toTheLamp": "Vous montez. La lampe d'abord.",
+      "seaAgain": "La mer revient d'un seul coup.",
+      "leavesFall": "Cette nuit-là, toutes les feuilles de l'île tombent. Il pleut.",
+      "ofudaWhite": "Tous les ofuda sont devenus blancs. Plus personne ne pourra lier.",
+      "theyStay": "Tes créatures se regardent. Elles pourraient partir. Une à une, elles viennent s'asseoir.",
+      "schoolDown": "L'école est tombée avec la colline. L'île n'est plus tenue par rien. Il faudra apprendre à frapper avant d'entrer.",
+      "someWake": "Ceux des rangs se réveillent. Pas tous.",
+      "morningBeach": "Un matin, sur la plage."
     }
   },
   "objective": {
@@ -6054,10 +6229,12 @@
     "y7Hoshi": "Va dans la grande salle, et parle à Sensei Hoshi.",
     "y7Duel": "Descends l'escalier, et parle à Ren.",
     "y7Hill": "Va au bout de la colline.",
-    "y7Rest": "Lance Musubi sur la corde.",
+    "y7Rest": "Parle à Machiyoi.",
     "y7Back": "Rentre à Asanagi avec Ren : passe par le sanctuaire.",
     "y7Course": "Donne le premier cours aux petits.",
-    "y7Knot": "Apprends le grand sort du sceau."
+    "y7Knot": "Apprends le grand sort du sceau.",
+    "y7Call": "Réponds à l'appel, sur la plage.",
+    "y7Quay": "Parle à Ren, sur le quai."
   },
   "why": {
     "ceremony": "Les gardiens vont te choisir une confrérie et te confier un shiki.",
@@ -6240,7 +6417,9 @@
     "y7Rest": "Prends le temps qu'il faut.",
     "y7Back": "Il fait nuit, et tout le monde compte les absents.",
     "y7Course": "On ne sait vraiment que ce qu'on peut apprendre à quelqu'un.",
-    "y7Knot": "Un seul mot, deux gestes : nouer, dénouer."
+    "y7Knot": "Un seul mot, deux gestes : nouer, dénouer.",
+    "y7Call": "Il manque les murs, mais il y a le registre.",
+    "y7Quay": "Il a un sac, et un bateau."
   },
   "team": {
     "title": "Le jardin clos",
@@ -6562,6 +6741,9 @@
     },
     "y7FirstName": {
       "1": "« Machiyoi. »"
+    },
+    "y7WillYouComeBack": {
+      "1": "« Non. »"
     }
   },
   "fragments": {

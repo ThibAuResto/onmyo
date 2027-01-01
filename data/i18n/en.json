@@ -5221,6 +5221,174 @@
     },
     "y7RenStands": {
       "1": "That way, you have to get past me."
+    },
+    "y7RopeLight": {
+      "1": "Six loops, one for each friend. The rope has grown into her fur.",
+      "2": "You take it between your fingers. There is no hurry."
+    },
+    "y7VoiceLaughs": {
+      "1": "A laugh. The one who always lost, and laughed."
+    },
+    "y7VoiceFox": {
+      "1": "Claws on wood. A fox is pretending to sleep."
+    },
+    "y7VoiceSoup": {
+      "1": "\"Wait, it is too hot!\" Too late. Someone is blowing on a bowl."
+    },
+    "y7VoiceWater": {
+      "1": "Wet feet, running. \"We can hear you, you know.\""
+    },
+    "y7VoiceBamboo": {
+      "1": "A leaf unfolding. Someone is growing, and says nothing."
+    },
+    "y7VoiceLast": {
+      "1": "The last one is on the side of the shut eye. That one only says a word: \"Tomorrow.\""
+    },
+    "y7RopeFalls": {
+      "1": "The rope falls. She is standing."
+    },
+    "y7WhereHeLies": {
+      "1": "And my little one, where is he lying?"
+    },
+    "y7FoxInTheGrass": {
+      "1": "You tell her: in the grass, in front of the great hall.",
+      "2": "\"Curled up, then. His tail on his nose. I will go by there.\""
+    },
+    "y7KappaInTheGrass": {
+      "1": "You tell her: in the grass, in front of the great hall.",
+      "2": "\"Away from the water? He will grumble. I will go by there.\""
+    },
+    "y7BambooInTheGrass": {
+      "1": "You tell her: in the grass, in front of the great hall.",
+      "2": "\"He must have leaves already. I will go by there.\""
+    },
+    "y7FoxBlinks": {
+      "1": "Up there, in front of the great hall, the old fox blinks.",
+      "2": "He will live until morning. His little one will be there."
+    },
+    "y7KappaBlinks": {
+      "1": "Up there, in front of the great hall, the old kappa blinks.",
+      "2": "He will live until morning. His little one will be there."
+    },
+    "y7BambooBlinks": {
+      "1": "Up there, in front of the great hall, the old bamboo blinks.",
+      "2": "He will live until morning. His little one will be there."
+    },
+    "y7WillYouComeBack": {
+      "1": "And you, will you come back?"
+    },
+    "y7SheBows": {
+      "1": "She thinks. Then she bows, a little, the way one thanks somebody who has not lied."
+    },
+    "y7MoonGoes": {
+      "1": "She has leapt. The moon has gone with her, to its place, in the sky."
+    },
+    "y7ShikiSleeps": {
+      "1": "Your shiki lifts its head, listens, and hears nothing any more.",
+      "2": "It looks very small. It falls asleep, truly asleep."
+    },
+    "y7Morning": {
+      "1": "The sea has come back up to the boats. They are building again, elsewhere, smaller. The doors will not shut."
+    },
+    "y7RollOpens": {
+      "1": "Roll call. The walls are missing, but we have the register."
+    },
+    "y7RollMio": {
+      "1": "Here. I have counted everyone again. Twice."
+    },
+    "y7RollYuki": {
+      "1": "Here. I left the last page blank. On purpose."
+    },
+    "y7RollTomo": {
+      "1": "Here. So are they. I have not shut anything."
+    },
+    "y7RollLittle": {
+      "1": "Here! So this is home?"
+    },
+    "y7RollSoraSits": {
+      "1": "Sora has sat down in the last row, without an ofuda. Nobody took it off her."
+    },
+    "y7RollSora": {
+      "1": "Here. Silence is not as good as I thought. You can hear yourself."
+    },
+    "y7RollDirector": {
+      "1": "Headmaster."
+    },
+    "y7RollSilence": {
+      "1": "He breathes, by the fire, and looks at the sea. He will not wake up.",
+      "2": "Kiku lets the silence be. Then reads the next name."
+    },
+    "y7RollHoshi": {
+      "1": "Further off, an old man is untying a beast, then another.",
+      "2": "Nobody has forgiven him. Somebody has brought him a bowl."
+    },
+    "y7RollYou": {
+      "1": "And you. Yes, I see you. Go on, Ren is waiting for you on the pier."
+    },
+    "y7RenGoes": {
+      "1": "I wanted to be a guardian. There is nothing left to guard.",
+      "2": "So I am going to see what is on the other side. They say there are people."
+    },
+    "y7NotTomorrow": {
+      "1": "I will not say see you tomorrow."
+    },
+    "y7BestJoke": {
+      "1": "You laugh. So does Ren. It is the best joke you two have."
+    },
+    "y7LastPage": {
+      "1": "Kiku comes to the top of the page. One name is left, the first.",
+      "2": "The moon is still there, in broad daylight."
+    },
+    "y7LastName": {
+      "1": "Machiyoi."
+    },
+    "y7NotTicked": {
+      "1": "Kiku waits a little, brush in the air. And does not tick the box."
+    },
+    "y7AfterKiku": {
+      "1": "Where do we start? With the doors. We need plenty of them, and not one lock."
+    },
+    "y7AfterMio": {
+      "1": "Last night I forgot to count. I slept."
+    },
+    "y7AfterYuki": {
+      "1": "Do you want to write what comes next? I am done."
+    },
+    "y7AfterTomo": {
+      "1": "They could have left. Look at them. They are pretending not to wait for you."
+    },
+    "y7AfterPriest": {
+      "1": "My ofuda are all blank. Thirty years of work. They make very fine kites."
+    },
+    "y7AfterUme": {
+      "1": "Who salted this rice? ... It is perfect. Do not tell Nao."
+    },
+    "y7AfterNao": {
+      "1": "Ume is awake! She is grumbling! Can you hear her grumble?"
+    },
+    "y7AfterToki": {
+      "1": "Twenty-six bowls. The elder is still asleep, so I am keeping his warm."
+    },
+    "y7AfterFisher": {
+      "1": "The water came back up all at once, fish and all. It seemed in a hurry."
+    },
+    "y7AfterSora": {
+      "1": "Sit down. We do not have to talk. But we can."
+    },
+    "y7AfterDirector": {
+      "1": "He breathes, and looks at the sea."
+    },
+    "y7AfterHoshi": {
+      "1": "One knot at a time. This one is tight. I am the one who tied it."
+    },
+    "y7AfterLittle": {
+      "1": "Do you know what taming means? I do. You are the one who told us."
+    },
+    "y7NothingHolds": {
+      "1": "The road has closed over. There is no hurry: there will be another."
+    },
+    "y7SeaIsBack": {
+      "1": "The sea is back. It is where it belongs."
     }
   },
   "ceremony": {
@@ -5869,7 +6037,14 @@
       "byTheFields": "The woods, then the rice fields.",
       "byTheValley": "The rice fields, then the valley.",
       "byTheCourt": "The valley, then the yard.",
-      "toTheLamp": "You go up. The lamp first."
+      "toTheLamp": "You go up. The lamp first.",
+      "seaAgain": "The sea comes back all at once.",
+      "leavesFall": "That night, every leaf on the island falls. It rains.",
+      "ofudaWhite": "Every ofuda has turned white. Nobody will ever bind again.",
+      "theyStay": "Your creatures look at one another. They could leave. One by one, they come and sit down.",
+      "schoolDown": "The school has come down with the hill. Nothing holds the island any more. People will have to learn to knock before going in.",
+      "someWake": "Those in the ranks wake up. Not all of them.",
+      "morningBeach": "One morning, on the beach."
     }
   },
   "objective": {
@@ -6054,10 +6229,12 @@
     "y7Hoshi": "Go to the great hall, and talk to Sensei Hoshi.",
     "y7Duel": "Go down the stairs, and talk to Ren.",
     "y7Hill": "Go to the end of the hill.",
-    "y7Rest": "Cast Musubi on the rope.",
+    "y7Rest": "Talk to Machiyoi.",
     "y7Back": "Go back to Asanagi with Ren: take the way by the shrine.",
     "y7Course": "Give the little ones their first lesson.",
-    "y7Knot": "Learn the great seal."
+    "y7Knot": "Learn the great seal.",
+    "y7Call": "Answer the roll call, on the beach.",
+    "y7Quay": "Talk to Ren, on the pier."
   },
   "why": {
     "ceremony": "The guardians will choose your house and give you a shiki.",
@@ -6240,7 +6417,9 @@
     "y7Rest": "Take all the time you need.",
     "y7Back": "It is dark, and everyone is counting who is missing.",
     "y7Course": "You only truly know what you can teach.",
-    "y7Knot": "One word, two gestures: to tie, and to untie."
+    "y7Knot": "One word, two gestures: to tie, and to untie.",
+    "y7Call": "The walls are missing, but there is the register.",
+    "y7Quay": "He has a bag, and a boat."
   },
   "team": {
     "title": "The walled garden",
@@ -6562,6 +6741,9 @@
     },
     "y7FirstName": {
       "1": "\"Machiyoi.\""
+    },
+    "y7WillYouComeBack": {
+      "1": "\"No.\""
     }
   },
   "fragments": {

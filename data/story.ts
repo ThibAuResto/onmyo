@@ -329,6 +329,8 @@ export interface SceneDef {
   readonly lit?: string;
   /** Waits for the player to talk to them. */
   readonly asked?: string;
+  /** Only if that is the way the hidden morale leans, even to light: never said. */
+  readonly leaning?: 'light' | 'dark';
   /** Asked first: on any answer but the first, they stay where they are. */
   readonly sure?: DialogueId;
   /** What happens first, before a word (data/acts.ts). */

@@ -1,4 +1,6 @@
 import { machiyoiPlays } from './lastCall';
+import { machiyoiFreed } from './endings';
+import { lastRoll, renLeaves } from './afterwards';
 import { lastDuel } from './lastDuel';
 import { hoshiCallsFifth, hoshiShowsDoor } from './hoshi';
 import {
@@ -144,4 +146,7 @@ export const ACTS: Readonly<Record<ActId, Act>> = {
   hoshiCallsFifth,
   lastDuel,
   machiyoiPlays,
+  machiyoiFreed,
+  lastRoll,
+  renLeaves,
 };
