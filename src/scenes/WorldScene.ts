@@ -108,7 +108,7 @@ import { examGaps } from '../core/story/exam';
 import { ledBy } from '../core/story/lead';
 import {
   BED,
-  DETOURS,
+  FIRST_CROSSING,
   HAND_LANTERN,
   LANTERN_HEIGHT,
   NIGHT_STEPS,
@@ -3088,14 +3088,13 @@ export class WorldScene extends Phaser.Scene {
   private leaveThrough(door: Door): void {
     if (!isZoneKey(door.to)) throw new Error(`Door leads to unknown zone "${door.to}"`);
     const { zone: from } = this.entry;
-    // Before the ceremony, every way is the one the map draws.
-    const detour =
-      progressOf(this).house === null
-        ? undefined
-        : DETOURS.find(
-            (d) => d.from === from && d.to === door.to && progressOf(this).year >= (d.since ?? 0),
-          );
-    const { zone: to, spawn } = detour?.then ?? { zone: door.to, spawn: door.spawn };
+    const { to, spawn } = door;
+    const { from: port, to: court, skip } = FIRST_CROSSING;
+    if (from === port && to === court && progressOf(this).house === null) {
+      this.hold = 'leaving';
+      void this.timeSkip(skip);
+      return;
+    }
     // Between two places outdoors there is only a path: no door slides.
     if (!ZONES[to].outdoors || !ZONES[from].outdoors) playSfx(this, 'door');
     this.goTo(to, spawn, FADE_MS);

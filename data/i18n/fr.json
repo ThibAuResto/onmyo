@@ -3894,7 +3894,7 @@
     "y6YodomiAfter": {
       "1": "En combat, tes gestes auront plus de temps, pendant deux tours. Une seule fois.",
       "2": "Dehors, regarde bien leurs têtes. Elles se tournent vers ce qui bouge. Yodomi les retient un peu.",
-      "3": "Des créatures ont pris le chemin du sanctuaire. Passe entre elles, et va voir s'il reste une route par le port."
+      "3": "Des créatures ont pris le chemin du port. Passe entre elles, et va voir s'il mène encore quelque part."
     },
     "y6DirectorClass": {
       "1": "Quand elles regardent, ne bouge plus. Quand elles se détournent, avance. C'est tout ce que j'ai jamais fait."
@@ -3911,7 +3911,7 @@
       "2": "Au bout du ponton, là où il y avait la mer, un chemin descend."
     },
     "portGate": {
-      "1": "Des bambous liés barrent le chemin du port. On ne l'ouvre que quand un bateau arrive."
+      "1": "Une barrière de bois ferme le chemin du port. On ne l'ouvre que quand un bateau arrive."
     },
     "y6SeabedIn": {
       "1": "La vase a séché en plaques. Elle porte.",
@@ -6037,6 +6037,7 @@
       "within": "Sous la porte"
     },
     "skip": {
+      "firstCrossing": "La cour dort déjà. On la traverse sans un bruit, de lanterne en lanterne, jusqu'au premier torii.",
       "night": "Cette nuit-là...",
       "firstMoon": "La première pleine lune",
       "dawn": "Au matin",
@@ -6342,7 +6343,7 @@
     "y7Duel": "Descends l'escalier, et parle à Ren.",
     "y7Hill": "Va au bout de la colline.",
     "y7Rest": "Parle à Machiyoi.",
-    "y7Back": "Rentre à Asanagi avec Ren : passe par le sanctuaire.",
+    "y7Back": "Rentre à Asanagi avec Ren : redescends au port.",
     "y7Course": "Donne le premier cours aux petits.",
     "y7Knot": "Apprends le grand sort du sceau.",
     "y7Call": "Réponds à l'appel, sur la plage.",

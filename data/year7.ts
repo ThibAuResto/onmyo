@@ -112,12 +112,12 @@ const ECHOES: readonly {
 }[] = [
   {
     of: 'year1',
-    zone: 'shrine',
+    zone: 'outdoor',
     sheet: 'kuromoya',
     facing: 'left',
     loose: 'y7EchoKuromoya',
     held: 'y7StoneKuromoya',
-    stone: [17, 27],
+    stone: [15, 23],
   },
   {
     of: 'year2',
@@ -170,7 +170,14 @@ const STILL: readonly CrowdDef[] = (
   [
     [
       'outdoor',
-      ['taken-south', 'taken-west', 'taken-path-west', 'taken-path-east', 'ranks-24'],
+      [
+        'taken-south',
+        'taken-south-east',
+        'taken-west',
+        'taken-path-west',
+        'taken-path-east',
+        'ranks-24',
+      ],
       'up',
     ],
     ['port', ['taken-strand-west', 'taken-strand-east'], 'up'],
@@ -414,7 +421,7 @@ const SCENES: readonly SceneDef[] = [
   },
   // Out of the school, they go straight home.
   {
-    zone: 'shrine',
+    zone: 'port',
     steps: ['y7Back'],
     beat: 'y7WentBack',
     dialogue: 'y7WentBack',
@@ -633,7 +640,7 @@ export const year7: YearDef = {
     ...Object.fromEntries(
       AFTERWARDS.map((id) => [id, { hour: 9, music: 'released', season: 'autumn' } as const]),
     ),
-    // By day, for once: the port and the shrine too.
+    // By day, for once: the port too.
     ...Object.fromEntries(
       OVER_THERE.map((id) => [id, { hour: READ_TILL_DARK.includes(id) ? 20 : 15 }]),
     ),
@@ -798,6 +805,7 @@ export const year7: YearDef = {
         ['woods', 'coast'],
         ['fields', 'old-path'],
         ['outdoor', 'shrine'],
+        ['outdoor', 'port'],
         ['outdoor', 'house'],
         ['outdoor', 'classroom'],
         ['outdoor', 'woods'],

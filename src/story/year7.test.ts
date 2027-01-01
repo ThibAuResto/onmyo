@@ -184,8 +184,8 @@ describe('the empty school (#549)', () => {
         ['seabed', 'village'],
         ['seabed', 'port'],
         ['port', 'seabed'],
-        ['port', 'shrine'],
-        ['shrine', 'port'],
+        ['port', 'outdoor'],
+        ['outdoor', 'port'],
         ['outdoor', 'shrine'],
         ['house', 'kitchen'],
         ['kitchen', 'house'],
@@ -309,6 +309,8 @@ describe('the book Yuki left, then the creatures of the empty school (#550, #551
       progress.nextYear();
       const stones = () =>
         decorIn('outdoor', progress)
+          // Not the one of year 1, by the way down to the port.
+          .filter(([, x]) => x > 20)
           .map(([prop]) => prop)
           .filter((prop) => prop === 'ropedRock' || prop === 'splitStone');
       for (const beat of wings) progress.live(beat);
@@ -335,7 +337,7 @@ describe('the exam: the first lesson, given by the player (#552)', () => {
     const progress = seventh(...done);
     for (const species of ['shojime', 'usukemu'] as const) progress.record({ species, ...BOND });
     expect(stepOf(progress)).toBe('y7Back');
-    expect(sceneIn('shrine', progress)?.skip).toBe('y7ToTheFires');
+    expect(sceneIn('port', progress)?.skip).toBe('y7ToTheFires');
     progress.live('y7WentBack');
     expect(stepOf(progress)).toBe('y7Exam');
     expect(sceneAsked('village', 'kiku', progress)?.beat).toBe('y7CourseOpens');

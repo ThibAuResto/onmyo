@@ -288,6 +288,46 @@ export function gardenGate(open: boolean): Bitmap {
   return f.outline().image;
 }
 
+/**
+ * The gate on the way down to the port, two tiles wide: two low leaves of planks
+ * between posts, and a board over them with a wave on it. Open, they stand folded back.
+ */
+export function portGate(open: boolean): Bitmap {
+  const f = new Figure(64, 72, INK);
+  const leaf = (x0: number, x1: number): void => {
+    f.part(TIMBER, [poly([x0, 36], [x1, 36], [x1, 69], [x0, 69])], { light: 2, shade: 1 });
+    for (let x = x0 + 5; x < x1 - 1; x += 5)
+      f.tint(c(P.wood[0]), poly([x, 37], [x + 1, 37], [x + 1, 69], [x, 69]));
+    for (const y of [41, 61])
+      f.part(CANE, [poly([x0, y], [x1, y], [x1, y + 3.4], [x0, y + 3.4])], { light: 1, shade: 1 });
+  };
+  if (open) {
+    leaf(6, 11);
+    leaf(53, 58);
+  } else {
+    leaf(6, 31.5);
+    leaf(32.5, 58);
+    // The latch, and the rope round it.
+    f.part(TIMBER, [poly([25, 50], [39, 50], [39, 54], [25, 54])], { light: 1, shade: 1 });
+    f.part(STRAW, [oval(32, 52, 3, 3.8)], { light: 1, shade: 1 });
+  }
+  f.part(
+    TIMBER,
+    [
+      poly([1, 12], [6, 12], [6, 71], [1, 71]),
+      poly([58, 12], [63, 12], [63, 71], [58, 71]),
+      poly([0, 9], [64, 9], [64, 14], [0, 14]),
+    ],
+    { light: 1, shade: 1 },
+  );
+  // The board hangs from the beam: a boat's sail over two waves.
+  for (const x of [22, 41]) f.tint(c(P.straw[1]), poly([x, 14], [x + 1, 14], [x + 1, 18], [x, 18]));
+  f.part(PAPER, [poly([17, 17], [47, 17], [47, 32], [17, 32])], { light: 1, shade: 2 });
+  f.tint(c(P.ink), poly([32, 19], [32, 26], [26, 26]), poly([33, 20], [37, 26], [33, 26]));
+  for (let x = 20; x < 44; x++) f.dots(parseHex(P.indigo[1]), [x, 28 + (x % 6 < 3 ? 0 : 1)]);
+  return f.outline().image;
+}
+
 /** *Tsukimi*: rice dumplings piled for the moon on a stand of pale wood, and susuki in a jar. */
 export function moonStand(): Bitmap {
   const f = new Figure(64, 72, INK);

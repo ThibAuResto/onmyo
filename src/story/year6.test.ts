@@ -34,7 +34,6 @@ import { trialGame, trialIn, trialSaves } from '../save/trial';
 import {
   castIn,
   companionOf,
-  barriersIn,
   crowdIn,
   decorIn,
   endingNow,
@@ -187,15 +186,17 @@ describe('the sea that does not move, and those who do (#498)', () => {
 
 describe('to make it last (#499)', () => {
   it('opens the path to the port, shut in the years before', () => {
+    const gates = (progress: Progress): string[] =>
+      decorIn('outdoor', progress).flatMap(([prop]) => (prop.startsWith('portGate') ? [prop] : []));
     for (const year of [1, 2, 3, 4, 5])
-      expect(barriersIn('shrine', finished(year, 'soothed')), `year ${year}`).not.toEqual([]);
-    expect(barriersIn('shrine', new Progress())).not.toEqual([]);
+      expect(gates(finished(year, 'soothed')), `year ${year}`).toEqual(['portGate']);
+    expect(gates(new Progress())).toEqual(['portGate']);
     const progress = finished(5, 'soothed');
     progress.nextYear();
-    expect(barriersIn('shrine', progress)).toEqual([]);
+    expect(gates(progress)).toEqual(['portGateOpen']);
   });
 
-  it('has the headmaster teach, then ranks across the way to the shrine, down to the port', () => {
+  it('has the headmaster teach, then ranks across the way down to the port', () => {
     const progress = finished(5, 'soothed');
     progress.nextYear();
     for (const beat of ['y6Back', 'y6FirstRank', 'y6ChalkSeen'] as const) progress.live(beat);

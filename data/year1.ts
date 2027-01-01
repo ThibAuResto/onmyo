@@ -207,6 +207,12 @@ const CAST: readonly CastDef[] = [
 ];
 
 export const YEAR_1_SKIPS = {
+  /** Off the boat, the sleeping school is crossed on the way to the ceremony. */
+  firstCrossing: {
+    lines: ['story.skip.firstCrossing'],
+    hour: NIGHT_HOUR,
+    to: { zone: 'shrine', spawn: 'player' },
+  },
   firstMoon: {
     lines: ['story.skip.night', 'story.skip.firstMoon', 'story.skip.cries'],
     hour: NIGHT_HOUR,

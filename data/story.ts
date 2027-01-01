@@ -497,16 +497,21 @@ const FIELDS_SHUT = EVERY_YEAR.flatMap(({ steps, fieldsOpen }) =>
   steps.map((step) => step.id).filter((id) => !fieldsOpen.includes(id)),
 );
 
-/** Bamboo across the path to the port too: the story takes one there, until year 6 has the sea drawn back. */
+/** A wooden gate on the way down to the port: the story takes one there, until year 6 has the sea drawn back. */
 export const PORT_GATE = {
-  zone: 'shrine',
+  zone: 'outdoor',
   area: 'port-gate',
-  props: [['fieldGate', 15, 28]],
-} as const satisfies { zone: ZoneKey; area: string; props: Plan['props'] };
-const PORT_SHUT = EVERY_YEAR.slice(0, 5).flatMap(({ steps }) => steps.map((step) => step.id));
+  props: [['portGate', 8, 26]],
+  open: [['portGateOpen', 8, 26]],
+} as const satisfies { zone: ZoneKey; area: string; props: Plan['props']; open: Plan['props'] };
+const stepsOf = (years: typeof EVERY_YEAR): StepId[] =>
+  years.flatMap(({ steps }) => steps.map((step) => step.id));
+const PORT_SHUT = stepsOf(EVERY_YEAR.slice(0, 5));
+const PORT_OPEN = stepsOf(EVERY_YEAR.slice(5));
 
 export const DECOR: readonly DecorDef[] = [
   { zone: PORT_GATE.zone, steps: PORT_SHUT, props: PORT_GATE.props, barrier: true },
+  { zone: PORT_GATE.zone, steps: PORT_OPEN, props: PORT_GATE.open },
   { zone: FIELD_GATE.zone, steps: FIELDS_SHUT, props: FIELD_GATE.props, barrier: true },
   ...all((year) => year.decor),
 ];
@@ -538,17 +543,11 @@ export const BED = { zone: 'house', spawn: 'bed' } as const;
 export const TYPES_TEACHING: DialogueId = 'kiku';
 
 /**
- * A way that leads elsewhere once the ceremony is past: the port's path goes up
- * to the shrine on the night of the arrival, straight to the school afterwards.
+ * The night of the arrival, before the ceremony: nobody stops in the courtyard on
+ * the way up from the port to the shrine.
  */
-export const DETOURS: readonly {
-  readonly from: ZoneKey;
-  readonly to: ZoneKey;
-  readonly then: { readonly zone: ZoneKey; readonly spawn: string };
-  /** From that school year on. */
-  readonly since?: number;
-}[] = [
-  // By the sixth year, one walks up and down between the two (PORT_GATE).
-  { from: 'port', to: 'shrine', then: { zone: 'shrine', spawn: 'port-path' }, since: 6 },
-  { from: 'port', to: 'shrine', then: { zone: 'outdoor', spawn: 'player' } },
-];
+export const FIRST_CROSSING = {
+  from: 'port',
+  to: 'outdoor',
+  skip: 'firstCrossing',
+} as const satisfies { from: ZoneKey; to: ZoneKey; skip: keyof typeof SKIPS };

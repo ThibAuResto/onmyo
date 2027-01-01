@@ -65,6 +65,7 @@ Il manque des professeurs. Alors **le directeur** donne cours, pour la première
 « Ça n'arrête rien. Ça fait seulement durer. C'est le seul sort que je connaisse vraiment. J'ai dirigé cette école avec. »
 
 - **En combat** : pendant deux tours, les gestes pour parer et pour frapper sont plus lents, donc plus faciles. Une fois par combat, comme Soin et Protection.
+- **Où** : sur le chemin du port, au sud-ouest de la cour. La barrière qui le fermait depuis l'année 1 reste ouverte, cette année-là.
 - **Sur la carte** : les têtes des créatures en rang se tournent vers ce qui bouge. *Yodomi* les ralentit, le temps de passer entre elles. Vu, on se retrouve au début du rang, sans combat ni échec.
 
 ### 4. Le fond de la mer
