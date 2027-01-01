@@ -220,7 +220,7 @@ import { STEAM } from '../../data/steam';
 import { WeatherSky } from './WeatherSky';
 import { drawInk, drawPrint, paintDabs } from './spellArt';
 import { drawHandLantern, drawSpot } from './storyArt';
-import { SAVE_MENU_SCENE } from './SaveMenuScene';
+import { SIDE_MENU_SCENE, type SideMenuCall } from './SideMenuScene';
 import { DARK_TINT } from '../../data/combat/darkness';
 import { watching } from '../core/vigil/vigil';
 import { mouseOf } from '../input/installMouse';
@@ -349,9 +349,11 @@ export class WorldScene extends Phaser.Scene {
   private entry!: ZoneEntry;
   /**
    * What holds the player: a door taken (until the scene restarts), a dialogue,
-   * a fight (until the world is back) or the save menu. One at a time.
+   * a fight (until the world is back) or the menu. One at a time.
    */
   private hold: Hold = 'free';
+  /** What the story asks, as last told: the menu says it too. */
+  private asked: SideMenuCall['objective'] = null;
   private npcs: ZoneNpc[] = [];
   /** Everyone the map's own plan has, before the story moves them. */
   private planned: readonly ZoneNpc[] = [];
@@ -495,6 +497,7 @@ export class WorldScene extends Phaser.Scene {
     const { zone = saved.zone, spawn = saved.spawn, viaDoor = false } = data;
     this.entry = { zone, spawn, viaDoor };
     this.hold = 'free';
+    this.asked = null;
     this.shikiRests = false;
     this.played = null;
     hushMusic(this, 1);
@@ -807,13 +810,13 @@ export class WorldScene extends Phaser.Scene {
       this.ceremony = new ShrineCeremony(this.ceremonyStage(), marks, progress, dayClockOf(this));
     }
     // A slot this game cannot read is never written over (#63): the player
-    // hears it first, on the save menu, then the ceremony starts once it closes.
+    // hears it first, on the menu, then the ceremony starts once it closes.
     const begin = (): void => {
       this.ceremony?.start();
       if (this.registry.get(TRIAL_KEY) === 'machiyoi') void this.tryAsked();
       else void this.playScene();
     };
-    if (autoSaveOf(this).notice() !== null) this.openSaveMenu(begin);
+    if (autoSaveOf(this).notice() !== null) this.openMenu(begin);
     else begin();
   }
 
@@ -833,7 +836,7 @@ export class WorldScene extends Phaser.Scene {
     for (const { follower } of this.train) follower.update(tiles);
     // Another tab took the slot (#162), or a write failed (#172): said as soon as the player is free.
     if (this.hold === 'free' && !this.mover.moving && autoSaveOf(this).notice() !== null) {
-      this.openSaveMenu();
+      this.openMenu();
     }
     // After the step: reaching a door this frame holds the player already.
     this.openWindow();
@@ -863,6 +866,7 @@ export class WorldScene extends Phaser.Scene {
     );
     const note =
       frets && led !== null ? { key: led.wait, params: {} } : objectiveOf(progressOf(this));
+    this.asked = note;
     prompts.note(this.hold === 'free' ? note : null);
     if (this.hold === 'free' && !frets) this.tellMission(note?.key ?? null);
     if (autoSaveOf(this).takeWritten()) prompts.saved();
@@ -1339,7 +1343,7 @@ export class WorldScene extends Phaser.Scene {
     if (opening?.kind === 'talk') this.talkTo(opening.npc, facing);
     else if (opening?.kind === 'fight') this.fight(opening.wild, facing);
     else if (opening?.kind === 'look') void this.look(opening.spot);
-    else if (opening?.kind === 'menu') this.openSaveMenu();
+    else if (opening?.kind === 'menu') this.openMenu();
   }
 
   /** What the place the player stands in is called (#338). */
@@ -1973,14 +1977,15 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** Opens the save menu over the world; the player waits until it closes, then `after` runs. */
-  private openSaveMenu(after?: () => void): void {
+  /** Opens the menu beside the world; the player waits until it closes, then `after` runs. */
+  private openMenu(after?: () => void): void {
     this.hold = 'menu';
-    this.scene.get(SAVE_MENU_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    this.scene.get(SIDE_MENU_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.release('menu');
       after?.();
     });
-    this.scene.launch(SAVE_MENU_SCENE);
+    const call: SideMenuCall = { objective: this.asked ?? objectiveOf(progressOf(this)) };
+    this.scene.launch(SIDE_MENU_SCENE, call);
   }
 
   /**

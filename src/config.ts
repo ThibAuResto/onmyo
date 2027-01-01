@@ -8,7 +8,8 @@ import { FragmentsScene } from './scenes/FragmentsScene';
 import { InterludeScene } from './scenes/InterludeScene';
 import { MusicScene } from './scenes/MusicScene';
 import { PromptScene } from './scenes/PromptScene';
-import { SaveMenuScene } from './scenes/SaveMenuScene';
+import { SideMenuScene } from './scenes/SideMenuScene';
+import { TeamPageScene } from './scenes/TeamPageScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { PostsScene } from './scenes/PostsScene';
 import { TeamScene } from './scenes/TeamScene';
@@ -43,7 +44,7 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
     },
     // Scenes read actions from our input layer (src/input), never Phaser keys.
     input: { keyboard: false },
-    // Later in the list draws on top: the key help, the dialogue box, the fight, the save menu,
+    // Later in the list draws on top: the key help, the dialogue box, the fight, the menu,
     // the settings and the year's time skip over the world.
     // MusicScene draws nothing; it starts on its own and plays through every zone.
     // The first one starts the game: the title.
@@ -55,7 +56,8 @@ export function createGameConfig(canvas: Size, zoom: number): Phaser.Types.Core.
       FragmentsScene,
       DialogueScene,
       BattleScene,
-      SaveMenuScene,
+      SideMenuScene,
+      TeamPageScene,
       SettingsScene,
       TeamScene,
       PostsScene,

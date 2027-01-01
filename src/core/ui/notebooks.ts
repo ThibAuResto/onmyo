@@ -1,4 +1,4 @@
-import { NOTEBOOK } from '../../../data/ui/notebookArt';
+import { NOTEBOOK, type HouseCover } from '../../../data/ui/notebookArt';
 import { isCompact, notebooksStyle } from '../../../data/ui/washi';
 import type { Cover } from '../../../data/ui/notebookArt';
 import type { HouseId } from '../../../data/houses';
@@ -22,11 +22,14 @@ export function notebookActions(
   return ['play', 'export', 'erase', 'import', 'back'];
 }
 
+/** The cover of the game played: its brotherhood's, a plain one before the ceremony. */
+export const houseCover = (house: HouseId | null): HouseCover => house ?? 'plain';
+
 /** What a game's notebook is bound in: its brotherhood's cloth, a plain one before the ceremony. */
 export function coverOf(view: SlotView<SlotGame> | undefined): Cover {
   if (view === undefined || (view.save === null && view.fault === null)) return 'blank';
   if (view.save === null) return 'damaged';
-  return view.save.house ?? 'plain';
+  return houseCover(view.save.house);
 }
 type SlotGame = NonNullable<SlotView['save']> & { readonly house: HouseId | null };
 

@@ -50,7 +50,7 @@ interface Setting {
 }
 
 /**
- * The settings (#40), opened from the save menu: up and down pick a row, left
+ * The settings (#40), opened from the menu: up and down pick a row, left
  * and right change its value, at once. Each change is kept on the device
  * (Preferences), so nothing waits for a « save ».
  */

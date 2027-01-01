@@ -217,7 +217,7 @@ describe('auto-save', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const imported = { ...auto.current(), morale: 7 };
     const before = auto.save();
-    await auto.replace(imported);
+    await auto.bring(1, imported);
     expect(await before).toBe('refused');
     expect((await boot(store)).auto.saves.loaded).toEqual(imported);
   });
@@ -227,7 +227,7 @@ describe('auto-save', () => {
     const { auto } = await boot(store);
     const imported = { ...auto.current(), morale: 9 };
     void auto.save();
-    await auto.replace(imported);
+    await auto.bring(1, imported);
     expect((await boot(store)).auto.saves.loaded?.morale).toBe(9);
   });
 

@@ -5,13 +5,18 @@ import {
   PAGE_ARROW,
   PANEL,
   WASHI_COLORS,
+  type BadgeStyle,
   type PostsPanelStyle,
   type WashiFont,
 } from '../../data/ui/washi';
 import { crescent } from '../core/ui/crescent';
 import type { UiRect } from '../core/ui/dialogueBand';
 import type { Accent } from '../core/ui/accent';
+import { badgeWidth } from '../core/ui/battleLayout';
+import type { Translator } from '../core/i18n/Translator';
+import { TYPES, type TypeId } from '../../data/combat/types';
 import { reportLoadErrors } from './loadErrors';
+import { showText } from './pixelText';
 
 /** Loads the washi fonts once for the whole game (ADR 0009). */
 export function preloadWashi(scene: Phaser.Scene): void {
@@ -225,6 +230,44 @@ export function drawSealButton(
   const top = box.y + (box.height - moon) / 2;
   drawMoon(g, { x: left, y: top, width: moon, height: moon }, accent);
   label.setPosition(left + moon + gap, centred(box.y, box.height, label));
+}
+
+/** The kanji and the name of a type badge. */
+export interface BadgeTexts {
+  readonly kanji: Phaser.GameObjects.Text;
+  readonly name: Phaser.GameObjects.Text;
+}
+
+/**
+ * A type badge (GAME_DESIGN.md §5.2): the kanji on its tint, then the name
+ * on white, in an ink border. Returns where it ends.
+ */
+export function drawBadge(
+  g: Phaser.GameObjects.Graphics,
+  texts: BadgeTexts,
+  style: BadgeStyle,
+  type: string,
+  words: Translator,
+  x: number,
+  y: number,
+): number {
+  const def = TYPES[type as TypeId];
+  showText(texts.kanji, def.kanji);
+  // `setColor` redraws the text: only when the colour changes.
+  const color = cssColor(WASHI_COLORS[def.kanjiColor]);
+  if (texts.kanji.style.color !== color) texts.kanji.setColor(color);
+  showText(texts.name, words.t(def.name));
+  const h = style.height;
+  const width = badgeWidth(style, texts.name.width);
+  g.fillStyle(WASHI_COLORS.ink, 1);
+  g.fillRect(x, y, width, h);
+  g.fillStyle(def.color, 1);
+  g.fillRect(x + 1, y + 1, h - 2, h - 2);
+  g.fillStyle(WASHI_COLORS.white, 1);
+  g.fillRect(x + h, y + 1, width - h - 1, h - 2);
+  texts.kanji.setPosition(x + Math.round((h - texts.kanji.width) / 2), centred(y, h, texts.kanji));
+  texts.name.setPosition(x + h + style.padX, centred(y, h, texts.name));
+  return x + width;
 }
 
 /** Top of `text` so that it sits centred on a row `height` px high starting at `top`. */
