@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TEAM_SIZE } from '../../../data/combat/creatures';
 import { TEXTS } from '../../../data/i18n/texts';
 import { PLACE_NAMES } from '../../../data/places';
-import { LOOKS, NAME_MAX, OUTFITS } from '../../../data/player';
+import { LOOKS, OUTFITS } from '../../../data/player';
 import { avatarStyle, isCompact, TITLE, titleStyle } from '../../../data/ui/washi';
 import { LOCALES } from '../i18n/locale';
 import { Translator } from '../i18n/Translator';

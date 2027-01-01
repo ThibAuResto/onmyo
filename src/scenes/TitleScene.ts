@@ -45,6 +45,7 @@ import {
   AVATAR_ROWS,
   avatarLayout,
   nameSize,
+  shrunkSize,
   standings,
   titleEntries,
 } from '../core/ui/titleLayout';
@@ -570,6 +571,9 @@ export class TitleScene extends Phaser.Scene {
       this.write(this.where, short, { ...under, height: saved.where.height }, 'left');
     }
     const { height } = saved.who;
+    showText(this.who, who);
+    this.who.setFontSize(saved.who.size);
+    this.who.setFontSize(shrunkSize(saved.who.size, this.who.width, room));
     this.write(this.who, who, { ...under, y: whereY - height, height }, 'left');
   }
 
