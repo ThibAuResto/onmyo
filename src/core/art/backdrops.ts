@@ -5,7 +5,7 @@
 import { ARENA_ART, type ArenaId } from '../../../data/combat/arenas';
 import { ART_PALETTE as P } from '../../../data/palette';
 import { isDry, type Season } from '../../../data/seasons';
-import { TITLE_ART } from '../../../data/ui/titleArt';
+import { TITLE_ART, type TitleLook } from '../../../data/ui/titleArt';
 import { hash, noise } from './noise';
 import { blend, createBitmap, parseHex, stamp, type Bitmap, type Rgb } from './pixels';
 import { andon, banner, openDoor } from './scenery/indoors';
@@ -1018,16 +1018,43 @@ function nightLights(image: Bitmap, place: Place, season: Season): void {
 }
 
 /** The title: the boat comes in at night, the academy lit on its island, a gate standing in the sea. */
-export function titleArt(): Bitmap {
-  const { width, height, sea, moon: m, gate, ship, shore } = TITLE_ART;
+/** The door of a hut, lit from inside. */
+const HUT_PANES: Drawn['panes'] = [[48, 80, 20, 18]];
+
+/** She who was behind the door, on the face of the moon: one looks for her, and there she is. */
+function hareOn(image: Bitmap, cx: number, cy: number, r: number): void {
+  const at = (x: number, y: number): boolean => {
+    const inside = (ox: number, oy: number, rx: number, ry: number): boolean =>
+      ((x - ox) / rx) ** 2 + ((y - oy) / ry) ** 2 < 1;
+    return (
+      inside(0.12, 0.3, 0.36, 0.26) ||
+      inside(-0.28, 0.02, 0.19, 0.17) ||
+      inside(-0.1, -0.34, 0.09, 0.3) ||
+      inside(0.12, -0.28, 0.1, 0.3)
+    );
+  };
+  for (let y = -r; y < r; y++)
+    for (let x = -r; x < r; x++)
+      if (at(x / r, y / r)) blend(image, cx + x, cy + y, c(P.gold[1]), 0.6);
+}
+
+export function titleArt(look: TitleLook = 'first'): Bitmap {
+  const { width, height, sea, gate, ship, shore } = TITLE_ART;
+  const m = look === 'freed' ? TITLE_ART.moonBack : TITLE_ART.moon;
+  const moonlit = look === 'first' || look === 'freed';
   const image = createBitmap(width, height);
   fill(image, 0, sea, (x, y) => {
-    const cloud = clouds(x, y, sea - 80, 80);
+    // Behind a cloud that will not go away.
+    const veil =
+      look === 'stayed' ? Math.max(0, 0.5 - Math.hypot((x - m.x) / 170, (y - m.y) / 60) * 0.5) : 0;
+    const cloud = clouds(x, y, sea - 80, 80) + veil;
+    if (veil > 0.34 && cloud > 0.3 && Math.hypot(x - m.x, y - m.y) < m.r * 1.5) return c('#5a68a4');
     if (cloud > 0) return c(cloud > 0.07 ? '#3d4a8a' : '#2c356a');
     return bands(NIGHT_SKY, y / sea, x, y);
   });
   stars(image, sea - 40);
-  moon(image, m.x, m.y, m.r);
+  if (moonlit) moon(image, m.x, m.y, m.r);
+  if (look === 'freed') hareOn(image, m.x, m.y, m.r);
   mountains(image, sea, 58, 130, 97, ['#2a3160', '#34407c', '#252b56']);
 
   // The island on its own layer: night falls on it alone.
@@ -1043,11 +1070,27 @@ export function titleArt(): Bitmap {
       ? c(P.meadow[1])
       : c(noise(x, y, 8, 100) > 0.5 ? P.stone[2] : P.stone[1]);
   });
-  const houses = [
+  const school = [
     { art: greatHall(), x: shore.x + 4, foot: sea - shore.rise + 10 },
     { art: dormitory(), x: shore.x - 116, foot: sea - shore.rise + 14 },
     { art: classrooms(), x: shore.x + 122, foot: sea - shore.rise + 14 },
   ];
+  // Fallen with the hill: they build again, elsewhere, smaller.
+  const houses =
+    look === 'freed'
+      ? [
+          {
+            art: { image: fieldHut(), panes: HUT_PANES },
+            x: shore.x - 128,
+            foot: sea - shore.rise + 15,
+          },
+          {
+            art: { image: fieldHut(), panes: HUT_PANES },
+            x: shore.x - 84,
+            foot: sea - shore.rise + 13,
+          },
+        ]
+      : school;
   const trees = [0, 1, 2, 3, 4].map((v) => far(cedar(v)));
   const plant = (i: number, x: number, foot: number): void => {
     const pink = hash(i, 8, 101) > 0.86;
@@ -1066,7 +1109,8 @@ export function titleArt(): Bitmap {
   }
   nightfall(land, 0, height);
   stamp(image, land, 0, 0);
-  for (const { art, x, foot } of houses) {
+  // One window, for whoever listens under it.
+  for (const { art, x, foot } of look === 'stayed' ? [] : houses) {
     glow(image, x, foot - 22, 54, 0.32);
     light(
       image,
@@ -1075,6 +1119,14 @@ export function titleArt(): Bitmap {
       art.panes,
       0.5,
     );
+  }
+  const [hall] = school;
+  const [pane] = hall?.art.panes ?? [];
+  if (look === 'stayed' && hall !== undefined && pane !== undefined) {
+    const { art, x, foot } = hall;
+    const [left, top] = [Math.round(x - art.image.width / 4), foot - (art.image.height >> 1)];
+    glow(image, left + pane[0] / 2 + 2, top + pane[1] / 2 + 2, 26, 0.55);
+    light(image, left, top, [pane], 0.5);
   }
 
   const shoreline = createBitmap(width, sea);
@@ -1102,7 +1154,7 @@ export function titleArt(): Bitmap {
     ];
   });
   // The moon's road on the water.
-  for (let y = sea + 2; y < height; y += 3) {
+  for (let y = sea + 2; moonlit && y < height; y += 3) {
     const spread = 9 + (y - sea) * 0.24;
     for (let i = 0; i < 4; i++) {
       const x = m.x + (hash(i, y, 103) * 2 - 1) * spread;
@@ -1113,7 +1165,8 @@ export function titleArt(): Bitmap {
   }
   for (const { art, x, foot, panes } of [
     { art: torii(), x: gate.x, foot: gate.y, panes: [] },
-    { art: boat(), x: ship.x, foot: ship.y, panes: BOAT_PANES },
+    // Ren took it.
+    ...(look === 'freed' ? [] : [{ art: boat(), x: ship.x, foot: ship.y, panes: BOAT_PANES }]),
   ]) {
     const layer = createBitmap(art.width, art.height);
     stamp(layer, art, 0, 0);

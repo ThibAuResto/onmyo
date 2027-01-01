@@ -111,7 +111,7 @@ export class TitleScene extends Phaser.Scene {
 
   preload(): void {
     preloadWashi(this);
-    loadFiles(this, titleFiles());
+    loadFiles(this, titleFiles(progressOf(this.game)));
   }
 
   create(): void {

@@ -1,6 +1,6 @@
 /**
- * Year 7 of the story (docs/year-7.md), on the engine of data/story.ts. It is being
- * made: `y7Soon` says how far. Texts are provisional.
+ * Year 7 of the story (docs/year-7.md), on the engine of data/story.ts: the
+ * last one, and its two endings. Texts are provisional.
  */
 import type { StepDef } from '../src/core/story/steps';
 import type { ClimaxId } from './climax';
@@ -9,6 +9,7 @@ import type { CrowdDef } from './crowds';
 import { DUELS } from './duels';
 import { HOSHI } from './hoshi';
 import { LITTLE_ONES } from './examNight';
+import { YEAR_7_BEATS } from './year7Beats';
 import { WITHIN } from './within';
 import type { DialogueId } from './dialogues';
 import type { Direction } from '../src/core/movement/Walker';
@@ -28,55 +29,7 @@ import type {
   YearDef,
 } from './story';
 
-/** Moments no other part of the save tells. A save keeps these names: never rename one. */
-export const YEAR_7_BEATS = [
-  /** The leaves that do not fall: footprints one way, then what Ume left, then the headmaster's coat. */
-  'y7TracksSeen',
-  'y7NoteRead',
-  'y7CoatFound',
-  /** The empty school, with Ren: its three wings, then the book Yuki left there. */
-  'y7RenComes',
-  'y7SchoolIn',
-  'y7DormSeen',
-  'y7KitchenSeen',
-  'y7LibrarySeen',
-  'y7RegisterRead',
-  'y7WentBack',
-  /** The exam: the first lesson, given by the player, and what they answered. */
-  'y7CourseOpens',
-  'y7ToldSafe',
-  'y7ToldTrust',
-  'y7ToldBoth',
-  'y7SaidWait',
-  'y7SaidLeave',
-  'y7SaidAsk',
-  'y7ExamPassed',
-  /** Musubi, and its two gestures; then the evening before. */
-  'y7LowTide',
-  'y7Knotted',
-  'y7EveOver',
-  /** The last walk up the island, his lamp, then Sensei Hoshi. */
-  'y7WalkBegins',
-  'y7WalkedPort',
-  'y7WalkedWoods',
-  'y7WalkedFields',
-  'y7WalkedValley',
-  'y7WalkedUp',
-  'y7OfficeSeen',
-  'y7HoshiMet',
-  'y7HoshiOver',
-  /** Ren, on the steps; the first name of the register; what the player did of the rope. */
-  'y7ThresholdSeen',
-  'y7RenDuelled',
-  'y7Present',
-  'y7Released',
-  'y7Stayed',
-  /** The morning after, on the beach: the roll, then the boat. */
-  'y7Rolled',
-  'y7Called',
-  /** Or the years after, from under the door. */
-  'y7Heard',
-] as const;
+export { YEAR_7_BEATS };
 
 const WINGS = ['y7DormSeen', 'y7KitchenSeen', 'y7LibrarySeen'] as const;
 
@@ -104,8 +57,6 @@ export const YEAR_7 = [
   { id: 'y7Call', done: (s) => s.has('y7Rolled') || s.has('y7Stayed') },
   { id: 'y7Quay', done: (s) => s.has('y7Called') || s.has('y7Stayed') },
   { id: 'y7Inside', done: (s) => s.has('y7Heard') || s.has('y7Released') },
-  /** What comes next is still to be made: this goes down the list as the year is. */
-  { id: 'y7Soon', done: () => false },
 ] as const satisfies readonly StepDef<string, StoryState>[];
 
 const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
@@ -113,7 +64,7 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
 };
 
 /** Once it is over: nothing is where it was. */
-const AFTERWARDS: readonly StepId[] = ['y7Call', 'y7Quay', 'y7Soon'];
+const AFTERWARDS: readonly StepId[] = ['y7Call', 'y7Quay'];
 const ALL: readonly StepId[] = YEAR_7.map((step) => step.id).filter(
   (id) => id !== 'y7Inside' && !AFTERWARDS.includes(id),
 );
@@ -390,6 +341,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y7Heard',
     before: 'yearsWithin',
     dialogue: WITHIN.asks,
+    endsGame: 'stayed',
   },
   {
     zone: 'village',
@@ -405,6 +357,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y7Called',
     dialogue: 'y7RenGoes',
     act: 'renLeaves',
+    endsGame: 'freed',
   },
   {
     zone: 'village',
@@ -941,7 +894,7 @@ export const year7: YearDef = {
       zone: 'within',
       npc: 'machiyoi',
       point: 'within-her',
-      steps: ['y7Inside', 'y7Soon'],
+      steps: ['y7Inside'],
       sheet: 'machiyoi',
       facing: 'right',
       dialogue: 'y7SleepsOn',

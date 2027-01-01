@@ -5905,6 +5905,11 @@
         "learned3": "Elle croit que ses amis sont revenus. Tu lui as répondu « Demain ». Eux aussi, ils avaient dit « Demain ».",
         "passing": "À Asanagi, on compte vingt-six bols. Il en reste un.",
         "opening": "Année 7. La pluie n'est pas revenue."
+      },
+      "year7": {
+        "end": "Fin de l'année 7",
+        "thanks": "Merci d'avoir joué.",
+        "eve": "L'histoire est finie, pas ta partie. Elle reprend la veille, à Asanagi. Rien n'est effacé."
       }
     },
     "recap": {
@@ -5913,7 +5918,10 @@
       "tamed": "Créatures apprivoisées : {{count}}",
       "bound": "Créatures liées : {{count}}",
       "soothed": "{{name}}, apaisé",
-      "repelled": "{{name}}, refoulé"
+      "repelled": "{{name}}, refoulé",
+      "nights": "Sept ans, sept nuits",
+      "freed": "Machiyoi, dénouée",
+      "stayed": "Machiyoi, jamais seule"
     }
   },
   "climax": {
@@ -6305,7 +6313,6 @@
     "y6Write": "Parle à Nao, dans la cour, pour écrire ton vœu.",
     "y6Priest": "Va au réfectoire, et parle au prêtre.",
     "y6Alone": "Retourne chercher ton shiki, par la mer.",
-    "y7Soon": "L'année 7 arrive bientôt.",
     "y7Tracks": "Va voir les traces de pas, sur la plage.",
     "y7Bowls": "Parle à Toki, près du feu.",
     "y7Lamp": "Parle à Nao, près de la caisse du directeur.",
@@ -6491,7 +6498,6 @@
     "y6Write": "Il reste une bande de papier.",
     "y6Priest": "Il s'est assis à une table vide. Il n'a rien mangé.",
     "y6Alone": "Il n'était pas dans la file.",
-    "y7Soon": "Merci d'avoir joué jusqu'ici !",
     "y7Tracks": "Septième année. Les feuilles ont rougi. Aucune ne tombe.",
     "y7Bowls": "Il reste des bols pleins sur la table.",
     "y7Lamp": "Le directeur n'est pas venu faire l'appel.",

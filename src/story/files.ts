@@ -2,9 +2,9 @@ import { SHEETS, sheetSize, sheetsOf, type SheetKey } from '../../data/character
 import { CROWD_SHEET } from '../../data/crowds';
 import { ZONES, type ZoneKey } from '../../data/maps/zones';
 import { PLAYER_SHEETS } from '../../data/player';
-import { groundOf } from '../../data/seasons';
+import { groundOf, isDry } from '../../data/seasons';
 import { STORY } from '../../data/story';
-import { TITLE_FILE } from '../../data/ui/titleArt';
+import { TITLE_FILES, type TitleLook } from '../../data/ui/titleArt';
 import type { Progress } from '../progress/installProgress';
 import { seasonNow } from './storyNow';
 
@@ -29,8 +29,12 @@ const sheetFile = (key: SheetKey): GameFile => ({
   size: sheetSize(key),
 });
 
-export const titleFiles = (): GameFile[] => [
-  { kind: 'image', key: TITLE_ART, url: TITLE_FILE },
+/** How the title looks for the game at hand. */
+export const titleLook = (progress: Progress): TitleLook =>
+  progress.lastEnd ?? (isDry(seasonNow(progress)) ? 'moonless' : 'first');
+
+export const titleFiles = (progress: Progress): GameFile[] => [
+  { kind: 'image', key: TITLE_ART, url: TITLE_FILES[titleLook(progress)] },
   ...(Object.keys(PLAYER_SHEETS) as SheetKey[]).map(sheetFile),
 ];
 

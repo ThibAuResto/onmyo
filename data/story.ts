@@ -1,3 +1,4 @@
+import type { GameEndId } from './gameEnd';
 import type { PropKey } from './maps/props';
 import type { Look, Season } from './seasons';
 import type { SheetKey } from './characters';
@@ -351,6 +352,8 @@ export interface SceneDef {
   readonly skip?: keyof typeof SKIPS;
   /** The year is over once all is said. */
   readonly endsYear?: YearEndId;
+  /** The whole game is, that way: its recap, then the title, and the eve again (data/gameEnd.ts). */
+  readonly endsGame?: GameEndId;
 }
 
 /** Someone's way through points of the `story` layer, in tiles per second. */

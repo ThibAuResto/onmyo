@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ARENA_ART, ARENA_FILES, ARENA_IDS } from '../data/combat/arenas';
-import { TITLE_ART, TITLE_FILE } from '../data/ui/titleArt';
+import { TITLE_ART, TITLE_FILES, TITLE_LOOKS } from '../data/ui/titleArt';
 import { backdropFiles } from './gen-backdrops';
 import { decodePng } from './png';
 
@@ -20,7 +20,9 @@ describe('the pictures behind the title and the fights (#243)', () => {
       const { width, height } = files[`public/${ARENA_FILES[id]}`] ?? {};
       expect({ width, height }).toEqual({ width: ARENA_ART.width, height: ARENA_ART.height });
     }
-    const { width, height } = files[`public/${TITLE_FILE}`] ?? {};
-    expect({ width, height }).toEqual({ width: TITLE_ART.width, height: TITLE_ART.height });
+    for (const look of TITLE_LOOKS) {
+      const { width, height } = files[`public/${TITLE_FILES[look]}`] ?? {};
+      expect({ width, height }).toEqual({ width: TITLE_ART.width, height: TITLE_ART.height });
+    }
   });
 });

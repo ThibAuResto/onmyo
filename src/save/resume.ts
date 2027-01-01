@@ -16,6 +16,11 @@ export function reloadIntoGame(): void {
   window.location.reload();
 }
 
+/** Reloads the page, onto the title: the story is over. */
+export function reloadIntoTitle(): void {
+  window.location.reload();
+}
+
 /** True once after `reloadIntoGame`. */
 export function takeResume(): boolean {
   try {

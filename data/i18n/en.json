@@ -5905,6 +5905,11 @@
         "learned3": "It believes its friends have come back. You told it \"Tomorrow\". They had said \"Tomorrow\" too.",
         "passing": "In Asanagi, they count out twenty-six bowls. One is left over.",
         "opening": "Year 7. The rain has not come back."
+      },
+      "year7": {
+        "end": "End of year 7",
+        "thanks": "Thank you for playing.",
+        "eve": "The story is over, your game is not. It goes on from the evening before, in Asanagi. Nothing is erased."
       }
     },
     "recap": {
@@ -5913,7 +5918,10 @@
       "tamed": "Creatures tamed: {{count}}",
       "bound": "Creatures bound: {{count}}",
       "soothed": "{{name}}, soothed",
-      "repelled": "{{name}}, driven back"
+      "repelled": "{{name}}, driven back",
+      "nights": "Seven years, seven nights",
+      "freed": "Machiyoi, untied",
+      "stayed": "Machiyoi, never alone"
     }
   },
   "climax": {
@@ -6305,7 +6313,6 @@
     "y6Write": "Talk to Nao, in the courtyard, to write your wish.",
     "y6Priest": "Go to the refectory, and talk to the priest.",
     "y6Alone": "Go back for your shiki, by the sea.",
-    "y7Soon": "Year 7 is coming soon.",
     "y7Tracks": "Go and see the footprints on the beach.",
     "y7Bowls": "Talk to Toki, by the fire.",
     "y7Lamp": "Talk to Nao, by the headmaster's crate.",
@@ -6491,7 +6498,6 @@
     "y6Write": "There is one strip of paper left.",
     "y6Priest": "The old man sat down at an empty table. He hasn't eaten.",
     "y6Alone": "It was not in the line.",
-    "y7Soon": "Thank you for playing this far!",
     "y7Tracks": "Seventh year. The leaves have turned red. Not one of them falls.",
     "y7Bowls": "There are full bowls left on the table.",
     "y7Lamp": "The headmaster did not come to call the roll.",

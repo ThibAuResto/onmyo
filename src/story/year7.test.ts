@@ -1,3 +1,6 @@
+import { GAME_END_IDS, THE_EVE, type GameEndId } from '../../data/gameEnd';
+import { gameRecap } from './yearRecap';
+import { titleLook } from './files';
 import { STAYED } from '../../data/endings';
 import { WITHIN } from '../../data/within';
 import { FREED } from '../../data/endings';
@@ -19,7 +22,7 @@ import { firstExamWay } from '../../data/exams';
 import { FIRST_COURSE } from '../../data/firstCourse';
 import { ROPE } from '../../data/rings';
 import { TWO_KNOTS } from '../../data/twoKnots';
-import { CAST, SCENES, SKIPS, type BeatId, type TimeSkip } from '../../data/story';
+import { CAST, SCENES, SKIPS, type BeatId, type SceneDef, type TimeSkip } from '../../data/story';
 import { YEAR_7, YEAR_7_BEATS } from '../../data/year7';
 import { Progress } from '../progress/installProgress';
 import { parseGameSave, snapshotGame } from '../save/gameSave';
@@ -575,5 +578,64 @@ describe('the rope on the wrist (#560)', () => {
     const last: DialogueDef = DIALOGUES[WITHIN.asks];
     expect(last.choices).toHaveLength(1);
     expect(fr.answer.y7AnyoneThere).toEqual({ '1': '« Je suis là. »' });
+  });
+});
+
+describe('the end of the game (#561)', () => {
+  /** The eve waited out, both duels won, and one of the two ends lived. */
+  const ended = (end: GameEndId): Progress => {
+    const progress = atTheRope(end === 'freed' ? 0 : -1);
+    for (const beat of THE_EVE.undone) progress.live(beat);
+    for (const duel of THE_EVE.duels) if (!progress.duels.includes(duel)) progress.winDuel(duel);
+    return progress;
+  };
+
+  it('is at the last scene of each ending, and nowhere else', () => {
+    const last = (SCENES as readonly SceneDef[]).filter(({ endsGame }) => endsGame !== undefined);
+    expect(last.map(({ beat, endsGame }) => [beat, endsGame])).toEqual(
+      expect.arrayContaining([
+        ['y7Called', 'freed'],
+        ['y7Heard', 'stayed'],
+      ]),
+    );
+    expect(last).toHaveLength(2);
+  });
+
+  it.each(GAME_END_IDS)('%s: takes the game up again on the evening before', (end) => {
+    const progress = ended(end);
+    const { bonds, house, shiki, morale } = progress;
+    progress.endStory(end);
+    expect(stepOf(progress)).toBe('y7Eve');
+    expect(progress.lastEnd).toBe(end);
+    expect([progress.bonds, progress.house, progress.shiki]).toEqual([bonds, house, shiki]);
+    expect(progress.morale.value).toBe(morale.value);
+    // Both duels are to be won again, without a fault.
+    for (const duel of THE_EVE.duels) expect(() => progress.winDuel(duel)).not.toThrow();
+  });
+
+  it('remembers the last end seen, when both were', () => {
+    const progress = ended('freed');
+    progress.endStory('freed');
+    for (const beat of THE_EVE.undone) progress.live(beat);
+    progress.endStory('stayed');
+    expect(progress.lastEnd).toBe('stayed');
+    progress.endStory('freed');
+    expect(progress.lastEnd).toBe('freed');
+  });
+
+  it('the title loses its moon with the story, then shows the end seen', () => {
+    expect(titleLook(new Progress())).toBe('first');
+    const progress = ended('freed');
+    expect(titleLook(progress)).toBe('moonless');
+    progress.endStory('freed');
+    expect(titleLook(progress)).toBe('freed');
+  });
+
+  it('tells the seven years, and never the morale', () => {
+    const progress = ended('stayed');
+    const pages = gameRecap(progress, 'stayed');
+    expect(pages).toHaveLength(2);
+    expect(pages.flat().map(({ key }) => key)).not.toContain('exam.recap.morale');
+    expect(pages.at(-1)?.at(-1)?.key).toBe('exam.recap.stayed');
   });
 });

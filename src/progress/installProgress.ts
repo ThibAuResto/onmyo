@@ -6,6 +6,7 @@ import { WILD_RULES } from '../../data/combat/wild';
 import { isZoneKey, type ZoneKey } from '../../data/maps/zones';
 import type { DuelId } from '../../data/duels';
 import type { BeatId } from '../../data/story';
+import { ENDS_SEEN, GAME_END_IDS, THE_EVE, type GameEndId } from '../../data/gameEnd';
 import { shikiOf, type HouseId } from '../../data/houses';
 import type { Bond, SpellId, StoryEnding } from '../core/combat/model';
 import { DEFAULT_AVATAR, type Avatar } from '../../data/player';
@@ -37,11 +38,11 @@ export class Progress {
   /** The bonds in the team, by their place in `bonds`, in the order they fight. */
   private party: number[];
   private joined: HouseId | null;
-  private readonly won: DuelId[];
+  private won: DuelId[];
   private readonly learned: SpellId[];
   private schoolYear: number;
   private readonly climaxesEnded: SavedClimax<ClimaxId>[];
-  private readonly lived: BeatId[];
+  private lived: BeatId[];
   /** Akari burns, from one zone to the next. Not saved: a game taken up starts without. */
   lit = false;
 
@@ -154,6 +155,24 @@ export class Progress {
   /** A moment of the story is past: living it again changes nothing. */
   live(beat: BeatId): void {
     if (!this.has(beat)) this.lived.push(beat);
+  }
+
+  /** The story is over, that way: the evening before comes back, and nothing but what followed is undone. */
+  endStory(end: GameEndId): void {
+    const seen = ENDS_SEEN[end];
+    this.lived = this.lived.filter(
+      (beat) => beat !== seen && !THE_EVE.undone.some((undone) => undone === beat),
+    );
+    this.lived.push(seen);
+    this.won = this.won.filter((duel) => !THE_EVE.duels.includes(duel));
+  }
+
+  /** The last ending seen, or null: the title shows it. */
+  get lastEnd(): GameEndId | null {
+    return (
+      this.lived.flatMap((beat) => GAME_END_IDS.filter((end) => ENDS_SEEN[end] === beat)).at(-1) ??
+      null
+    );
   }
 
   /** The duels won, in the order they were won. */
