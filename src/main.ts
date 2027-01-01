@@ -17,7 +17,8 @@ import { installPreferences } from './preferences/installPreferences';
 import { installProgress, Progress } from './progress/installProgress';
 import { installSave, openSaves } from './save/installSave';
 import { TRIAL_KEY, trialIn, trialSaves } from './save/trial';
-import { DEBUG_SCENE, DebugScene } from './scenes/DebugScene';
+import { DebugScene } from './scenes/DebugScene';
+import { DEBUG_SCENE } from './scenes/keys';
 
 /** The window in device pixels: the canvas draws every one of them (ADR 0005). */
 const currentCanvas = (): Size =>

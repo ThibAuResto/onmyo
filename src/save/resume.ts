@@ -16,12 +16,6 @@ export function reloadIntoGame(): void {
   window.location.reload();
 }
 
-/** Reloads the page, onto the title: the story is over. Never resolves, so nobody moves meanwhile. */
-export function reloadIntoTitle(): Promise<never> {
-  window.location.reload();
-  return new Promise(() => undefined);
-}
-
 /** True once after `reloadIntoGame`. */
 export function takeResume(): boolean {
   try {

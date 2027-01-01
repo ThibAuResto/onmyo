@@ -47,6 +47,8 @@ export class AutoSave {
   private failing = false;
   /** A write has landed since the world last asked. */
   private written = false;
+  /** Set once a game was played in this page: its progress is no blank one any more (#595). */
+  played = false;
   /** What the world was told of: the player hears of each once, until the page reloads. */
   private readonly told = new Set<SaveWarning>();
 

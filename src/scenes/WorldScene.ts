@@ -1,5 +1,4 @@
 import { LAST_PAGES, THE_EVE, type GameEndId } from '../../data/gameEnd';
-import { reloadIntoTitle } from '../save/resume';
 import Phaser from 'phaser';
 import {
   TURNS_TO_NOBODY,
@@ -191,9 +190,10 @@ import { ShrineCeremony, type Actor, type CeremonyStage } from './ShrineCeremony
 import { lanternHand, playerSheet } from '../../data/player';
 import { hexNumber } from '../core/art/pixels';
 import { groundKey, mapKey, SCENERY, zoneFiles } from '../story/files';
-import { WORLD_SCENE, MISSION_HEARD } from './keys';
+import { openTitle } from './home';
+import { MISSION_HEARD, PROMPT_SCENE, WORLD_SCENE } from './keys';
 import { loadFiles } from './loadFiles';
-import { PROMPT_SCENE, type Prompt, type Spell, type PromptScene } from './PromptScene';
+import { type Prompt, type Spell, type PromptScene } from './PromptScene';
 import type { ActId } from '../../data/acts';
 import { NIGHT_HOUR, PARTY } from '../../data/year1';
 import { ACTS } from './acts';
@@ -1982,6 +1982,8 @@ export class WorldScene extends Phaser.Scene {
   private openMenu(after?: () => void): void {
     this.hold = 'menu';
     this.scene.get(SIDE_MENU_SCENE).events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      // The title comes up (#595): there is no world to go back to.
+      if (!this.scene.isActive()) return;
       this.release('menu');
       after?.();
     });
@@ -2972,8 +2974,12 @@ export class WorldScene extends Phaser.Scene {
     save.place = { ...THE_EVE.arrival };
     const kept = save.save();
     await this.interlude([...LAST_PAGES.before, ...recap, ...LAST_PAGES.after]);
-    if ((await kept) === 'saved' && save.warning() === null) await reloadIntoTitle();
-    // Not kept, or only in this page: a reload would lose it, so the game goes on from here.
+    if ((await kept) === 'saved' && save.warning() === null) {
+      openTitle(this);
+      // Nobody moves until the world is gone.
+      await new Promise(() => undefined);
+    }
+    // Not kept, or only in this page: « Continue » could not take it up, so the game goes on from here.
     dayClockOf(this).set(THE_EVE.hour);
     this.goTo(THE_EVE.arrival.zone, THE_EVE.arrival.spawn, 0);
   }

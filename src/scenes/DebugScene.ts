@@ -8,10 +8,9 @@ import { FpsStats } from '../core/perf/FpsStats';
 import { actionsOf } from '../input/installInput';
 import { dayClockOf } from '../lighting/installDayClock';
 import { progressOf } from '../progress/installProgress';
+import { DEBUG_SCENE } from './keys';
 import { LINE_SPACING, loadFont, TEXT_STYLE } from './pixelText';
 import { fitUiCamera, onScreenResize } from './screen';
-
-export const DEBUG_SCENE = 'Debug';
 
 /** The fps figures cover this much recent time (ms). */
 const FPS_WINDOW_MS = 5000;
