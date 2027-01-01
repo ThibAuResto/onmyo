@@ -121,6 +121,7 @@ import {
   SKIPS,
   SOUGHT,
   type BeatId,
+  type SceneDef,
   type CompanionDef,
   type SpotDef,
   type StepId,
@@ -150,6 +151,7 @@ import {
   tellingOf,
   objectiveOf,
   sceneAsked,
+  sceneMet,
   sceneIn,
   sceneLit,
   sceneOn,
@@ -1779,6 +1781,11 @@ export class WorldScene extends Phaser.Scene {
     }
     // On the story's nights and around them, what is going on comes before the usual business.
     const telling = tellingOf(zone, npc.name, progress);
+    const joined = sceneMet(zone, npc.name, progress);
+    if (joined !== null) {
+      void this.join(joined, telling?.dialogue);
+      return;
+    }
     if (telling !== null) {
       this.hold = 'talking';
       void this.converse(telling).then(async () => {
@@ -1809,6 +1816,15 @@ export class WorldScene extends Phaser.Scene {
       if (npc.dialogue === TYPES_TEACHING) this.openTypes();
       else this.afterTalk(npc);
     });
+  }
+
+  /** Found at last: their own words, unless the scene has them say the same, then what was waited for. */
+  private async join(scene: SceneDef, words?: Told): Promise<void> {
+    this.hold = 'talking';
+    if (words !== undefined && words !== scene.dialogue && words !== scene.then)
+      await this.say({ id: toldNow(words, progressOf(this)) });
+    // It lets the player go once it is over.
+    await this.playScene('talk', scene);
   }
 
   /** What is said, then each question with the reply to its answer. */

@@ -837,6 +837,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y3RenStays',
     dialogue: 'y3FireLow',
     area: 'fire',
+    met: ['rival'],
     act: 'renTakesFire',
   },
   { zone: 'strand', steps: ['y3Crossing'], beat: 'y3StrandIn', dialogue: 'y3StrandIn' },

@@ -418,6 +418,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y5GateGives',
     dialogue: 'y5GateReached',
     area: 'gate-front',
+    met: ['mio'],
     act: 'gateGives',
     skip: 'y5GateDown',
   },
@@ -436,6 +437,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y5RenFound',
     dialogue: 'y5RenFound',
     area: 'hearth-rises',
+    met: ['rival'],
   },
   {
     zone: 'hearth',

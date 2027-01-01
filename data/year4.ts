@@ -318,6 +318,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y4LakeIn',
     dialogue: 'y4RenShore',
     area: 'lake-shore',
+    met: ['rival'],
     skip: 'y4LakeNight',
   },
   // On the ice, awake: before the choice, whichever it is.
@@ -432,6 +433,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y4SetOff',
     dialogue: 'y4RenGather',
     area: 'woods-edge',
+    met: ['rival', 'mio'],
     then: 'y4SetOff',
   },
   { zone: 'village', steps: ['y4Village'], beat: 'y4VillageIn', dialogue: 'y4VillageIn' },
