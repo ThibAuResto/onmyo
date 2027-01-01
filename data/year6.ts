@@ -573,6 +573,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y6RenDuelled',
     dialogue: 'y6RenThere',
     area: 'duel-near',
+    met: ['duelRen'],
     act: 'duelsOnceMore',
     skip: 'y6NoReason',
   },

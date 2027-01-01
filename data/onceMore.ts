@@ -4,6 +4,8 @@ import type { DuelId, Leaning } from './duels';
 /** One duel a year, at the torii of the shrine, like the first time (docs/year-6.md, step 9). */
 export const ONCE_MORE = {
   duel: 'rivalYear6',
+  /** What he says as one comes up to him. */
+  waits: 'y6RenWaits',
   waitMs: 1200,
   panMs: 1200,
   /** Those behind his shiki, once it is over: round him, before the torii, in tiles from him. */

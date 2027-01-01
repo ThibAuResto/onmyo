@@ -345,6 +345,8 @@ export interface SceneDef {
   readonly lit?: string;
   /** Waits for the player to talk to them. */
   readonly asked?: string;
+  /** On an area: talking to one of these, whom the objective sends the player to, sets it off too (#591). */
+  readonly met?: readonly string[];
   /** Only if that is the way the hidden morale leans, even to light: never said. */
   readonly leaning?: 'light' | 'dark';
   /** Asked first: on any answer but the first, they stay where they are. */

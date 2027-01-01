@@ -10,7 +10,7 @@ import type { Act } from './stage';
 
 export const duelsOnceMore: Act = async (stage) => {
   const { scene, progress } = stage;
-  const { duel, waitMs, panMs, line, sees, asks, stops, thanks } = ONCE_MORE;
+  const { duel, waits, waitMs, panMs, line, sees, asks, stops, thanks } = ONCE_MORE;
   const ren = stage.standing('duelRen');
   const { house } = progress;
   if (ren === null || house === null) return;
@@ -19,12 +19,19 @@ export const duelsOnceMore: Act = async (stage) => {
   if (player === undefined) return;
   // From the courtyard, one comes along the road, or up to him.
   const across = Math.abs(ren.sprite.x - player.x) > Math.abs(ren.sprite.y - player.y);
-  const facing = !across ? 'up' : ren.sprite.x > player.x ? 'right' : 'left';
+  const facing = !across
+    ? ren.sprite.y < player.y
+      ? 'up'
+      : 'down'
+    : ren.sprite.x > player.x
+      ? 'right'
+      : 'left';
   stage.turn(facing, facing);
   const { main } = scene.cameras;
   main.stopFollow();
   main.pan(ren.sprite.x, ren.sprite.y + TILE, panMs, 'Sine.easeInOut');
   await stage.wait(panMs);
+  await stage.say({ id: waits });
   const { challenge, accept, declined, won, lost } = DUELS[duel];
   if ((await stage.say({ id: challenge })) !== accept) {
     await stage.say({ id: declined });

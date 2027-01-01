@@ -150,6 +150,7 @@ import {
   tellingOf,
   objectiveOf,
   sceneAsked,
+  sceneMet,
   sceneIn,
   sceneLit,
   sceneOn,
@@ -1772,7 +1773,7 @@ export class WorldScene extends Phaser.Scene {
       void this.teach(lesson);
       return;
     }
-    const asked = sceneAsked(zone, npc.name, progress);
+    const asked = sceneAsked(zone, npc.name, progress) ?? sceneMet(zone, npc.name, progress);
     if (asked !== null) {
       void this.playScene('talk', asked);
       return;

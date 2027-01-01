@@ -445,6 +445,10 @@ export const sceneLit = (
 export const sceneAsked = (zone: ZoneKey, npc: string, progress: Progress): SceneDef | null =>
   scenesIn(zone, progress, 'talk').find(({ asked }) => asked === npc) ?? null;
 
+/** The scene that waits for the player to join them, by talking to them or by its area, or null. */
+export const sceneMet = (zone: ZoneKey, npc: string, progress: Progress): SceneDef | null =>
+  scenesIn(zone, progress, 'step').find(({ met }) => met?.includes(npc)) ?? null;
+
 /** What Arawa would show in the zone now. */
 export function tracesIn(zone: ZoneKey, progress: Progress): readonly TraceDef[] {
   const step = stepOf(progress);

@@ -125,6 +125,8 @@ const SOUGHT: Readonly<Partial<Record<StepId, Sought>>> = {
   y5Reunion: { beats: SCHOOL },
   y5Chalk: { beats: SIDES, done: 'y5SoraBirds' },
   y5After: { beats: AGAIN },
+  // Once he is found, there is still the rope, then what it hid.
+  y5Hearth: { beats: ['y5RenFound', 'y5StoneUntied', 'y5StoneRead'], inOrder: true },
 };
 
 const ALL: readonly StepId[] = YEAR_5.map((step) => step.id);
@@ -418,6 +420,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y5GateGives',
     dialogue: 'y5GateReached',
     area: 'gate-front',
+    met: ['mio'],
     act: 'gateGives',
     skip: 'y5GateDown',
   },
@@ -436,6 +439,7 @@ const SCENES: readonly SceneDef[] = [
     beat: 'y5RenFound',
     dialogue: 'y5RenFound',
     area: 'hearth-rises',
+    met: ['rival'],
   },
   {
     zone: 'hearth',
