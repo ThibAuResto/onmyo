@@ -244,13 +244,13 @@ Proposées au #542, détail et interdits dans [`year-7.md`](year-7.md). Dessins 
 | | PV | Attaque | Défense | Attaques |
 |---|---|---|---|---|
 | **Shojime** | 54 | 10 | 7 | « Regard de papier » (retenir), « Porte qui glisse » (viser vite) |
-| **Usukemu** | 67 | 5 | 3 | « Fil de fumée » (retenir), « Cendre encore tiède » (viser) |
+| **Usukemu** | 67 | 5 | 3 | « Fil de fumée » (retenir), « Cendre tiède » (viser) |
 | **Miagero** | 54 | 10 | 7 | celles de l'année 5 |
 
 - **Équité** : Shojime et Miagero sont neutres face aux trois shiki. Usukemu bat Takoro et craint Kawaro : elle frappe moins fort et tient plus longtemps. Chaque shiki seul peut apprivoiser ou lier chacune (testé).
 - **Miagero se souvient** : calmée en année 5, elle fait confiance plus vite mais se laisse mal lier. Repoussée, il faut lui demander plus longtemps. Sa force du climax reste celle de cette nuit-là.
 
-**Noms, revérifiés un par un** (#550, recherches web générales du 2026-12-31) : aucune créature trouvée pour Shojime ni Usukemu, aucune attaque trouvée pour « Regard de papier », « Fil de fumée » ni « Porte qui glisse » ; « Cendre encore tiède » a été cherchée sous la forme « Vieille cendre ». **Pas vérifié** : les wikis Pokémon et Yo-kai Watch eux-mêmes. Reste la légendaire **Machiyoi** (#558).
+**Noms, revérifiés un par un** (#550, recherches web générales du 2026-12-31) : aucune créature trouvée pour Shojime ni Usukemu, aucune attaque trouvée pour « Regard de papier », « Fil de fumée » ni « Porte qui glisse » ; « Cendre tiède » a été cherchée sous la forme « Vieille cendre ». **Pas vérifié** : les wikis Pokémon et Yo-kai Watch eux-mêmes. Reste la légendaire **Machiyoi** (#558).
 
 ## Garde-fous de propriété intellectuelle (§2)
 
