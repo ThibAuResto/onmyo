@@ -4,11 +4,10 @@
 name: CI
 
 on:
-  # intg: the name main had, until it is renamed (#625).
   pull_request:
-    branches: [main, intg]
+    branches: [main]
   push:
-    branches: [main, intg]
+    branches: [main]
 
 permissions:
   contents: read
