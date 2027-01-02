@@ -361,14 +361,14 @@ Le monde reste en pixel art, l'interface est en rendu net. Les tailles sont en *
 - **Touches** : à gauche ce que fait chaque touche sur l'île, avec son vrai nom (ou le bouton à l'écran, au doigt) ; à droite les gestes du combat, apprivoiser, lier, et qu'une créature sauvage mise à terre s'enfuit. Un sort n'y est qu'une fois appris.
 - **Une partie qui n'est pas sauvegardée** se lit à la place de l'objectif, en rouge sombre `#8c1c13`, et deux choix s'ajoutent : « Exporter la partie », et « Jouer ici » si un autre onglet l'a prise (valider deux fois).
 - **Écran d'accueil** (#341) sauvegarde d'abord, puis revient à l'écran titre. Si la partie n'est pas sauvegardée, le menu demande avant de la quitter.
-- Les parties elles-mêmes se rangent dans « Mes carnets », sur l'écran d'accueil.
+- Les parties elles-mêmes se rangent dans « Mes sauvegardes », sur l'écran d'accueil.
 - En mise en page compacte, le portrait disparaît, et le carnet ouvert devient une simple feuille, ses onglets en haut : la liste de l'équipe puis les attaques de la créature choisie, une seule année à la fois, l'île puis le combat.
 
 **Écran d'accueil** (#582)
 - L'image suit l'histoire : le bateau qui arrive tant qu'il n'y a aucune partie, puis la cour de l'école, la nuit ; sans lune quand l'histoire l'a prise, et une image pour chaque fin. Le personnage et son équipe y attendent, et respirent.
 - Le titre en haut à gauche, les choix dessous en Shippori Mincho, sans cadre, un losange à l'accent devant celui du curseur. En bas à gauche, la partie que « Continuer » reprend : nom, année, maison, lieu. Si la dernière partie jouée est illisible, c'est dit là.
 
-**Mes carnets** (#582)
+**Mes sauvegardes** (#582)
 - Un **carnet relié** par emplacement, posé sur une table, dessiné en code : couverture aux couleurs et au motif de la maison, portrait du personnage dans un cadre doré, étiquette avec le nom, l'année et la maison. Un emplacement vide est un carnet neuf, fermé par un cordon ; un carnet illisible est gris.
 - Le carnet choisi se soulève, les autres s'assombrissent. Gauche et droite changent de carnet, valider l'ouvre ; bas mène à la barre du dessous : Continuer, Exporter, Supprimer, Importer, Retour. À la souris et au doigt, un clic choisit, un second ouvre.
 - **Supprimer** agit tout de suite ; pendant **10 secondes**, la barre commence par « Annuler (10) », et Échap annule aussi. Passé ce délai, ou l'écran quitté, c'est définitif. Importer par-dessus une partie demande de valider encore.
@@ -468,10 +468,10 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.5 Sauvegarde
 - **Sauvegarde auto** à chaque changement de zone, après chaque combat et aux moments de l'histoire. Une fois l'écriture réussie, un **petit rouleau** en bas à droite s'écrit, reçoit son tampon, puis s'efface ; pas plus d'une fois toutes les 2 minutes (#341, #481). La première fois d'une partie, « Partie sauvegardée » s'affiche à côté ; ensuite, il vient seul. Pas de sauvegarde à la main : exporter puis importer un fichier donne déjà un point où revenir.
 - **3 emplacements**, stockés dans **IndexedDB**.
-- **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Mes carnets », « Réglages » (#582).
+- **Écran d'accueil** (#271) : « Continuer » s'il existe une partie, « Nouvelle partie », « Mes sauvegardes », « Réglages » (#582).
   - Continuer reprend la dernière partie jouée ; si son emplacement est vide, la plus récente des autres.
   - Nouvelle partie prend un emplacement vide. Si les trois sont pris, le jeu ouvre les carnets et demande d'en supprimer un (#582). Rien n'est écrit avant « Partir pour l'île ».
-  - **Mes carnets** (#582) : les trois parties, pour en reprendre une, l'exporter, la supprimer, en importer une ou en commencer une.
+  - **Mes sauvegardes** (#582) : les trois parties, pour en reprendre une, l'exporter, la supprimer, en importer une ou en commencer une.
 - **Export et import d'un fichier** de sauvegarde (sécurité, changement d'appareil). Sur un emplacement illisible, l'export donne son contenu brut, à garder pour une version plus récente du jeu (#179).
 - **Une sauvegarde impossible est refusée** comme un fichier abîmé (#590) : un lieu, une créature ou un moment d'une année pas encore atteinte, ou aucune confrérie après la 1re année. Le jeu ne cherche pas à empêcher la triche : il joue seul, sans serveur.
 - **Suppression** d'un emplacement sans confirmation, avec 10 secondes pour annuler (#246). Si c'est celui en cours, une nouvelle partie y démarre, par la cérémonie.

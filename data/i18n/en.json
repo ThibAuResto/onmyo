@@ -6561,7 +6561,7 @@
     "begin": "New game",
     "continue": "Continue",
     "settings": "Settings",
-    "books": "My notebooks",
+    "books": "My saves",
     "failed": "Failed: nothing could be written.",
     "unread": "Unreadable notebook.",
     "where": "{{house}} · {{place}}",
@@ -6673,7 +6673,7 @@
     }
   },
   "notebooks": {
-    "title": "My notebooks",
+    "title": "My saves",
     "new": "New notebook",
     "year": "Year {{year}}",
     "play": "Continue",

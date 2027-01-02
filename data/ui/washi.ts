@@ -848,7 +848,7 @@ export type TitleStyle = Style<typeof TITLE>;
 const TITLE_COMPACT: TitleStyle = {
   ...TITLE,
   name: { ...TITLE.name, size: 17, top: 4, height: 26, margin: 10 },
-  entry: { ...TITLE.entry, size: 14, x: 10, width: 128, height: 21, top: 42 },
+  entry: { ...TITLE.entry, size: 14, x: 10, width: 135, height: 21, top: 42 },
   saved: { ...TITLE.saved, bottom: 8 },
 };
 /** Between the two, the picture is smaller and the texts are not: the list moves up. */
