@@ -1,5 +1,5 @@
 # Puts the `dist` artifact of the calling run on Cloudflare Pages (ADR 0003, 0018).
-# Called by CI (intg) and by Promote (qlt and prod): never on its own.
+# Called by CI (the intg site) and by Promote (qlt and prod): never on its own.
 name: Deploy
 
 on:

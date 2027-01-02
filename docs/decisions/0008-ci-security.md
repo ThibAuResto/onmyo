@@ -12,8 +12,8 @@ L'issue #80 : la CI n'a ni mise à jour automatique des dépendances, ni scan de
 
 ## Décision
 **Option 3.**
-- `.github/dependabot.yml` : écosystèmes `bun` et `github-actions`, une fois par semaine. Les PR visent `intg`, avec le label `chore` et des commits `chore(deps):`. Les mises à jour mineures et correctives sont groupées en une PR ; les majeures arrivent seules.
-- `.github/workflows/security.yml` : `trivy fs` (failles connues + secrets), sur chaque PR, chaque push sur `intg`, chaque lundi et à la main. Le job échoue sur une faille HIGH ou CRITICAL qui a un correctif. L'action est épinglée par SHA de commit.
+- `.github/dependabot.yml` : écosystèmes `bun` et `github-actions`, une fois par semaine. Les PR visent `main`, avec le label `chore` et des commits `chore(deps):`. Les mises à jour mineures et correctives sont groupées en une PR ; les majeures arrivent seules.
+- `.github/workflows/security.yml` : `trivy fs` (failles connues + secrets), sur chaque PR, chaque push sur `main`, chaque lundi et à la main. Le job échoue sur une faille HIGH ou CRITICAL qui a un correctif. L'action est épinglée par SHA de commit.
 
 ## Conséquences
 - Les PR Dependabot passent par la CI et se mergent en squash comme les autres.

@@ -5,9 +5,9 @@ name: Security
 
 on:
   pull_request:
-    branches: [intg]
+    branches: [main, intg]
   push:
-    branches: [intg]
+    branches: [main, intg]
   schedule:
     # Mondays 06:00 UTC: catches new CVEs on unchanged code.
     - cron: '0 6 * * 1'

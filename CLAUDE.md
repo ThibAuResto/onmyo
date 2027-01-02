@@ -54,10 +54,10 @@ Concrètement :
 1. **Une session = une issue.** Sans issue, on en crée une avant de coder (`/task-start`).
 2. **Hors périmètre = `/idea`.** Toute idée, amélioration ou bug hors de l'issue en cours devient une issue `idea` ou `bug`. On ne l'implémente pas dans la foulée, même si c'est « rapide ».
 3. **Plan avant code** pour toute issue de plus d'un fichier : propose le plan, attends le feu vert.
-4. **Git — une branche, trois environnements** : `intg` (intégration, branche par défaut), puis `qlt` (qualité) et la prod, par tag (ADR 0018).
-   - Branche d'issue `<type>/<n°>-<slug>` (ex. `feat/3-tiled-map`) **créée depuis `intg`**, PR **vers `intg`** avec `Closes #n`, **squash merge**.
+4. **Git — une branche, trois environnements** : `main` est la seule branche longue, et alimente le site `intg` (intégration). `qlt` (qualité) et la prod se mettent à jour par tag (ADR 0018).
+   - Branche d'issue `<type>/<n°>-<slug>` (ex. `feat/3-tiled-map`) **créée depuis `main`**, PR **vers `main`** avec `Closes #n`, **squash merge**.
    - Promotions **déclenchées par l'utilisateur** : workflow `Promote`, vers `qlt` (tag `v0.7.0-rc.1`) puis vers la prod (`v0.7.0`). Tu ne le lances que s'il le demande (`gh workflow run promote.yml -f target=qlt`). Ne pose jamais un tag `v*` à la main.
-   - **Aucun push direct sur `intg`** : le ruleset GitHub le bloque et impose le squash.
+   - **Aucun push direct sur `main`** : le ruleset GitHub le bloque et impose le squash.
    - Les branches d'issue sont supprimées automatiquement au merge ; nettoie la copie locale (`git pull --prune` puis `git branch -D`).
    - Commits conventionnels (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 5. **Terminé** = critères de l'issue cochés + tests, typecheck et build verts + jeu lancé dans le navigateur sans erreur console (`/task-ship`).
