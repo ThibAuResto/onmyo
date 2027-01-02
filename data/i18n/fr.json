@@ -6561,7 +6561,7 @@
     "begin": "Nouvelle partie",
     "continue": "Continuer",
     "settings": "Réglages",
-    "books": "Mes carnets",
+    "books": "Mes sauvegardes",
     "failed": "Échec : rien n'a pu être écrit.",
     "unread": "Dernier carnet illisible.",
     "where": "{{house}} · {{place}}",
@@ -6673,7 +6673,7 @@
     }
   },
   "notebooks": {
-    "title": "Mes carnets",
+    "title": "Mes sauvegardes",
     "new": "Carnet neuf",
     "year": "Année {{year}}",
     "play": "Continuer",
