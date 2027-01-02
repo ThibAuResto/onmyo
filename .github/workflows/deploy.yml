@@ -1,0 +1,81 @@
+# Puts the `dist` artifact of the calling run on Cloudflare Pages (ADR 0003, 0018).
+# Called by CI (intg) and by Promote (qlt and prod): never on its own.
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      site:
+        description: intg, qlt, or main for prod. Cloudflare makes the address from it, whatever git's branches are.
+        type: string
+        required: true
+      commit:
+        description: The commit `dist` was built from
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    name: pages
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.site }}
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+    steps:
+      # The password of the test sites (#34). Prod has none: it gets the files alone.
+      - if: inputs.site != 'main'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+          sparse-checkout: functions/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          packageManager: bun
+          # The action defaults to an outdated wrangler (3.90): pin a current one.
+          wranglerVersion: 4.163.0
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=onmyo --branch=${{ inputs.site }} --commit-hash=${{ inputs.commit }}
+      # A site that opens without its password is a failure, not a detail.
+      - name: Password asked
+        if: inputs.site != 'main'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          for _ in $(seq 10); do
+            status=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$URL" || true)
+            [ "$status" = 401 ] && exit 0
+            sleep 3
+          done
+          echo "::error::$URL answers $status instead of asking for the password"
+          exit 1
+      - name: Summary
+        env:
+          SITE: ${{ inputs.site }}
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        run: |
+          {
+            echo "### Déploiement \`$SITE\`"
+            echo ""
+            echo "- URL : $URL"
+            echo "- Alias : $ALIAS"
+          } >> "$GITHUB_STEP_SUMMARY"

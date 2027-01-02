@@ -1,6 +1,6 @@
 # ADR 0003 — Hébergement sur Cloudflare Pages, déployé par GitHub Actions
 - **Date** : 2026-11-16
-- **Statut** : accepté
+- **Statut** : accepté, amendé par [l'ADR 0018](0018-promotion-by-tag.md) : `qlt` et la prod se mettent à jour par tag, plus par branche
 
 ## Contexte
 GAME_DESIGN.md §10.1 prévoyait GitHub Pages. Le workflow Git (docs/WORKFLOW.md) a trois environnements : `intg` (intégration), `qlt` (qualité), `main` (prod). Chacun doit avoir son URL, et chaque étape du jeu doit être testable en ligne.
