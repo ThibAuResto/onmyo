@@ -14,7 +14,7 @@ interface Version {
 }
 
 export interface Promotion {
-  /** What goes online: the head of `intg`, or a version already tagged. */
+  /** What goes online: `head`, the last commit of `main`, or a version already tagged. */
   readonly source: string;
   /** The tag to set once it is there; null when going back to a version. */
   readonly tag: string | null;
@@ -89,7 +89,7 @@ export function promotion(
     );
   }
   const tries = known.filter((one) => one.rc !== null && nameOf(one) === nameOf(wanted));
-  return { source: 'intg', tag: `v${nameOf(wanted)}-rc.${(tries.at(-1)?.rc ?? 0) + 1}` };
+  return { source: 'head', tag: `v${nameOf(wanted)}-rc.${(tries.at(-1)?.rc ?? 0) + 1}` };
 }
 
 /** The version being tried, else the one after the last release. */

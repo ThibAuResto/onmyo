@@ -33,10 +33,10 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
 ## 3. La boucle d'une session
 
 ```
-/task-start <n°>   → part d'intg à jour, lit l'issue, crée la branche, propose un plan
+/task-start <n°>   → part de main à jour, lit l'issue, crée la branche, propose un plan
    (tu valides)
    code + tests     → toute idée hors périmètre → /idea (parquée, pas faite)
-/task-ship         → tests, typecheck, build, vérif navigateur, commit, PR vers intg « Closes #n »
+/task-ship         → tests, typecheck, build, vérif navigateur, commit, PR vers main « Closes #n »
 /ship              → relit la PR, corrige, surveille CI et commentaires jusqu'au merge (ne merge pas)
    (tu relis la PR, tu merges en squash)
 /clear             → session suivante, contexte propre
@@ -45,18 +45,18 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
 ### Branches et versions
 
 ```
-feat/3-tiled-map ──squash──▶ intg ──Promote──▶ v0.7.0-rc.1 ──Promote──▶ v0.7.0
+feat/3-tiled-map ──squash──▶ main ──Promote──▶ v0.7.0-rc.1 ──Promote──▶ v0.7.0
    (une par issue)          intégration            qlt                    prod
 ```
 
 | Environnement | Ce qui y est | Comment on y entre |
 |---|---|---|
-| intégration | la branche `intg`, **branche par défaut** (les `Closes #n` ferment l'issue ici) | PR d'issue, squash |
+| intégration | la branche `main`, **branche par défaut** (les `Closes #n` ferment l'issue ici) | PR d'issue, squash |
 | qualité | une version à essayer en conditions réelles, `v0.7.0-rc.1` | bouton **Promote**, à la main |
 | prod | la version publiée, `v0.7.0` | bouton **Promote**, à la main |
 
-- `intg` est protégée par un ruleset GitHub, **sans exception (admin compris)** : ni push direct, ni force-push, ni suppression. On n'y entre que par une PR, en **squash**.
-- Les branches d'issue sont **supprimées automatiquement** sur GitHub au merge. En local : `git switch intg && git pull --prune && git branch -D <branche>`.
+- `main` est protégée par un ruleset GitHub, **sans exception (admin compris)** : ni push direct, ni force-push, ni suppression. On n'y entre que par une PR, en **squash**.
+- Les branches d'issue sont **supprimées automatiquement** sur GitHub au merge. En local : `git switch main && git pull --prune && git branch -D <branche>`.
 
 ### Promouvoir (ADR 0018)
 
@@ -64,7 +64,7 @@ Onglet **Actions → Promote → Run workflow**, puis la cible :
 
 | Cible | Tag laissé vide | Avec un tag |
 |---|---|---|
-| `qlt` | le dernier commit d'`intg`, si sa CI est verte → `v0.7.0-rc.1`, puis `rc.2`… | revient à cette version |
+| `qlt` | le dernier commit de `main`, si sa CI est verte → `v0.7.0-rc.1`, puis `rc.2`… | revient à cette version |
 | `prod` | la dernière version essayée sur `qlt` → `v0.7.0`, les mêmes fichiers | `v0.6.0` : y revient ; `v0.7.0-rc.1` : sort celle-là plutôt que la dernière |
 
 - Le numéro avance tout seul : après `v0.7.0` vient `v0.8.0-rc.1`. Pour un autre, le taper dans le champ du numéro, en passant sur `qlt`.
@@ -75,7 +75,7 @@ Onglet **Actions → Promote → Run workflow**, puis la cible :
 ### CI et déploiement (ADR 0003)
 
 Workflow `.github/workflows/ci.yml` :
-- **`check`** sur chaque PR et chaque push vers `intg` : install, typecheck, lint, test, build. Le résumé du run donne deux poids : `dist/` en entier, sans limite, et le **premier chargement** (page, code, polices, titre, port, musique), qui fait échouer le check au-delà de 10 Mo (GAME_DESIGN.md §10.3, #349). Il se mesure aussi en local : `bunx vite build && bun scripts/first-load.ts`. Les listes viennent de `src/story/files.ts`, que lisent aussi les scènes. Un nouveau dessin de personnage ou de créature se range dans son année (`SHEET_YEARS`, `data/characters.ts`) : il ne se charge pas avant. Promote refuse un commit dont la CI n'est pas verte.
+- **`check`** sur chaque PR et chaque push vers `main` : install, typecheck, lint, test, build. Le résumé du run donne deux poids : `dist/` en entier, sans limite, et le **premier chargement** (page, code, polices, titre, port, musique), qui fait échouer le check au-delà de 10 Mo (GAME_DESIGN.md §10.3, #349). Il se mesure aussi en local : `bunx vite build && bun scripts/first-load.ts`. Les listes viennent de `src/story/files.ts`, que lisent aussi les scènes. Un nouveau dessin de personnage ou de créature se range dans son année (`SHEET_YEARS`, `data/characters.ts`) : il ne se charge pas avant. Promote refuse un commit dont la CI n'est pas verte.
 - **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` (et de `functions/`, sauf pour la prod) sur Cloudflare Pages, projet `onmyo`. Promote passe par le même `.github/workflows/deploy.yml`.
 
 | Environnement | Nom pour Cloudflare | URL |

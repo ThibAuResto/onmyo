@@ -3,7 +3,7 @@ import { promotion } from './next-version';
 
 describe('a promotion to qlt', () => {
   it('tries the first version, then the same one again until it is released', () => {
-    expect(promotion('qlt', [])).toEqual({ source: 'intg', tag: 'v0.7.0-rc.1' });
+    expect(promotion('qlt', [])).toEqual({ source: 'head', tag: 'v0.7.0-rc.1' });
     expect(promotion('qlt', ['v0.7.0-rc.1']).tag).toBe('v0.7.0-rc.2');
     // Ten comes after nine, whatever the order git gives.
     expect(promotion('qlt', ['v0.7.0-rc.10', 'v0.7.0-rc.9']).tag).toBe('v0.7.0-rc.11');
@@ -53,7 +53,7 @@ describe('a promotion to prod', () => {
   });
 
   it('takes no tag it does not know, nor a number', () => {
-    for (const tag of ['v9.9.9', 'intg', 'v0.7.0-beta', '$(id)']) {
+    for (const tag of ['v9.9.9', 'main', 'v0.7.0-beta', '$(id)']) {
       expect(() => promotion('prod', ['v0.7.0', 'v0.7.0-beta'], { tag }), tag).toThrow();
     }
     expect(() => promotion('prod', ['v0.7.0-rc.1'], { version: '0.8.0' })).toThrow();

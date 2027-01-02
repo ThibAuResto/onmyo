@@ -1,13 +1,14 @@
-# CI + deploy of intg (ADR 0003). qlt and prod go through Promote (ADR 0018).
-# - check: every PR, and every push to intg (= merges).
+# CI + deploy of the intg site (ADR 0003). qlt and prod go through Promote (ADR 0018).
+# - check: every PR, and every push to main (= merges).
 # - deploy: pushes only, after check, to Cloudflare Pages.
 name: CI
 
 on:
+  # intg: the name main had, until it is renamed (#625).
   pull_request:
-    branches: [intg]
+    branches: [main, intg]
   push:
-    branches: [intg]
+    branches: [main, intg]
 
 permissions:
   contents: read
@@ -63,7 +64,7 @@ jobs:
 
   deploy:
     name: deploy
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
     needs: check
     uses: ./.github/workflows/deploy.yml
     with:

@@ -1,5 +1,5 @@
 # Puts a version online, then tags it (#623, ADR 0018):
-# - qlt: the head of intg, its CI green, tagged v0.7.0-rc.1, rc.2…
+# - qlt: the head of main, its CI green, tagged v0.7.0-rc.1, rc.2…
 # - prod: the version tried last on qlt, the very same files, tagged v0.7.0.
 # - with a tag: that version again, to go back to it.
 # A tag pushed by hand puts nothing online: only this button does.
@@ -43,10 +43,10 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       commit: ${{ steps.commit.outputs.commit }}
     steps:
-      # Always from intg, whatever branch the button was pressed on.
+      # Always from the default branch, whatever branch the button was pressed on.
       - uses: actions/checkout@v7
         with:
-          ref: intg
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
@@ -66,10 +66,10 @@ jobs:
         env:
           SOURCE: ${{ steps.version.outputs.source }}
         run: |
-          if [ "$SOURCE" = intg ]; then ref=HEAD; else ref="refs/tags/$SOURCE"; fi
+          if [ "$SOURCE" = head ]; then ref=HEAD; else ref="refs/tags/$SOURCE"; fi
           commit=$(git rev-parse --verify "$ref^{commit}")
           if ! git merge-base --is-ancestor "$commit" HEAD; then
-            echo "::error::$SOURCE n'est pas sur intg."
+            echo "::error::$SOURCE n'est pas sur main."
             exit 1
           fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
@@ -80,14 +80,14 @@ jobs:
           COMMIT: ${{ steps.commit.outputs.commit }}
         run: |
           mkdir dist
-          if [ "$SOURCE" != intg ]; then
+          if [ "$SOURCE" != head ]; then
             gh release download "$SOURCE" --pattern dist.tgz
             tar -xzf dist.tgz -C dist
             exit 0
           fi
-          run=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=intg&event=push&status=success&head_sha=$COMMIT" --jq '.workflow_runs[0].id // empty')
+          run=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?event=push&status=success&head_sha=$COMMIT" --jq '.workflow_runs[0].id // empty')
           if [ -z "$run" ]; then
-            echo "::error::La CI du dernier commit d'intg n'est pas verte, ou pas finie. Attends-la, ou relance-la."
+            echo "::error::La CI du dernier commit de main n'est pas verte, ou pas finie. Attends-la, ou relance-la."
             exit 1
           fi
           if ! gh run download "$run" --name dist --dir dist; then
