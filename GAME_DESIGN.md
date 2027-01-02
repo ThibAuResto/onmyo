@@ -435,7 +435,7 @@ Aucun pack ne propose l'**extérieur de l'académie**. Il sera à assembler et c
 ### 10.1 Pile technique
 - **Moteur** : Phaser (version à vérifier au moment de l'installation), en **TypeScript**, avec **Vite**.
 - **Cartes** : **Tiled**, export JSON.
-- **Hébergement** : **Cloudflare Pages**, une URL par environnement (`intg`, `qlt`, prod sur `main`), déployé par GitHub Actions après une CI verte (ADR 0003). Plus tard, itch.io pour une publication.
+- **Hébergement** : **Cloudflare Pages**, une URL par environnement (`intg`, `qlt`, prod), déployé par GitHub Actions après une CI verte (ADR 0003), par tag pour `qlt` et la prod (ADR 0018). Plus tard, itch.io pour une publication.
 
 ### 10.2 Input
 - **Couche d'input abstraite dès le départ.** Le code ne lit que des **actions** (`confirm`, `cancel`, `up`, `down`, `left`, `right`, `menu`, etc.).

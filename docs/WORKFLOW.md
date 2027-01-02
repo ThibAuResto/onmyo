@@ -42,31 +42,43 @@ Règle d'or : **une information n'existe qu'à un seul endroit**. Pas de Notion,
 /clear             → session suivante, contexte propre
 ```
 
-### Branches et environnements
+### Branches et versions
 
 ```
-feat/3-tiled-map ──squash──▶ intg ──merge commit──▶ qlt ──merge commit──▶ main
-   (une par issue)          intégration    (manuel)      qualité     (manuel)     prod
+feat/3-tiled-map ──squash──▶ intg ──Promote──▶ v0.7.0-rc.1 ──Promote──▶ v0.7.0
+   (une par issue)          intégration            qlt                    prod
 ```
 
-| Branche | Rôle | Comment on y entre |
+| Environnement | Ce qui y est | Comment on y entre |
 |---|---|---|
-| `intg` | intégration, **branche par défaut** (les `Closes #n` ferment l'issue ici) | PR d'issue, squash |
-| `qlt` | qualité : version à tester en conditions réelles | PR `intg → qlt` ouverte **à la main**, merge commit |
-| `main` | prod : la version publiée | PR `qlt → main` ouverte **à la main**, merge commit |
+| intégration | la branche `intg`, **branche par défaut** (les `Closes #n` ferment l'issue ici) | PR d'issue, squash |
+| qualité | une version à essayer en conditions réelles, `v0.7.0-rc.1` | bouton **Promote**, à la main |
+| prod | la version publiée, `v0.7.0` | bouton **Promote**, à la main |
 
-- Les trois branches sont protégées par des rulesets GitHub, **sans exception (admin compris)** : ni push direct, ni force-push, ni suppression. On n'y entre que par une PR.
-- Le mode de fusion est imposé : **squash seulement** vers `intg`, **merge commit seulement** vers `qlt` et `main`. GitHub refuse l'autre bouton.
-- Pourquoi pas de squash sur une promotion : on garderait les mêmes changements sous d'autres commits, et les promotions suivantes partiraient en conflit.
+- `intg` est protégée par un ruleset GitHub, **sans exception (admin compris)** : ni push direct, ni force-push, ni suppression. On n'y entre que par une PR, en **squash**.
 - Les branches d'issue sont **supprimées automatiquement** sur GitHub au merge. En local : `git switch intg && git pull --prune && git branch -D <branche>`.
-- Promouvoir : `gh pr create --base qlt --head intg --title "Promotion intg → qlt"`, puis la même chose `qlt → main`.
+
+### Promouvoir (ADR 0018)
+
+Onglet **Actions → Promote → Run workflow**, puis la cible :
+
+| Cible | Tag laissé vide | Avec un tag |
+|---|---|---|
+| `qlt` | le dernier commit d'`intg`, si sa CI est verte → `v0.7.0-rc.1`, puis `rc.2`… | revient à cette version |
+| `prod` | la dernière version essayée sur `qlt` → `v0.7.0`, les mêmes fichiers | `v0.6.0` : y revient ; `v0.7.0-rc.1` : sort celle-là plutôt que la dernière |
+
+- Le numéro avance tout seul : après `v0.7.0` vient `v0.8.0-rc.1`. Pour un autre, le taper dans le champ du numéro, en passant sur `qlt`.
+- En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
+- Le tag est posé **après** la mise en ligne. En poser un à la main ne met rien en ligne.
+- Chaque version garde ses fichiers dans l'onglet **Releases**.
+
 ### CI et déploiement (ADR 0003)
 
 Workflow `.github/workflows/ci.yml` :
-- **`check`** sur chaque PR et chaque push vers `intg`, `qlt`, `main` : install, typecheck, lint, test, build. Le résumé du run donne deux poids : `dist/` en entier, sans limite, et le **premier chargement** (page, code, polices, titre, port, musique), qui fait échouer le check au-delà de 10 Mo (GAME_DESIGN.md §10.3, #349). Il se mesure aussi en local : `bunx vite build && bun scripts/first-load.ts`. Les listes viennent de `src/story/files.ts`, que lisent aussi les scènes. Un nouveau dessin de personnage ou de créature se range dans son année (`SHEET_YEARS`, `data/characters.ts`) : il ne se charge pas avant. Check obligatoire pour fusionner vers `qlt` et `main`.
-- **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` (et de `functions/`, sauf pour `main`) sur Cloudflare Pages, projet `onmyo`.
+- **`check`** sur chaque PR et chaque push vers `intg` : install, typecheck, lint, test, build. Le résumé du run donne deux poids : `dist/` en entier, sans limite, et le **premier chargement** (page, code, polices, titre, port, musique), qui fait échouer le check au-delà de 10 Mo (GAME_DESIGN.md §10.3, #349). Il se mesure aussi en local : `bunx vite build && bun scripts/first-load.ts`. Les listes viennent de `src/story/files.ts`, que lisent aussi les scènes. Un nouveau dessin de personnage ou de créature se range dans son année (`SHEET_YEARS`, `data/characters.ts`) : il ne se charge pas avant. Promote refuse un commit dont la CI n'est pas verte.
+- **`deploy`** sur push seulement (donc à chaque merge), après `check` : envoi de `dist/` (et de `functions/`, sauf pour la prod) sur Cloudflare Pages, projet `onmyo`. Promote passe par le même `.github/workflows/deploy.yml`.
 
-| Environnement | Branche | URL |
+| Environnement | Nom pour Cloudflare | URL |
 |---|---|---|
 | intégration | `intg` | https://intg.onmyo-cms.pages.dev |
 | qualité | `qlt` | https://qlt.onmyo-cms.pages.dev |
@@ -74,13 +86,11 @@ Workflow `.github/workflows/ci.yml` :
 
 `intg` et `qlt` demandent un **mot de passe** (#34, `functions/_middleware.ts` ; tout fichier de ce dossier devient une route, son test est donc dans `scripts/`), sans nom d'utilisateur à respecter. Il est rangé dans Cloudflare, jamais dans le dépôt : projet `onmyo` → *Settings → Variables and Secrets*, environnement **Preview**, secret `PREVIEW_PASSWORD`. Un nouveau mot de passe ne vaut qu'à partir du déploiement suivant. Sans mot de passe réglé, le site reste fermé ; et le déploiement échoue si le site s'ouvre sans rien demander.
 
-Promotion sans taper de commande : onglet **Actions → Promote → Run workflow**, cible `qlt` ou `main`. Le workflow **ouvre** la PR, tu la fusionnes en merge commit. En ligne de commande : `gh workflow run promote.yml -f target=qlt`.
-
 Réglages faits une fois, à la main :
 - Cloudflare : projet Pages `onmyo` en *Direct Upload*, branche de production `main`, sous-domaine `onmyo-cms.pages.dev` (`onmyo.pages.dev` était pris). Token d'API limité au compte perso, avec la permission « Cloudflare Pages: Edit ».
 - Cloudflare, *Settings → Runtime → Fail open / closed* : **Fail closed**. Sinon, une fois les 100 000 requêtes gratuites du jour passées, Cloudflare servirait `intg` et `qlt` sans demander le mot de passe.
 - GitHub, *Settings → Secrets and variables → Actions* : `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
-- GitHub, *Settings → Actions → General* : cocher « Allow GitHub Actions to create and approve pull requests » (pour Promote).
+- GitHub, *Settings → Rules → Rulesets* : un ruleset de **tags** sur `v*`, avec « Restrict updates » et « Restrict deletions » : un tag ne change plus de commit. Ne pas cocher « Restrict creations », Promote ne pourrait plus en poser.
 
 - **Une issue par session.** Quand l'issue est mergée, on repart d'un contexte vide (`/clear` ou nouvelle session). Le contexte utile est dans le dépôt, pas dans la conversation.
 - **Plan mode** (Shift+Tab) pour les issues structurantes (combat, sauvegarde, architecture des données).

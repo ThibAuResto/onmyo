@@ -1,38 +1,137 @@
-# Opens a promotion PR (intg → qlt or qlt → main). It never pushes:
-# the rulesets have no bypass. Merge it yourself as a merge commit.
-# The required "check" passes because CI already ran on the head commit (push to intg / qlt).
+# Puts a version online, then tags it (#623, ADR 0018):
+# - qlt: the head of intg, its CI green, tagged v0.7.0-rc.1, rc.2…
+# - prod: the version tried last on qlt, the very same files, tagged v0.7.0.
+# - with a tag: that version again, to go back to it.
+# A tag pushed by hand puts nothing online: only this button does.
 name: Promote
 
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: Target environment
+        description: Où
         type: choice
-        options: [qlt, main]
+        options: [qlt, prod]
         required: true
+      tag:
+        description: 'Vide : la suite normale. Sinon un tag à remettre en ligne (v0.7.0)'
+        type: string
+      version:
+        description: 'Vers qlt seulement, vide : la suite normale. Sinon le numéro voulu (0.8.0)'
+        type: string
 
 permissions:
   contents: read
-  pull-requests: write
+
+# One at a time, whatever the target: two at once would take the same number.
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 
 jobs:
-  open-pr:
+  pick:
+    name: pick
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.commit.outputs.commit }}
     steps:
-      - name: Open promotion PR
+      # Always from intg, whatever branch the button was pressed on.
+      - uses: actions/checkout@v7
+        with:
+          ref: intg
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - id: version
+        name: Version
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           TARGET: ${{ inputs.target }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
         run: |
-          if [ "$TARGET" = "qlt" ]; then head=intg; else head=qlt; fi
-          existing=$(gh pr list --base "$TARGET" --head "$head" --state open --json url --jq '.[0].url')
-          if [ -n "$existing" ]; then
-            echo "Already open: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          git tag | bun scripts/next-version.ts "$TARGET" "$TAG" "$VERSION" | tee -a "$GITHUB_OUTPUT"
+      - id: commit
+        name: Commit
+        env:
+          SOURCE: ${{ steps.version.outputs.source }}
+        run: |
+          if [ "$SOURCE" = intg ]; then ref=HEAD; else ref="refs/tags/$SOURCE"; fi
+          commit=$(git rev-parse --verify "$ref^{commit}")
+          if ! git merge-base --is-ancestor "$commit" HEAD; then
+            echo "::error::$SOURCE n'est pas sur intg."
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      # What CI built and checked, never a second build.
+      - name: Files
+        env:
+          SOURCE: ${{ steps.version.outputs.source }}
+          COMMIT: ${{ steps.commit.outputs.commit }}
+        run: |
+          mkdir dist
+          if [ "$SOURCE" != intg ]; then
+            gh release download "$SOURCE" --pattern dist.tgz
+            tar -xzf dist.tgz -C dist
             exit 0
           fi
-          url=$(gh pr create --base "$TARGET" --head "$head" \
-            --title "Promotion $head → $TARGET" \
-            --body "Promotion \`$head\` → \`$TARGET\`, ouverte par le workflow Promote. À fusionner en **merge commit**.")
-          echo "Opened: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          run=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=intg&event=push&status=success&head_sha=$COMMIT" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run" ]; then
+            echo "::error::La CI du dernier commit d'intg n'est pas verte, ou pas finie. Attends-la, ou relance-la."
+            exit 1
+          fi
+          if ! gh run download "$run" --name dist --dir dist; then
+            echo "::error::Les fichiers de ce commit ne sont plus gardés (30 jours). Relance sa CI, puis recommence."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: deploy
+    needs: pick
+    uses: ./.github/workflows/deploy.yml
+    with:
+      site: ${{ inputs.target == 'prod' && 'main' || 'qlt' }}
+      commit: ${{ needs.pick.outputs.commit }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # Last: a tag always names a version that went online. Its files stay with it.
+  tag:
+    name: tag
+    needs: [pick, deploy]
+    if: needs.pick.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Release
+        env:
+          TAG: ${{ needs.pick.outputs.tag }}
+          COMMIT: ${{ needs.pick.outputs.commit }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          tar -czf dist.tgz -C dist .
+          if [ "$TARGET" = qlt ]; then kind=(--prerelease); else kind=(--latest); fi
+          gh release create "$TAG" dist.tgz --target "$COMMIT" --title "$TAG" \
+            --notes "Mise en ligne sur $TARGET." "${kind[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
